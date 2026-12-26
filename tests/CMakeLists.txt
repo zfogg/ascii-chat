@@ -3037,6 +3037,25 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   asciichat_add_contract_test(client-audio test-client-audio)
   set_property(TEST client-audio APPEND PROPERTY LABELS unit)
 
+  add_executable(test-client-owner contracts/network/client_owner_test.cpp
+                 ${CMAKE_SOURCE_DIR}/src/client/main.c)
+  asciichat_configure_contract(test-client-owner)
+  target_link_libraries(
+    test-client-owner
+    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_include_directories(
+    test-client-owner
+    PRIVATE
+      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
+      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  apply_sanitizers_to_target(test-client-owner)
+  set_target_properties(
+    test-client-owner
+    PROPERTIES
+      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  asciichat_add_contract_test(client-owner test-client-owner)
+  set_property(TEST client-owner APPEND PROPERTY LABELS unit)
+
   add_executable(test-capture-transactions
                  contracts/media/capture_transactions_test.cpp)
   asciichat_configure_contract(test-capture-transactions)

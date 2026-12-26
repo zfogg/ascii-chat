@@ -298,7 +298,8 @@ openpgp_parse_public_key_packet(const uint8_t *packet_body, size_t body_len,
   bool found_prefix = false;
   size_t key_offset = 0;
 
-  for (size_t i = offset; i < body_len - 32; i++) {
+  for (size_t i = offset;
+       i < body_len && body_len - i > ED25519_PUBLIC_KEY_SIZE; i++) {
     if (packet_body[i] == 0x40) {
       key_offset = i + 1; // Point to first byte after 0x40
       found_prefix = true;
@@ -563,7 +564,8 @@ openpgp_parse_secret_key_packet(const uint8_t *packet_body, size_t body_len,
   bool found_prefix = false;
   size_t pubkey_offset = 0;
 
-  for (size_t i = offset; i < body_len - 32; i++) {
+  for (size_t i = offset;
+       i < body_len && body_len - i > ED25519_PUBLIC_KEY_SIZE; i++) {
     if (packet_body[i] == 0x40) {
       pubkey_offset = i + 1;
       found_prefix = true;

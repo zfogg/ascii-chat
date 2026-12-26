@@ -27,18 +27,84 @@
 #endif
 
 static char directory[PLATFORM_MAX_PATH_LENGTH], fingerprint[41];
+static char gpg_homedir_arg[PLATFORM_MAX_PATH_LENGTH];
+static const char *gpg_exe = "gpg";
+static const char *gpgconf_exe = "gpgconf";
+static bool gpg_uses_msys_paths = false;
 static char *old_home;
 static gpg_agent_t *agent_handle = nullptr;
+
+static void resolve_gpg_tools(void) {
+  gpg_exe = "gpg";
+  gpgconf_exe = "gpgconf";
+  gpg_uses_msys_paths = false;
+#ifdef _WIN32
+  static const char *const gpg_candidates[] = {
+      "C:\\Program Files (x86)\\GnuPG\\bin\\gpg.exe",
+      "C:\\Program Files\\GnuPG\\bin\\gpg.exe",
+  };
+  static const char *const gpgconf_candidates[] = {
+      "C:\\Program Files (x86)\\GnuPG\\bin\\gpgconf.exe",
+      "C:\\Program Files\\GnuPG\\bin\\gpgconf.exe",
+  };
+  for (size_t i = 0; i < ARRAY_SIZE(gpg_candidates); ++i) {
+    if (platform_is_regular_file(gpg_candidates[i])) {
+      gpg_exe = gpg_candidates[i];
+      if (platform_is_regular_file(gpgconf_candidates[i])) {
+        gpgconf_exe = gpgconf_candidates[i];
+      }
+      return;
+    }
+  }
+  char output[4096] = {0};
+  const char *version_args[] = {gpg_exe, "--version", NULL};
+  if (platform_execute_subprocess(gpg_exe, version_args, output, sizeof(output),
+                                  NULL, NULL) == 0) {
+    const char *home_line = strstr(output, "Home: ");
+    if (home_line && home_line[6] == '/') {
+      gpg_uses_msys_paths = true;
+    }
+  }
+#endif
+}
+
+static void format_gpg_homedir(const char *native_dir, char *out,
+                               size_t out_size) {
+#ifdef _WIN32
+  if (gpg_uses_msys_paths && native_dir &&
+      ((native_dir[0] >= 'A' && native_dir[0] <= 'Z') ||
+       (native_dir[0] >= 'a' && native_dir[0] <= 'z')) &&
+      native_dir[1] == ':' && (native_dir[2] == '\\' || native_dir[2] == '/')) {
+    char drive = static_cast<char>(native_dir[0] >= 'A' && native_dir[0] <= 'Z'
+                                       ? native_dir[0] + 32
+                                       : native_dir[0]);
+    size_t pos = 0;
+    if (out_size > 2) {
+      out[pos++] = '/';
+      out[pos++] = drive;
+    }
+    for (const char *p = native_dir + 2; *p && pos + 1 < out_size; ++p) {
+      out[pos++] = (*p == '\\') ? '/' : *p;
+    }
+    out[pos] = '\0';
+    return;
+  }
+#endif
+  SAFE_STRNCPY(out, native_dir ? native_dir : "", out_size);
+}
+
 static void teardown(void) {
   if (agent_handle != nullptr)
     gpg_agent_disconnect(agent_handle);
   agent_handle = nullptr;
   if (directory[0]) {
-    const char *args[] = {"gpgconf", "--homedir", directory,
-                          "--kill",  "gpg-agent", NULL};
-    (void)platform_execute_subprocess("gpgconf", args, NULL, 0, NULL, NULL);
+    const char *home_arg = gpg_homedir_arg[0] ? gpg_homedir_arg : directory;
+    const char *args[] = {gpgconf_exe, "--homedir", home_arg,
+                          "--kill",    "gpg-agent", NULL};
+    (void)platform_execute_subprocess(gpgconf_exe, args, NULL, 0, NULL, NULL);
     platform_rmdir_recursive(directory);
     directory[0] = 0;
+    gpg_homedir_arg[0] = 0;
   }
   if (old_home) {
     platform_setenv("GNUPGHOME", old_home);
@@ -49,14 +115,18 @@ static void teardown(void) {
   log_destroy();
 }
 static void setup(void) {
+  resolve_gpg_tools();
   log_init(NULL, LOG_FATAL, false, false);
   const char *original = getenv("GNUPGHOME");
   if (original)
     SAFE_STRDUP(old_home, original);
   REQUIRE((platform_mkdtemp(directory, sizeof(directory), "gpg-live")) ==
           (ASCIICHAT_OK));
+  format_gpg_homedir(directory, gpg_homedir_arg, sizeof(gpg_homedir_arg));
   REQUIRE((platform_setenv("GNUPGHOME", directory)) == (0));
-  const char *create[] = {"gpg",
+  const char *create[] = {gpg_exe,
+                          "--homedir",
+                          gpg_homedir_arg,
                           "--batch",
                           "--pinentry-mode",
                           "loopback",
@@ -68,11 +138,13 @@ static void setup(void) {
                           "sign,auth",
                           "0",
                           NULL};
-  REQUIRE((platform_execute_subprocess("gpg", create, NULL, 0, NULL, NULL)) ==
+  REQUIRE((platform_execute_subprocess(gpg_exe, create, NULL, 0, NULL, NULL)) ==
           (0));
-  const char *list[] = {"gpg", "--batch", "--with-colons", "--list-keys", NULL};
+  const char *list[] = {gpg_exe,   "--homedir",     gpg_homedir_arg,
+                        "--batch", "--with-colons", "--list-keys",
+                        NULL};
   char output[4096];
-  REQUIRE((platform_execute_subprocess("gpg", list, output, sizeof(output),
+  REQUIRE((platform_execute_subprocess(gpg_exe, list, output, sizeof(output),
                                        NULL, NULL)) == (0));
   char *line = strstr(output, "fpr:");
   REQUIRE((line) != nullptr);
@@ -87,8 +159,10 @@ static void setup(void) {
 }
 struct LiveGnuPG {
   LiveGnuPG() {
-    const char *args[] = {"gpg", "--version", nullptr};
-    if (platform_execute_subprocess("gpg", args, nullptr, 0, nullptr, nullptr))
+    resolve_gpg_tools();
+    const char *args[] = {gpg_exe, "--version", nullptr};
+    if (platform_execute_subprocess(gpg_exe, args, nullptr, 0, nullptr,
+                                    nullptr))
       SKIP("GnuPG is only required for live interoperability tests");
     try {
       setup();
@@ -141,9 +215,11 @@ TEST_CASE_METHOD(
     LiveGnuPG,
     "gpg_live/exported_public_key_matches_independent_gpg_ssh_export",
     "[gpg_live] [unit]") {
-  const char *args[] = {"gpg", "--export-ssh-key", fingerprint, NULL};
+  const char *args[] = {gpg_exe,         "--homedir",
+                        gpg_homedir_arg, "--export-ssh-key",
+                        fingerprint,     NULL};
   char output[2048];
-  REQUIRE((platform_execute_subprocess("gpg", args, output, sizeof(output),
+  REQUIRE((platform_execute_subprocess(gpg_exe, args, output, sizeof(output),
                                        NULL, NULL)) == (0));
   REQUIRE((strncmp(output, "ssh-ed25519 ", 12)) == (0));
   char *end = strchr(output + 12, ' ');
@@ -206,18 +282,21 @@ TEST_CASE_METHOD(
     "real_armored_keys_parse_to_the_same_public_key_and_a_usable_ed25519_seed",
     "[gpg_live] [unit]") {
   char armor[8192];
-  const char *pubargs[] = {"gpg",      "--batch",   "--armor",
-                           "--export", fingerprint, NULL};
-  REQUIRE((platform_execute_subprocess("gpg", pubargs, armor, sizeof(armor),
+  const char *pubargs[] = {gpg_exe,   "--homedir", gpg_homedir_arg, "--batch",
+                           "--armor", "--export",  fingerprint,     NULL};
+  REQUIRE((platform_execute_subprocess(gpg_exe, pubargs, armor, sizeof(armor),
                                        NULL, NULL)) == (0));
   uint8_t exported[32], parsed[32], secret_public[32], seed[32];
   REQUIRE((gpg_get_public_key(fingerprint, exported, NULL)) == (0));
   REQUIRE((openpgp_parse_armored_pubkey(armor, parsed)) == (ASCIICHAT_OK));
   REQUIRE(std::memcmp((parsed), (exported), (32)) == 0);
-  const char *secargs[] = {
-      "gpg", "--batch", "--pinentry-mode",      "loopback",  "--passphrase",
-      "",    "--armor", "--export-secret-keys", fingerprint, NULL};
-  REQUIRE((platform_execute_subprocess("gpg", secargs, armor, sizeof(armor),
+  const char *secargs[] = {gpg_exe,           "--homedir",
+                           gpg_homedir_arg,   "--batch",
+                           "--pinentry-mode", "loopback",
+                           "--passphrase",    "",
+                           "--armor",         "--export-secret-keys",
+                           fingerprint,       NULL};
+  REQUIRE((platform_execute_subprocess(gpg_exe, secargs, armor, sizeof(armor),
                                        NULL, NULL)) == (0));
   REQUIRE((openpgp_parse_armored_seckey(armor, secret_public, seed)) ==
           (ASCIICHAT_OK));
@@ -616,10 +695,10 @@ TEST_CASE_METHOD(
   uint8_t expected[32], actual[32];
   char grip[41];
   REQUIRE((gpg_get_public_key(fingerprint, expected, grip)) == (0));
-  const char *stop[] = {"gpgconf", "--homedir", directory,
-                        "--kill",  "gpg-agent", NULL};
-  REQUIRE((platform_execute_subprocess("gpgconf", stop, NULL, 0, NULL, NULL)) ==
-          (0));
+  const char *stop[] = {gpgconf_exe, "--homedir", gpg_homedir_arg,
+                        "--kill",    "gpg-agent", NULL};
+  REQUIRE((platform_execute_subprocess(gpgconf_exe, stop, NULL, 0, NULL,
+                                       NULL)) == (0));
   for (unsigned attempt = 0; attempt < 100 && gpg_agent_is_available();
        ++attempt)
     platform_sleep_us(10000);

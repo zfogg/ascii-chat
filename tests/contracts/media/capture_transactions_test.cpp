@@ -115,3 +115,43 @@ TEST_CASE_METHOD(
     "[capture_transactions] [contract]") {
   capture_transactions_test_file_audio_selection_and_bounded_reads_use_the_selected_source();
 }
+extern "C" void
+capture_transactions_test_partial_lock_and_tracker_failures_release_resources_and_allow_fresh_initialization(
+    void);
+TEST_CASE_METHOD(
+    ContractFixture,
+    "capture_transactions/"
+    "partial_lock_and_tracker_failures_release_resources_and_allow_fresh_"
+    "initialization",
+    "[capture_transactions] [contract]") {
+  capture_transactions_test_partial_lock_and_tracker_failures_release_resources_and_allow_fresh_initialization();
+}
+extern "C" void
+capture_transactions_test_initial_seek_is_best_effort_and_success_resets_frame_timing(
+    void);
+TEST_CASE_METHOD(ContractFixture,
+                 "capture_transactions/"
+                 "initial_seek_is_best_effort_and_success_resets_frame_timing",
+                 "[capture_transactions] [contract]") {
+  capture_transactions_test_initial_seek_is_best_effort_and_success_resets_frame_timing();
+}
+extern "C" void
+capture_transactions_test_failed_loader_start_leaves_current_media_usable_and_later_open_can_retry(
+    void);
+TEST_CASE_METHOD(
+    ContractFixture,
+    "capture_transactions/"
+    "failed_loader_start_leaves_current_media_usable_and_later_open_can_retry",
+    "[capture_transactions] [contract]") {
+  capture_transactions_test_failed_loader_start_leaves_current_media_usable_and_later_open_can_retry();
+}
+extern "C" void
+capture_transactions_test_failed_loader_join_retains_capture_for_a_later_cleanup_attempt(
+    void);
+TEST_CASE_METHOD(
+    ContractFixture,
+    "capture_transactions/"
+    "failed_loader_join_retains_capture_for_a_later_cleanup_attempt",
+    "[capture_transactions] [contract]") {
+  capture_transactions_test_failed_loader_join_retains_capture_for_a_later_cleanup_attempt();
+}
