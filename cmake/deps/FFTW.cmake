@@ -1,9 +1,13 @@
 # Cross builds (and Intel macOS without Homebrew FFTW) must not depend on a
 # host FFTW installation.
-if(USE_MUSL
-   OR IOS
-   OR EMSCRIPTEN
-   OR (APPLE
+if(
+  USE_MUSL
+  OR
+  IOS
+  OR
+  EMSCRIPTEN
+  OR
+  (APPLE
        AND CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64"
        AND NOT EXISTS "/usr/local/opt/fftw/lib/libfftw3.a"))
   include(FetchContent)
