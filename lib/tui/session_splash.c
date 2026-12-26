@@ -36,6 +36,13 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
   snprintf(tagline_with_version, sizeof(tagline_with_version),
            "Video chat in your terminal + %s", ASCII_CHAT_VERSION_STRING);
   const char *tagline = tagline_with_version;
+#ifdef PLATFORM_IOS
+  const int splash_rows = 8 + (ctx->update_notification[0] != '\0' ? 1 : 0);
+  int splash_top = (term_size.rows - splash_rows) / 2 + 1;
+  if (splash_top > 1) {
+    frame_buffer_printf(buf, "\033[%d;1H", splash_top);
+  }
+#endif
   frame_buffer_render_divider(buf, term_size.cols - 1, unicode,
                               ctx->use_colors);
   invitation_render_logo(buf, term_size.cols - 1,
