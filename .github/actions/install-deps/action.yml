@@ -773,6 +773,11 @@ runs:
         if [ -d "${BREW_PREFIX}/opt/llvm/bin" ]; then
           export PATH="${BREW_PREFIX}/opt/llvm/bin:$PATH"
         fi
+        # Keep mozilla-actions/sccache-action's sccache ahead of Homebrew's sccache
+        # so post-job cleanup stats never hit a client/server version mismatch.
+        if [ -n "${SCCACHE_PATH:-}" ] && [ -d "${SCCACHE_PATH}" ]; then
+          export PATH="${SCCACHE_PATH}:$PATH"
+        fi
 
         export PKG_CONFIG_LIBS="portaudio-2.0 libzstd libsodium"
         export PKG_CONFIG_PATH="${BREW_PREFIX}/lib/pkgconfig:${BREW_PREFIX}/share/pkgconfig"
