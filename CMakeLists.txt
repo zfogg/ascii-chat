@@ -166,6 +166,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/compilers/CacheLauncher.cmake)
 # This codebase has no C++ module units. Avoid scheduling module dependency
 # scans for ordinary C++ sources, which fail on the Windows Clang toolchain.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+set(CMAKE_CXX_MODULE_STD OFF)
 
 # =============================================================================
 # Post-project() Config (code that must be run after project())
