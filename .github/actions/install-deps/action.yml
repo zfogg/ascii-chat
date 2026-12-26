@@ -292,19 +292,12 @@ runs:
           echo "Skipping full install-deps.sh to avoid multi-hour source builds (e.g. llvm/cmake)."
           export HOMEBREW_NO_AUTO_UPDATE=1
           export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
-          for pair in \
-            "cmake:cmake" \
-            "ninja:ninja" \
-            "pkg-config:pkg-config" \
-            "nasm:nasm" \
-            "gperf:gperf" \
-            "autoconf:autoconf" \
-            "automake:automake" \
-            "glibtool:libtool"; do
-            cmd="${pair%%:*}"
-            pkg="${pair##*:}"
-            if ! command -v "$cmd" >/dev/null 2>&1; then
-              echo "Installing missing build tool: $pkg"
+          for pkg in \
+            nasm gperf automake \
+            portaudio opus fftw miniupnpc libnatpmp pcre2 libwebsockets libuv \
+            freetype fontconfig libassuan libgpg-error yyjson libvterm expat mimalloc abseil; do
+            if ! brew list --formula "$pkg" >/dev/null 2>&1; then
+              echo "Installing missing formula: $pkg"
               brew install "$pkg" || true
             fi
           done
