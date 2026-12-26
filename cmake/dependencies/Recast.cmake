@@ -134,6 +134,9 @@ if(NOT RECAST_NATIVE_BINARY
       endif()
     endforeach()
   endif()
+  if(APPLE)
+    string(APPEND _recast_host_link_flags " -lc++ -lc++abi")
+  endif()
   set(_recast_host_build_command "${CMAKE_COMMAND}" --build "<BINARY_DIR>"
       --target recast)
   set(_recast_llvm_args)
