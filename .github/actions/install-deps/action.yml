@@ -294,7 +294,7 @@ runs:
           export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
           for pkg in \
             nasm gperf automake \
-            portaudio opus miniupnpc libnatpmp pcre2 libuv \
+            portaudio opus x264 x265 miniupnpc libnatpmp pcre2 libuv \
             freetype fontconfig libassuan libgpg-error yyjson libvterm expat; do
             if ! brew list --formula "$pkg" >/dev/null 2>&1; then
               echo "Installing missing formula: $pkg"
