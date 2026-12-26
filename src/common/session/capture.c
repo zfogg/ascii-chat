@@ -43,6 +43,54 @@
 #include <ascii-chat/util/fps.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/video/face_follow_image.h>
+
+typedef struct {
+  void *(*malloc_fn)(size_t size);
+  void *(*calloc_fn)(size_t count, size_t size);
+  int (*mutex_init)(mutex_t *mutex, const char *name);
+  media_source_t *(*source_create)(media_source_type_t type, const char *path);
+  media_source_t *(*source_create_interruptible)(media_source_type_t type,
+                                                 const char *path,
+                                                 bool (*cancel)(void *),
+                                                 void *data);
+  void (*source_destroy)(media_source_t *source);
+  asciichat_error_t (*source_start_video)(media_source_t *source);
+  bool (*source_has_audio)(media_source_t *source);
+  size_t (*source_read_audio)(media_source_t *source, float *out, size_t count);
+  asciichat_error_t (*source_seek)(media_source_t *source, double position);
+  asciichat_error_t (*audio_stop_duplex)(audio_context_t *audio);
+  asciichat_error_t (*audio_start_duplex)(audio_context_t *audio);
+  int (*thread_create)(platform_thread_t *thread, const char *name,
+                       void *(*worker)(void *), void *arg);
+  int (*thread_join)(platform_thread_t *thread, void **result);
+} capture_ops_t;
+
+static void *capture_default_malloc(size_t size) {
+  return SAFE_MALLOC(size, void *);
+}
+
+static void *capture_default_calloc(size_t count, size_t size) {
+  return SAFE_CALLOC(count, size, void *);
+}
+
+static const capture_ops_t g_default_capture_ops = {
+    .malloc_fn = capture_default_malloc,
+    .calloc_fn = capture_default_calloc,
+    .mutex_init = mutex_init,
+    .source_create = media_source_create,
+    .source_create_interruptible = media_source_create_interruptible,
+    .source_destroy = media_source_destroy,
+    .source_start_video = media_source_start_video,
+    .source_has_audio = media_source_has_audio,
+    .source_read_audio = media_source_read_audio,
+    .source_seek = media_source_seek,
+    .audio_stop_duplex = audio_stop_duplex,
+    .audio_start_duplex = audio_start_duplex,
+    .thread_create = platform_thread_create,
+    .thread_join = thread_join,
+};
+
+static const capture_ops_t *g_capture_ops = &g_default_capture_ops;
 #include <ascii-chat/video/rgba/image.h>
 #include <options/options.h>
 
@@ -280,7 +328,7 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps) {
   // Network modes don't capture media - create minimal context for
   // keyboard/audio only
   session_capture_ctx_t *ctx =
-      SAFE_CALLOC(1, sizeof(session_capture_ctx_t), session_capture_ctx_t *);
+      g_capture_ops->calloc_fn(1, sizeof(session_capture_ctx_t));
   if (!ctx) {
     return NULL;
   }
@@ -295,7 +343,8 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps) {
 
   // Initialize minimal FPS tracker (won't be used but keep structure
   // consistent)
-  char *tracker_name = SAFE_MALLOC(CAPTURE_TRACKER_NAME_BUFFER_SIZE, char *);
+  char *tracker_name =
+      g_capture_ops->malloc_fn(CAPTURE_TRACKER_NAME_BUFFER_SIZE);
   if (!tracker_name) {
     SAFE_FREE(ctx);
     return NULL;
@@ -358,15 +407,15 @@ session_capture_create(const session_capture_config_t *config) {
 
   // Allocate context
   session_capture_ctx_t *ctx =
-      SAFE_CALLOC(1, sizeof(session_capture_ctx_t), session_capture_ctx_t *);
+      g_capture_ops->calloc_fn(1, sizeof(session_capture_ctx_t));
 
   if (!ctx)
     return NULL;
-  if (mutex_init(&ctx->source_mutex, "capture_source") != 0) {
+  if (g_capture_ops->mutex_init(&ctx->source_mutex, "capture_source") != 0) {
     SAFE_FREE(ctx);
     return NULL;
   }
-  if (mutex_init(&ctx->load_mutex, "capture_load") != 0) {
+  if (g_capture_ops->mutex_init(&ctx->load_mutex, "capture_load") != 0) {
     mutex_destroy(&ctx->source_mutex);
     SAFE_FREE(ctx);
     return NULL;
@@ -405,8 +454,8 @@ session_capture_create(const session_capture_config_t *config) {
 
   // Create media source from config type and path
   asciichat_errno_scope_t create_scope = errno_checkpoint();
-  ctx->source = media_source_create_interruptible(config->type, config->path,
-                                                  playback_cancelled, ctx);
+  ctx->source = g_capture_ops->source_create_interruptible(
+      config->type, config->path, playback_cancelled, ctx);
 
   if (!ctx->source) {
     // Preserve existing error if set, otherwise set generic error
@@ -428,8 +477,8 @@ session_capture_create(const session_capture_config_t *config) {
     return NULL;
   }
 
-  if (media_source_start_video(ctx->source) != ASCIICHAT_OK) {
-    media_source_destroy(ctx->source);
+  if (g_capture_ops->source_start_video(ctx->source) != ASCIICHAT_OK) {
+    g_capture_ops->source_destroy(ctx->source);
     if (ctx->media_locks_ready) {
       mutex_destroy(&ctx->load_mutex);
       mutex_destroy(&ctx->source_mutex);
@@ -465,7 +514,7 @@ session_capture_create(const session_capture_config_t *config) {
 
   // Detect if media source has audio
   if (ctx->audio_enabled && ctx->source) {
-    ctx->file_has_audio = media_source_has_audio(ctx->source);
+    ctx->file_has_audio = g_capture_ops->source_has_audio(ctx->source);
     if (ctx->file_has_audio) {
       ctx->using_file_audio = true;
       log_info("Audio capture enabled: using file audio");
@@ -498,7 +547,7 @@ session_capture_create(const session_capture_config_t *config) {
   if (config->initial_seek_timestamp > 0.0) {
     log_debug("Seeking to %.2f seconds", config->initial_seek_timestamp);
     asciichat_error_t seek_err =
-        media_source_seek(ctx->source, config->initial_seek_timestamp);
+        g_capture_ops->source_seek(ctx->source, config->initial_seek_timestamp);
     if (seek_err != ASCIICHAT_OK) {
       log_warn("Failed to seek to %.2f seconds: %d",
                config->initial_seek_timestamp, seek_err);
@@ -519,9 +568,10 @@ session_capture_create(const session_capture_config_t *config) {
   // Initialize FPS tracker
   // Note: Must allocate tracker_name on heap since fps_init stores a pointer to
   // it
-  char *tracker_name = SAFE_MALLOC(CAPTURE_TRACKER_NAME_BUFFER_SIZE, char *);
+  char *tracker_name =
+      g_capture_ops->malloc_fn(CAPTURE_TRACKER_NAME_BUFFER_SIZE);
   if (!tracker_name) {
-    media_source_destroy(ctx->source);
+    g_capture_ops->source_destroy(ctx->source);
     if (ctx->media_locks_ready) {
       mutex_destroy(&ctx->load_mutex);
       mutex_destroy(&ctx->source_mutex);
@@ -550,7 +600,7 @@ void session_capture_destroy(session_capture_ctx_t *ctx) {
   if (ctx->loader_created) {
     atomic_store_bool(&ctx->load_cancel, true);
     ASCII_OTEL_SCOPE(MEDIA_TRANSITION_COMMIT);
-    if (thread_join(&ctx->loader, NULL) != 0) {
+    if (g_capture_ops->thread_join(&ctx->loader, NULL) != 0) {
       log_error("Cannot join media loader; retaining capture resources");
       return;
     }
@@ -561,7 +611,7 @@ void session_capture_destroy(session_capture_ctx_t *ctx) {
   if (ctx->initial_frame)
     image_destroy(ctx->initial_frame);
   if (ctx->loaded_source) {
-    media_source_destroy(ctx->loaded_source);
+    g_capture_ops->source_destroy(ctx->loaded_source);
     ctx->loaded_source = NULL;
   }
   if (ctx->media_locks_ready) {
@@ -569,7 +619,7 @@ void session_capture_destroy(session_capture_ctx_t *ctx) {
     mutex_destroy(&ctx->source_mutex);
   }
   if (ctx->webcam_source)
-    media_source_destroy(ctx->webcam_source);
+    g_capture_ops->source_destroy(ctx->webcam_source);
   if (ctx->last_media_frame)
     image_destroy(ctx->last_media_frame);
   if (ctx->empty_frame)
@@ -578,7 +628,7 @@ void session_capture_destroy(session_capture_ctx_t *ctx) {
   ctx->face_follow = NULL;
   // Destroy media source
   if (ctx->source) {
-    media_source_destroy(ctx->source);
+    g_capture_ops->source_destroy(ctx->source);
     ctx->source = NULL;
   }
 
@@ -616,14 +666,14 @@ static void *load_media_worker(void *data) {
   ASCII_OTEL_SCOPE(MEDIA_TRANSITION_LOAD);
   session_capture_ctx_t *ctx = data;
   asciichat_errno_scope_t scope = errno_scope_begin();
-  media_source_t *source = media_source_create_interruptible(
+  media_source_t *source = g_capture_ops->source_create_interruptible(
       MEDIA_SOURCE_FILE, ctx->load_path, load_cancelled, ctx);
   if (source) {
     media_source_set_exit_callback(source, load_cancelled, ctx);
     media_source_set_loop(source, GET_OPTION(media_loop) &&
                                       ctx->load_playlist.count <= 1);
-    if (media_source_start_video(source) != ASCIICHAT_OK) {
-      media_source_destroy(source);
+    if (g_capture_ops->source_start_video(source) != ASCIICHAT_OK) {
+      g_capture_ops->source_destroy(source);
       source = NULL;
     }
   }
@@ -647,7 +697,7 @@ static void *load_media_worker(void *data) {
       platform_sleep_ms(1);
     }
     if (!first) {
-      media_source_destroy(source);
+      g_capture_ops->source_destroy(source);
       source = NULL;
     }
   }
@@ -725,8 +775,8 @@ static asciichat_error_t capture_load_playlist(session_capture_ctx_t *ctx,
     mutex_unlock(&ctx->load_mutex);
     return progress;
   }
-  if (platform_thread_create(&ctx->loader, "media_open", load_media_worker,
-                             ctx) != 0) {
+  if (g_capture_ops->thread_create(&ctx->loader, "media_open",
+                                   load_media_worker, ctx) != 0) {
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
     media_playlist_destroy(&ctx->load_playlist);
     mutex_unlock(&ctx->load_mutex);
@@ -775,7 +825,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
   }
   // Media replacement must not inherit a discarded frame's sampling decision.
   ASCII_OTEL_SCOPE_PARENT(MEDIA_TRANSITION_COMMIT, &(const gotel_context_t){0});
-  if (thread_join(&ctx->loader, NULL) != 0) {
+  if (g_capture_ops->thread_join(&ctx->loader, NULL) != 0) {
     mutex_unlock(&ctx->load_mutex);
     log_error("Cannot join media loader; deferring replacement");
     return;
@@ -806,7 +856,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
     if (first)
       image_destroy(first);
     if (replacement)
-      media_source_destroy(replacement);
+      g_capture_ops->source_destroy(replacement);
     if (!cancelled)
       NOTICE(WARNING, "MEDIA COULD NOT BE OPENED", "%s", failure);
     media_playlist_destroy(&loaded_playlist);
@@ -814,19 +864,19 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
     return;
   }
   audio_context_t *audio = atomic_ptr_load(&ctx->audio_ctx);
-  if (audio && audio_stop_duplex(audio) != ASCIICHAT_OK) {
+  if (audio && g_capture_ops->audio_stop_duplex(audio) != ASCIICHAT_OK) {
     ascii_otel_ui_usage("media_input_prompt", "load_failed", 0);
     ctx->advance_failed |= automatic;
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
     if (first)
       image_destroy(first);
-    media_source_destroy(replacement);
+    g_capture_ops->source_destroy(replacement);
     LOG_ERRNO_IF_SET("Cannot stop audio for media replacement");
     media_playlist_destroy(&loaded_playlist);
     CLEAR_ERRNO();
     return;
   }
-  bool has_audio = media_source_has_audio(replacement);
+  bool has_audio = g_capture_ops->source_has_audio(replacement);
   media_source_set_exit_callback(replacement, playback_cancelled, ctx);
   if (audio) {
     media_source_t *old_audio_source = audio->capture_media_source;
@@ -840,7 +890,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
     audio_flush_playback_buffers(audio);
     if (audio->capture_buffer)
       audio_ring_buffer_clear(audio->capture_buffer);
-    if (audio_start_duplex(audio) != ASCIICHAT_OK) {
+    if (g_capture_ops->audio_start_duplex(audio) != ASCIICHAT_OK) {
       ascii_otel_ui_usage("media_input_prompt", "load_failed", 0);
       ctx->advance_failed |= automatic;
       ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
@@ -850,7 +900,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
       CLEAR_ERRNO();
       if (first)
         image_destroy(first);
-      if (audio_stop_duplex(audio) != ASCIICHAT_OK) {
+      if (g_capture_ops->audio_stop_duplex(audio) != ASCIICHAT_OK) {
         /* A live worker may still borrow replacement; retain it until teardown.
          */
         mutex_lock(&ctx->load_mutex);
@@ -862,8 +912,8 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
       }
       audio->capture_media_source = old_audio_source;
       audio->playback_only = old_playback_only;
-      media_source_destroy(replacement);
-      if (audio_start_duplex(audio) != ASCIICHAT_OK) {
+      g_capture_ops->source_destroy(replacement);
+      if (g_capture_ops->audio_start_duplex(audio) != ASCIICHAT_OK) {
         LOG_ERRNO_IF_SET("Cannot restore previous audio");
         CLEAR_ERRNO();
       }
@@ -926,7 +976,7 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
     ctx->saved_monitor_media = audio->monitor_local_media;
   }
   if (previous)
-    media_source_destroy(previous);
+    g_capture_ops->source_destroy(previous);
   bool url = strstr(path, "://") != NULL;
   options_set_bool("media_input", true);
   options_set_string("media_url", url ? path : "");
@@ -1006,7 +1056,7 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
       media_source_pause(ctx->source);
     }
     audio_context_t *audio = atomic_ptr_load(&ctx->audio_ctx);
-    if (audio && audio_stop_duplex(audio) == ASCIICHAT_OK) {
+    if (audio && g_capture_ops->audio_stop_duplex(audio) == ASCIICHAT_OK) {
       if (leaving) {
         ctx->saved_audio_source = audio->capture_media_source;
         ctx->saved_playback_only = audio->playback_only;
@@ -1022,7 +1072,7 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
       }
       if (audio->capture_buffer)
         audio_ring_buffer_clear(audio->capture_buffer);
-      if (audio_start_duplex(audio) != ASCIICHAT_OK) {
+      if (g_capture_ops->audio_start_duplex(audio) != ASCIICHAT_OK) {
         LOG_ERRNO_IF_SET("Failed to switch audio input");
         CLEAR_ERRNO();
       }
@@ -1042,10 +1092,11 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
   bool alternate = atomic_load_bool(&ctx->non_media_active);
   if (alternate && !ctx->webcam_attempted) {
     ctx->webcam_attempted = true;
-    ctx->webcam_source = media_source_create(MEDIA_SOURCE_WEBCAM, NULL);
+    ctx->webcam_source =
+        g_capture_ops->source_create(MEDIA_SOURCE_WEBCAM, NULL);
     if (ctx->webcam_source &&
-        media_source_start_video(ctx->webcam_source) != ASCIICHAT_OK) {
-      media_source_destroy(ctx->webcam_source);
+        g_capture_ops->source_start_video(ctx->webcam_source) != ASCIICHAT_OK) {
+      g_capture_ops->source_destroy(ctx->webcam_source);
       ctx->webcam_source = NULL;
     }
     if (!ctx->webcam_source) {
@@ -1330,7 +1381,7 @@ static size_t capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
   // If using file audio, read from media source
   if (ctx->using_file_audio && ctx->source &&
       !atomic_load_bool(&ctx->non_media_active)) {
-    return media_source_read_audio(ctx->source, buffer, num_samples);
+    return g_capture_ops->source_read_audio(ctx->source, buffer, num_samples);
   }
 
   // If using microphone fallback, read from mic context

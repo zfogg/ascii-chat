@@ -116,40 +116,24 @@ static int transaction_thread_join(platform_thread_t *thread, void **result) {
   }
   return 0;
 }
-#define media_source_create transaction_source_create
-#define media_source_create_interruptible                                      \
-  transaction_source_create_interruptible
-#define media_source_destroy transaction_source_destroy
-#define media_source_start_video transaction_video_start
-#define media_source_has_audio transaction_has_audio
-#define media_source_read_audio transaction_audio_read
-#define audio_stop_duplex transaction_audio_stop
-#define audio_start_duplex transaction_audio_start
-#define platform_thread_create transaction_thread_create
-#define thread_join transaction_thread_join
-#define mutex_init transaction_mutex
-#define media_source_seek transaction_seek
-#pragma push_macro("SAFE_MALLOC")
-#pragma push_macro("SAFE_CALLOC")
-#undef SAFE_MALLOC
-#undef SAFE_CALLOC
-#define SAFE_MALLOC(size, type) ((type)transaction_malloc(size))
-#define SAFE_CALLOC(count, size, type) ((type)transaction_calloc(count, size))
 #include "../../../src/common/session/capture.c"
-#pragma pop_macro("SAFE_CALLOC")
-#pragma pop_macro("SAFE_MALLOC")
-#undef mutex_init
-#undef media_source_seek
-#undef media_source_create
-#undef media_source_create_interruptible
-#undef media_source_destroy
-#undef media_source_start_video
-#undef media_source_has_audio
-#undef media_source_read_audio
-#undef audio_stop_duplex
-#undef audio_start_duplex
-#undef platform_thread_create
-#undef thread_join
+
+static const capture_ops_t fake_capture_ops = {
+    .malloc_fn = transaction_malloc,
+    .calloc_fn = transaction_calloc,
+    .mutex_init = transaction_mutex,
+    .source_create = transaction_source_create,
+    .source_create_interruptible = transaction_source_create_interruptible,
+    .source_destroy = transaction_source_destroy,
+    .source_start_video = transaction_video_start,
+    .source_has_audio = transaction_has_audio,
+    .source_read_audio = transaction_audio_read,
+    .source_seek = transaction_seek,
+    .audio_stop_duplex = transaction_audio_stop,
+    .audio_start_duplex = transaction_audio_start,
+    .thread_create = transaction_thread_create,
+    .thread_join = transaction_thread_join,
+};
 
 static char first_path[PLATFORM_MAX_PATH_LENGTH],
     second_path[PLATFORM_MAX_PATH_LENGTH];
@@ -172,6 +156,7 @@ static void transaction_file(char *path, rgb_pixel_t color) {
   REQUIRE((fclose(file)) == (0));
 }
 void media_capture_transactions_test_transaction_setup(void) {
+  g_capture_ops = &fake_capture_ops;
   log_init(NULL, LOG_DEV, false, false);
   log_set_terminal_output(false);
   errno_suppress(true);
@@ -188,6 +173,7 @@ void media_capture_transactions_test_transaction_setup(void) {
   transaction_file(second_path, (rgb_pixel_t){0, 0, 255});
 }
 void media_capture_transactions_test_transaction_teardown(void) {
+  g_capture_ops = &g_default_capture_ops;
   stop_failure_at = start_failure_at = 0;
   join_failures = 0;
   mutex_calls = mutex_failure_at = seek_calls = 0;
