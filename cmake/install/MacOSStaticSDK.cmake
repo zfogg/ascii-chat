@@ -63,13 +63,15 @@ foreach(_dep_target IN ITEMS libassuan libgpg-error libgpg_error)
     endif()
   endif()
 endforeach()
-# Homebrew's libgpg-error.a is built with NLS and depends on gettext's libintl.a.
+# Homebrew's libgpg-error.a is built with NLS and depends on gettext's
+# libintl.a.
 find_library(
   _sdk_intl_archive
   NAMES libintl.a
-  HINTS /opt/homebrew/opt/gettext/lib /usr/local/opt/gettext/lib
-  NO_DEFAULT_PATH)
-if(_sdk_intl_archive AND _sdk_intl_archive MATCHES "\\.a$" AND EXISTS "${_sdk_intl_archive}")
+  HINTS /opt/homebrew/opt/gettext/lib /usr/local/opt/gettext/lib NO_DEFAULT_PATH
+)
+if(_sdk_intl_archive
+   AND _sdk_intl_archive MATCHES "\\.a$" AND EXISTS "${_sdk_intl_archive}")
   list(APPEND _sdk_archives "${_sdk_intl_archive}")
 endif()
 set(_sdk_archives "$<REMOVE_DUPLICATES:${_sdk_archives}>")
