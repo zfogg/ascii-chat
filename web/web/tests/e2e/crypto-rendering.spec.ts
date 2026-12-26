@@ -1,23 +1,18 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { expect, type Page, test } from "@playwright/test";
+import { type ChildProcess, spawn } from "node:child_process";
 import * as dgram from "node:dgram";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
-import {
-  expectMeaningful60Fps,
-  getRandomPort,
-  ServerFixture,
-  waitForPort,
-} from "./server-fixture";
+import { expectMeaningful60Fps, getRandomPort, ServerFixture, waitForPort } from "./server-fixture";
 
 const PASSWORD = "crypto-e2e-password";
 
 function binaryPath(): string {
   return path.resolve(
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-      path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
+    process.env["ASCII_CHAT_TEST_BINARY"]
+      || path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
   );
 }
 
@@ -34,8 +29,9 @@ async function unusedTcpPorts(count: number): Promise<number[]> {
   );
   const ports = servers.map((server) => {
     const address = server.address();
-    if (!address || typeof address === "string")
+    if (!address || typeof address === "string") {
       throw new Error("Could not reserve a TCP port");
+    }
     return address.port;
   });
   await Promise.all(
@@ -44,17 +40,6 @@ async function unusedTcpPorts(count: number): Promise<number[]> {
     ),
   );
   return ports;
-}
-
-async function unusedUdpPort(): Promise<number> {
-  const socket = dgram.createSocket("udp4");
-  await new Promise<void>((resolve, reject) => {
-    socket.once("error", reject);
-    socket.bind(0, "127.0.0.1", resolve);
-  });
-  const address = socket.address();
-  await new Promise<void>((resolve) => socket.close(() => resolve()));
-  return address.port;
 }
 
 function run(command: string, args: string[]): Promise<string> {
@@ -67,8 +52,7 @@ function run(command: string, args: string[]): Promise<string> {
     child.once("exit", (code) =>
       code === 0
         ? resolve(output.trim())
-        : reject(new Error(`${command} exited ${code}: ${output}`)),
-    );
+        : reject(new Error(`${command} exited ${code}: ${output}`)));
   });
 }
 
@@ -80,6 +64,37 @@ async function dockerNetworkIp(network: string): Promise<string> {
   const subnet = parsed[0]?.IPAM.Config[0]?.Subnet;
   if (!subnet) throw new Error(`Docker network ${network} has no subnet`);
   return `${subnet.split(".").slice(0, 3).join(".")}.10`;
+}
+
+async function unusedTransportPort(): Promise<number> {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const port = 20_000 + Math.floor(Math.random() * 10_000);
+    const tcp = net.createServer();
+    const udp = dgram.createSocket("udp4");
+    try {
+      await new Promise<void>((resolve, reject) => {
+        tcp.once("error", reject);
+        tcp.listen(port, "127.0.0.1", resolve);
+      });
+      await new Promise<void>((resolve, reject) => {
+        udp.once("error", reject);
+        udp.bind(port, "127.0.0.1", resolve);
+      });
+      return port;
+    } catch {
+      // Windows may reserve a port for one protocol but not the other.
+    } finally {
+      if (tcp.listening) {
+        await new Promise<void>((resolve) => tcp.close(() => resolve()));
+      }
+      try {
+        udp.close();
+      } catch {
+        // The UDP socket may never have bound after the TCP probe failed.
+      }
+    }
+  }
+  throw new Error("Could not reserve a shared TCP/UDP host port");
 }
 
 async function stopProcess(child: ChildProcess | undefined): Promise<void> {
@@ -133,10 +148,11 @@ class LoggedProcess {
     while (Date.now() < deadline) {
       const match = this.logs.match(pattern);
       if (match) return match;
-      if (this.child.exitCode !== null)
+      if (this.child.exitCode !== null) {
         throw new Error(
           `ascii-chat exited ${this.child.exitCode}:\n${this.logs}`,
         );
+      }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     throw new Error(`Timed out waiting for ${pattern}:\n${this.logs}`);
@@ -165,12 +181,12 @@ async function seedCryptoSettings(
         password: settings.password || "",
         privateKeys: settings.identity
           ? [
-              {
-                id: "e2e-identity",
-                name: "E2E identity",
-                contents: settings.identity,
-              },
-            ]
+            {
+              id: "e2e-identity",
+              name: "E2E identity",
+              contents: settings.identity,
+            },
+          ]
           : [],
         activePrivateKeyId: settings.identity ? "e2e-identity" : null,
         verificationKeys: [
@@ -226,22 +242,19 @@ async function runCryptoRenderCase(
   const clientKey = path.join(fixtureKeys, "client-identity");
   const rejectedKey = path.join(fixtureKeys, "rejected-identity");
   const serverKey = path.join(fixtureKeys, "server-identity");
-  const browserIdentity =
-    authCase === "unauthorized-key" && mode === "client"
-      ? fs.readFileSync(rejectedKey, "utf8")
-      : authCase !== "password"
-        ? fs.readFileSync(clientKey, "utf8")
-        : "";
-  const browserServerPublicKey =
-    authCase === "unauthorized-key" && mode === "discovery"
-      ? fs.readFileSync(`${rejectedKey}.pub`, "utf8")
-      : fs.readFileSync(`${serverKey}.pub`, "utf8");
+  const browserIdentity = authCase === "unauthorized-key" && mode === "client"
+    ? fs.readFileSync(rejectedKey, "utf8")
+    : authCase !== "password"
+    ? fs.readFileSync(clientKey, "utf8")
+    : "";
+  const browserServerPublicKey = authCase === "unauthorized-key" && mode === "discovery"
+    ? fs.readFileSync(`${rejectedKey}.pub`, "utf8")
+    : fs.readFileSync(`${serverKey}.pub`, "utf8");
   const rejected = authCase === "unauthorized-key";
   const password = authCase === "password" ? PASSWORD : undefined;
-  const serverAuthArgs =
-    authCase === "password"
-      ? ["--password", PASSWORD]
-      : ["--client-keys", `${clientKey}.pub`];
+  const serverAuthArgs = authCase === "password"
+    ? ["--password", PASSWORD]
+    : ["--client-keys", `${clientKey}.pub`];
   let fixture: ServerFixture | undefined;
   let acds: LoggedProcess | undefined;
   let server: ServerFixture | undefined;
@@ -272,8 +285,10 @@ async function runCryptoRenderCase(
       const acdsWsPort = ports[1]!;
       const serverTcpPort = ports[2]!;
       const serverWsPort = ports[3]!;
-      const turnPort = await unusedUdpPort();
-      const relayStart = 52_000 + Math.floor(Math.random() * 11_000);
+      const turnPort = await unusedTransportPort();
+      // Keep the host relay range below Windows' commonly excluded 50k+ UDP
+      // ranges; Docker maps every relay port explicitly.
+      const relayStart = 30_000 + Math.floor(Math.random() * 10_000);
       const relayEnd = relayStart + 15;
       const subnetOctet = 20 + Math.floor(Math.random() * 200);
       const subnet = `10.252.${subnetOctet}.0/24`;
@@ -321,6 +336,8 @@ async function runCryptoRenderCase(
           String(acdsTcpPort),
           "--websocket-port",
           String(acdsWsPort),
+          "--database-password",
+          "FixtureOnly!7ChaCha",
           "--database",
           path.join(root, "acds.sqlite"),
           "--key",
@@ -422,22 +439,24 @@ async function runCryptoRenderCase(
       await run("docker", ["stop", container]).catch(() => "");
       await run("docker", ["rm", "--force", container]).catch(() => "");
     }
-    if (networkCreated)
+    if (networkCreated) {
       await run("docker", ["network", "rm", network]).catch(() => "");
+    }
     fs.rmSync(root, { recursive: true, force: true });
   }
 }
 
 for (const mode of ["client", "discovery"] as const) {
-  for (const authCase of [
-    "authorized-key",
-    "unauthorized-key",
-    "password",
-  ] as const) {
-    const outcome =
-      authCase === "unauthorized-key"
-        ? "rejects without rendering for 5s"
-        : "renders changing frames for 5s";
+  for (
+    const authCase of [
+      "authorized-key",
+      "unauthorized-key",
+      "password",
+    ] as const
+  ) {
+    const outcome = authCase === "unauthorized-key"
+      ? "rejects without rendering for 5s"
+      : "renders changing frames for 5s";
     test(`${mode} custom crypto ${authCase} ${outcome}`, async ({ page }) => {
       await runCryptoRenderCase(page, mode, authCase);
     });

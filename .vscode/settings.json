@@ -5,23 +5,7 @@
     "<C-f>": false,
     "<D-p>": false
   },
-  "editor.defaultFormatter": "xaver.clang-format",
+  "editor.defaultFormatter": "dprint.dprint",
   "editor.formatOnPaste": true,
-  "editor.formatOnSave": true,
-  "C_Cpp.formatting": "clangFormat",
-  "[cmake]": {
-    "editor.defaultFormatter": "KylinIdeTeam.cmake-intellisence"
-  },
-  "[markdown]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[json]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[yaml]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[github-actions-workflow]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  "editor.formatOnSave": true
 }

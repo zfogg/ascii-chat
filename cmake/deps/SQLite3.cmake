@@ -1,209 +1,263 @@
-# =============================================================================
-# SQLite3 Library Configuration
-# =============================================================================
-# Finds and configures SQLite3 database library
-#
-# SQLite3 is used for:
-#   - ACDS session storage
-#   - Rate limiting backend
-#
-# Build strategy:
-#   - For musl: Built from source in MuslDependencies.cmake
-#   - For vcpkg: Uses vcpkg-installed SQLite3
-#   - Otherwise: Uses system-installed SQLite3 via pkg-config or find_package
-#
-# Prerequisites (must be set before including this file):
-#   - USE_VCPKG: Whether using vcpkg
-#   - USE_MUSL: Whether using musl (skip system search if true)
-#   - VCPKG_ROOT, VCPKG_LIB_PATH, etc.: vcpkg config (if USE_VCPKG=ON)
-#
-# Outputs (variables set by this file):
-#   - SQLITE3_FOUND: Whether SQLite3 was found
-#   - SQLITE3_LIBRARIES: Libraries to link against
-#   - SQLITE3_INCLUDE_DIRS: Include directories
-# =============================================================================
+# The native CLI includes discovery-service even in the iOS build graph.
+# Native SQLite consumers and Gotel always share the same provider.
 
-# =============================================================================
-# iOS build: Use system SQLite3 (included in iOS SDK)
-# =============================================================================
-if(PLATFORM_IOS)
-    message(STATUS "Configuring ${BoldBlue}SQLite3${ColorReset} (iOS system library)...")
+set(ASCIICHAT_SQLITE3MC_VERSION 2.7.1)
+set(_sqlite3mc_release
+    sqlite3mc-${ASCIICHAT_SQLITE3MC_VERSION}-sqlite-3.54.1-amalgamation)
+set(_sqlite3mc_sha256
+    d6bc59678e015c5ac6d3ec5d7b657c351230b36c8052b185e446c9d52ba01af0)
+set(_sqlite3mc_cache
+    "${DEPENDENCY_CACHE_SRC_DIR}/sqlite3mc/${_sqlite3mc_release}")
+set(_sqlite3mc_archive "${_sqlite3mc_cache}/source.zip")
+set(_sqlite3mc_source "${_sqlite3mc_cache}/source")
+file(MAKE_DIRECTORY "${_sqlite3mc_cache}")
+function(_asciichat_prepare_sqlite3mc)
+  file(LOCK "${_sqlite3mc_cache}/populate.lock" GUARD FUNCTION TIMEOUT 120)
+  if(NOT EXISTS "${_sqlite3mc_archive}")
+    file(
+      DOWNLOAD
+      "https://github.com/utelle/SQLite3MultipleCiphers/releases/download/v${ASCIICHAT_SQLITE3MC_VERSION}/${_sqlite3mc_release}.zip"
+      "${_sqlite3mc_archive}.tmp"
+      EXPECTED_HASH
+      "SHA256=${_sqlite3mc_sha256}"
+      TLS_VERIFY
+      ON)
+    file(RENAME "${_sqlite3mc_archive}.tmp" "${_sqlite3mc_archive}")
+  endif()
+  file(SHA256 "${_sqlite3mc_archive}" _actual_hash)
+  if(NOT _actual_hash STREQUAL _sqlite3mc_sha256)
+    message(
+      FATAL_ERROR "SQLite3MC archive checksum mismatch: ${_sqlite3mc_archive}")
+  endif()
+  if(NOT EXISTS "${_sqlite3mc_source}/.ready")
+    file(ARCHIVE_EXTRACT INPUT "${_sqlite3mc_archive}" DESTINATION
+         "${_sqlite3mc_source}")
+    file(TOUCH "${_sqlite3mc_source}/.ready")
+  endif()
+endfunction()
+_asciichat_prepare_sqlite3mc()
 
-    # SQLite3 is included in iOS SDK, no build needed
-    # Find it via system paths
-    find_library(SQLITE3_LIBRARIES sqlite3)
-    find_path(SQLITE3_INCLUDE_DIRS sqlite3.h)
-
-    if(SQLITE3_LIBRARIES AND SQLITE3_INCLUDE_DIRS)
-        set(SQLITE3_FOUND TRUE)
-        message(STATUS "${BoldGreen}✓${ColorReset} SQLite3 found (iOS system library): ${SQLITE3_LIBRARIES}")
-    else()
-        message(FATAL_ERROR "SQLite3 not found in iOS SDK")
+# SQLite3MC recognizes raw key strings even through sqlite3_key(). For this
+# provider, the ChaCha20 API always treats its byte buffer as a passphrase.
+# Keep the change anchored to the reviewed upstream code and fail on drift.
+file(READ "${_sqlite3mc_source}/sqlite3mc_amalgamation.c" _sqlite3mc_code)
+set(_sqlite3mc_raw_key
+    [=[  int bypass = sqlite3mcExtractRawKey(userPassword, passwordLength,
+                                      keyOnly, KEYLENGTH_CHACHA20, SALTLENGTH_CHACHA20,
+                                      chacha20Cipher->m_key, chacha20Cipher->m_salt, &rc);]=]
+)
+string(FIND "${_sqlite3mc_code}" "${_sqlite3mc_raw_key}"
+       _sqlite3mc_raw_key_offset)
+if(_sqlite3mc_raw_key_offset LESS 0)
+  message(FATAL_ERROR "SQLite3MC ChaCha20 passphrase patch no longer applies")
+endif()
+string(REPLACE "${_sqlite3mc_raw_key}" "  int bypass = 0;" _sqlite3mc_code
+       "${_sqlite3mc_code}")
+# clang targeting the MSVC ABI defines both _MSC_VER and __SIZEOF_INT128__.
+# The 2.7.1 amalgamation must select the native 128-bit Poly1305 macros in
+# that case, just as it does on other compiler targets with HAVE_TI_MODE.
+set(_sqlite3mc_poly1305
+    [=[#if !defined(_MSC_VER)
+#define SODIUM_MUL(out, x, y) out = ((uint128_t) x * y)]=]
+)
+string(FIND "${_sqlite3mc_code}" "${_sqlite3mc_poly1305}"
+       _sqlite3mc_poly1305_offset)
+if(_sqlite3mc_poly1305_offset LESS 0)
+  message(FATAL_ERROR "SQLite3MC Poly1305 portability patch no longer applies")
+endif()
+string(
+  REPLACE "${_sqlite3mc_poly1305}"
+  [=[#if !defined(_MSC_VER) || defined(HAVE_TI_MODE)
+#define SODIUM_MUL(out, x, y) out = ((uint128_t) x * y)]=]
+  _sqlite3mc_code "${_sqlite3mc_code}")
+# Register the application codec inside SQLite's own once-only initialization.
+# Keep the default cipher and unkeyed connection behavior unchanged for Gotel
+# and other SQLite consumers.
+set(_sqlite3mc_init_anchor
+    [=[  if (rc != SQLITE_OK)
+  {
+    /* Initialization failed, clean up cipher tables */]=])
+string(FIND "${_sqlite3mc_code}" "${_sqlite3mc_init_anchor}"
+       _sqlite3mc_init_offset)
+if(_sqlite3mc_init_offset LESS 0)
+  message(FATAL_ERROR "SQLite3MC cipher registration patch no longer applies")
+endif()
+string(
+  REPLACE "${_sqlite3mc_init_anchor}"
+  [=[  extern const CipherDescriptor asciichat_xchacha20_cipher;
+  static const CipherParams asciichat_xchacha20_params[] = {{"", 0, 0, 0, 0}};
+  if (rc == SQLITE_OK)
+    rc = sqlite3mcRegisterCipher(&asciichat_xchacha20_cipher, asciichat_xchacha20_params, 0);
+  if (rc != SQLITE_OK)
+  {
+    /* Initialization failed, clean up cipher tables */]=]
+  _sqlite3mc_code "${_sqlite3mc_code}")
+set(_sqlite3mc_use_cached FALSE)
+if(TARGET libsodium)
+  get_target_property(SQLITE_SODIUM_INCLUDE_DIRS libsodium
+                      INTERFACE_INCLUDE_DIRECTORIES)
+  get_target_property(
+    SQLITE_SODIUM_LIBRARIES libsodium INTERFACE_LINK_LIBRARIES)
+  if(NOT SQLITE_SODIUM_LIBRARIES
+     OR SQLITE_SODIUM_LIBRARIES MATCHES "-NOTFOUND$")
+    if(WIN32)
+      get_target_property(SQLITE_SODIUM_LIBRARIES libsodium IMPORTED_IMPLIB)
     endif()
+    if(NOT SQLITE_SODIUM_LIBRARIES
+       OR SQLITE_SODIUM_LIBRARIES MATCHES "-NOTFOUND$")
+      get_target_property(SQLITE_SODIUM_LIBRARIES libsodium IMPORTED_LOCATION)
+    endif()
+  endif()
+  # Package discovery may wrap the selected absolute library in an imported
+  # interface target. Resolve that one level for the standalone child build.
+  if(TARGET "${SQLITE_SODIUM_LIBRARIES}")
+    if(WIN32)
+      get_target_property(_sqlite_sodium_location "${SQLITE_SODIUM_LIBRARIES}"
+                          IMPORTED_IMPLIB)
+    endif()
+    if(NOT _sqlite_sodium_location
+       OR _sqlite_sodium_location MATCHES "-NOTFOUND$")
+      get_target_property(_sqlite_sodium_location "${SQLITE_SODIUM_LIBRARIES}"
+                          IMPORTED_LOCATION)
+    endif()
+    if(NOT _sqlite_sodium_location
+       OR _sqlite_sodium_location MATCHES "-NOTFOUND$")
+      get_target_property(_sqlite_sodium_location "${SQLITE_SODIUM_LIBRARIES}"
+                          INTERFACE_LINK_LIBRARIES)
+    endif()
+    if(_sqlite_sodium_location
+       AND NOT _sqlite_sodium_location MATCHES "-NOTFOUND$")
+      set(SQLITE_SODIUM_LIBRARIES "${_sqlite_sodium_location}")
+    endif()
+  endif()
+  if(
+    SQLITE_SODIUM_INCLUDE_DIRS
+    AND
+    SQLITE_SODIUM_LIBRARIES
+    AND
+    IS_ABSOLUTE
+    "${SQLITE_SODIUM_INCLUDE_DIRS}"
+    AND
+    IS_ABSOLUTE
+    "${SQLITE_SODIUM_LIBRARIES}")
+    set(_sqlite3mc_use_cached TRUE)
+  endif()
+endif()
+string(SHA256 _sqlite3mc_patch_identity "${_sqlite3mc_code}")
+string(SUBSTRING "${_sqlite3mc_patch_identity}" 0 20 _sqlite3mc_patch_identity)
+set(_sqlite3mc_patched_dir
+    "${_sqlite3mc_cache}/patched/${_sqlite3mc_patch_identity}")
+file(MAKE_DIRECTORY "${_sqlite3mc_patched_dir}")
+set(_sqlite3mc_c "${_sqlite3mc_patched_dir}/sqlite3mc_amalgamation.c")
+file(CONFIGURE OUTPUT "${_sqlite3mc_c}" CONTENT "@_sqlite3mc_code@" @ONLY)
+unset(_sqlite3mc_code)
 
-    return()
+if(_sqlite3mc_use_cached)
+  message(STATUS "Using cached SQLite3MC build")
+  include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
+  set(SQLITE_PATCHED_SOURCE "${_sqlite3mc_c}")
+  set(SQLITE_CODEC_SOURCE "${CMAKE_SOURCE_DIR}/lib/discovery/database_crypto.c")
+  file(SHA256 "${SQLITE_CODEC_SOURCE}" SQLITE_CODEC_HASH)
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+  set(SQLITE_CACHE_MUSL "${USE_MUSL}")
+  asciichat_cached_child_library(
+    sqlite3mc
+    "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc"
+    "${_sqlite3mc_source}"
+    SQLITE_SOURCE_DIR
+    sqlite3mc
+    sqlite3
+    sqlite3mc
+    _sqlite3mc_child_binary)
+  unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+  if(LIBSODIUM_BUILD_TARGET AND TARGET "${LIBSODIUM_BUILD_TARGET}")
+    add_dependencies(sqlite3mc-build "${LIBSODIUM_BUILD_TARGET}")
+  endif()
+  target_link_libraries(sqlite3 INTERFACE libsodium)
+  if(UNIX)
+    find_package(Threads REQUIRED)
+    target_link_libraries(sqlite3 INTERFACE Threads::Threads m ${CMAKE_DL_LIBS})
+  endif()
+  target_include_directories(sqlite3 SYSTEM INTERFACE "${_sqlite3mc_source}")
+  set(_asciichat_sqlite3_found TRUE)
+  set(_asciichat_sqlite3_link sqlite3)
+  set(_asciichat_sqlite3_include "${_sqlite3mc_source}")
+  return()
 endif()
 
-# =============================================================================
-# Handle musl builds - SQLite3 is built from source at configure time
-# =============================================================================
+# Match Gotel's linkage. When Gotel is a DLL/dylib/so the SQLite provider
+# must also be shared, otherwise each consumer embeds its own implementation.
+set(_sqlite3mc_codec "${CMAKE_CURRENT_BINARY_DIR}/sqlite3mc_codec.c")
+file(WRITE "${_sqlite3mc_codec}"
+     "#include \"${CMAKE_SOURCE_DIR}/lib/discovery/database_crypto.c\"\n"
+)
+add_library(sqlite3 "${_sqlite3mc_c}" "${_sqlite3mc_codec}")
+target_compile_definitions(sqlite3 PRIVATE ASCIICHAT_SQLITE3MC_CODEC)
+target_link_libraries(sqlite3 PRIVATE libsodium)
+set_target_properties(
+  sqlite3
+  PROPERTIES
+    C_STANDARD
+    11
+    C_EXTENSIONS
+    ON
+    POSITION_INDEPENDENT_CODE
+    ON
+    OUTPUT_NAME
+    sqlite3mc
+    WINDOWS_EXPORT_ALL_SYMBOLS
+    ON
+    C_VISIBILITY_PRESET
+    default
+    INTERPROCEDURAL_OPTIMIZATION
+    OFF)
+target_include_directories(sqlite3 SYSTEM PUBLIC "${_sqlite3mc_source}")
+target_compile_definitions(
+  sqlite3
+  PRIVATE
+    SQLITE_THREADSAFE=1
+    SQLITE_DEFAULT_PAGE_SIZE=4096
+    SQLITE_ENABLE_COLUMN_METADATA
+    SQLITE_ENABLE_FTS5
+    SQLITE_ENABLE_RTREE
+    SQLITE_ENABLE_DBSTAT_VTAB
+    SQLITE_ENABLE_MATH_FUNCTIONS
+    SQLITE_TEMP_STORE=3)
+# SQLite3MC embeds sodium primitives, and ascii-chat also links libsodium.
+# Reserve a private namespace for SQLite3MC's embedded symbols so a static
+# link cannot substitute libsodium's implementation or implementation tables.
+set(_sqlite3mc_sodium_symbols
+    crypto_onetimeauth_poly1305_donna_implementation
+    crypto_onetimeauth_poly1305_sse2_implementation
+    crypto_stream_chacha20_dolbeau_avx2_implementation
+    crypto_stream_chacha20_dolbeau_avx512_implementation
+    crypto_stream_chacha20_dolbeau_neon_implementation
+    crypto_stream_chacha20_dolbeau_ssse3_implementation
+    crypto_stream_chacha20_ietf_ext_xor_ic
+    crypto_stream_chacha20_ietf_xor_ic
+    crypto_stream_chacha20_pick_best_implementation
+    crypto_stream_chacha20_ref_implementation
+    crypto_stream_chacha20_xor_ic)
+foreach(_sqlite3mc_symbol IN LISTS _sqlite3mc_sodium_symbols)
+  set_property(
+    SOURCE "${_sqlite3mc_c}"
+    APPEND
+    PROPERTY
+      COMPILE_DEFINITIONS
+      "${_sqlite3mc_symbol}=asciichat_sqlite3mc_${_sqlite3mc_symbol}")
+endforeach()
+
+if(WIN32)
+  target_compile_definitions(sqlite3 PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
 if(USE_MUSL)
-    message(STATUS "Configuring ${BoldBlue}SQLite3${ColorReset} from source...")
-
-    set(SQLITE3_PREFIX "${MUSL_DEPS_DIR_STATIC}/sqlite3")
-    set(SQLITE3_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/sqlite3-build")
-    set(SQLITE3_SOURCE_DIR "${SQLITE3_BUILD_DIR}/src/sqlite3")
-
-    # Build SQLite3 synchronously at configure time if not cached
-    if(NOT EXISTS "${SQLITE3_PREFIX}/lib/libsqlite3.a")
-        message(STATUS "  SQLite3 library not found in cache, will build from source")
-        message(STATUS "  This should be quick (SQLite is a single file)...")
-
-        file(MAKE_DIRECTORY "${SQLITE3_BUILD_DIR}")
-        file(MAKE_DIRECTORY "${SQLITE3_SOURCE_DIR}")
-
-        # Download SQLite3 amalgamation (single-file distribution)
-        set(SQLITE3_TARBALL "${SQLITE3_BUILD_DIR}/sqlite-amalgamation-3480000.zip")
-        if(NOT EXISTS "${SQLITE3_TARBALL}")
-            message(STATUS "  Downloading SQLite3 3.48.0...")
-            file(DOWNLOAD
-                "https://www.sqlite.org/2025/sqlite-amalgamation-3480000.zip"
-                "${SQLITE3_TARBALL}"
-                EXPECTED_HASH SHA256=d9a15a42db7c78f88fe3d3c5945acce2f4bfe9e4da9f685cd19f6ea1d40aa884
-                STATUS DOWNLOAD_STATUS
-                SHOW_PROGRESS
-            )
-            list(GET DOWNLOAD_STATUS 0 STATUS_CODE)
-            if(NOT STATUS_CODE EQUAL 0)
-                list(GET DOWNLOAD_STATUS 1 ERROR_MSG)
-                message(FATAL_ERROR "Failed to download SQLite3: ${ERROR_MSG}")
-            endif()
-        endif()
-
-        # Extract archive
-        if(NOT EXISTS "${SQLITE3_SOURCE_DIR}/sqlite3.c")
-            message(STATUS "  Extracting SQLite3...")
-            execute_process(
-                COMMAND ${CMAKE_COMMAND} -E tar xf "${SQLITE3_TARBALL}"
-                WORKING_DIRECTORY "${SQLITE3_BUILD_DIR}"
-                RESULT_VARIABLE EXTRACT_RESULT
-            )
-            if(NOT EXTRACT_RESULT EQUAL 0)
-                message(FATAL_ERROR "Failed to extract SQLite3 archive")
-            endif()
-            # Move from sqlite-amalgamation-3480000/ to src/sqlite3/
-            file(RENAME "${SQLITE3_BUILD_DIR}/sqlite-amalgamation-3480000" "${SQLITE3_SOURCE_DIR}")
-        endif()
-
-        # Compile SQLite3 to static library
-        message(STATUS "  Building SQLite3...")
-        file(MAKE_DIRECTORY "${SQLITE3_PREFIX}/lib")
-        file(MAKE_DIRECTORY "${SQLITE3_PREFIX}/include")
-
-        execute_process(
-            COMMAND ${CMAKE_COMMAND} -E env
-                CC=${MUSL_GCC}
-                REALGCC=${REAL_GCC}
-                CFLAGS=${MUSL_KERNEL_CFLAGS}
-                ${MUSL_GCC} -c
-                -DSQLITE_THREADSAFE=1
-                -DSQLITE_ENABLE_FTS5
-                -DSQLITE_ENABLE_RTREE
-                -DSQLITE_ENABLE_JSON1
-                -O3
-                -fPIC
-                "${SQLITE3_SOURCE_DIR}/sqlite3.c"
-                -o "${SQLITE3_BUILD_DIR}/sqlite3.o"
-            RESULT_VARIABLE COMPILE_RESULT
-            OUTPUT_VARIABLE COMPILE_OUTPUT
-            ERROR_VARIABLE COMPILE_ERROR
-        )
-        if(NOT COMPILE_RESULT EQUAL 0)
-            message(FATAL_ERROR "Failed to compile SQLite3:\n${COMPILE_ERROR}")
-        endif()
-
-        # Create static library
-        execute_process(
-            COMMAND ${CMAKE_AR} rcs "${SQLITE3_PREFIX}/lib/libsqlite3.a" "${SQLITE3_BUILD_DIR}/sqlite3.o"
-            RESULT_VARIABLE AR_RESULT
-            OUTPUT_VARIABLE AR_OUTPUT
-            ERROR_VARIABLE AR_ERROR
-        )
-        if(NOT AR_RESULT EQUAL 0)
-            message(FATAL_ERROR "Failed to create SQLite3 static library:\n${AR_ERROR}")
-        endif()
-
-        # Copy headers
-        file(COPY "${SQLITE3_SOURCE_DIR}/sqlite3.h" DESTINATION "${SQLITE3_PREFIX}/include")
-        file(COPY "${SQLITE3_SOURCE_DIR}/sqlite3ext.h" DESTINATION "${SQLITE3_PREFIX}/include")
-
-        message(STATUS "  ${BoldGreen}SQLite3${ColorReset} built and cached successfully")
-    else()
-        message(STATUS "  ${BoldBlue}SQLite3${ColorReset} library found in cache: ${BoldMagenta}${SQLITE3_PREFIX}/lib/libsqlite3.a${ColorReset}")
-    endif()
-
-    set(SQLITE3_FOUND TRUE)
-    set(SQLITE3_LIBRARIES "${SQLITE3_PREFIX}/lib/libsqlite3.a")
-    set(SQLITE3_INCLUDE_DIRS "${SQLITE3_PREFIX}/include")
-    return()
+  target_compile_definitions(sqlite3 PRIVATE fcntl64=fcntl)
+endif()
+if(UNIX)
+  find_package(Threads REQUIRED)
+  target_link_libraries(sqlite3 PRIVATE Threads::Threads m ${CMAKE_DL_LIBS})
 endif()
 
-# =============================================================================
-# Try vcpkg first if enabled
-# =============================================================================
-if(USE_VCPKG AND VCPKG_ROOT)
-    find_library(SQLITE3_LIB_RELEASE NAMES sqlite3 libsqlite3
-                 PATHS "${VCPKG_LIB_PATH}" NO_DEFAULT_PATH)
-    find_library(SQLITE3_LIB_DEBUG NAMES sqlite3 libsqlite3
-                 PATHS "${VCPKG_DEBUG_LIB_PATH}" NO_DEFAULT_PATH)
-    find_path(SQLITE3_INC NAMES sqlite3.h
-              PATHS "${VCPKG_INCLUDE_PATH}" NO_DEFAULT_PATH)
-
-    if(SQLITE3_LIB_RELEASE OR SQLITE3_LIB_DEBUG)
-        set(SQLITE3_FOUND TRUE)
-        include(${CMAKE_SOURCE_DIR}/cmake/utils/SelectLibraryConfig.cmake)
-        asciichat_select_library_config(
-            RELEASE_LIB ${SQLITE3_LIB_RELEASE}
-            DEBUG_LIB   ${SQLITE3_LIB_DEBUG}
-            OUTPUT      SQLITE3_LIBRARIES
-        )
-        set(SQLITE3_INCLUDE_DIRS "${SQLITE3_INC}")
-        message(STATUS "Found ${BoldGreen}SQLite3${ColorReset} via vcpkg: ${SQLITE3_LIB_RELEASE}${SQLITE3_LIB_DEBUG}")
-        return()
-    endif()
-endif()
-
-# =============================================================================
-# Fallback: System SQLite3 via pkg-config or find_package
-# =============================================================================
-
-# Try pkg-config first (more reliable for getting library paths)
-find_package(PkgConfig QUIET)
-if(PkgConfig_FOUND)
-    pkg_check_modules(SQLITE3 QUIET sqlite3)
-    if(SQLITE3_FOUND)
-        message(STATUS "Found ${BoldGreen}SQLite3${ColorReset} via pkg-config: ${SQLITE3_VERSION}")
-        return()
-    endif()
-endif()
-
-# Try CMake's built-in FindSQLite3
-find_package(SQLite3 QUIET)
-if(SQLite3_FOUND)
-    set(SQLITE3_FOUND TRUE)
-    set(SQLITE3_INCLUDE_DIRS ${SQLite3_INCLUDE_DIRS})
-    # Check if the target exists; if not, use the library path directly
-    if(TARGET SQLite3::SQLite3)
-        set(SQLITE3_LIBRARIES SQLite3::SQLite3)
-    else()
-        set(SQLITE3_LIBRARIES ${SQLite3_LIBRARIES})
-    endif()
-    message(STATUS "Found ${BoldGreen}SQLite3${ColorReset} via find_package: ${SQLite3_VERSION}")
-    return()
-endif()
-
-# Last resort: just link to sqlite3 and hope it's in the system path
-set(SQLITE3_FOUND TRUE)
-set(SQLITE3_LIBRARIES sqlite3)
-set(SQLITE3_INCLUDE_DIRS "")
-message(STATUS "Using system ${BoldYellow}SQLite3${ColorReset} (assuming available)")
+set(_asciichat_sqlite3_found TRUE)
+set(_asciichat_sqlite3_link sqlite3)
+set(_asciichat_sqlite3_include "${_sqlite3mc_source}")

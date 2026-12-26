@@ -1,7 +1,13 @@
 /**
- * @file util/path.c
+ * @file
  * @ingroup util
- * @brief Cross-platform path manipulation with normalization and Windows/Unix separator handling
+ * @brief Cross-platform path manipulation with normalization and Windows/Unix
+ * separator handling
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -10,31 +16,29 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define PATH_COMPONENT_BUFFER_SIZE 256
 
-#include <defer.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/util/string.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/error_codes.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
 #include <ascii-chat/paths.h>
 #include <ascii-chat/source_root.h>
-#include <string.h>
-#include <stdbool.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
 #include <ctype.h>
-#include <stdlib.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+#include <recast/defer.h>
+#include <stdbool.h>
 #include <stdio.h>
-#include <sys/stat.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 
 /* Generic path primitives are provided by libplatform. */
-#if 0
 /** Retained for callers that used to release thread-local path resources. */
 void path_cleanup_thread_locals(void) {}
 
 /* Normalize a path by resolving .. and . components
  * Handles both Windows (\) and Unix (/) separators
- * Returns a pointer to a static buffer (not thread-safe, but sufficient for __FILE__ normalization)
+ * Returns a pointer to a thread-local buffer.
  */
 static const char *normalize_path(const char *path) {
   if (!path) {
@@ -43,10 +47,9 @@ static const char *normalize_path(const char *path) {
   }
 
   /* Use thread-local storage to avoid buffer corruption when multiple threads
-   * or rapid calls reuse the same static buffer. Each thread gets its own buffer. */
+   * or rapid calls reuse the same static buffer. Each thread gets its own
+   * buffer. */
   static _Thread_local char normalized[PLATFORM_MAX_PATH_LENGTH];
-  static _Thread_local char components[PLATFORM_MAX_PATH_LENGTH][PATH_COMPONENT_BUFFER_SIZE];
-  int component_count = 0;
   size_t path_len = strlen(path);
 
   if (path_len >= PLATFORM_MAX_PATH_LENGTH) {
@@ -55,12 +58,30 @@ static const char *normalize_path(const char *path) {
 
   const char *pos = path;
   bool absolute = path_is_absolute(path);
+  size_t out_pos = 0;
+  size_t component_count = 0;
+
+#ifdef _WIN32
+  if (absolute && path_len >= 3 && isalpha((unsigned char)path[0]) &&
+      path[1] == ':') {
+    normalized[out_pos++] = path[0];
+    normalized[out_pos++] = ':';
+    normalized[out_pos++] = PATH_DELIM;
+  }
+#else
+  if (absolute) {
+    normalized[out_pos++] = PATH_DELIM;
+  }
+#endif
+  const size_t prefix_len = out_pos;
 
   /* Skip past the absolute path prefix if present */
   if (absolute) {
 #ifdef _WIN32
-    if (path_len >= 3 && isalpha((unsigned char)path[0]) && path[1] == ':' && path[2] == PATH_DELIM) {
-      pos += 3; /* Skip the drive letter and colon and separator (e.g., "C:\") */
+    if (path_len >= 3 && isalpha((unsigned char)path[0]) && path[1] == ':' &&
+        path[2] == PATH_DELIM) {
+      pos +=
+          3; /* Skip the drive letter and colon and separator (e.g., "C:\") */
     }
 #else
     if (path_len >= 1 && path[0] == PATH_DELIM) {
@@ -84,67 +105,93 @@ static const char *normalize_path(const char *path) {
     size_t component_len = (size_t)(parse_pos - component_start);
     if (component_len == 0)
       continue;
-    if (component_len >= sizeof(components[0])) {
-      component_len = sizeof(components[0]) - 1;
+    if (component_len >= PATH_COMPONENT_BUFFER_SIZE) {
+      component_len = PATH_COMPONENT_BUFFER_SIZE - 1;
     }
     if (component_len == 1 && component_start[0] == PATH_COMPONENT_DOT) {
       continue;
     }
-    if (component_len == 2 && component_start[0] == PATH_COMPONENT_DOT && component_start[1] == PATH_COMPONENT_DOT) {
+    if (component_len == 2 && component_start[0] == PATH_COMPONENT_DOT &&
+        component_start[1] == PATH_COMPONENT_DOT) {
       if (component_count > 0) {
+        while (out_pos > prefix_len && normalized[out_pos - 1] != PATH_DELIM)
+          --out_pos;
+        if (out_pos > prefix_len)
+          --out_pos;
         component_count--;
         continue;
       }
-      if (!absolute) {
-        memcpy(components[component_count], component_start, component_len);
-        components[component_count][component_len] = '\0';
-        component_count++;
-      }
-      continue;
+      if (absolute)
+        continue;
     }
-    memcpy(components[component_count], component_start, component_len);
-    components[component_count][component_len] = '\0';
-    component_count++;
-  }
-
-  /* Build normalized path */
-  size_t out_pos = 0;
-#ifdef _WIN32
-  if (absolute && path_len >= 3 && isalpha((unsigned char)path[0]) && path[1] == ':') {
-    normalized[out_pos++] = path[0];
-    normalized[out_pos++] = ':';
-    normalized[out_pos++] = PATH_DELIM;
-  }
-#else
-  if (absolute) {
-    normalized[out_pos++] = PATH_DELIM;
-  }
-#endif
-
-  for (int i = 0; i < component_count; i++) {
-    if (i > 0) {
+    if (component_count > 0) {
       normalized[out_pos++] = PATH_DELIM;
     }
-    size_t comp_len = strlen(components[i]);
-    if (out_pos + comp_len >= PLATFORM_MAX_PATH_LENGTH) {
+    if (out_pos + component_len >= PLATFORM_MAX_PATH_LENGTH) {
       break;
     }
-    memcpy(normalized + out_pos, components[i], comp_len);
-    out_pos += comp_len;
+    memcpy(normalized + out_pos, component_start, component_len);
+    out_pos += component_len;
+    component_count++;
   }
 
   normalized[out_pos] = '\0';
   return normalized;
 }
 
-const char *extract_project_relative_path(const char *file) {
+const char *extract_project_relative_path(const char *file,
+                                          const char *const *owned_dirs) {
   // This runs inside logging and while the memory tracker holds its mutex.
   // Avoid allocations, filesystem access, mutable caches, and error logging.
   if (!file) {
     return "unknown";
   }
+  if (!owned_dirs) {
+    return file;
+  }
 
-  const char *root = ASCIICHAT_SOURCE_ROOT;
+  const char *root = NULL;
+  size_t root_length = 0;
+  if (owned_dirs) {
+    for (size_t dir_index = 0; owned_dirs[dir_index]; dir_index++) {
+      const char *candidate = owned_dirs[dir_index];
+      size_t candidate_length = strlen(candidate);
+      bool matches = true;
+      for (size_t i = 0; i < candidate_length; i++) {
+        unsigned char source_char = (unsigned char)candidate[i];
+        unsigned char file_char = (unsigned char)file[i];
+        if (source_char == '/' || source_char == '\\') {
+          if (file_char != '/' && file_char != '\\') {
+            matches = false;
+            break;
+          }
+        } else {
+#ifdef _WIN32
+          if (tolower(source_char) != tolower(file_char)) {
+            matches = false;
+            break;
+          }
+#else
+          if (source_char != file_char) {
+            matches = false;
+            break;
+          }
+#endif
+        }
+      }
+      if (matches &&
+          (file[candidate_length] == '/' || file[candidate_length] == '\\') &&
+          candidate_length > root_length) {
+        root = candidate;
+        root_length = candidate_length;
+      }
+    }
+  }
+  if (root) {
+    return file + root_length + 1;
+  }
+
+  root = ASCIICHAT_SOURCE_ROOT;
   size_t i = 0;
   bool root_matches = true;
   for (; root[i]; i++) {
@@ -178,14 +225,18 @@ const char *extract_project_relative_path(const char *file) {
   // CodeView/DbgHelp can anchor those relative records at the current drive
   // root, producing paths such as C:\lib\debug\backtrace.c. Recognize only
   // project source-tree roots so genuine external paths remain absolute.
-  if (isalpha((unsigned char)file[0]) && file[1] == ':' && (file[2] == '/' || file[2] == '\\')) {
+  if (isalpha((unsigned char)file[0]) && file[1] == ':' &&
+      (file[2] == '/' || file[2] == '\\')) {
     const char *relative = file + 3;
     static const char *project_roots[] = {"src", "lib", "tests", "include"};
-    for (size_t root_index = 0; root_index < sizeof(project_roots) / sizeof(project_roots[0]); root_index++) {
+    for (size_t root_index = 0;
+         root_index < sizeof(project_roots) / sizeof(project_roots[0]);
+         root_index++) {
       const char *project_root = project_roots[root_index];
-      size_t root_length = strlen(project_root);
-      if (_strnicmp(relative, project_root, root_length) == 0 &&
-          (relative[root_length] == '/' || relative[root_length] == '\\')) {
+      size_t project_root_length = strlen(project_root);
+      if (_strnicmp(relative, project_root, project_root_length) == 0 &&
+          (relative[project_root_length] == '/' ||
+           relative[project_root_length] == '\\')) {
         return relative;
       }
     }
@@ -220,7 +271,6 @@ const char *path_last_components(const char *path, size_t component_count) {
 
   return path;
 }
-#endif
 
 char *expand_path(const char *path) {
   if (path[0] == PATH_TILDE) {
@@ -230,7 +280,8 @@ char *expand_path(const char *path) {
     }
 
     char *expanded;
-    size_t total_len = strlen(home) + strlen(path) + 1; // path includes the tilde
+    size_t total_len =
+        strlen(home) + strlen(path) + 1; // path includes the tilde
     expanded = SAFE_MALLOC(total_len, char *);
     if (!expanded) {
       return NULL;
@@ -241,23 +292,19 @@ char *expand_path(const char *path) {
 
     return expanded;
   }
-  return platform_strdup(path);
+  char *expanded = NULL;
+  SAFE_STRDUP(expanded, path);
+  return expanded;
 }
 
-char *get_config_dir(void) {
-  /* Delegate to platform abstraction layer */
-  return platform_get_config_dir();
-}
+char *get_config_dir(void) { return platform_get_config_dir("ascii-chat"); }
 
-char *get_data_dir(void) {
-  /* Delegate to platform abstraction layer */
-  return platform_get_data_dir();
-}
+char *get_data_dir(void) { return platform_get_data_dir("ascii-chat"); }
 
 char *get_log_dir(void) {
 #ifdef __EMSCRIPTEN__
-  // WASM builds: Return NULL to skip SAFE_MALLOC before memory tracking is initialized
-  // The caller will use a fallback path (temp dir + filename)
+  // WASM builds: Return NULL to skip SAFE_MALLOC before memory tracking is
+  // initialized The caller will use a fallback path (temp dir + filename)
   return NULL;
 #endif
 
@@ -280,12 +327,14 @@ char *get_log_dir(void) {
   }
 
   // Build path to ascii-chat subdirectory
-  size_t log_dir_len = strlen(temp_dir) + strlen(PATH_SEPARATOR_STR) + strlen("ascii-chat") + 1;
+  size_t log_dir_len =
+      strlen(temp_dir) + strlen(PATH_SEPARATOR_STR) + strlen("ascii-chat") + 1;
   char *log_dir = SAFE_MALLOC(log_dir_len, char *);
   if (!log_dir) {
     return NULL;
   }
-  safe_snprintf(log_dir, log_dir_len, "%s%sascii-chat", temp_dir, PATH_SEPARATOR_STR);
+  safe_snprintf(log_dir, log_dir_len, "%s%sascii-chat", temp_dir,
+                PATH_SEPARATOR_STR);
 
   // Create the directory if it doesn't exist (with owner-only permissions)
   asciichat_error_t mkdir_result = platform_mkdir(log_dir, DIR_PERM_PRIVATE);
@@ -339,10 +388,12 @@ char *get_log_dir(void) {
 
 char *get_discovery_database_dir(void) {
   platform_directory_list_t data_dirs = {0};
-  if (platform_get_data_dir_candidates(ASCIICHAT_INSTALL_PREFIX, &data_dirs) == ASCIICHAT_OK) {
+  if (platform_get_data_dir_candidates(ASCIICHAT_INSTALL_PREFIX, &data_dirs) ==
+      ASCIICHAT_OK) {
     for (size_t i = 0; i < data_dirs.count; i++) {
       platform_directory_candidate_t *candidate = &data_dirs.candidates[i];
-      if (platform_mkdir_recursive(candidate->path, candidate->mode) == ASCIICHAT_OK &&
+      if (platform_mkdir_recursive(candidate->path, candidate->mode) ==
+              ASCIICHAT_OK &&
           platform_access(candidate->path, PLATFORM_ACCESS_WRITE) == 0) {
         char *selected_dir = candidate->path;
         candidate->path = NULL;
@@ -356,19 +407,19 @@ char *get_discovery_database_dir(void) {
   // Fall back to the platform's per-user application data directory.
   char *data_dir = get_data_dir();
   if (data_dir) {
-    asciichat_error_t mkdir_result = platform_mkdir_recursive(data_dir, DIR_PERM_PRIVATE);
+    asciichat_error_t mkdir_result =
+        platform_mkdir_recursive(data_dir, DIR_PERM_PRIVATE);
     if (mkdir_result == ASCIICHAT_OK) {
       if (platform_access(data_dir, PLATFORM_ACCESS_WRITE) == 0) {
         return data_dir;
       }
     }
-    SAFE_FREE(data_dir);
+    free(data_dir);
   }
 
   return NULL;
 }
 
-#if 0
 bool path_normalize_copy(const char *path, char *out, size_t out_len) {
   if (!path || !out || out_len == 0) {
     SET_ERRNO(ERROR_INVALID_PARAM, "null path or out or out_len is 0");
@@ -398,7 +449,8 @@ bool path_is_absolute(const char *path) {
   if ((path[0] == '\\' && path[1] == '\\')) {
     return true; // UNC path
   }
-  if (isalpha((unsigned char)path[0]) && path[1] == PATH_DRIVE_SEPARATOR && path[2] == PATH_DELIM) {
+  if (isalpha((unsigned char)path[0]) && path[1] == PATH_DRIVE_SEPARATOR &&
+      path[2] == PATH_DELIM) {
     return true;
   }
   return false;
@@ -431,7 +483,8 @@ bool path_is_within_base(const char *path, const char *base) {
     return false;
   }
 
-  if (platform_path_strcasecmp(normalized_path, normalized_base, base_len) != 0) {
+  if (platform_path_strcasecmp(normalized_path, normalized_base, base_len) !=
+      0) {
     return false;
   }
   if (normalized_base[base_len - 1] == PATH_DELIM) {
@@ -444,7 +497,8 @@ bool path_is_within_base(const char *path, const char *base) {
   return next == PATH_DELIM;
 }
 
-bool path_is_within_any_base(const char *path, const char *const *bases, size_t base_count) {
+bool path_is_within_any_base(const char *path, const char *const *bases,
+                             size_t base_count) {
   if (!path || !bases || base_count == 0) {
     return false;
   }
@@ -461,15 +515,14 @@ bool path_is_within_any_base(const char *path, const char *const *bases, size_t 
 
   return false;
 }
-#endif
 
-#if 0 /* libplatform provides this generic predicate. */
 bool path_looks_like_path(const char *value) {
   if (!value || *value == '\0') {
     return false;
   }
 
-  if (value[0] == PATH_DELIM || value[0] == PATH_COMPONENT_DOT || value[0] == PATH_TILDE) {
+  if (value[0] == PATH_DELIM || value[0] == PATH_COMPONENT_DOT ||
+      value[0] == PATH_TILDE) {
     return true;
   }
 
@@ -478,14 +531,14 @@ bool path_looks_like_path(const char *value) {
   }
 
 #ifdef _WIN32
-  if (isalpha((unsigned char)value[0]) && value[1] == ':' && value[2] == PATH_DELIM) {
+  if (isalpha((unsigned char)value[0]) && value[1] == ':' &&
+      value[2] == PATH_DELIM) {
     return true;
   }
 #endif
 
   return false;
 }
-#endif
 
 static asciichat_error_t map_role_to_error(path_role_t role) {
   switch (role) {
@@ -501,7 +554,8 @@ static asciichat_error_t map_role_to_error(path_role_t role) {
   return ERROR_GENERAL;
 }
 
-static void append_base_if_valid(const char *candidate, const char **bases, size_t *count) {
+static void append_base_if_valid(const char *candidate, const char **bases,
+                                 size_t *count) {
   if (!candidate || *candidate == '\0' || *count >= MAX_PATH_BASES) {
     return;
   }
@@ -512,7 +566,8 @@ static void append_base_if_valid(const char *candidate, const char **bases, size
   (*count)++;
 }
 
-static void build_ascii_chat_path(const char *base, const char *suffix, char *out, size_t out_len) {
+static void build_ascii_chat_path(const char *base, const char *suffix,
+                                  char *out, size_t out_len) {
   if (!base || !suffix || out_len == 0) {
     out[0] = '\0';
     return;
@@ -521,12 +576,14 @@ static void build_ascii_chat_path(const char *base, const char *suffix, char *ou
   size_t base_len = strlen(base);
   bool needs_sep = base_len > 0 && base[base_len - 1] != PATH_DELIM;
 
-  safe_snprintf(out, out_len, "%s%s%s", base, needs_sep ? PATH_SEPARATOR_STR : "", suffix);
+  safe_snprintf(out, out_len, "%s%s%s", base,
+                needs_sep ? PATH_SEPARATOR_STR : "", suffix);
 }
 
 /**
- * Check if a path points to a sensitive system file that should not be overwritten.
- * This prevents accidental or malicious overwriting of critical OS files.
+ * Check if a path points to a sensitive system file that should not be
+ * overwritten. This prevents accidental or malicious overwriting of critical OS
+ * files.
  *
  * @param path The normalized absolute path to check
  * @return true if the path is a sensitive system file
@@ -538,28 +595,29 @@ static bool is_sensitive_system_path(const char *path) {
 
 #ifdef _WIN32
   // Windows system directories
-  const char *sensitive_paths[] = {"C:\\Windows",                   // System directory
-                                   "C:\\Program Files",             // Program files
-                                   "C:\\Program Files (x86)",       // 32-bit programs
-                                   "C:\\ProgramData",               // All users data
-                                   "C:\\System Volume Information", // System recovery
-                                   "C:\\PerfLogs",                  // Performance logs
-                                   NULL};
+  const char *sensitive_paths[] = {
+      "C:\\Windows",                   // System directory
+      "C:\\Program Files",             // Program files
+      "C:\\Program Files (x86)",       // 32-bit programs
+      "C:\\ProgramData",               // All users data
+      "C:\\System Volume Information", // System recovery
+      "C:\\PerfLogs",                  // Performance logs
+      NULL};
 #else
   // Unix/Linux/macOS system directories
-  const char *sensitive_paths[] = {"/etc",       // System configuration
-                                   "/bin",       // Essential binaries
-                                   "/sbin",      // System binaries
-                                   "/usr/bin",   // User binaries
-                                   "/usr/sbin",  // User system binaries
-                                   "/usr/lib",   // System libraries
-                                   "/lib",       // Libraries
-                                   "/lib64",     // 64-bit libraries
-                                   "/boot",      // Boot files
-                                   "/sys",       // System interface
-                                   "/proc",      // Process interface
-                                   "/dev",       // Devices
-                                   "/root",      // Root home (should not write to)
+  const char *sensitive_paths[] = {"/etc",      // System configuration
+                                   "/bin",      // Essential binaries
+                                   "/sbin",     // System binaries
+                                   "/usr/bin",  // User binaries
+                                   "/usr/sbin", // User system binaries
+                                   "/usr/lib",  // System libraries
+                                   "/lib",      // Libraries
+                                   "/lib64",    // 64-bit libraries
+                                   "/boot",     // Boot files
+                                   "/sys",      // System interface
+                                   "/proc",     // Process interface
+                                   "/dev",      // Devices
+                                   "/root", // Root home (should not write to)
                                    "/var/lib",   // Variable library data
                                    "/var/cache", // Cache data
                                    "/var/spool", // Spool data
@@ -587,7 +645,7 @@ static bool is_sensitive_system_path(const char *path) {
     }
     if (strncmp(path, base, base_len) == 0) {
       // Make sure it's followed by a path separator, not a partial match
-      if (path[base_len] == PATH_DELIM || path[base_len] == '/' || path[base_len] == '\\') {
+      if (path[base_len] == '/' || path[base_len] == '\\') {
         return true;
       }
     }
@@ -603,7 +661,7 @@ static bool is_sensitive_system_path(const char *path) {
       return true;
     }
     if (strncmp(path, base, base_len) == 0) {
-      if (path[base_len] == PATH_DELIM || path[base_len] == '/' || path[base_len] == '\\') {
+      if (path[base_len] == '/' || path[base_len] == '\\') {
         return true;
       }
     }
@@ -618,7 +676,8 @@ static bool is_sensitive_system_path(const char *path) {
  * ascii-chat logs have a distinctive format with timestamps and log levels.
  *
  * @param path The path to the file to check
- * @return true if the file appears to be an ascii-chat log file (false for directories or non-files)
+ * @return true if the file appears to be an ascii-chat log file (false for
+ * directories or non-files)
  */
 static bool is_file_empty(const char *path) {
   if (!path) {
@@ -645,9 +704,11 @@ static bool is_existing_ascii_chat_log(const char *path) {
     return false;
   }
 
-  // Check if path is a regular file (not a directory) using platform abstraction
+  // Check if path is a regular file (not a directory) using platform
+  // abstraction
   if (!platform_is_regular_file(path)) {
-    return false; // Not a regular file (could be directory, doesn't exist, symlink, etc.)
+    return false; // Not a regular file (could be directory, doesn't exist,
+                  // symlink, etc.)
   }
 
   // Try to open and read the first line
@@ -664,9 +725,10 @@ static bool is_existing_ascii_chat_log(const char *path) {
     char plain[sizeof(buffer)];
     strip_ansi_codes(buffer, plain, sizeof(plain));
 
-    // ascii-chat logs start with timestamps like: [HH:MM:SS.microseconds] [LEVEL]
-    // Pattern: [digit][digit]:[digit][digit]:[digit][digit].[digits]
-    if (plain[0] == '[' && isdigit((unsigned char)plain[1]) && isdigit((unsigned char)plain[2]) && plain[3] == ':') {
+    // ascii-chat logs start with timestamps like: [HH:MM:SS.microseconds]
+    // [LEVEL] Pattern: [digit][digit]:[digit][digit]:[digit][digit].[digits]
+    if (plain[0] == '[' && isdigit((unsigned char)plain[1]) &&
+        isdigit((unsigned char)plain[2]) && plain[3] == ':') {
       is_ascii_chat_log = true;
     }
   }
@@ -675,22 +737,25 @@ static bool is_existing_ascii_chat_log(const char *path) {
   return is_ascii_chat_log;
 }
 
-asciichat_error_t path_validate_user_path(const char *input, path_role_t role, char **normalized_out) {
+asciichat_error_t path_validate_user_path(const char *input, path_role_t role,
+                                          char **normalized_out) {
   if (!normalized_out) {
     return SET_ERRNO(map_role_to_error(role), "Output pointer is required");
   }
   *normalized_out = NULL;
 
   if (!input || *input == '\0') {
-    return SET_ERRNO(map_role_to_error(role), "Path is empty for role %d", role);
+    return SET_ERRNO(map_role_to_error(role), "Path is empty for role %d",
+                     role);
   }
 
-  // SECURITY: For log files, if input is a simple filename (no separators or ..), constrain it to a safe directory
+  // SECURITY: For log files, if input is a simple filename (no separators or
+  // ..), constrain it to a safe directory
   if (role == PATH_ROLE_LOG_FILE) {
     // Check if input contains path separators or parent directory references
     bool is_simple_filename = true;
     for (const char *p = input; *p; p++) {
-      if (*p == PATH_DELIM || *p == '/' || *p == '\\') {
+      if (*p == '/' || *p == '\\') {
         is_simple_filename = false;
         break;
       }
@@ -711,9 +776,10 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
         char *config_dir = get_config_dir();
         if (config_dir) {
           SAFE_STRNCPY(safe_base, config_dir, sizeof(safe_base));
-          SAFE_FREE(config_dir);
+          free(config_dir);
         } else {
-          return SET_ERRNO(ERROR_LOGGING_INIT, "Failed to determine safe directory for log file");
+          return SET_ERRNO(ERROR_LOGGING_INIT,
+                           "Failed to determine safe directory for log file");
         }
       }
 
@@ -724,17 +790,20 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
       size_t total_len = base_len + (needs_sep ? 1 : 0) + input_len + 1;
 
       if (total_len > PLATFORM_MAX_PATH_LENGTH) {
-        return SET_ERRNO(ERROR_LOGGING_INIT, "Log file path too long: %s/%s", safe_base, input);
+        return SET_ERRNO(ERROR_LOGGING_INIT, "Log file path too long: %s/%s",
+                         safe_base, input);
       }
 
       char resolved_buf[PLATFORM_MAX_PATH_LENGTH];
-      safe_snprintf(resolved_buf, sizeof(resolved_buf), "%s%s%s", safe_base, needs_sep ? PATH_SEPARATOR_STR : "",
-                    input);
+      safe_snprintf(resolved_buf, sizeof(resolved_buf), "%s%s%s", safe_base,
+                    needs_sep ? PATH_SEPARATOR_STR : "", input);
 
       // Normalize the resolved path
       char normalized_buf[PLATFORM_MAX_PATH_LENGTH];
-      if (!path_normalize_copy(resolved_buf, normalized_buf, sizeof(normalized_buf))) {
-        return SET_ERRNO(ERROR_LOGGING_INIT, "Failed to normalize log file path: %s", resolved_buf);
+      if (!path_normalize_copy(resolved_buf, normalized_buf,
+                               sizeof(normalized_buf))) {
+        return SET_ERRNO(ERROR_LOGGING_INIT,
+                         "Failed to normalize log file path: %s", resolved_buf);
       }
 
       // Allocate and return the result
@@ -746,17 +815,20 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
       *normalized_out = result;
       return ASCIICHAT_OK;
     }
-    // If not a simple filename (contains separators), continue with normal validation below
+    // If not a simple filename (contains separators), continue with normal
+    // validation below
   }
 
   // For non-log-files or log files with path separators, validate as usual
   if (role != PATH_ROLE_LOG_FILE && !path_looks_like_path(input)) {
-    return SET_ERRNO(map_role_to_error(role), "Value does not look like a filesystem path: %s", input);
+    return SET_ERRNO(map_role_to_error(role),
+                     "Value does not look like a filesystem path: %s", input);
   }
 
   char *expanded = expand_path(input);
   if (!expanded) {
-    return SET_ERRNO(map_role_to_error(role), "Failed to expand path: %s", input);
+    return SET_ERRNO(map_role_to_error(role), "Failed to expand path: %s",
+                     input);
   }
 
   defer(SAFE_FREE(expanded));
@@ -767,35 +839,44 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
   if (!path_is_absolute(candidate_path)) {
     char cwd_buf[PLATFORM_MAX_PATH_LENGTH];
     if (!platform_get_cwd(cwd_buf, sizeof(cwd_buf))) {
-      return SET_ERRNO(map_role_to_error(role), "Failed to determine current working directory");
+      return SET_ERRNO(map_role_to_error(role),
+                       "Failed to determine current working directory");
     }
 
     size_t total_len = strlen(cwd_buf) + 1 + strlen(candidate_path) + 1;
     if (total_len >= sizeof(candidate_buf)) {
-      return SET_ERRNO(map_role_to_error(role), "Resolved path is too long: %s/%s", cwd_buf, candidate_path);
+      return SET_ERRNO(map_role_to_error(role),
+                       "Resolved path is too long: %s/%s", cwd_buf,
+                       candidate_path);
     }
     if (strlen(candidate_path) > 0 && candidate_path[0] == PATH_DELIM) {
-      safe_snprintf(candidate_buf, sizeof(candidate_buf), "%s%s", cwd_buf, candidate_path);
+      safe_snprintf(candidate_buf, sizeof(candidate_buf), "%s%s", cwd_buf,
+                    candidate_path);
     } else {
-      safe_snprintf(candidate_buf, sizeof(candidate_buf), "%s%c%s", cwd_buf, PATH_DELIM, candidate_path);
+      safe_snprintf(candidate_buf, sizeof(candidate_buf), "%s%c%s", cwd_buf,
+                    PATH_DELIM, candidate_path);
     }
     candidate_path = candidate_buf;
   }
 
   char normalized_buf[PLATFORM_MAX_PATH_LENGTH];
-  if (!path_normalize_copy(candidate_path, normalized_buf, sizeof(normalized_buf))) {
-    return SET_ERRNO(map_role_to_error(role), "Failed to normalize path: %s", candidate_path);
+  if (!path_normalize_copy(candidate_path, normalized_buf,
+                           sizeof(normalized_buf))) {
+    return SET_ERRNO(map_role_to_error(role), "Failed to normalize path: %s",
+                     candidate_path);
   }
 
   if (!path_is_absolute(normalized_buf)) {
-    return SET_ERRNO(map_role_to_error(role), "Normalized path is not absolute: %s", normalized_buf);
+    return SET_ERRNO(map_role_to_error(role),
+                     "Normalized path is not absolute: %s", normalized_buf);
   }
 
   const char *bases[MAX_PATH_BASES] = {0};
   size_t base_count = 0;
 
   // Always add current working directory as an allowed base
-  // This is critical for log files and other paths relative to where the user runs the command
+  // This is critical for log files and other paths relative to where the user
+  // runs the command
   char cwd_base[PLATFORM_MAX_PATH_LENGTH];
   if (platform_get_cwd(cwd_base, sizeof(cwd_base))) {
     append_base_if_valid(cwd_base, bases, &base_count);
@@ -814,7 +895,7 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
   }
 
   char *config_dir = get_config_dir();
-  defer(SAFE_FREE(config_dir));
+  defer(free(config_dir));
   if (config_dir) {
     append_base_if_valid(config_dir, bases, &base_count);
   }
@@ -831,13 +912,15 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
 
   char ascii_chat_home[PLATFORM_MAX_PATH_LENGTH];
   if (home_env) {
-    build_ascii_chat_path(home_env, ".ascii-chat", ascii_chat_home, sizeof(ascii_chat_home));
+    build_ascii_chat_path(home_env, ".ascii-chat", ascii_chat_home,
+                          sizeof(ascii_chat_home));
     append_base_if_valid(ascii_chat_home, bases, &base_count);
   }
 
 #ifndef _WIN32
   char ascii_chat_home_tmp[PLATFORM_MAX_PATH_LENGTH];
-  build_ascii_chat_path("/tmp", ".ascii-chat", ascii_chat_home_tmp, sizeof(ascii_chat_home_tmp));
+  build_ascii_chat_path("/tmp", ".ascii-chat", ascii_chat_home_tmp,
+                        sizeof(ascii_chat_home_tmp));
   append_base_if_valid(ascii_chat_home_tmp, bases, &base_count);
 #endif
 
@@ -851,7 +934,8 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
   char program_data_logs[PLATFORM_MAX_PATH_LENGTH];
   const char *program_data = platform_getenv("PROGRAMDATA");
   if (program_data) {
-    build_ascii_chat_path(program_data, "ascii-chat", program_data_logs, sizeof(program_data_logs));
+    build_ascii_chat_path(program_data, "ascii-chat", program_data_logs,
+                          sizeof(program_data_logs));
     append_base_if_valid(program_data_logs, bases, &base_count);
   }
 #else
@@ -872,38 +956,53 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
   // Security check: Reject paths that point to sensitive system files
   // This applies to all path roles, not just logs
   if (is_sensitive_system_path(normalized_buf)) {
-    return SET_ERRNO(map_role_to_error(role), "Cannot write to protected system path: %s", normalized_buf);
+    return SET_ERRNO(map_role_to_error(role),
+                     "Cannot write to protected system path: %s",
+                     normalized_buf);
   }
 
   // For log files, apply special validation rules
   if (role == PATH_ROLE_LOG_FILE) {
     // Check if path is a regular file (not a directory, not non-existent)
-    // On macOS, fopen() can succeed on directories, so we must use platform_is_regular_file()
+    // On macOS, fopen() can succeed on directories, so we must use
+    // platform_is_regular_file()
     bool is_regular_file = platform_is_regular_file(normalized_buf);
 
-    // If a regular file exists, it MUST be an ascii-chat log or empty file to be overwritten
-    if (is_regular_file && !is_existing_ascii_chat_log(normalized_buf) && !is_file_empty(normalized_buf)) {
+    // If a regular file exists, it MUST be an ascii-chat log or empty file to
+    // be overwritten
+    if (is_regular_file && !is_existing_ascii_chat_log(normalized_buf) &&
+        !is_file_empty(normalized_buf)) {
       return SET_ERRNO(ERROR_LOGGING_INIT,
                        "Cannot overwrite existing non-ascii-chat file: %s\n"
-                       "For safety, ascii-chat will only overwrite its own log files or empty files",
+                       "For safety, ascii-chat will only overwrite its own log "
+                       "files or empty files",
                        normalized_buf);
     }
 
-    // If file doesn't exist (or is a directory), check that path is in safe locations
+    // If file doesn't exist (or is a directory), check that path is in safe
+    // locations
     if (!is_regular_file) {
-      bool allowed = base_count == 0 ? true : path_is_within_any_base(normalized_buf, bases, base_count);
+      bool allowed =
+          base_count == 0
+              ? true
+              : path_is_within_any_base(normalized_buf, bases, base_count);
       if (!allowed) {
         return SET_ERRNO(ERROR_LOGGING_INIT,
-                         "Log path %s is outside allowed directories (use -L /tmp/file.log, ~/file.log, or "
+                         "Log path %s is outside allowed directories (use -L "
+                         "/tmp/file.log, ~/file.log, or "
                          "relative/absolute paths in safe locations)",
                          normalized_buf);
       }
     }
   } else {
     // For non-log-file paths, apply standard whitelist validation
-    bool allowed = base_count == 0 ? true : path_is_within_any_base(normalized_buf, bases, base_count);
+    bool allowed = base_count == 0 ? true
+                                   : path_is_within_any_base(normalized_buf,
+                                                             bases, base_count);
     if (!allowed) {
-      return SET_ERRNO(map_role_to_error(role), "Path %s is outside allowed directories", normalized_buf);
+      return SET_ERRNO(map_role_to_error(role),
+                       "Path %s is outside allowed directories",
+                       normalized_buf);
     }
   }
 
@@ -916,3 +1015,5 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role, c
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

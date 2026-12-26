@@ -2,16 +2,16 @@ import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
 import { AsciiChatHead, Footer } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
 import {
-  ImportantNotesSection,
-  WebcamSetupSection,
   AudioSetupSection,
-  MediaStreamingSection,
   DisplayOptionsSection,
+  ImportantNotesSection,
   KeyboardShortcutsSection,
+  MediaStreamingSection,
+  WebcamSetupSection,
 } from "../../components/docs/hardware";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Hardware() {
   useScrollToHash(100);
@@ -36,8 +36,7 @@ export default function Hardware() {
               <span className="text-pink-400">⚙️</span> Hardware Setup
             </Heading>
             <p className="text-lg sm:text-xl text-gray-300">
-              Webcam, microphone, speaker, and display configuration for
-              ascii-chat
+              Webcam, microphone, speaker, and display configuration for ascii-chat
             </p>
           </header>
 

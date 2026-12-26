@@ -1,25 +1,31 @@
 /**
- * @file embedded_resources.c
+ * @file
+ * @ingroup options_manpage
  * @brief Embedded resource access implementation
- * @ingroup common
  *
  * Provides runtime access to embedded or filesystem-based resources
  * based on build configuration.
  */
 
-#include <ascii-chat/embedded_resources.h>
+/**
+ * @weakgroup options_manpage
+ * @{
+ */
+
 #include <ascii-chat/common.h>
+#include <ascii-chat/embedded_resources.h>
 #include <ascii-chat/log/log.h>
+#include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
-#include <limits.h>
 
 // =============================================================================
 // Resource Access Implementation
 // =============================================================================
 
-int get_manpage_template(FILE **out_file, const char **out_content, size_t *out_len) {
+int get_manpage_template(FILE **out_file, const char **out_content,
+                         size_t *out_len) {
 #ifdef NDEBUG
   // Release build: Return embedded data
   if (out_content) {
@@ -32,19 +38,22 @@ int get_manpage_template(FILE **out_file, const char **out_content, size_t *out_
     *out_file = NULL;
   }
 
-  log_debug("Using embedded man page template (%zu bytes)", embedded_manpage_template_size);
+  log_debug("Using embedded man page template (%zu bytes)",
+            embedded_manpage_template_size);
   return 0;
 #else
   // Debug build: Read from filesystem
   if (!out_file) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "out_file cannot be NULL in development mode");
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "out_file cannot be NULL in development mode");
     return -1;
   }
 
   // Construct absolute path using ASCIICHAT_RESOURCE_DIR (set at build time)
 #ifdef ASCIICHAT_RESOURCE_DIR
   static char path_buffer[PATH_MAX];
-  safe_snprintf(path_buffer, sizeof(path_buffer), "%s/share/man/man1/ascii-chat.1.in", ASCIICHAT_RESOURCE_DIR);
+  safe_snprintf(path_buffer, sizeof(path_buffer),
+                "%s/share/man/man1/ascii-chat.1.in", ASCIICHAT_RESOURCE_DIR);
   const char *path = path_buffer;
 #else
   // Fallback: try relative path if ASCIICHAT_RESOURCE_DIR not defined
@@ -72,7 +81,8 @@ int get_manpage_template(FILE **out_file, const char **out_content, size_t *out_
 #endif
 }
 
-int get_manpage_content(FILE **out_file, const char **out_content, size_t *out_len) {
+int get_manpage_content(FILE **out_file, const char **out_content,
+                        size_t *out_len) {
   // Content is now consolidated into the template - return empty
   if (out_content) {
     *out_content = "";
@@ -99,3 +109,5 @@ void release_manpage_resources(FILE *file) {
   }
 #endif
 }
+
+/** @} */

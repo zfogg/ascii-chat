@@ -1,6 +1,6 @@
+import { reportCameraTrack } from "ascii-chat/capture/cameraRate";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { acquireCameraPreview } from "../../src/utils/acquireCameraPreview";
-import { reportCameraTrack } from "../../../packages/shared/src/capture/cameraRate";
 
 afterEach(() => {
   vi.restoreAllMocks();

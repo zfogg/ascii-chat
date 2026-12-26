@@ -13,9 +13,8 @@ export default function SSHKeyAuthSection() {
       </Heading>
 
       <p className="text-gray-300 mb-6">
-        Use your existing SSH Ed25519 keys for authentication. ascii-chat reads
-        the same keys you use for GitHub, servers, and git. (Configure these in
-        your{" "}
+        Use your existing SSH Ed25519 keys for authentication. ascii-chat reads the same keys you use for GitHub,
+        servers, and git. (Configure these in your{" "}
         <TrackedLink
           to="/docs/configuration"
           label="ssh key config"
@@ -34,8 +33,10 @@ export default function SSHKeyAuthSection() {
           >
             Server with SSH key
           </Heading>
-          <CodeBlock language="bash">{`# Server authenticates with its key
-ascii-chat server --key ~/.ssh/id_ed25519`}</CodeBlock>
+          <CodeBlock language="bash">
+            {`# Server authenticates with its key
+ascii-chat server --key ~/.ssh/id_ed25519`}
+          </CodeBlock>
         </div>
 
         <div>
@@ -45,8 +46,10 @@ ascii-chat server --key ~/.ssh/id_ed25519`}</CodeBlock>
           >
             Client connects with their key
           </Heading>
-          <CodeBlock language="bash">{`# Client authenticates with their key
-ascii-chat happy-sunset-ocean --key ~/.ssh/id_ed25519`}</CodeBlock>
+          <CodeBlock language="bash">
+            {`# Client authenticates with their key
+ascii-chat happy-sunset-ocean --key ~/.ssh/id_ed25519`}
+          </CodeBlock>
         </div>
 
         <div>
@@ -56,12 +59,14 @@ ascii-chat happy-sunset-ocean --key ~/.ssh/id_ed25519`}</CodeBlock>
           >
             Encrypted SSH keys
           </Heading>
-          <CodeBlock language="bash">{`# Prompts for passphrase or uses ssh-agent
+          <CodeBlock language="bash">
+            {`# Prompts for passphrase or uses ssh-agent
 ascii-chat server --key ~/.ssh/id_ed25519_encrypted
 
 # Or set passphrase via environment variable
 export ASCII_CHAT_KEY_PASSWORD="my-passphrase"
-ascii-chat server --key ~/.ssh/id_ed25519_encrypted`}</CodeBlock>
+ascii-chat server --key ~/.ssh/id_ed25519_encrypted`}
+          </CodeBlock>
           <p className="text-gray-400 text-sm mt-3">
             See the{" "}
             <TrackedLink

@@ -1,7 +1,13 @@
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file network/http/server/server.h
+ * @file
+ * @ingroup http_transport
  * @brief Backend-neutral HTTP request/response contract.
  *
  * The public API deliberately contains no libuv, TLS, HTTP/2, HTTP/3, or
@@ -9,10 +15,15 @@
  * handlers can therefore be shared by MCP, API, discovery, and WebTransport.
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct http_server http_server_t;
 typedef struct http_request http_request_t;
@@ -43,9 +54,12 @@ typedef struct http_request_info {
 
 #include <ascii-chat/network/http/server/basic_auth.h>
 
-typedef void (*http_request_fn)(http_request_t *request, http_response_t *response, void *user_data);
-typedef void (*http_connection_fn)(const char *peer_address, bool connected, void *user_data);
-typedef void (*http_error_fn)(asciichat_error_t error, const char *message, void *user_data);
+typedef void (*http_request_fn)(http_request_t *request,
+                                http_response_t *response, void *user_data);
+typedef void (*http_connection_fn)(const char *peer_address, bool connected,
+                                   void *user_data);
+typedef void (*http_error_fn)(asciichat_error_t error, const char *message,
+                              void *user_data);
 /** Invoked on the HTTP event-loop thread after http_server_wakeup(). */
 typedef void (*http_wakeup_fn)(void *user_data);
 
@@ -59,15 +73,18 @@ typedef struct {
   const char *tls_cert_path;
   const char *tls_key_path;
   const char *tls_key_password;
-  /** Optional pre-opened QUIC HTTP/3 endpoint; ownership remains with caller. */
+  /** Optional pre-opened QUIC HTTP/3 endpoint; ownership remains with caller.
+   */
   void *http3_endpoint;
   size_t max_connections;
-  /** Maximum concurrently dispatched requests; zero derives a safe bound from max_connections. */
+  /** Maximum concurrently dispatched requests; zero derives a safe bound from
+   * max_connections. */
   size_t max_inflight_requests;
   size_t max_request_body_bytes;
   /** Maximum buffered response body; zero uses max_request_body_bytes. */
   size_t max_response_body_bytes;
-  /** Maximum requests per peer during the configured rate window; zero uses the safe default. */
+  /** Maximum requests per peer during the configured rate window; zero uses the
+   * safe default. */
   size_t max_requests_per_peer;
   /** Request rate window in seconds; zero uses the safe default. */
   uint32_t request_rate_window_seconds;
@@ -80,30 +97,48 @@ typedef struct {
   void *user_data;
 } http_server_config_t;
 
-asciichat_error_t http_server_init(http_server_t **server, const http_server_config_t *config);
-asciichat_error_t http_server_start(http_server_t *server);
+ASCIICHAT_API asciichat_error_t
+http_server_init(http_server_t **server, const http_server_config_t *config);
+ASCIICHAT_API asciichat_error_t http_server_start(http_server_t *server);
 /** Adopt an already-listening native socket before starting the server. */
-asciichat_error_t http_server_adopt_socket(http_server_t *server, intptr_t socket_handle);
+asciichat_error_t http_server_adopt_socket(http_server_t *server,
+                                           intptr_t socket_handle);
 /** Wake the private event loop from a worker thread. */
-asciichat_error_t http_server_wakeup(http_server_t *server);
-void http_server_stop(http_server_t *server);
-void http_server_destroy(http_server_t **server);
-/** Run the server loop when embedding the server without a background thread. */
+ASCIICHAT_API asciichat_error_t http_server_wakeup(http_server_t *server);
+ASCIICHAT_API void http_server_stop(http_server_t *server);
+ASCIICHAT_API void http_server_destroy(http_server_t **server);
+/** Run the server loop when embedding the server without a background thread.
+ */
 asciichat_error_t http_server_run(http_server_t *server);
 
-const http_request_info_t *http_request_info(const http_request_t *request);
-const void *http_request_body(const http_request_t *request, size_t *length);
+ASCIICHAT_API const http_request_info_t *
+http_request_info(const http_request_t *request);
+ASCIICHAT_API const void *http_request_body(const http_request_t *request,
+                                            size_t *length);
 bool http_request_is_cancelled(const http_request_t *request);
 asciichat_error_t http_request_cancel(http_request_t *request);
-bool http_response_is_cancelled(const http_response_t *response);
+ASCIICHAT_API bool http_response_is_cancelled(const http_response_t *response);
 
-asciichat_error_t http_response_set_status(http_response_t *response, unsigned status);
+ASCIICHAT_API asciichat_error_t
+http_response_set_status(http_response_t *response, unsigned status);
 /** Retain a response for completion after the request callback returns. */
-asciichat_error_t http_response_retain(http_response_t *response, http_response_t **retained);
+ASCIICHAT_API asciichat_error_t
+http_response_retain(http_response_t *response, http_response_t **retained);
 /** Release a response retained with http_response_retain(). */
-void http_response_release(http_response_t **response);
-asciichat_error_t http_response_set_header(http_response_t *response, const char *name, const char *value);
-asciichat_error_t http_response_write(http_response_t *response, const void *data, size_t length);
+ASCIICHAT_API void http_response_release(http_response_t **response);
+ASCIICHAT_API asciichat_error_t http_response_set_header(
+    http_response_t *response, const char *name, const char *value);
+ASCIICHAT_API asciichat_error_t http_response_write(http_response_t *response,
+                                                    const void *data,
+                                                    size_t length);
 /** Return the number of bytes buffered for the response body. */
-size_t http_response_body_length(const http_response_t *response);
-asciichat_error_t http_response_finish(http_response_t *response);
+ASCIICHAT_API size_t http_response_body_length(const http_response_t *response);
+/** Discard a buffered response body before sending a final status. */
+ASCIICHAT_API void http_response_clear_body(http_response_t *response);
+ASCIICHAT_API asciichat_error_t http_response_finish(http_response_t *response);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

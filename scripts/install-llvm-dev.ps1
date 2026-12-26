@@ -1,3 +1,19 @@
+<#
+.SYNOPSIS
+    Install the LLVM development libraries for Windows.
+.PARAMETER Version
+    LLVM release in major.minor.patch form.
+.PARAMETER Architecture
+    Archive architecture, x86_64 or aarch64. Defaults to the host.
+.PARAMETER Destination
+    Installation directory. Defaults to the repository dependency cache.
+.PARAMETER ArchivePath
+    Use a local release archive instead of downloading it.
+.PARAMETER ExpectedSha256
+    Verify the archive against this SHA-256 digest.
+.PARAMETER Help
+    Show help before installing anything.
+#>
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
@@ -6,8 +22,14 @@ param(
     [string]$Architecture = $(if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'aarch64' } else { 'x86_64' }),
     [string]$Destination = '',
     [string]$ArchivePath = '',
-    [string]$ExpectedSha256 = ''
+    [string]$ExpectedSha256 = '',
+    [switch]$Help
 )
+
+if ($Help) {
+    Get-Help $PSCommandPath -Full
+    return
+}
 
 $ErrorActionPreference = 'Stop'
 

@@ -1,7 +1,7 @@
+import { AcipQuicProtocol } from "ascii-chat/network/AcipQuicProtocol";
+import type { AcipFlow } from "ascii-chat/network/AcipQuicStreamDecoder";
+import type { WebTransportPacket } from "ascii-chat/network/WebTransportBridge";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { AcipQuicProtocol } from "../../src/network/AcipQuicProtocol";
-import type { AcipFlow } from "../../src/network/AcipQuicStreamDecoder";
-import type { WebTransportPacket } from "../../src/network/WebTransportBridge";
 
 type Delivery = "reliable" | "datagram";
 function packet(
@@ -34,9 +34,7 @@ function fixture(tick?: () => { flow: AcipFlow; packet: Uint8Array }[]) {
   const security = {
     ...(tick ? { tick } : {}),
     init: vi.fn(),
-    seal: vi.fn((_flow: AcipFlow, _delivery: Delivery, value: Uint8Array) =>
-      wrap(value),
-    ),
+    seal: vi.fn((_flow: AcipFlow, _delivery: Delivery, value: Uint8Array) => wrap(value)),
     open: vi.fn((_flow: AcipFlow, _delivery: Delivery, value: Uint8Array) => ({
       packet: value.slice(30),
       sequence: new DataView(value.buffer, value.byteOffset).getBigUint64(22),
@@ -47,8 +45,9 @@ function fixture(tick?: () => { flow: AcipFlow; packet: Uint8Array }[]) {
   const callbacks = {
     send: vi.fn((flow: AcipFlow, delivery: Delivery, value: Uint8Array) => {
       sent.push({ flow, delivery, packet: value });
-      if (throwDatagram && delivery === "datagram")
+      if (throwDatagram && delivery === "datagram") {
         throw new Error("congested");
+      }
       return rejectDatagram && delivery === "datagram"
         ? Promise.reject(new Error("expired"))
         : Promise.resolve();

@@ -5,7 +5,7 @@ const chosen = vi.hoisted(() => ({ transports: [] as string[] }));
 vi.mock("../../src/hooks/useVideoEncodings", () => ({
   useVideoEncodings: () => ({ validate: () => {} }),
 }));
-vi.mock("../../src/network", () => ({
+vi.mock("ascii-chat/network", () => ({
   ClientConnection: class {
     constructor() {
       chosen.transports.push("websocket");
@@ -22,7 +22,7 @@ vi.mock("../../src/network", () => ({
   buildStreamStartPacket: () => new Uint8Array(),
   parseAsciiFrame: () => ({}),
 }));
-vi.mock("../../src/network/WebTransportClientSession", () => ({
+vi.mock("ascii-chat/network/WebTransportClientSession", () => ({
   WebTransportClientSession: class {
     constructor() {
       chosen.transports.push("webtransport");
@@ -36,7 +36,7 @@ vi.mock("../../src/network/WebTransportClientSession", () => ({
     }
   },
 }));
-vi.mock("../../src/network/WebTransportFallbackSession", () => ({
+vi.mock("ascii-chat/network/WebTransportFallbackSession", () => ({
   WebTransportFallbackSession: class {
     constructor() {
       chosen.transports.push("webtransport-fallback");

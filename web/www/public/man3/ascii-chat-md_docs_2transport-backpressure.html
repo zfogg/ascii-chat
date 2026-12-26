@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2transport-backpressure(3)</title>
   </head>
@@ -73,8 +73,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Capacity_and_ownership">
           <a class="permalink" href="#Capacity_and_ownership"
-            >Capacity and ownership</a
-          >
+          >Capacity and ownership</a>
         </h1>
         <p class="Pp">
           The hard per-connection accounted budget is 8 MiB. Video cannot use
@@ -101,20 +100,18 @@
           Media submissions copy the borrowed plaintext before returning
           accepted. Expected congestion is a separate admission disposition, not
           a network failure. The public
-          <b>acip_outbound_submitv</b><b> returns </b><b>asciichat_error_t</b
-          ><b> plus an </b><b>acip_admission_t</b
-          ><b
-            >. Existing convenience send functions translate non-admission to </b
-          ><b>ERROR_BUFFER_FULL</b
-          ><b
-            >; callers retain a usable connection and distinguish that from
-            fatal write failure. Audio/control rejection is explicit. Already
-            admitted reliable packets are never silently removed. A persistently
-            blocked reliable queue closes the connection: five seconds for
-            waiting audio, ten seconds for waiting control. A transport that has
-            already accepted bytes remains responsible for its own
-            failure/deadline handling.</b
+          <b>acip_outbound_submitv</b><b> returns </b><b>asciichat_error_t</b><b
           >
+            plus an
+          </b><b>acip_admission_t</b><b>. Existing convenience send functions
+            translate non-admission to
+          </b><b>ERROR_BUFFER_FULL</b><b>; callers retain a usable connection
+            and distinguish that from fatal write failure. Audio/control
+            rejection is explicit. Already admitted reliable packets are never
+            silently removed. A persistently blocked reliable queue closes the
+            connection: five seconds for waiting audio, ten seconds for waiting
+            control. A transport that has already accepted bytes remains
+            responsible for its own failure/deadline handling.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -132,8 +129,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Scheduling_and_codec_recovery">
           <a class="permalink" href="#Scheduling_and_codec_recovery"
-            >Scheduling and codec recovery</a
-          >
+          >Scheduling and codec recovery</a>
         </h1>
         <p class="Pp">
           Independent raw image and ASCII snapshots replace older wholly unsent
@@ -178,8 +174,7 @@
             recovery frames, application/backend bytes, and oldest queued video
             age. Submission is not receiver delivery. Server logging now calls
             its counter admission FPS; the live harness measures receiver
-            FPS.</b
-          >
+            FPS.</b>
         </p>
         <p class="Pp"></p>
       </section>

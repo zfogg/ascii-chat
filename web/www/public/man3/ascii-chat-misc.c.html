@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>misc.c(3)</title>
   </head>
@@ -95,8 +95,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>audio_stop_duplex</b> (<b
-              >audio_context_t</b
-            >
+            >audio_context_t</b>
             *ctx)
             <br />
             Stop full-duplex audio. void
@@ -128,8 +127,7 @@
             int <b>render_file_destroy</b> (<b>render_file_t</b> *rf)
             <br />
             void <b>render_file_set_snapshot_actual_duration</b> (<b
-              >render_file_t</b
-            >
+            >render_file_t</b>
             *rf, double duration_sec)
             <br />
             <b>asciichat_error_t</b> <b>terminal_clear_scrollback</b> (int fd)
@@ -169,8 +167,7 @@
             <b>mdns_query_t</b> * <b>ui_mdns_query</b> (const char *service)
             <br />
             <b>mdns_result_t</b> * <b>ui_mdns_get_best_address</b> (<b
-              >mdns_query_t</b
-            >
+            >mdns_query_t</b>
             *query)
             <br />
             int <b>ui_mdns_select</b> (const <b>ui_mdns_server_t</b> *servers,
@@ -185,8 +182,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Miscellaneous stubs for WASM.</p>
         <p class="Pp"></p>
@@ -196,8 +192,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">typedef void <b>mdns_query_t</b></h2>
@@ -210,8 +205,7 @@
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_media_source_t">
             <a class="permalink" href="#typedef_void_media_source_t"
-              >typedef void media_source_t</a
-            >
+            >typedef void media_source_t</a>
           </h2>
           <p class="Pp">Definition at line <b>39</b> of file <b>misc.c</b>.</p>
         </section>
@@ -226,8 +220,7 @@
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_ui_mdns_server_t">
             <a class="permalink" href="#typedef_void_ui_mdns_server_t"
-              >typedef void ui_mdns_server_t</a
-            >
+            >typedef void ui_mdns_server_t</a>
           </h2>
           <p class="Pp">Definition at line <b>14</b> of file <b>misc.c</b>.</p>
         </section>
@@ -235,14 +228,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>terminal_capabilities_t</b> apply_color_mode_override (<b
-              >terminal_capabilities_t</b
-            >
+            >terminal_capabilities_t</b>
             caps)
           </h2>
           <p class="Pp">
@@ -368,8 +359,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_render_file_destroy_(">
             <a class="permalink" href="#int_render_file_destroy_("
-              >int render_file_destroy (<b>render_file_t</b> * rf)</a
-            >
+            >int render_file_destroy (<b>render_file_t</b> * rf)</a>
           </h2>
           <p class="Pp">Definition at line <b>70</b> of file <b>misc.c</b>.</p>
           <pre>
@@ -384,9 +374,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_render_file_set_audio_source_(">
             <a class="permalink" href="#void_render_file_set_audio_source_("
-              >void render_file_set_audio_source (<b>render_file_t</b> * rf,
-              <b>media_source_t</b> * source, int sample_rate)</a
-            >
+            >void render_file_set_audio_source (<b>render_file_t</b> * rf,
+              <b>media_source_t</b> * source, int sample_rate)</a>
           </h2>
           <p class="Pp">Definition at line <b>52</b> of file <b>misc.c</b>.</p>
           <pre>
@@ -405,11 +394,8 @@
             <a
               class="permalink"
               href="#void_render_file_set_snapshot_actual_duration_("
-              >void render_file_set_snapshot_actual_duration (<b
-                >render_file_t</b
-              >
-              * rf, double duration_sec)</a
-            >
+            >void render_file_set_snapshot_actual_duration (<b>render_file_t</b>
+              * rf, double duration_sec)</a>
           </h2>
           <p class="Pp">Definition at line <b>75</b> of file <b>misc.c</b>.</p>
           <pre>
@@ -426,9 +412,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_render_file_set_video_source_(">
             <a class="permalink" href="#void_render_file_set_video_source_("
-              >void render_file_set_video_source (<b>render_file_t</b> * rf,
-              <b>media_source_t</b> * source)</a
-            >
+            >void render_file_set_video_source (<b>render_file_t</b> * rf,
+              <b>media_source_t</b> * source)</a>
           </h2>
           <p class="Pp">Definition at line <b>58</b> of file <b>misc.c</b>.</p>
           <pre>
@@ -444,9 +429,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_render_file_write_frame_(">
             <a class="permalink" href="#int_render_file_write_frame_("
-              >int render_file_write_frame (<b>render_file_t</b> * rf, const
-              <b>uint8_t</b> * data, <b>uint64_t</b> duration_ns)</a
-            >
+            >int render_file_write_frame (<b>render_file_t</b> * rf, const
+              <b>uint8_t</b> * data, <b>uint64_t</b> duration_ns)</a>
           </h2>
           <p class="Pp">Definition at line <b>63</b> of file <b>misc.c</b>.</p>
           <pre>
@@ -465,8 +449,7 @@
             <a
               class="permalink"
               href="#void_set_interrupt_callback_(void(*_cb_)(void))"
-              >void set_interrupt_callback (void(* cb )(void))</a
-            >
+            >void set_interrupt_callback (void(* cb )(void))</a>
           </h2>
           <p class="Pp">Register a mode-specific interrupt callback</p>
           <p class="Pp"></p>
@@ -538,8 +521,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_signal_exit_(void_)">
             <a class="permalink" href="#void_signal_exit_(void_)"
-              >void signal_exit (void )</a
-            >
+            >void signal_exit (void )</a>
           </h2>
           <p class="Pp">Signal that the application should exit</p>
           <p class="Pp"></p>
@@ -567,8 +549,7 @@
             <a
               class="permalink"
               href="#void_terminal_stop_resize_detection_(void_)"
-              >void terminal_stop_resize_detection (void )</a
-            >
+            >void terminal_stop_resize_detection (void )</a>
           </h2>
           <p class="Pp">
             No-op stub on POSIX platforms (no resize detection thread).
@@ -587,8 +568,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_ui_mdns_free_results_(">
             <a class="permalink" href="#void_ui_mdns_free_results_("
-              >void ui_mdns_free_results (<b>mdns_result_t</b> * results)</a
-            >
+            >void ui_mdns_free_results (<b>mdns_result_t</b> * results)</a>
           </h2>
           <p class="Pp">Definition at line <b>157</b> of file <b>misc.c</b>.</p>
           <pre>
@@ -642,9 +622,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_ui_mdns_select_(const_">
             <a class="permalink" href="#int_ui_mdns_select_(const_"
-              >int ui_mdns_select (const <b>ui_mdns_server_t</b> * servers, int
-              count)</a
-            >
+            >int ui_mdns_select (const <b>ui_mdns_server_t</b> * servers, int
+              count)</a>
           </h2>
           <p class="Pp">
             Shared controller list: arrows/j/k move, Enter selects, digits

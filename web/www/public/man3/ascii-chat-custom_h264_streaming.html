@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_h264_streaming(3)</title>
   </head>
@@ -65,8 +65,7 @@
       <section class="Sh">
         <h1 class="Sh" id="H">
           <a class="permalink" href="#H"
-            >H.264 Streaming Architecture for ascii-chat</a
-          >
+          >H.264 Streaming Architecture for ascii-chat</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Problem_Statement">
@@ -89,8 +88,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Solution:_H">
             <a class="permalink" href="#Solution:_H"
-              >Solution: H.264 Video Streaming</a
-            >
+            >Solution: H.264 Video Streaming</a>
           </h2>
           <p class="Pp">
             Instead of sending raw frames, clients encode frames as H.264 video
@@ -102,8 +100,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Architecture_Changes">
             <a class="permalink" href="#Architecture_Changes"
-              >Architecture Changes</a
-            >
+            >Architecture Changes</a>
           </h2>
           <pre>Current:
 <br/>
@@ -177,8 +174,7 @@ New (H.264):
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Using_FFmpeg">
             <a class="permalink" href="#Implementation_Using_FFmpeg"
-              >Implementation Using FFmpeg</a
-            >
+            >Implementation Using FFmpeg</a>
           </h2>
           <p class="Pp">
             FFmpeg is <b>already integrated</b> into ascii-chat as a dependency.
@@ -193,8 +189,7 @@ New (H.264):
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Steps">
             <a class="permalink" href="#Implementation_Steps"
-              >Implementation Steps</a
-            >
+            >Implementation Steps</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -259,8 +254,7 @@ New (H.264):
             <a
               class="permalink"
               href="#Comparison:_FFmpeg_vs_Custom_Implementation"
-              >Comparison: FFmpeg vs Custom Implementation</a
-            >
+            >Comparison: FFmpeg vs Custom Implementation</a>
           </h2>
           <p class="Pp">
             Aspect FFmpeg Custom H.264 External deps Already have Would add
@@ -275,15 +269,13 @@ New (H.264):
         <section class="Ss">
           <h2 class="Ss" id="Alternative_Approaches_Considered">
             <a class="permalink" href="#Alternative_Approaches_Considered"
-              >Alternative Approaches Considered</a
-            >
+            >Alternative Approaches Considered</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Compression_at_Transport_Layer">
             <a class="permalink" href="#Compression_at_Transport_Layer"
-              >Compression at Transport Layer</a
-            >
+            >Compression at Transport Layer</a>
           </h2>
           <ul class="Bl-bullet">
             <li>Enable WebSocket permessage-deflate</li>
@@ -321,8 +313,7 @@ New (H.264):
         <section class="Ss">
           <h2 class="Ss" id="Future_Enhancements">
             <a class="permalink" href="#Future_Enhancements"
-              >Future Enhancements</a
-            >
+            >Future Enhancements</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -401,8 +392,7 @@ TEST(ffmpeg_encoder, bitrate_settings)</pre>
         <section class="Ss">
           <h2 class="Ss" id="Configuration_Options">
             <a class="permalink" href="#Configuration_Options"
-              >Configuration Options</a
-            >
+            >Configuration Options</a>
           </h2>
           <p class="Pp">Add to CLI options:</p>
           <p class="Pp"></p>
@@ -416,8 +406,7 @@ TEST(ffmpeg_encoder, bitrate_settings)</pre>
         <section class="Ss">
           <h2 class="Ss" id="Performance_Expectations">
             <a class="permalink" href="#Performance_Expectations"
-              >Performance Expectations</a
-            >
+            >Performance Expectations</a>
           </h2>
         </section>
         <section class="Ss">
@@ -463,8 +452,8 @@ TEST(ffmpeg_encoder, bitrate_settings)</pre>
             <li><b>H.264 Specification:</b> ITU-T H.264</li>
             <li><b>libx264 Options:</b> http://x264.nl/x264_32bit.exe -h</li>
             <li>
-              <b>Current decoder code:</b> <b>lib/media/ffmpeg_decoder.c</b
-              ><b></b>
+              <b>Current decoder code:</b> <b
+              >lib/media/ffmpeg_decoder.c</b><b></b>
             </li>
             <li><b>FFmpeg build config:</b> cmake/dependencies/FFmpeg.cmake</li>
           </ul>

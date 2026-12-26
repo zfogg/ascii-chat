@@ -178,9 +178,9 @@ export function usePageNavigation(
   // Left-panel snippet scroll: scroll snippet into view in left panel
   useEffect(() => {
     if (
-      targetSnippetIndex !== null &&
-      selectedPageName &&
-      typeof document !== "undefined"
+      targetSnippetIndex !== null
+      && selectedPageName
+      && typeof document !== "undefined"
     ) {
       // Find the snippet element in the left panel and scroll it into view
       setTimeout(() => {
@@ -208,13 +208,13 @@ export function usePageNavigation(
     setTimeout(() => {
       // Clear any previous yellow highlighting
       const allHighlighted = viewer.querySelectorAll(
-        '[style*="background-color"]',
+        "[style*=\"background-color\"]",
       );
       for (const el of allHighlighted) {
         const htmlEl = el as HTMLElement;
         if (
-          htmlEl.style.backgroundColor === "rgb(255, 191, 36)" ||
-          htmlEl.style.backgroundColor === "#fbbf24"
+          htmlEl.style.backgroundColor === "rgb(255, 191, 36)"
+          || htmlEl.style.backgroundColor === "#fbbf24"
         ) {
           htmlEl.style.backgroundColor = "";
         }
@@ -244,9 +244,9 @@ export function usePageNavigation(
 
           // Walk up to find a reasonable scrollable parent (at least a paragraph or section)
           while (
-            scrollTarget &&
-            scrollTarget !== viewer &&
-            scrollTarget.offsetHeight === 0
+            scrollTarget
+            && scrollTarget !== viewer
+            && scrollTarget.offsetHeight === 0
           ) {
             scrollTarget = scrollTarget.parentElement;
           }
@@ -254,10 +254,10 @@ export function usePageNavigation(
           // Walk up to find a meaningful container (like a section or paragraph)
           let containerWalks = 0;
           while (
-            scrollTarget &&
-            scrollTarget !== viewer &&
-            containerWalks < 5 &&
-            scrollTarget.tagName === "SPAN"
+            scrollTarget
+            && scrollTarget !== viewer
+            && containerWalks < 5
+            && scrollTarget.tagName === "SPAN"
           ) {
             scrollTarget = scrollTarget.parentElement;
             containerWalks++;
@@ -322,24 +322,22 @@ export function usePageNavigation(
 
         if (foundElement) {
           // Get all spans in the CODE block and find those on the same line
-          const codeBlock =
-            foundElement.closest("code") || foundElement.closest("pre");
+          const codeBlock = foundElement.closest("code") || foundElement.closest("pre");
 
           if (codeBlock) {
             // Find the offsetTop of our element to identify its line
             const targetTop = foundElement.offsetTop;
 
             // Find all spans/elements in the code block
-            const allSpans =
-              codeBlock.querySelectorAll<HTMLElement>("span, div, *");
+            const allSpans = codeBlock.querySelectorAll<HTMLElement>("span, div, *");
 
             // Collect all spans on this line that have non-whitespace content
             const lineSpans: HTMLElement[] = [];
             for (const span of allSpans) {
               if (
-                span.offsetTop === targetTop &&
-                span.offsetHeight > 0 &&
-                span.offsetHeight < 100
+                span.offsetTop === targetTop
+                && span.offsetHeight > 0
+                && span.offsetHeight < 100
               ) {
                 const txt = span.textContent || "";
                 if (txt.trim().length > 0) {
@@ -401,9 +399,9 @@ export function usePageNavigation(
 
                 // Walk up to find a reasonable scrollable parent
                 while (
-                  scrollTgt &&
-                  scrollTgt !== viewer &&
-                  scrollTgt.offsetHeight === 0
+                  scrollTgt
+                  && scrollTgt !== viewer
+                  && scrollTgt.offsetHeight === 0
                 ) {
                   scrollTgt = scrollTgt.parentElement;
                 }
@@ -594,7 +592,8 @@ export function usePageNavigation(
     const tbody = document.createElement("tbody");
     for (const row of rows) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td class="man-data-field-type" style="font-family: monospace; font-size: 0.85em; word-break: break-word;">${row.signature}</td><td class="man-data-field-desc">${row.description}</td>`;
+      tr.innerHTML =
+        `<td class="man-data-field-type" style="font-family: monospace; font-size: 0.85em; word-break: break-word;">${row.signature}</td><td class="man-data-field-desc">${row.description}</td>`;
       tbody.appendChild(tr);
     }
 

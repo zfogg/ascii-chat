@@ -45,8 +45,8 @@ cmake --build build
 #ifndef FFMPEG_ENCODER_H
 #define FFMPEG_ENCODER_H
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct ffmpeg_encoder_t ffmpeg_encoder_t;
 
@@ -58,7 +58,8 @@ typedef struct ffmpeg_encoder_t ffmpeg_encoder_t;
  * @param bitrate_kbps Target bitrate in kbps (0 = auto)
  * @return Encoder context or NULL on error
  */
-ffmpeg_encoder_t *ffmpeg_encoder_create(uint16_t width, uint16_t height, uint16_t fps, uint32_t bitrate_kbps);
+ffmpeg_encoder_t *ffmpeg_encoder_create(uint16_t width, uint16_t height,
+                                        uint16_t fps, uint32_t bitrate_kbps);
 
 /**
  * Encode a single RGB frame
@@ -69,8 +70,9 @@ ffmpeg_encoder_t *ffmpeg_encoder_create(uint16_t width, uint16_t height, uint16_
  * @param out_buffer_size Maximum output buffer size
  * @return 0 on success, -1 on error
  */
-int ffmpeg_encoder_encode_frame(ffmpeg_encoder_t *encoder, const uint8_t *rgb_data,
-                                 uint8_t *out_buffer, size_t *out_size, size_t out_buffer_size);
+int ffmpeg_encoder_encode_frame(ffmpeg_encoder_t *encoder,
+                                const uint8_t *rgb_data, uint8_t *out_buffer,
+                                size_t *out_size, size_t out_buffer_size);
 
 /**
  * Flush encoder (get final NAL units)
@@ -113,10 +115,10 @@ Add to source file list in `src/CMakeLists.txt` or `lib/media/CMakeLists.txt`:
 
 ```cmake
 if(FFMPEG_FOUND)
-    target_sources(ascii-chat-lib PRIVATE
-        lib/media/ffmpeg_decoder.c
-        lib/media/ffmpeg_encoder.c  # Add this
-    )
+  target_sources(
+    ascii-chat-lib
+    PRIVATE lib/media/ffmpeg_decoder.c lib/media/ffmpeg_encoder.c # Add this
+  )
 endif()
 ```
 
@@ -129,9 +131,9 @@ endif()
 Add format enum to IMAGE_FRAME:
 
 ```c
-#define PIXEL_FORMAT_RGB24   0
-#define PIXEL_FORMAT_H264    1  // Add this
-#define PIXEL_FORMAT_HEVC    2  // Future
+#define PIXEL_FORMAT_RGB24 0
+#define PIXEL_FORMAT_H264 1 // Add this
+#define PIXEL_FORMAT_HEVC 2 // Future
 ```
 
 ### Step 2: Modify client capture loop
@@ -141,18 +143,19 @@ Add format enum to IMAGE_FRAME:
 ```c
 // Before sending frame:
 if (use_h264_encoding) {
-    ffmpeg_encoder_t *encoder = get_encoder();
-    uint8_t *encoded = malloc(512 * 1024);  // 512KB buffer
-    size_t encoded_size = 0;
+  ffmpeg_encoder_t *encoder = get_encoder();
+  uint8_t *encoded = malloc(512 * 1024); // 512KB buffer
+  size_t encoded_size = 0;
 
-    ffmpeg_encoder_encode_frame(encoder, rgb_data, encoded, &encoded_size, 512 * 1024);
+  ffmpeg_encoder_encode_frame(encoder, rgb_data, encoded, &encoded_size,
+                              512 * 1024);
 
-    // Send encoded H.264 bitstream instead of raw RGB
-    send_image_frame_packet(sock, encoded, width, height, PIXEL_FORMAT_H264);
-    free(encoded);
+  // Send encoded H.264 bitstream instead of raw RGB
+  send_image_frame_packet(sock, encoded, width, height, PIXEL_FORMAT_H264);
+  free(encoded);
 } else {
-    // Current path: raw RGB
-    send_image_frame_packet(sock, rgb_data, width, height, PIXEL_FORMAT_RGB24);
+  // Current path: raw RGB
+  send_image_frame_packet(sock, rgb_data, width, height, PIXEL_FORMAT_RGB24);
 }
 ```
 
@@ -164,7 +167,7 @@ if (use_h264_encoding) {
 // Add to options struct:
 bool use_h264_encoding;
 uint32_t h264_bitrate_kbps;
-const char *h264_preset;  // "fast", "medium", "slow"
+const char *h264_preset; // "fast", "medium", "slow"
 ```
 
 Parse from CLI:
@@ -184,18 +187,18 @@ Parse from CLI:
 ```c
 // When receiving IMAGE_FRAME:
 if (packet->format == PIXEL_FORMAT_H264) {
-    // Decode H.264 to RGB
-    ffmpeg_decoder_t *decoder = get_decoder_for_client(client_id);
-    uint8_t *rgb_data = malloc(width * height * 3);
+  // Decode H.264 to RGB
+  ffmpeg_decoder_t *decoder = get_decoder_for_client(client_id);
+  uint8_t *rgb_data = malloc(width * height * 3);
 
-    ffmpeg_decoder_decode_h264(decoder, packet->data, packet->size, rgb_data);
+  ffmpeg_decoder_decode_h264(decoder, packet->data, packet->size, rgb_data);
 
-    // Feed RGB to ASCII conversion (existing pipeline)
-    process_frame_for_ascii(rgb_data, width, height);
-    free(rgb_data);
+  // Feed RGB to ASCII conversion (existing pipeline)
+  process_frame_for_ascii(rgb_data, width, height);
+  free(rgb_data);
 } else if (packet->format == PIXEL_FORMAT_RGB24) {
-    // Current path: raw RGB
-    process_frame_for_ascii(packet->data, width, height);
+  // Current path: raw RGB
+  process_frame_for_ascii(packet->data, width, height);
 }
 ```
 
@@ -205,8 +208,8 @@ Add to `client_info_t`:
 
 ```c
 struct client_info_t {
-    // ... existing fields ...
-    ffmpeg_decoder_t *h264_decoder;  // Add this
+  // ... existing fields ...
+  ffmpeg_decoder_t *h264_decoder; // Add this
 };
 ```
 

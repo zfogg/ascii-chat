@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from "vite-plus/test";
-import { BrowserHostSession } from "../../src/network/BrowserHostSession";
+import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
+import { OUTBOUND_BUDGET } from "ascii-chat/network/OutboundQueue";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 const harness = vi.hoisted(() => ({
@@ -7,18 +8,33 @@ const harness = vi.hoisted(() => ({
   packet: (_packet: { type: number }, _payload: Uint8Array) => {},
   disconnected: vi.fn(),
   module: {
-    network_error_action: () => 1,
-    browser_host_create: () => 0,
-    browser_host_add_client: () => 1,
-    browser_host_remove_client: vi.fn(),
-    browser_host_destroy: vi.fn(),
-    browser_host_render: () => 0,
-    hostPacketCallback: undefined as
+    ClientSessionBinding: { errorAction: () => 1 },
+    HandoffBinding: class {
+      valid() {
+        return true;
+      }
+      error() {
+        return 0;
+      }
+      close() {}
+      delete() {}
+      process(event: { type: string }) {
+        if (event.type === "sample") {
+          return {
+            code: 0,
+            outputs: [new Uint8Array(64), new Uint8Array(65600)],
+          };
+        }
+        if (event.type === "receive") return { code: 0, handled: true };
+        return { code: 0, bytes: new Uint8Array(64) };
+      }
+    },
+    runtimePacketCallback: undefined as
       | undefined
       | ((id: number, bytes: Uint8Array) => void),
   },
 }));
-vi.mock("../../src/network/ClientConnection", () => ({
+vi.mock("ascii-chat/network/ClientConnection", () => ({
   ClientConnection: class {
     onStateChange(callback: typeof harness.state) {
       harness.state = callback;
@@ -36,7 +52,7 @@ vi.mock("../../src/network/ClientConnection", () => ({
     }
   },
 }));
-vi.mock("../../src/network/DiscoveryProtocol", () => ({
+vi.mock("ascii-chat/network/DiscoveryProtocol", () => ({
   DiscoveryProtocol: class {
     enter() {}
     close() {}
@@ -52,15 +68,15 @@ vi.mock("../../src/network/DiscoveryProtocol", () => ({
     }
   },
 }));
-vi.mock("../../src/wasm/client", async (original) => ({
+vi.mock("ascii-chat/network/client", async (original) => ({
   ...(await original<typeof import("../../src/wasm/client")>()),
   getClientModule: () => harness.module,
 }));
 
-vi.mock("../../src/network/BrowserHostRuntime", () => ({
+vi.mock("ascii-chat/network/BrowserHostRuntime", () => ({
   BrowserHostRuntime: class {
     constructor(callback: (id: number, bytes: Uint8Array) => void) {
-      harness.module.hostPacketCallback = callback;
+      harness.module.runtimePacketCallback = callback;
     }
     async start() {}
     addClient() {
@@ -98,11 +114,12 @@ describe("browser host peer isolation", () => {
     const bad = makePeer(2),
       good = makePeer(3);
     const congested = message === "Reliable outbound queue is congested";
-    if (congested) bad.bridge.getBufferedAmount = () => 8 * 1024 * 1024;
-    else
+    if (congested) bad.bridge.getBufferedAmount = () => OUTBOUND_BUDGET;
+    else {
       bad.crypto.sendPacket.mockImplementation(() => {
         throw new Error(message);
       });
+    }
     const peers = Reflect.get(host, "peers") as Map<string, typeof bad>;
     peers.set("bad", bad);
     peers.set("good", good);
@@ -111,15 +128,15 @@ describe("browser host peer isolation", () => {
     try {
       if (congested) {
         new DataView(bytes.buffer).setUint16(8, PacketType.IMAGE_FRAME, false);
-        harness.module.hostPacketCallback!(2, bytes);
+        harness.module.runtimePacketCallback!(2, bytes);
         await Promise.resolve();
         expect(peers.has("bad")).toBe(true);
         expect(bad.crypto.sendPacket).not.toHaveBeenCalled();
         new DataView(bytes.buffer).setUint16(8, PacketType.PING, false);
       }
-      harness.module.hostPacketCallback!(2, bytes);
+      harness.module.runtimePacketCallback!(2, bytes);
       await Promise.resolve();
-      harness.module.hostPacketCallback!(3, bytes);
+      harness.module.runtimePacketCallback!(3, bytes);
       await Promise.resolve();
       expect(peers.has("bad")).toBe(false);
       expect(bad.crypto.close).toHaveBeenCalledOnce();
@@ -191,8 +208,7 @@ it("presents a reporting participant error without retiring the host", async () 
     turnServers: [],
   });
   const reports: Array<{ title: string }> = [];
-  const listener = (event: Event) =>
-    reports.push((event as CustomEvent).detail);
+  const listener = (event: Event) => reports.push((event as CustomEvent).detail);
   window.addEventListener("ascii-chat:error", listener);
   const ready = host.connect();
   harness.packet({ type: 1 }, new Uint8Array());

@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 import { useMirrorWebcam } from "../../src/hooks/useMirrorWebcam";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 
-vi.mock("@ascii-chat/shared/hooks", () => ({
+vi.mock("ascii-chat/video", () => ({
   useTestPattern: () => ({ enabled: false }),
 }));
 vi.mock("../../src/hooks/useWasmOptions", () => ({
@@ -52,7 +52,7 @@ for (const fps of [30, 60]) {
         setError: vi.fn(),
         wasmInitialized: false,
         isWebcamRunning: false,
-      }),
+      })
     );
     await act(async () => {
       expect(await hook.result.current.startWebcam()).toBe(true);

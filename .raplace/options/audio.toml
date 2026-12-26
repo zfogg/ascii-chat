@@ -1,0 +1,63 @@
+[value.option.enum.audio-source]
+stem = "g_audio_source"
+integer = true
+description = true
+browser = "AudioSource"
+
+[[value.option.enum.audio-source.entries]]
+macro = "OPT_AUDIO_SOURCE_ALL"
+native = "AUDIO_SOURCE_ALL"
+description = "Local microphone, local media, and other call participants (default)"
+browser = "All"
+id = 0
+
+[[value.option.enum.audio-source.entries]]
+macro = "OPT_AUDIO_SOURCE_CALL"
+native = "AUDIO_SOURCE_CALL"
+description = "Audio received from other call participants"
+browser = "Call"
+id = 1
+
+[[value.option.enum.audio-source.entries]]
+macro = "OPT_AUDIO_SOURCE_MIC"
+native = "AUDIO_SOURCE_MIC"
+description = "Local microphone only"
+browser = "Mic"
+id = 2
+
+[[value.option.enum.audio-source.entries]]
+macro = "OPT_AUDIO_SOURCE_MEDIA"
+native = "AUDIO_SOURCE_MEDIA"
+description = "Local media playback only"
+browser = "Media"
+id = 3
+
+[value.option.enum.audio-capture-source]
+stem = "g_audio_capture_source"
+integer = true
+description = true
+
+[[value.option.enum.audio-capture-source.entries]]
+macro = "OPT_AUDIO_CAPTURE_SOURCE_AUTO"
+native = "AUDIO_CAPTURE_SOURCE_AUTO"
+description = "Microphone when no media is playing; media only otherwise (default)"
+
+[[value.option.enum.audio-capture-source.entries]]
+macro = "OPT_AUDIO_CAPTURE_SOURCE_MIC"
+native = "AUDIO_CAPTURE_SOURCE_MIC"
+description = "Capture microphone only"
+
+[[value.option.enum.audio-capture-source.entries]]
+macro = "OPT_AUDIO_CAPTURE_SOURCE_MEDIA"
+native = "AUDIO_CAPTURE_SOURCE_MEDIA"
+description = "Play media audio only"
+
+[[value.option.enum.audio-capture-source.entries]]
+macro = "OPT_AUDIO_CAPTURE_SOURCE_BOTH"
+native = "AUDIO_CAPTURE_SOURCE_BOTH"
+description = "Capture microphone and play media audio simultaneously"
+
+[[value.option.enum.audio-capture-source.entries]]
+macro = "OPT_AUDIO_CAPTURE_SOURCE_REMOTE"
+native = "AUDIO_CAPTURE_SOURCE_REMOTE"
+description = "Do not capture local audio"

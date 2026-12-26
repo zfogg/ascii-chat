@@ -1,5 +1,5 @@
+import { clientEndpoint } from "ascii-chat/network/clientEndpoint";
 import { describe, expect, it } from "vite-plus/test";
-import { clientEndpoint } from "../../src/network/clientEndpoint";
 
 describe("client endpoint selection", () => {
   it.each([
@@ -33,7 +33,5 @@ describe("client endpoint selection", () => {
     "quic:///acip",
     "quic://user:password@chat.example",
     "wss://chat.example/#fragment",
-  ])("rejects invalid endpoint %s", (url) =>
-    expect(() => clientEndpoint(url)).toThrow(),
-  );
+  ])("rejects invalid endpoint %s", (url) => expect(() => clientEndpoint(url)).toThrow());
 });

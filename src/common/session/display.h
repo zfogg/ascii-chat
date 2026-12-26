@@ -1,7 +1,10 @@
 /**
- * @file session/display.h
- * @brief 🖥️ Unified terminal display abstraction for session-based rendering
+ * @file
  * @ingroup session
+ */
+
+/**
+ * @brief 🖥️ Unified terminal display abstraction for session-based rendering
  * @addtogroup session
  * @{
  *
@@ -43,16 +46,22 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <libplatform/terminal.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/video/ascii/palette.h>
-#include <ascii-chat/video/rgba/image.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * Session Display Configuration
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Callback type to check if initialization should be cancelled
@@ -66,7 +75,8 @@
 typedef bool (*session_display_should_exit_fn)(void *user_data);
 
 /**
- * @brief Terminal-rendering and snapshot settings used to create a display context.
+ * @brief Terminal-rendering and snapshot settings used to create a display
+ * context.
  *
  * Selects palette and color behavior, optional audio playback, render-file FPS,
  * and deferred encoder creation. The palette and callback strings/data are
@@ -81,7 +91,8 @@ typedef struct {
   /** @brief Palette type for ASCII rendering */
   palette_type_t palette_type;
 
-  /** @brief Custom palette characters (required if palette_type == PALETTE_CUSTOM) */
+  /** @brief Custom palette characters (required if palette_type ==
+   * PALETTE_CUSTOM) */
   const char *custom_palette;
 
   /** @brief Color mode override (TERM_COLOR_AUTO for auto-detection) */
@@ -93,7 +104,8 @@ typedef struct {
   /** @brief Audio context for playback (borrowed, not owned) */
   void *audio_ctx;
 
-  /** @brief Optional: callback to check if initialization should be cancelled (e.g., shutdown signal) */
+  /** @brief Optional: callback to check if initialization should be cancelled
+   * (e.g., shutdown signal) */
   session_display_should_exit_fn should_exit_callback;
 
   /** @brief Opaque data passed to should_exit_callback */
@@ -109,16 +121,20 @@ typedef struct {
 
 /* ============================================================================
  * Session Display Context
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
- * @brief session display config is intentionally a small, concrete record. Fields such as `snapshot_mode`,
- * `palette_type`, `custom_palette`, `color_mode` give callers the identity and current value they need. It is normally
- * borrowed from, or owned by, the surrounding subsystem—not independently managed.
+ * @brief session display config is intentionally a small, concrete record.
+ * Fields such as `snapshot_mode`, `palette_type`, `custom_palette`,
+ * `color_mode` give callers the identity and current value they need. It is
+ * normally borrowed from, or owned by, the surrounding subsystem—not
+ * independently managed.
  * @brief Opaque session display context handle
  *
  * Manages TTY state, terminal capabilities, palette, and rendering state.
- * Created via session_display_create(), destroyed via session_display_destroy().
+ * Created via session_display_create(), destroyed via
+ * session_display_destroy().
  *
  * @ingroup session
  */
@@ -142,15 +158,18 @@ typedef struct session_display_ctx session_display_ctx_t;
  *
  * @ingroup session
  */
-session_display_ctx_t *session_display_create(const session_display_config_t *config);
+ASCIICHAT_API session_display_ctx_t *
+session_display_create(const session_display_config_t *config);
 
 /**
- * @brief Get the global display context (used for signal handlers and special cleanup)
+ * @brief Get the global display context (used for signal handlers and special
+ * cleanup)
  * @return Pointer to global display context, or NULL if not set
  *
- * Retrieves the display context that was set via session_display_set_global_context().
- * Signal handlers and special modes (like discovery participant) use this to access
- * the display without having a direct pointer.
+ * Retrieves the display context that was set via
+ * session_display_set_global_context(). Signal handlers and special modes (like
+ * discovery participant) use this to access the display without having a direct
+ * pointer.
  *
  * @ingroup session
  */
@@ -160,9 +179,10 @@ session_display_ctx_t *session_display_get_global_context(void);
  * @brief Set the global display context (public setter for discovery cleanup)
  * @param ctx Display context to set, or NULL to clear
  *
- * Sets the global display context. Signal handlers and special modes use this to track
- * the active display context. Used by discovery participant mode to clear the global
- * context after destroying the display early to prevent use-after-free in cleanup code.
+ * Sets the global display context. Signal handlers and special modes use this
+ * to track the active display context. Used by discovery participant mode to
+ * clear the global context after destroying the display early to prevent
+ * use-after-free in cleanup code.
  *
  * @ingroup session
  */
@@ -177,10 +197,12 @@ void session_display_set_global_context_public(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-asciichat_error_t session_display_finish_render_file(session_display_ctx_t *ctx);
-void session_display_begin_drain(session_display_ctx_t *ctx, uint64_t total, bool total_known);
+ASCIICHAT_API asciichat_error_t
+session_display_finish_render_file(session_display_ctx_t *ctx);
+void session_display_begin_drain(session_display_ctx_t *ctx, uint64_t total,
+                                 bool total_known);
 
-void session_display_destroy(session_display_ctx_t *ctx);
+ASCIICHAT_API void session_display_destroy(session_display_ctx_t *ctx);
 
 /**
  * @brief Set stdin frame reader for ASCII-to-video rendering
@@ -211,7 +233,7 @@ void session_display_set_stdin_reader(session_display_ctx_t *ctx, void *reader);
  *
  * @ingroup session
  */
-bool session_display_has_tty(session_display_ctx_t *ctx);
+ASCIICHAT_API bool session_display_has_tty(session_display_ctx_t *ctx);
 
 /**
  * @brief Get detected terminal capabilities
@@ -225,7 +247,8 @@ bool session_display_has_tty(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-const terminal_capabilities_t *session_display_get_caps(session_display_ctx_t *ctx);
+ASCIICHAT_API const terminal_capabilities_t *
+session_display_get_caps(session_display_ctx_t *ctx);
 
 /**
  * @brief Get the palette characters string
@@ -285,7 +308,7 @@ void *session_display_get_stdin_reader(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-bool session_display_has_render_file(session_display_ctx_t *ctx);
+ASCIICHAT_API bool session_display_has_render_file(session_display_ctx_t *ctx);
 
 /**
  * @brief Get the render FPS configured for file output
@@ -302,7 +325,8 @@ uint32_t session_display_get_render_fps(session_display_ctx_t *ctx);
  * @param fps Frame rate used for output timing
  * @return ASCIICHAT_OK on success
  */
-asciichat_error_t session_display_init_render_file(session_display_ctx_t *ctx, uint32_t fps);
+ASCIICHAT_API asciichat_error_t
+session_display_init_render_file(session_display_ctx_t *ctx, uint32_t fps);
 
 void session_display_set_render_live_timing(session_display_ctx_t *ctx);
 
@@ -318,19 +342,21 @@ void session_display_set_render_fps(session_display_ctx_t *ctx, uint32_t fps);
 /**
  * @brief Check if the display has rendered its first frame
  * @param ctx Display context (can be NULL)
- * @return true if first frame has been rendered, false if not yet rendered or ctx is NULL
+ * @return true if first frame has been rendered, false if not yet rendered or
+ * ctx is NULL
  *
  * @ingroup session
  */
-bool session_display_has_first_frame(session_display_ctx_t *ctx);
+ASCIICHAT_API bool session_display_has_first_frame(session_display_ctx_t *ctx);
 
 /**
- * @brief Reset the first frame flag to allow splash screen to show again on next render
+ * @brief Reset the first frame flag to allow splash screen to show again on
+ * next render
  * @param ctx Display context (must not be NULL)
  *
  * Used during reconnection attempts to re-enable splash screen display.
- * After calling this, the next call to session_display_render_frame() will trigger
- * splash cleanup logic, allowing the splash to be shown again.
+ * After calling this, the next call to session_display_render_frame() will
+ * trigger splash cleanup logic, allowing the splash to be shown again.
  *
  * @ingroup session
  */
@@ -344,7 +370,8 @@ void session_display_reset_first_frame(session_display_ctx_t *ctx);
  */
 
 /**
- * @brief Convert an image to ASCII art using display context and command-line options
+ * @brief Convert an image to ASCII art using display context and command-line
+ * options
  * @param ctx Display context (must not be NULL)
  * @param image Image to convert (must not be NULL)
  * @return Dynamically allocated ASCII string, or NULL on error
@@ -360,12 +387,16 @@ void session_display_reset_first_frame(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-char *session_display_convert_to_ascii(session_display_ctx_t *ctx, const image_t *image);
+ASCIICHAT_API char *session_display_convert_to_ascii(session_display_ctx_t *ctx,
+                                                     const image_t *image);
 /** Single display owner; result must be released before its next conversion. */
-char *session_display_convert_to_ascii_reuse(session_display_ctx_t *ctx, const image_t *image);
-void session_display_release_ascii(session_display_ctx_t *ctx, char *ascii);
+char *session_display_convert_to_ascii_reuse(session_display_ctx_t *ctx,
+                                             const image_t *image);
+ASCIICHAT_API void session_display_release_ascii(session_display_ctx_t *ctx,
+                                                 char *ascii);
 /** Clear only the history owned by the calling display or recording worker. */
-void session_display_reset_stabilizer(session_display_ctx_t *ctx, bool recording);
+void session_display_reset_stabilizer(session_display_ctx_t *ctx,
+                                      bool recording);
 
 /** @} */
 
@@ -384,7 +415,8 @@ void session_display_reset_stabilizer(session_display_ctx_t *ctx, bool recording
  *
  * @ingroup session
  */
-void session_display_write_ascii(session_display_ctx_t *ctx, const char *frame_data);
+ASCIICHAT_API void session_display_write_ascii(session_display_ctx_t *ctx,
+                                               const char *frame_data);
 
 /**
  * @brief Encode frame to render-file (FFmpeg only, no terminal output)
@@ -396,7 +428,8 @@ void session_display_write_ascii(session_display_ctx_t *ctx, const char *frame_d
  *
  * @ingroup session
  */
-asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx, const image_t *image, uint64_t captured_ns);
+ASCIICHAT_API asciichat_error_t session_display_encode_frame(
+    session_display_ctx_t *ctx, const image_t *image, uint64_t captured_ns);
 
 /**
  * @brief Render an ASCII frame to the terminal
@@ -412,7 +445,8 @@ asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx, const
  *
  * @ingroup session
  */
-void session_display_render_frame(session_display_ctx_t *ctx, const char *frame_data);
+ASCIICHAT_API void session_display_render_frame(session_display_ctx_t *ctx,
+                                                const char *frame_data);
 
 /**
  * @brief Render raw bytes to the terminal without frame processing
@@ -425,20 +459,22 @@ void session_display_render_frame(session_display_ctx_t *ctx, const char *frame_
  *
  * @ingroup session
  */
-void session_display_write_raw(session_display_ctx_t *ctx, const char *data, size_t len);
+void session_display_write_raw(session_display_ctx_t *ctx, const char *data,
+                               size_t len);
 
 /**
  * @brief Set the actual wall-clock duration for snapshot mode frame timing
  * @param ctx Display context (must not be NULL)
  * @param actual_duration_sec Actual elapsed time in seconds
  *
- * In snapshot mode, this function provides the actual wall-clock duration of frame capture,
- * allowing the encoder to calculate correct frame durations so the output video spans
- * exactly the specified duration.
+ * In snapshot mode, this function provides the actual wall-clock duration of
+ * frame capture, allowing the encoder to calculate correct frame durations so
+ * the output video spans exactly the specified duration.
  *
  * @ingroup session
  */
-void session_display_set_snapshot_actual_duration(session_display_ctx_t *ctx, double actual_duration_sec);
+void session_display_set_snapshot_actual_duration(session_display_ctx_t *ctx,
+                                                  double actual_duration_sec);
 
 /**
  * @brief Reset terminal to default state
@@ -449,7 +485,7 @@ void session_display_set_snapshot_actual_duration(session_display_ctx_t *ctx, do
  *
  * @ingroup session
  */
-void session_display_reset(session_display_ctx_t *ctx);
+ASCIICHAT_API void session_display_reset(session_display_ctx_t *ctx);
 
 /**
  * @brief Clear the terminal screen
@@ -494,16 +530,23 @@ bool session_display_has_audio_playback(session_display_ctx_t *ctx);
  * @param num_samples Number of samples to write
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Writes audio samples to the playback ring buffer for playback through speakers.
- * Used in mirror mode to play file audio or other audio sources.
+ * Writes audio samples to the playback ring buffer for playback through
+ * speakers. Used in mirror mode to play file audio or other audio sources.
  *
  * @ingroup session
  */
-asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx, const float *buffer, size_t num_samples);
+ASCIICHAT_API asciichat_error_t session_display_write_audio(
+    session_display_ctx_t *ctx, const float *buffer, size_t num_samples);
 
 /** @} */
 
 /** @} */
 
-/** Publish an acquired frame, or redraw retained content without advancing displayed FPS. */
-void session_display_write_ascii_frame(session_display_ctx_t *ctx, const char *ascii, bool fresh);
+/** Publish an acquired frame, or redraw retained content without advancing
+ * displayed FPS. */
+void session_display_write_ascii_frame(session_display_ctx_t *ctx,
+                                       const char *ascii, bool fresh);
+
+#ifdef __cplusplus
+}
+#endif

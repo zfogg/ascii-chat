@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>capture.h(3)</title>
   </head>
@@ -76,18 +76,15 @@
             int <b>capture_init</b> ()
             <br />
             Initialize capture subsystem. int <b>capture_start_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Start capture thread. void <b>capture_stop_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Stop capture thread. <b>bool</b> <b>capture_thread_exited</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Check if capture thread has exited. void <b>capture_cleanup</b> ()
@@ -105,8 +102,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">ascii-chat Client Media Capture Management Interface</p>
         <p class="Pp">
@@ -132,8 +128,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Media_Source_Types">
             <a class="permalink" href="#Media_Source_Types"
-              >Media Source Types</a
-            >
+            >Media Source Types</a>
           </h2>
           <p class="Pp">
             The capture subsystem supports four media source types via the
@@ -216,8 +211,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Frame_Format_and_Negotiation">
             <a class="permalink" href="#Frame_Format_and_Negotiation"
-              >Frame Format and Negotiation</a
-            >
+            >Frame Format and Negotiation</a>
           </h2>
           <p class="Pp">
             All media sources are normalized to a common frame format:
@@ -270,8 +264,7 @@ image_t *frame = media_source_read_video(source);
         <section class="Ss">
           <h2 class="Ss" id="Frame_Resizing_and_Aspect_Ratio">
             <a class="permalink" href="#Frame_Resizing_and_Aspect_Ratio"
-              >Frame Resizing and Aspect Ratio</a
-            >
+            >Frame Resizing and Aspect Ratio</a>
           </h2>
           <p class="Pp">
             Captured frames are resized for network efficiency while preserving
@@ -329,8 +322,7 @@ image_t *frame = media_source_read_video(source);
             <a
               class="permalink"
               href="#Frame_Rate_Synchronization_(FPS_Control)"
-              >Frame Rate Synchronization (FPS Control)</a
-            >
+            >Frame Rate Synchronization (FPS Control)</a>
           </h2>
           <p class="Pp">
             The capture system implements frame rate limiting for bandwidth
@@ -445,15 +437,12 @@ image_t *frame = media_source_read_video(source);
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-              >struct <b>session_capture_ctx</b> * capture_get_context (void
-              )</a
-            >
+            >struct <b>session_capture_ctx</b> * capture_get_context (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>558</b> of file <b>client/capture.c</b>.
@@ -470,8 +459,7 @@ image_t *frame = media_source_read_video(source);
         <section class="Ss">
           <h2 class="Ss" id="void_*_capture_get_media_source_(void_)">
             <a class="permalink" href="#void_*_capture_get_media_source_(void_)"
-              >void * capture_get_media_source (void )</a
-            >
+            >void * capture_get_media_source (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>554</b> of file <b>client/capture.c</b>.

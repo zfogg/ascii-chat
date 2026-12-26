@@ -1,5 +1,11 @@
 /**
- * @file json.h
+ * @weakgroup query_tool
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup query_tool
  * @brief Minimal JSON serialization helpers (header-only)
  *
  * This provides a simple, dependency-free JSON builder for the query tool.
@@ -29,6 +35,7 @@ namespace json {
 
 /**
  * @brief Escape a string for JSON output
+ * @ingroup query_tool
  */
 inline std::string escape(const std::string &str) {
   std::string result;
@@ -79,6 +86,7 @@ class JsonObject;
 
 /**
  * @brief JSON value wrapper (can hold any JSON type)
+ * @ingroup query_tool
  */
 class JsonValue {
 public:
@@ -145,6 +153,7 @@ private:
 
 /**
  * @brief JSON array builder
+ * @ingroup query_tool
  */
 class JsonArray {
 public:
@@ -175,12 +184,8 @@ public:
     return result;
   }
 
-  [[nodiscard]] bool empty() const {
-    return values_.empty();
-  }
-  [[nodiscard]] size_t size() const {
-    return values_.size();
-  }
+  [[nodiscard]] bool empty() const { return values_.empty(); }
+  [[nodiscard]] size_t size() const { return values_.size(); }
 
 private:
   std::vector<JsonValue> values_;
@@ -188,6 +193,7 @@ private:
 
 /**
  * @brief JSON object builder
+ * @ingroup query_tool
  */
 class JsonObject {
 public:
@@ -222,12 +228,8 @@ public:
     return result;
   }
 
-  [[nodiscard]] bool empty() const {
-    return keys_.empty();
-  }
-  [[nodiscard]] size_t size() const {
-    return keys_.size();
-  }
+  [[nodiscard]] bool empty() const { return keys_.empty(); }
+  [[nodiscard]] size_t size() const { return keys_.size(); }
 
 private:
   std::vector<std::string> keys_;
@@ -242,3 +244,5 @@ inline JsonArray &JsonArray::add(const JsonObject &obj) {
 
 } // namespace json
 } // namespace ascii_query
+
+/** @} */

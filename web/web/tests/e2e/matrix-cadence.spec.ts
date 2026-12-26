@@ -13,7 +13,7 @@ test("Matrix changes raster content above the former ten-FPS ceiling", async ({
     .poll(() =>
       page
         .locator("canvas.ascii-canvas")
-        .evaluate((c: HTMLCanvasElement) => c.height),
+        .evaluate((c: HTMLCanvasElement) => c.height)
     )
     .toBeGreaterThan(300);
   const cadence = await page
@@ -37,14 +37,16 @@ test("Matrix changes raster content above the former ten-FPS ceiling", async ({
             160,
           ).data;
           let hash = 2166136261;
-          for (let i = 1; i < data.length; i += 4)
+          for (let i = 1; i < data.length; i += 4) {
             hash = Math.imul(hash ^ data[i]!, 16777619);
+          }
           if (samples && hash !== previous) changes++;
           samples++;
           previous = hash;
           if (now - start < 3000) requestAnimationFrame(sample);
-          else
+          else {
             resolve({ changes, samples, hz: (changes * 1000) / (now - start) });
+          }
         }
         requestAnimationFrame(sample);
       });

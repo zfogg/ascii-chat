@@ -108,9 +108,8 @@ CREATE TABLE IF NOT EXISTS session_transport_hosts (
 -- name: SchemaClearTransportsTrigger
 -- access: write
 -- rows: zero
-CREATE TRIGGER IF NOT EXISTS clear_session_transports_after_host_clear
-AFTER UPDATE OF host_established ON sessions
-WHEN OLD.host_established = 1 AND NEW.host_established = 0
+CREATE TRIGGER IF NOT EXISTS clear_session_transports_after_host_clear AFTER UPDATE OF host_established ON sessions WHEN OLD.host_established = 1 AND NEW.host_established = 0
 BEGIN
-  DELETE FROM session_transports WHERE session_id = NEW.session_id;
+  DELETE FROM session_transports
+  WHERE session_id = NEW.session_id;
 END;

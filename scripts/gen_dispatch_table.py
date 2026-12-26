@@ -5,24 +5,9 @@ Generate O(1) hash table dispatch code for C packet handlers.
 This script reads packet type definitions from a C header file and generates
 a hash table with linear probing for O(1) packet type -> handler dispatch.
 
-Usage:
-    # Generate hash table from network/packet.h for server client dispatch
-    ./scripts/gen_dispatch_table.py lib/network/packet.h \
-        --types PACKET_TYPE_PROTOCOL_VERSION,PACKET_TYPE_IMAGE_FRAME,... \
-        --handlers handle_protocol_version_packet,handle_image_frame_packet,...
-
-    # Or use a config file
-    ./scripts/gen_dispatch_table.py --config scripts/dispatch_tables/server_client.json
-
-    # Just print enum values
-    ./scripts/gen_dispatch_table.py lib/network/packet.h --list-types
-
-Example output:
-    static const dispatch_entry_t g_dispatch_hash[32] = {
-        [0]  = {PACKET_TYPE_AUDIO_BATCH, 2},  // hash(4000)=0
-        [1]  = {PACKET_TYPE_PROTOCOL_VERSION, 0},  // hash(1)=1
-        ...
-    };
+Examples:
+    uv run --frozen python scripts/gen_dispatch_table.py --config lib/network/packet/gen_dispatch.config.json
+    uv run --frozen python scripts/gen_dispatch_table.py include/ascii-chat/network/packet/types.h --list-types
 """
 
 import argparse
@@ -33,9 +18,32 @@ from pathlib import Path
 from typing import Optional
 
 
-def parse_enum_values(header_path: Path, enum_prefix: str = "PACKET_TYPE_") -> dict[str, int]:
+def read_packet_header(header_path: Path) -> str:
+    content = header_path.read_text(encoding="utf-8")
+    if header_path.name == "packet.h" and '#include "types.h"' in content:
+        content = header_path.with_name("types.h").read_text(encoding="utf-8")
+    return content
+
+
+def registry_rows(content: str) -> list[tuple[str, str, str]]:
+    return re.findall(
+        r"\bX\(\s*(PACKET_TYPE_\w+)\s*,\s*(0x[0-9A-Fa-f]+|\d+)\s*,\s*(\w+)\s*,",
+        content.replace("\\\n", ""),
+    )
+
+
+def parse_enum_values(
+    header_path: Path, enum_prefix: str = "PACKET_TYPE_"
+) -> dict[str, int]:
     """Parse enum values from a C header file."""
-    content = header_path.read_text()
+    content = read_packet_header(header_path)
+    rows = registry_rows(content)
+    if rows:
+        return {
+            name: int(number, 0)
+            for name, number, _ in rows
+            if name.startswith(enum_prefix)
+        }
 
     # Match enum definitions like: PACKET_TYPE_FOO = 123,
     # Also handles hex values and expressions
@@ -62,7 +70,7 @@ def parse_enum_values(header_path: Path, enum_prefix: str = "PACKET_TYPE_") -> d
 
 def compute_hash_table(
     entries: list[tuple[str, int, int]],  # (name, packet_type, handler_idx)
-    table_size: int = 32
+    table_size: int = 32,
 ) -> tuple[list[tuple[int, str, int, str]], int]:
     """
     Compute hash table with linear probing.
@@ -84,7 +92,9 @@ def compute_hash_table(
             h = (h + 1) % table_size
             probes += 1
             if probes >= table_size:
-                raise ValueError(f"Hash table overflow! Increase table_size (currently {table_size})")
+                raise ValueError(
+                    f"Hash table overflow! Increase table_size (currently {table_size})"
+                )
 
         table[h] = (name, ptype, handler_idx)
         max_probes = max(max_probes, probes)
@@ -119,46 +129,56 @@ def generate_c_code(
     lines.append("")
 
     # Entry type
-    lines.append(f"typedef struct {{")
-    lines.append(f"  packet_type_t key;")
-    lines.append(f"  uint8_t handler_idx;")
+    lines.append("typedef struct {")
+    lines.append("  packet_type_t key;")
+    lines.append("  uint8_t handler_idx;")
     lines.append(f"}} {entry_typedef};")
     lines.append("")
 
     # Hash function
-    lines.append(f"#define {prefix}DISPATCH_HASH(type) ((type) % {prefix}DISPATCH_HASH_SIZE)")
+    lines.append(
+        f"#define {prefix}DISPATCH_HASH(type) ((type) % {prefix}DISPATCH_HASH_SIZE)"
+    )
     lines.append("")
 
     # Lookup function
-    lines.append(f"static inline int {prefix.lower()}dispatch_hash_lookup(const {entry_typedef} *table, packet_type_t type) {{")
+    lines.append(
+        f"static inline int {prefix.lower()}dispatch_hash_lookup(const {entry_typedef} *table, packet_type_t type) {{"
+    )
     lines.append(f"  uint32_t h = {prefix}DISPATCH_HASH(type);")
     lines.append(f"  for (int i = 0; i < {prefix}DISPATCH_HASH_SIZE; i++) {{")
     lines.append(f"    uint32_t slot = (h + i) % {prefix}DISPATCH_HASH_SIZE;")
-    lines.append(f"    if (table[slot].key == 0) return -1;")
-    lines.append(f"    if (table[slot].key == type) return table[slot].handler_idx;")
-    lines.append(f"  }}")
-    lines.append(f"  return -1;")
-    lines.append(f"}}")
+    lines.append("    if (table[slot].key == 0) return -1;")
+    lines.append("    if (table[slot].key == type) return table[slot].handler_idx;")
+    lines.append("  }")
+    lines.append("  return -1;")
+    lines.append("}")
     lines.append("")
 
     # Handler array
-    lines.append(f"// Handler array (indexed by hash lookup result)")
-    lines.append(f"static const {handler_typedef} {handler_array_name}[{prefix}DISPATCH_HANDLER_COUNT] = {{")
+    lines.append("// Handler array (indexed by hash lookup result)")
+    lines.append(
+        f"static const {handler_typedef} {handler_array_name}[{prefix}DISPATCH_HANDLER_COUNT] = {{"
+    )
     for i, handler in enumerate(handlers):
         lines.append(f"    ({handler_typedef}){handler},  // {i}")
-    lines.append(f"}};")
+    lines.append("};")
     lines.append("")
 
     # Hash table
-    lines.append(f"// Hash table mapping packet type -> handler index")
-    lines.append(f"// clang-format off")
-    lines.append(f"static const {entry_typedef} {table_name}[{prefix}DISPATCH_HASH_SIZE] = {{")
+    lines.append("// Hash table mapping packet type -> handler index")
+    lines.append("// clang-format off")
+    lines.append(
+        f"static const {entry_typedef} {table_name}[{prefix}DISPATCH_HASH_SIZE] = {{"
+    )
 
     for slot, name, handler_idx, comment in entries:
-        lines.append(f"    [{slot:2}] = {{{name + ',':<40} {handler_idx:2}}},  // {comment}")
+        lines.append(
+            f"    [{slot:2}] = {{{name + ',':<40} {handler_idx:2}}},  // {comment}"
+        )
 
-    lines.append(f"}};")
-    lines.append(f"// clang-format on")
+    lines.append("};")
+    lines.append("// clang-format on")
 
     return "\n".join(lines)
 
@@ -167,56 +187,121 @@ def main():
     parser = argparse.ArgumentParser(
         description="Generate O(1) hash table dispatch code for C packet handlers",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=__doc__
+        epilog=__doc__,
     )
 
-    parser.add_argument("header", nargs="?", type=Path,
-                        help="Path to C header file with enum definitions")
-    parser.add_argument("--config", type=Path,
-                        help="JSON config file with types and handlers")
-    parser.add_argument("--types", type=str,
-                        help="Comma-separated list of packet type names")
-    parser.add_argument("--handlers", type=str,
-                        help="Comma-separated list of handler function names (same order as types)")
-    parser.add_argument("--list-types", action="store_true",
-                        help="List all packet types found in header")
-    parser.add_argument("--table-size", type=int, default=32,
-                        help="Hash table size (default: 32)")
-    parser.add_argument("--prefix", type=str, default="",
-                        help="Prefix for generated constants (e.g., 'CLIENT_')")
-    parser.add_argument("--table-name", type=str, default="g_dispatch_hash",
-                        help="Name for hash table variable")
-    parser.add_argument("--handler-array", type=str, default="g_dispatch_handlers",
-                        help="Name for handler array variable")
-    parser.add_argument("--handler-typedef", type=str, default="packet_handler_t",
-                        help="Typedef for handler function pointer")
-    parser.add_argument("--entry-typedef", type=str, default="dispatch_entry_t",
-                        help="Typedef for hash table entry")
+    parser.add_argument(
+        "header",
+        nargs="?",
+        type=Path,
+        help="Path to C header file with enum definitions",
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        help="JSON config with ordered packet/handler entries and a config-relative header path",
+    )
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--output", type=Path, help="Write generated C to this file")
+    output.add_argument(
+        "--check", type=Path, help="Fail if this file differs from generated C"
+    )
+    parser.add_argument(
+        "--types",
+        type=str,
+        help="Comma-separated list of packet type names (same order as handlers)",
+    )
+    parser.add_argument(
+        "--handlers",
+        type=str,
+        help="Comma-separated list of handler function names (same order as types)",
+    )
+    parser.add_argument(
+        "--list-types",
+        action="store_true",
+        help="List all packet types found in header",
+    )
+    parser.add_argument(
+        "--table-size", type=int, default=32, help="Hash table size (default: 32)"
+    )
+    parser.add_argument(
+        "--prefix",
+        type=str,
+        default="",
+        help="Prefix for generated constants (e.g., 'CLIENT_')",
+    )
+    parser.add_argument(
+        "--table-name",
+        type=str,
+        default="g_dispatch_hash",
+        help="Name for hash table variable",
+    )
+    parser.add_argument(
+        "--handler-array",
+        type=str,
+        default="g_dispatch_handlers",
+        help="Name for handler array variable",
+    )
+    parser.add_argument(
+        "--handler-typedef",
+        type=str,
+        default="packet_handler_t",
+        help="Typedef for handler function pointer",
+    )
+    parser.add_argument(
+        "--entry-typedef",
+        type=str,
+        default="dispatch_entry_t",
+        help="Typedef for hash table entry",
+    )
 
     args = parser.parse_args()
 
-    # Load config if provided
     if args.config:
-        config = json.loads(args.config.read_text())
-        args.header = Path(config.get("header", args.header))
-        args.types = config.get("types", args.types)
-        args.handlers = config.get("handlers", args.handlers)
-        args.table_size = config.get("table_size", args.table_size)
-        args.prefix = config.get("prefix", args.prefix)
-        args.table_name = config.get("table_name", args.table_name)
-        args.handler_array = config.get("handler_array", args.handler_array)
-        args.handler_typedef = config.get("handler_typedef", args.handler_typedef)
-        args.entry_typedef = config.get("entry_typedef", args.entry_typedef)
+        try:
+            config = json.loads(args.config.read_text(encoding="utf-8"))
+            if not isinstance(config, dict):
+                raise ValueError("expected a JSON object")
+            if "header" in config:
+                args.header = args.config.parent / config["header"]
+            if "routes" in config:
+                if config["routes"] != "legacy" or "entries" in config:
+                    raise ValueError("routes must be legacy and used without entries")
+                if args.header is None:
+                    raise ValueError("the registry header is required")
+                rows = registry_rows(read_packet_header(args.header))
+                handlers = [
+                    (name, handler) for name, _, handler in rows if handler != "NULL"
+                ]
+                args.types = ",".join(name for name, _ in handlers)
+                args.handlers = ",".join(handler for _, handler in handlers)
+            elif "entries" in config:
+                args.types = ",".join(entry["packet"] for entry in config["entries"])
+                args.handlers = ",".join(
+                    entry["handler"] for entry in config["entries"]
+                )
+            for name in (
+                "types",
+                "handlers",
+                "table_size",
+                "prefix",
+                "table_name",
+                "handler_array",
+                "handler_typedef",
+                "entry_typedef",
+            ):
+                if name in config:
+                    setattr(args, name, config[name])
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            parser.error(f"{args.config}: {error}")
 
     if not args.header:
         parser.error("Header file required (positional argument or in config)")
 
-    if not args.header.exists():
-        print(f"Error: Header file not found: {args.header}", file=sys.stderr)
-        sys.exit(1)
-
-    # Parse enum values
-    enum_values = parse_enum_values(args.header)
+    try:
+        enum_values = parse_enum_values(args.header)
+    except OSError as error:
+        parser.error(str(error))
 
     if args.list_types:
         print(f"Packet types found in {args.header}:")
@@ -230,10 +315,22 @@ def main():
     # Parse type and handler lists
     type_names = [t.strip() for t in args.types.split(",")]
     handlers = [h.strip() for h in args.handlers.split(",")]
+    if type(args.table_size) is not int or args.table_size <= 0:
+        parser.error("table size must be a positive integer")
+    if len(type_names) > 256:
+        parser.error("handler indices must fit in uint8_t")
+    if len(set(type_names)) != len(type_names):
+        parser.error("packet types must be unique")
+    if any(
+        not re.fullmatch(r"[A-Za-z_]\w*", handler, re.ASCII) for handler in handlers
+    ):
+        parser.error("handler names must be C identifiers")
 
     if len(type_names) != len(handlers):
-        print(f"Error: Number of types ({len(type_names)}) must match handlers ({len(handlers)})",
-              file=sys.stderr)
+        print(
+            f"Error: Number of types ({len(type_names)}) must match handlers ({len(handlers)})",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     # Build entries list
@@ -241,7 +338,10 @@ def main():
     for i, (type_name, handler) in enumerate(zip(type_names, handlers)):
         if type_name not in enum_values:
             print(f"Error: Unknown packet type: {type_name}", file=sys.stderr)
-            print(f"Available types: {', '.join(sorted(enum_values.keys()))}", file=sys.stderr)
+            print(
+                f"Available types: {', '.join(sorted(enum_values.keys()))}",
+                file=sys.stderr,
+            )
             sys.exit(1)
         entries.append((type_name, enum_values[type_name], i))
 
@@ -265,12 +365,32 @@ def main():
         prefix=args.prefix,
     )
 
-    print(code)
+    if args.config:
+        code = (
+            f"/* Generated by scripts/gen_dispatch_table.py from {args.config.name}. */\n\n"
+            + code
+        )
+    code += "\n"
+    try:
+        if args.check:
+            if args.check.read_text(encoding="utf-8") != code:
+                parser.error(
+                    f"{args.check} is stale. Regenerate it with --output {args.check}"
+                )
+        elif args.output:
+            args.output.write_text(code, encoding="utf-8", newline="\n")
+        else:
+            print(code, end="")
+    except OSError as error:
+        parser.error(str(error))
 
     # Print stats to stderr
     load_factor = len(entries) / args.table_size * 100
-    print(f"\n// Stats: {len(entries)} entries, table size {args.table_size}, "
-          f"load factor {load_factor:.1f}%, max probes {max_probes}", file=sys.stderr)
+    print(
+        f"\n// Stats: {len(entries)} entries, table size {args.table_size}, "
+        f"load factor {load_factor:.1f}%, max probes {max_probes}",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":

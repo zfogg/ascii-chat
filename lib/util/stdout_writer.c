@@ -1,7 +1,18 @@
+/**
+ * @file
+ * @ingroup util
+ */
+
+/**
+ * @weakgroup util
+ * @{
+ */
+
 #include <ascii-chat/util/stdout_writer.h>
 #include <errno.h>
 
-asciichat_error_t stdout_writer_write(FILE *stream, const void *data, size_t size) {
+asciichat_error_t stdout_writer_write(FILE *stream, const void *data,
+                                      size_t size) {
   if (!stream || (!data && size))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing output stream or bytes");
   const unsigned char *bytes = data;
@@ -26,3 +37,5 @@ asciichat_error_t stdout_writer_write(FILE *stream, const void *data, size_t siz
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

@@ -1,4 +1,10 @@
 /**
+ * @defgroup server_stats Server Statistics
+ * @ingroup module_server
+ * @brief Server counters and client telemetry.
+ */
+
+/**
  * @page topic_server_stats Statistics and Monitoring
  * @ingroup module_server
  * @ingroup server_stats

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>ui.c(3)</title>
   </head>
@@ -87,23 +87,19 @@
             <b>wasm_ui_create</b> (void)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> void <b>wasm_ui_destroy</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> void <b>wasm_ui_resize</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s, int cols, int rows)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> void <b>wasm_ui_loading</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s, int loading, const char *message)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> void <b>wasm_ui_log</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s, const char *message)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> <b>asciichat_error_t</b>
@@ -111,28 +107,23 @@
             *s, const char *text, size_t length)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> int <b>wasm_ui_key</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s, int key)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> const char * <b>wasm_ui_tick</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s, double milliseconds)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> void <b>wasm_ui_clear</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> void <b>wasm_ui_redraw</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> void <b>wasm_ui_capture_logs</b> (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             *s)
             <br />
             <b>EMSCRIPTEN_KEEPALIVE</b> double <b>wasm_ui_volume</b> (void)
@@ -149,14 +140,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_ui_controller_redraw_(void_)">
             <a class="permalink" href="#void_ui_controller_redraw_(void_)"
-              >void ui_controller_redraw (void )</a
-            >
+            >void ui_controller_redraw (void )</a>
           </h2>
           <p class="Pp">Definition at line <b>36</b> of file <b>ui.c</b>.</p>
           <pre>
@@ -205,8 +194,7 @@
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b>
             <b>asciichat_error_t</b> wasm_renderer_config_write (<b
-              >term_renderer_config_t</b
-            >
+            >term_renderer_config_t</b>
             * config, int cols, int rows, double font_size, int theme, const
             <b>uint8_t</b> * font_data, size_t font_size_bytes, int matrix)
           </h2>
@@ -256,8 +244,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b> void wasm_ui_capture_logs (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             * s)
           </h2>
           <p class="Pp">Definition at line <b>78</b> of file <b>ui.c</b>.</p>
@@ -312,8 +299,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b> void wasm_ui_destroy (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             * s)
           </h2>
           <p class="Pp">Definition at line <b>43</b> of file <b>ui.c</b>.</p>
@@ -371,8 +357,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b> void wasm_ui_loading (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             * s, int loading, const char * message)
           </h2>
           <p class="Pp">Definition at line <b>49</b> of file <b>ui.c</b>.</p>
@@ -464,8 +449,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>EMSCRIPTEN_KEEPALIVE</b> const char * wasm_ui_tick (<b
-              >ui_session_t</b
-            >
+            >ui_session_t</b>
             * s, double milliseconds)
           </h2>
           <p class="Pp">Definition at line <b>65</b> of file <b>ui.c</b>.</p>

@@ -18,77 +18,6 @@ CMAKE_BUILD_TYPE ?= RelWithDebInfo
 CMAKE_ARGS ?=
 EXTRA_CMAKE_ARGS ?=
 
-.PHONY: sql-generate sql-check init-sql-tools ensure-mmmbed
-SQL_EXEEXT := $(if $(filter Windows_NT,$(OS)),.exe,)
-SQL_MMMBED := $(BIN_DIR)/mmmbed$(SQL_EXEEXT)
-ifeq ($(origin MMMBED),undefined)
-MMMBED := $(SQL_MMMBED)
-SQL_TOOL_PREREQUISITE := ensure-mmmbed
-endif
-GO ?= go
-SQL_CC_AUTODETECT := $(if $(filter undefined,$(origin SQL_CC)),1,0)
-SQL_CC ?= $(if $(filter Windows_NT,$(OS)),$(if $(filter ARM64 CLANGARM64,$(PROCESSOR_ARCHITECTURE) $(PROCESSOR_ARCHITEW6432) $(MSYSTEM)),aarch64-w64-mingw32-clang,gcc),$(CC))
-SQL_MMMBED_DIR := $(SOURCE_DIR)/deps/ascii-chat-deps/mmmbed
-
-init-sql-tools:
-	@test -f "$(SQL_MMMBED_DIR)/go.mod" || git submodule update --init --checkout -- deps/ascii-chat-deps/mmmbed
-	@test -f "$(SQL_MMMBED_DIR)/go.mod" || { echo >&2 "mmmbed source is missing"; exit 1; }
-	@if [ ! -e "$(SQL_MMMBED_DIR)/.git" ]; then exit 0; fi; \
-	  expected=$$(git rev-parse :deps/ascii-chat-deps/mmmbed) && \
-	  actual=$$(git -C "$(SQL_MMMBED_DIR)" rev-parse HEAD) && \
-	  if [ "$${actual}" != "$${expected}" ]; then \
-	    if [ -n "$$(git -C "$(SQL_MMMBED_DIR)" status --porcelain)" ] || \
-	       git -C "$(SQL_MMMBED_DIR)" symbolic-ref --quiet HEAD >/dev/null; then \
-	      echo >&2 "mmmbed submodule has local work; update it to $${expected} before generating SQL"; exit 1; \
-	    fi; \
-	    git submodule update --init --checkout -- deps/ascii-chat-deps/mmmbed; \
-	    actual=$$(git -C "$(SQL_MMMBED_DIR)" rev-parse HEAD) && [ "$${actual}" = "$${expected}" ]; \
-	  fi
-
-ensure-mmmbed: init-sql-tools
-	@mkdir -p "$(BIN_DIR)" "$(BUILD_DIR)"
-	@go_command="$(GO)"; \
-	  go_version=$$(sed -n 's/^go //p' "$(SQL_MMMBED_DIR)/go.mod"); \
-	  go_switch=$$("$${go_command}" env GOTOOLCHAIN 2>/dev/null); \
-	  installed=$$("$${go_command}" version | sed -n 's/^go version go\([0-9][0-9.]*\).*/\1/p'); \
-	  automatic=0; case "$${go_switch}" in auto|path|*+auto|*+path) automatic=1;; esac; \
-	  if [ -z "$${go_switch}" ] || { [ "$${automatic}" = 0 ] && \
-	    awk -v have="$${installed}" -v need="$${go_version}" 'BEGIN { split(have,h,"."); split(need,n,"."); for (i=1;i<=3;i++) { if (h[i]+0<n[i]+0) exit 0; if (h[i]+0>n[i]+0) exit 1 } exit 1 }'; }; then \
-	      go_bin=$$("$${go_command}" env GOBIN); \
-	      if [ -z "$${go_bin}" ]; then \
-	        go_bin=$$("$${go_command}" env GOPATH); \
-	        $(if $(filter Windows_NT,$(OS)),go_bin="$${go_bin%%;*}",go_bin="$${go_bin%%:*}"); \
-	        go_bin="$${go_bin}/bin"; \
-	      fi; \
-	      go_command="$${go_bin}/go$${go_version}$(SQL_EXEEXT)"; \
-	      go_switch=local; \
-	  fi; \
-	  host_os=$$(GOTOOLCHAIN="$${go_switch}" "$${go_command}" env GOHOSTOS) && \
-	    host_arch=$$(GOTOOLCHAIN="$${go_switch}" "$${go_command}" env GOHOSTARCH) || exit 1; \
-	  sql_cc="$(SQL_CC)"; \
-	  if [ "$(SQL_CC_AUTODETECT)" = 1 ] && [ "$${host_os}" = windows ] && [ "$${host_arch}" = arm64 ]; then \
-	    sql_cc=aarch64-w64-mingw32-clang; \
-	  fi; \
-	  cache="$(abspath $(BUILD_DIR))/sql-tools/$${host_os}-$${host_arch}"; mkdir -p "$${cache}"; \
-	  revision=""; dirty=""; \
-	  if [ -e "$(SQL_MMMBED_DIR)/.git" ]; then \
-	    revision=$$(git -C "$(SQL_MMMBED_DIR)" rev-parse HEAD) || exit 1; \
-	    dirty=$$(git -C "$(SQL_MMMBED_DIR)" status --porcelain) || exit 1; \
-	  fi; \
-	  if [ -n "$${dirty}" ] || [ -z "$${revision}" ] || [ ! -f "$${cache}/mmmbed$(SQL_EXEEXT)" ] || \
-	     [ "$${revision}" != "$$(cat "$${cache}/revision" 2>/dev/null)" ]; then \
-	    cd "$(SQL_MMMBED_DIR)" && GOTOOLCHAIN="$${go_switch}" CGO_ENABLED=1 CC="$${sql_cc}" GOOS="$${host_os}" GOARCH="$${host_arch}" \
-	      "$${go_command}" build -o "$${cache}/mmmbed$(SQL_EXEEXT)" ./cmd/mmmbed && \
-	    if [ -n "$${dirty}" ]; then printf 'dirty:%s\n' "$${revision}"; else printf '%s\n' "$${revision}"; fi > "$${cache}/revision" || exit 1; \
-	  fi; \
-	  cp "$${cache}/mmmbed$(SQL_EXEEXT)" "$(SQL_MMMBED)"
-
-sql-generate: $(SQL_TOOL_PREREQUISITE)
-	"$(MMMBED)" sql -l c --prefix database --format --dialect sqlite -i lib/discovery/sql -i lib/network/rate_limit/sql -o lib/discovery/queries_generated.h
-
-sql-check: $(SQL_TOOL_PREREQUISITE)
-	"$(MMMBED)" sql -l c --prefix database --format --dialect sqlite -i lib/discovery/sql -i lib/network/rate_limit/sql -o lib/discovery/queries_generated.h --check
-
 INSTALL_PREFIX_FROM_ARGS := $(strip $(shell printf '%s %s\n' "$(CMAKE_ARGS)" "$(EXTRA_CMAKE_ARGS)" | tr ' ' '\n' | grep -E '^-DCMAKE_INSTALL_PREFIX=' | tail -n1 | cut -d '=' -f2- ))
 
 ifneq ($(strip $(INSTALL_PREFIX_FROM_ARGS)),)
@@ -143,11 +72,34 @@ endif
 
 .DEFAULT_GOAL := build
 
+.PHONY: setup
+setup:
+	@bash scripts/install-git-hooks.sh --copy
+
+
 .PHONY: all build configure reconfigure clean distclean install ninja checkprefix
 
 all: build
 
-configure:
+RAPLACE_MODULE := deps/raplace/cmake/Raplace.cmake
+
+$(RAPLACE_MODULE):
+	@git submodule update --init -- deps/raplace
+
+.PHONY: templates templates-native templates-deployment templates-docker
+templates: $(RAPLACE_MODULE)
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P "$(RAPLACE_MODULE)"
+
+templates-docker: $(RAPLACE_MODULE)
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=docker -P "$(RAPLACE_MODULE)"
+
+templates-deployment: $(RAPLACE_MODULE)
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=deployment -P "$(RAPLACE_MODULE)"
+
+templates-native: $(RAPLACE_MODULE)
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=native -P "$(RAPLACE_MODULE)"
+
+configure: templates-native
 	@echo "Configuring CMake (build type: $(CMAKE_BUILD_TYPE))..."
 	@env MAKEFLAGS= $(CMAKE) $(CONFIGURE_ARGS)
 
@@ -218,11 +170,11 @@ help:
 	@echo "  distclean       - Remove the entire build directory"
 	@echo "  install         - Build and install using CMake"
 	@echo "  ninja           - Run ninja in the build directory"
-	@echo "  format          - Format source code using clang-format"
-	@echo "  format-all      - Format tracked documentation, configuration, and web files"
+	@echo "  format          - Format the repository with dprint"
+	@echo "  format-all      - Alias for format"
 	@echo "  format-docs     - Format documentation in docs/"
 	@echo "  format-config   - Format TOML and Markdown outside docs/"
-	@echo "  format-web      - Format all tracked web projects in parallel"
+	@echo "  format-web      - Format all web projects with dprint"
 	@echo "  format-check    - Check code formatting without modifying files"
 	@echo "  clang-tidy      - Run clang-tidy on sources"
 	@echo "  analyze         - Run static analysis (clang --analyze, cppcheck)"
@@ -230,16 +182,11 @@ help:
 	@echo "  cloc-all-code   - Count lines of code for the whole codebase"
 	@echo "  help            - Show this help message"
 
-format: format-all
-	@echo "Formatting source code..."
-	@find "$(SRC_DIR)" "$(LIB_DIR)" -name "*.c" -o -name "*.h" | \
-		xargs clang-format --Werror -i
-	@echo "Code formatting complete!"
+format:
+	dprint fmt
 
 format-check:
-	@echo "Checking code formatting..."
-	@find "$(SRC_DIR)" "$(LIB_DIR)" -name "*.c" -o -name "*.h" | \
-		xargs clang-format --dry-run --Werror
+	dprint check
 
 clang-tidy: build compile_commands.json
 	@echo "Verifying clang-tidy configuration..."
@@ -268,7 +215,7 @@ cloc:
 	@printf $(Purple)"\n\nbuild configuration:\n"$(Reset)
 	@cloc $(CLOC_ARGS) cmake/
 	@printf $(Purple)"\n\ntests:\n"$(Reset)
-	@cloc $(CLOC_ARGS) --include-lang='C,C/C++ Header,Bash,Bourne Shell,PowerShell,Dockerfile,YAML' tests/unit tests/performance tests/integration
+	@cloc $(CLOC_ARGS) --include-lang='C,C/C++ Header,Bash,Bourne Shell,PowerShell,Dockerfile,YAML' tests/unit tests/benchmarks tests/integration
 	@printf $(Purple)"\n\nlibasciichat:\n"$(Reset)
 	@cloc $(CLOC_ARGS) --include-lang='C,C/C++ Header,Objective-C' "$(LIB_DIR)"
 	@printf $(Purple)"\n\nascii-chat executable:\n"$(Reset)
@@ -279,7 +226,7 @@ cloc:
 cloc-all-code:
 	@printf $(Purple)"All of ascii-chat repo's code (only code and real code, no TODOs or cmake config):\n"$(Reset)
 	@cloc $(CLOC_ARGS) \
-		tests/unit tests/performance tests/integration \
+		tests/unit tests/benchmarks tests/integration \
 		"$(LIB_DIR)" \
  		"$(SRC_DIR)" \
  		./web/*/src
@@ -301,19 +248,16 @@ fresh-clone: build
 	touch .env
 	cp web/.env.example web/.env
 	cd web && pnpm install && cd ..
-FORMAT_PYTHON ?= uv run --project tests/ascii_chat_tests --frozen python
-
 format-docs:
-	@$(FORMAT_PYTHON) scripts/format-repo.py docs
+	dprint fmt docs/
 
 format-config:
-	@$(FORMAT_PYTHON) scripts/format-repo.py config
+	dprint fmt '**/*.toml' '**/*.md' '**/*.mdx' --excludes 'docs/**/*.md' 'docs/**/*.mdx'
 
 format-web:
-	@$(FORMAT_PYTHON) scripts/format-repo.py web
+	dprint fmt web/
 
 format-other:
-	@$(FORMAT_PYTHON) scripts/format-repo.py other
+	dprint fmt --excludes 'docs/**' 'web/**' '**/*.toml' '**/*.md' '**/*.mdx'
 
-format-all:
-	@$(FORMAT_PYTHON) scripts/format-repo.py all
+format-all: format

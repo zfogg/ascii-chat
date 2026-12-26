@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>session_client_like_config(3)</title>
   </head>
@@ -88,8 +88,7 @@
             int <b>max_reconnect_attempts</b>
             <br />
             <b>bool</b>(*) <b>should_reconnect_callback</b> (<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             last_error, int attempt_number, void *user_data)
             <br />
             void * <b>reconnect_user_data</b>
@@ -107,8 +106,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Configuration for <b>session_client_like_run()</b></p>
         <p class="Pp"></p>
@@ -125,8 +123,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -158,8 +155,7 @@
             <a
               class="permalink"
               href="#void*_session_client_like_config::discovery"
-              >void* session_client_like_config::discovery</a
-            >
+            >void* session_client_like_config::discovery</a>
           </h2>
           <p class="Pp">
             Active discovery session for this connection (opaque void *). When
@@ -178,8 +174,7 @@
             <a
               class="permalink"
               href="#void*_session_client_like_config::exit_user_data"
-              >void* session_client_like_config::exit_user_data</a
-            >
+            >void* session_client_like_config::exit_user_data</a>
           </h2>
           <p class="Pp">User data for custom_should_exit callback</p>
           <p class="Pp">
@@ -223,8 +218,7 @@
             <a
               class="permalink"
               href="#int_session_client_like_config::max_reconnect_attempts"
-              >int session_client_like_config::max_reconnect_attempts</a
-            >
+            >int session_client_like_config::max_reconnect_attempts</a>
           </h2>
           <p class="Pp">
             Maximum reconnection attempts. Controls retry behavior: -1 =
@@ -280,8 +274,7 @@
             <a
               class="permalink"
               href="#unsigned_int_session_client_like_config::reconnect_delay_ms"
-              >unsigned int session_client_like_config::reconnect_delay_ms</a
-            >
+            >unsigned int session_client_like_config::reconnect_delay_ms</a>
           </h2>
           <p class="Pp">
             Delay in milliseconds before attempting reconnection. Applied after
@@ -305,8 +298,7 @@
             <a
               class="permalink"
               href="#void*_session_client_like_config::reconnect_user_data"
-              >void* session_client_like_config::reconnect_user_data</a
-            >
+            >void* session_client_like_config::reconnect_user_data</a>
           </h2>
           <p class="Pp">User data for should_reconnect_callback</p>
           <p class="Pp">
@@ -330,8 +322,7 @@
             <a
               class="permalink"
               href="#void*_session_client_like_config::run_user_data"
-              >void* session_client_like_config::run_user_data</a
-            >
+            >void* session_client_like_config::run_user_data</a>
           </h2>
           <p class="Pp">User data passed to run_fn</p>
           <p class="Pp">
@@ -342,8 +333,7 @@
           <h2 class="Ss">
             <b>bool</b>(*)
             session_client_like_config::should_reconnect_callback(<b
-              >asciichat_error_t</b
-            >
+            >asciichat_error_t</b>
             last_error, int attempt_number, void *user_data)
           </h2>
           <p class="Pp">

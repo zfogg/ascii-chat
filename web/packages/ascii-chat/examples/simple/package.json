@@ -1,0 +1,19 @@
+{
+  "name": "ascii-chat-media-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "ansi-to-html": "^0.7.2",
+    "ascii-chat": "0.2.2",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "vite": "^7.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2"
+  }
+}

@@ -1,15 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
 import { SITES } from "@ascii-chat/shared/utils";
-import { Footer, AsciiChatHead } from "../../components";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AsciiChatHead, Footer } from "../../components";
 import { pageMetadata } from "../../metadata";
 import "../../styles/man.css";
-import {
-  useManPages,
-  useHtmlTransforms,
-  useSearch,
-  usePageNavigation,
-} from "./hooks";
 import { Man3Header, Man3LeftPanel, Man3RightPanel } from "./components";
+import { useHtmlTransforms, useManPages, usePageNavigation, useSearch } from "./hooks";
 import { highlightMatches } from "./utils";
 
 /**
@@ -28,9 +23,7 @@ export default function Man3() {
       if (commitShaAttr && commitShaAttr !== "__COMMIT_SHA__") {
         // Only set SHA if it's different from current to avoid infinite loops
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setSha((prevSha) =>
-          prevSha !== commitShaAttr ? commitShaAttr : prevSha,
-        );
+        setSha((prevSha) => prevSha !== commitShaAttr ? commitShaAttr : prevSha);
       }
     }
   }, []);
@@ -76,13 +69,13 @@ export default function Man3() {
         highlightedTitle: highlightMatches(page.title, search.searchQuery),
         ...(page.snippets
           ? {
-              snippets: page.snippets.map((s) => ({
-                text: s.text,
-                lineNumbers: s.lineNumbers.filter(
-                  (ln) => ln !== null,
-                ) as number[],
-              })),
-            }
+            snippets: page.snippets.map((s) => ({
+              text: s.text,
+              lineNumbers: s.lineNumbers.filter(
+                (ln) => ln !== null,
+              ) as number[],
+            })),
+          }
           : {}),
       }));
   }, [search.searchResults, search.searchQuery]);

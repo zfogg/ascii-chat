@@ -2,12 +2,20 @@
 
 `--renderer=glyph` enables experimental glyph matching in mirror, client,
 discovery, and MCP rendering. It samples an 8×8 pixel patch per terminal cell,
-averages the patch to 4×4, and matches both luminance and local shape to glyph
-masks. It colors the selected character using its covered pixels, boosting dim
+averages the patch to 4×4, and scores luminance, local shape, and chromatic
+edges against glyph masks. It refines a shortlist using 8×8 masks and source
+samples. It colors the selected character using a blend of its coverage-weighted
+average and representative median pixel, boosting dim
 colors to keep the ink visible. With `--render-mode=background`, the background
-receives a dark tint derived from the cell's average color. Terminal color
+uses the cell's average color and the glyph is black or white for contrast, as
+in luminance background mode. Terminal color
 quantization happens after glyph selection. The default luminance renderer is
 unchanged.
+
+Glyph matching lifts dark luminance before glyph selection while preserving
+the source colors.
+For 16- and 256-color glyph output, a 4×4 ordered dither pattern is fixed to
+terminal cells to reduce banding without introducing frame-to-frame shimmer.
 
 The design was informed by [Chafa](https://github.com/hpjansson/chafa), inspected
 at `c897fce60cc4e947a254770ea1c2e320d58e7dce`. Chafa uses 8×8 symbol
@@ -54,40 +62,38 @@ and motion need further evaluation.
 ```sh
 ffmpeg -f lavfi -i 'testsrc=duration=3:size=640x480:rate=8' -c:v mpeg4 -q:v 2 demo.mp4
 ascii-chat mirror --test-pattern=0 --snapshot --snapshot-delay=2 --audio=false --fps=8 \
-  --width=80 --height=32 --color-mode=truecolor --render-file=baseline.gif > pattern0-baseline.log 2>&1
+	--width=80 --height=32 --color-mode=truecolor --render-file=baseline.gif >pattern0-baseline.log 2>&1
 ascii-chat mirror --test-pattern=0 --snapshot --snapshot-delay=2 --audio=false --fps=8 \
-  --width=80 --height=32 --color-mode=truecolor --renderer=glyph --render-file=glyph.gif > pattern0-glyph.log 2>&1
+	--width=80 --height=32 --color-mode=truecolor --renderer=glyph --render-file=glyph.gif >pattern0-glyph.log 2>&1
 # Repeat with --test-pattern=1 and --file=demo.mp4, naming the logs
 # pattern1-{baseline,glyph}.log and testsrc-{baseline,glyph}.log.
-uv run --project tests/ascii_chat_tests --frozen python scripts/render_glyph_comparisons.py CAPTURE_DIR OUTPUT_DIR DejaVuSansMono.ttf
+uv run --frozen python scripts/render_glyph_comparisons.py CAPTURE_DIR OUTPUT_DIR DejaVuSansMono.ttf
 
 # Extract a 30-second action segment and capture it twice. Use the same options
 # for both sides except --renderer=glyph.
 ffmpeg -ss 45 -i web/www/public/assets/demo-video-white-knuckles.webm -t 30 \
-  -an -c:v libx264 -crf 18 demo-action.mp4
+	-an -c:v libx264 -crf 18 demo-action.mp4
 ascii-chat --quiet --no-check-update mirror \
-  --file=demo-action.mp4 \
-  --snapshot --snapshot-delay=30 --audio=false --fps=8 --width=80 --height=32 \
-  --color-mode=truecolor > baseline.log 2>&1
+	--file=demo-action.mp4 \
+	--snapshot --snapshot-delay=30 --audio=false --fps=8 --width=80 --height=32 \
+	--color-mode=truecolor >baseline.log 2>&1
 ascii-chat --quiet --no-check-update mirror \
-  --file=demo-action.mp4 \
-  --snapshot --snapshot-delay=30 --audio=false --fps=8 --width=80 --height=32 \
-  --color-mode=truecolor --renderer=glyph > glyph.log 2>&1
-uv run --project tests/ascii_chat_tests --frozen python scripts/render_ansi_video.py baseline.log glyph.log website-demo.mp4 DejaVuSansMono.ttf
+	--file=demo-action.mp4 \
+	--snapshot --snapshot-delay=30 --audio=false --fps=8 --width=80 --height=32 \
+	--color-mode=truecolor --renderer=glyph >glyph.log 2>&1
+uv run --frozen python scripts/render-ansi-video.py baseline.log glyph.log website-demo.mp4 DejaVuSansMono.ttf
 ```
 
-## Renderer-only timing
+## Historical renderer-only timing
 
 On the development machine, a Linux x86-64 Docker run using Clang 23, Release
 `-O3`, and AVX2 rendered an 80×32 truecolor gradient in 6.7 ms per frame over
 200 measured frames after five warmups. A separate run of the previous glyph
 matcher on the same input measured 1.1 ms per frame. These are renderer-only
-measurements under shared load, not an end-to-end video throughput guarantee;
-the color fitting adds substantial work. A smaller selected palette evaluates
-fewer candidates, and truecolor scoring skips remaining channels once a
-candidate cannot beat the best score.
+measurements under shared load, not an end-to-end video throughput guarantee.
+They predate the current two-stage matcher and are not measurements of it.
 
-### Historical renderer-only timing
+### Earlier renderer-only timing
 
 These measurements predate reconstructed-pixel color fitting; they are not a
 performance measurement of the current implementation.
@@ -110,9 +116,9 @@ end-to-end throughput guarantee; concurrent load and other platforms can differ.
 
 ```sh
 ffmpeg -v error -i demo.mp4 -vf 'crop=240:480:200:0,scale=640:256:flags=neighbor' \
-  -frames:v 1 -pix_fmt rgb24 -f rawvideo benchmark.rgb
+	-frames:v 1 -pix_fmt rgb24 -f rawvideo benchmark.rgb
 cmake -S tests/simd -B /tmp/glyph-simd -G Ninja -DTEST_EMISSION=ON \
-  -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release
+	-DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release
 cmake --build /tmp/glyph-simd --target emission-test glyph-benchmark
 ctest --test-dir /tmp/glyph-simd -R simd-emission --output-on-failure
 /tmp/glyph-simd/glyph-benchmark benchmark.rgb

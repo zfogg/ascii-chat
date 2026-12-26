@@ -21,12 +21,12 @@ echo "==========================================${NC}"
 echo
 
 if [[ ! -f "$BINARY" ]]; then
-    echo -e "\033[0;31mERROR: Binary not found at $BINARY${NC}"
-    exit 1
+	echo -e "\033[0;31mERROR: Binary not found at $BINARY${NC}"
+	exit 1
 fi
 
 cleanup() {
-    killall ascii-chat 2>/dev/null || true
+	killall ascii-chat 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 

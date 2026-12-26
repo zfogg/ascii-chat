@@ -1,18 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <!-- Google Tag Manager -->
     <script>
-      (function (w, d, s, l, i) {
-        w[l] = w[l] || [];
-        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != "dataLayer" ? "&l=" + l : "";
-        j.async = true;
-        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, "script", "dataLayer", "GTM-KXDLVLR7");
+    (function(w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s),
+        dl = l != "dataLayer" ? "&l=" + l : "";
+      j.async = true;
+      j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, "script", "dataLayer", "GTM-KXDLVLR7");
     </script>
     <!-- End Google Tag Manager -->
 
@@ -38,53 +38,53 @@
 
     <!-- Schema.org Structured Data (WebSite with Search) -->
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "ascii-chat",
-        "url": "https://ascii-chat.com",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": {
-            "@type": "EntryPoint",
-            "urlTemplate": "https://ascii-chat.com/docs?q={search_term_string}"
-          },
-          "query-input": "required name=search_term_string"
-        }
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "ascii-chat",
+      "url": "https://ascii-chat.com",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://ascii-chat.com/docs?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
       }
+    }
     </script>
 
     <!-- Schema.org Structured Data (SoftwareApplication) -->
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "ascii-chat",
-        "description": "Real-time terminal-based video chat with ASCII art rendering, end-to-end encryption, and audio support",
-        "url": "https://ascii-chat.com",
-        "applicationCategory": "CommunicationApplication",
-        "operatingSystem": "Linux, macOS, Windows",
-        "author": {
-          "@type": "Person",
-          "name": "Zach Fogg",
-          "url": "https://github.com/zfogg"
-        },
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD",
-          "availability": "https://schema.org/InStock"
-        },
-        "downloadUrl": "https://github.com/zfogg/ascii-chat/releases",
-        "featureList": [
-          "Terminal-based video conferencing",
-          "ASCII art rendering",
-          "End-to-end encryption",
-          "Audio streaming",
-          "Multi-client support"
-        ],
-        "softwareVersion": "1.0"
-      }
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "ascii-chat",
+      "description": "Real-time terminal-based video chat with ASCII art rendering, end-to-end encryption, and audio support",
+      "url": "https://ascii-chat.com",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "Linux, macOS, Windows",
+      "author": {
+        "@type": "Person",
+        "name": "Zach Fogg",
+        "url": "https://github.com/zfogg"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "downloadUrl": "https://github.com/zfogg/ascii-chat/releases",
+      "featureList": [
+        "Terminal-based video conferencing",
+        "ASCII art rendering",
+        "End-to-end encryption",
+        "Audio streaming",
+        "Multi-client support"
+      ],
+      "softwareVersion": "1.0"
+    }
     </script>
 
     <!-- Default title (overridden by React) -->
@@ -135,14 +135,12 @@
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
-    <noscript
-      ><iframe
+    <noscript><iframe
         src="https://www.googletagmanager.com/ns.html?id=GTM-KXDLVLR7"
         height="0"
         width="0"
         style="display: none; visibility: hidden"
-      ></iframe
-    ></noscript>
+      ></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

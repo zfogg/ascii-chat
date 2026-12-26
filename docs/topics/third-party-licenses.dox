@@ -1,0 +1,20 @@
+/**
+@page third_party_licenses Third-party licenses
+
+ascii-chat generates its redistribution notices during CMake configuration.
+The generated `THIRD-PARTY-NOTICES.txt` file and the complete license texts are
+installed with every package under `share/doc/ascii-chat/third-party/`.
+
+License texts that are not supplied by a checked-out dependency are vendored in
+the source tree under `share/third-party/`; CMake copies them into the package
+only when their contents change.
+
+The inventory includes vendored headers and libraries exposed by the SDK and
+copyright files supplied by the selected vcpkg triplet. Dependencies selected
+by the build are represented in the generated inventory whether they came from
+a submodule, a package manager, or another project-managed source.
+
+The outputs are generated with content-preserving CMake operations. Re-running
+CMake does not rewrite a notice or license file unless its metadata or source
+license text changed.
+*/

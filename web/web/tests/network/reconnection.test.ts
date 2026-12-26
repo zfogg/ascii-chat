@@ -1,6 +1,6 @@
+import { SocketBridge } from "ascii-chat/network/SocketBridge";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { WebSocket, WebSocketServer } from "ws";
-import { SocketBridge } from "../../src/network/SocketBridge";
 
 // WASM runs in isolated browsers; reconnection belongs to the socket adapter.
 Object.assign(globalThis, { WebSocket });
@@ -9,8 +9,9 @@ let bridge: SocketBridge | undefined;
 afterEach(async () => {
   bridge?.close();
   server?.clients.forEach((client) => client.terminate());
-  if (server)
+  if (server) {
     await new Promise<void>((resolve) => server!.close(() => resolve()));
+  }
   server = undefined;
   bridge = undefined;
 });

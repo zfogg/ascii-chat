@@ -20,7 +20,7 @@
 **Location:** `lib/network/websocket/server.c:785`
 
 ```c
-int result = lws_service(server->context, -1);  // BUG: -1 causes blocking
+int result = lws_service(server->context, -1); // BUG: -1 causes blocking
 ```
 
 ### The Problem

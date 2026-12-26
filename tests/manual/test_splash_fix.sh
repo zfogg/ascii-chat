@@ -24,17 +24,17 @@ echo
 
 # Check binary exists
 if [[ ! -f "$BINARY" ]]; then
-    echo -e "${RED}ERROR: Binary not found at $BINARY${NC}"
-    echo "Run: cmake --build build"
-    exit 1
+	echo -e "${RED}ERROR: Binary not found at $BINARY${NC}"
+	echo "Run: cmake --build build"
+	exit 1
 fi
 
 # Cleanup function
 cleanup() {
-    echo
-    echo -e "${YELLOW}Cleaning up...${NC}"
-    killall ascii-chat 2>/dev/null || true
-    sleep 1
+	echo
+	echo -e "${YELLOW}Cleaning up...${NC}"
+	killall ascii-chat 2>/dev/null || true
+	sleep 1
 }
 
 # Set trap for cleanup
@@ -74,9 +74,9 @@ echo -e "${CYAN}=====================================================${NC}"
 echo
 
 if [ $CLIENT_EXIT -eq 0 ]; then
-    echo -e "${GREEN}✓ Client completed successfully${NC}"
+	echo -e "${GREEN}✓ Client completed successfully${NC}"
 else
-    echo -e "${RED}✗ Client exited with code $CLIENT_EXIT${NC}"
+	echo -e "${RED}✗ Client exited with code $CLIENT_EXIT${NC}"
 fi
 echo
 
@@ -86,9 +86,9 @@ sleep 1
 # Step 4: Check server is still running
 echo -e "${YELLOW}Step 4: Checking server status...${NC}"
 if kill -0 $SERVER_PID 2>/dev/null; then
-    echo -e "${GREEN}✓ Server still running (will timeout in ~5 seconds)${NC}"
+	echo -e "${GREEN}✓ Server still running (will timeout in ~5 seconds)${NC}"
 else
-    echo -e "${YELLOW}⚠ Server already stopped${NC}"
+	echo -e "${YELLOW}⚠ Server already stopped${NC}"
 fi
 echo
 

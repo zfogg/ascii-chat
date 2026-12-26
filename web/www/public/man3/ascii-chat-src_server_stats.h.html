@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>stats.h(3)</title>
   </head>
@@ -117,8 +117,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Server performance statistics tracking.</p>
         <p class="Pp">
@@ -136,14 +135,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_log_server_stats_(void_)">
             <a class="permalink" href="#void_log_server_stats_(void_)"
-              >void log_server_stats (void )</a
-            >
+            >void log_server_stats (void )</a>
           </h2>
           <p class="Pp">
             Log comprehensive server statistics summary. Outputs a formatted
@@ -156,8 +153,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="STATISTICS_REPORTED:">
-          <a class="permalink" href="#STATISTICS_REPORTED:"
-            >STATISTICS REPORTED:
+          <a class="permalink" href="#STATISTICS_REPORTED:">STATISTICS REPORTED:
           </a>
         </h1>
         <p class="Pp">FRAME PROCESSING METRICS:</p>
@@ -252,8 +248,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_stats_cleanup_(void_)">
             <a class="permalink" href="#void_stats_cleanup_(void_)"
-              >void stats_cleanup (void )</a
-            >
+            >void stats_cleanup (void )</a>
           </h2>
           <p class="Pp">
             Cleanup the stats mutex. Uses lifecycle gate to safely destroy the
@@ -277,8 +272,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_stats_init_(void_)">
             <a class="permalink" href="#int_stats_init_(void_)"
-              >int stats_init (void )</a
-            >
+            >int stats_init (void )</a>
           </h2>
           <p class="Pp">Initialize the stats mutex.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -305,8 +299,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_stats_logger_thread_(void_*_arg)">
             <a class="permalink" href="#void_*_stats_logger_thread_(void_*_arg)"
-              >void * stats_logger_thread (void * arg)</a
-            >
+            >void * stats_logger_thread (void * arg)</a>
           </h2>
           <p class="Pp">
             Main statistics collection and reporting thread function. This
@@ -320,8 +313,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="THREAD_EXECUTION_FLOW:">
-          <a class="permalink" href="#THREAD_EXECUTION_FLOW:"
-            >THREAD EXECUTION FLOW:
+          <a class="permalink" href="#THREAD_EXECUTION_FLOW:">THREAD EXECUTION
+            FLOW:
           </a>
         </h1>
         <dl class="Bl-tag">
@@ -369,8 +362,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="MONITORING_METHODOLOGY:">
-          <a class="permalink" href="#MONITORING_METHODOLOGY:"
-            >MONITORING METHODOLOGY:
+          <a class="permalink" href="#MONITORING_METHODOLOGY:">MONITORING
+            METHODOLOGY:
           </a>
         </h1>
         <p class="Pp">NON-BLOCKING DATA COLLECTION:</p>
@@ -390,8 +383,10 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PERFORMANCE_METRICS_COLLECTED:">
-          <a class="permalink" href="#PERFORMANCE_METRICS_COLLECTED:"
-            >PERFORMANCE METRICS COLLECTED:
+          <a
+            class="permalink"
+            href="#PERFORMANCE_METRICS_COLLECTED:"
+          >PERFORMANCE METRICS COLLECTED:
           </a>
         </h1>
         <p class="Pp">CLIENT STATISTICS:</p>
@@ -425,8 +420,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="DEBUGGING_AND_TROUBLESHOOTING:">
-          <a class="permalink" href="#DEBUGGING_AND_TROUBLESHOOTING:"
-            >DEBUGGING AND TROUBLESHOOTING:
+          <a class="permalink" href="#DEBUGGING_AND_TROUBLESHOOTING:">DEBUGGING
+            AND TROUBLESHOOTING:
           </a>
         </h1>
         <p class="Pp">
@@ -462,8 +457,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PERFORMANCE_CONSIDERATIONS:">
-          <a class="permalink" href="#PERFORMANCE_CONSIDERATIONS:"
-            >PERFORMANCE CONSIDERATIONS:
+          <a class="permalink" href="#PERFORMANCE_CONSIDERATIONS:">PERFORMANCE
+            CONSIDERATIONS:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -599,8 +594,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_update_server_stats_(void_)">
             <a class="permalink" href="#void_update_server_stats_(void_)"
-              >void update_server_stats (void )</a
-            >
+            >void update_server_stats (void )</a>
           </h2>
           <p class="Pp">
             Copy actual lifetime event counts; disconnects do not erase history.
@@ -647,8 +641,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>server_stats_t</b> g_stats [extern]</h2>

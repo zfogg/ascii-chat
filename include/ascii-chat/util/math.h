@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/math.h
- * @brief 🔢 Mathematical Utility Functions
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔢 Mathematical Utility Functions
  * @addtogroup util
  * @{
  *
@@ -21,9 +24,13 @@
  * @date October 2025
  */
 
-#include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * Mathematical Macros
@@ -129,15 +136,17 @@ static inline bool math_is_power_of_two(size_t n) {
  * Algorithm: Spread the highest set bit to all lower positions, then add 1.
  * Example: 1001 (9) → 1111 (15) → 10000 (16) = 2^4
  *
- * @note This function is commonly used to size circular buffers and hash tables.
- * @note For large values near SIZE_MAX, result may wrap/overflow. Check before using.
+ * @note This function is commonly used to size circular buffers and hash
+ * tables.
+ * @note For large values near SIZE_MAX, result may wrap/overflow. Check before
+ * using.
  *
  * @par Example
  * @code
  * size_t p1 = math_next_power_of_two(9);    // Returns 16 (2^4)
- * size_t p2 = math_next_power_of_two(16);   // Returns 16 (already power of two)
- * size_t p3 = math_next_power_of_two(1000); // Returns 1024 (2^10)
- * size_t p4 = math_next_power_of_two(0);    // Returns 1 (2^0)
+ * size_t p2 = math_next_power_of_two(16);   // Returns 16 (already power of
+ * two) size_t p3 = math_next_power_of_two(1000); // Returns 1024 (2^10) size_t
+ * p4 = math_next_power_of_two(0);    // Returns 1 (2^0)
  * @endcode
  *
  * @ingroup util
@@ -151,8 +160,12 @@ static inline size_t math_next_power_of_two(size_t n) {
   n |= n >> 4;
   n |= n >> 8;
   n |= n >> 16;
-  if (sizeof(size_t) > 4) {
-    n |= n >> 32;
-  }
+#if SIZE_MAX > UINT32_MAX
+  n |= n >> 32;
+#endif
   return n + 1;
 }
+
+#ifdef __cplusplus
+}
+#endif

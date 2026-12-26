@@ -1,28 +1,36 @@
 #include <ascii-chat/ui/text.h>
 #include <ascii-chat/util/string.h>
 /**
- * @file ui/frame_buffer.c
+ * @file
+ * @ingroup module_ui
  * @brief Buffered terminal frame rendering implementation
  *
  * Accumulates terminal output into a growable buffer and flushes atomically.
  */
 
-#include <ascii-chat/ui/output.h>
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+#include "ascii-chat/common.h"
 #include "ascii-chat/ui/frame_buffer.h"
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/ui/output.h>
+#include <ascii-chat/util/display.h>
+#include <ascii-chat/util/overflow.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/display.h>
-#include "ascii-chat/common.h"
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/log/log.h>
+#include <options/options.h>
 
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <unistd.h>
-#include <stdarg.h>
 
 /**
  * @brief Growable byte buffer for assembling one complete terminal frame
@@ -40,13 +48,18 @@ struct frame_buffer {
 };
 
 frame_buffer_t *frame_buffer_create(int rows, int cols) {
+  // Allow 16 bytes per cell for ANSI codes.
+  size_t initial_capacity = 4096;
+  if (rows > 0 && cols > 0 &&
+      checked_size_mul3((size_t)rows, (size_t)cols, 16, &initial_capacity) !=
+          ASCIICHAT_OK) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Terminal frame dimensions are too large");
+    return NULL;
+  }
   frame_buffer_t *buf = SAFE_MALLOC(sizeof(frame_buffer_t), frame_buffer_t *);
   if (!buf) {
     return NULL;
   }
-
-  // Initial capacity: rows * cols * 16 to account for ANSI codes
-  size_t initial_capacity = (rows > 0 && cols > 0) ? (size_t)rows * cols * 16 : 4096;
 
   buf->data = SAFE_MALLOC(initial_capacity, char *);
   if (!buf->data) {
@@ -82,11 +95,16 @@ void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len) {
     return;
   }
 
-  // Grow buffer if needed
-  if (buf->len + len > buf->capacity) {
-    size_t new_capacity = buf->capacity * 2;
-    while (new_capacity < buf->len + len) {
-      new_capacity *= 2;
+  size_t required_capacity;
+  if (ckd_add(&required_capacity, buf->len, len)) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Terminal frame size is too large");
+    return;
+  }
+  if (required_capacity > buf->capacity) {
+    size_t new_capacity = buf->capacity;
+    while (new_capacity < required_capacity) {
+      if (ckd_mul(&new_capacity, new_capacity, 2))
+        new_capacity = required_capacity;
     }
 
     char *new_data = SAFE_MALLOC(new_capacity, char *);
@@ -105,7 +123,7 @@ void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len) {
 
   // Append the data
   memcpy(buf->data + buf->len, str, len);
-  buf->len += len;
+  buf->len = required_capacity;
 }
 
 void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
@@ -118,7 +136,11 @@ void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
   size_t remaining = buf->capacity - buf->len;
   if (remaining < 256) {
     // Grow buffer to have at least 512 bytes of space
-    size_t new_capacity = buf->capacity + 512;
+    size_t new_capacity;
+    if (ckd_add(&new_capacity, buf->capacity, 512)) {
+      SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Formatted terminal frame is too large");
+      return;
+    }
     char *new_data = SAFE_MALLOC(new_capacity, char *);
     if (!new_data) {
       return;
@@ -140,7 +162,7 @@ void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
   int written = vsnprintf(buf->data + buf->len, remaining, fmt, args);
   va_end(args);
 
-  if (written > 0 && written < (int)remaining) {
+  if (written > 0 && (size_t)written < remaining) {
     buf->len += (size_t)written;
   }
   // If vsnprintf failed or truncated, we silently ignore (buffer may be full)
@@ -164,7 +186,8 @@ void frame_buffer_clear_screen(frame_buffer_t *buf) {
   frame_buffer_append(buf, clear, sizeof(clear) - 1);
 }
 
-// Global configuration for terminal screen output FD (used by splash/status screens)
+// Global configuration for terminal screen output FD (used by splash/status
+// screens)
 static _Thread_local int g_terminal_screen_output_fd = STDOUT_FILENO;
 
 void frame_buffer_flush(frame_buffer_t *buf) {
@@ -231,7 +254,8 @@ const char *frame_buffer_get_content(const frame_buffer_t *buf) {
   return buf->data;
 }
 
-static void render_rule(frame_buffer_t *buf, int width, const char *color, bool use_utf8) {
+static void render_rule(frame_buffer_t *buf, int width, const char *color,
+                        bool use_utf8) {
   if (!buf || width <= 0)
     return;
   if (color)
@@ -243,15 +267,21 @@ static void render_rule(frame_buffer_t *buf, int width, const char *color, bool 
   frame_buffer_printf(buf, "\n");
 }
 
-void frame_buffer_render_border(frame_buffer_t *buf, int cols, const char *color) {
-  render_rule(buf, cols - 1, color, terminal_should_use_utf8(GET_OPTION(force_utf8)));
+void frame_buffer_render_border(frame_buffer_t *buf, int cols,
+                                const char *color) {
+  render_rule(buf, cols - 1, color,
+              terminal_should_use_utf8(GET_OPTION(force_utf8)));
 }
 
-void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8, bool use_colors) {
-  render_rule(buf, width, use_colors ? ui_text_color_prefix(LOG_COLOR_DEBUG) : NULL, use_utf8);
+void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
+                                 bool use_colors) {
+  render_rule(buf, width,
+              use_colors ? ui_text_color_prefix(LOG_COLOR_DEBUG) : NULL,
+              use_utf8);
 }
 
-int frame_buffer_render_centered(frame_buffer_t *buf, const char *text, int cols) {
+int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
+                                 int cols) {
   if (!buf || !text || cols <= 0) {
     return 0;
   }
@@ -274,3 +304,5 @@ int frame_buffer_render_centered(frame_buffer_t *buf, const char *text, int cols
 
   return padding;
 }
+
+/** @} */

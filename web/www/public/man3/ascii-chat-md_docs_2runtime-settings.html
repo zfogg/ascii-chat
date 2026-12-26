@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2runtime-settings(3)</title>
   </head>
@@ -81,12 +81,11 @@
       <section class="Sh">
         <h1 class="Sh" id="Local_C_transactions">
           <a class="permalink" href="#Local_C_transactions"
-            >Local C transactions</a
-          >
+          >Local C transactions</a>
         </h1>
         <p class="Pp">
-          Use <b>options_apply_patch()</b><b> from </b
-          ><b>ascii-chat/options/runtime.h</b><b> for related edits:</b>
+          Use <b>options_apply_patch()</b><b> from </b><b
+          >ascii-chat/options/runtime.h</b><b> for related edits:</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
@@ -116,41 +115,35 @@ asciichat_error_t error = options_apply_patch(&amp;patch, NULL);</pre>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          Use <b>options_toggle()</b><b>, </b><b>options_adjust()</b><b>, or </b
-          ><b>options_cycle()</b
-          ><b>
+          Use <b>options_toggle()</b><b>, </b><b>options_adjust()</b><b>, or
+          </b><b>options_cycle()</b><b>
             for relative keyboard actions. They compute the new value inside the
             transaction. When an edit depends on a previously inspected state,
-            capture it with </b
-          ><b>options_read_snapshot()</b
-          ><b> and pass its revision as </b>expected_revision<b
-            >; a stale edit returns </b
-          ><b>ERROR_INVALID_STATE</b><b> and must be refreshed.</b>
+            capture it with
+          </b><b>options_read_snapshot()</b><b>
+            and pass its revision as
+          </b>expected_revision<b>; a stale edit returns </b><b
+          >ERROR_INVALID_STATE</b><b> and must be refreshed.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>options_revision()</b
-          ><b>
+          <b>options_revision()</b><b>
             lets an owner loop coalesce notifications. Read values and revision
-            together with </b
-          ><b>options_read_snapshot()</b
-          ><b
-            >. Network sends, UI callbacks, and observer notifications happen
-            outside the options writer mutex.</b
-          >
+            together with
+          </b><b>options_read_snapshot()</b><b>. Network sends, UI callbacks,
+            and observer notifications happen outside the options writer
+            mutex.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          Borrowed <b>options_get()</b
-          ><b>
+          Borrowed <b>options_get()</b><b>
             pointers remain valid until options shutdown. Retired snapshots are
             retained until then: the previous fixed-capacity deferred list could
             free a snapshot still held by a reader. Retention grows with
-            successful local changes (approximately </b
-          >sizeof(options_t)<b>
+            successful local changes (approximately
+          </b>sizeof(options_t)<b>
             per change); remote rendering updates use per-participant state and
-            do not retain global snapshots.</b
-          >
+            do not retain global snapshots.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -177,8 +170,7 @@ asciichat_error_t error = options_apply_patch(&amp;patch, NULL);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Per-participant_protocol">
           <a class="permalink" href="#Per-participant_protocol"
-            >Per-participant protocol</a
-          >
+          >Per-participant protocol</a>
         </h1>
         <p class="Pp">
           All live remote rendering changes use ACIP_SETTINGS_SYNC (6063) and
@@ -199,8 +191,8 @@ asciichat_error_t error = options_apply_patch(&amp;patch, NULL);</pre>
           Offset Field Meaning 0 schema 1 4 request Connection-local correlation
           ID; 0 for initial host state 8 expected_revision Host revision to
           compare, or UINT32_MAX 12 revision Committed host revision in replies
-          16 status <b>ASCIICHAT_OK</b><b> or an </b><b>asciichat_error_t</b
-          ><b></b>
+          16 status <b>ASCIICHAT_OK</b><b> or an </b><b
+          >asciichat_error_t</b><b></b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -222,20 +214,17 @@ asciichat_error_t error = options_apply_patch(&amp;patch, NULL);</pre>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>session_participant_request_settings()</b
-          ><b> submits this request; </b
-          ><b>session_participant_receive_settings()</b
-          ><b>
+          <b>session_participant_request_settings()</b><b>
+            submits this request;
+          </b><b>session_participant_receive_settings()</b><b>
             consumes the acknowledgment and invokes the participant callbacks
             after releasing its settings mutex. It never applies another
             viewer&#x2019;s preferences to global options. Requests may retain
-            the default </b
-          ><b>TERM_COLOR_AUTO</b
-          ><b
-            >: the participant resolves it to detected terminal capabilities (or
-            monochrome when detection is unreliable) before validating and
-            sending, without rewriting the caller&#x2019;s preferences.</b
-          >
+            the default
+          </b><b>TERM_COLOR_AUTO</b><b>: the participant resolves it to detected
+            terminal capabilities (or monochrome when detection is unreliable)
+            before validating and sending, without rewriting the caller&#x2019;s
+            preferences.</b>
         </p>
         <p class="Pp"></p>
       </section>

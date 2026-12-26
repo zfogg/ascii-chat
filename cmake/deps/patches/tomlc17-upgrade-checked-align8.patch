@@ -1,0 +1,32 @@
+diff --git a/src/tomlc17.c b/src/tomlc17.c
+--- a/src/tomlc17.c
++++ b/src/tomlc17.c
+@@ -9,6 +9,6 @@
+ #include <stdarg.h>
+ #include <stdbool.h>
+-#include <stddef.h> // For SIZE_MAX
+ #include <stdint.h>
++#include <stdckdint.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -127,17 +127,7 @@
+ #define BRACE_LEVEL_MAX 30
+
+-static inline size_t align8(size_t x) { 
+-  // Guard against values that would cause overflow when adding 7
+-  // SIZE_MAX check ensures (x + 7) doesn't wrap around
+-  if (x > SIZE_MAX - 7U) {
+-    return x; // Would overflow, return as-is to avoid undefined behavior
+-  }
+-  // Perform the alignment operation with explicit unsigned constants
+-  // to avoid sanitizer warnings about implicit signed-to-unsigned conversions
+-  // ~7 as a signed int is -8, which triggers sanitizer warnings
+-  // Using explicit unsigned constants avoids this
+-  const size_t mask = ~(size_t)7U;
+-  size_t result = (x + 7U) & mask;
+-  return result;
++static inline size_t align8(size_t x) {
++    size_t rounded;
++    return ckd_add(&rounded, x, 7) ? x : rounded & ~(size_t)7;
+ }
+

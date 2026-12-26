@@ -140,7 +140,7 @@ The WASM modules (mirror-web and client-web) are built automatically during the 
 vp run wasm:build
 ```
 
-This invokes Emscripten to compile `src/web/mirror.c` and `src/web/client.c` to WebAssembly modules and places them in
+This invokes Emscripten to compile `src/web/mirror.c` and the browser client/network sources to WebAssembly modules and places them in
 `src/wasm/dist/`.
 
 **Prerequisites:** Emscripten must be installed (`brew install emscripten` on macOS, `pacman -S emscripten` on Arch,
@@ -183,10 +183,11 @@ ctest --test-dir build/web -R '^wasm-dependencies$' --output-on-failure
 ```
 
 For a separate, clean dependency build, use the same test as a standalone
-project with the SDK activated (CMake 3.28 or newer):
+project with the repository's Emscripten toolchain file (CMake 3.30 or newer).
+There is no need to invoke `emcmake` or `emmake` from the shell:
 
 ```bash
-emcmake cmake -S tests/wasm/dependencies -B build/wasm-dependencies -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S tests/wasm/dependencies -B build/wasm-dependencies -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchains/Emscripten.cmake"
 cmake --build build/wasm-dependencies --parallel
 ctest --test-dir build/wasm-dependencies --output-on-failure
 ```
@@ -195,13 +196,14 @@ The test runs libsodium hashing against a known BLAKE2b digest, a Unicode
 PCRE2 capture, and an Opus audio encode/decode round trip under Node via
 CMake's Emscripten emulator.
 
-The build compiles both modules and copies their JavaScript and WASM into
-`src/wasm/dist` and `public/wasm`. Only `src/wasm/dist` is committed;
-`public/wasm` is ignored and regenerated from that canonical bundle when Vite
-starts for development, a build, or a preview. This includes the public JS
-loaders used by the website demo. A SHA-256 manifest records artifacts and C
-sources. `ASCII_CHAT_WASM_USE_PREBUILT=1` explicitly uses verified prebuilt
-artifacts; a stale source hash fails the build.
+Local builds copy both modules into `src/wasm/dist` and `public/wasm`.
+Publish updated site modules from the repository root with
+`bash scripts/web-release-assets.sh --update`. Vercel downloads the verified
+bundle from the GitHub [build-tools release](https://github.com/zfogg/ascii-chat/releases/tag/build-tools).
+For local use, run `node web/web/scripts/wasm-build.mjs --download-release`
+from the repository root. A SHA-256 manifest checks artifact bytes, binding
+declarations, and the local C sources. Commit binding declaration changes when
+the bindings change and keep regenerated site modules out of Git commits.
 
 The web client and its workers load a versioned artifact directory derived
 from the manifest. Previous artifact sets remain in `public/wasm` across local
@@ -209,17 +211,17 @@ rebuilds so an open page keeps using matching JavaScript and WASM files.
 
 ## Network video encoding
 
-Both `/client` (WebSocket) and `/discovery` (WebRTC) accept `?encoding=`:
+Both `/client` (WebSocket) and `/discovery` (WebRTC) accept `?codec=`:
 
-- `hevc`: require browser HEVC/H.265 encoding. `hvec` and `h265` are aliases.
+- `hevc`: require browser HEVC/H.265 encoding. `h265` is an alias.
   If the browser/device cannot encode the requested configuration, capture stops
-  with a visible error and a suggestion to use `?encoding=raw`. It never silently
+  with a visible error and a suggestion to use `?codec=raw`. It never silently
   sends raw frames for an explicit HEVC request.
-- `H.264`: require browser AVC/H.264 encoding. `h264`, `avc`, and `x264` are aliases (case-insensitive). The native host must include the H.264 network decoder from this change.
+- `h.264`: require browser AVC/H.264 encoding. `h264`, `avc`, and `x264` are aliases (case-insensitive). The native host must include the H.264 network decoder from this change.
 - `raw`: send RGB24 pixel frames without invoking WebCodecs.
 - `auto` (default): try HEVC, then H.264, then raw pixels. Runtime encoder failures advance through the same order. Explicit codec choices never silently fall back.
 
-Examples: `/client?encoding=hevc` and `/discovery?encoding=raw&session=blue-mountain-tiger`.
+Examples: `/client?codec=hevc` and `/discovery?codec=raw&session=blue-mountain-tiger`.
 Invalid values show an error. Mirror mode is local and does not use this setting.
 Compressed-video support is detected with `VideoEncoder.isConfigSupported` for the actual
 size/frame rate and Annex B output; having HEVC playback support is insufficient.
@@ -228,9 +230,13 @@ and renders ASCII. Return traffic remains ASCII frames.
 
 Device setup includes a **Video encoding** selector containing the codecs this browser can encode. It initially selects the best available codec. `useVideoEncodings()` shares capability probing, the supported list, the best/current selection, and encoder creation between the connection, capture, and modal paths.
 
-Selection precedence is `?encoding=` > saved preference > automatic. Pressing **Done** after changing the selector saves `ascii-chat.video-encoding` in local storage and updates the URL. Opening the modal, accepting its unchanged selection, cancelling, and visiting a URL override do not save an encoding. Removing the query override restores the saved preference. A saved or forced codec that becomes unavailable produces an error instead of silently changing the preference.
+Selection precedence is `?codec=` > saved preference > automatic. Pressing **Done** after changing the selector saves `ascii-chat.video-encoding` in local storage and updates the URL. Opening the modal, accepting its unchanged selection, cancelling, and visiting a URL override do not save an encoding. Removing the query override restores the saved preference. A saved or forced codec that becomes unavailable produces an error instead of silently changing the preference.
 
-Browsers use their WebCodecs H.264 encoder. The native host decodes the AVC Annex B stream with FFmpeg; it is compatible with libx264 output. Native recording/export already uses libx264 when available. No libx264 WASM download is required.
+Live browser video uses WebCodecs to encode and decode H.264 and HEVC. Browser
+discovery hosts probe decoder support separately and advertise the formats they
+can receive. Native hosts decode Annex B streams with FFmpeg. The ascii-chat
+WASM modules link no software video codecs. The separate Mirror file converter
+described above loads its own FFmpeg WASM only for local media processing.
 
 The upload encoder requests keyframes on startup, every 60 encoded frames, and
 when recreated for a size/frame-rate change. Transport congestion skips input
@@ -314,10 +320,11 @@ scripts/            # Build and deployment scripts
 
 ## Deployment
 
-The application is deployed to Vercel and automatically triggers on git pushes to the main branch.
+The application deploys to Vercel through the `deploy-web-web` release branch.
 
-**Pre-commit checks:** TypeScript type checking, Prettier formatting, ESLint, and WASM compilation all run before
-commits are accepted if you setup `../../git-hooks/pre-commit`.
+Run `dprint fmt .` to format the app and `vp check --no-fmt` to check types and
+lint. The optional repository pre-commit hook checks dprint formatting on
+staged files. Vite validates the WASM bundle when serving or building the app.
 
 ## Shared Dependencies
 

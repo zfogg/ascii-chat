@@ -1,7 +1,12 @@
 /**
- * @file lib/log/format.c
- * @brief Log format parser implementation
+ * @file
  * @ingroup logging
+ * @brief Log format parser implementation
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -10,29 +15,32 @@
 #define LOG_FORMAT_LEVEL_NAME_BUFFER_SIZE 32
 #define LOG_FORMAT_CONTENT_BUFFER_SIZE 512
 
-#include <ascii-chat/log/format.h>
-#include <ascii-chat/log/colorize.h>
-#include <ascii-chat/log/named.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/utf8.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/util/path.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/log/log.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/log/colorize.h>
+#include <ascii-chat/log/format.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/log/named.h>
+#include <ascii-chat/source_root.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
+#include <ascii-chat/util/utf8.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include <time.h>
 
 /* ============================================================================
  * Default Format String (mode-aware)
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* ============================================================================
  * Format Parser Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Parse format string and extract specifiers
@@ -47,7 +55,8 @@
  * @param console_only Applied-to-console-only flag
  * @return Compiled format, or NULL on error
  */
-static log_template_t *parse_format_string(const char *format_str, bool console_only) {
+static log_template_t *parse_format_string(const char *format_str,
+                                           bool console_only) {
   if (!format_str) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid format string: NULL");
     return NULL;
@@ -60,8 +69,9 @@ static log_template_t *parse_format_string(const char *format_str, bool console_
     return NULL;
   }
 
-  // Use regular malloc/calloc instead of SAFE_* to avoid debug tracking overhead at startup
-  // This avoids mutex contention and memory tracking overhead during log initialization
+  // Use regular malloc/calloc instead of SAFE_* to avoid debug tracking
+  // overhead at startup This avoids mutex contention and memory tracking
+  // overhead during log initialization
   log_template_t *result = (log_template_t *)calloc(1, sizeof(log_template_t));
   if (!result) {
     return NULL;
@@ -73,9 +83,11 @@ static log_template_t *parse_format_string(const char *format_str, bool console_
     free(result);
     return NULL;
   }
-  asciichat_error_t strcpy_result = SAFE_STRCPY(result->original, format_len, format_str);
+  asciichat_error_t strcpy_result =
+      SAFE_STRCPY(result->original, format_len, format_str);
   if (strcpy_result != ASCIICHAT_OK) {
-    log_error("Failed to copy format string: %s", asciichat_error_format(NULL, strcpy_result));
+    log_error("Failed to copy format string: %s",
+              asciichat_error_format(NULL, strcpy_result));
     free(result->original);
     free(result);
     return NULL;
@@ -83,7 +95,8 @@ static log_template_t *parse_format_string(const char *format_str, bool console_
   result->console_only = console_only;
 
   /* Pre-allocate spec array (worst case: every char is a specifier) */
-  result->specs = (log_format_spec_t *)calloc(strlen(format_str) + 1, sizeof(log_format_spec_t));
+  result->specs = (log_format_spec_t *)calloc(strlen(format_str) + 1,
+                                              sizeof(log_format_spec_t));
   if (!result->specs) {
     free(result->original);
     free(result);
@@ -263,13 +276,15 @@ static log_template_t *parse_format_string(const char *format_str, bool console_
           spec_idx++;
           p++; /* Skip closing paren */
         } else {
-          /* Unknown ascii-chat specifier - treat as strftime format code and pass to strftime
-           * This allows strftime formats like %H, %M, %S, %A, %B, etc. to work
-           * without needing custom parsing for each one. strftime will handle validation. */
+          /* Unknown ascii-chat specifier - treat as strftime format code and
+           * pass to strftime This allows strftime formats like %H, %M, %S, %A,
+           * %B, etc. to work without needing custom parsing for each one.
+           * strftime will handle validation. */
           const char *fmt_start = p;
           size_t fmt_len = 0;
 
-          /* Collect the format code (usually 1-2 chars, but allow flexibility) */
+          /* Collect the format code (usually 1-2 chars, but allow flexibility)
+           */
           while (*p && *p != '%' && *p != '\\' && fmt_len < 8) {
             p++;
             fmt_len++;
@@ -356,7 +371,8 @@ void log_template_free(log_template_t *format) {
 
 /* ============================================================================
  * Format Application Implementation
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Get padded level string for consistent alignment
@@ -405,7 +421,8 @@ static const char *get_level_string(log_level_t level) {
  * @param current_level Current log level (used when level_name is "*")
  * @return log_color_t value, or LOG_COLOR_RESET if not recognized
  */
-static log_color_t parse_color_level(const char *level_name, log_level_t current_level) {
+static log_color_t parse_color_level(const char *level_name,
+                                     log_level_t current_level) {
   if (!level_name) {
     return LOG_COLOR_RESET;
   }
@@ -456,8 +473,8 @@ static log_color_t parse_color_level(const char *level_name, log_level_t current
 /**
  * @brief Recursively render format content (internal helper)
  *
- * Renders content string which may contain format specifiers like %tid, %level, etc.
- * This is used for the content part of %color(LEVEL, content).
+ * Renders content string which may contain format specifiers like %tid, %level,
+ * etc. This is used for the content part of %color(LEVEL, content).
  *
  * @param content Format string to render (e.g., "tid:%tid" or just "%tid")
  * @param buf Output buffer
@@ -471,13 +488,19 @@ static log_color_t parse_color_level(const char *level_name, log_level_t current
  * @param message Log message text
  * @param use_colors If true, apply ANSI color codes
  * @param time_nanoseconds Raw wall-clock time in nanoseconds
- * @return Number of characters written (excluding null terminator), or -1 on error
+ * @return Number of characters written (excluding null terminator), or -1 on
+ * error
  */
-static int render_format_content(const char *content, char *buf, size_t buf_size, log_level_t level,
-                                 const char *timestamp, const char *file, int line, const char *func, uint64_t tid,
-                                 const char *message, bool use_colors, uint64_t time_nanoseconds) {
+static int render_format_content(const char *content, char *buf,
+                                 size_t buf_size, log_level_t level,
+                                 const char *timestamp, const char *file,
+                                 int line, const char *func, uint64_t tid,
+                                 const char *message, bool use_colors,
+                                 uint64_t time_nanoseconds) {
   if (!content || !buf || buf_size == 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid arguments: content=%p, buf=%p, buf_size=%zu", content, buf, buf_size);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid arguments: content=%p, buf=%p, buf_size=%zu", content,
+              buf, buf_size);
     return -1;
   }
 
@@ -487,17 +510,21 @@ static int render_format_content(const char *content, char *buf, size_t buf_size
     return -1;
   }
 
-  int written = log_template_apply(content_format, buf, buf_size, level, timestamp, file, line, func, tid, message,
+  int written = log_template_apply(content_format, buf, buf_size, level,
+                                   timestamp, file, line, func, tid, message,
                                    use_colors, time_nanoseconds);
   log_template_free(content_format);
 
   return written;
 }
 
-int log_template_apply(const log_template_t *format, char *buf, size_t buf_size, log_level_t level,
-                       const char *timestamp, const char *file, int line, const char *func, uint64_t tid,
-                       const char *message, bool use_colors, uint64_t time_nanoseconds) {
-  /* Check all critical pointers - format could be freed by another thread (TOCTOU race) */
+int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
+                       log_level_t level, const char *timestamp,
+                       const char *file, int line, const char *func,
+                       uint64_t tid, const char *message, bool use_colors,
+                       uint64_t time_nanoseconds) {
+  /* Check all critical pointers - format could be freed by another thread
+   * (TOCTOU race) */
   if (!format || !buf || buf_size == 0) {
     return -1;
   }
@@ -506,17 +533,20 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
   char *p = buf;
   size_t remaining = buf_size - 1; /* Reserve space for null terminator */
 
-  (void)timestamp; /* May be used in future; for now, LOG_FORMAT_TIME uses custom formatting */
+  (void)timestamp; /* May be used in future; for now, LOG_FORMAT_TIME uses
+                      custom formatting */
 
   /* Safety check: verify format->specs is valid before dereferencing
-   * This protects against use-after-free if format is freed by another thread (TOCTOU race).
-   * Between our initial NULL check and here, the main thread may have freed this memory. */
+   * This protects against use-after-free if format is freed by another thread
+   * (TOCTOU race). Between our initial NULL check and here, the main thread may
+   * have freed this memory. */
   if (!format || !format->specs || format->spec_count == 0) {
     return -1;
   }
 
   for (size_t i = 0; i < format->spec_count; i++) {
-    /* Re-check specs pointer in loop to catch use-after-free during iteration */
+    /* Re-check specs pointer in loop to catch use-after-free during iteration
+     */
     if (!format->specs || i >= format->spec_count) {
       break; /* Format was freed, stop processing */
     }
@@ -531,7 +561,8 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
 
     switch (spec->type) {
     case LOG_FORMAT_LITERAL:
-      written = safe_snprintf(p, remaining + 1, "%s", spec->literal ? spec->literal : "");
+      written = safe_snprintf(p, remaining + 1, "%s",
+                              spec->literal ? spec->literal : "");
       break;
 
     case LOG_FORMAT_TIME:
@@ -551,8 +582,10 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
       break;
 
     case LOG_FORMAT_LEVEL_ALIGNED:
-      /* Log level padded to exactly 5 characters (prevents truncation to [DEBU]/[ERRO]) */
-      written = safe_snprintf(p, remaining + 1, "%s", get_level_string_padded(level));
+      /* Log level padded to exactly 5 characters (prevents truncation to
+       * [DEBU]/[ERRO]) */
+      written =
+          safe_snprintf(p, remaining + 1, "%s", get_level_string_padded(level));
       break;
 
     case LOG_FORMAT_FILE:
@@ -563,7 +596,8 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
 
     case LOG_FORMAT_FILE_RELATIVE:
       if (file) {
-        const char *rel_file = extract_project_relative_path(file);
+        const char *rel_file =
+            extract_project_relative_path(file, ASCIICHAT_OWNED_SOURCE_DIRS);
         written = safe_snprintf(p, remaining + 1, "%s", rel_file);
       }
       break;
@@ -581,7 +615,8 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
       break;
 
     case LOG_FORMAT_TID:
-      written = safe_snprintf(p, remaining + 1, "%llu", (unsigned long long)tid);
+      written =
+          safe_snprintf(p, remaining + 1, "%llu", (unsigned long long)tid);
       break;
 
     case LOG_FORMAT_TNAME: {
@@ -591,13 +626,15 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
       if (named_metadata_copy(key, &metadata)) {
         written = safe_snprintf(p, remaining + 1, "%s", metadata.name);
       } else {
-        written = safe_snprintf(p, remaining + 1, "%llu", (unsigned long long)tid);
+        written =
+            safe_snprintf(p, remaining + 1, "%llu", (unsigned long long)tid);
       }
       break;
     }
 
     case LOG_FORMAT_MICROSECONDS: {
-      /* Extract microseconds from nanoseconds (ns_value % 1_000_000_000 / 1000) */
+      /* Extract microseconds from nanoseconds (ns_value % 1_000_000_000 / 1000)
+       */
       long nanoseconds = (long)(time_nanoseconds % NS_PER_SEC_INT);
       long microseconds = nanoseconds / 1000;
       if (microseconds < 0)
@@ -622,9 +659,11 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
     case LOG_FORMAT_STRFTIME_CODE: {
       /* strftime format code (like %H, %M, %S, %A, %B, etc.)
        * Let strftime handle all the parsing and validation */
-      if (spec->literal && spec->literal_len < LOG_FORMAT_STRFTIME_LITERAL_MAX) {
+      if (spec->literal &&
+          spec->literal_len < LOG_FORMAT_STRFTIME_LITERAL_MAX) {
         /* Construct format string with % prefix on stack */
-        char format_str[LOG_FORMAT_FORMAT_BUFFER_SIZE]; /* 1 (%) + 64 (literal) + 1 (null) */
+        char format_str[LOG_FORMAT_FORMAT_BUFFER_SIZE]; /* 1 (%) + 64 (literal)
+                                                           + 1 (null) */
         format_str[0] = '%';
         memcpy(format_str + 1, spec->literal, spec->literal_len);
         format_str[spec->literal_len + 1] = '\0';
@@ -639,17 +678,20 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
 
     case LOG_FORMAT_MESSAGE:
       if (message) {
-        /* Format hex addresses as named object descriptions (type/name format) */
+        /* Format hex addresses as named object descriptions (type/name format)
+         */
         const char *formatted_msg = log_named_format_or_original(message);
         written = safe_snprintf(p, remaining + 1, "%s", formatted_msg);
       }
       break;
 
     case LOG_FORMAT_COLORED_MESSAGE: {
-      /* Apply colorize_log_message() for number/unit/hex highlighting, then format named objects */
+      /* Apply colorize_log_message() for number/unit/hex highlighting, then
+       * format named objects */
       if (message) {
         const char *formatted_msg = log_named_format_or_original(message);
-        const char *colorized_msg = colorize_log_message_with_color(formatted_msg, use_colors);
+        const char *colorized_msg =
+            colorize_log_message_with_color(formatted_msg, use_colors);
         written = safe_snprintf(p, remaining + 1, "%s", colorized_msg);
       }
       break;
@@ -663,8 +705,9 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
 
     case LOG_FORMAT_COLOR: {
       /* Parse and apply %color(LEVEL, content)
-       * literal stores "LEVEL,content" where LEVEL is the color level name (or "*" for current level)
-       * and content is a format string to render and colorize */
+       * literal stores "LEVEL,content" where LEVEL is the color level name (or
+       * "*" for current level) and content is a format string to render and
+       * colorize */
       if (!spec->literal || spec->literal_len == 0) {
         written = 0;
         break;
@@ -701,8 +744,9 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
 
       /* Render content recursively */
       char content_buf[LOG_FORMAT_CONTENT_BUFFER_SIZE];
-      int content_len = render_format_content(content_start, content_buf, sizeof(content_buf), level, timestamp, file,
-                                              line, func, tid, message, use_colors, time_nanoseconds);
+      int content_len = render_format_content(
+          content_start, content_buf, sizeof(content_buf), level, timestamp,
+          file, line, func, tid, message, use_colors, time_nanoseconds);
 
       if (content_len < 0 || content_len >= (int)sizeof(content_buf)) {
         written = 0;
@@ -712,8 +756,10 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
       // The caller already selected colors. Respect that policy for both file
       // and session logs instead of asking the console again for every field.
       const char *start = log_level_color_for_output(color, use_colors);
-      const char *reset = log_level_color_for_output(LOG_COLOR_RESET, use_colors);
-      written = safe_snprintf(p, remaining + 1, "%s%s%s", start ? start : "", content_buf, reset ? reset : "");
+      const char *reset =
+          log_level_color_for_output(LOG_COLOR_RESET, use_colors);
+      written = safe_snprintf(p, remaining + 1, "%s%s%s", start ? start : "",
+                              content_buf, reset ? reset : "");
       break;
     }
 
@@ -749,3 +795,5 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
   *p = '\0';
   return total_written;
 }
+
+/** @} */

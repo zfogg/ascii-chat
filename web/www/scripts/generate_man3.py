@@ -14,15 +14,18 @@ def build_source_lookup(repo_root):
     source_lookup = {}
     try:
         result = subprocess.run(
-            ['git', 'ls-files'],
-            capture_output=True, text=True, cwd=str(repo_root), timeout=10
+            ["git", "ls-files"],
+            capture_output=True,
+            text=True,
+            cwd=str(repo_root),
+            timeout=10,
         )
         for filepath in result.stdout.strip().splitlines():
             fname = Path(filepath).name
             if fname not in source_lookup:
                 source_lookup[fname] = filepath
             # If duplicate, prefer src/ or lib/ paths
-            elif filepath.startswith(('src/', 'lib/', 'include/')):
+            elif filepath.startswith(("src/", "lib/", "include/")):
                 source_lookup[fname] = filepath
     except Exception:
         pass
@@ -32,7 +35,7 @@ def build_source_lookup(repo_root):
 def extract_doxygen_name(man3_file):
     """Extract Doxygen name from .3 file's .TH line."""
     try:
-        content = man3_file.read_text(encoding='utf-8', errors='ignore')
+        content = man3_file.read_text(encoding="utf-8", errors="ignore")
         # Extract from .TH line: .TH "name" 3 ...
         th_match = re.search(r'\.TH\s+"([^"]+)"', content)
         if th_match:
@@ -55,20 +58,20 @@ def lookup_source_path(name, source_lookup, html_file):
     source_path = None
 
     # If name already ends with .c, .h, or .cpp, use it directly
-    if name.endswith(('.c', '.h', '.cpp')):
+    if name.endswith((".c", ".h", ".cpp")):
         if name in source_lookup:
             source_path = source_lookup[name]
     else:
         # Try to match the name.c or name.h
-        for ext in ['.c', '.h', '.cpp']:
+        for ext in [".c", ".h", ".cpp"]:
             candidate = name + ext
             if candidate in source_lookup:
                 source_path = source_lookup[candidate]
                 break
 
     # If not found by direct name, try to look up by Doxygen name pattern
-    if not source_path and name.endswith('_8c'):
-        base_name = name[:-3] + '.c'
+    if not source_path and name.endswith("_8c"):
+        base_name = name[:-3] + ".c"
         if base_name in source_lookup:
             source_path = source_lookup[base_name]
 
@@ -76,10 +79,10 @@ def lookup_source_path(name, source_lookup, html_file):
     # This handles classes/structs defined in other files
     if not source_path:
         try:
-            html_content = html_file.read_text(encoding='utf-8', errors='ignore')
+            html_content = html_file.read_text(encoding="utf-8", errors="ignore")
             # Look for: Definition at line <b>XX</b> of file <b>filename</b>
             def_match = re.search(
-                r'Definition at line <b>\d+</b> of file\s*<b>([^<]+)</b>', html_content
+                r"Definition at line <b>\d+</b> of file\s*<b>([^<]+)</b>", html_content
             )
             if def_match:
                 def_filename = def_match.group(1)
@@ -108,8 +111,15 @@ def deduplicate_names(pages):
         else:
             # Multiple entries: prefer ones with sourcePath in lib/, src/, include/
             candidates = [p for p in pages if p["name"] == name]
-            project_files = [p for p in candidates if p.get("sourcePath") and
-                           any(p["sourcePath"].startswith(prefix) for prefix in ["lib/", "src/", "include/"])]
+            project_files = [
+                p
+                for p in candidates
+                if p.get("sourcePath")
+                and any(
+                    p["sourcePath"].startswith(prefix)
+                    for prefix in ["lib/", "src/", "include/"]
+                )
+            ]
             if project_files:
                 # Use the first project file
                 filtered.append(project_files[0])
@@ -145,7 +155,9 @@ def check_duplicates(pages):
 def main():
     """Generate pages.json from Doxygen man3 HTML files."""
     man3_dir = Path(os.environ.get("MAN3_HTML_DIR", "public/man3"))
-    build_man3_dir = Path(os.environ.get("BUILD_DIR", "../../build_release")) / "share/man/man3"
+    build_man3_dir = (
+        Path(os.environ.get("BUILD_DIR", "../../build_release")) / "share/man/man3"
+    )
     repo_root = Path("../../").resolve()
 
     if not man3_dir.exists():
@@ -165,11 +177,11 @@ def main():
         basename_no_ext = filename[:-5]  # Remove .html
 
         # Skip Doxygen internal documentation pages (file docs, source listings, etc)
-        if re.search(r'_home_|_usr_|_opt_|_var_', basename_no_ext):
+        if re.search(r"_home_|_usr_|_opt_|_var_", basename_no_ext):
             continue
 
         # Skip Directory Reference pages (path-based entries with many underscores)
-        if re.search(r'_Users_|_src_|_github_', basename_no_ext):
+        if re.search(r"_Users_|_src_|_github_", basename_no_ext):
             continue
 
         # Corresponding .3 file has same basename but with .3 extension
@@ -200,7 +212,10 @@ def main():
 
     # Fail if no pages were generated
     if not pages:
-        print("ERROR: No man3 pages generated - pages.json would be empty", file=sys.stderr)
+        print(
+            "ERROR: No man3 pages generated - pages.json would be empty",
+            file=sys.stderr,
+        )
         return False
 
     # Write pages.json

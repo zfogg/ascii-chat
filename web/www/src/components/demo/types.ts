@@ -1,33 +1,11 @@
-import type {
-  ColorMode,
-  ColorFilter,
-  RenderMode,
-  Palette,
-  TextRenderer,
-} from "@ascii-chat/shared/wasm";
+import type { AsciiChatOptions } from "ascii-chat/options";
 
-export interface DemoSettings {
-  colorMode?: ColorMode;
-  colorFilter?: ColorFilter;
-  renderMode?: RenderMode;
-  renderer?: TextRenderer;
-  stabilize?: boolean;
-  palette?: Palette;
-  paletteChars?: string;
-  matrixRain?: boolean;
-  zalgo?: number;
-  waveform?: boolean;
-  fft?: boolean;
-  flipX?: boolean;
-  flipY?: boolean;
-  targetFps?: number;
-  faceFollow?: boolean;
-  faceFollowDebug?: boolean;
-}
+export type DemoSettings = AsciiChatOptions;
 
 export interface DemoOption {
   id: string;
   label: string;
   description?: string;
   settings: DemoSettings;
+  faceFollowDebug?: boolean;
 }

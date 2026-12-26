@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_log_format(3)</title>
   </head>
@@ -67,8 +67,7 @@
           <a
             class="permalink"
             href="#Log_Format_Customization_Implementation_Plan"
-            >Log Format Customization Implementation Plan</a
-          >
+          >Log Format Customization Implementation Plan</a>
         </h1>
         <div class="Bd-indent">
           <b>For Claude:</b> REQUIRED SUB-SKILL: Use superpowers:executing-plans
@@ -81,17 +80,16 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>Architecture:</b> Create a format parsing system
-          (<b>lib/log/format.c</b>/h<b
-            >) that tokenizes format strings into specifiers (</b
-          >time(fmt)<b>, </b>level<b>, </b>file<b
-            >, etc.), evaluates each specifier at log time, and integrates with
-            the existing </b
-          >format_log_header()<b>
+          <b>Architecture:</b> Create a format parsing system (<b
+          >lib/log/format.c</b>/h<b>) that tokenizes format strings into
+            specifiers (</b>time(fmt)<b>, </b>level<b>, </b>file<b>, etc.),
+            evaluates each specifier at log time, and integrates with the
+            existing
+          </b>format_log_header()<b>
             function in logging.c. The format string is parsed once during
             initialization and executed during each log call. Both file and
-            console output respect the format, with optional </b
-          >--log-format-console<b> to apply formatting only to console.</b>
+            console output respect the format, with optional
+          </b>--log-format-console<b> to apply formatting only to console.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -101,8 +99,8 @@
         <p class="Pp"></p>
         <ul class="Bl-bullet">
           <li>
-            Format string validation using <b>utf8_is_valid()</b
-            ><b> during parsing</b>
+            Format string validation using <b>utf8_is_valid()</b><b>
+              during parsing</b>
           </li>
           <li>
             Safe literal text extraction from UTF-8 format strings (byte-level
@@ -131,8 +129,8 @@
           <li>Platform abstraction layer for time/thread operations</li>
           <li>Existing logging system (logging.c/h) with UTF-8 validation</li>
           <li>
-            UTF-8 utilities (<b>utf8.h</b
-            ><b>) for validation and character handling</b>
+            UTF-8 utilities (<b>utf8.h</b><b>) for validation and character
+              handling</b>
           </li>
           <li>Options system for CLI parsing</li>
         </ul>
@@ -141,9 +139,8 @@
             <a
               class="permalink"
               href="#Task_1:_Design_and_Implement_Format_Parser_("
-              >Task 1: Design and Implement Format Parser
-              (<b>lib/log/format.c</b>)</a
-            >
+            >Task 1: Design and Implement Format Parser (<b
+              >lib/log/format.c</b>)</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -750,20 +747,19 @@ git commit -m &quot;feat: Implement log format parser
         <section class="Ss">
           <h2 class="Ss" id="Task_1">
             <a class="permalink" href="#Task_1"
-              >Task 1.5: Implement Time Format Validator and Custom Formatter</a
-            >
+            >Task 1.5: Implement Time Format Validator and Custom Formatter</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              Modify: <b>include/ascii-chat/util/time.h</b
-              ><b> (add function declarations)</b>
+              Modify: <b>include/ascii-chat/util/time.h</b><b>
+                (add function declarations)</b>
             </li>
             <li>Modify: <b>lib/util/time.c</b><b> (add implementations)</b></li>
             <li>
-              Modify: <b>lib/log/format.c</b
-              ><b> (use time formatter in LOG_FORMAT_TIME handler)</b>
+              Modify: <b>lib/log/format.c</b><b>
+                (use time formatter in LOG_FORMAT_TIME handler)</b>
             </li>
           </ul>
           <p class="Pp">
@@ -790,15 +786,13 @@ git commit -m &quot;feat: Implement log format parser
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              Project uses <b>time_get_realtime_ns()</b
-              ><b> for nanosecond-precision timestamps</b>
+              Project uses <b>time_get_realtime_ns()</b><b>
+                for nanosecond-precision timestamps</b>
             </li>
             <li>
-              <b>get_current_time_formatted()</b
-              ><b>
+              <b>get_current_time_formatted()</b><b>
                 in logging.c already demonstrates extracting nanoseconds
-                manually</b
-              >
+                manually</b>
             </li>
             <li>
               Support for both standard specifiers and custom extensions is the
@@ -806,13 +800,14 @@ git commit -m &quot;feat: Implement log format parser
             </li>
           </ul>
           <p class="Pp">
-            <b>Step 1: Add declarations to </b><b>time.h</b><b> header</b
-            ><b></b>
+            <b>Step 1: Add declarations to </b><b>time.h</b><b>
+              header</b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            Append to <b>include/ascii-chat/util/time.h</b
-            ><b> (before final </b>/** @} */<b>):</b>
+            Append to <b>include/ascii-chat/util/time.h</b><b>
+              (before final
+            </b>/** @} */<b>):</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -827,8 +822,8 @@ asciichat_error_t time_format_safe(const char *format_str, char *buf, size_t buf
           <p class="Pp"><b>Step 2: Add implementations to time.c</b></p>
           <p class="Pp"></p>
           <p class="Pp">
-            Append to <b>lib/util/time.c</b><b> (after </b
-            ><b>adaptive_sleep_do()</b><b> function):</b>
+            Append to <b>lib/util/time.c</b><b> (after </b><b
+            >adaptive_sleep_do()</b><b> function):</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1110,15 +1105,14 @@ git commit -m &quot;feat: Add strftime format validation to time utilities
         <section class="Ss">
           <h2 class="Ss" id="Task_2:_Add_CLI_Options_for_Log_Format">
             <a class="permalink" href="#Task_2:_Add_CLI_Options_for_Log_Format"
-              >Task 2: Add CLI Options for Log Format</a
-            >
+            >Task 2: Add CLI Options for Log Format</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              Modify: <b>include/ascii-chat/options/options.h</b
-              ><b> (add LOG_FORMAT option)</b>
+              Modify: <b>include/ascii-chat/options/options.h</b><b>
+                (add LOG_FORMAT option)</b>
             </li>
             <li>Modify: lib/options/registry.c (register new options)</li>
             <li>
@@ -1195,8 +1189,7 @@ git commit -m &quot;feat: Add --log-format and --log-format-console CLI options
             <a
               class="permalink"
               href="#Task_3:_Integrate_Format_Parser_into_Logging_System"
-              >Task 3: Integrate Format Parser into Logging System</a
-            >
+            >Task 3: Integrate Format Parser into Logging System</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1216,8 +1209,8 @@ log_format_t *format;                /* Compiled log format (NULL = use default)
 log_format_t *format_console_only;   /* Console-only format variant */
 _Atomic bool has_custom_format;      /* True if format was customized */</pre>
           <p class="Pp">
-            <b>Step 2: Add format initialization function to </b><b>logging.h</b
-            ><b></b><b></b>
+            <b>Step 2: Add format initialization function to </b><b
+            >logging.h</b><b></b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1325,8 +1318,7 @@ git commit -m &quot;feat: Integrate format parser into logging system
             <a
               class="permalink"
               href="#Task_4:_Wire_Format_Options_to_Logging_Initialization"
-              >Task 4: Wire Format Options to Logging Initialization</a
-            >
+            >Task 4: Wire Format Options to Logging Initialization</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1381,8 +1373,7 @@ git commit -m &quot;feat: Wire log format options to logging initialization
         <section class="Ss">
           <h2 class="Ss" id="Task_5:_Write_Tests_for_Format_Parser">
             <a class="permalink" href="#Task_5:_Write_Tests_for_Format_Parser"
-              >Task 5: Write Tests for Format Parser</a
-            >
+            >Task 5: Write Tests for Format Parser</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1589,8 +1580,7 @@ git commit -m &quot;test: Add comprehensive tests for log format parser
             <a
               class="permalink"
               href="#Task_6:_Integration_Test_-_Verify_Logs_Match_Expected_Format"
-              >Task 6: Integration Test - Verify Logs Match Expected Format</a
-            >
+            >Task 6: Integration Test - Verify Logs Match Expected Format</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1656,8 +1646,7 @@ git commit -m &quot;test: Add end-to-end log format testing script
         <section class="Ss">
           <h2 class="Ss" id="Task_7:_Documentation_and_Cleanup">
             <a class="permalink" href="#Task_7:_Documentation_and_Cleanup"
-              >Task 7: Documentation and Cleanup</a
-            >
+            >Task 7: Documentation and Cleanup</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1712,14 +1701,13 @@ The `--log-format` option allows customizing how log messages are formatted:
         <section class="Ss">
           <h2 class="Ss" id="Environment_Variables">
             <a class="permalink" href="#Environment_Variables"
-              >Environment Variables</a
-            >
+            >Environment Variables</a>
           </h2>
           <ul class="Bl-bullet">
             <li>ASCII_CHAT_LOG_FORMAT - Set format via environment variable</li>
             <li>
-              ASCII_CHAT_LOG_FORMAT_CONSOLE - Set to <b>true</b
-              ><b> to apply format only to console</b>
+              ASCII_CHAT_LOG_FORMAT_CONSOLE - Set to <b>true</b><b>
+                to apply format only to console</b>
             </li>
           </ul>
           <p class="Pp"></p>
@@ -1753,8 +1741,7 @@ git commit -m &quot;docs: Add --log-format documentation
             <a
               class="permalink"
               href="#Task_8:_Verification_and_Final_Integration"
-              >Task 8: Verification and Final Integration</a
-            >
+            >Task 8: Verification and Final Integration</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1772,10 +1759,8 @@ cp /Users/zfogg/src/github.com/zfogg/ascii-chat/build/bin/ascii-chat /tmp/ascii-
           <p class="Pp"></p>
           <pre>cmake --build build</pre>
           <p class="Pp">
-            <b
-              >Step 3: Compare log output (no custom format = should match
-              old)</b
-            >
+            <b>Step 3: Compare log output (no custom format = should match
+              old)</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1812,8 +1797,7 @@ git log --oneline -8
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Notes">
             <a class="permalink" href="#Implementation_Notes"
-              >Implementation Notes</a
-            >
+            >Implementation Notes</a>
           </h2>
         </section>
         <section class="Ss">
@@ -1849,11 +1833,9 @@ git log --oneline -8
             <dt>6.</dt>
             <dd>
               <b>UTF-8 Safety</b>: Format strings validated with
-              <b>utf8_is_valid()</b
-              ><b>
+              <b>utf8_is_valid()</b><b>
                 at parse time; literal text extraction is byte-safe because
-                source is already validated</b
-              >
+                source is already validated</b>
             </dd>
             <dt>7.</dt>
             <dd>
@@ -1883,8 +1865,8 @@ git log --oneline -8
             </li>
             <li>
               <b>Terminal Output</b>: Terminal display width calculations
-              available via <b>utf8_display_width()</b
-              ><b> for future column-aware formatting</b>
+              available via <b>utf8_display_width()</b><b>
+                for future column-aware formatting</b>
             </li>
             <li>
               <b>Safe Truncation</b>: Existing truncate_at_whole_line() function
@@ -1935,8 +1917,7 @@ git log --oneline -8
         <section class="Ss">
           <h2 class="Ss" id="Known_Limitations_&amp;_Future_Work">
             <a class="permalink" href="#Known_Limitations_&amp;_Future_Work"
-              >Known Limitations &amp; Future Work</a
-            >
+            >Known Limitations &amp; Future Work</a>
           </h2>
           <ul class="Bl-bullet">
             <li>

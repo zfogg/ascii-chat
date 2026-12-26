@@ -1,27 +1,29 @@
-/** Real loader workers/decoders with controlled audio ownership and load failures. */
+/** Real loader workers/decoders with controlled audio ownership and load
+ * failures. */
 #include "session/capture.h"
 #include "session/capture_pacing.h"
-#include <ascii-chat/media/source.h>
-#include <ascii-chat/media/ffmpeg_decoder.h>
-#include <ascii-chat/debug/named.h>
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/audio/recording.h>
-#include <ascii-chat/options/rcu.h>
-#include <libplatform/thread.h>
-#include <ascii-chat/util/time.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/media/ffmpeg_decoder.h>
+#include <ascii-chat/media/source.h>
+#include <ascii-chat/util/time.h>
 #include <ascii-chat/video/face_follow_image.h>
+#include <libplatform/thread.h>
 #include <math.h>
+#include <options/rcu.h>
 
-#define CHECK(expr)                                                                                                    \
-  do {                                                                                                                 \
-    if (!(expr))                                                                                                       \
-      FATAL(ERROR_ASSERTION_FAILED, "line %d: %s", __LINE__, #expr);                                                   \
+#define CHECK(expr)                                                            \
+  do {                                                                         \
+    if (!(expr))                                                               \
+      FATAL(ERROR_ASSERTION_FAILED, "line %d: %s", __LINE__, #expr);           \
   } while (0)
 static audio_context_t audio;
 static bool audio_running, fail_audio_start;
 static unsigned starts, stops, destroyed;
-static media_source_t *test_open(media_source_type_t type, const char *path, bool (*cancel)(void *), void *data) {
+static media_source_t *test_open(media_source_type_t type, const char *path,
+                                 bool (*cancel)(void *), void *data) {
   if (path && !strcmp(path, "fail")) {
     SET_ERRNO(ERROR_MEDIA_OPEN, "Injected load failure");
     return NULL;
@@ -50,15 +52,16 @@ static asciichat_error_t test_audio_start(audio_context_t *ctx) {
   return ASCIICHAT_OK;
 }
 static void test_destroy(media_source_t *source) {
-  CHECK(!audio_running || audio.capture_media_source != source);
+  CHECK((!audio_running || audio.capture_media_source != source));
   ++destroyed;
   media_source_destroy(source);
 }
 static void test_face_destroy(face_follow_image_t *context) {
   CHECK(context == NULL);
 }
-static image_t *test_face_process(face_follow_image_t **context, image_t *source, double now, bool enabled, bool debug,
-                                  int width, int height) {
+static image_t *test_face_process(face_follow_image_t **context,
+                                  image_t *source, double now, bool enabled,
+                                  bool debug, int width, int height) {
   (void)context;
   (void)now;
   (void)enabled;
@@ -93,8 +96,9 @@ static void finish_load(session_capture_ctx_t *ctx) {
 }
 #ifndef NDEBUG
 static mutex_t *prefetch_mutex, *recording_mutex;
-static void find_prefetch(uintptr_t key, uint64_t generation, const char *name, const char *type, const char *file,
-                          int line, void *data) {
+static void find_prefetch(uintptr_t key, uint64_t generation, const char *name,
+                          const char *type, const char *file, int line,
+                          void *data) {
   (void)generation;
   (void)file;
   (void)line;
@@ -128,7 +132,9 @@ static void check_recording_fast_path(void) {
 #ifndef NDEBUG
   size_t required = 0;
   bool complete = false;
-  CHECK(named_registry_try_snapshot(SIZE_MAX, &required, &complete, find_prefetch, NULL) == ASCIICHAT_OK && complete);
+  CHECK((named_registry_try_snapshot(SIZE_MAX, &required, &complete,
+                                     find_prefetch, NULL) == ASCIICHAT_OK &&
+         complete));
   CHECK(recording_mutex);
   uint64_t locks = recording_mutex->lock_count;
 #endif
@@ -154,7 +160,8 @@ static void check_recording_fast_path(void) {
 #endif
   atomic_store(&submitting, true);
   platform_thread_t producer;
-  CHECK(platform_thread_create(&producer, "recording_submitter", record_many, NULL) == ASCIICHAT_OK);
+  CHECK(platform_thread_create(&producer, "recording_submitter", record_many,
+                               NULL) == ASCIICHAT_OK);
   for (unsigned i = 0; i < 5; ++i) {
     CHECK(audio_recording_create(&recording) == ASCIICHAT_OK);
     audio_recording_start(recording, time_get_ns());
@@ -167,7 +174,7 @@ static void check_recording_fast_path(void) {
 
 static void check_atomic_pause(void) {
   media_source_t *source = media_source_create(MEDIA_SOURCE_TEST, NULL);
-  CHECK(source && !media_source_is_paused(source));
+  CHECK((source && !media_source_is_paused(source)));
   media_source_pause(source);
   CHECK(media_source_is_paused(source));
   CHECK(media_source_read_video(source) == NULL);
@@ -180,7 +187,8 @@ static void check_atomic_pause(void) {
   media_source_resume(source);
   platform_thread_t toggles[2];
   for (size_t i = 0; i < 2; ++i)
-    CHECK(platform_thread_create(&toggles[i], "pause_toggles", toggle_pause_many, source) == ASCIICHAT_OK);
+    CHECK(platform_thread_create(&toggles[i], "pause_toggles",
+                                 toggle_pause_many, source) == ASCIICHAT_OK);
   for (size_t i = 0; i < 2; ++i)
     CHECK(thread_join(&toggles[i], NULL) == ASCIICHAT_OK);
   CHECK(!media_source_is_paused(source));
@@ -210,13 +218,16 @@ static void check_audio_seek_serialization(const char *path) {
   atomic_store(&audio_reading, false);
   atomic_store(&stop_audio_reads, false);
   platform_thread_t reader;
-  CHECK(platform_thread_create(&reader, "seek_audio_reader", read_audio_during_seeks, decoder) == ASCIICHAT_OK);
+  CHECK(platform_thread_create(&reader, "seek_audio_reader",
+                               read_audio_during_seeks,
+                               decoder) == ASCIICHAT_OK);
   uint64_t deadline = time_get_ns() + NS_PER_SEC_INT;
   while (!atomic_load(&audio_reading) && time_get_ns() < deadline)
     platform_sleep_ms(1);
   CHECK(atomic_load(&audio_reading));
   for (unsigned i = 0; i < 20; ++i) {
-    CHECK(ffmpeg_decoder_seek_to_timestamp(decoder, (i % 2) * 0.25) == ASCIICHAT_OK);
+    CHECK(ffmpeg_decoder_seek_to_timestamp(decoder, (i % 2) * 0.25) ==
+          ASCIICHAT_OK);
     platform_sleep_ms(1);
   }
   atomic_store(&stop_audio_reads, true);
@@ -230,9 +241,11 @@ static void check_audio_seek_serialization(const char *path) {
 static void check_paused_recording(const char *path) {
   options_t saved = *options_get();
   options_t recording_options = saved;
-  SAFE_STRNCPY(recording_options.render_file, "paused-recording.mp4", sizeof(recording_options.render_file));
+  SAFE_STRNCPY(recording_options.render_file, "paused-recording.mp4",
+               sizeof(recording_options.render_file));
   CHECK(options_state_set(&recording_options) == ASCIICHAT_OK);
-  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE, .path = path, .target_fps = 30};
+  session_capture_config_t config = {
+      .type = MEDIA_SOURCE_FILE, .path = path, .target_fps = 30};
   session_capture_ctx_t *ctx = session_capture_create(&config);
   CHECK(ctx);
   image_t *frame = NULL;
@@ -246,7 +259,7 @@ static void check_paused_recording(const char *path) {
   media_source_pause(ctx->source);
   for (unsigned i = 0; i < 3; ++i) {
     frame = session_capture_read_frame(ctx);
-    CHECK(frame && frame->pixels);
+    CHECK((frame && frame->pixels));
     CHECK(session_capture_frame_serial(ctx) == serial);
     CHECK(!session_capture_at_end(ctx));
   }
@@ -265,12 +278,13 @@ static unsigned drain_video(ffmpeg_decoder_t *decoder) {
   for (;;) {
     image_t *frame = NULL;
     asciichat_error_context_t failure;
-    ffmpeg_frame_status_t status = ffmpeg_decoder_poll_video(decoder, &frame, &failure);
+    ffmpeg_frame_status_t status =
+        ffmpeg_decoder_poll_video(decoder, &frame, &failure);
     CHECK(status != FFMPEG_FRAME_FAILED);
     if (status == FFMPEG_FRAME_EOF)
       return frames;
     if (status == FFMPEG_FRAME_READY) {
-      CHECK(frame && frame->pixels);
+      CHECK((frame && frame->pixels));
       ++frames;
     } else {
       platform_sleep_ms(1);
@@ -286,7 +300,9 @@ static void check_prefetch_notifications(const char *path) {
   size_t required = 0;
   bool complete = false;
   prefetch_mutex = NULL;
-  CHECK(named_registry_try_snapshot(SIZE_MAX, &required, &complete, find_prefetch, NULL) == ASCIICHAT_OK && complete);
+  CHECK((named_registry_try_snapshot(SIZE_MAX, &required, &complete,
+                                     find_prefetch, NULL) == ASCIICHAT_OK &&
+         complete));
   CHECK(prefetch_mutex);
   uint64_t locks = prefetch_mutex->lock_count;
 #endif
@@ -294,14 +310,16 @@ static void check_prefetch_notifications(const char *path) {
   for (unsigned i = 0; i < 10000; ++i) {
     image_t *frame = NULL;
     asciichat_error_context_t failure;
-    CHECK(ffmpeg_decoder_poll_video(decoder, &frame, &failure) == FFMPEG_FRAME_WAITING);
+    CHECK(ffmpeg_decoder_poll_video(decoder, &frame, &failure) ==
+          FFMPEG_FRAME_WAITING);
     CHECK(!frame);
   }
 #ifndef NDEBUG
   CHECK(prefetch_mutex->lock_count == locks);
 #endif
   CHECK(ffmpeg_decoder_start_prefetch(decoder) == ASCIICHAT_OK);
-  // Leave a frame pending: the producer should sleep without touching its mutex.
+  // Leave a frame pending: the producer should sleep without touching its
+  // mutex.
   platform_sleep_ms(100);
 #ifndef NDEBUG
   locks = prefetch_mutex->lock_count;
@@ -325,7 +343,7 @@ static void check_prefetch_notifications(const char *path) {
     held = ffmpeg_decoder_read_video_frame(decoder);
     platform_sleep_ms(1);
   }
-  CHECK(held && held->pixels);
+  CHECK((held && held->pixels));
   held->pixels[0].r ^= 0xff;
   rgb_pixel_t retained = held->pixels[0];
   CHECK(ffmpeg_decoder_seek_to_timestamp(decoder, 0) == ASCIICHAT_OK);
@@ -374,7 +392,8 @@ static void check_cancelled_prefetch(const char *path) {
   CHECK(!errno_notifications_pending());
   image_t *frame = NULL;
   asciichat_error_context_t failure = {0};
-  CHECK(ffmpeg_decoder_poll_video(decoder, &frame, &failure) != FFMPEG_FRAME_FAILED);
+  CHECK(ffmpeg_decoder_poll_video(decoder, &frame, &failure) !=
+        FFMPEG_FRAME_FAILED);
   errno_notifications_enable(false);
   ffmpeg_decoder_destroy(decoder);
 }
@@ -400,7 +419,8 @@ int main(int argc, char **argv) {
   options.audio_capture_source = AUDIO_CAPTURE_SOURCE_MEDIA;
   CHECK(options_state_init() == ASCIICHAT_OK);
   CHECK(options_state_set(&options) == ASCIICHAT_OK);
-  session_capture_config_t config = {.type = MEDIA_SOURCE_TEST, .target_fps = 30};
+  session_capture_config_t config = {.type = MEDIA_SOURCE_TEST,
+                                     .target_fps = 30};
   session_capture_ctx_t *ctx = session_capture_create(&config);
   CHECK(ctx);
   audio_running = true;
@@ -409,9 +429,11 @@ int main(int argc, char **argv) {
   media_source_t *initial = ctx->source;
   CHECK(session_capture_open_media(ctx, argv[1]) == ASCIICHAT_OK);
   finish_load(ctx);
-  CHECK(ctx->source != initial && stops == 1 && starts == 1);
-  CHECK(audio.capture_media_source == ctx->source && audio_running && audio.playback_only);
-  CHECK(!ctx->last_media_frame && !ctx->face_follow && ctx->next_frame_deadline_ns == 0);
+  CHECK((ctx->source != initial && stops == 1 && starts == 1));
+  CHECK((audio.capture_media_source == ctx->source && audio_running &&
+         audio.playback_only));
+  CHECK((!ctx->last_media_frame && !ctx->face_follow &&
+         ctx->next_frame_deadline_ns == 0));
   CHECK(atomic_load_bool(&ctx->awaiting_presentation));
   uint64_t epoch = session_capture_source_epoch(ctx);
   CHECK(epoch > 0);
@@ -426,24 +448,25 @@ int main(int argc, char **argv) {
   session_capture_complete_open(ctx, epoch);
   CHECK(ctx->loader_created);
   finish_load(ctx);
-  CHECK(ctx->source == active && stops == 1);
+  CHECK((ctx->source == active && stops == 1));
   CHECK(session_capture_open_media(ctx, "cancel") == ASCIICHAT_OK);
   CHECK(session_capture_cancel_open(ctx));
   finish_load(ctx);
-  CHECK(ctx->source == active && audio_running && stops == 1);
+  CHECK((ctx->source == active && audio_running && stops == 1));
   for (unsigned i = 0; i < 6; ++i) {
     CHECK(session_capture_open_media(ctx, argv[1]) == ASCIICHAT_OK);
     finish_load(ctx);
-    CHECK(audio.capture_media_source == ctx->source && audio_running);
+    CHECK((audio.capture_media_source == ctx->source && audio_running));
   }
-  CHECK(stops == 7 && starts == 7);
+  CHECK((stops == 7 && starts == 7));
   CHECK(destroyed >= 7);
   active = ctx->source;
   fail_audio_start = true;
   CHECK(session_capture_open_media(ctx, argv[1]) == ASCIICHAT_OK);
   finish_load(ctx);
-  CHECK(ctx->source == active && audio.capture_media_source == active && audio_running);
-  CHECK(starts == 9 && stops == 9);
+  CHECK((ctx->source == active && audio.capture_media_source == active &&
+         audio_running));
+  CHECK((starts == 9 && stops == 9));
   // A playlist uses the same loader and audio handoff as a single replacement.
   // Revisiting an item creates a fresh decoder at the start.
   media_playlist_t list = {0};
@@ -451,30 +474,37 @@ int main(int argc, char **argv) {
   CHECK(media_playlist_append(&list, argv[1], false) == ASCIICHAT_OK);
   char quoted[1024];
   CHECK(media_playlist_format(&list, quoted, sizeof(quoted)) == ASCIICHAT_OK);
+  media_playlist_destroy(&list);
   CHECK(session_capture_open_playlist(ctx, quoted) == ASCIICHAT_OK);
   finish_load(ctx);
-  CHECK(ctx->playlist.count == 2 && ctx->playlist.index == 0);
+  CHECK((ctx->playlist.count == 2 && ctx->playlist.index == 0));
   active = ctx->source;
   CHECK(session_capture_open_media(ctx, "fail") == ASCIICHAT_OK);
   finish_load(ctx);
-  CHECK(!ctx->advance_failed && ctx->playlist.count == 2 && ctx->playlist.index == 0);
+  CHECK((!ctx->advance_failed && ctx->playlist.count == 2 &&
+         ctx->playlist.index == 0));
   CHECK(session_capture_open_media(ctx, "cancel") == ASCIICHAT_OK);
   CHECK(session_capture_cancel_open(ctx));
   finish_load(ctx);
-  CHECK(!ctx->advance_failed && ctx->playlist.index == 0);
+  CHECK((!ctx->advance_failed && ctx->playlist.index == 0));
   CHECK(capture_load_playlist(ctx, &ctx->playlist, 1, true) == ASCIICHAT_OK);
   finish_load(ctx);
-  CHECK(ctx->playlist.index == 1 && ctx->source != active);
+  CHECK((ctx->playlist.index == 1 && ctx->source != active));
   CHECK(media_source_get_position(ctx->source) < 0.1);
   CHECK(capture_load_playlist(ctx, &ctx->playlist, 0, false) == ASCIICHAT_OK);
   finish_load(ctx);
-  CHECK(ctx->playlist.index == 0 && media_source_get_position(ctx->source) < 0.1);
-  media_playlist_t bad_next = ctx->playlist;
-  snprintf(bad_next.paths[1], sizeof(bad_next.paths[1]), "%s", "fail");
+  CHECK((ctx->playlist.index == 0 &&
+         media_source_get_position(ctx->source) < 0.1));
+  media_playlist_t bad_next = {0};
+  CHECK(media_playlist_copy(&bad_next, &ctx->playlist) == ASCIICHAT_OK);
+  snprintf(bad_next.items[1].path, sizeof(bad_next.items[1].path), "%s",
+           "fail");
   active = ctx->source;
   CHECK(capture_load_playlist(ctx, &bad_next, 1, true) == ASCIICHAT_OK);
+  media_playlist_destroy(&bad_next);
   finish_load(ctx);
-  CHECK(ctx->advance_failed && ctx->source == active && ctx->playlist.index == 0);
+  CHECK((ctx->advance_failed && ctx->source == active &&
+         ctx->playlist.index == 0));
   session_capture_set_audio_context(ctx, NULL);
   audio_running = false;
   audio.capture_media_source = NULL;

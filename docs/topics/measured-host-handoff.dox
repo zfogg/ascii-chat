@@ -1,4 +1,10 @@
 /**
+ * @defgroup consensus Session Consensus
+ * @ingroup module_network
+ * @brief Peer state, host selection, election, and handoff.
+ */
+
+/**
  * @page md_docs_2measured-host-handoff Measured host selection and handoff
  * @ingroup module_network
  *

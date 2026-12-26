@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>common.c(3)</title>
   </head>
@@ -255,8 +255,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Common utilities and helpers for option parsing.</p>
         <p class="Pp">
@@ -268,16 +267,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_OPTIONS_COMMON_BUFFER_BUFFER_SIZE___256">
             <a
               class="permalink"
               href="#_define_OPTIONS_COMMON_BUFFER_BUFFER_SIZE___256"
-              >#define OPTIONS_COMMON_BUFFER_BUFFER_SIZE 256</a
-            >
+            >#define OPTIONS_COMMON_BUFFER_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file <b>options/common.c</b>.
@@ -292,8 +289,7 @@
             <a
               class="permalink"
               href="#_define_OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE___256"
-              >#define OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE 256</a
-            >
+            >#define OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>12</b> of file <b>options/common.c</b>.
@@ -306,8 +302,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -395,9 +390,8 @@ if (detect_default_ssh_key(key_path, sizeof(key_path)) == ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#const_char_*_find_similar_option_(const_char_*_unknown_opt,_const_struct_option_*_options)"
-              >const char * find_similar_option (const char * unknown_opt, const
-              struct option * options)</a
-            >
+            >const char * find_similar_option (const char * unknown_opt, const
+              struct option * options)</a>
           </h2>
           <p class="Pp">
             Find a similar option name for typo suggestions. Uses Levenshtein
@@ -472,10 +466,9 @@ if (suggestion) {
             <a
               class="permalink"
               href="#const_char_*_find_similar_option_with_mode_(const_char_*_unknown_opt,_const_"
-              >const char * find_similar_option_with_mode (const char *
+            >const char * find_similar_option_with_mode (const char *
               unknown_opt, const <b>options_config_t</b> * config,
-              <b>option_mode_bitmask_t</b> current_mode_bitmask)</a
-            >
+              <b>option_mode_bitmask_t</b> current_mode_bitmask)</a>
           </h2>
           <p class="Pp">
             Find similar option across all modes and suggest with mode
@@ -583,9 +576,8 @@ if (suggestion) {
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_format_available_modes_(">
             <a class="permalink" href="#const_char_*_format_available_modes_("
-              >const char * format_available_modes (<b>option_mode_bitmask_t</b>
-              mode_bitmask)</a
-            >
+            >const char * format_available_modes (<b>option_mode_bitmask_t</b>
+              mode_bitmask)</a>
           </h2>
           <p class="Pp">
             Format all available modes for an option as comma-separated list.
@@ -688,10 +680,9 @@ const char *modes = format_available_modes(bitmask);
             <a
               class="permalink"
               href="#char_*_get_required_argument_(const_char_*_opt_value,_char_*_buffer,_size_t_buffer_size,_const_char_*_option_name,_"
-              >char * get_required_argument (const char * opt_value, char *
+            >char * get_required_argument (const char * opt_value, char *
               buffer, size_t buffer_size, const char * option_name,
-              <b>asciichat_mode_t</b> mode)</a
-            >
+              <b>asciichat_mode_t</b> mode)</a>
           </h2>
           <p class="Pp">
             Handle required arguments with consistent error messages. Validates
@@ -785,9 +776,8 @@ SAFE_SNPRINTF(opt_encrypt_key, OPTIONS_BUFF_SIZE, &quot;%s&quot;, value);
         <section class="Ss">
           <h2 class="Ss" id="int_options_format_default_value_(">
             <a class="permalink" href="#int_options_format_default_value_("
-              >int options_format_default_value (<b>option_type_t</b> type,
-              const void * default_value, char * buf, size_t bufsize)</a
-            >
+            >int options_format_default_value (<b>option_type_t</b> type, const
+              void * default_value, char * buf, size_t bufsize)</a>
           </h2>
           <p class="Pp">
             Format option default value to string. Formats default value
@@ -861,9 +851,8 @@ SAFE_SNPRINTF(opt_encrypt_key, OPTIONS_BUFF_SIZE, &quot;%s&quot;, value);
             <a
               class="permalink"
               href="#const_char_*_options_get_type_placeholder_("
-              >const char * options_get_type_placeholder (<b>option_type_t</b>
-              type)</a
-            >
+            >const char * options_get_type_placeholder (<b>option_type_t</b>
+              type)</a>
           </h2>
           <p class="Pp">
             Get placeholder string for option type. Returns standardized
@@ -1474,8 +1463,7 @@ SAFE_SNPRINTF(opt_encrypt_key, OPTIONS_BUFF_SIZE, &quot;%s&quot;, value);
         <section class="Ss">
           <h2 class="Ss" id="void_print_project_links_(FILE_*_desc)">
             <a class="permalink" href="#void_print_project_links_(FILE_*_desc)"
-              >void print_project_links (FILE * desc)</a
-            >
+            >void print_project_links (FILE * desc)</a>
           </h2>
           <p class="Pp">
             Print project links with link emoji and colored styling.
@@ -1515,8 +1503,7 @@ SAFE_SNPRINTF(opt_encrypt_key, OPTIONS_BUFF_SIZE, &quot;%s&quot;, value);
             <a
               class="permalink"
               href="#char_*_read_password_from_stdin_(const_char_*_prompt)"
-              >char * read_password_from_stdin (const char * prompt)</a
-            >
+            >char * read_password_from_stdin (const char * prompt)</a>
           </h2>
           <p class="Pp">Read password from stdin with prompt.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1575,9 +1562,8 @@ SAFE_SNPRINTF(opt_encrypt_key, OPTIONS_BUFF_SIZE, &quot;%s&quot;, value);
             <a
               class="permalink"
               href="#char_*_strip_equals_prefix_(const_char_*_opt_value,_char_*_buffer,_size_t_buffer_size)"
-              >char * strip_equals_prefix (const char * opt_value, char *
-              buffer, size_t buffer_size)</a
-            >
+            >char * strip_equals_prefix (const char * opt_value, char * buffer,
+              size_t buffer_size)</a>
           </h2>
           <p class="Pp">
             Strip equals sign prefix from option argument. Internal helper that
@@ -1908,10 +1894,9 @@ if (!validate_positive_int_opt(optarg, &amp;fps, &quot;FPS&quot;)) {
             <a
               class="permalink"
               href="#char_*_validate_required_argument_(const_char_*_optarg,_char_*_argbuf,_size_t_argbuf_size,_const_char_*_option_name,_"
-              >char * validate_required_argument (const char * optarg, char *
+            >char * validate_required_argument (const char * optarg, char *
               argbuf, size_t argbuf_size, const char * option_name,
-              <b>asciichat_mode_t</b> mode)</a
-            >
+              <b>asciichat_mode_t</b> mode)</a>
           </h2>
           <p class="Pp">
             Validate and retrieve required argument for an option. Wrapper
@@ -2036,8 +2021,7 @@ opt_webcam_index = webcam_idx;
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> auto_height = <b>true</b></h2>

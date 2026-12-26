@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UI_TEXT_NUMBER_BUFFER_SIZE 96
@@ -7,16 +16,17 @@
 #define UI_TEXT_COLOR_BUFFER_SIZE 128
 
 #include <ascii-chat/ui/text.h>
+#include <ascii-chat/util/display.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/util/display.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 const char *ui_text_color_prefix(log_color_t color) {
-  static _Thread_local char buffers[LOG_COLOR_WHITE + 1][UI_TEXT_COLOR_BUFFER_SIZE];
+  static _Thread_local char buffers[LOG_COLOR_WHITE + 1]
+                                   [UI_TEXT_COLOR_BUFFER_SIZE];
   if (color < LOG_COLOR_DEV || color > LOG_COLOR_WHITE) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid UI text color");
     return "";
@@ -32,12 +42,14 @@ const char *ui_text_color_prefix(log_color_t color) {
   return out;
 }
 
-static void append(char *out, size_t cap, size_t *used, const char *text, size_t length) {
+static void append(char *out, size_t cap, size_t *used, const char *text,
+                   size_t length) {
   if (!cap || *used >= cap - 1)
     return;
   size_t room = cap - 1 - *used;
   if (length > room) {
-    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "UI text buffer needs %zu additional bytes", length - room);
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+              "UI text buffer needs %zu additional bytes", length - room);
     return;
   }
   memcpy(out + *used, text, length);
@@ -45,7 +57,8 @@ static void append(char *out, size_t cap, size_t *used, const char *text, size_t
   out[*used] = '\0';
 }
 
-size_t ui_text_cell(char *out, size_t cap, const char *text, int width, ui_alignment_t align) {
+size_t ui_text_cell(char *out, size_t cap, const char *text, int width,
+                    ui_alignment_t align) {
   if (!out || !cap) {
     SET_ERRNO(ERROR_INVALID_PARAM, "UI text requires output storage");
     return 0;
@@ -80,7 +93,9 @@ size_t ui_text_cell(char *out, size_t cap, const char *text, int width, ui_align
   }
   size_t used = 0;
   int pad = width - columns;
-  int left = align == UI_ALIGN_RIGHT ? pad : align == UI_ALIGN_CENTER ? pad / 2 : 0;
+  int left = align == UI_ALIGN_RIGHT    ? pad
+             : align == UI_ALIGN_CENTER ? pad / 2
+                                        : 0;
   for (int i = 0; i < left; ++i)
     append(out, cap, &used, " ", 1);
   append(out, cap, &used, text, (size_t)(end - text));
@@ -92,7 +107,8 @@ size_t ui_text_cell(char *out, size_t cap, const char *text, int width, ui_align
   return used;
 }
 
-void ui_text_values_style(char *out, size_t cap, const char *text, log_color_t zero_color) {
+void ui_text_values_style(char *out, size_t cap, const char *text,
+                          log_color_t zero_color) {
   if (!out || !cap) {
     SET_ERRNO(ERROR_INVALID_PARAM, "UI text requires output storage");
     return;
@@ -112,21 +128,26 @@ void ui_text_values_style(char *out, size_t cap, const char *text, log_color_t z
       p = end;
     } else if (isdigit((unsigned char)*p)) {
       char *end;
-      double value = p[0] == '0' && p[1] == 'x' ? (double)strtoull(p, &end, 16) : strtod(p, &end);
+      double value = p[0] == '0' && p[1] == 'x' ? (double)strtoull(p, &end, 16)
+                                                : strtod(p, &end);
       char number[UI_TEXT_NUMBER_BUFFER_SIZE];
       size_t length = (size_t)(end - p);
       if (length >= sizeof(number))
         length = sizeof(number) - 1;
       memcpy(number, p, length);
       number[length] = '\0';
-      const char *styled = colored_string(value == 0 ? zero_color : LOG_COLOR_FATAL, number);
+      const char *styled =
+          colored_string(value == 0 ? zero_color : LOG_COLOR_FATAL, number);
       append(out, cap, &used, styled, strlen(styled));
       p = end;
     } else if ((p == text || !isalnum((unsigned char)p[-1])) &&
                ((!strncmp(p, "enabled", 7) && !isalnum((unsigned char)p[7])) ||
-                (!strncmp(p, "disabled", 8) && !isalnum((unsigned char)p[8])))) {
+                (!strncmp(p, "disabled", 8) &&
+                 !isalnum((unsigned char)p[8])))) {
       bool enabled = *p == 'e';
-      const char *styled = colored_string(enabled ? LOG_COLOR_INFO : LOG_COLOR_ERROR, enabled ? "enabled" : "disabled");
+      const char *styled =
+          colored_string(enabled ? LOG_COLOR_INFO : LOG_COLOR_ERROR,
+                         enabled ? "enabled" : "disabled");
       append(out, cap, &used, styled, strlen(styled));
       p += enabled ? 7 : 8;
     } else {
@@ -148,3 +169,5 @@ void ui_text_render_values(frame_buffer_t *out, const char *text) {
   ui_text_values_style(styled, sizeof(styled), text, LOG_COLOR_FATAL);
   frame_buffer_append(out, styled, strlen(styled));
 }
+
+/** @} */

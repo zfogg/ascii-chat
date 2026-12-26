@@ -12,8 +12,7 @@ export default function PasswordEncryptionSection() {
       </Heading>
 
       <p className="text-gray-300 mb-6">
-        Simple password encryption for quick sessions. Combine with key
-        authentication for defense-in-depth.
+        Simple password encryption for quick sessions. Combine with key authentication for defense-in-depth.
       </p>
 
       <div className="space-y-6">
@@ -24,11 +23,13 @@ export default function PasswordEncryptionSection() {
           >
             Password-only
           </Heading>
-          <CodeBlock language="bash">{`# Server sets password
+          <CodeBlock language="bash">
+            {`# Server sets password
 ascii-chat server --password "correct-horse-battery-staple"
 
 # Client must know the password
-ascii-chat client 192.168.1.100 --password "correct-horse-battery-staple"`}</CodeBlock>
+ascii-chat client 192.168.1.100 --password "correct-horse-battery-staple"`}
+          </CodeBlock>
         </div>
 
         <div>
@@ -38,11 +39,13 @@ ascii-chat client 192.168.1.100 --password "correct-horse-battery-staple"`}</Cod
           >
             Key + Password (maximum security)
           </Heading>
-          <CodeBlock language="bash">{`# Both SSH key and password required
+          <CodeBlock language="bash">
+            {`# Both SSH key and password required
 ascii-chat server --key ~/.ssh/id_ed25519 --password "extra-secret"
 
 # Client needs both to connect
-ascii-chat happy-sunset-ocean --key ~/.ssh/id_ed25519 --password "extra-secret"`}</CodeBlock>
+ascii-chat happy-sunset-ocean --key ~/.ssh/id_ed25519 --password "extra-secret"`}
+          </CodeBlock>
         </div>
       </div>
     </section>

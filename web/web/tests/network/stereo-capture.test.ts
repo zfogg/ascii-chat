@@ -7,7 +7,7 @@ interface Capture {
   process(inputs: Float32Array[][], outputs?: Float32Array[][]): boolean;
 }
 function capture(channels: 1 | 2, firstChannel = 0) {
-  let Processor!: new (options: object) => Capture;
+  let Processor!: new(options: object) => Capture;
   vi.stubGlobal(
     "AudioWorkletProcessor",
     class {
@@ -66,11 +66,12 @@ describe("stereo capture audio clock", () => {
   it("keeps the selected interface pair separate from stereo media in a 20 ms frame", () => {
     const { processor, frames } = capture(2, 1);
     const block = (value: number) => new Float32Array(128).fill(value);
-    for (let i = 0; i < 8; i++)
+    for (let i = 0; i < 8; i++) {
       processor.process([
         [block(0.9), block(0.2), block(-0.4)],
         [block(0.1), block(-0.3)],
       ]);
+    }
     expect(frames).toHaveLength(1);
     expect(frames[0]!.microphone).toHaveLength(1920);
     for (let i = 0; i < 960; i++) {
@@ -83,8 +84,9 @@ describe("stereo capture audio clock", () => {
   it("centers mono speech and falls back to centered mono for a one-channel stereo device", () => {
     for (const channels of [1, 2] as const) {
       const { processor, frames } = capture(channels);
-      for (let i = 0; i < 8; i++)
+      for (let i = 0; i < 8; i++) {
         processor.process([[new Float32Array(128).fill(0.25)], []]);
+      }
       expect(frames).toHaveLength(1);
       expect(
         Array.from(frames[0]!.microphone).every((sample) => sample === 0.25),
@@ -96,11 +98,12 @@ describe("stereo capture audio clock", () => {
   });
   it("captures stereo media while the microphone is off", () => {
     const { processor, frames } = capture(1);
-    for (let i = 0; i < 8; i++)
+    for (let i = 0; i < 8; i++) {
       processor.process([
         [],
         [new Float32Array(128).fill(0.4), new Float32Array(128).fill(-0.2)],
       ]);
+    }
     expect(frames).toHaveLength(1);
     expect(frames[0]!.microphone.every((sample) => sample === 0)).toBe(true);
     expect(frames[0]!.media[0]).toBeCloseTo(0.4);
@@ -114,8 +117,8 @@ describe("stereo capture audio clock", () => {
   });
   it("rejects an incomplete pair on a multichannel interface", () => {
     const { processor } = capture(2, 1);
-    expect(() =>
-      processor.process([[new Float32Array(128), new Float32Array(128)], []]),
-    ).toThrow("stereo pair is unavailable");
+    expect(() => processor.process([[new Float32Array(128), new Float32Array(128)], []])).toThrow(
+      "stereo pair is unavailable",
+    );
   });
 });

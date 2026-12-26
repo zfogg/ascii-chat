@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client.c(3)</title>
   </head>
@@ -135,8 +135,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">WebSocket client implementation.</p>
         <p class="Pp">
@@ -156,15 +155,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_client_close_(">
             <a class="permalink" href="#void_websocket_client_close_("
-              >void websocket_client_close (<b>websocket_client_t</b> *
-              client)</a
-            >
+            >void websocket_client_close (<b>websocket_client_t</b> *
+              client)</a>
           </h2>
           <p class="Pp">Close connection gracefully.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -196,8 +193,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_transport_t</b> * websocket_client_connect (<b
-              >websocket_client_t</b
-            >
+            >websocket_client_t</b>
             * client, const char * url, struct <b>crypto_context_t</b> *
             crypto_ctx)
           </h2>
@@ -397,9 +393,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_client_destroy_(">
             <a class="permalink" href="#void_websocket_client_destroy_("
-              >void websocket_client_destroy (<b>websocket_client_t</b> **
-              client_ptr)</a
-            >
+            >void websocket_client_destroy (<b>websocket_client_t</b> **
+              client_ptr)</a>
           </h2>
           <p class="Pp">
             Destroy WebSocket client and free resources. Destroy WebSocket
@@ -601,10 +596,9 @@
         <section class="Ss">
           <h2 class="Ss" id="int_websocket_client_send_packet_(">
             <a class="permalink" href="#int_websocket_client_send_packet_("
-              >int websocket_client_send_packet (<b>websocket_client_t</b> *
+            >int websocket_client_send_packet (<b>websocket_client_t</b> *
               client, <b>packet_type_t</b> type, const void * data, size_t
-              len)</a
-            >
+              len)</a>
           </h2>
           <p class="Pp">
             Send a packet through WebSocket connection (thread-safe). Acquires
@@ -686,9 +680,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_websocket_client_send_ping_(">
             <a class="permalink" href="#int_websocket_client_send_ping_("
-              >int websocket_client_send_ping (<b>websocket_client_t</b> *
-              client)</a
-            >
+            >int websocket_client_send_ping (<b>websocket_client_t</b> *
+              client)</a>
           </h2>
           <p class="Pp">
             Send ping frame (keepalive heartbeat). Routes through
@@ -728,9 +721,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_websocket_client_send_pong_(">
             <a class="permalink" href="#int_websocket_client_send_pong_("
-              >int websocket_client_send_pong (<b>websocket_client_t</b> *
-              client)</a
-            >
+            >int websocket_client_send_pong (<b>websocket_client_t</b> *
+              client)</a>
           </h2>
           <p class="Pp">
             Send pong frame (keepalive response). Routes through
@@ -770,9 +762,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_client_shutdown_(">
             <a class="permalink" href="#void_websocket_client_shutdown_("
-              >void websocket_client_shutdown (<b>websocket_client_t</b> *
-              client)</a
-            >
+            >void websocket_client_shutdown (<b>websocket_client_t</b> *
+              client)</a>
           </h2>
           <p class="Pp">
             Shutdown connection forcefully. Shutdown connection forcefully (for
@@ -812,9 +803,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_client_signal_lost_(">
             <a class="permalink" href="#void_websocket_client_signal_lost_("
-              >void websocket_client_signal_lost (<b>websocket_client_t</b> *
-              client)</a
-            >
+            >void websocket_client_signal_lost (<b>websocket_client_t</b> *
+              client)</a>
           </h2>
           <p class="Pp">
             Signal that connection was lost. Signal that connection was lost

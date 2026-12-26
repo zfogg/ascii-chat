@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { service } from "@ascii-chat/shared/service";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -63,7 +64,8 @@ const FLOWS: Record<string, Flow> = {
     title: "⚙️ Options & RCU",
     summary: {
       title: "Options Parsing & RCU Publishing",
-      text: "How a CLI flag or WASM call becomes a live option. Five stages: mode detect → registry → parse → validate → atomic publish.",
+      text:
+        "How a CLI flag or WASM call becomes a live option. Five stages: mode detect → registry → parse → validate → atomic publish.",
     },
     nodes: [
       {
@@ -75,8 +77,7 @@ const FLOWS: Record<string, Flow> = {
         color: "core",
         label: "argv / WASM",
         sublabel: "Entry point",
-        description:
-          "Command-line arguments (argc/argv) on native, or exported C bindings called from JS on WASM.",
+        description: "Command-line arguments (argc/argv) on native, or exported C bindings called from JS on WASM.",
         files: [
           {
             path: "src/main.c",
@@ -84,7 +85,7 @@ const FLOWS: Record<string, Flow> = {
             note: "Receives argc/argv, calls options_init() at line 733",
           },
           {
-            path: "lib/platform/wasm/",
+            path: "deps/ascii-chat-deps/libplatform/lib/wasm/",
             fn: "wasm_set_option()",
             note: "WASM JS→C bridge for setting options programmatically",
           },
@@ -103,14 +104,14 @@ const FLOWS: Record<string, Flow> = {
           "Scans argv for mode keywords (server/client/mirror/discovery-service) or a session string. Parses binary-level flags before mode is known.",
         files: [
           {
-            path: "lib/options/options.c",
+            path: "src/common/options/core.c",
             fn: "detect_mode_and_parse_binary_options()",
             note: "Determines mode before builder runs",
           },
           {
-            path: "lib/options/strings.c",
+            path: "src/common/options/strings.c",
             fn: "asciichat_mode_from_string()",
-            note: 'Maps "server" → MODE_SERVER, etc.',
+            note: "Maps \"server\" → MODE_SERVER, etc.",
           },
           {
             path: "lib/discovery/strings.c",
@@ -132,22 +133,22 @@ const FLOWS: Record<string, Flow> = {
           "A flat array of up to 2048 registry_entry_t descriptors, one per option. Each stores: long_name, short_name, type, byte offset, env_var_name, range [min,max].",
         files: [
           {
-            path: "lib/options/registry/core.c",
+            path: "src/common/options/registry_core.c",
             fn: "registry_init_from_builders()",
             note: "Merges category arrays into g_options_registry[]",
           },
           {
-            path: "lib/options/registry/general.c",
+            path: "src/common/options/registry_general.c",
             fn: "g_general_options[]",
             note: "Core options: port, address, fps, width, height",
           },
           {
-            path: "lib/options/registry/display.c",
+            path: "src/common/options/registry_display.c",
             fn: "g_display_options[]",
             note: "color-mode, palette, render-mode, color-filter",
           },
           {
-            path: "lib/options/registry/security.c",
+            path: "src/common/options/registry_security.c",
             fn: "g_security_options[]",
             note: "--password, --key, --server-key, --client-keys",
           },
@@ -166,12 +167,12 @@ const FLOWS: Record<string, Flow> = {
           "Returns a preset_config_t for the detected mode. Lists which option groups are active, default overrides, and mutually exclusive flags.",
         files: [
           {
-            path: "lib/options/config/presets.c",
+            path: "src/common/options/config_presets.c",
             fn: "options_preset_unified()",
             note: "Single preset function covering all modes via mode_bitmask filtering",
           },
           {
-            path: "lib/options/registry/mode_defaults.c",
+            path: "src/common/options/registry_mode_defaults.c",
             fn: "apply_mode_defaults()",
             note: "Sets mode-specific defaults",
           },
@@ -190,17 +191,17 @@ const FLOWS: Record<string, Flow> = {
           "The option builder walks argv. For each --flag it looks up the registry entry and calls the typed parser. Custom parsers handle timestamps, port ranges, palette strings, PCRE2 grep patterns.",
         files: [
           {
-            path: "lib/options/builder/builder.c",
+            path: "src/common/options/builder.c",
             fn: "options_build()",
             note: "Core argv walking loop; dispatches to typed parsers",
           },
           {
-            path: "lib/options/parsing/parsers.c",
+            path: "src/common/options/parsing_parsers.c",
             fn: "parse_setting() / parse_enum()",
             note: "PCRE2-validated setting strings",
           },
           {
-            path: "lib/options/config/config.c",
+            path: "src/common/options/config.c",
             fn: "options_config_parse_toml()",
             note: "Loads and merges TOML config file",
           },
@@ -219,12 +220,12 @@ const FLOWS: Record<string, Flow> = {
           "After CLI parse, each registry entry's env_var_name is checked. Env vars override config-file values but yield to explicit CLI flags.",
         files: [
           {
-            path: "lib/options/parsing/parsers.c",
+            path: "src/common/options/parsing_parsers.c",
             fn: "apply_env_var_overrides()",
             note: "Iterates registry, applies env vars with lower priority than CLI",
           },
           {
-            path: "lib/options/parsing/validation.c",
+            path: "src/common/options/parsing_validation.c",
             fn: "options_validate()",
             note: "Cross-field validation, range checks, mutually exclusive flags",
           },
@@ -243,22 +244,22 @@ const FLOWS: Record<string, Flow> = {
           "options_state_init() allocates an options_t on the heap and stores a pointer in a global atomic_ptr_t (g_options). Reader threads call GET_OPTION() — a single lock-free atomic_ptr_load with no mutexes.",
         files: [
           {
-            path: "lib/options/rcu.c",
+            path: "src/common/options/runtime.c",
             fn: "options_state_init()",
             note: "Allocates initial options_t, publishes to g_options via atomic store",
           },
           {
-            path: "lib/options/rcu.c",
+            path: "src/common/options/runtime.c",
             fn: "options_get()",
             note: "Lock-free atomic_ptr_load; falls back to static g_default_options if NULL",
           },
           {
-            path: "lib/options/rcu.c",
+            path: "src/common/options/runtime.c",
             fn: "options_update()",
             note: "Copy-on-write: allocate → memcpy → updater → swap → deferred-free old",
           },
           {
-            path: "include/ascii-chat/options/rcu.h",
+            path: "include/rcu.h",
             fn: "GET_OPTION(field)",
             note: "Macro: options_get()->field — used everywhere in the codebase",
           },
@@ -529,7 +530,7 @@ const FLOWS: Record<string, Flow> = {
             note: "Repositions cursor, writes full ANSI frame atomically",
           },
           {
-            path: "lib/platform/terminal.c",
+            path: "deps/ascii-chat-deps/libplatform/lib/terminal.c",
             fn: "terminal_should_use_control_sequences()",
             note: "Returns false when stdout is piped (not a TTY)",
           },
@@ -618,7 +619,7 @@ const FLOWS: Record<string, Flow> = {
           "Resolves the font for rendering: fontconfig on Linux, CoreText on macOS. Supports path, family name, or embedded binary font data.",
         files: [
           {
-            path: "lib/platform/font.c",
+            path: "deps/ascii-chat-deps/libplatform/lib/font.c",
             fn: "platform_font_resolve()",
             note: "fontconfig/CoreText lookup → file path or embedded bytes",
           },
@@ -777,8 +778,7 @@ const FLOWS: Record<string, Flow> = {
         color: "core",
         label: "Output",
         sublabel: ".mp4 or stdout",
-        description:
-          "The final output: an mp4 file on disk, or a raw H.264 stream written to stdout for live piping.",
+        description: "The final output: an mp4 file on disk, or a raw H.264 stream written to stdout for live piping.",
         files: [],
       },
     ],
@@ -804,7 +804,8 @@ const FLOWS: Record<string, Flow> = {
     title: "🌐 Network Protocol",
     summary: {
       title: "Client ↔ Server over TCP / WebSocket / WebRTC",
-      text: "Packet: magic+type+length+CRC32+client_id. After crypto handshake, all session data is XSalsa20-Poly1305 encrypted.",
+      text:
+        "After the handshake, ACIP v3 authenticates visible packet headers and encrypts session data with XChaCha20-Poly1305.",
     },
     nodes: [
       {
@@ -841,7 +842,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Server",
         sublabel: "acip_server_accept()",
         description:
-          "Server listens on port 27224. Accepts connections, creates per-client acip_transport_t and crypto_handshake_context_t.",
+          `Server listens on port ${service.acipPort}. Accepts connections, creates per-client acip_transport_t and crypto_handshake_context_t.`,
         files: [
           {
             path: "lib/network/acip/server.c",
@@ -889,7 +890,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Key Exchange",
         sublabel: "X25519 ephemeral DH",
         description:
-          "Server sends KEY_EXCHANGE_INIT: [ephemeral X25519 pubkey][identity Ed25519 pubkey][Ed25519 signature]. Both derive shared secret via crypto_box_beforenm().",
+          "Server sends KEY_EXCHANGE_INIT: [ephemeral X25519 pubkey][identity Ed25519 pubkey][Ed25519 signature]. Both derive the shared secret using X25519.",
         files: [
           {
             path: "lib/crypto/handshake/server.c",
@@ -947,7 +948,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Handshake Done",
         sublabel: "encrypted session",
         description:
-          "Server sends PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE. Both sides now have the shared XSalsa20-Poly1305 key. All subsequent packets use type PACKET_TYPE_ENCRYPTED (1200).",
+          "Server sends PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE. Encrypted traffic uses PACKET_TYPE_ENCRYPTED (1200). The visible ACIP and ACR3 headers are authenticated, and the inner ACIP packet is encrypted.",
         files: [
           {
             path: "include/ascii-chat/network/packet/packet.h",
@@ -971,7 +972,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Packet Header",
         sublabel: "24 bytes on wire",
         description:
-          'Every packet: [magic:8B] hex approx of "ASCIICCHAT" | [type:2B] packet_type_t enum | [length:4B] payload size | [crc32:4B] CRC32 over payload | [client_id:4B] sender ID | [payload:N]',
+          "Every packet: [magic:8B] hex approx of \"ASCIICCHAT\" | [type:2B] packet_type_t enum | [length:4B] payload size | [crc32:4B] CRC32 over payload | [client_id:4B] sender ID | [payload:N]",
         files: [
           {
             path: "include/ascii-chat/network/packet/packet.h",
@@ -1041,7 +1042,8 @@ const FLOWS: Record<string, Flow> = {
     title: "🔍 Discovery (ACDS)",
     summary: {
       title: "Session Discovery & P2P Signalling",
-      text: "Servers register a human-readable session string. Clients look it up. WebRTC ICE candidates flow through the same channel for P2P.",
+      text:
+        "Servers register a human-readable session string. Clients look it up. WebRTC ICE candidates flow through the same channel for P2P.",
     },
     nodes: [
       {
@@ -1054,7 +1056,7 @@ const FLOWS: Record<string, Flow> = {
         label: "ascii-chat server",
         sublabel: "--discovery",
         description:
-          "Server starts with --discovery flag. Connects to the ACDS instance (default port 27225). Registers its session.",
+          `Server starts with --discovery flag. Connects to the ACDS instance (default port ${service.acdsPort}). Registers its session.`,
         files: [
           {
             path: "src/server/main.c",
@@ -1073,7 +1075,7 @@ const FLOWS: Record<string, Flow> = {
         label: "ascii-chat client",
         sublabel: "--discovery",
         description:
-          'Client knows only the session string (e.g. "blue-mountain-tiger"). Connects to ACDS to look up the session.',
+          "Client knows only the session string (e.g. \"blue-mountain-tiger\"). Connects to ACDS to look up the session.",
         files: [
           {
             path: "src/client/main.c",
@@ -1097,7 +1099,7 @@ const FLOWS: Record<string, Flow> = {
           {
             path: "src/discovery-service/main.c",
             fn: "acds_main()",
-            note: "Listens on port 27225; accepts ACIP connections",
+            note: `Listens on port ${service.acdsPort} and accepts ACIP connections`,
           },
           {
             path: "lib/discovery/session.c",
@@ -1323,11 +1325,11 @@ function FlowDiagram({
 
   const connected = selectedId
     ? new Set([
-        selectedId,
-        ...flow.edges
-          .filter((e) => e.from === selectedId || e.to === selectedId)
-          .flatMap((e) => [e.from, e.to]),
-      ])
+      selectedId,
+      ...flow.edges
+        .filter((e) => e.from === selectedId || e.to === selectedId)
+        .flatMap((e) => [e.from, e.to]),
+    ])
     : null;
 
   const onMouseDown = useCallback(
@@ -1426,8 +1428,7 @@ function FlowDiagram({
           const cx2 = x1 + (x2 - x1) * 0.55,
             cy2 = y2;
           const color = COLORS[edge.color] ?? COLORS["core"];
-          const isActive =
-            selectedId && (edge.from === selectedId || edge.to === selectedId);
+          const isActive = selectedId && (edge.from === selectedId || edge.to === selectedId);
           const isDimmed = selectedId && !isActive;
           return (
             <g key={i}>
@@ -1461,8 +1462,7 @@ function FlowDiagram({
           const color = COLORS[node.color] ?? COLORS["core"];
           const isActive = node.id === selectedId;
           const isDimmed = connected && !connected.has(node.id);
-          const isHighlighted =
-            connected && connected.has(node.id) && !isActive;
+          const isHighlighted = connected && connected.has(node.id) && !isActive;
           return (
             <g
               key={node.id}
@@ -1483,9 +1483,7 @@ function FlowDiagram({
                 fillOpacity={isActive ? 0.25 : isDimmed ? 0.04 : 0.12}
                 stroke={color}
                 strokeWidth={isActive ? 2 : 1}
-                strokeOpacity={
-                  isDimmed ? 0.2 : isActive ? 1 : isHighlighted ? 0.8 : 0.6
-                }
+                strokeOpacity={isDimmed ? 0.2 : isActive ? 1 : isHighlighted ? 0.8 : 0.6}
               />
               <text
                 x={node.w / 2}
@@ -1532,7 +1530,7 @@ interface Man3Entry {
 // follow the standard encoding (full-path or basename).
 const MAN3_OVERRIDES: Record<string, string> = {
   "lib/network/tcp/tcp.c": "/man3/ascii-chat-lib_network_tcp_client.c.html",
-  "lib/platform/font.c": "/man3/ascii-chat-platform_font.h.html",
+  "deps/ascii-chat-deps/libplatform/lib/font.c": "/man3/libplatform-font.h.html",
   "lib/video/ascii/avx2/color.c": "/man3/ascii-chat-avx2_color.c.html",
   "lib/video/ascii/neon/color.c": "/man3/ascii-chat-neon_color.c.html",
 };
@@ -1556,9 +1554,9 @@ export default function Architecture() {
           if (p.sourcePath) {
             const ex = bySource[p.sourcePath];
             if (
-              !ex ||
-              p.file.includes(".c.html") ||
-              p.file.includes(".h.html")
+              !ex
+              || p.file.includes(".c.html")
+              || p.file.includes(".h.html")
             ) {
               bySource[p.sourcePath] = `/man3/${p.file}`;
             }
@@ -1586,8 +1584,7 @@ export default function Architecture() {
     if (MAN3_OVERRIDES[p]) return MAN3_OVERRIDES[p];
     if (man3BySource[p]) return man3BySource[p];
 
-    const encode = (s: string) =>
-      "ascii-chat-" + s.replace(/\//g, "_") + ".html";
+    const encode = (s: string) => "ascii-chat-" + s.replace(/\//g, "_") + ".html";
 
     const candidates = [
       encode(p),
@@ -1684,112 +1681,116 @@ export default function Architecture() {
 
         {/* Right panel */}
         <div className="w-72 flex-shrink-0 border-l border-gray-800 flex flex-col overflow-hidden bg-gray-900/40">
-          {selectedNode ? (
-            <>
-              <div className="p-4 border-b border-gray-800 flex-shrink-0">
-                <div
-                  className="text-base font-semibold"
-                  style={{
-                    color: COLORS[selectedNode.color] ?? COLORS["core"],
-                  }}
-                >
-                  {selectedNode.label}
+          {selectedNode
+            ? (
+              <>
+                <div className="p-4 border-b border-gray-800 flex-shrink-0">
+                  <div
+                    className="text-base font-semibold"
+                    style={{
+                      color: COLORS[selectedNode.color] ?? COLORS["core"],
+                    }}
+                  >
+                    {selectedNode.label}
+                  </div>
+                  {selectedNode.sublabel && (
+                    <div className="text-xs text-gray-400 font-mono mt-0.5">
+                      {selectedNode.sublabel}
+                    </div>
+                  )}
                 </div>
-                {selectedNode.sublabel && (
-                  <div className="text-xs text-gray-400 font-mono mt-0.5">
-                    {selectedNode.sublabel}
-                  </div>
-                )}
-              </div>
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {selectedNode.description && (
-                  <p className="text-xs text-gray-300 leading-relaxed">
-                    {selectedNode.description}
-                  </p>
-                )}
-                {selectedNode.files.length > 0 && (
-                  <div className="space-y-3">
-                    {selectedNode.files.map((f, i) => {
-                      const color =
-                        COLORS[selectedNode.color] ?? COLORS["core"];
-                      const man3Url = getMan3Url(f.path);
-                      return (
-                        <div key={i} className="text-xs">
-                          <div className="flex items-start gap-2 mb-1">
-                            <div
-                              className="w-4 h-4 rounded flex-shrink-0 flex items-center justify-center text-white font-bold"
-                              style={{
-                                background: color,
-                                fontSize: "9px",
-                                lineHeight: 1,
-                              }}
-                            >
-                              {i + 1}
+                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  {selectedNode.description && (
+                    <p className="text-xs text-gray-300 leading-relaxed">
+                      {selectedNode.description}
+                    </p>
+                  )}
+                  {selectedNode.files.length > 0 && (
+                    <div className="space-y-3">
+                      {selectedNode.files.map((f, i) => {
+                        const color = COLORS[selectedNode.color] ?? COLORS["core"];
+                        const man3Url = getMan3Url(f.path);
+                        return (
+                          <div key={i} className="text-xs">
+                            <div className="flex items-start gap-2 mb-1">
+                              <div
+                                className="w-4 h-4 rounded flex-shrink-0 flex items-center justify-center text-white font-bold"
+                                style={{
+                                  background: color,
+                                  fontSize: "9px",
+                                  lineHeight: 1,
+                                }}
+                              >
+                                {i + 1}
+                              </div>
+                              <div className="min-w-0">
+                                {man3Url
+                                  ? (
+                                    <a
+                                      href={man3Url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="block font-mono truncate text-gray-200 hover:text-cyan-300 underline underline-offset-2 decoration-gray-600 hover:decoration-cyan-500 transition-colors"
+                                      title={f.path}
+                                    >
+                                      {f.path}
+                                    </a>
+                                  )
+                                  : (
+                                    <div
+                                      className="font-mono truncate text-gray-200"
+                                      title={f.path}
+                                    >
+                                      {f.path}
+                                    </div>
+                                  )}
+                                {man3Url
+                                  ? (
+                                    <a
+                                      href={man3Url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="block font-mono mt-0.5 text-purple-300 hover:text-purple-200 underline underline-offset-2 decoration-purple-800 hover:decoration-purple-400 transition-colors"
+                                    >
+                                      {f.fn}
+                                    </a>
+                                  )
+                                  : (
+                                    <div className="font-mono mt-0.5 text-purple-300">
+                                      {f.fn}
+                                    </div>
+                                  )}
+                              </div>
                             </div>
-                            <div className="min-w-0">
-                              {man3Url ? (
-                                <a
-                                  href={man3Url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="block font-mono truncate text-gray-200 hover:text-cyan-300 underline underline-offset-2 decoration-gray-600 hover:decoration-cyan-500 transition-colors"
-                                  title={f.path}
-                                >
-                                  {f.path}
-                                </a>
-                              ) : (
-                                <div
-                                  className="font-mono truncate text-gray-200"
-                                  title={f.path}
-                                >
-                                  {f.path}
-                                </div>
-                              )}
-                              {man3Url ? (
-                                <a
-                                  href={man3Url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="block font-mono mt-0.5 text-purple-300 hover:text-purple-200 underline underline-offset-2 decoration-purple-800 hover:decoration-purple-400 transition-colors"
-                                >
-                                  {f.fn}
-                                </a>
-                              ) : (
-                                <div className="font-mono mt-0.5 text-purple-300">
-                                  {f.fn}
-                                </div>
-                              )}
-                            </div>
+                            {f.note && (
+                              <div className="text-gray-500 italic ml-6 leading-relaxed">
+                                {f.note}
+                              </div>
+                            )}
                           </div>
-                          {f.note && (
-                            <div className="text-gray-500 italic ml-6 leading-relaxed">
-                              {f.note}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                {selectedNode.files.length === 0 && (
-                  <p className="text-xs text-gray-500 italic">
-                    No source files for this node.
-                  </p>
-                )}
+                        );
+                      })}
+                    </div>
+                  )}
+                  {selectedNode.files.length === 0 && (
+                    <p className="text-xs text-gray-500 italic">
+                      No source files for this node.
+                    </p>
+                  )}
+                </div>
+              </>
+            )
+            : (
+              <div className="flex flex-col items-center justify-center flex-1 p-6 text-center gap-3">
+                <div className="text-3xl">👆</div>
+                <div className="text-sm font-medium text-gray-300">
+                  Select a node
+                </div>
+                <div className="text-xs text-gray-500 leading-relaxed">
+                  Click any node in the diagram to see the relevant source files and functions.
+                </div>
               </div>
-            </>
-          ) : (
-            <div className="flex flex-col items-center justify-center flex-1 p-6 text-center gap-3">
-              <div className="text-3xl">👆</div>
-              <div className="text-sm font-medium text-gray-300">
-                Select a node
-              </div>
-              <div className="text-xs text-gray-500 leading-relaxed">
-                Click any node in the diagram to see the relevant source files
-                and functions.
-              </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
 

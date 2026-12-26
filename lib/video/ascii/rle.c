@@ -1,13 +1,13 @@
 /**
- * @file video/rle.c
+ * @file
  * @ingroup video
  * @brief ANSI RLE (REP) sequence compression and expansion
  */
 
-#include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/video/ascii/rle.h>
-#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/common/buffer_sizes.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
+#include <ascii-chat/video/ascii/rle.h>
 
 #include <string.h>
 
@@ -22,7 +22,7 @@ char *ansi_expand_rle(const char *input, size_t input_len) {
 
   // Track the last character/grapheme for RLE expansion
   // UTF-8 characters can be up to 4 bytes
-  char last_char[UTF8_BUFFER_SIZE] = " ";
+  char last_char[ASCII_CHAT_UTF8_BUFFER_SIZE] = " ";
   size_t last_char_len = 1;
 
   size_t i = 0;
@@ -34,7 +34,8 @@ char *ansi_expand_rle(const char *input, size_t input_len) {
 
       // Parse parameter bytes (digits and semicolons)
       uint32_t param = 0;
-      while (i < input_len && ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
+      while (i < input_len &&
+             ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
         if (input[i] >= '0' && input[i] <= '9') {
           param = param * 10 + (uint32_t)(input[i] - '0');
         } else if (input[i] == ';') {
@@ -112,7 +113,8 @@ char *ansi_compress_rle(const char *input, size_t input_len) {
       i += 2; // Skip ESC[
 
       // Skip parameter bytes
-      while (i < input_len && ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
+      while (i < input_len &&
+             ((input[i] >= '0' && input[i] <= '9') || input[i] == ';')) {
         i++;
       }
 

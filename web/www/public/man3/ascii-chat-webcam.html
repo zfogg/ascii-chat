@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>webcam(3)</title>
   </head>
@@ -134,8 +134,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>webcam_list_devices</b> (<b
-              >webcam_device_info_t</b
-            >
+            >webcam_device_info_t</b>
             **devices, unsigned int *count)
             <br />
             Enumerate available webcam devices. void
@@ -148,8 +147,7 @@
             <br />
             Print helpful error diagnostics for webcam initialization failures.
             <b>asciichat_error_t</b> <b>webcam_init_context</b> (<b
-              >webcam_context_t</b
-            >
+            >webcam_context_t</b>
             **ctx, unsigned short int device_index)
             <br />
             Initialize webcam context for advanced operations. void
@@ -168,8 +166,7 @@
             <br />
             Get the most recent frame from async camera thread (non-blocking).
             <b>asciichat_error_t</b> <b>webcam_get_dimensions</b> (<b
-              >webcam_context_t</b
-            >
+            >webcam_context_t</b>
             *ctx, int *width, int *height)
             <br />
             Get webcam frame dimensions.
@@ -180,8 +177,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F4F7; Cross-platform webcam capture API</p>
         <p class="Pp">
@@ -259,18 +255,16 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_WEBCAM_DEVICE_NAME_MAX___256">
             <a class="permalink" href="#_define_WEBCAM_DEVICE_NAME_MAX___256"
-              >#define WEBCAM_DEVICE_NAME_MAX 256</a
-            >
+            >#define WEBCAM_DEVICE_NAME_MAX 256</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Maximum length of webcam device name.</p>
           <p class="Pp">
@@ -281,18 +275,16 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>webcam_context_t</b> <b>webcam_context_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >webcam_context_t</b> <b>webcam_context_t</b></a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Opaque webcam context structure. Forward declaration of webcam
@@ -316,18 +308,16 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_webcam_cleanup_context_(">
             <a class="permalink" href="#void_webcam_cleanup_context_("
-              >void webcam_cleanup_context (<b>webcam_context_t</b> * ctx)</a
-            >
+            >void webcam_cleanup_context (<b>webcam_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Clean up webcam context and release resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -368,12 +358,11 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webcam_flush_context_(">
             <a class="permalink" href="#void_webcam_flush_context_("
-              >void webcam_flush_context (<b>webcam_context_t</b> * ctx)</a
-            >
+            >void webcam_flush_context (<b>webcam_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Flush/interrupt pending read operations on webcam context.
@@ -402,13 +391,12 @@
         <section class="Ss">
           <h2 class="Ss" id="void_webcam_free_device_list_(">
             <a class="permalink" href="#void_webcam_free_device_list_("
-              >void webcam_free_device_list (<b>webcam_device_info_t</b> *
-              devices)</a
-            >
+            >void webcam_free_device_list (<b>webcam_device_info_t</b> *
+              devices)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Free device list returned by <b>webcam_list_devices()</b>.
@@ -437,13 +425,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webcam_get_dimensions (<b
-              >webcam_context_t</b
-            >
+            >webcam_context_t</b>
             * ctx, int * width, int * height)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get webcam frame dimensions.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -496,13 +483,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webcam_init_context (<b
-              >webcam_context_t</b
-            >
+            >webcam_context_t</b>
             ** ctx, unsigned short int device_index)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Initialize webcam context for advanced operations.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -565,13 +551,12 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webcam_list_devices (<b
-              >webcam_device_info_t</b
-            >
+            >webcam_device_info_t</b>
             ** devices, unsigned int * count)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Enumerate available webcam devices.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -642,13 +627,12 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_webcam_print_init_error_help_(">
             <a class="permalink" href="#void_webcam_print_init_error_help_("
-              >void webcam_print_init_error_help (<b>asciichat_error_t</b>
-              error_code)</a
-            >
+            >void webcam_print_init_error_help (<b>asciichat_error_t</b>
+              error_code)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Print helpful error diagnostics for webcam initialization failures.
@@ -761,8 +745,8 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
             <b>image_t</b> * webcam_read_async (<b>webcam_context_t</b> * ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Get the most recent frame from async camera thread (non-blocking).
@@ -820,8 +804,8 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
             <b>image_t</b> * webcam_read_context (<b>webcam_context_t</b> * ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Capture a frame from webcam context.</p>
           <p class="Pp"><b>Parameters</b></p>

@@ -22,7 +22,7 @@ function extractCodeFromFragment(fragmentHtml: string) {
   const lines: { text: string; number: number | null }[] = [];
   temp.querySelectorAll("div.line").forEach((lineDiv) => {
     // Get the anchor ID if present (e.g., "l00044")
-    const anchor = lineDiv.querySelector('a[id^="l"]');
+    const anchor = lineDiv.querySelector("a[id^=\"l\"]");
     let lineNum = null;
     if (anchor) {
       const id = anchor.id;
@@ -33,7 +33,7 @@ function extractCodeFromFragment(fragmentHtml: string) {
     // Clone the line and remove anchors/line numbers for text extraction
     const lineClone = lineDiv.cloneNode(true) as HTMLElement;
     lineClone
-      .querySelectorAll('span.lineno, a[id^="l"], a[name^="l"]')
+      .querySelectorAll("span.lineno, a[id^=\"l\"], a[name^=\"l\"]")
       .forEach((el: Element) => el.remove());
 
     // Unwrap fold divs in the clone
@@ -180,11 +180,11 @@ export function renderContentWithCodeBlocks(
             <CodeBlock
               {...(targetLineStart && targetLineEnd
                 ? {
-                    highlightLines: {
-                      start: targetLineStart,
-                      end: targetLineEnd,
-                    },
-                  }
+                  highlightLines: {
+                    start: targetLineStart,
+                    end: targetLineEnd,
+                  },
+                }
                 : {})}
               searchQuery={searchQuery}
               showLineNumbers={true}
@@ -201,7 +201,7 @@ export function renderContentWithCodeBlocks(
     }
 
     // Try to find a fragment div
-    const fragmentStart = remaining.indexOf('<div class="fragment">');
+    const fragmentStart = remaining.indexOf("<div class=\"fragment\">");
     if (fragmentStart !== -1) {
       // Add HTML before fragment
       if (fragmentStart > 0) {
@@ -265,11 +265,11 @@ export function renderContentWithCodeBlocks(
               !codeLines.some((line) => {
                 const lineNum = line.number;
                 return (
-                  lineNum !== null &&
-                  targetLineStart !== null &&
-                  targetLineEnd !== null &&
-                  lineNum >= targetLineStart &&
-                  lineNum <= targetLineEnd
+                  lineNum !== null
+                  && targetLineStart !== null
+                  && targetLineEnd !== null
+                  && lineNum >= targetLineStart
+                  && lineNum <= targetLineEnd
                 );
               })
             ) {
@@ -290,8 +290,7 @@ export function renderContentWithCodeBlocks(
           : undefined;
         // Also add data attribute to track which source lines are in this block
         const firstLineNum = codeLines.length > 0 ? codeLines[0]!.number : null;
-        const lastLineNum =
-          codeLines.length > 0 ? codeLines[codeLines.length - 1]!.number : null;
+        const lastLineNum = codeLines.length > 0 ? codeLines[codeLines.length - 1]!.number : null;
 
         elements.push(
           <div
@@ -352,9 +351,5 @@ export function renderContentWithCodeBlocks(
     break;
   }
 
-  return elements.length > 0 ? (
-    elements
-  ) : (
-    <div dangerouslySetInnerHTML={{ __html: html }} />
-  );
+  return elements.length > 0 ? elements : <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

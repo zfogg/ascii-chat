@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { Heading, Link } from "@ascii-chat/shared/components";
+import { useEffect, useState } from "react";
 
 type Server = {
   host: string;
@@ -35,8 +35,9 @@ const formatServer = (
   protocol: Service["protocol"],
   { host, port, transport }: Server,
 ) => {
-  if (protocol === "webrtc")
+  if (protocol === "webrtc") {
     return `${port === 80 ? "ws" : "wss"}://${host}:${port}`;
+  }
   return `${protocol}${transport === "tls" ? "s" : ""}:${host}:${port}`;
 };
 
@@ -50,8 +51,9 @@ export default function ServerStatusSection() {
       const results = await Promise.all(
         SERVICES.map(async ({ endpoint }) => {
           const response = await fetch(endpoint, { signal: controller.signal });
-          if (!response.ok)
+          if (!response.ok) {
             throw new Error(`Status request failed: ${endpoint}`);
+          }
           return [endpoint, (await response.json()) as CheckResult] as const;
         }),
       );
@@ -90,8 +92,8 @@ export default function ServerStatusSection() {
           ‼️ Official services are offline
         </Heading>
         <p className="leading-relaxed text-base text-red-100 md:text-lg">
-          ascii-chat’s official WebRTC signaling, STUN, and TURN services are
-          offline while the developer arranges suitable hosting. ascii-chat is{" "}
+          ascii-chat’s official WebRTC signaling, STUN, and TURN services are offline while the developer arranges
+          suitable hosting. ascii-chat is{" "}
           <Link
             href="https://github.com/zfogg/ascii-chat"
             target="_blank"
@@ -100,9 +102,8 @@ export default function ServerStatusSection() {
           >
             open source
           </Link>
-          , so anyone may run and use their own discovery service. Until
-          official hosting returns, the ascii-chat client app releases cannot
-          create or find sessions. Host your own service or check back soon.
+          , so anyone may run and use their own discovery service. Until official hosting returns, the ascii-chat client
+          app releases cannot create or find sessions. Host your own service or check back soon.
         </p>
       </aside>
       <div className="overflow-x-auto rounded-lg border border-gray-700">
@@ -164,8 +165,7 @@ export default function ServerStatusSection() {
         </table>
       </div>
       <p className="mt-2 text-xs text-gray-400">
-        STUN servers are used in the priority shown (1, then 2) and passed to
-        ascii-chat as a comma-separated list.
+        STUN servers are used in the priority shown (1, then 2) and passed to ascii-chat as a comma-separated list.
       </p>
     </section>
   );

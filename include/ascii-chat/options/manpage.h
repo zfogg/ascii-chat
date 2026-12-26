@@ -1,7 +1,12 @@
 /**
- * @file manpage.h
- * @brief Man page template generation from options builder
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Man page template generation from options builder
  *
  * This module provides functionality to auto-generate man page templates
  * from the options builder configuration. The generated templates include
@@ -16,18 +21,23 @@
 
 #pragma once
 
-#include "builder.h"
 #include "../common.h"
-#include <stdio.h>
+#include "builder.h"
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Owned slice of a parsed roff man-page section
  * @brief Section type marker
  */
 typedef enum {
-  SECTION_TYPE_AUTO,    ///< Fully auto-generated, manual edits lost on regeneration
+  SECTION_TYPE_AUTO,    ///< Fully auto-generated, manual edits lost on
+                        ///< regeneration
   SECTION_TYPE_MANUAL,  ///< Manually maintained, never touched by generator
   SECTION_TYPE_MERGE,   ///< Intelligently merged: auto + manual content
   SECTION_TYPE_UNMARKED ///< No marker found, defaults to MANUAL
@@ -54,7 +64,8 @@ typedef struct {
 /**
  * @brief Generate a man page template from options builder configuration
  *
- * Creates a man page template at the specified path with auto-generated sections:
+ * Creates a man page template at the specified path with auto-generated
+ * sections:
  * - .TH (title/header)
  * - NAME (auto: program-name — brief description)
  * - SYNOPSIS (auto: generated from usage descriptors)
@@ -80,7 +91,8 @@ typedef struct {
  *
  * **Example Usage**:
  * ```c
- * options_builder_t *builder = options_builder_create(sizeof(server_options_t));
+ * options_builder_t *builder =
+ * options_builder_create(sizeof(server_options_t));
  * // ... add options ...
  * asciichat_error_t err = options_builder_generate_manpage_template(
  *     builder,
@@ -96,20 +108,23 @@ typedef struct {
  *
  * @param config Finalized options configuration (from options_builder_build)
  * @param program_name Program name (e.g., "ascii-chat")
- * @param mode_name Mode name (e.g., "server", "client", or NULL for binary-level)
+ * @param mode_name Mode name (e.g., "server", "client", or NULL for
+ * binary-level)
  * @param output_path File path to write man page template to
  * @param brief_description One-line program description
  * @return ASCIICHAT_OK on success, ERROR_USAGE or ERROR_FILE on failure
  *
  * @note Creates or overwrites the file at output_path
  * @note Brief description should be short and start with lowercase
- * @note Man section number is auto-determined (1 for user commands, 5 for files)
+ * @note Man section number is auto-determined (1 for user commands, 5 for
+ * files)
  *
  * @ingroup options
  */
-asciichat_error_t options_config_generate_manpage_template(const options_config_t *config, const char *program_name,
-                                                           const char *mode_name, const char *output_path,
-                                                           const char *brief_description);
+asciichat_error_t options_config_generate_manpage_template(
+    const options_config_t *config, const char *program_name,
+    const char *mode_name, const char *output_path,
+    const char *brief_description);
 
 /**
  * @brief Generate man page template from builder (before build())
@@ -126,9 +141,9 @@ asciichat_error_t options_config_generate_manpage_template(const options_config_
  *
  * @ingroup options
  */
-asciichat_error_t options_builder_generate_manpage_template(options_builder_t *builder, const char *program_name,
-                                                            const char *mode_name, const char *output_path,
-                                                            const char *brief_description);
+asciichat_error_t options_builder_generate_manpage_template(
+    options_builder_t *builder, const char *program_name, const char *mode_name,
+    const char *output_path, const char *brief_description);
 
 /**
  * @brief Generate merged man page template preserving manual content
@@ -155,31 +170,37 @@ asciichat_error_t options_builder_generate_manpage_template(options_builder_t *b
 /**
  * @brief Generate merged man page from options builder and embedded resources
  *
- * Generates a merged man page by combining auto-generated content from the options
- * builder with manual sections from embedded resources. Automatically selects between
- * embedded resources (production builds) and filesystem resources (development builds).
+ * Generates a merged man page by combining auto-generated content from the
+ * options builder with manual sections from embedded resources. Automatically
+ * selects between embedded resources (production builds) and filesystem
+ * resources (development builds).
  *
  * **Resource Loading:**
- * - **Template**: Loads ascii-chat.1.in template from embedded resources or filesystem
- * - **Content**: Loads ascii-chat.1.content sections from embedded resources or filesystem
+ * - **Template**: Loads ascii-chat.1.in template from embedded resources or
+ * filesystem
+ * - **Content**: Loads ascii-chat.1.content sections from embedded resources or
+ * filesystem
  * - **Merging**: Intelligently merges AUTO, MANUAL, and MERGE-marked sections
  *
  * @param config Finalized options configuration
  * @param program_name Program name (e.g., "ascii-chat")
- * @param mode_name Mode name (e.g., "server", "client", or NULL for binary-level)
+ * @param mode_name Mode name (e.g., "server", "client", or NULL for
+ * binary-level)
  * @param output_path Output file path, or NULL to write to stdout
  * @param brief_description One-line program description
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @note If output_path is NULL, writes to stdout
- * @note Resources are loaded automatically from embedded or filesystem based on build type
+ * @note Resources are loaded automatically from embedded or filesystem based on
+ * build type
  *
- * @deprecated The old signature with explicit file paths is no longer supported.
- *             Resources are now loaded automatically from embedded resources.
+ * @deprecated The old signature with explicit file paths is no longer
+ * supported. Resources are now loaded automatically from embedded resources.
  */
-asciichat_error_t options_config_generate_manpage_merged(const options_config_t *config, const char *program_name,
-                                                         const char *mode_name, const char *output_path,
-                                                         const char *brief_description);
+asciichat_error_t options_config_generate_manpage_merged(
+    const options_config_t *config, const char *program_name,
+    const char *mode_name, const char *output_path,
+    const char *brief_description);
 
 /**
  * @brief Parse existing man page template to extract sections
@@ -191,7 +212,8 @@ asciichat_error_t options_config_generate_manpage_merged(const options_config_t 
  *
  * @ingroup options
  */
-parsed_section_t *parse_manpage_sections(const char *filepath, size_t *num_sections);
+parsed_section_t *parse_manpage_sections(const char *filepath,
+                                         size_t *num_sections);
 
 /**
  * @brief Free parsed sections array
@@ -213,26 +235,32 @@ void free_parsed_sections(parsed_section_t *sections, size_t num_sections);
  *
  * @ingroup options
  */
-const parsed_section_t *find_section(const parsed_section_t *sections, size_t num_sections, const char *section_name);
+const parsed_section_t *find_section(const parsed_section_t *sections,
+                                     size_t num_sections,
+                                     const char *section_name);
 
 /**
- * @brief Generate final man page (.1) from template (.1.in) with version substitution and optional content file
+ * @brief Generate final man page (.1) from template (.1.in) with version
+ * substitution and optional content file
  *
  * @param template_path Path to input template (.1.in file)
  * @param output_path Path to output man page (.1 file)
  * @param version_string Version string to substitute for @PROJECT_VERSION@
- * @param content_file_path Optional path to file containing additional content to insert (NULL if none)
+ * @param content_file_path Optional path to file containing additional content
+ * to insert (NULL if none)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @note This performs the same substitution as ConfigureManPage.cmake
- * @note If content_file_path is provided, its content is parsed and merged into appropriate sections
+ * @note If content_file_path is provided, its content is parsed and merged into
+ * appropriate sections
  * @note Only available in debug builds (when NDEBUG is not defined)
  *
  * @ingroup options
  */
 #ifndef NDEBUG
-asciichat_error_t options_config_generate_final_manpage(const char *template_path, const char *output_path,
-                                                        const char *version_string, const char *content_file_path);
+asciichat_error_t options_config_generate_final_manpage(
+    const char *template_path, const char *output_path,
+    const char *version_string, const char *content_file_path);
 #endif
 
 /**
@@ -262,5 +290,11 @@ const char *escape_groff_special(const char *str);
  * @ingroup options
  */
 const char *format_mode_names(option_mode_bitmask_t bitmask);
+
+/** @} */
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

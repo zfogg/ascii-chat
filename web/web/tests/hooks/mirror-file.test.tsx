@@ -11,7 +11,7 @@ vi.mock("../../src/utils/transcodeMedia", () => ({
   transcodeMedia: backend.transcode,
 }));
 vi.mock("../../src/utils/playMedia", () => ({ playMedia: backend.play }));
-vi.mock("@ascii-chat/shared/hooks", () => ({
+vi.mock("ascii-chat/video", () => ({
   useCanvasCapture: () => ({ captureFrame: backend.capture }),
 }));
 
@@ -65,7 +65,7 @@ test("video selection replaces camera, keeps audio enabled, and releases resourc
   await act(() =>
     result.current.start(
       new File(["video"], "tone.mp4", { type: "video/mp4" }),
-    ),
+    )
   );
   expect(options.cancelStart).toHaveBeenCalled();
   expect(options.stopWebcam).toHaveBeenCalled();
@@ -79,6 +79,7 @@ test("video selection replaces camera, keeps audio enabled, and releases resourc
     expect.any(AbortSignal),
     expect.any(Function),
     true,
+    undefined,
   );
   act(() => result.current.stop());
   expect(URL.revokeObjectURL).toHaveBeenCalledOnce();
@@ -98,6 +99,7 @@ test("AVI uses conversion with audio even if the browser might accept its video 
     expect.any(AbortSignal),
     expect.any(Function),
     false,
+    undefined,
   );
   expect(backend.play).toHaveBeenCalledOnce();
   expect(URL.revokeObjectURL).toHaveBeenCalledOnce();
@@ -169,9 +171,7 @@ test("PNG uses image decoding and does not call video playback", async () => {
     },
   );
   const { result, canvas } = setup();
-  await act(() =>
-    result.current.start(new File(["png"], "still.png", { type: "image/png" })),
-  );
+  await act(() => result.current.start(new File(["png"], "still.png", { type: "image/png" })));
   expect(result.current.kind).toBe("image");
   expect(canvas.width).toBe(640);
   expect(canvas.height).toBe(360);

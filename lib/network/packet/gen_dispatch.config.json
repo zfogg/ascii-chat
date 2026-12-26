@@ -1,0 +1,10 @@
+{
+  "header": "../../../include/ascii-chat/network/packet/types.h",
+  "prefix": "CLIENT_",
+  "table_size": 32,
+  "table_name": "g_client_dispatch_hash",
+  "handler_array": "g_client_dispatch_handlers",
+  "handler_typedef": "client_packet_handler_t",
+  "entry_typedef": "client_dispatch_entry_t",
+  "routes": "legacy"
+}

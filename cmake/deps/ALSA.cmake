@@ -6,76 +6,85 @@
 # For musl builds: Built from source
 # For native builds: Uses system package manager
 #
-# Outputs (variables set by this file):
-#   - ALSA_LIBRARIES: ALSA libraries to link (PARENT_SCOPE)
-#   - ALSA_INCLUDE_DIRS: ALSA include directories (PARENT_SCOPE)
+# Output:
+#   - alsa: canonical interface target
 # =============================================================================
 
-# Musl build: Build from source in MuslDependencies.cmake
+# Keep ALSA's Autotools graph and installation in the platform cache.
 if(USE_MUSL)
-    message(STATUS "Configuring ${BoldBlue}ALSA${ColorReset} from source (musl)...")
-
-    include(ExternalProject)
-
-    set(ALSA_PREFIX "${MUSL_DEPS_DIR_STATIC}/alsa-lib")
-    set(ALSA_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/alsa-lib-build")
-
-    # Only add external project if library doesn't exist
-    if(NOT EXISTS "${ALSA_PREFIX}/lib/libasound.a")
-        message(STATUS "  ALSA library not found in cache, will build from source")
-        ExternalProject_Add(alsa-lib-musl
-            URL https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.12.tar.bz2
-            URL_HASH SHA256=4868cd908627279da5a634f468701625be8cc251d84262c7e5b6a218391ad0d2
-            DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-            PREFIX ${ALSA_BUILD_DIR}
-            STAMP_DIR ${ALSA_BUILD_DIR}/stamps
-            UPDATE_DISCONNECTED 1
-            BUILD_ALWAYS 0
-            CONFIGURE_COMMAND env CC=${MUSL_GCC} REALGCC=${REAL_GCC} CFLAGS=${MUSL_KERNEL_CFLAGS} <SOURCE_DIR>/configure --host=x86_64-linux-gnu --prefix=${ALSA_PREFIX} --enable-static --disable-shared --disable-maintainer-mode
-            BUILD_COMMAND env REALGCC=${REAL_GCC} CFLAGS=-fPIC make -j
-            INSTALL_COMMAND make install
-            BUILD_BYPRODUCTS ${ALSA_PREFIX}/lib/libasound.a
-            LOG_DOWNLOAD TRUE
-            LOG_CONFIGURE TRUE
-            LOG_BUILD TRUE
-            LOG_INSTALL TRUE
-            LOG_OUTPUT_ON_FAILURE TRUE
-        )
-    else()
-        message(STATUS "  ${BoldBlue}ALSA${ColorReset} library found in cache: ${BoldMagenta}${ALSA_PREFIX}/lib/libasound.a${ColorReset}")
-        # Create a dummy target so dependencies can reference it
-        add_custom_target(alsa-lib-musl)
-    endif()
-
-    # Set ALSA variables for PortAudio to find
-    set(ALSA_LIBRARIES "${ALSA_PREFIX}/lib/libasound.a")
-    set(ALSA_INCLUDE_DIRS "${ALSA_PREFIX}/include")
-
-    return()
+  include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
+  set(ALSA_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/alsa-lib/install")
+  file(MAKE_DIRECTORY "${ALSA_PREFIX}/include")
+  dependency_cache_declare(
+    alsa-lib
+    URL
+    https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.12.tar.bz2
+    URL_HASH
+    SHA256=4868cd908627279da5a634f468701625be8cc251d84262c7e5b6a218391ad0d2
+    DOWNLOAD_EXTRACT_TIMESTAMP
+    TRUE)
+  fetchcontent_getproperties(alsa-lib)
+  if(NOT alsa-lib_POPULATED)
+    dependency_cache_populate(alsa-lib)
+  endif()
+  set(ALSACACHE_PREFIX "${ALSA_PREFIX}")
+  set(ALSACACHE_CC "${ASCIICHAT_CLANG_EXECUTABLE}")
+  set(ALSACACHE_CFLAGS
+      "-fPIC -isystem ${MUSL_INCLUDE_DIR} ${MUSL_KERNEL_CFLAGS}")
+  if(ALSACACHE_CC MATCHES "clang" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
+    string(PREPEND ALSACACHE_CFLAGS "-nostdlibinc ")
+    string(APPEND ALSACACHE_CFLAGS " ${ASCIICHAT_MUSL_TARGET_FLAG}")
+  endif()
+  set(ALSACACHE_LDFLAGS "${MUSL_DEP_LDFLAGS}")
+  set(ALSACACHE_HOST "${MUSL_TARGET}")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" ALSACACHE_INTEGRATION_ID)
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  asciichat_cached_child_library(
+    alsa-lib
+    "${CMAKE_CURRENT_LIST_DIR}/alsa-lib"
+    "${alsa-lib_SOURCE_DIR}"
+    ALSA_SOURCE_DIR
+    alsa-cache
+    alsa
+    asound
+    _alsa_child_binary)
+  target_include_directories(alsa INTERFACE "${ALSA_PREFIX}/include")
+  find_package(Threads REQUIRED)
+  target_link_libraries(alsa INTERFACE Threads::Threads ${CMAKE_DL_LIBS} rt m)
+  add_custom_target(alsa-musl)
+  add_dependencies(alsa-musl alsa-lib-build)
+  set(_asciichat_alsa_libraries "${ALSA_PREFIX}/lib/libasound.a")
+  set(_asciichat_alsa_include_dirs "${ALSA_PREFIX}/include")
+  return()
 endif()
 
 # Non-musl builds: Use system package manager
 if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
-    # Linux/BSD: Use system package managers
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(ALSA alsa REQUIRED)
+  # Linux/BSD: Use system package managers
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(_asciichat_alsa alsa REQUIRED)
 
-    set(ALSA_LIBRARIES ${ALSA_LDFLAGS})
-    set(ALSA_INCLUDE_DIRS ${ALSA_INCLUDE_DIRS})
+  if(NOT TARGET alsa)
+    add_library(alsa INTERFACE)
+    target_link_libraries(alsa INTERFACE ${_asciichat_alsa_LDFLAGS})
+    target_include_directories(alsa INTERFACE ${_asciichat_alsa_INCLUDE_DIRS})
+  endif()
 
-    message(STATUS "${BoldGreen}✓${ColorReset} ALSA: ${ALSA_LDFLAGS}")
+  message(STATUS "${BoldGreen}✓${ColorReset} ALSA: ${_asciichat_alsa_LDFLAGS}")
 
 elseif(APPLE OR EMSCRIPTEN)
-    # ALSA is Linux-only and is not used by the browser audio path.
-    message(STATUS "${BoldYellow}⚠${ColorReset} ALSA is Linux-only, skipping for this platform")
-    set(ALSA_LIBRARIES "")
-    set(ALSA_INCLUDE_DIRS "")
+  # ALSA is Linux-only and is not used by the browser audio path.
+  message(
+    STATUS
+      "${BoldYellow}⚠${ColorReset} ALSA is Linux-only, skipping for this platform"
+  )
 
 elseif(WIN32)
-    message(STATUS "${BoldYellow}⚠${ColorReset} ALSA is Linux/macOS only, skipping for Windows")
-    set(ALSA_LIBRARIES "")
-    set(ALSA_INCLUDE_DIRS "")
+  message(
+    STATUS
+      "${BoldYellow}⚠${ColorReset} ALSA is Linux/macOS only, skipping for Windows"
+  )
 
 else()
-    message(FATAL_ERROR "Unsupported platform for ALSA")
+  message(FATAL_ERROR "Unsupported platform for ALSA")
 endif()

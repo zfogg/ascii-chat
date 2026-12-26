@@ -38,7 +38,7 @@ bun install
 bun run type-check
 
 # Formatting check
-bun run format:check
+dprint check .
 
 # Linting
 bun run lint
@@ -92,10 +92,10 @@ All tools use **Bun** instead of npm:
 
 ```bash
 # Format code (write)
-bun run format
+dprint fmt .
 
 # Check formatting without writing
-bun run format:check
+dprint check .
 
 # Lint with ESLint (0 warnings allowed)
 bun run lint
@@ -105,7 +105,7 @@ bun run type-check
 
 # Run all checks (format, lint, type)
 cd web/web.ascii-chat.com
-bun run build  # Runs all checks + WASM + vite build
+bun run build # Runs all checks + WASM + vite build
 ```
 
 **Script Breakdown** (from package.json):
@@ -114,8 +114,8 @@ bun run build  # Runs all checks + WASM + vite build
 - `build` - Full production build via scripts/build.sh
 - `preview` - Preview production build locally
 - `type-check` - TypeScript type checking
-- `format` - Prettier reformat (all files)
-- `format:check` - Prettier check without changes
+- `format` - Run dprint on app files
+- `format:check` - Check app formatting with dprint
 - `lint` - ESLint with max-warnings=0 (no warnings allowed)
 - `test` - Vitest in watch mode
 - `test:unit` - Vitest single run
@@ -133,7 +133,7 @@ bun run build  # Runs all checks + WASM + vite build
 The `bun run build` command executes `scripts/build.sh` which:
 
 1. Runs TypeScript type checking
-2. Runs Prettier format check
+2. Checks formatting with dprint
 3. Runs ESLint (0 warnings allowed)
 4. Builds WASM modules (skipped if emscripten unavailable)
 5. Runs Vite build to dist/
@@ -147,7 +147,7 @@ The `bun run build` command executes `scripts/build.sh` which:
 The core ascii-chat C code (mirror and client modes) is compiled to WebAssembly using Emscripten. This allows:
 
 - Video processing in the browser
-- Crypto operations (X25519, XSalsa20-Poly1305)
+- Crypto operations (X25519, XChaCha20-Poly1305)
 - Packet protocol handling
 - All with minimal JavaScript overhead
 
@@ -170,7 +170,7 @@ bun run wasm:clean
 
 **Build locations:**
 
-- Source: `src/web/mirror.c`, `src/web/client.c`
+- Source: `src/web/mirror.c`, `lib/network/browser/client.c`
 - Output: `src/wasm/dist/mirror_web.js`, `src/wasm/dist/client_web.js`, `.wasm` files
 - CMake config: Root `CMakeLists.txt` with `mirror-web` and `client-web` targets
 
@@ -321,11 +321,10 @@ web.ascii-chat.com/
   - `@wasm/*` → `./public/wasm/*`
 - **Target**: Based on base config
 
-### Prettier
+### Formatting with dprint
 
-- **Config**: Uses workspace root `.prettierrc`
-- **Ignore file**: `.prettierignore` (ignores WASM dist)
-- **Command**: `bun run format` or `bun run format:check`
+- The repository root `dprint.json` defines formatting and excludes generated WASM.
+- From this directory, run `dprint fmt .` or `dprint check .`.
 
 ### ESLint (eslint.config.js)
 
@@ -417,7 +416,7 @@ If using git hooks from `../../git-hooks/pre-commit`:
 Hooks run before each commit:
 
 - TypeScript type checking
-- Prettier formatting check
+- dprint formatting check
 - ESLint linting
 - WASM compilation
 

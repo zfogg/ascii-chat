@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup network
+ */
+
+/**
  * @defgroup network Network Module
  * @ingroup module_network
  * @brief 🌐 Core network I/O operations with timeout support
  *
- * @file network/network.h
  * @brief 🌐 Core network I/O operations with timeout support
- * @ingroup network
- * @addtogroup network
  * @{
  *
  * This module provides fundamental network I/O operations including socket
@@ -74,9 +76,14 @@
 
 #pragma once
 
-#include "../os/socket.h"
 #include "../tests/test_env.h"
+#include <ascii-chat/asciichat_errno.h>
+#include <libplatform/socket.h>
 #include <sys/types.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @name Network Timeout Constants
@@ -115,9 +122,10 @@
  * @brief Receive timeout in seconds (1 second)
  *
  * Reduced to 1 second to allow snapshot mode to check elapsed time frequently
- * and exit cleanly when snapshot_delay expires. With the longer 30-second timeout,
- * clients in snapshot mode would block waiting for data and miss their snapshot
- * window. The 1-second timeout balances responsiveness with network latency tolerance.
+ * and exit cleanly when snapshot_delay expires. With the longer 30-second
+ * timeout, clients in snapshot mode would block waiting for data and miss their
+ * snapshot window. The 1-second timeout balances responsiveness with network
+ * latency tolerance.
  *
  * @ingroup network
  */
@@ -227,7 +235,8 @@
  *
  * @ingroup network
  */
-ssize_t send_with_timeout(socket_t sockfd, const void *data, size_t len, uint64_t timeout_ns);
+ssize_t send_with_timeout(socket_t sockfd, const void *data, size_t len,
+                          uint64_t timeout_ns);
 
 /**
  * @brief Receive data with timeout
@@ -248,7 +257,8 @@ ssize_t send_with_timeout(socket_t sockfd, const void *data, size_t len, uint64_
  *
  * @ingroup network
  */
-ssize_t recv_with_timeout(socket_t sockfd, void *buf, size_t len, uint64_t timeout_ns);
+ssize_t recv_with_timeout(socket_t sockfd, void *buf, size_t len,
+                          uint64_t timeout_ns);
 
 /**
  * @brief Accept connection with timeout
@@ -268,7 +278,8 @@ ssize_t recv_with_timeout(socket_t sockfd, void *buf, size_t len, uint64_t timeo
  *
  * @ingroup network
  */
-int accept_with_timeout(socket_t listenfd, struct sockaddr *addr, socklen_t *addrlen, uint64_t timeout_ns);
+int accept_with_timeout(socket_t listenfd, struct sockaddr *addr,
+                        socklen_t *addrlen, uint64_t timeout_ns);
 
 /**
  * @brief Connect to server with timeout
@@ -283,12 +294,13 @@ int accept_with_timeout(socket_t listenfd, struct sockaddr *addr, socklen_t *add
  *
  * @note Uses platform-specific connection timeout mechanism (select/poll).
  *
- * @note Returns false on timeout or connection failure. Use network_error_string()
- *       to get human-readable error description.
+ * @note Returns false on timeout or connection failure. Use
+ * network_error_string() to get human-readable error description.
  *
  * @ingroup network
  */
-bool connect_with_timeout(socket_t sockfd, const struct sockaddr *addr, socklen_t addrlen, int timeout_seconds);
+bool connect_with_timeout(socket_t sockfd, const struct sockaddr *addr,
+                          socklen_t addrlen, int timeout_seconds);
 
 /** @} */
 
@@ -360,10 +372,11 @@ asciichat_error_t set_socket_nonblocking(socket_t sockfd);
  * - TCP_NODELAY: enabled (disables Nagle's algorithm)
  *
  * BEHAVIOR:
- * Attempts to set all three socket options independently. Individual failures are
- * logged as warnings but do not prevent attempting other options. This ensures
- * TCP_NODELAY is always set even if buffer size configuration fails (common on
- * systems with strict limits). Only returns error if ALL options fail.
+ * Attempts to set all three socket options independently. Individual failures
+ * are logged as warnings but do not prevent attempting other options. This
+ * ensures TCP_NODELAY is always set even if buffer size configuration fails
+ * (common on systems with strict limits). Only returns error if ALL options
+ * fail.
  *
  * @note Large buffers prevent packet loss during frame bursts
  * @note TCP_NODELAY ensures frames are sent immediately without buffering
@@ -398,3 +411,7 @@ const char *network_error_string();
 /** @} */ /* Error Reporting Functions */
 
 /** @} */ /* network */
+
+#ifdef __cplusplus
+}
+#endif

@@ -15,8 +15,8 @@ export default function KnownHostsSection() {
       <p className="text-gray-300 mb-6">
         ascii-chat tracks server identities with an SSH-style{" "}
         <strong className="text-teal-300">Trust-On-First-Use (TOFU)</strong>{" "}
-        model. The first time you connect to a server, its public key is saved.
-        Subsequent connections verify the key hasn't changed.
+        model. The first time you connect to a server, its public key is saved. Subsequent connections verify the key
+        hasn't changed.
       </p>
 
       <div className="space-y-6">
@@ -43,8 +43,7 @@ export default function KnownHostsSection() {
             </div>
           </div>
           <p className="text-gray-300 text-sm mt-3">
-            This file is created automatically on first connection. It's
-            readable and editable as plain text.
+            This file is created automatically on first connection. It's readable and editable as plain text.
           </p>
         </div>
 
@@ -61,8 +60,7 @@ export default function KnownHostsSection() {
             >
               ascii-chat(5) KNOWN_HOSTS_FORMAT
             </TrackedLink>{" "}
-            man page for the full file format specification, including IPv6
-            bracket notation and example entries.
+            man page for the full file format specification, including IPv6 bracket notation and example entries.
           </p>
         </div>
 
@@ -73,8 +71,7 @@ export default function KnownHostsSection() {
           <ol className="list-decimal list-inside space-y-2 text-gray-300">
             <li>
               <strong className="text-cyan-400">First Connection:</strong>{" "}
-              Server's key is saved to known_hosts automatically. Connection
-              proceeds.
+              Server's key is saved to known_hosts automatically. Connection proceeds.
             </li>
             <li>
               <strong className="text-purple-400">
@@ -83,8 +80,7 @@ export default function KnownHostsSection() {
               Client checks if the server's key matches the saved key.
             </li>
             <li>
-              <strong className="text-teal-400">Key Matches:</strong> Connection
-              proceeds silently.
+              <strong className="text-teal-400">Key Matches:</strong> Connection proceeds silently.
             </li>
             <li>
               <strong className="text-pink-400">Key Mismatch:</strong>{" "}
@@ -100,7 +96,8 @@ export default function KnownHostsSection() {
           <p className="text-gray-300 mb-3">
             If a server's key changes, you'll see a warning like:
           </p>
-          <CodeBlock language="text">{`@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+          <CodeBlock language="text">
+            {`@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!    @
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -111,7 +108,8 @@ The server's key has changed:
   Expected: a1b2c3d4...
   Received: 9f8e7d6c...
 
-Connection refused. Remove the old key from known_hosts to continue.`}</CodeBlock>
+Connection refused. Remove the old key from known_hosts to continue.`}
+          </CodeBlock>
         </div>
 
         <div className="bg-gray-900/50 border border-pink-900/30 rounded-lg p-6">
@@ -119,9 +117,8 @@ Connection refused. Remove the old key from known_hosts to continue.`}</CodeBloc
             🔧 What to Do When Keys Change
           </Heading>
           <p className="text-gray-300 mb-4">
-            Key changes happen for legitimate reasons (server reinstalled, key
-            rotated) and malicious reasons (MITM attack). Verify before
-            proceeding.
+            Key changes happen for legitimate reasons (server reinstalled, key rotated) and malicious reasons (MITM
+            attack). Verify before proceeding.
           </p>
 
           <div className="space-y-4">
@@ -131,12 +128,10 @@ Connection refused. Remove the old key from known_hosts to continue.`}</CodeBloc
               </Heading>
               <ul className="list-disc list-inside space-y-1 text-gray-300 text-sm ml-4">
                 <li>
-                  Contact the server administrator through a different channel
-                  (phone, Signal, etc.)
+                  Contact the server administrator through a different channel (phone, Signal, etc.)
                 </li>
                 <li>
-                  Ask them to confirm they changed keys or reinstalled the
-                  server
+                  Ask them to confirm they changed keys or reinstalled the server
                 </li>
                 <li>
                   Verify the new key fingerprint matches what they provide
@@ -153,13 +148,14 @@ Connection refused. Remove the old key from known_hosts to continue.`}</CodeBloc
                 <code className="text-teal-400 bg-gray-950 px-2 py-1 rounded">
                   ~/.config/ascii-chat/known_hosts
                 </code>{" "}
-                in a text editor and delete the line for that IP:port
-                combination:
+                in a text editor and delete the line for that IP:port combination:
               </p>
-              <CodeBlock language="text">{`# Before (remove this line):
+              <CodeBlock language="text">
+                {`# Before (remove this line):
 192.168.1.100:27015 x25519 a1b2c3d4... old-key
 
-# After (line deleted):`}</CodeBlock>
+# After (line deleted):`}
+              </CodeBlock>
               <p className="text-gray-300 text-sm mt-2">
                 Alternatively, delete the entire file to remove all known hosts:{" "}
                 <code className="text-pink-400 bg-gray-950 px-2 py-1 rounded">
@@ -173,8 +169,7 @@ Connection refused. Remove the old key from known_hosts to continue.`}</CodeBloc
                 Step 3: Reconnect
               </Heading>
               <p className="text-gray-300 text-sm">
-                Connect again. The new key will be saved automatically (TOFU
-                model).
+                Connect again. The new key will be saved automatically (TOFU model).
               </p>
             </div>
           </div>
@@ -192,8 +187,7 @@ Connection refused. Remove the old key from known_hosts to continue.`}</CodeBloc
             to skip known hosts checks.
           </p>
           <p className="text-red-300 font-semibold mb-2">
-            ⚠️ This turns off MITM protection. Anyone can intercept your
-            connection.
+            ⚠️ This turns off MITM protection. Anyone can intercept your connection.
           </p>
           <p className="text-gray-300 text-sm">
             Only use this for local testing. See the{" "}

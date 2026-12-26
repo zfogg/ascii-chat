@@ -1,8 +1,8 @@
+import { cameraRateStore } from "ascii-chat/capture/cameraRate";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
-import { cameraRateStore } from "../../../packages/shared/src/capture/cameraRate";
-import type { BinarySettingsConfig } from "../components";
-import { useUrlState } from "./useUrlState";
+import type { AsciiChatSettingsState } from "../components";
 import { useCameraExposure } from "./useCameraExposure";
+import { useUrlState } from "./useUrlState";
 
 export function effectiveCameraFps(
   preference: string,
@@ -15,8 +15,8 @@ export function effectiveCameraFps(
 }
 
 export function useCameraFrameRate(
-  settings: BinarySettingsConfig,
-  setSettings: (value: BinarySettingsConfig) => void,
+  settings: AsciiChatSettingsState,
+  setSettings: (value: AsciiChatSettingsState) => void,
   enabled: boolean,
 ) {
   const rate = useSyncExternalStore(

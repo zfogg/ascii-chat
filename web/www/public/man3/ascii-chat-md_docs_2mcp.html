@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2mcp(3)</title>
   </head>
@@ -137,25 +137,28 @@ ascii-chat --log-level debug --grep 'MCP|render' mcp-server --transport http --s
           </li>
           <li>
             render_visualization: visualization is waveform or fft; optional
-            <b>Audio</b><b> selects </b>{ &quot;type&quot;: &quot;test&quot; }<b>
-              (default), </b
-            >{ &quot;type&quot;: &quot;file&quot;, &quot;path&quot;:
+            <b>Audio</b><b> selects </b>{ &quot;type&quot;: &quot;test&quot; }<b
+            >
+              (default),
+            </b>{ &quot;type&quot;: &quot;file&quot;, &quot;path&quot;:
             &quot;...&quot; }<b>, </b>{ &quot;type&quot;: &quot;file&quot;,
             &quot;data_base64&quot;: &quot;...&quot;, &quot;mime_type&quot;:
             &quot;audio/wav&quot; }<b>, </b>{ &quot;type&quot;: &quot;url&quot;,
             &quot;url&quot;: &quot;...&quot; }<b>, or local </b>{
-            &quot;type&quot;: &quot;microphone&quot; }<b> with top-level </b
-            >audio_device: 0<b> and optional </b>volume<b> (0-1). Supplying </b
-            >audio_device<b> or </b>volume<b>
+            &quot;type&quot;: &quot;microphone&quot; }<b>
+              with top-level
+            </b>audio_device: 0<b> and optional </b>volume<b>
+              (0-1). Supplying
+            </b>audio_device<b> or </b>volume<b>
               without an audio source selects microphone input. Both fields are
-              unavailable with </b
-            >--server<b>.</b>
+              unavailable with
+            </b>--server<b>.</b>
           </li>
         </ul>
         <p class="Pp">
           Rendering tools accept <b>Options Module</b><b>, </b>timeout_ms<b>
-            (1000&#x2013;60000, default 45000), and a local-only optional </b
-          >output_path<b>.</b>
+            (1000&#x2013;60000, default 45000), and a local-only optional
+          </b>output_path<b>.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
@@ -193,16 +196,15 @@ ascii-chat --log-level debug --grep 'MCP|render' mcp-server --transport http --s
         <p class="Pp"></p>
         <p class="Pp">
           The shared option schema is generated from the CLI registry through an
-          explicit exposure table in <b>src/mcp-server/request.c</b
-          ><b> and the shared </b><b>lib/options/json.c</b
-          ><b>
+          explicit exposure table in <b>src/mcp-server/request.c</b><b>
+            and the shared
+          </b><b>lib/options/json.c</b><b>
             adapter. It covers palette/characters, color/filter/render mode,
             dimensions, transforms, effects, FPS, snapshot/delay, seek/loop,
             test pattern/audio, audio processing, and render styling. Local mode
             additionally exposes custom render fonts and yt-dlp options.
             Unsupported/unknown arguments are rejected, including arguments
-            hidden from the hosted schema.</b
-          >
+            hidden from the hosted schema.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -219,8 +221,7 @@ ascii-chat --log-level debug --grep 'MCP|render' mcp-server --transport http --s
       <section class="Sh">
         <h1 class="Sh" id="Saved_images_and_videos">
           <a class="permalink" href="#Saved_images_and_videos"
-            >Saved images and videos</a
-          >
+          >Saved images and videos</a>
         </h1>
         <p class="Pp">
           Video output automatically chooses a font size to keep large
@@ -263,14 +264,11 @@ ascii-chat --log-level debug --grep 'MCP|render' mcp-server --transport http --s
         <p class="Pp">
           Results contain content text plus structuredContent with ascii,
           elapsed_ms, and saved_files. Decoder/render errors use isError:
-          <b>true</b
-          ><b
-            >; JSON-RPC errors cover malformed protocol requests. Each render is
-            isolated in a child mirror process with an explicit environment and
-            no user/system configuration. The parent handles deadlines, output
-            limits, and local cancellation while keeping its transport
-            responsive.</b
-          >
+          <b>true</b><b>; JSON-RPC errors cover malformed protocol requests.
+            Each render is isolated in a child mirror process with an explicit
+            environment and no user/system configuration. The parent handles
+            deadlines, output limits, and local cancellation while keeping its
+            transport responsive.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -326,8 +324,7 @@ tool_timeout_sec = 70</pre>
       <section class="Sh">
         <h1 class="Sh" id="Claude_Code_connection">
           <a class="permalink" href="#Claude_Code_connection"
-            >Claude Code connection</a
-          >
+          >Claude Code connection</a>
         </h1>
         <p class="Pp">
           To replace the shared HTTP entry in .mcp.json with a client-managed

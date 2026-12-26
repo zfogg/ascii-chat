@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>thread.c(3)</title>
   </head>
@@ -87,8 +87,7 @@
             int <b>mutex_init</b> (<b>mutex_t</b> *mutex, const char *name)
             <br />
             Initialize a mutex with a name. int <b>mutex_destroy</b> (<b
-              >mutex_t</b
-            >
+            >mutex_t</b>
             *mutex)
             <br />
             Destroy a mutex. int <b>mutex_lock_impl</b> (<b>mutex_t</b> *mutex)
@@ -106,8 +105,7 @@
             *arg)
             <br />
             Create a new named thread. int <b>thread_join</b> (<b
-              >asciichat_thread_t</b
-            >
+            >asciichat_thread_t</b>
             *thread, void **retval)
             <br />
             Wait for a thread to complete (blocking). int
@@ -118,13 +116,11 @@
             <b>asciichat_thread_t</b> <b>thread_self</b> (void)
             <br />
             Get the current thread's ID. int <b>thread_equal</b> (<b
-              >asciichat_thread_t</b
-            >
+            >asciichat_thread_t</b>
             t1, <b>asciichat_thread_t</b> t2)
             <br />
             Compare two thread IDs for equality. int <b>rwlock_init</b> (<b
-              >rwlock_t</b
-            >
+            >rwlock_t</b>
             *rwlock, const char *name)
             <br />
             Initialize a read-write lock with a name. int
@@ -132,8 +128,7 @@
             *rwlock)
             <br />
             Destroy a read-write lock. int <b>rwlock_rdlock_impl</b> (<b
-              >rwlock_t</b
-            >
+            >rwlock_t</b>
             *rwlock)
             <br />
             Acquire a read lock (implementation function).
@@ -165,18 +160,15 @@
             key)
             <br />
             Delete a thread-local storage key. void * <b>ascii_tls_get</b> (<b
-              >tls_key_t</b
-            >
+            >tls_key_t</b>
             key)
             <br />
             Get thread-local value for a key. int <b>ascii_tls_set</b> (<b
-              >tls_key_t</b
-            >
+            >tls_key_t</b>
             key, void *value)
             <br />
             Set thread-local value for a key. int <b>thread_join_timeout</b> (<b
-              >asciichat_thread_t</b
-            >
+            >asciichat_thread_t</b>
             *thread, void **retval, <b>uint64_t</b>
             timeout_ns)
             <br />
@@ -218,8 +210,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Threading abstraction for WASM/Emscripten using pthreads.
@@ -231,14 +222,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_void_">
-            <a class="permalink" href="#typedef_void_"
-              >typedef void <b>thread_pool_t</b></a
-            >
+            <a class="permalink" href="#typedef_void_">typedef void <b
+              >thread_pool_t</b></a>
           </h2>
           <p class="Pp">
             Definition at line <b>142</b> of file <b>wasm/thread.c</b>.
@@ -248,8 +237,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -276,8 +264,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_thread_pool_destroy_(">
             <a class="permalink" href="#void_thread_pool_destroy_("
-              >void thread_pool_destroy (<b>thread_pool_t</b> * pool)</a
-            >
+            >void thread_pool_destroy (<b>thread_pool_t</b> * pool)</a>
           </h2>
           <p class="Pp">
             Destroy a thread pool. Stops all threads (if not already stopped),

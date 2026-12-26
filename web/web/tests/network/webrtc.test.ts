@@ -1,26 +1,40 @@
-import { describe, it, expect, vi } from "vite-plus/test";
+import { AcdsType, parseSignal, signalPacket } from "ascii-chat/network/acdsProtocol";
+import { WebRTCBridge } from "ascii-chat/network/WebRTCBridge";
+import { type DiscoveryOptions, discoveryRTCConfiguration, WebRTCSession } from "ascii-chat/network/WebRTCSession";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
-import { WebRTCBridge } from "../../src/network/WebRTCBridge";
-import {
-  discoveryRTCConfiguration,
-  WebRTCSession,
-  type DiscoveryOptions,
-} from "../../src/network/WebRTCSession";
-import {
-  AcdsType,
-  parseSignal,
-  signalPacket,
-} from "../../src/network/acdsProtocol";
 
-vi.mock("../../src/wasm/client", async (original) => ({
+vi.mock("ascii-chat/network/client", async (original) => ({
   ...(await original<typeof import("../../src/wasm/client")>()),
-  serializePacket(type: number, payload: Uint8Array) {
-    const bytes = new Uint8Array(22 + payload.length);
-    const view = new DataView(bytes.buffer);
-    view.setUint16(8, type, false);
-    view.setUint32(10, payload.length, false);
-    bytes.set(payload, 22);
-    return bytes;
+  processClientEvent(event: Record<string, unknown>) {
+    if (event["type"] === "send-packet") {
+      const payload = event["payload"] as Uint8Array;
+      const bytes = new Uint8Array(22 + payload.length);
+      const view = new DataView(bytes.buffer);
+      view.setUint16(8, event["packetType"] as number, false);
+      view.setUint32(10, payload.length, false);
+      bytes.set(payload, 22);
+      return { code: 0, state: ConnectionState.CONNECTED, bytes };
+    }
+    if (event["type"] === "receive-transport-packet") {
+      const bytes = event["packet"] as Uint8Array;
+      const view = new DataView(
+        bytes.buffer,
+        bytes.byteOffset,
+        bytes.byteLength,
+      );
+      return {
+        code: 0,
+        state: ConnectionState.CONNECTED,
+        packet: {
+          type: view.getUint16(8, false),
+          length: view.getUint32(10, false),
+          client_id: view.getUint32(18, false),
+          crc32: view.getUint32(14, false),
+        },
+      };
+    }
+    throw new Error(`Unexpected client event: ${String(event["type"])}`);
   },
 }));
 
@@ -33,7 +47,7 @@ const signalingHarness = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../src/network/ClientConnection", () => ({
+vi.mock("ascii-chat/network/ClientConnection", () => ({
   ClientConnection: class {
     private stateCallback: ((state: number) => void) | null = null;
     private packetCallback:
@@ -73,9 +87,8 @@ vi.mock("../../src/network/ClientConnection", () => ({
   },
 }));
 
-vi.mock("../../src/network/DiscoveryProtocol", async () => {
-  const { SessionRejectedError } =
-    await import("../../src/network/acdsProtocol");
+vi.mock("ascii-chat/network/DiscoveryProtocol", async () => {
+  const { SessionRejectedError } = await import("ascii-chat/network/acdsProtocol");
   return {
     DiscoveryProtocol: class {
       constructor(private send: (type: number, payload: Uint8Array) => void) {}
@@ -153,14 +166,12 @@ describe("Discovery connection settings", () => {
     });
   });
   it("rejects incomplete overrides instead of mixing credential sources", () => {
-    expect(() =>
-      discoveryRTCConfiguration({ ...options, turnUsername: "custom" }, joined),
-    ).toThrow("both TURN");
+    expect(() => discoveryRTCConfiguration({ ...options, turnUsername: "custom" }, joined)).toThrow("both TURN");
     expect(() =>
       discoveryRTCConfiguration(
         { ...options, turnCredential: "custom" },
         joined,
-      ),
+      )
     ).toThrow("both TURN");
   });
   it("keeps STUN when TURN lacks credentials and fails clearly for relay only", () => {
@@ -180,7 +191,7 @@ describe("Discovery connection settings", () => {
           iceTransportPolicy: "relay",
         },
         joined,
-      ),
+      )
     ).toThrow("Relay only requires");
   });
   it("uses explicit TURN credentials ahead of discovery credentials", () => {
@@ -453,8 +464,9 @@ describe("WebRTC ACIP framing", () => {
       bytes.slice(0, 8),
       bytes.slice(8, 20000),
       bytes.slice(20000),
-    ])
+    ]) {
       dc.onmessage!({ data: chunk.buffer } as MessageEvent<ArrayBuffer>);
+    }
     expect(received.mock.calls.map((call) => call[0])).toEqual([first, second]);
     expect(failure).not.toHaveBeenCalled();
   });
@@ -554,7 +566,7 @@ describe("handoff with queued media", () => {
       getBufferedAmount: () => buffered,
       close: vi.fn(),
     });
-    Reflect.set(session, "peerCrypto", oldCrypto);
+    Reflect.set(session, "securitySession", oldCrypto);
     session.sendPacket(PacketType.IMAGE_FRAME, new Uint8Array(8));
     expect(session.getBufferedAmount()).toBeGreaterThan(buffered);
     const oldQueue = Reflect.get(session, "outbound");
@@ -568,7 +580,7 @@ describe("handoff with queued media", () => {
       getBufferedAmount: () => 0,
       close: vi.fn(),
     });
-    Reflect.set(session, "peerCrypto", nextCrypto);
+    Reflect.set(session, "securitySession", nextCrypto);
     expect(session.needsKeyframe(PacketType.IMAGE_FRAME_H264)).toBe(true);
     session.sendPacket(
       PacketType.IMAGE_FRAME_H264,
@@ -621,14 +633,14 @@ it("retains signaling after the audio congestion deadline and bounds successor r
   const media = session as unknown as {
     state: ConnectionState;
     bridge: object;
-    peerCrypto: object;
+    securitySession: object;
   };
   const bridgeClosed = vi.fn(),
     cryptoClosed = vi.fn();
   media.state = ConnectionState.CONNECTED;
   // Fill the bounded reliable wire window so admitted audio must remain queued.
   media.bridge = { getBufferedAmount: () => 256 * 1024, close: bridgeClosed };
-  media.peerCrypto = { sendPacket: vi.fn(), close: cryptoClosed };
+  media.securitySession = { sendPacket: vi.fn(), close: cryptoClosed };
   try {
     session.sendPacket(PacketType.AUDIO_OPUS_BATCH, new Uint8Array(32));
     await vi.advanceTimersByTimeAsync(5004);

@@ -1,5 +1,10 @@
 /**
- * @file log/colorize.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
  * @brief Log message colorization for terminal output
  *
@@ -15,8 +20,12 @@
 #ifndef LOG_COLORIZE_H
 #define LOG_COLORIZE_H
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Colorize a log message for terminal output
@@ -29,11 +38,18 @@
  * @param message The log message to colorize
  * @return Colorized string in static buffer (reused across calls)
  * @note Caller must use returned string immediately before next call
- * @note Only colorizes if output is going to TTY, otherwise returns message unchanged
+ * @note Only colorizes if output is going to TTY, otherwise returns message
+ * unchanged
  */
 const char *colorize_log_message(const char *message);
 
 /** Apply an already-selected color policy without querying the terminal. */
 const char *colorize_log_message_with_color(const char *message, bool enabled);
 
+#ifdef __cplusplus
+}
 #endif
+
+#endif
+
+/** @} */

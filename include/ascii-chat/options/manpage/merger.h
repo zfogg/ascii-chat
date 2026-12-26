@@ -1,7 +1,12 @@
 /**
- * @file merger.h
- * @brief Man page content merging and orchestration
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief Man page content merging and orchestration
  *
  * This module orchestrates the complete man page generation pipeline:
  * 1. Load resources (template and content files)
@@ -21,6 +26,10 @@
 #include "../../options/manpage.h"
 #include <stdio.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Merge auto-generated options into section content
  *
@@ -32,14 +41,16 @@
  * this would parse both auto and manual option lists and merge them.
  *
  * @param[in] config Options config with auto-generated options
- * @param[in] existing_section Existing section with manual options (can be NULL)
+ * @param[in] existing_section Existing section with manual options (can be
+ * NULL)
  * @return Newly allocated merged content (caller must free)
  *
  * @note Caller must free the returned string
  *
  * @ingroup options_manpage
  */
-char *manpage_merger_merge_options(const options_config_t *config, const parsed_section_t *existing_section);
+char *manpage_merger_merge_options(const options_config_t *config,
+                                   const parsed_section_t *existing_section);
 
 /**
  * @brief Merge environment variables from auto-generated and manual sources
@@ -51,14 +62,17 @@ char *manpage_merger_merge_options(const options_config_t *config, const parsed_
  * preserving manual descriptions where they exist.
  *
  * @param[in] config Options config with auto-generated environment variables
- * @param[in] existing_section Existing section with manual documentation (can be NULL)
+ * @param[in] existing_section Existing section with manual documentation (can
+ * be NULL)
  * @return Newly allocated merged content (caller must free)
  *
  * @note Caller must free the returned string
  *
  * @ingroup options_manpage
  */
-char *manpage_merger_merge_environment(const options_config_t *config, const parsed_section_t *existing_section);
+char *
+manpage_merger_merge_environment(const options_config_t *config,
+                                 const parsed_section_t *existing_section);
 
 /**
  * @brief Merge positional arguments and examples
@@ -74,7 +88,8 @@ char *manpage_merger_merge_environment(const options_config_t *config, const par
  *
  * @ingroup options_manpage
  */
-char *manpage_merger_merge_positional(const options_config_t *config, const parsed_section_t *existing_section);
+char *manpage_merger_merge_positional(const options_config_t *config,
+                                      const parsed_section_t *existing_section);
 
 /**
  * @brief Get auto-generated usage content
@@ -90,7 +105,9 @@ char *manpage_merger_merge_positional(const options_config_t *config, const pars
  *
  * @ingroup options_manpage
  */
-asciichat_error_t manpage_merger_generate_usage(const options_config_t *config, char **out_content, size_t *out_len);
+asciichat_error_t manpage_merger_generate_usage(const options_config_t *config,
+                                                char **out_content,
+                                                size_t *out_len);
 
 /**
  * @brief Get auto-generated synopsis content
@@ -106,7 +123,9 @@ asciichat_error_t manpage_merger_generate_usage(const options_config_t *config, 
  *
  * @ingroup options_manpage
  */
-asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name, char **out_content, size_t *out_len);
+asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name,
+                                                   char **out_content,
+                                                   size_t *out_len);
 
 /**
  * @brief Free merged section content
@@ -118,5 +137,11 @@ asciichat_error_t manpage_merger_generate_synopsis(const char *mode_name, char *
  * @ingroup options_manpage
  */
 void manpage_merger_free_content(char *content);
+
+/** @} */
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

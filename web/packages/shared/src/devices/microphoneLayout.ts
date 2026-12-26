@@ -1,7 +1,4 @@
-import {
-  getMediaDevicePreferences,
-  MEDIA_DEVICE_PREFERENCES_CHANGED,
-} from "./mediaDevicePreferences";
+import { getMediaDevicePreferences, MEDIA_DEVICE_PREFERENCES_CHANGED } from "./mediaDevicePreferences";
 
 export interface MicrophoneLayout {
   channels: 1 | 2;
@@ -16,12 +13,11 @@ export function getMicrophoneLayout(): MicrophoneLayout {
     const value = JSON.parse(localStorage.getItem(key) || "{}");
     return {
       channels: value.channels === 2 ? 2 : 1,
-      firstChannel:
-        Number.isInteger(value.firstChannel) &&
-        value.firstChannel >= 0 &&
-        value.firstChannel <= 30
-          ? value.firstChannel
-          : 0,
+      firstChannel: Number.isInteger(value.firstChannel)
+          && value.firstChannel >= 0
+          && value.firstChannel <= 30
+        ? value.firstChannel
+        : 0,
     };
   } catch {
     return { channels: 1, firstChannel: 0 };

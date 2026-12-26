@@ -1,9 +1,6 @@
 import { Heading, Link } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
-import {
-  configuredServerTargets,
-  serverTargetUrl,
-} from "../../config/serverEndpoints";
+import { configuredServerTargets, serverTargetUrl } from "../../config/serverEndpoints";
 
 const configuredEndpoints = {
   webrtc: configuredServerTargets(
@@ -36,25 +33,20 @@ export default function AboutSection({
         📋 About ACDS
       </Heading>
       <p className="leading-relaxed mb-4 text-base md:text-lg">
-        The <strong>ascii-chat Discovery Service (ACDS)</strong> is a core
-        component of{" "}
+        The <strong>ascii-chat Discovery Service (ACDS)</strong> is a core component of{" "}
         <Link
           href={SITES.MAIN}
-          onClick={() =>
-            handleLinkClick(SITES.MAIN, "ascii-chat website (about)")
-          }
+          onClick={() => handleLinkClick(SITES.MAIN, "ascii-chat website (about)")}
         >
           ascii-chat
         </Link>
-        , a real-time terminal-based video chat application. ACDS enables
-        session discovery using memorable three-word strings like{" "}
-        <code className="bg-gray-800 px-1 rounded">{sessionStrings[0]}</code>{" "}
-        instead of IP addresses. It provides NAT traversal, WebRTC signaling,
-        and peer-to-peer connection establishment.
+        , a real-time terminal-based video chat application. ACDS enables session discovery using memorable three-word
+        strings like <code className="bg-gray-800 px-1 rounded">{sessionStrings[0]}</code>{" "}
+        instead of IP addresses. It provides NAT traversal, WebRTC signaling, and peer-to-peer connection establishment.
       </p>
       <p className="leading-relaxed mb-4 text-base md:text-lg">
-        <strong>Privacy-first:</strong> ACDS only exchanges connection metadata.
-        Your audio and video never pass through our servers. All media flows
+        <strong>Privacy-first:</strong>{" "}
+        ACDS only exchanges connection metadata. Your audio and video never pass through our servers. All media flows
         peer-to-peer with end-to-end encryption by default.
       </p>
 

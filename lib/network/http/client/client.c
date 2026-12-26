@@ -2,27 +2,33 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_HTTP_CLIENT_SIZE_TEXT_BUFFER_SIZE 32
 
-#include <defer.h>
 #include <ascii-chat/util/url.h>
+#include <recast/defer.h>
 /**
- * @file network/http/client/client.c
- * @ingroup network
- * @brief 🌐 HTTPS client with BearSSL for fetching public keys from GitHub/GitLab with CA validation
+ * @file
+ * @ingroup http_transport
+ * @brief 🌐 HTTPS client with BearSSL for fetching public keys from
+ * GitHub/GitLab with CA validation
  */
 
-#include <ascii-chat/otel.h>
-#include <ascii-chat/network/http/client/client.h>
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/pem.h>
+#include <ascii-chat/network/http/client/client.h>
+#include <ascii-chat/otel.h>
 #include <ascii-chat/version.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <libplatform/socket.h>
 
 #include <ascii-chat-deps/bearssl/inc/bearssl.h>
 #ifndef _WIN32
+#include <arpa/inet.h>
 #include <netdb.h>
 #include <sys/socket.h>
-#include <arpa/inet.h>
 #else
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -84,7 +90,8 @@ static char *extract_http_body(const char *response, size_t response_len) {
 
   size_t body_len = response_len - (size_t)(body_start - response);
   const char *transfer_encoding = strstr(response, "Transfer-Encoding:");
-  bool is_chunked = transfer_encoding && strstr(transfer_encoding, "chunked") != NULL;
+  bool is_chunked =
+      transfer_encoding && strstr(transfer_encoding, "chunked") != NULL;
 
   if (!is_chunked) {
     char *body = SAFE_MALLOC(body_len + 1, char *);
@@ -105,7 +112,8 @@ static char *extract_http_body(const char *response, size_t response_len) {
   while (cursor < end) {
     const char *line_end = strstr(cursor, "\r\n");
     if (!line_end || line_end >= end) {
-      log_error("Malformed chunked HTTP response: missing chunk size terminator");
+      log_error(
+          "Malformed chunked HTTP response: missing chunk size terminator");
       return NULL;
     }
 
@@ -125,7 +133,8 @@ static char *extract_http_body(const char *response, size_t response_len) {
     char *size_end = NULL;
     unsigned long long chunk_size = strtoull(size_text, &size_end, 16);
     if (size_end == size_text || *size_end != '\0') {
-      log_error("Malformed chunked HTTP response: invalid chunk size '%s'", size_text);
+      log_error("Malformed chunked HTTP response: invalid chunk size '%s'",
+                size_text);
       return NULL;
     }
 
@@ -133,7 +142,8 @@ static char *extract_http_body(const char *response, size_t response_len) {
     if (chunk_size == 0) {
       break;
     }
-    if (chunk_size > (unsigned long long)(end - cursor) || (size_t)chunk_size > body_len - decoded_len) {
+    if (chunk_size > (unsigned long long)(end - cursor) ||
+        (size_t)chunk_size > body_len - decoded_len) {
       log_error("Malformed chunked HTTP response: chunk exceeds response body");
       return NULL;
     }
@@ -156,11 +166,14 @@ static char *extract_http_body(const char *response, size_t response_len) {
 
 // Return the status code, or -1 for a malformed status line.
 static int parse_http_status(const char *response, size_t length) {
-  if (length < 13 || strncmp(response, "HTTP/1.", sizeof("HTTP/1.") - 1) != 0 || response[7] == '\0' ||
-      response[8] != ' ' || response[9] < '0' || response[9] > '9' || response[10] < '0' || response[10] > '9' ||
-      response[11] < '0' || response[11] > '9' || (response[12] != ' ' && response[12] != '\r'))
+  if (length < 13 || strncmp(response, "HTTP/1.", sizeof("HTTP/1.") - 1) != 0 ||
+      response[7] == '\0' || response[8] != ' ' || response[9] < '0' ||
+      response[9] > '9' || response[10] < '0' || response[10] > '9' ||
+      response[11] < '0' || response[11] > '9' ||
+      (response[12] != ' ' && response[12] != '\r'))
     return -1;
-  return (response[9] - '0') * 100 + (response[10] - '0') * 10 + response[11] - '0';
+  return (response[9] - '0') * 100 + (response[10] - '0') * 10 + response[11] -
+         '0';
 }
 
 // ============================================================================
@@ -187,7 +200,8 @@ char *https_get(const char *hostname, const char *path) {
   }
 
   char ascii_hostname[HOSTNAME_BUFFER_SIZE];
-  asciichat_error_t normalized = hostname_to_ascii(hostname, ascii_hostname, sizeof(ascii_hostname));
+  asciichat_error_t normalized =
+      hostname_to_ascii(hostname, ascii_hostname, sizeof(ascii_hostname));
   if (normalized != ASCIICHAT_OK)
     return NULL;
   hostname = ascii_hostname;
@@ -205,8 +219,12 @@ char *https_get(const char *hostname, const char *path) {
   // Parse PEM certificates into BearSSL trust anchors
   anchor_list anchors = ANCHOR_LIST_INIT;
   defer(free_http_anchors(&anchors));
-  size_t num_anchors = read_trust_anchors_from_memory(&anchors, (unsigned char *)pem_data, pem_size);
-  SAFE_FREE(pem_data);
+  size_t num_anchors = read_trust_anchors_from_memory(
+      &anchors, (unsigned char *)pem_data, pem_size);
+  /* libplatform allocates the certificate bundle with the regular C
+   * allocator; it must not cross into ascii-chat's optional mimalloc path. */
+  free(pem_data);
+  pem_data = NULL;
 
   if (num_anchors == 0) {
     log_error("No trust anchors loaded");
@@ -223,12 +241,12 @@ char *https_get(const char *hostname, const char *path) {
 
   int dns_result;
   {
-    ASCII_OTEL_SCOPE(DNS_RESOLVE);
-    if (otel_scope.retained)
-      gotel_attr_string(&otel_scope.scope, "dns.question.name", hostname);
+    ASCII_OTEL_SCOPE_AS(dns_scope, DNS_RESOLVE);
+    if (dns_scope.retained)
+      gotel_attr_string(&dns_scope.scope, "dns.question.name", hostname);
     dns_result = getaddrinfo(hostname, "443", &hints, &result);
-    if (dns_result && otel_scope.retained)
-      gotel_error(&otel_scope.scope, "dns.error", "DNS lookup failed");
+    if (dns_result && dns_scope.retained)
+      gotel_error(&dns_scope.scope, "dns.error", "DNS lookup failed");
   }
   if (dns_result != 0) {
     log_error("Failed to resolve hostname: %s", hostname);
@@ -238,7 +256,8 @@ char *https_get(const char *hostname, const char *path) {
   defer(if (result) freeaddrinfo(result));
 
   // Create TCP socket
-  socket_t sock = socket(result->ai_family, result->ai_socktype, result->ai_protocol);
+  socket_t sock =
+      socket(result->ai_family, result->ai_socktype, result->ai_protocol);
   if (sock == INVALID_SOCKET_VALUE) {
     log_error("Failed to create socket");
     return NULL;
@@ -252,12 +271,16 @@ char *https_get(const char *hostname, const char *path) {
   // a few milliseconds and commonly aborts the TLS handshake.
 #ifdef _WIN32
   DWORD timeout_ms = 5000;
-  setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&timeout_ms, sizeof(timeout_ms));
-  setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout_ms, sizeof(timeout_ms));
+  setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&timeout_ms,
+             sizeof(timeout_ms));
+  setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout_ms,
+             sizeof(timeout_ms));
 #else
   struct timeval timeout = {.tv_sec = 5, .tv_usec = 0};
-  setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&timeout, sizeof(timeout));
-  setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout, sizeof(timeout));
+  setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&timeout,
+             sizeof(timeout));
+  setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout,
+             sizeof(timeout));
 #endif
 
   // Connect to server
@@ -295,13 +318,14 @@ char *https_get(const char *hostname, const char *path) {
 
   // Build HTTP request
   char request[BUFFER_SIZE_LARGE];
-  int request_len = safe_snprintf(request, sizeof(request),
-                                  "GET %s HTTP/1.1\r\n"
-                                  "Host: %s\r\n"
-                                  "Connection: close\r\n"
-                                  "User-Agent: ascii-chat/" ASCII_CHAT_VERSION_STRING "\r\n"
-                                  "\r\n",
-                                  path, hostname);
+  int request_len =
+      safe_snprintf(request, sizeof(request),
+                    "GET %s HTTP/1.1\r\n"
+                    "Host: %s\r\n"
+                    "Connection: close\r\n"
+                    "User-Agent: ascii-chat/" ASCII_CHAT_VERSION_STRING "\r\n"
+                    "\r\n",
+                    path, hostname);
 
   // Send HTTP request over TLS
   if (br_sslio_write_all(&ioc, request, (size_t)request_len) != 0) {
@@ -322,14 +346,16 @@ char *https_get(const char *hostname, const char *path) {
     if (response_len + 1024 > response_capacity) {
       response_capacity *= 2;
       if (response_capacity > HTTPS_MAX_RESPONSE_SIZE) {
-        log_error("Response exceeds maximum size (%d bytes)", HTTPS_MAX_RESPONSE_SIZE);
+        log_error("Response exceeds maximum size (%d bytes)",
+                  HTTPS_MAX_RESPONSE_SIZE);
         return NULL;
       }
       response_buf = SAFE_REALLOC(response_buf, response_capacity, char *);
     }
 
     // Read data (reserve 1 byte for null terminator)
-    int n = br_sslio_read(&ioc, response_buf + response_len, response_capacity - response_len - 1);
+    int n = br_sslio_read(&ioc, response_buf + response_len,
+                          response_capacity - response_len - 1);
     if (n < 0) {
       // Check for TLS errors
       int err = br_ssl_engine_last_error(&sc.eng);
@@ -377,3 +403,5 @@ char *https_get(const char *hostname, const char *path) {
 // NOTE: fetch_github_ssh_keys, fetch_gitlab_ssh_keys, fetch_github_gpg_keys,
 // and fetch_gitlab_gpg_keys have been moved to crypto/keys/https_keys.c
 // They properly belong in the keys module, not the http_client module.
+
+/** @} */

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>display.c(3)</title>
   </head>
@@ -93,8 +93,7 @@
             <br />
             Reset display state for new connection. void
             <b>display_disable_logging_for_first_frame</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Disable terminal logging for first frame. void
@@ -102,8 +101,7 @@
             *connection, const char *frame_data)
             <br />
             Render ASCII frame to display. void <b>display_poll_keyboard</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             void <b>display_cleanup</b> ()
@@ -116,8 +114,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4BB; Client terminal display: TTY detection, frame rendering, and
@@ -141,8 +138,7 @@
         <section class="Ss">
           <h2 class="Ss" id="TTY_Detection_and_Management">
             <a class="permalink" href="#TTY_Detection_and_Management"
-              >TTY Detection and Management</a
-            >
+            >TTY Detection and Management</a>
           </h2>
           <p class="Pp">Implements robust TTY detection across platforms:</p>
           <dl class="Bl-tag">
@@ -169,8 +165,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Terminal_Control_Sequences">
             <a class="permalink" href="#Terminal_Control_Sequences"
-              >Terminal Control Sequences</a
-            >
+            >Terminal Control Sequences</a>
           </h2>
           <p class="Pp">
             Uses platform abstraction layer for terminal operations:
@@ -188,8 +183,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Frame_Rendering_Pipeline">
             <a class="permalink" href="#Frame_Rendering_Pipeline"
-              >Frame Rendering Pipeline</a
-            >
+            >Frame Rendering Pipeline</a>
           </h2>
           <p class="Pp">Frame display follows a structured pipeline:</p>
           <dl class="Bl-tag">
@@ -221,8 +215,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Snapshot_Mode_Support">
             <a class="permalink" href="#Snapshot_Mode_Support"
-              >Snapshot Mode Support</a
-            >
+            >Snapshot Mode Support</a>
           </h2>
           <p class="Pp">Special handling for single-frame capture:</p>
           <ul class="Bl-bullet">
@@ -245,8 +238,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Platform_Compatibility">
             <a class="permalink" href="#Platform_Compatibility"
-              >Platform Compatibility</a
-            >
+            >Platform Compatibility</a>
           </h2>
           <p class="Pp">Cross-platform terminal support:</p>
           <ul class="Bl-bullet">
@@ -268,8 +260,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Integration_Points">
             <a class="permalink" href="#Integration_Points"
-              >Integration Points</a
-            >
+            >Integration Points</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -317,15 +308,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_display_poll_keyboard_(">
             <a class="permalink" href="#void_display_poll_keyboard_("
-              >void display_poll_keyboard (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >void display_poll_keyboard (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">
             Poll interactive controls from the connection owner, independently

@@ -1,19 +1,19 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
-import { Footer, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
-import { pageMetadata } from "../../metadata";
+import { AsciiChatHead, Footer } from "../../components";
 import {
-  QuickStartSection,
-  PipingRedirectionSection,
-  SnapshotDelaySection,
-  HTTPSnapshotsSection,
   DebuggingVerificationSection,
-  TipsGotchasSection,
+  HTTPSnapshotsSection,
+  PipingRedirectionSection,
+  QuickStartSection,
   ScriptingTestingSection,
+  SnapshotDelaySection,
+  TipsGotchasSection,
   UseCasesSection,
 } from "../../components/docs/snapshot";
+import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function Snapshot() {
   useScrollToHash(100);

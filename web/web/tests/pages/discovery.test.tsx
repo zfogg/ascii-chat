@@ -1,28 +1,14 @@
 import "@testing-library/jest-dom/vitest";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
 import { HeadingProvider } from "@ascii-chat/shared/components";
+import { fetchSessionStrings } from "@ascii-chat/shared/utils";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { DiscoveryOptions } from "ascii-chat/network/WebRTCSession";
 import { StrictMode, useEffect } from "react";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { LOCKED_SETTINGS_HELP } from "../../src/components/lockedSettings";
 import { ClientPage } from "../../src/pages/Client";
 import { ConnectionState } from "../../src/wasm/client";
-import { LOCKED_SETTINGS_HELP } from "../../src/components/lockedSettings";
-import type { DiscoveryOptions } from "../../src/network/WebRTCSession";
-import { fetchSessionStrings } from "@ascii-chat/shared/utils";
 vi.mock("@ascii-chat/shared/utils", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fetchSessionStrings: vi.fn().mockResolvedValue(["quiet-river-otter"]),
@@ -73,12 +59,12 @@ vi.mock("../../src/hooks", () => ({
     isWebcamRunning: false,
   }),
 }));
-vi.mock("@ascii-chat/shared/wasm", async (importOriginal) => ({
+vi.mock("ascii-chat/wasm", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   initMirrorWasm: vi.fn().mockResolvedValue(undefined),
   adoptMirrorWasmModule: vi.fn(),
 }));
-vi.mock("../../src/wasm/client", async (importOriginal) => ({
+vi.mock("ascii-chat/network/client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   initClientWasm: vi.fn().mockResolvedValue(undefined),
   getClientWasmModule: () => ({}),
@@ -224,10 +210,8 @@ describe("Discovery page", () => {
       const slider = screen.getByRole("slider");
       fireEvent.change(slider, { target: { value: "30" } });
       expect(slider).toHaveValue("30");
-      await userEvent.click(screen.getByRole("button", { name: "Animation" }));
-      expect(
-        screen.getByRole("button", { name: "🟢 Animation" }),
-      ).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("switch", { name: "Animation" }));
+      expect(screen.getByRole("switch", { name: "Animation" })).toHaveAttribute("aria-checked", "true");
       expect(screen.getByText("Matrix Digital Rain")).toBeInTheDocument();
 
       view.unmount();
@@ -245,9 +229,7 @@ describe("Discovery page", () => {
       .getByRole("button", { name: "Join session" })
       .closest("form")!;
     expect(
-      [...form.querySelectorAll(":scope > label input")].map((input) =>
-        input.getAttribute("aria-label"),
-      ),
+      [...form.querySelectorAll(":scope > label input")].map((input) => input.getAttribute("aria-label")),
     ).toEqual(fieldNames.slice(0, 3));
     expect(screen.getByLabelText("Session name", { exact: true })).toHaveValue(
       "blue-mountain-tiger",
@@ -285,9 +267,7 @@ describe("Discovery page", () => {
   it("uses an API session string as a placeholder without changing the entered session", async () => {
     await openPage();
     const input = screen.getByLabelText("Session name", { exact: true });
-    await waitFor(() =>
-      expect(input).toHaveAttribute("placeholder", "quiet-river-otter"),
-    );
+    await waitFor(() => expect(input).toHaveAttribute("placeholder", "quiet-river-otter"));
     expect(fetchSessionStrings).toHaveBeenCalledWith(1);
     expect(input).toHaveValue("");
     fireEvent.change(input, { target: { value: "my-existing-session" } });
@@ -306,10 +286,11 @@ describe("Discovery page", () => {
       "TURN URLs": " turn:relay.example.com:3478 ",
       "TURN username": "alice",
       "TURN password": "turn-secret",
-    }))
+    })) {
       fireEvent.change(screen.getByLabelText(name, { exact: true }), {
         target: { value },
       });
+    }
     await userEvent.click(screen.getByRole("button", { name: "Join session" }));
     await waitFor(() => expect(backend.connect).toHaveBeenCalledOnce());
     expect(backend.connect).toHaveBeenCalledOnce();
@@ -448,9 +429,7 @@ describe("Discovery page", () => {
     expandConnectionSettings();
     const help = screen.getAllByRole("tooltip", { hidden: true });
     expect(
-      help.some((node) =>
-        node.textContent?.includes("Example: stun:stun.example.com:3478."),
-      ),
+      help.some((node) => node.textContent?.includes("Example: stun:stun.example.com:3478.")),
     ).toBe(true);
     expect(
       help.some((node) => node.textContent?.includes("turn: or turns:")),
@@ -459,7 +438,7 @@ describe("Discovery page", () => {
       help.some((node) =>
         node.textContent?.includes(
           "Leave both TURN fields blank to use the credentials provided by the discovery service.",
-        ),
+        )
       ),
     ).toBe(true);
     expect(screen.queryByText(LOCKED_SETTINGS_HELP)).not.toBeInTheDocument();

@@ -1,11 +1,6 @@
 # C/C++/Objctive-C source
 /lib/
 /src/
-!/src/
-!/src/web/
-!/src/web/renderer/
-!/src/web/renderer/src/
-!/src/web/renderer/src/index.ts
 /include/
 
 # Build artifacts
@@ -37,7 +32,11 @@
 # CMake and scripts
 /cmake-build-*/
 /cmake/
-/scripts/
+/scripts/*
+!/scripts/build-web.mjs
+!/scripts/lib/
+/scripts/lib/*
+!/scripts/lib/wasm-version.mjs
 
 # IDE
 .vscode/

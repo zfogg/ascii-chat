@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_websocket_callback_profiling(3)</title>
   </head>
@@ -66,8 +66,7 @@
       <section class="Sh">
         <h1 class="Sh" id="WebSocket_Callback_Profiling_Guide">
           <a class="permalink" href="#WebSocket_Callback_Profiling_Guide"
-            >WebSocket Callback Profiling Guide</a
-          >
+          >WebSocket Callback Profiling Guide</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Overview">
@@ -85,15 +84,13 @@
         <section class="Ss">
           <h2 class="Ss" id="Profiled_Callbacks">
             <a class="permalink" href="#Profiled_Callbacks"
-              >Profiled Callbacks</a
-            >
+            >Profiled Callbacks</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Client-Side_Callbacks_(transport">
             <a class="permalink" href="#Client-Side_Callbacks_(transport"
-              >Client-Side Callbacks (transport.c)</a
-            >
+            >Client-Side Callbacks (transport.c)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -149,8 +146,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Server-Side_Callbacks_(server">
             <a class="permalink" href="#Server-Side_Callbacks_(server"
-              >Server-Side Callbacks (server.c)</a
-            >
+            >Server-Side Callbacks (server.c)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -222,8 +218,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Details">
             <a class="permalink" href="#Implementation_Details"
-              >Implementation Details</a
-            >
+            >Implementation Details</a>
           </h2>
         </section>
         <section class="Ss">
@@ -305,8 +300,7 @@ if (!lws_profiler_init()) {
         <section class="Ss">
           <h2 class="Ss" id="Automatic_Instrumentation">
             <a class="permalink" href="#Automatic_Instrumentation"
-              >Automatic Instrumentation</a
-            >
+            >Automatic Instrumentation</a>
           </h2>
           <p class="Pp">The profiler is automatically integrated into:</p>
           <p class="Pp"></p>
@@ -330,8 +324,7 @@ lws_profiler_stop(prof_handle, bytes_processed);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Getting_Statistics">
             <a class="permalink" href="#Getting_Statistics"
-              >Getting Statistics</a
-            >
+            >Getting Statistics</a>
           </h2>
           <pre>lws_callback_stats_t stats;
 if (lws_profiler_get_stats(LWS_CALLBACK_SERVER_WRITEABLE, &amp;stats)) {
@@ -369,15 +362,13 @@ lws_profiler_destroy();</pre>
         <section class="Ss">
           <h2 class="Ss" id="Performance_Characteristics">
             <a class="permalink" href="#Performance_Characteristics"
-              >Performance Characteristics</a
-            >
+            >Performance Characteristics</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Overhead_Per_Callback">
             <a class="permalink" href="#Overhead_Per_Callback"
-              >Overhead Per Callback</a
-            >
+            >Overhead Per Callback</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -409,8 +400,7 @@ lws_profiler_destroy();</pre>
         <section class="Ss">
           <h2 class="Ss" id="Metrics_Interpretation">
             <a class="permalink" href="#Metrics_Interpretation"
-              >Metrics Interpretation</a
-            >
+            >Metrics Interpretation</a>
           </h2>
         </section>
         <section class="Ss">
@@ -483,15 +473,13 @@ Throughput = bytes_processed * 8 / (total_time_ns / 1e6) kbps</pre>
         <section class="Ss">
           <h2 class="Ss" id="Common_Profiling_Patterns">
             <a class="permalink" href="#Common_Profiling_Patterns"
-              >Common Profiling Patterns</a
-            >
+            >Common Profiling Patterns</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Pattern_1:_Client_Receiving_Video">
             <a class="permalink" href="#Pattern_1:_Client_Receiving_Video"
-              >Pattern 1: Client Receiving Video</a
-            >
+            >Pattern 1: Client Receiving Video</a>
           </h2>
           <p class="Pp"><b>Expected profile:</b></p>
           <p class="Pp"></p>
@@ -512,8 +500,7 @@ Throughput = bytes_processed * 8 / (total_time_ns / 1e6) kbps</pre>
         <section class="Ss">
           <h2 class="Ss" id="Pattern_2:_Server_Sending_Video">
             <a class="permalink" href="#Pattern_2:_Server_Sending_Video"
-              >Pattern 2: Server Sending Video</a
-            >
+            >Pattern 2: Server Sending Video</a>
           </h2>
           <p class="Pp"><b>Expected profile:</b></p>
           <p class="Pp"></p>
@@ -535,8 +522,7 @@ Throughput = bytes_processed * 8 / (total_time_ns / 1e6) kbps</pre>
         <section class="Ss">
           <h2 class="Ss" id="Pattern_3:_Connection_Lifecycle">
             <a class="permalink" href="#Pattern_3:_Connection_Lifecycle"
-              >Pattern 3: Connection Lifecycle</a
-            >
+            >Pattern 3: Connection Lifecycle</a>
           </h2>
           <p class="Pp"><b>Expected profile:</b></p>
           <p class="Pp"></p>
@@ -549,15 +535,13 @@ Throughput = bytes_processed * 8 / (total_time_ns / 1e6) kbps</pre>
         <section class="Ss">
           <h2 class="Ss" id="Debugging_High-Latency_Callbacks">
             <a class="permalink" href="#Debugging_High-Latency_Callbacks"
-              >Debugging High-Latency Callbacks</a
-            >
+            >Debugging High-Latency Callbacks</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Identify_Bottleneck">
             <a class="permalink" href="#Identify_Bottleneck"
-              >Identify Bottleneck</a
-            >
+            >Identify Bottleneck</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -594,8 +578,7 @@ Throughput = bytes_processed * 8 / (total_time_ns / 1e6) kbps</pre>
         <section class="Ss">
           <h2 class="Ss" id="JSON_Export_Format">
             <a class="permalink" href="#JSON_Export_Format"
-              >JSON Export Format</a
-            >
+            >JSON Export Format</a>
           </h2>
           <pre>{
 <br/>
@@ -661,8 +644,7 @@ Throughput = bytes_processed * 8 / (total_time_ns / 1e6) kbps</pre>
         <section class="Ss">
           <h2 class="Ss" id="Future_Enhancements">
             <a class="permalink" href="#Future_Enhancements"
-              >Future Enhancements</a
-            >
+            >Future Enhancements</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>

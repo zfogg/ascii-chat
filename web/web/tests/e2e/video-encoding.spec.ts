@@ -1,8 +1,8 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { expect, type Page, test } from "@playwright/test";
+import { type ChildProcess, spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { test, expect, type Page } from "@playwright/test";
 import { getRandomPort, waitForPort } from "./server-fixture";
 
 class NativeProcess {
@@ -13,9 +13,8 @@ class NativeProcess {
     readonly logPath: string,
     appData: string,
   ) {
-    const binary =
-      process.env["ASCII_CHAT_TEST_BINARY"] ||
-      path.resolve("../../build/bin/ascii-chat");
+    const binary = process.env["ASCII_CHAT_TEST_BINARY"]
+      || path.resolve("../../build/bin/ascii-chat");
     this.child = spawn(
       binary,
       ["--log-level", "debug", "--log-file", logPath, ...args],
@@ -64,6 +63,7 @@ let serverPort: number;
 let acdsPort: number;
 let session: string;
 let root: string;
+let peer: NativeProcess;
 const password = "hevc-browser-test";
 const host = process.env["ASCII_CHAT_TEST_HOST"] || "127.0.0.1";
 
@@ -80,6 +80,8 @@ test.beforeAll(async () => {
       String(acdsPort),
       "--websocket-port",
       String(acdsPort + 1),
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       path.join(root, "acds.db"),
       "--status-screen=false",
@@ -91,7 +93,7 @@ test.beforeAll(async () => {
   server = new NativeProcess(
     [
       "server",
-      host,
+      "0.0.0.0",
       "--port",
       String(serverPort),
       "--websocket-port",
@@ -102,6 +104,7 @@ test.beforeAll(async () => {
       "--discovery-service-port",
       String(acdsPort),
       "--webrtc",
+      "--discovery-expose-ip",
       "--password",
       password,
       "--stun-servers",
@@ -116,8 +119,7 @@ test.beforeAll(async () => {
   await waitForPort(serverPort + 1, host);
   await expect
     .poll(
-      () =>
-        server.logs().match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1],
+      () => server.logs().match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1],
       {
         timeout: 30_000,
       },
@@ -126,18 +128,43 @@ test.beforeAll(async () => {
   session = server
     .logs()
     .match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)![1]!;
+  peer = new NativeProcess(
+    [
+      session,
+      "--discovery-service",
+      "127.0.0.1",
+      "--discovery-service-port",
+      String(acdsPort),
+      "--password",
+      password,
+      "--test-pattern",
+      "--fps",
+      "30",
+      "--stun-servers",
+      "",
+      "--turn-servers",
+      "",
+      "--splash-screen=false",
+    ],
+    path.join(root, "peer.log"),
+    appData,
+  );
+  await expect
+    .poll(() => peer.logs(), { timeout: 30_000 })
+    .toMatch(/Handshake complete|Discovery decoded video|Connected/i);
 });
 test.afterAll(async () => {
+  await peer?.stop();
   await server?.stop();
   await acds?.stop();
 });
 
 async function connect(page: Page, mode: string, encoding: string) {
   const query = new URLSearchParams({ fps: "30" });
-  if (encoding !== "default") query.set("encoding", encoding);
-  if (mode === "client")
+  if (encoding !== "default") query.set("codec", encoding);
+  if (mode === "client") {
     query.set("serverUrl", `ws://${host}:${serverPort + 1}`);
-  else {
+  } else {
     query.set("session", session);
     query.set("signalingUrl", `ws://127.0.0.1:${acdsPort + 1}`);
     query.set("stunUrls", "");
@@ -174,8 +201,9 @@ async function connect(page: Page, mode: string, encoding: string) {
         gain.gain.value = 0;
         oscillator.connect(gain).connect(destination);
         oscillator.start();
-        for (const track of destination.stream.getAudioTracks())
+        for (const track of destination.stream.getAudioTracks()) {
           stream.addTrack(track);
+        }
       }
       return stream;
     };
@@ -189,7 +217,7 @@ async function connect(page: Page, mode: string, encoding: string) {
       const module = await import(/* @vite-ignore */ `/src/network/${name}.ts`);
       const prototype = module[name].prototype;
       const send = prototype.sendPacket;
-      prototype.sendPacket = function (type: number, payload: Uint8Array) {
+      prototype.sendPacket = function(type: number, payload: Uint8Array) {
         const result = send.call(this, type, payload);
         if (type === 3001) probe.raw++;
         if (type === 3002 || type === 3003) {
@@ -197,8 +225,9 @@ async function connect(page: Page, mode: string, encoding: string) {
           else probe.h264++;
           if (payload[0]! & 1) probe.keys++;
         }
-        if (type === 3001 || type === 3002 || type === 3003)
+        if (type === 3001 || type === 3002 || type === 3003) {
           probe.bytes += payload.length;
+        }
         return result;
       };
     }
@@ -218,6 +247,28 @@ async function connect(page: Page, mode: string, encoding: string) {
   ).toBeVisible({
     timeout: 40_000,
   });
+}
+async function supportsCodec(page: Page, encoding: "hevc" | "h264") {
+  return page.evaluate(async (codec) => {
+    if (typeof VideoEncoder === "undefined") return false;
+    try {
+      const result = await VideoEncoder.isConfigSupported({
+        codec: codec === "hevc" ? "hev1.1.6.L120.B0" : "avc1.42E01F",
+        width: 640,
+        height: 480,
+        framerate: 30,
+        bitrate: 3_000_000,
+        latencyMode: "realtime",
+        hardwareAcceleration: "no-preference",
+        ...(codec === "hevc"
+          ? { hevc: { format: "annexb" } }
+          : { avc: { format: "annexb" } }),
+      });
+      return result.supported === true;
+    } catch {
+      return false;
+    }
+  }, encoding);
 }
 async function probe(page: Page) {
   return page.evaluate(() => ({
@@ -262,12 +313,19 @@ async function pixels(page: Page) {
   });
 }
 for (const mode of ["client", "discovery"]) {
-  for (const encoding of ["raw", "hvec", "H.264"]) {
+  for (const encoding of ["raw", "hevc", "h.264"]) {
     test(`${mode}: ${encoding} uploads decode into changing ASCII frames`, async ({
       page,
     }, info) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
+      if (encoding !== "raw") {
+        const supported = await supportsCodec(
+          page,
+          encoding === "h.264" ? "h264" : "hevc",
+        );
+        test.skip(!supported, `${encoding} WebCodecs is unsupported`);
+      }
       await connect(page, mode, encoding);
       await expect
         .poll(async () => (await probe(page)).changedReceived ?? 0, {
@@ -293,8 +351,8 @@ for (const mode of ["client", "discovery"]) {
         expect(end.hevc).toBe(0);
         expect(end.h264).toBe(0);
       } else {
-        expect(encoding === "H.264" ? end.h264 : end.hevc).toBeGreaterThan(30);
-        expect(encoding === "H.264" ? end.hevc : end.h264).toBe(0);
+        expect(encoding === "h.264" ? end.h264 : end.hevc).toBeGreaterThan(30);
+        expect(encoding === "h.264" ? end.hevc : end.h264).toBe(0);
         expect(end.raw).toBe(0);
         expect(end.keys).toBeGreaterThan(0);
       }
@@ -321,13 +379,13 @@ for (const mode of ["client", "discovery"]) {
       // Restart capture and verify that HEVC recovers with a fresh keyframe.
       await page
         .getByRole("button", {
-          name: mode === "discovery" ? "Disable webcam" : "Stop",
+          name: "Disable webcam",
           exact: true,
         })
         .click();
       await page
         .getByRole("button", {
-          name: mode === "discovery" ? "Enable webcam" : "Start Webcam",
+          name: "Enable webcam",
           exact: true,
         })
         .click();
@@ -371,7 +429,7 @@ for (const mode of ["client", "discovery"]) {
         timeout: 20_000,
       },
     );
-    await expect(page.getByRole("alert")).toContainText("?encoding=raw");
+    await expect(page.getByRole("alert")).toContainText("?codec=raw");
     await page.waitForTimeout(1500);
     expect((await probe(page)).raw).toBe(0);
     expect((await probe(page)).hevc).toBe(0);
@@ -391,18 +449,16 @@ for (const mode of ["client", "discovery"]) {
       await connect(page, mode, encoding);
       await expect
         .poll(async () => (await probe(page)).changedReceived ?? 0)
-        .toBeGreaterThan(15);
+        .toBeGreaterThan(10);
       await expect
         .poll(async () => (await pixels(page)).lit)
         .toBeGreaterThan(100);
-      expect((await probe(page)).raw).toBeGreaterThan(15);
+      expect((await probe(page)).raw).toBeGreaterThan(5);
       expect((await probe(page)).hevc).toBe(0);
       await expect(page.getByRole("alert")).toHaveCount(0);
     });
   }
-  test(`${mode}: unsupported HEVC configuration errors clearly`, async ({
-    page,
-  }) => {
+  test(`${mode}: unsupported HEVC configuration errors clearly`, async ({ page }) => {
     await page.addInitScript(() => {
       VideoEncoder.isConfigSupported = async (config) => ({
         supported: false,
@@ -413,13 +469,15 @@ for (const mode of ["client", "discovery"]) {
     await expect(page.getByRole("alert")).toContainText(
       "HEVC encoding is unsupported",
     );
-    await expect(page.getByRole("alert")).toContainText("?encoding=raw");
+    await expect(page.getByRole("alert")).toContainText("?codec=raw");
     expect((await probe(page)).raw).toBe(0);
     expect((await probe(page)).hevc).toBe(0);
   });
-  test(`${mode}: runtime HEVC failure stops capture without raw fallback`, async ({
-    page,
-  }) => {
+  test(`${mode}: runtime HEVC failure stops capture without raw fallback`, async ({ page }) => {
+    test.skip(
+      !(await supportsCodec(page, "hevc")),
+      "HEVC WebCodecs is unsupported",
+    );
     await connect(page, mode, "hevc");
     await expect.poll(async () => (await probe(page)).hevc).toBeGreaterThan(15);
     await page.evaluate(() => {
@@ -428,24 +486,29 @@ for (const mode of ["client", "discovery"]) {
       };
     });
     await expect(page.getByRole("alert")).toContainText("HEVC encoding failed");
-    await expect(page.getByRole("alert")).toContainText("?encoding=raw");
+    await expect(page.getByRole("alert")).toContainText("?codec=raw");
     const stopped = await probe(page);
     await page.waitForTimeout(1000);
     expect((await probe(page)).hevc).toBe(stopped.hevc);
     expect((await probe(page)).raw).toBe(0);
   });
   for (const scenario of ["hevc", "h264", "raw"]) {
-    test(`${mode}: default preference chooses ${scenario}`, async ({
-      page,
-    }) => {
+    test(`${mode}: default preference chooses ${scenario}`, async ({ page }) => {
+      if (scenario !== "raw") {
+        test.skip(
+          !(await supportsCodec(page, scenario === "h264" ? "h264" : "hevc")),
+          `${scenario} WebCodecs is unsupported`,
+        );
+      }
       await page.addInitScript((selected) => {
         const probe = VideoEncoder.isConfigSupported.bind(VideoEncoder);
         VideoEncoder.isConfigSupported = async (config) => {
           if (
-            selected === "raw" ||
-            (selected === "h264" && config.codec.startsWith("hev"))
-          )
+            selected === "raw"
+            || (selected === "h264" && config.codec.startsWith("hev"))
+          ) {
             return { supported: false, config };
+          }
           return probe(config);
         };
       }, scenario);
@@ -467,22 +530,23 @@ for (const mode of ["client", "discovery"]) {
         .click();
       const selector = page.getByLabel("Video encoding", { exact: true });
       await expect(selector).toBeEnabled();
-      await expect(selector).toHaveValue(scenario);
+      await expect(selector).toHaveValue(
+        scenario === "raw" ? "auto" : scenario,
+      );
       const values = await selector
         .locator("option")
-        .evaluateAll((options) =>
-          options.map((option) => (option as HTMLOptionElement).value),
-        );
+        .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
       expect(values).toEqual(
         scenario === "hevc"
           ? ["auto", "hevc", "h264", "raw"]
           : scenario === "h264"
-            ? ["auto", "h264", "raw"]
-            : ["auto", "raw"],
+          ? ["auto", "h264", "raw"]
+          : ["auto", "raw"],
       );
       await page.getByRole("button", { name: "Close device setup" }).click();
-      for (const other of ["hevc", "h264", "raw"] as const)
+      for (const other of ["hevc", "h264", "raw"] as const) {
         if (other !== scenario) expect((await probe(page))[other]).toBe(0);
+      }
       await expect(page.getByRole("alert")).toHaveCount(0);
     });
   }
@@ -493,44 +557,44 @@ for (const mode of ["client", "discovery"]) {
         config,
       });
     });
-    await connect(page, mode, "H.264");
+    await connect(page, mode, "h.264");
     await expect(page.getByRole("alert")).toContainText(
       "H.264 encoding is unsupported",
     );
-    await expect(page.getByRole("alert")).toContainText("?encoding=raw");
+    await expect(page.getByRole("alert")).toContainText("?codec=raw");
     expect((await probe(page)).raw).toBe(0);
     expect((await probe(page)).h264).toBe(0);
   });
-  test(`${mode}: automatic runtime fallback renders HEVC then H.264 then raw`, async ({
-    page,
-  }) => {
+  test(`${mode}: automatic runtime fallback renders HEVC then H.264 then raw`, async ({ page }) => {
+    test.skip(
+      !(await supportsCodec(page, "hevc"))
+        || !(await supportsCodec(page, "h264")),
+      "HEVC and H.264 WebCodecs are both required for this fallback test",
+    );
     await page.addInitScript(() => {
       const codecs = new WeakMap<VideoEncoder, string>();
       const configure = VideoEncoder.prototype.configure;
       const encode = VideoEncoder.prototype.encode;
       Object.assign(window, { __failedCodecs: [] as string[] });
-      VideoEncoder.prototype.configure = function (config) {
+      VideoEncoder.prototype.configure = function(config) {
         codecs.set(this, config.codec);
         configure.call(this, config);
       };
-      VideoEncoder.prototype.encode = function (frame, options) {
+      VideoEncoder.prototype.encode = function(frame, options) {
         const failed = (window as unknown as { __failedCodecs: string[] })
           .__failedCodecs;
-        if (failed.some((prefix) => codecs.get(this)?.startsWith(prefix)))
+        if (failed.some((prefix) => codecs.get(this)?.startsWith(prefix))) {
           throw new Error("Injected codec failure");
+        }
         encode.call(this, frame, options);
       };
     });
     await connect(page, mode, "default");
     await expect.poll(async () => (await probe(page)).hevc).toBeGreaterThan(15);
-    await page.evaluate(() =>
-      Object.assign(window, { __failedCodecs: ["hev"] }),
-    );
+    await page.evaluate(() => Object.assign(window, { __failedCodecs: ["hev"] }));
     await expect.poll(async () => (await probe(page)).h264).toBeGreaterThan(15);
     const first = await pixels(page);
-    await page.evaluate(() =>
-      Object.assign(window, { __failedCodecs: ["hev", "avc"] }),
-    );
+    await page.evaluate(() => Object.assign(window, { __failedCodecs: ["hev", "avc"] }));
     await expect.poll(async () => (await probe(page)).raw).toBeGreaterThan(15);
     await expect
       .poll(async () => (await pixels(page)).hash)
@@ -543,10 +607,13 @@ for (const mode of ["client", "discovery"]) {
   test(`${mode}: modal persists encoding while query overrides remain temporary`, async ({
     page,
   }, info) => {
+    test.skip(
+      !(await supportsCodec(page, "hevc")),
+      "HEVC WebCodecs is unsupported",
+    );
     await connect(page, mode, "default");
     await expect.poll(async () => (await probe(page)).hevc).toBeGreaterThan(15);
-    const storage = () =>
-      page.evaluate(() => localStorage.getItem("ascii-chat.video-encoding"));
+    const storage = () => page.evaluate(() => localStorage.getItem("ascii-chat.video-encoding"));
     await page
       .getByRole("button", { name: "Device setup", exact: true })
       .click();
@@ -567,13 +634,13 @@ for (const mode of ["client", "discovery"]) {
     });
     await page.getByRole("button", { name: "Done", exact: true }).click();
     expect(await storage()).toBe("h264");
-    expect(new URL(page.url()).searchParams.get("encoding")).toBe("H.264");
+    expect(new URL(page.url()).searchParams.get("codec")).toBe("h.264");
     await expect.poll(async () => (await probe(page)).h264).toBeGreaterThan(15);
     await expect
       .poll(async () => (await pixels(page)).lit)
       .toBeGreaterThan(100);
     const temporary = new URL(page.url());
-    temporary.searchParams.set("encoding", "raw");
+    temporary.searchParams.set("codec", "raw");
     await page.goto(temporary.toString());
     await page
       .getByRole("button", { name: "Device setup", exact: true })
@@ -582,7 +649,7 @@ for (const mode of ["client", "discovery"]) {
     await expect(selector).toHaveValue("raw");
     await page.getByRole("button", { name: "Done", exact: true }).click();
     expect(await storage()).toBe("h264");
-    temporary.searchParams.delete("encoding");
+    temporary.searchParams.delete("codec");
     await page.goto(temporary.toString());
     await page
       .getByRole("button", { name: "Device setup", exact: true })

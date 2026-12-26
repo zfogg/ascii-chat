@@ -1,10 +1,16 @@
 /**
- * @file discovery/main.h
- * @ingroup discovery_main
+ * @weakgroup discovery
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup discovery
  * @brief ascii-chat Discovery Mode Entry Point Header
  *
- * This header exposes the discovery mode entry point for the unified binary architecture.
- * The unified binary dispatches to discovery_main() when invoked as `ascii-chat discovery`.
+ * This header exposes the discovery mode entry point for the unified binary
+ * architecture. The unified binary dispatches to discovery_main() when invoked
+ * as `ascii-chat discovery`.
  *
  * ## Discovery Mode Philosophy
  *
@@ -66,3 +72,5 @@
  * @endcode
  */
 int discovery_main(void);
+
+/** @} */

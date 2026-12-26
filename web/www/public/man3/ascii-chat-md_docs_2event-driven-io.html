@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2event-driven-io(3)</title>
   </head>
@@ -65,34 +65,28 @@
           socket into a dedicated event loop before the crypto handshake. Libuv
           uses epoll on Linux, kqueue on macOS/BSD, and IOCP on Windows. IOCP
           reports completed operations; epoll and kqueue report readiness.
-          <b>platform/event.h</b
-          ><b>
+          <b>platform/event.h</b><b>
             exposes asynchronous reads and writes so networking code does not
-            depend on either model.</b
-          >
+            depend on either model.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>lib/platform/event.c</b
-          ><b> owns handles, wakeups, deadlines, and worker lifetimes. </b
-          ><b>lib/network/packet/decoder.c</b
-          ><b>
+          <b>lib/platform/event.c</b><b>
+            owns handles, wakeups, deadlines, and worker lifetimes.
+          </b><b>lib/network/packet/decoder.c</b><b>
             incrementally assembles ACIP headers and payloads, validates lengths
-            before allocation, checks CRCs, and emits complete packets. </b
-          ><b>lib/network/tcp/async.c</b
-          ><b>
+            before allocation, checks CRCs, and emits complete packets.
+          </b><b>lib/network/tcp/async.c</b><b>
             implements the ACIP transport with owned output buffers and
             encryption. The server mode owns handshake state and media
-            scheduling.</b
-          >
+            scheduling.</b>
         </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Ownership_and_shutdown">
           <a class="permalink" href="#Ownership_and_shutdown"
-            >Ownership and shutdown</a
-          >
+          >Ownership and shutdown</a>
         </h1>
         <p class="Pp">
           Adoption invalidates the caller's socket. Only the event loop closes
@@ -127,8 +121,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Bounds_and_deadlines">
           <a class="permalink" href="#Bounds_and_deadlines"
-            >Bounds and deadlines</a
-          >
+          >Bounds and deadlines</a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -167,8 +160,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Compatibility_boundaries">
           <a class="permalink" href="#Compatibility_boundaries"
-            >Compatibility boundaries</a
-          >
+          >Compatibility boundaries</a>
         </h1>
         <p class="Pp">
           WebSocket and WebRTC continue to use libwebsockets and
@@ -193,8 +185,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Build_and_verification">
           <a class="permalink" href="#Build_and_verification"
-            >Build and verification</a
-          >
+          >Build and verification</a>
         </h1>
         <p class="Pp">
           Install libuv development files (libuv1-dev on Debian/Ubuntu, libuv

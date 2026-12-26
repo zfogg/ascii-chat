@@ -246,17 +246,18 @@ ascii-chat client --file music.mp4 --audio-capture-source both --waveform
 
 .\" MANUAL-START: CONFIGURATION
 .SH CONFIGURATION
-Configuration is stored in TOML format and can be specified via \fB\-\-config\fR
+Configuration is stored in TOML, JSON, or YAML and can be specified via \fB\-\-config\fR
 or placed in the default configuration directory. Use \fB\-\-config\-create\fR
 to generate a default configuration file.
 Values are applied in order of precedence: command-line arguments override
 environment variables (ASCII_CHAT_*), which override config file values, which
 override defaults.
 .PP
-For complete configuration documentation including file format, locations, and
-option mappings, see the
-.B config.toml
-section in
+Mode-specific sections such as
+.B [server.network]
+can override shared settings such as those in
+.B [network]
+for the selected mode. See
 .BR ascii-chat (5).
 .\" MANUAL-END: CONFIGURATION
 
@@ -331,6 +332,44 @@ Keyboard controls are available when running with local media sources
 (\fB--file\fR or \fB--url\fR).  Keyboard controls work in \fBmirror\fR,
 \fBclient\fR, and \fBdefault\fR modes.
 .PP
+.B Global Controls
+.TP
+.B ?
+Toggle the current keyboard-help screen.
+.TP
+.B Q / ESC
+Quit normally. Shift-Q or Shift-Esc requests a panic exit without cleanup.
+.TP
+.B V
+Open media from the clipboard.
+.TP
+.B O / o / CTRL-O
+Open the media-input prompt for a path or URL.
+.TP
+.B PASTE
+Queue dropped or pasted media.
+.TP
+.B < / >
+Select the previous or next media item and restart it.
+.TP
+.B [
+Toggle media playback for file sources.
+.TP
+.B ]
+Open the live log viewer/searcher TUI.
+.TP
+.B =
+Open the runtime statistics TUI.
+.TP
+.B 0
+Open or close the sync-primitives diagnostics TUI in debug builds.
+.TP
+.B `
+Open the errno-stacks diagnostic TUI when diagnostic UI support is enabled.
+.TP
+.B F12
+Open or close the version-update checker TUI.
+.PP
 .B Media Playback Controls
 .TP
 .B LEFT ARROW
@@ -358,14 +397,29 @@ Toggle audio mute/unmute.
 .B C
 Cycle through color modes: Mono → 16-color → 256-color → truecolor → mono.
 .TP
+.B F
+Cycle through color filters.
+.TP
+.B X
+Flip the webcam horizontally.
+.TP
+.B Y
+Flip the webcam vertically.
+.TP
+.B W
+Toggle face follow.
+.TP
+.B SHIFT-R
+Cycle between luminance and glyph text renderers.
+.TP
+.B SHIFT-S
+Toggle frame stabilization.
+.TP
 .B R
-Cycle through render modes: Foreground → background → half-Block → foreground.
+Cycle through render modes: Foreground → background → half-block → foreground.
 .TP
 .B -
 Toggle FPS counter overlay in the top-right corner.
-.TP
-.B F
-Toggle webcam flip (horizontal mirror). Only works when using a webcam source.
 .PP
 .B Animation Controls
 .TP
@@ -379,6 +433,106 @@ Toggle the live audio waveform, disabling Matrix rain and the frequency display.
 Toggle the live audio frequency display (FFT), disabling Matrix rain and the waveform.
 Both visualizations use the source selected by --audio-source.
 Press the active visualization's key again to return to video.
+.PP
+.B Modal and Diagnostic TUI Controls
+.TP
+.B LOG VIEWER: UP / DOWN, J / K
+Scroll older or newer log entries.
+.TP
+.B LOG VIEWER: PAGEUP / PAGEDOWN, HOME / END
+Scroll by a page, jump to the oldest entry, or jump to the newest entry.
+.TP
+.B LOG VIEWER: LEFT / RIGHT, CTRL-U / CTRL-D
+Scroll by a larger page-sized step.
+.TP
+.B LOG VIEWER: ? / ESC
+Open or close the log viewer's local help.
+.TP
+.B SYNC TUI: ARROWS, PAGEUP / PAGEDOWN, HOME / END
+Navigate the selected synchronization primitive.
+.TP
+.B SYNC TUI: ESC
+Close the synchronization diagnostics screen.
+.TP
+.B ERROR POPUP: Q / ESC / ENTER
+Dismiss the displayed error notifications.
+.TP
+.B ERROR POPUP: ARROWS, PAGEUP / PAGEDOWN, HOME / END
+Select errors and scroll their details.
+.TP
+.B PROMPTS: ENTER / ESC / CTRL-C
+Accept or cancel a prompt. Text prompts also support Backspace, Delete,
+Left/Right, Home/End, and Shift-Enter in multiline input.
+.TP
+.B UPDATE CHECKER: ARROWS / ENTER / ESC
+Navigate actions, activate the selected action, or close the update checker.
+.TP
+.B UPDATE CHECKER: O / R
+Open the release page, or retry the update check.
+.TP
+.B UPDATE CONFIRMATION: Y / N / ESC
+Confirm or cancel an update installation.
+.TP
+.B RUNTIME STATS: = / ESC
+Close the runtime statistics TUI.
+.TP
+.B RUNTIME STATS: TAB / LEFT / RIGHT
+Switch between statistics pages.
+.TP
+.B MDNS/DISCOVERY: UP / DOWN, K / J
+Select the previous or next discovered service or session.
+.TP
+.B MDNS/DISCOVERY: HOME / END
+Jump to the first or last discovered item.
+.TP
+.B MDNS/DISCOVERY: ENTER
+Select the highlighted item.
+.TP
+.B MDNS/DISCOVERY: BACKSPACE / DELETE
+Edit the discovery or filter text.
+.TP
+.B MDNS/DISCOVERY: Q / ESC
+Cancel or close the discovery screen.
+.TP
+.B ERRNO STACKS: TAB
+Switch the selected diagnostic category or view.
+.TP
+.B ERRNO STACKS: S / X
+Toggle current/history view or clear the selected current error.
+.TP
+.B ERRNO STACKS: UP / DOWN, K / J
+Navigate diagnostic entries.
+.TP
+.B ERRNO STACKS: ` / ESC
+Close the errno-stacks diagnostic TUI.
+.TP
+.B NOTICES: ?
+Open the notice's contextual help.
+.TP
+.B NOTICES: LEFT / RIGHT / ENTER
+Navigate notice pages or acknowledge the current notice.
+.TP
+.B NOTICES: Q / ESC / CTRL-C
+Dismiss the notice.
+.TP
+.B LOG SEARCH: /
+Enter log-search mode.
+.TP
+.B LOG SEARCH: ENTER / ESC / CTRL-C
+Accept or cancel the search.
+.TP
+.B LOG SEARCH: BACKSPACE / DELETE / LEFT / RIGHT / HOME / END
+Edit and navigate the search query.
+.TP
+.B LOG SEARCH: CTRL-W / CTRL-DELETE
+Delete the previous or next word.
+.TP
+.B LOG SEARCH: CTRL-V / PASTE
+Insert clipboard or bracketed-paste text.
+.PP
+The keyboard-help overlay shown by \fB?\fR is the authoritative list for the
+current mode. Server, discovery-service, browser, release, and diagnostic
+builds may omit controls that are unavailable in that build or screen.
 .PP
 .B Keyboard Configuration
 .RS
@@ -435,7 +589,7 @@ Signal and compression errors.
 .\" MANUAL-START: SECURITY
 .SH SECURITY
 .B ascii-chat
-implements end-to-end encryption by default using libsodium (the same cryptographic library used by Signal, WireGuard, and Zcash). All video and audio data is encrypted after the handshake using \fBXSalsa20-Poly1305\fR AEAD encryption. Session establishment uses \fBX25519\fR elliptic curve Diffie-Hellman for key exchange and \fBEd25519\fR for optional identity verification. Encryption cannot be disabled in production builds (use \fB\-\-no\-encrypt\fR only for trusted local testing).
+implements end-to-end encryption by default using libsodium (the same cryptographic library used by Signal, WireGuard, and Zcash). All video and audio data is encrypted after the handshake using \fBXChaCha20-Poly1305\fR AEAD encryption. ACIP version 3 authenticates the visible ACIP and record headers as associated data. It rejects ACIP version 2 peers and peers without the current record cipher before key exchange. Session establishment uses \fBX25519\fR elliptic curve Diffie-Hellman for key exchange and \fBEd25519\fR for optional identity verification. Encryption cannot be disabled in production builds (use \fB\-\-no\-encrypt\fR only for trusted local testing).
 .PP
 Unlike HTTPS, ascii-chat has no global certificate authority to bootstrap trust.
 This creates a fundamental design choice: you get \fIprivacy\fR (encryption
@@ -473,7 +627,7 @@ for file format details). Keys can be specified as:
 \fB\-\-server\-key github:zfogg.gpg\fR or \fB\-\-client\-keys gitlab:zfogg.gpg\fR
 .TP
 .B GPG key fingerprints:
-\fB\-\-server\-key gpg:897607FA43DC66F6\fR or \fB\-\-key gpg:MYKEYID\fR (uses system GPG keyring via gpg-agent)
+\fB\-\-server\-key gpg:897607FA43DC66F6\fR or \fB\-\-key gpg:MYKEYID\fR (reads the local OpenPGP keyring)
 .RE
 .PP
 \fBClient Whitelisting:\fR Server restricts connections to pre-approved client keys via \fB\-\-client\-keys\fR (accepts local file, HTTPS URL, or GitHub/GitLab shorthand). Prevents unauthorized client connections. See
@@ -516,7 +670,7 @@ Skip authentication even if keys are provided
 In short: \\fBwss://\\fR is TLS-encrypted by default, and ascii-chat's application encryption is optional. Authentication still works if you want it, regardless of the transport layer.
 .PP
 .SS "Session Rekeying and Forward Secrecy"
-All session keys are rotated automatically after 1 hour or 1 million packets (whichever comes first) to limit exposure from key compromise. The rekey protocol is transparent: both sides generate new ephemeral keys, perform a new DH exchange, and atomically switch to new session keys without interruption. Old keys are securely wiped using \fCsodium_memzero()\fR. Nonces are constructed as \fCsession_id || counter\fR (16-byte random session ID + 8-byte monotonic packet counter), preventing both within-session and cross-session replay attacks. Nonce counter exhaustion (astronomically unlikely at 60 FPS for 9+ years) triggers automatic rekeying.
+All session keys are rotated automatically after 1 hour or 1 million packets (whichever comes first) to limit exposure from key compromise. The rekey protocol is transparent: both sides generate new ephemeral keys, perform a new DH exchange, and atomically switch to new session keys without interruption. Old keys are securely wiped using \fCsodium_memzero()\fR. A nonce starts with a 16-byte random prefix, refreshed at rekey, followed by an 8-byte counter. This avoids nonce reuse. Receivers reject replayed records using authenticated sequence numbers and a replay window for media datagrams.
 .PP
 .SS "SSH Agent and GPG Agent Integration"
 For Ed25519 SSH keys with passphrases, ascii-chat uses
@@ -533,6 +687,37 @@ and
 for configuration details.
 .PP
 .\" MANUAL-END: SECURITY
+
+.\" MANUAL-START: DISCOVERY DATABASE
+.SH DISCOVERY DATABASE
+Persistent discovery-service databases use authenticated XChaCha20-Poly1305.
+Use a protected UTF-8 password file with
+.B --database-password-file
+or set
+.B ASCII_CHAT_DATABASE_PASSWORD_FILE
+to its path. A trailing LF or CRLF is allowed. Alternatively set
+.B ASCII_CHAT_DATABASE_PASSWORD
+to the password; environment variables can be exposed to other processes or
+diagnostics, so a protected file is preferred. Literal passwords supplied with
+.B --database-password
+may appear in process listings or shell history. Interactive use warns you to
+delete the command from your shell history file. Supply only one password source.
+.PP
+Use 12 to 256 Unicode code points from at least three classes: uppercase
+letters, lowercase letters, decimal digits, and punctuation or symbols.
+Passwords made only of digits and symbols require four distinct digits and four
+distinct punctuation characters or symbols. Whitespace, controls, NUL and
+malformed UTF-8 are rejected. The service does not normalize passwords.
+.PP
+Stop all database readers and writers before migrating a plaintext or legacy
+ChaCha20 database. Run discovery-service with its database path, the protected
+password file and
+.BR --database-migrate .
+For a legacy encrypted database, use its existing password. The command
+retains a recovery copy in the sibling .migration directory.
+Keep the password separately from database backups. At-rest encryption does
+not protect unlocked process memory or earlier plaintext copies.
+.\" MANUAL-END: DISCOVERY DATABASE
 
 .\" MERGE-START: ENVIRONMENT
 .\" MANUAL-START: ENVIRONMENT
@@ -675,7 +860,7 @@ Report bugs at: https://github.com/zfogg/ascii-chat/issues
 .
 .\" MANUAL-START: AUTHOR
 .SH AUTHOR
-Zachary Fogg <me@zfo.gg>
+@PROJECT_MAINTAINER@
 .\" MANUAL-END: AUTHOR
 
 .\" MANUAL-START: SEE ALSO
@@ -685,9 +870,7 @@ Zachary Fogg <me@zfo.gg>
 .BR ssh-keygen (1),
 .BR ssh-agent (1),
 .BR ssh-keyscan (1),
-.BR gpg (1),
 .BR gpg-agent (1),
-.BR gpgconf (1),
 .BR stty (1),
 .BR ffmpeg-formats (1),
 .BR ffmpeg-codecs (1),

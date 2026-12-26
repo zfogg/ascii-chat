@@ -1,23 +1,30 @@
-import { describe, expect, it } from "vite-plus/test";
 import { runInNewContext } from "node:vm";
-import processorSource from "../../../packages/shared/src/audio/visualization-worklet.js?raw";
+import { describe, expect, it } from "vite-plus/test";
+import processorSource from "../../../packages/ascii-chat/src/audio/visualization-worklet.js?raw";
 
 describe("continuous visualization PCM", () => {
   function processor() {
     const messages: Float32Array[] = [];
-    let Processor: any;
+    let Processor:
+      | (new() => {
+        process(inputs: Float32Array[][]): boolean;
+      })
+      | undefined;
     runInNewContext(processorSource, {
       Float32Array,
       AudioWorkletProcessor: class {
         port = {
-          postMessage: (samples: Float32Array) =>
-            messages.push(samples.slice()),
+          postMessage: (samples: Float32Array) => messages.push(samples.slice()),
         };
       },
-      registerProcessor: (_name: string, ctor: any) => {
+      registerProcessor: (
+        _name: string,
+        ctor: new() => { process(inputs: Float32Array[][]): boolean },
+      ) => {
         Processor = ctor;
       },
     });
+    if (!Processor) throw new Error("audio processor was not registered");
     return { node: new Processor(), messages };
   }
 

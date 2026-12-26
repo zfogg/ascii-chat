@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>connection.c(3)</title>
   </head>
@@ -97,28 +97,23 @@
           <br />
           <p class="Pp">
             <b>acip_transport_t</b> * <b>network_connection_transport</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c)
             <br />
             void * <b>network_connection_context</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c)
             <br />
             void <b>network_connection_set_context</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c, void *context)
             <br />
             const char * <b>network_connection_peer</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c)
             <br />
             <b>bool</b> <b>network_connection_secure</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c)
             <br />
             <b>network_connection_state_t</b>
@@ -129,8 +124,7 @@
             *c)
             <br />
             void <b>network_connection_request_stop</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c)
             <br />
             <b>crypto_handshake_context_t</b> *
@@ -139,16 +133,14 @@
             <br />
             <b>asciichat_error_t</b>
             <b>network_connection_prepare_security</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c, <b>bool</b> server, const char *password)
             <br />
             void <b>network_server_foreach</b> (<b>network_server_t</b> *s,
             <b>network_connection_visit_fn</b> visit, void *context)
             <br />
             <b>asciichat_error_t</b> <b>network_server_adopt</b> (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             *s, <b>acip_transport_t</b> *transport, const char *peer,
             <b>bool</b>
             secure)
@@ -158,32 +150,27 @@
             <b>network_server_t</b> **out)
             <br />
             <b>asciichat_error_t</b> <b>network_server_start</b> (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             *s)
             <br />
             <b>asciichat_error_t</b> <b>network_server_run</b> (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             *s)
             <br />
             void <b>network_server_request_stop</b> (<b>network_server_t</b> *s)
             <br />
             <b>asciichat_error_t</b> <b>network_server_stop</b> (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             *s)
             <br />
             void <b>network_server_destroy</b> (<b>network_server_t</b> **owner)
             <br />
             size_t <b>network_server_connection_count</b> (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             *s)
             <br />
             <b>bool</b> <b>network_server_websocket_enabled</b> (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             *s)
             <br />
             const <b>network_server_config_t</b> *
@@ -197,21 +184,18 @@
             <b>connection_endpoint_t</b> *resolved)
             <br />
             <b>asciichat_error_t</b> <b>network_connection_adopt</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>network_connection_t</b> **out)
             <br />
             void <b>network_connection_destroy</b> (<b>network_connection_t</b>
             **owner)
             <br />
             <b>uint8_t</b> <b>network_connection_crypto_mode</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c)
             <br />
             <b>asciichat_error_t</b> <b>network_connection_run</b> (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             *c, const <b>network_connection_callbacks_t</b>
             *callbacks, void *context)
             <br />
@@ -222,14 +206,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_NETWORK_CONNECTION_LIMIT___512">
             <a class="permalink" href="#_define_NETWORK_CONNECTION_LIMIT___512"
-              >#define NETWORK_CONNECTION_LIMIT 512</a
-            >
+            >#define NETWORK_CONNECTION_LIMIT 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>33</b> of file
@@ -245,8 +227,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_CONNECTION_PEER_BUFFER_SIZE___256"
-              >#define NETWORK_CONNECTION_PEER_BUFFER_SIZE 256</a
-            >
+            >#define NETWORK_CONNECTION_PEER_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>lib/network/connection.c</b>.
@@ -256,14 +237,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> network_connection_adopt (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>network_connection_t</b> ** out)
           </h2>
           <p class="Pp">
@@ -296,9 +275,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_network_connection_context_(">
             <a class="permalink" href="#void_*_network_connection_context_("
-              >void * network_connection_context (<b>network_connection_t</b> *
-              c)</a
-            >
+            >void * network_connection_context (<b>network_connection_t</b> *
+              c)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>74</b> of file
@@ -320,8 +298,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint8_t</b> network_connection_crypto_mode (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             * c)
           </h2>
           <p class="Pp">
@@ -348,9 +325,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_network_connection_destroy_(">
             <a class="permalink" href="#void_network_connection_destroy_("
-              >void network_connection_destroy (<b>network_connection_t</b> **
-              owner)</a
-            >
+            >void network_connection_destroy (<b>network_connection_t</b> **
+              owner)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>706</b> of file
@@ -379,8 +355,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_handshake_context_t</b> * network_connection_handshake (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             * c)
           </h2>
           <p class="Pp">
@@ -511,9 +486,8 @@
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_network_connection_peer_(">
             <a class="permalink" href="#const_char_*_network_connection_peer_("
-              >const char * network_connection_peer (<b>network_connection_t</b>
-              * c)</a
-            >
+            >const char * network_connection_peer (<b>network_connection_t</b>
+              * c)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>80</b> of file
@@ -534,8 +508,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> network_connection_prepare_security (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             * c, <b>bool</b> server, const char * password)
           </h2>
           <p class="Pp">
@@ -581,9 +554,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_network_connection_ready_(">
             <a class="permalink" href="#void_network_connection_ready_("
-              >void network_connection_ready (<b>network_connection_t</b> *
-              c)</a
-            >
+            >void network_connection_ready (<b>network_connection_t</b> * c)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>89</b> of file
@@ -610,9 +581,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_network_connection_request_stop_(">
             <a class="permalink" href="#void_network_connection_request_stop_("
-              >void network_connection_request_stop (<b>network_connection_t</b>
-              * c)</a
-            >
+            >void network_connection_request_stop (<b>network_connection_t</b>
+              * c)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>93</b> of file
@@ -642,8 +612,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> network_connection_run (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             * c, const <b>network_connection_callbacks_t</b> * callbacks, void *
             context)
           </h2>
@@ -701,9 +670,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_network_connection_set_context_(">
             <a class="permalink" href="#void_network_connection_set_context_("
-              >void network_connection_set_context (<b>network_connection_t</b>
-              * c, void * context)</a
-            >
+            >void network_connection_set_context (<b>network_connection_t</b>
+              * c, void * context)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>77</b> of file
@@ -727,8 +695,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>network_connection_state_t</b> network_connection_state (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             * c)
           </h2>
           <p class="Pp">
@@ -754,8 +721,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_transport_t</b> * network_connection_transport (<b
-              >network_connection_t</b
-            >
+            >network_connection_t</b>
             * c)
           </h2>
           <p class="Pp">
@@ -784,8 +750,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> network_server_adopt (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             * s, <b>acip_transport_t</b> * transport, const char * peer,
             <b>bool</b> secure)
           </h2>
@@ -829,11 +794,9 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-              >const <b>network_server_config_t</b> * network_server_config (<b
-                >network_server_t</b
-              >
-              * s)</a
-            >
+            >const <b>network_server_config_t</b> * network_server_config (<b
+              >network_server_t</b>
+              * s)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>620</b> of file
@@ -856,9 +819,8 @@
             <a
               class="permalink"
               href="#size_t_network_server_connection_count_("
-              >size_t network_server_connection_count (<b>network_server_t</b> *
-              s)</a
-            >
+            >size_t network_server_connection_count (<b>network_server_t</b> *
+              s)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>609</b> of file
@@ -988,8 +950,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_network_server_destroy_(">
             <a class="permalink" href="#void_network_server_destroy_("
-              >void network_server_destroy (<b>network_server_t</b> ** owner)</a
-            >
+            >void network_server_destroy (<b>network_server_t</b> ** owner)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>594</b> of file
@@ -1032,9 +993,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_network_server_foreach_(">
             <a class="permalink" href="#void_network_server_foreach_("
-              >void network_server_foreach (<b>network_server_t</b> * s,
-              <b>network_connection_visit_fn</b> visit, void * context)</a
-            >
+            >void network_server_foreach (<b>network_server_t</b> * s,
+              <b>network_connection_visit_fn</b> visit, void * context)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>155</b> of file
@@ -1081,8 +1041,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_network_server_request_stop_(">
             <a class="permalink" href="#void_network_server_request_stop_("
-              >void network_server_request_stop (<b>network_server_t</b> * s)</a
-            >
+            >void network_server_request_stop (<b>network_server_t</b> * s)</a>
           </h2>
           <p class="Pp">
             Atomic-only request, including from a native signal handler.
@@ -1142,8 +1101,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> network_server_start (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             * s)
           </h2>
           <p class="Pp">
@@ -1181,8 +1139,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> network_server_stop (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             * s)
           </h2>
           <p class="Pp">
@@ -1259,8 +1216,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> network_server_websocket_enabled (<b
-              >network_server_t</b
-            >
+            >network_server_t</b>
             * s)
           </h2>
           <p class="Pp">

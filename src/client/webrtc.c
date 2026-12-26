@@ -1,5 +1,6 @@
 /**
- * @file client/webrtc.c
+ * @file
+ * @ingroup client_connection
  * @brief Client-side WebRTC signaling callback implementations
  *
  * Implements the send_sdp and send_ice callbacks that the peer manager
@@ -20,18 +21,23 @@
  * @date January 2026
  */
 
-#include <ascii-chat/crypto/sizes.h>
+/**
+ * @weakgroup client_connection
+ * @{
+ */
+
 #include "webrtc.h"
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/acds.h>
 #include <ascii-chat/network/acip/protocol.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/util/endian.h>
-#include <ascii-chat/common.h>
 #include <libplatform/compiler.h>
+#include <libplatform/lifecycle.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/common/sync.h>
 
 #include <string.h>
 
@@ -82,8 +88,8 @@ static lifecycle_t g_signaling_lc = LIFECYCLE_INIT_MUTEX(&g_signaling_mutex);
  * @brief Initialize signaling mutex (called once)
  *
  * Uses lifecycle gate to prevent TOCTOU race condition where multiple threads
- * might attempt to initialize the main mutex simultaneously. Mutex initialization
- * is handled automatically by lifecycle_init.
+ * might attempt to initialize the main mutex simultaneously. Mutex
+ * initialization is handled automatically by lifecycle_init.
  */
 static void ensure_mutex_initialized(void) {
   if (!lifecycle_init(&g_signaling_lc, "signaling"))
@@ -103,9 +109,10 @@ static void ensure_mutex_initialized(void) {
  * - Header: acip_webrtc_sdp_t (50 bytes)
  * - Payload: SDP string (variable length)
  */
-static asciichat_error_t client_send_sdp(const uint8_t session_id[SESSION_ID_SIZE],
-                                         const uint8_t recipient_id[SESSION_ID_SIZE], const char *sdp_type,
-                                         const char *sdp, void *user_data) {
+static asciichat_error_t
+client_send_sdp(const uint8_t session_id[SESSION_ID_SIZE],
+                const uint8_t recipient_id[SESSION_ID_SIZE],
+                const char *sdp_type, const char *sdp, void *user_data) {
   (void)user_data;
 
   if (!session_id || !recipient_id || !sdp_type || !sdp) {
@@ -150,20 +157,24 @@ static asciichat_error_t client_send_sdp(const uint8_t session_id[SESSION_ID_SIZ
   header->sdp_type = (strcmp(sdp_type, "offer") == 0) ? 0 : 1;
   header->sdp_len = HOST_TO_NET_U16((uint16_t)sdp_len);
 
-  log_debug("SDP packet: session_id=%02x%02x%02x%02x..., sender=%02x%02x%02x%02x..., recipient=%02x%02x%02x%02x...",
-            session_id[0], session_id[1], session_id[2], session_id[3], g_session_context.participant_id[0],
-            g_session_context.participant_id[1], g_session_context.participant_id[2],
-            g_session_context.participant_id[3], recipient_id[0], recipient_id[1], recipient_id[2], recipient_id[3]);
+  log_debug(
+      "SDP packet: session_id=%02x%02x%02x%02x..., sender=%02x%02x%02x%02x..., "
+      "recipient=%02x%02x%02x%02x...",
+      session_id[0], session_id[1], session_id[2], session_id[3],
+      g_session_context.participant_id[0], g_session_context.participant_id[1],
+      g_session_context.participant_id[2], g_session_context.participant_id[3],
+      recipient_id[0], recipient_id[1], recipient_id[2], recipient_id[3]);
 
   // Copy SDP string after header
   // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data
   memcpy(packet + sizeof(acip_webrtc_sdp_t), sdp, sdp_len);
 
-  log_info("Sending WebRTC SDP %s to participant (%.8s...) via ACDS", sdp_type, (const char *)recipient_id);
+  log_info("Sending WebRTC SDP %s to participant (%.8s...) via ACDS", sdp_type,
+           (const char *)recipient_id);
 
   // Send via ACDS transport using generic packet sender
-  asciichat_error_t result =
-      packet_send_via_transport(g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_SDP, packet, total_len, 0);
+  asciichat_error_t result = packet_send_via_transport(
+      g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_SDP, packet, total_len, 0);
 
   mutex_unlock(&g_signaling_mutex);
 
@@ -185,9 +196,10 @@ static asciichat_error_t client_send_sdp(const uint8_t session_id[SESSION_ID_SIZ
  * - Header: acip_webrtc_ice_t (50 bytes)
  * - Payload: candidate string (null-terminated) + mid string (null-terminated)
  */
-static asciichat_error_t client_send_ice(const uint8_t session_id[SESSION_ID_SIZE],
-                                         const uint8_t recipient_id[SESSION_ID_SIZE], const char *candidate,
-                                         const char *mid, void *user_data) {
+static asciichat_error_t
+client_send_ice(const uint8_t session_id[SESSION_ID_SIZE],
+                const uint8_t recipient_id[SESSION_ID_SIZE],
+                const char *candidate, const char *mid, void *user_data) {
   (void)user_data;
 
   if (!session_id || !recipient_id || !candidate || !mid) {
@@ -216,7 +228,8 @@ static asciichat_error_t client_send_ice(const uint8_t session_id[SESSION_ID_SIZ
 
   if (payload_len >= 8192) {
     mutex_unlock(&g_signaling_mutex);
-    return SET_ERRNO(ERROR_INVALID_PARAM, "ICE payload too large: %zu", payload_len);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "ICE payload too large: %zu",
+                     payload_len);
   }
 
   // Allocate packet buffer (header + payload)
@@ -232,7 +245,8 @@ static asciichat_error_t client_send_ice(const uint8_t session_id[SESSION_ID_SIZ
   memcpy(header->session_id, session_id, SESSION_ID_SIZE);
   memcpy(header->sender_id, g_session_context.participant_id, SESSION_ID_SIZE);
   memcpy(header->recipient_id, recipient_id, SESSION_ID_SIZE);
-  header->candidate_len = HOST_TO_NET_U16((uint16_t)candidate_len); // FIXED: Use candidate length, not total payload
+  header->candidate_len = HOST_TO_NET_U16((
+      uint16_t)candidate_len); // FIXED: Use candidate length, not total payload
 
   // Copy candidate and mid after header
   uint8_t *payload = packet + sizeof(acip_webrtc_ice_t);
@@ -241,11 +255,13 @@ static asciichat_error_t client_send_ice(const uint8_t session_id[SESSION_ID_SIZ
   memcpy(payload + candidate_len + 1, mid, mid_len);
   payload[candidate_len + 1 + mid_len] = '\0';
 
-  log_debug("Sending WebRTC ICE candidate to participant (%.8s..., mid=%s) via ACDS", (const char *)recipient_id, mid);
+  log_debug(
+      "Sending WebRTC ICE candidate to participant (%.8s..., mid=%s) via ACDS",
+      (const char *)recipient_id, mid);
 
   // Send via ACDS transport using generic packet sender
-  asciichat_error_t result =
-      packet_send_via_transport(g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_ICE, packet, total_len, 0);
+  asciichat_error_t result = packet_send_via_transport(
+      g_acds_transport, PACKET_TYPE_ACIP_WEBRTC_ICE, packet, total_len, 0);
 
   mutex_unlock(&g_signaling_mutex);
 
@@ -265,8 +281,9 @@ static asciichat_error_t client_send_ice(const uint8_t session_id[SESSION_ID_SIZ
 webrtc_signaling_callbacks_t webrtc_get_signaling_callbacks(void) {
   ensure_mutex_initialized();
 
-  webrtc_signaling_callbacks_t callbacks = {
-      .send_sdp = client_send_sdp, .send_ice = client_send_ice, .user_data = NULL};
+  webrtc_signaling_callbacks_t callbacks = {.send_sdp = client_send_sdp,
+                                            .send_ice = client_send_ice,
+                                            .user_data = NULL};
 
   return callbacks;
 }
@@ -300,8 +317,9 @@ void webrtc_set_session_context(const uint8_t session_id[SESSION_ID_SIZE],
   memcpy(g_session_context.participant_id, participant_id, SESSION_ID_SIZE);
   g_session_context.is_set = true;
 
-  log_info("Session context set for WebRTC signaling (session=%.8s..., participant=%.8s...)", (const char *)session_id,
-           (const char *)participant_id);
+  log_info("Session context set for WebRTC signaling (session=%.8s..., "
+           "participant=%.8s...)",
+           (const char *)session_id, (const char *)participant_id);
 
   mutex_unlock(&g_signaling_mutex);
 }
@@ -309,12 +327,14 @@ void webrtc_set_session_context(const uint8_t session_id[SESSION_ID_SIZE],
 /**
  * @brief Set the WebRTC data channel transport
  *
- * Stores the active WebRTC transport that will be used for peer-to-peer communication.
- * This is different from the ACDS signaling transport - it's the actual data channel.
+ * Stores the active WebRTC transport that will be used for peer-to-peer
+ * communication. This is different from the ACDS signaling transport - it's the
+ * actual data channel.
  *
  * @param transport WebRTC transport (NULL to clear)
  *
- * @note Called when WebRTC connection is established or when falling back to TCP
+ * @note Called when WebRTC connection is established or when falling back to
+ * TCP
  * @note If NULL is passed, the transport is cleared (e.g., on disconnect)
  */
 void webrtc_set_transport(acip_transport_t *transport) {
@@ -371,6 +391,9 @@ void webrtc_cleanup_transport(void) {
     log_debug("Cleaning up WebRTC data channel transport");
     g_webrtc_transport = NULL;
   }
+  g_session_context.is_set = false;
 
   mutex_unlock(&g_signaling_mutex);
 }
+
+/** @} */

@@ -30,19 +30,24 @@ enable_archive_generators()
 # =============================================================================
 # Create separate archives for each component:
 #   - ascii-chat-VERSION-OS-ARCH.tar.gz (Runtime component)
-#   - libasciichat-VERSION-OS-ARCH.tar.gz (Development + Documentation + Manpages)
+# - libasciichat-VERSION-OS-ARCH.tar.gz (Development + Documentation + Manpages)
 set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
 
 # Component-specific archive naming
 # Note: Component groups use uppercase names in CPack variables
 # Runtime package (ascii-chat) - RuntimeGroup component group
-set(CPACK_ARCHIVE_RUNTIMEGROUP_FILE_NAME "ascii-chat-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
+set(CPACK_ARCHIVE_RUNTIMEGROUP_FILE_NAME
+    "ascii-chat-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
 
 # Development package (libasciichat) - DevelopmentGroup component group
-# Note: DevelopmentGroup includes Development, Documentation, and Manpages components
-set(CPACK_ARCHIVE_DEVELOPMENTGROUP_FILE_NAME "libasciichat-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
-set(CPACK_ARCHIVE_DOCUMENTATION_FILE_NAME "libasciichat-doc-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
-set(CPACK_ARCHIVE_MANPAGES_FILE_NAME "libasciichat-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
+# Note: DevelopmentGroup includes Development, Documentation, and Manpages
+# components
+set(CPACK_ARCHIVE_DEVELOPMENTGROUP_FILE_NAME
+    "libasciichat-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
+set(CPACK_ARCHIVE_DOCUMENTATION_FILE_NAME
+    "libasciichat-doc-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
+set(CPACK_ARCHIVE_MANPAGES_FILE_NAME
+    "libasciichat-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
 
 # =============================================================================
 # Source Package Configuration (Optional)
@@ -51,10 +56,10 @@ set(CPACK_ARCHIVE_MANPAGES_FILE_NAME "libasciichat-${PROJECT_VERSION}-${_PACKAGE
 
 set(CPACK_SOURCE_GENERATOR "TGZ")
 if(UNIX AND NOT APPLE)
-    # Use centralized ASCIICHAT_ZIP_EXECUTABLE from FindPrograms.cmake
-    if(ASCIICHAT_ZIP_EXECUTABLE)
-        list(APPEND CPACK_SOURCE_GENERATOR "ZIP")
-    endif()
+  # Use centralized ASCIICHAT_ZIP_EXECUTABLE from FindPrograms.cmake
+  if(ASCIICHAT_ZIP_EXECUTABLE)
+    list(APPEND CPACK_SOURCE_GENERATOR "ZIP")
+  endif()
 endif()
 
 # Source package ignore patterns
@@ -71,7 +76,6 @@ set(CPACK_SOURCE_IGNORE_FILES
     "/cmake_install\\.cmake$"
     "/\\.ninja_log$"
     "/\\.ninja_deps$"
-    "/compile_commands\\.json$"
-)
+    "/compile_commands\\.json$")
 
 message(STATUS "${Yellow}CPack:${ColorReset} Archive configuration complete")

@@ -2,12 +2,13 @@
  * Test program to verify shared library exports work correctly
  *
  * This program links against asciichat.dll (Windows) or libasciichat.so (Linux)
- * and calls basic API functions to ensure the library is properly exporting symbols.
+ * and calls basic API functions to ensure the library is properly exporting
+ * symbols.
  */
 
+#include <ascii-chat/log/log.h>
 #include <stdio.h>
 #include <string.h> // For memcpy used in common.h
-#include <ascii-chat/log/log.h>
 
 int main(void) {
   printf("Testing ascii-chat shared library...\n");

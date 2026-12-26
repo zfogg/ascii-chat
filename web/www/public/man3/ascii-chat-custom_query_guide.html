@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_query_guide(3)</title>
   </head>
@@ -63,8 +63,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Query_Tool_User_Guide">
           <a class="permalink" href="#Query_Tool_User_Guide"
-            >Query Tool User Guide</a
-          >
+          >Query Tool User Guide</a>
         </h1>
         <p class="Pp">
           The query tool enables runtime variable inspection in debug builds of
@@ -89,8 +88,7 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="2">
             <a class="permalink" href="#2"
-              >2. Launch Mode A: Standalone Controller</a
-            >
+            >2. Launch Mode A: Standalone Controller</a>
           </h2>
           <pre>
 # Terminal 1: Start your application
@@ -103,8 +101,7 @@ curl 'localhost:9999/query?file=src/server/main.c&amp;line=100&amp;name=options'
         <section class="Ss">
           <h2 class="Ss" id="3">
             <a class="permalink" href="#3"
-              >3. Launch Mode B: Auto-Spawn (Recommended)</a
-            >
+            >3. Launch Mode B: Auto-Spawn (Recommended)</a>
           </h2>
           <p class="Pp">Add to your application code:</p>
           <p class="Pp"></p>
@@ -191,8 +188,7 @@ int main(void) {
             <a
               class="permalink"
               href="#Inspecting_a_Variable_at_a_Specific_Line"
-              >Inspecting a Variable at a Specific Line</a
-            >
+            >Inspecting a Variable at a Specific Line</a>
           </h2>
           <pre>
 # Query 'client_count' when execution reaches server.c:100
@@ -218,8 +214,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
         <section class="Ss">
           <h2 class="Ss" id="Interactive_Debugging_Session">
             <a class="permalink" href="#Interactive_Debugging_Session"
-              >Interactive Debugging Session</a
-            >
+            >Interactive Debugging Session</a>
           </h2>
           <pre>
 # Step 1: Set breakpoint and stop
@@ -236,8 +231,7 @@ curl -X POST 'localhost:9999/continue'</pre>
         <section class="Ss">
           <h2 class="Ss" id="Expanding_Struct_Members">
             <a class="permalink" href="#Expanding_Struct_Members"
-              >Expanding Struct Members</a
-            >
+            >Expanding Struct Members</a>
           </h2>
           <pre>
 # Expand struct to see all members
@@ -269,8 +263,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client&amp;ex
         <section class="Ss">
           <h2 class="Ss" id="Querying_Array_Elements">
             <a class="permalink" href="#Querying_Array_Elements"
-              >Querying Array Elements</a
-            >
+            >Querying Array Elements</a>
           </h2>
           <pre>
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=clients[0]'
@@ -279,8 +272,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=buffer[0..10]
         <section class="Ss">
           <h2 class="Ss" id="Querying_Parent_Stack_Frames">
             <a class="permalink" href="#Querying_Parent_Stack_Frames"
-              >Querying Parent Stack Frames</a
-            >
+            >Querying Parent Stack Frames</a>
           </h2>
           <pre>
 # Query variable from caller's frame
@@ -291,8 +283,7 @@ curl 'localhost:9999/query?name=main_opts&amp;frame=main'</pre>
         <section class="Ss">
           <h2 class="Ss" id="Editor_Integration">
             <a class="permalink" href="#Editor_Integration"
-              >Editor Integration</a
-            >
+            >Editor Integration</a>
           </h2>
         </section>
         <section class="Ss">
@@ -392,8 +383,7 @@ echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope</pre>
         <section class="Ss">
           <h2 class="Ss" id="Enable_Verbose_Logging">
             <a class="permalink" href="#Enable_Verbose_Logging"
-              >Enable Verbose Logging</a
-            >
+            >Enable Verbose Logging</a>
           </h2>
           <pre>
 # Set log level to debug
@@ -403,8 +393,7 @@ export LOG_LEVEL=0
         <section class="Ss">
           <h2 class="Ss" id="Check_Controller_Status">
             <a class="permalink" href="#Check_Controller_Status"
-              >Check Controller Status</a
-            >
+            >Check Controller Status</a>
           </h2>
           <pre>
 # Health check

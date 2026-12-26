@@ -1,10 +1,15 @@
 /**
- * @file crypto/discovery_keys.h
- * @brief Discovery Server Public Key Trust Management
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup crypto
+ * @brief Discovery Server Public Key Trust Management
  *
- * This module handles verification and trust management for ACDS server public keys.
- * It provides functionality to:
+ * This module handles verification and trust management for ACDS server public
+ * keys. It provides functionality to:
  * - Download keys from HTTPS URLs using lib/crypto/http_client.h
  * - Load keys from local files (SSH/GPG formats)
  * - Special-case automatic trust for discovery-service.ascii-chat.com
@@ -14,7 +19,8 @@
  * ## Trust Model
  *
  * **Official ACDS Server (discovery-service.ascii-chat.com)**:
- * - Automatically trusts keys downloaded from https://discovery-service.ascii-chat.com/key.pub or /key.gpg
+ * - Automatically trusts keys downloaded from
+ * https://discovery-service.ascii-chat.com/key.pub or /key.gpg
  * - First connection: downloads and caches key
  * - Subsequent connections: uses cached key
  * - Key changes: requires user verification (prevents MITM attacks)
@@ -35,10 +41,12 @@
  *                                             pubkey);
  *
  * // Automatic trust for official server
- * result = discovery_keys_verify("discovery-service.ascii-chat.com", NULL, pubkey);
+ * result = discovery_keys_verify("discovery-service.ascii-chat.com", NULL,
+ * pubkey);
  *
  * // Load from local file
- * result = discovery_keys_verify("acds.example.com", "/path/to/key.pub", pubkey);
+ * result = discovery_keys_verify("acds.example.com", "/path/to/key.pub",
+ * pubkey);
  *
  * // GitHub key
  * result = discovery_keys_verify("acds.example.com", "github:zfogg", pubkey);
@@ -50,10 +58,11 @@
 
 #pragma once
 
-#include <ascii-chat/crypto/sizes.h>
 #include "../asciichat_errno.h"
 #include "../common.h"
 #include "../network/acip/acds.h"
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/options/service.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -71,8 +80,6 @@ extern "C" {
 /**
  * @brief Default HTTPS URLs for official ACDS keys
  */
-#define ACDS_OFFICIAL_KEY_SSH_URL "https://discovery.ascii-chat.com/key.pub"
-#define ACDS_OFFICIAL_KEY_GPG_URL "https://discovery.ascii-chat.com/key.gpg"
 
 /**
  * @brief Key cache directory (relative to config dir)
@@ -103,7 +110,8 @@ extern "C" {
  *
  * @param acds_server ACDS server hostname (e.g., "acds.example.com")
  * @param key_spec Key specification:
- *                 - NULL: automatic trust for discovery-service.ascii-chat.com only
+ *                 - NULL: automatic trust for discovery-service.ascii-chat.com
+ * only
  *                 - HTTPS URL: https://example.com/key.pub
  *                 - File path: /path/to/key.pub or ~/.ssh/server.pub
  *                 - GitHub: github:username
@@ -111,8 +119,9 @@ extern "C" {
  * @param pubkey_out Ed25519 public key output (32 bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_verify(const char *acds_server, const char *key_spec,
-                                                      uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+ASCIICHAT_API asciichat_error_t
+discovery_keys_verify(const char *acds_server, const char *key_spec,
+                      uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Download key from HTTPS URL
@@ -124,8 +133,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_verify(const char *acds_server, c
  * @param pubkey_out Ed25519 public key output (32 bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_download_https(const char *url,
-                                                              uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_download_https(const char *url,
+                              uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Load key from local file
@@ -133,14 +143,15 @@ ASCIICHAT_API asciichat_error_t discovery_keys_download_https(const char *url,
  * Loads a public key from a local file. Supports:
  * - OpenSSH format (.pub files)
  * - GPG ASCII-armored format (.asc, .gpg)
- * - GPG binary format
+ * - Binary OpenPGP key format
  *
  * @param file_path Path to key file
  * @param pubkey_out Ed25519 public key output (32 bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_load_file(const char *file_path,
-                                                         uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_load_file(const char *file_path,
+                         uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Get cached key path for ACDS server
@@ -153,8 +164,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_load_file(const char *file_path,
  * @param path_size Size of output buffer
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_get_cache_path(const char *acds_server, char *path_out,
-                                                              size_t path_size);
+asciichat_error_t discovery_keys_get_cache_path(const char *acds_server,
+                                                char *path_out,
+                                                size_t path_size);
 
 /**
  * @brief Check if cached key exists and load it
@@ -163,10 +175,12 @@ ASCIICHAT_API asciichat_error_t discovery_keys_get_cache_path(const char *acds_s
  *
  * @param acds_server ACDS server hostname
  * @param pubkey_out Ed25519 public key output (32 bytes)
- * @return ASCIICHAT_OK if cached key exists and loaded successfully, error otherwise
+ * @return ASCIICHAT_OK if cached key exists and loaded successfully, error
+ * otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_load_cached(const char *acds_server,
-                                                           uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_load_cached(const char *acds_server,
+                           uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Save key to cache
@@ -177,8 +191,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_load_cached(const char *acds_serv
  * @param pubkey Public key to cache (32 bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_save_cached(const char *acds_server,
-                                                           const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_save_cached(const char *acds_server,
+                           const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Verify key change with user
@@ -197,9 +212,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_save_cached(const char *acds_serv
  * @param new_pubkey New downloaded key (32 bytes)
  * @return ASCIICHAT_OK if user accepts, ERROR_USER_REJECTED if declined
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_verify_change(const char *acds_server,
-                                                             const uint8_t old_pubkey[ED25519_PUBLIC_KEY_SIZE],
-                                                             const uint8_t new_pubkey[ED25519_PUBLIC_KEY_SIZE]);
+ASCIICHAT_API asciichat_error_t discovery_keys_verify_change(
+    const char *acds_server, const uint8_t old_pubkey[ED25519_PUBLIC_KEY_SIZE],
+    const uint8_t new_pubkey[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Clear cached key for ACDS server
@@ -210,8 +225,10 @@ ASCIICHAT_API asciichat_error_t discovery_keys_verify_change(const char *acds_se
  * @param acds_server ACDS server hostname
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_clear_cache(const char *acds_server);
+asciichat_error_t discovery_keys_clear_cache(const char *acds_server);
 
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

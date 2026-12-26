@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CPackWiXPatch>
+  <!-- The executable is the key file for PATH and all four service registrations. -->
+  <CPackWiXFragment Id="CM_CP_Runtime.bin.ascii_chat.exe">
+    <Environment Id="PATH_ENV"
+                Name="PATH"
+                Value="[INSTALL_ROOT]bin"
+                Permanent="no"
+                Part="last"
+                Action="set"
+                System="no" />
+@ASCIICHAT_WIX_SERVICES@
+  </CPackWiXFragment>
+</CPackWiXPatch>

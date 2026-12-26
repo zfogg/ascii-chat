@@ -1,20 +1,30 @@
 /**
- * @file options_state.h
- * @brief 🔒 Thread-safe RCU-based options state management
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief 🔒 Thread-safe RCU-based options state management
  *
  * ## Overview
  *
- * This module provides a thread-safe options management system using Read-Copy-Update (RCU)
- * pattern. RCU is perfect for ascii-chat's workload:
- * - **Read-heavy**: Options are accessed constantly by render threads (60fps video, 172fps audio)
- * - **Write-rare**: Options are set at startup and rarely changed (terminal resize is rare)
- * - **Lock-free reads**: Zero contention for readers, no blocking, no cache line bouncing
+ * This module provides a thread-safe options management system using
+ * Read-Copy-Update (RCU) pattern. RCU is perfect for ascii-chat's workload:
+ * - **Read-heavy**: Options are accessed constantly by render threads (60fps
+ * video, 172fps audio)
+ * - **Write-rare**: Options are set at startup and rarely changed (terminal
+ * resize is rare)
+ * - **Lock-free reads**: Zero contention for readers, no blocking, no cache
+ * line bouncing
  *
  * ## RCU Pattern Benefits
  *
- * 1. **Lock-free reads**: Readers use atomic_load (single instruction, no locks)
- * 2. **No blocking**: Readers never wait for writers, writers never block readers
+ * 1. **Lock-free reads**: Readers use atomic_load (single instruction, no
+ * locks)
+ * 2. **No blocking**: Readers never wait for writers, writers never block
+ * readers
  * 3. **Scalability**: Perfect scaling to many threads (no lock contention)
  * 4. **Cache-friendly**: Read-only pointer loads hit CPU cache efficiently
  *
@@ -65,7 +75,8 @@
  *
  * **Deferred Reclamation**: Old options structs are not freed immediately.
  * We use a simple grace period mechanism:
- * - Keep a reference count of active readers (optional, currently we just defer)
+ * - Keep a reference count of active readers (optional, currently we just
+ * defer)
  * - Free old struct after all threads guaranteed to have loaded new pointer
  * - Simplest approach: Never free (acceptable for infrequent updates)
  * - Advanced: Hazard pointers or epoch-based reclamation (future work)
@@ -84,9 +95,22 @@
 #pragma once
 
 #include "../options/options.h" // Provides options_t struct definition
+#include <ascii-chat/api.h>
+#include <libplatform/atomic.h>
 #include <libplatform/mutex.h>
 #include <stdbool.h>
-#include <libplatform/atomic.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/**
+ * @brief Set CLI terminal defaults for startup and shutdown output.
+ *
+ * Call once on the CLI startup thread before initializing logging or starting
+ * workers. Full options parsing supplies the active settings during execution.
+ */
+ASCIICHAT_API void options_init_terminal_defaults(int argc, char **argv);
 
 /**
  * @brief Initialize RCU options system
@@ -96,18 +120,21 @@
  *
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t options_state_init(void);
+ASCIICHAT_API asciichat_error_t options_state_init(void);
 
 /**
  * @brief Set options from a parsed options struct
  *
  * Called by options_init() after parsing to publish the options struct to RCU.
  * This atomically replaces the current options with the provided struct.
+ * A selected horizontal orientation survives publication of defaults.
+ * The options state copies the caller's playlist and key arguments when
+ * needed. Snapshots borrow their lists until options_state_destroy().
  *
  * @param opts Pointer to options struct to publish (will be copied)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t options_state_set(const options_t *opts);
+ASCIICHAT_API asciichat_error_t options_state_set(const options_t *opts);
 
 /**
  * @brief Shutdown RCU options system
@@ -115,7 +142,7 @@ asciichat_error_t options_state_set(const options_t *opts);
  * Frees the current options struct and cleans up resources.
  * Should be called at program shutdown after all threads have exited.
  */
-void options_state_destroy(void);
+ASCIICHAT_API void options_state_destroy(void);
 
 /**
  * @brief Get pointer to current options struct (lock-free, thread-safe)
@@ -133,7 +160,8 @@ void options_state_destroy(void);
  * ## Return Behavior
  *
  * Returns pointer to either:
- * 1. **Published dynamic options** (after options_state_init() and before options_state_destroy())
+ * 1. **Published dynamic options** (after options_state_init() and before
+ * options_state_destroy())
  * 2. **Static fallback defaults** (before init or after destroy)
  *
  * The static fallback ensures:
@@ -141,7 +169,7 @@ void options_state_destroy(void);
  * - **Sensible defaults**: All OPT_*_DEFAULT constants properly initialized
  * - **Static lifetime**: Outlives all dynamically allocated options structs
  * - **No cleanup needed**: Static memory never freed
- * - **Thread-safe**: Immutable const data, safe to read from any thread
+ * - **Thread-safe**: The fallback is read-only after CLI startup
  *
  * ## Usage Example
  *
@@ -166,7 +194,8 @@ void options_state_destroy(void);
  * @note **Thread-safe**: Lock-free atomic load with acquire semantics
  * @note **Lock-free**: No mutexes or blocking calls
  * @note **Fast**: Single atomic instruction (~1-2ns latency)
- * @note **Fallback support**: Returns static defaults when not initialized or after destroy
+ * @note **Fallback support**: Returns static defaults when not initialized or
+ * after destroy
  *
  * @see options_state_init() - Initializes options, publishes to RCU
  * @see options_state_destroy() - Clears options, returns fallback to defaults
@@ -174,16 +203,13 @@ void options_state_destroy(void);
  *
  * @ingroup options
  */
-const options_t *options_get(void);
+ASCIICHAT_API const options_t *options_get(void);
 
 /** Number of retired borrowed snapshots retained until shutdown. */
-size_t options_retired_snapshot_count(void);
+ASCIICHAT_API size_t options_retired_snapshot_count(void);
 
-/**
- * @brief Clean up schema resources
- *
- * Frees the dynamically allocated options schema array and all associated strings.
- * Should be called at program shutdown after options_state_destroy().
- * Safe to call multiple times or if schema was never built.
- */
-void options_cleanup_schema(void);
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

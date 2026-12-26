@@ -28,14 +28,14 @@ cmake --build build
 ./build/bin/ascii-chat server &
 
 # Attach query controller
-./.deps-cache/query-tool/ascii-query-server --attach $(pgrep ascii-chat) --port 9999
+./.deps-cache/query-tool/ascii-query-server --attach-ascii-chat --port 9999
 
 # Query variables
 curl 'localhost:9999/query?file=src/server.c&line=100&name=client_count'
 
 # Interactive breakpoint mode
 curl 'localhost:9999/query?file=src/server.c&line=100&name=x&break'
-curl 'localhost:9999/query?name=other_var'  # While stopped
+curl 'localhost:9999/query?name=other_var' # While stopped
 curl -X POST 'localhost:9999/continue'
 ```
 
@@ -45,7 +45,10 @@ curl -X POST 'localhost:9999/continue'
 Usage: ascii-query-server [OPTIONS]
 
 Options:
-  --attach <pid>    Attach to process by PID (required)
+  --attach <pid>    Attach to process by PID
+  --attach-name <name> Attach to process by name
+  --attach-ascii-chat Attach to the first running process with ascii-chat in its name
+  --list-processes   List running processes with ascii-chat in the name
   --port <port>     HTTP server port (default: 9999)
   --help            Show help
 ```
@@ -85,21 +88,21 @@ Options:
 ./build/bin/ascii-chat server &
 
 # Attach controller
-./.deps-cache/query-tool/ascii-query-server --attach $(pgrep ascii-chat) --port 9999
+./.deps-cache/query-tool/ascii-query-server --attach-ascii-chat --port 9999
 
 # Check process state
 curl localhost:9999/process
 
 # Interactive debugging
 curl 'localhost:9999/query?file=src/server.c&line=100&name=count&break'
-curl 'localhost:9999/query?name=options.port'    # No file:line needed
-curl 'localhost:9999/query?name=client&expand'   # Expand struct
-curl localhost:9999/frames                        # Show call stack
-curl -X POST localhost:9999/continue              # Resume
+curl 'localhost:9999/query?name=options.port'  # No file:line needed
+curl 'localhost:9999/query?name=client&expand' # Expand struct
+curl localhost:9999/frames                     # Show call stack
+curl -X POST localhost:9999/continue           # Resume
 
 # Set persistent breakpoint
 curl -X POST 'localhost:9999/breakpoints?file=src/server.c&line=200'
-curl localhost:9999/breakpoints                   # List breakpoints
+curl localhost:9999/breakpoints # List breakpoints
 
 # Cleanup
 curl -X POST localhost:9999/detach

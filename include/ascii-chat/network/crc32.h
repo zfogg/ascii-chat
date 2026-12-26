@@ -1,9 +1,16 @@
 #pragma once
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
- * @file crc32.h
+ * @file
+ * @ingroup network
+ */
+
+/**
  * @brief Hardware-Accelerated CRC32 Checksum Computation
- * @ingroup util
  * @addtogroup util
  * @{
  *
@@ -52,9 +59,10 @@
  * @date October 2025
  */
 
-#include <stdint.h>
-#include <stddef.h>
+#include <ascii-chat/api.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 /**
  * @brief Compute CRC32 checksum with hardware acceleration (if available)
@@ -80,10 +88,12 @@
  *       compatible with SSE4.2 and ARM CRC32-C instructions.
  */
 /** Extend a finalized CRC32-C; pass zero for the first slice. */
-uint32_t asciichat_crc32_update(uint32_t previous, const void *data, size_t len);
-uint32_t asciichat_crc32_sw_update(uint32_t previous, const void *data, size_t len);
+uint32_t asciichat_crc32_update(uint32_t previous, const void *data,
+                                size_t len);
+uint32_t asciichat_crc32_sw_update(uint32_t previous, const void *data,
+                                   size_t len);
 
-uint32_t asciichat_crc32_hw(const void *data, size_t len);
+ASCIICHAT_API uint32_t asciichat_crc32_hw(const void *data, size_t len);
 
 /**
  * @brief Compute CRC32 checksum using software implementation only
@@ -147,3 +157,7 @@ bool crc32_hw_is_available(void);
 #define asciichat_crc32(data, len) asciichat_crc32_hw((data), (len))
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

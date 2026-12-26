@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>audio.c(3)</title>
   </head>
@@ -93,21 +93,18 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>audio_sender_init</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Initialize async audio sender queue and thread. void
             <b>audio_sender_cleanup</b> (<b>client_connection_t</b> *connection)
             <br />
             Cleanup async audio sender. void <b>audio_sender_finalize</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             void <b>audio_process_received_samples</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const float *samples, int num_samples)
             <br />
             Process received audio samples from server. int
@@ -122,8 +119,7 @@
             *connection)
             <br />
             Start audio capture thread. void <b>audio_stop_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Stop audio capture thread. <b>bool</b>
@@ -153,8 +149,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F50A; Client audio management: capture thread, sample processing,
@@ -184,8 +179,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Audio_Processing_Pipeline">
             <a class="permalink" href="#Audio_Processing_Pipeline"
-              >Audio Processing Pipeline</a
-            >
+            >Audio Processing Pipeline</a>
           </h2>
           <p class="Pp">
             Both incoming and outgoing audio undergo comprehensive processing:
@@ -217,8 +211,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Capture_Thread_Management">
             <a class="permalink" href="#Capture_Thread_Management"
-              >Capture Thread Management</a
-            >
+            >Capture Thread Management</a>
           </h2>
           <p class="Pp">Audio capture runs in a dedicated thread:</p>
           <ul class="Bl-bullet">
@@ -243,8 +236,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Batching_and_Network_Efficiency">
             <a class="permalink" href="#Batching_and_Network_Efficiency"
-              >Batching and Network Efficiency</a
-            >
+            >Batching and Network Efficiency</a>
           </h2>
           <p class="Pp">Audio samples are batched for network efficiency:</p>
           <ul class="Bl-bullet">
@@ -265,8 +257,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Platform_Audio_Integration">
             <a class="permalink" href="#Platform_Audio_Integration"
-              >Platform Audio Integration</a
-            >
+            >Platform Audio Integration</a>
           </h2>
           <p class="Pp">Uses PortAudio for cross-platform audio support:</p>
           <ul class="Bl-bullet">
@@ -290,8 +281,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Integration_Points">
             <a class="permalink" href="#Integration_Points"
-              >Integration Points</a
-            >
+            >Integration Points</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>main.c</b>: Audio subsystem lifecycle and initialization</li>
@@ -331,8 +321,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Resource_Management">
             <a class="permalink" href="#Resource_Management"
-              >Resource Management</a
-            >
+            >Resource Management</a>
           </h2>
           <p class="Pp">Careful audio resource lifecycle:</p>
           <ul class="Bl-bullet">
@@ -363,14 +352,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_VOLUME_BOOST___1">
             <a class="permalink" href="#_define_AUDIO_VOLUME_BOOST___1"
-              >#define AUDIO_VOLUME_BOOST 1.0f</a
-            >
+            >#define AUDIO_VOLUME_BOOST 1.0f</a>
           </h2>
           <p class="Pp">Audio volume boost multiplier for received samples</p>
           <p class="Pp">
@@ -380,37 +367,32 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_BATCH_TIMEOUT_NS___(40LL_*_">
             <a class="permalink" href="#_define_BATCH_TIMEOUT_NS___(40LL_*_"
-              >#define BATCH_TIMEOUT_NS (40LL * <b>NS_PER_MS_INT</b>)</a
-            >
+            >#define BATCH_TIMEOUT_NS (40LL * <b>NS_PER_MS_INT</b>)</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_CAPTURE_READ_SIZE___((">
             <a class="permalink" href="#_define_CAPTURE_READ_SIZE___(("
-              >#define CAPTURE_READ_SIZE ((<b>OPUS_FRAME_SAMPLES</b> *
-              <b>AUDIO_CHANNELS</b>) * 4)</a
-            >
+            >#define CAPTURE_READ_SIZE ((<b>OPUS_FRAME_SAMPLES</b> *
+              <b>AUDIO_CHANNELS</b>) * 4)</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_OPUS_MAX_PACKET_SIZE___500">
             <a class="permalink" href="#_define_OPUS_MAX_PACKET_SIZE___500"
-              >#define OPUS_MAX_PACKET_SIZE 500</a
-            >
+            >#define OPUS_MAX_PACKET_SIZE 500</a>
           </h2>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> audio_connection_init (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">
@@ -498,9 +480,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_audio_sender_cleanup_(">
             <a class="permalink" href="#void_audio_sender_cleanup_("
-              >void audio_sender_cleanup (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >void audio_sender_cleanup (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">
             Cleanup async audio sender. Signal the asynchronous audio sender to
@@ -546,9 +527,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_audio_sender_finalize_(">
             <a class="permalink" href="#void_audio_sender_finalize_("
-              >void audio_sender_finalize (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >void audio_sender_finalize (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">
             Release asynchronous audio sender resources after its worker has

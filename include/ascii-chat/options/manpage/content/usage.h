@@ -1,7 +1,12 @@
 /**
- * @file usage.h
- * @brief USAGE section generator for man pages
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief USAGE section generator for man pages
  *
  * Generates the USAGE section from usage descriptors showing
  * different ways to invoke the program.
@@ -10,8 +15,12 @@
 #pragma once
 
 #include "../../../options/builder.h"
-#include <stdio.h>
 #include <stddef.h>
+#include <stdio.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Generate USAGE section content
@@ -34,3 +43,9 @@ char *manpage_content_generate_usage(const options_config_t *config);
  * @ingroup options_manpage
  */
 void manpage_content_free_usage(char *content);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

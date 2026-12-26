@@ -13,10 +13,22 @@
  * for native audio, libwebsockets for WebSocket transport, ngtcp2/nghttp3 and
  * TLS support for QUIC/WebTransport where enabled, SQLite for discovery state,
  * and platform libraries for terminal, threading, and device access.
+ * System FFmpeg builds require libavcodec 59.63.100 or later so the decoder
+ * can retain ACIP frame dimensions through picture reordering.
  *
- * Other project dependencies include libsodium/BearSSL or the selected crypto
- * backend, zstd compression, utf8proc text handling, and the SIMD/rendering
- * support selected by the platform build.
+ * Native OpenPGP support embeds RNP along with its bundled `json-c` and `sexpp`
+ * libraries. RNP uses the same OpenSSL provider as the network transports (via
+ * `openpgp_ffi_destroy()` so OpenSSL's default provider remains loaded).
+ * `libassuan` and `libgpg-error` handle Assuan IPC with `gpg-agent`, while
+ * `rnp-sexpp` parses `PKSIGN` S-expression responses. `libssh` parses and
+ * decrypts OpenSSH Ed25519 keys (with `libsodium-bcrypt-pbkdf` and BearSSL
+ * handling AEAD-encrypted OpenSSH containers), libsodium handles raw Ed25519
+ * authentication, and SQLite reads GnuPG keyboxd databases. Both `gpg-agent`
+ * and `ssh-agent` are optional and are launched on demand only when private-key
+ * agent operations are needed.
+ *
+ * Other project dependencies include BearSSL, zstd compression, utf8proc text
+ * handling, and the SIMD/rendering support selected by the platform build.
  *
  * @section dependencies_build Build sources
  *
@@ -25,12 +37,46 @@
  * must be initialized for native builds that use vendored dependencies. The
  * docs-only CMake project needs only Doxygen and the documentation theme.
  *
+ * Source and build trees use `.deps-cache/<BuildType>/{src,build}/<platform>`.
+ * The platform name includes the target architecture and compiler; sanitizer
+ * and musl builds have separate names. For example, a Linux musl Clang build
+ * with sanitizers uses `Linux-sanitizers-amd64-musl-clang`.
+ * Docker inserts `docker/<distribution>` before the build type; Ubuntu, Arch,
+ * Fedora and Debian are detected from the container's distribution ID. WSL
+ * similarly uses `wsl/Ubuntu` or `wsl/Arch`. The Compose services bind the
+ * host's `.deps-cache/docker` to `/app/.deps-cache/docker`.
+ * `DEPENDENCY_CACHE_ROOT`, `DEPENDENCY_CACHE_DIR`, `DEPENDENCY_CACHE_SRC_DIR`
+ * and `DEPENDENCY_CACHE_BUILD_DIR` can override the corresponding locations.
+ * Shared tools and vcpkg installations remain under the selected root.
+ * Existing generated build trees must be reconfigured before removing their
+ * old cache directories; CMake and Ninja files contain absolute paths.
+ *
  * @section dependencies_platform Platform differences
  *
  * Windows uses the repository's Clang/Ninja path and native console/audio
  * backends. Linux and macOS use their platform terminal/device layers. iOS
  * builds use the reduced static library path and omit desktop-only subsystems;
  * see @ref topic_build for the current Apple workflow.
+ * Linux builds use libsystemd for keepawake, except for musl builds.
+ * `scripts/install-deps.sh` installs `libsystemd-dev` on apt-based systems,
+ * `systemd-devel` on yum-based systems, or `systemd-libs` on Arch Linux.
+ * To verify a manual installation, run `pkg-config --modversion libsystemd`.
+ *
+ * @section dependencies_installers Dependency installers
+ *
+ * Both installers select the complete dependency set by default. To install
+ * only named packages, repeat `--package NAME` on POSIX or `-Package NAME`
+ * on Windows. For example, use `scripts/install-deps.sh --package dprint`
+ * or `scripts/install-deps.ps1 -Package dprint` for the formatter alone.
+ * `--list-packages` and `-ListPackages` list the supported names. Invalid
+ * names and missing values are rejected before installing anything.
+ *
+ * On APT-based systems, the LLVM installer uses the configured package
+ * repositories. When installing LLVM it registers discovered executables in
+ * the versioned LLVM directory with `update-alternatives`. It preserves
+ * manual selections, pre-existing alternatives, and unrelated files or links.
+ * Pass `--update-alternatives-llvm=false` to skip registration entirely. Use
+ * the printed versioned compiler paths to select LLVM explicitly.
  *
  * @section dependencies_troubleshooting Troubleshooting
  *

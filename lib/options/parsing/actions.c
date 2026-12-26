@@ -1,13 +1,20 @@
 /**
- * @file actions.c
- * @brief Action option callbacks for ascii-chat
+ * @file
  * @ingroup options
+ * @brief Action option callbacks for ascii-chat
  *
- * Action options are deferred until after all options are fully parsed and initialized.
- * This ensures that options like --width and --height are properly reflected in action
- * output (e.g., --show-capabilities displays the final terminal dimensions).
+ * Action options are deferred until after all options are fully parsed and
+ * initialized. This ensures that options like --width and --height are properly
+ * reflected in action output (e.g., --show-capabilities displays the final
+ * terminal dimensions).
  *
- * Examples: --list-webcams, --list-microphones, --list-speakers, --show-capabilities
+ * Examples: --list-webcams, --list-microphones, --list-speakers,
+ * --show-capabilities
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -17,30 +24,34 @@
 #define OPTIONS_PARSING_ACTIONS_NOTIFICATION_BUFFER_SIZE 1024
 #define OPTIONS_PARSING_ACTIONS_QUESTION_BUFFER_SIZE 4096
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/tui/notice.h>
 
-#include <ascii-chat/options/actions.h>
-#include <string.h>
+#include <options/actions.h>
+#include <options/config.h>
 #include <stddef.h>
+#include <string.h>
 
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/audio.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/coverage.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/update_checker.h>
 #include <ascii-chat/options/manpage.h>
 #include <ascii-chat/options/presets.h>
-#include <ascii-chat/options/config.h>
-#include <ascii-chat/options/completions/completions.h>
-#include <ascii-chat/options/schema.h>
-#include <libplatform/terminal.h>
-#include <ascii-chat/os/question.h>
-#include <sys/stat.h>
+#include <ascii-chat/util/path.h>
+#include <ascii-chat/util/string.h>
 #include <ascii-chat/version.h>
 #include <ascii-chat/video/webcam/webcam.h>
-#include <ascii-chat/audio/audio.h>
-#include <ascii-chat/util/string.h>
-#include <ascii-chat/util/path.h>
+#include <libflags/builder.h>
+#include <libflags/completions/completions.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/question.h>
+#include <libplatform/terminal.h>
+#include <options/config.h>
+#include <options/registry/registry.h>
+#include <sys/stat.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,8 +81,9 @@ static _Noreturn void action_exit(int code) {
 /**
  * @brief Global state for deferred actions
  *
- * Tracks which action to execute and its arguments after options initialization.
- * Only the first action found is stored - subsequent actions are ignored.
+ * Tracks which action to execute and its arguments after options
+ * initialization. Only the first action found is stored - subsequent actions
+ * are ignored.
  */
 static struct {
   deferred_action_t action;
@@ -84,6 +96,11 @@ static struct {
 };
 
 void actions_defer(deferred_action_t action, const action_args_t *args) {
+  if (action == ACTION_NONE) {
+    g_deferred_action_state.has_action = false;
+    g_deferred_action_state.action = ACTION_NONE;
+    return;
+  }
   // Only remember the first action found
   if (g_deferred_action_state.has_action) {
     return; // Action already deferred, ignore subsequent actions
@@ -180,7 +197,8 @@ static void execute_list_microphones(void) {
     log_plain_stdout("Available Microphone Devices:");
     for (unsigned int i = 0; i < device_count; i++) {
       if (devices[i].is_default_input) {
-        log_plain_stdout("  %d %s (default)", devices[i].index, devices[i].name);
+        log_plain_stdout("  %d %s (default)", devices[i].index,
+                         devices[i].name);
       } else {
         log_plain_stdout("  %d %s", devices[i].index, devices[i].name);
       }
@@ -218,7 +236,8 @@ static void execute_list_speakers(void) {
     log_plain_stdout("Available Speaker Devices:");
     for (unsigned int i = 0; i < device_count; i++) {
       if (devices[i].is_default_output) {
-        log_plain_stdout("  %d %s (default)", devices[i].index, devices[i].name);
+        log_plain_stdout("  %d %s (default)", devices[i].index,
+                         devices[i].name);
       } else {
         log_plain_stdout("  %d %s", devices[i].index, devices[i].name);
       }
@@ -234,27 +253,31 @@ static void execute_list_speakers(void) {
 // ============================================================================
 
 /**
- * @brief Execute show capabilities immediately (for early binary-level execution)
+ * @brief Execute show capabilities immediately (for early binary-level
+ * execution)
  */
 void action_show_capabilities_immediate(void) {
   terminal_capabilities_t caps;
   detect_terminal_capabilities_into(options_terminal_settings(), &caps);
 
   // Determine if we should use colored output
-  bool use_colors = terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
+  bool use_colors =
+      terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
 
   // Override color level if colors should not be shown
   if (!use_colors) {
     caps.color_level = TERM_COLOR_NONE;
     caps.color_count = 0;
-    caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16));
+    caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 |
+                                      TERM_CAP_COLOR_16));
   }
 
-  // Use detected terminal size (immediate execution doesn't have parsed options yet)
+  // Use detected terminal size (immediate execution doesn't have parsed options
+  // yet)
   terminal_size_t size;
   terminal_get_size(&size);
-  unsigned short width = size.cols;
-  unsigned short height = size.rows;
+  unsigned short width = (unsigned short)size.cols;
+  unsigned short height = (unsigned short)size.rows;
 
   log_color_t label_color = use_colors ? LOG_COLOR_DEBUG : LOG_COLOR_GREY;
   log_color_t string_color = use_colors ? LOG_COLOR_DEBUG : LOG_COLOR_GREY;
@@ -266,20 +289,24 @@ void action_show_capabilities_immediate(void) {
 
   char size_buf[OPTIONS_PARSING_ACTIONS_SIZE_BUFFER_SIZE];
   snprintf(size_buf, sizeof(size_buf), "%ux%u", width, height);
-  printf("  %s: %s\n", colored_string(label_color, "Terminal Size"), colored_string(number_color, size_buf));
+  printf("  %s: %s\n", colored_string(label_color, "Terminal Size"),
+         colored_string(number_color, size_buf));
 
   const char *color_level_name = terminal_color_level_name(caps.color_level);
-  log_color_t color_level_color = (caps.color_level == TERM_COLOR_NONE) ? bad_color : string_color;
+  log_color_t color_level_color =
+      (caps.color_level == TERM_COLOR_NONE) ? bad_color : string_color;
   printf("  %s: %s\n", colored_string(label_color, "Color Level"),
          colored_string(color_level_color, (char *)color_level_name));
 
   char colors_buf[OPTIONS_PARSING_ACTIONS_COLORS_BUFFER_SIZE];
   snprintf(colors_buf, sizeof(colors_buf), "%u", caps.color_count);
-  printf("  %s: %s\n", colored_string(label_color, "Max Colors"), colored_string(number_color, colors_buf));
+  printf("  %s: %s\n", colored_string(label_color, "Max Colors"),
+         colored_string(number_color, colors_buf));
 
   log_color_t utf8_color = caps.utf8_support ? good_color : bad_color;
-  printf("  %s: %s\n", colored_string(label_color, "UTF-8 Support"),
-         colored_string(utf8_color, (char *)(caps.utf8_support ? "Yes" : "No")));
+  printf(
+      "  %s: %s\n", colored_string(label_color, "UTF-8 Support"),
+      colored_string(utf8_color, (char *)(caps.utf8_support ? "Yes" : "No")));
 
   const char *render_mode_str = "unknown";
   if (caps.render_mode == RENDER_MODE_FOREGROUND) {
@@ -291,17 +318,22 @@ void action_show_capabilities_immediate(void) {
   }
   printf("  %s: %s\n", colored_string(label_color, "Render Mode"),
          colored_string(string_color, (char *)render_mode_str));
-  printf("  %s: %s\n", colored_string(label_color, "TERM"), colored_string(string_color, (char *)caps.term_type));
+  printf("  %s: %s\n", colored_string(label_color, "TERM"),
+         colored_string(string_color, (char *)caps.term_type));
   printf("  %s: %s\n", colored_string(label_color, "COLORTERM"),
-         colored_string(string_color, (char *)(strlen(caps.colorterm) ? caps.colorterm : "(not set)")));
+         colored_string(
+             string_color,
+             (char *)(strlen(caps.colorterm) ? caps.colorterm : "(not set)")));
 
   log_color_t reliable_color = caps.detection_reliable ? good_color : bad_color;
   printf("  %s: %s\n", colored_string(label_color, "Detection Reliable"),
-         colored_string(reliable_color, (char *)(caps.detection_reliable ? "Yes" : "No")));
+         colored_string(reliable_color,
+                        (char *)(caps.detection_reliable ? "Yes" : "No")));
 
   char bitmask_buf[OPTIONS_PARSING_ACTIONS_BITMASK_BUFFER_SIZE];
   snprintf(bitmask_buf, sizeof(bitmask_buf), "0x%08x", caps.capabilities);
-  printf("  %s: %s\n", colored_string(label_color, "Capabilities Bitmask"), colored_string(number_color, bitmask_buf));
+  printf("  %s: %s\n", colored_string(label_color, "Capabilities Bitmask"),
+         colored_string(number_color, bitmask_buf));
 
   fflush(stdout);
   action_exit(0);
@@ -309,7 +341,8 @@ void action_show_capabilities_immediate(void) {
 
 void action_show_capabilities(void) {
   // Defer execution until after options are fully parsed and dimensions updated
-  // This ensures --width and --height flags are properly reflected in the output
+  // This ensures --width and --height flags are properly reflected in the
+  // output
   actions_defer(ACTION_SHOW_CAPABILITIES, NULL);
 }
 
@@ -330,10 +363,12 @@ void action_check_update_immediate(void) {
   }
   if (result.update_available) {
     char notification[OPTIONS_PARSING_ACTIONS_NOTIFICATION_BUFFER_SIZE];
-    update_check_format_notification(&result, notification, sizeof(notification));
+    update_check_format_notification(&result, notification,
+                                     sizeof(notification));
     printf("\n%s\n\n", notification);
   } else {
-    printf("\nYou are already on the latest version: %s (%.8s)\n\n", result.current_version, result.current_sha);
+    printf("\nYou are already on the latest version: %s (%.8s)\n\n",
+           result.current_version, result.current_sha);
   }
   action_exit(0);
 }
@@ -358,20 +393,23 @@ static void execute_show_capabilities(void) {
   detect_terminal_capabilities_into(options_terminal_settings(), &caps);
 
   // Determine if we should use colored output
-  bool use_colors = terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
+  bool use_colors =
+      terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
 
   // Override color level if colors should not be shown
   if (!use_colors) {
     // User requested no colors or output is piped or CLAUDECODE is set
     caps.color_level = TERM_COLOR_NONE;
     caps.color_count = 0;
-    caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16));
+    caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 |
+                                      TERM_CAP_COLOR_16));
   }
 
-  // Get width and height from parsed options (respects --width and --height flags)
+  // Get width and height from parsed options (respects --width and --height
+  // flags)
   const options_t *opts = options_get();
-  unsigned short width = opts ? opts->width : 110;
-  unsigned short height = opts ? opts->height : 70;
+  unsigned short width = opts ? (unsigned short)opts->width : 110;
+  unsigned short height = opts ? (unsigned short)opts->height : 70;
 
   // Color scheme:
   // - Labels: grey
@@ -389,22 +427,26 @@ static void execute_show_capabilities(void) {
 
   char size_buf[OPTIONS_PARSING_ACTIONS_SIZE_BUFFER_SIZE];
   snprintf(size_buf, sizeof(size_buf), "%ux%u", width, height);
-  printf("  %s: %s\n", colored_string(label_color, "Terminal Size"), colored_string(number_color, size_buf));
+  printf("  %s: %s\n", colored_string(label_color, "Terminal Size"),
+         colored_string(number_color, size_buf));
 
   // Color Level: green if good, red if none/bad
   const char *color_level_name = terminal_color_level_name(caps.color_level);
-  log_color_t color_level_color = (caps.color_level == TERM_COLOR_NONE) ? bad_color : string_color;
+  log_color_t color_level_color =
+      (caps.color_level == TERM_COLOR_NONE) ? bad_color : string_color;
   printf("  %s: %s\n", colored_string(label_color, "Color Level"),
          colored_string(color_level_color, (char *)color_level_name));
 
   char colors_buf[OPTIONS_PARSING_ACTIONS_COLORS_BUFFER_SIZE];
   snprintf(colors_buf, sizeof(colors_buf), "%u", caps.color_count);
-  printf("  %s: %s\n", colored_string(label_color, "Max Colors"), colored_string(number_color, colors_buf));
+  printf("  %s: %s\n", colored_string(label_color, "Max Colors"),
+         colored_string(number_color, colors_buf));
 
   // UTF-8: green if Yes, red if No
   log_color_t utf8_color = caps.utf8_support ? good_color : bad_color;
-  printf("  %s: %s\n", colored_string(label_color, "UTF-8 Support"),
-         colored_string(utf8_color, (char *)(caps.utf8_support ? "Yes" : "No")));
+  printf(
+      "  %s: %s\n", colored_string(label_color, "UTF-8 Support"),
+      colored_string(utf8_color, (char *)(caps.utf8_support ? "Yes" : "No")));
 
   const char *render_mode_str = "unknown";
   if (caps.render_mode == RENDER_MODE_FOREGROUND) {
@@ -416,18 +458,23 @@ static void execute_show_capabilities(void) {
   }
   printf("  %s: %s\n", colored_string(label_color, "Render Mode"),
          colored_string(string_color, (char *)render_mode_str));
-  printf("  %s: %s\n", colored_string(label_color, "TERM"), colored_string(string_color, (char *)caps.term_type));
+  printf("  %s: %s\n", colored_string(label_color, "TERM"),
+         colored_string(string_color, (char *)caps.term_type));
   printf("  %s: %s\n", colored_string(label_color, "COLORTERM"),
-         colored_string(string_color, (char *)(strlen(caps.colorterm) ? caps.colorterm : "(not set)")));
+         colored_string(
+             string_color,
+             (char *)(strlen(caps.colorterm) ? caps.colorterm : "(not set)")));
 
   // Detection Reliable: green if Yes, red if No
   log_color_t reliable_color = caps.detection_reliable ? good_color : bad_color;
   printf("  %s: %s\n", colored_string(label_color, "Detection Reliable"),
-         colored_string(reliable_color, (char *)(caps.detection_reliable ? "Yes" : "No")));
+         colored_string(reliable_color,
+                        (char *)(caps.detection_reliable ? "Yes" : "No")));
 
   char bitmask_buf[OPTIONS_PARSING_ACTIONS_BITMASK_BUFFER_SIZE];
   snprintf(bitmask_buf, sizeof(bitmask_buf), "0x%08x", caps.capabilities);
-  printf("  %s: %s\n", colored_string(label_color, "Capabilities Bitmask"), colored_string(number_color, bitmask_buf));
+  printf("  %s: %s\n", colored_string(label_color, "Capabilities Bitmask"),
+         colored_string(number_color, bitmask_buf));
 
   fflush(stdout);
 
@@ -439,14 +486,16 @@ static void execute_show_capabilities(void) {
 // ============================================================================
 
 void action_show_version(void) {
-  bool use_colors = terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
+  bool use_colors =
+      terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
   if (use_colors) {
     printf("%s %s (%s, %s)\n", colored_string(LOG_COLOR_WARN, "ascii-chat"),
            colored_string(LOG_COLOR_INFO, (char *)ASCII_CHAT_VERSION_FULL),
            colored_string(LOG_COLOR_DEBUG, (char *)ASCII_CHAT_BUILD_TYPE),
            colored_string(LOG_COLOR_GREY, (char *)ASCII_CHAT_BUILD_DATE));
   } else {
-    printf("ascii-chat %s (%s, %s)\n", ASCII_CHAT_VERSION_FULL, ASCII_CHAT_BUILD_TYPE, ASCII_CHAT_BUILD_DATE);
+    printf("ascii-chat %s (%s, %s)\n", ASCII_CHAT_VERSION_FULL,
+           ASCII_CHAT_BUILD_TYPE, ASCII_CHAT_BUILD_DATE);
   }
 
   action_exit(0);
@@ -486,66 +535,24 @@ void action_help_discovery(void) {
 // ============================================================================
 
 void action_create_manpage(const char *output_path) {
-  // Get binary-level config
-  const options_config_t *config = options_preset_unified(NULL, NULL);
+  const char *program = "ascii-chat";
+  const char *description = ASCIICHAT_MOTTO_TITLE;
+  options_config_t *config = options_preset_unified(program, description);
+  if (!config)
+    action_exit(ERROR_CONFIG);
 
-  if (!config) {
-    log_error("Failed to get binary options config");
-    action_exit(ERROR_FILE_OPERATION);
-  }
-
-  // Determine output path: use provided path, or NULL for stdout
-  const char *path_to_use = NULL;
-  if (output_path && strlen(output_path) > 0 && strcmp(output_path, "-") != 0) {
-    // User provided explicit path - use it
-    path_to_use = output_path;
-  } else {
-    // No path or "-" means stdout
-    path_to_use = NULL;
-  }
-
-  // Generate merged man page from embedded or filesystem resources
-  // Resources are loaded automatically based on build type:
-  // - Production (Release): From embedded binary data
-  // - Development (Debug): From filesystem files
-  asciichat_error_t err =
-      options_config_generate_manpage_merged(config, "ascii-chat", NULL, path_to_use, "Video chat in your terminal");
-
-  if (err != ASCIICHAT_OK) {
-    asciichat_error_context_t err_ctx;
-    if (HAS_ERRNO(&err_ctx)) {
-      log_error("%s", err_ctx.context_message);
-    } else {
-      log_error("Failed to generate man page");
-    }
-    action_exit(ERROR_FILE_OPERATION);
-  }
-
-  if (path_to_use) {
-    log_info("Man page written to: %s", path_to_use);
-  } else {
-    log_info("Man page written to stdout");
-  }
-
-  action_exit(0);
+  const asciichat_error_t result = options_config_generate_manpage_merged(
+      config, program, NULL, output_path, description);
+  options_config_destroy(config);
+  action_exit(result);
 }
 
 // ============================================================================
 // Config Creation Action
 // ============================================================================
 
-void action_create_config(const char *output_path) {
-  // Build the schema first so config_create_default can generate options from it
-  const options_config_t *unified_config = options_preset_unified(NULL, NULL);
-  if (unified_config) {
-    asciichat_error_t schema_build_result = config_schema_build_from_configs(&unified_config, 1);
-    if (schema_build_result != ASCIICHAT_OK) {
-      // Schema build failed, but continue anyway
-      (void)schema_build_result;
-    }
-    // options_config_destroy(unified_config);
-  }
-
+void action_create_config_with_format(const char *output_path,
+                                      flags_config_format_t format) {
   const char *config_path = NULL;
 
   // Determine output path: use provided path, or NULL for stdout
@@ -558,7 +565,8 @@ void action_create_config(const char *output_path) {
   }
 
   // Create config with default options
-  asciichat_error_t result = config_create_default(config_path);
+  asciichat_error_t result =
+      config_create_default_with_format(config_path, format);
   if (result != ASCIICHAT_OK) {
     asciichat_error_context_t err_ctx;
     if (HAS_ERRNO(&err_ctx)) {
@@ -577,19 +585,25 @@ void action_create_config(const char *output_path) {
   action_exit(0);
 }
 
+void action_create_config(const char *output_path) {
+  action_create_config_with_format(output_path, FLAGS_CONFIG_AUTO);
+}
+
 // ============================================================================
 // Shell Completions Action
 // ============================================================================
 
 void action_completions(const char *shell_name, const char *output_path) {
   if (!shell_name || strlen(shell_name) == 0) {
-    log_error("--completions requires shell name (bash, fish, zsh, powershell)");
+    log_error(
+        "--completions requires shell name (bash, fish, zsh, powershell)");
     action_exit(ERROR_USAGE);
   }
 
-  completion_format_t format = completions_parse_shell_name(shell_name);
-  if (format == COMPLETION_FORMAT_UNKNOWN) {
-    log_error("Unknown shell '%s' (supported: bash, fish, zsh, powershell)", shell_name);
+  flags_completion_shell_t format = flags_completion_shell_parse(shell_name);
+  if (format == FLAGS_COMPLETION_UNKNOWN) {
+    log_error("Unknown shell '%s' (supported: bash, fish, zsh, powershell)",
+              shell_name);
     action_exit(ERROR_USAGE);
   }
 
@@ -605,14 +619,17 @@ void action_completions(const char *shell_name, const char *output_path) {
       log_plain("Completions file already exists: %s", output_path);
 
       char question[OPTIONS_PARSING_ACTIONS_QUESTION_BUFFER_SIZE];
-      safe_snprintf(question, sizeof(question), "File already exists: %s\n\nOverwrite", output_path);
+      safe_snprintf(question, sizeof(question),
+                    "File already exists: %s\n\nOverwrite", output_path);
       asciichat_errno_scope_t prompt_scope = errno_checkpoint();
-      bool overwrite =
-          ui_notice_confirm_kind(UI_PROMPT_COMPLETION_OVERWRITE, UI_NOTICE_WARNING, question, 30); // Default to No
+      bool overwrite = ui_notice_confirm_kind(UI_PROMPT_COMPLETION_OVERWRITE,
+                                              UI_NOTICE_WARNING, question,
+                                              30); // Default to No
       if (!overwrite) {
         log_plain("Completions generation cancelled.");
         asciichat_error_context_t context;
-        action_exit(errno_peek_since(prompt_scope, &context) && context.code == ERROR_PROMPT_TIMEOUT
+        action_exit(errno_peek_since(prompt_scope, &context) &&
+                            context.code == ERROR_PROMPT_TIMEOUT
                         ? ERROR_PROMPT_TIMEOUT
                         : 0);
       }
@@ -628,14 +645,31 @@ void action_completions(const char *shell_name, const char *output_path) {
     should_close = true;
   }
 
-  asciichat_error_t result = completions_generate_for_shell(format, output);
+  flags_schema_builder_t *builder = flags_schema_builder_create();
+  if (!builder || registry_add_all_to_flags_builder(builder, OPTION_MODE_ALL) !=
+                      ASCIICHAT_OK) {
+    if (builder)
+      flags_schema_builder_destroy(builder);
+    if (should_close)
+      fclose(output);
+    log_error("Failed to build completion schema");
+    action_exit(ERROR_CONFIG);
+  }
+  const bool written = flags_completion_write(
+      flags_schema_builder_schema(builder), "ascii-chat", format, output);
+  flags_schema_builder_destroy(builder);
+  asciichat_error_t result =
+      written ? ASCIICHAT_OK
+              : SET_ERRNO(ERROR_FILE_OPERATION,
+                          "Failed to write completion script");
 
   if (should_close) {
     fclose(output);
   }
 
   if (result != ASCIICHAT_OK) {
-    log_error("Failed to generate %s completions", completions_get_shell_name(format));
+    log_error("Failed to generate %s completions",
+              flags_completion_shell_name(format));
     action_exit(ERROR_USAGE);
   }
 
@@ -666,10 +700,12 @@ static void execute_check_update(void) {
   // Display results
   if (result.update_available) {
     char notification[OPTIONS_PARSING_ACTIONS_NOTIFICATION_BUFFER_SIZE];
-    update_check_format_notification(&result, notification, sizeof(notification));
+    update_check_format_notification(&result, notification,
+                                     sizeof(notification));
     printf("\n%s\n\n", notification);
   } else {
-    printf("\nYou are already on the latest version: %s (%.8s)\n\n", result.current_version, result.current_sha);
+    printf("\nYou are already on the latest version: %s (%.8s)\n\n",
+           result.current_version, result.current_sha);
   }
 
   action_exit(0);
@@ -722,7 +758,8 @@ option_action_fn options_action_callback(const char *name, bool immediate) {
       {"list-webcams", action_list_webcams, action_list_webcams},
       {"list-microphones", action_list_microphones, action_list_microphones},
       {"list-speakers", action_list_speakers, action_list_speakers},
-      {"show-capabilities", action_show_capabilities, action_show_capabilities_immediate},
+      {"show-capabilities", action_show_capabilities,
+       action_show_capabilities_immediate},
       {"check-update", action_check_update, action_check_update_immediate},
   };
   if (!name)
@@ -733,3 +770,5 @@ option_action_fn options_action_callback(const char *name, bool immediate) {
   }
   return NULL;
 }
+
+/** @} */

@@ -1,14 +1,6 @@
+import { type CompressedVideoEncoding, supportedVideoEncoders, type VideoChunk } from "ascii-chat/video";
 import { useCallback, useEffect, useState } from "react";
-import {
-  VideoUploadEncoder,
-  type CompressedVideoEncoding,
-  type VideoChunk,
-} from "../network/VideoUploadEncoder";
-import {
-  getVideoEncoding,
-  selectVideoEncoder,
-  type VideoEncoding,
-} from "../network/videoEncoding";
+import { getVideoEncoding, selectVideoEncoder, type VideoEncoding } from "../network/videoEncoding";
 import { writeUrlValue } from "../utils/urlState";
 
 export const VIDEO_ENCODING_STORAGE_KEY = "ascii-chat.video-encoding";
@@ -25,7 +17,7 @@ function readPreference(): {
   source: "url" | "saved" | "automatic";
   error: string | null;
 } {
-  if (new URLSearchParams(window.location.search).has("encoding")) {
+  if (new URLSearchParams(window.location.search).has("codec")) {
     try {
       return { preference: getVideoEncoding(), source: "url", error: null };
     } catch (error) {
@@ -34,12 +26,13 @@ function readPreference(): {
   }
   try {
     const saved = window.localStorage.getItem(VIDEO_ENCODING_STORAGE_KEY);
-    if (saved)
+    if (saved) {
       return {
-        preference: getVideoEncoding(`?encoding=${encodeURIComponent(saved)}`),
+        preference: getVideoEncoding(`?codec=${encodeURIComponent(saved)}`),
         source: "saved",
         error: null,
       };
+    }
   } catch {
     /* Storage can be unavailable or contain an obsolete value. */
   }
@@ -72,21 +65,9 @@ export function useVideoEncodings({
   }, []);
   useEffect(() => {
     let cancelled = false;
-    void Promise.all(
-      (["hevc", "h264"] as const).map(async (codec) => ({
-        codec,
-        supported: await VideoUploadEncoder.supports(
-          VideoUploadEncoder.configuration(codec, width, height, fps),
-        ),
-      })),
-    ).then((results) => {
+    void supportedVideoEncoders(width, height, fps).then((codecs) => {
       if (cancelled) return;
-      setSupportedEncodings([
-        ...results
-          .filter((result) => result.supported)
-          .map((result) => result.codec),
-        "raw",
-      ]);
+      setSupportedEncodings([...codecs, "raw"]);
       setResolvedConfig(configurationKey);
     });
     return () => {
@@ -94,20 +75,20 @@ export function useVideoEncodings({
     };
   }, [width, height, fps, configurationKey]);
   const bestEncoding = supportedEncodings[0]!;
-  const selectedEncoding =
-    choice.preference === "auto" ? bestEncoding : choice.preference;
+  const selectedEncoding = choice.preference === "auto" ? bestEncoding : choice.preference;
   const validate = useCallback(() => {
     if (choice.error) throw new Error(choice.error);
   }, [choice.error]);
   // Only the modal calls this explicit setter. Probing/URL restoration never writes storage.
   const selectEncoding = useCallback(
     (encoding: VideoEncoding) => {
-      if (encoding !== "auto" && !supportedEncodings.includes(encoding))
+      if (encoding !== "auto" && !supportedEncodings.includes(encoding)) {
         throw new Error(
-          `${VIDEO_ENCODING_LABELS[encoding]} encoding is unsupported. Use ?encoding=raw.`,
+          `${VIDEO_ENCODING_LABELS[encoding]} encoding is unsupported. Use ?codec=raw.`,
         );
+      }
       window.localStorage.setItem(VIDEO_ENCODING_STORAGE_KEY, encoding);
-      writeUrlValue("encoding", encoding === "h264" ? "H.264" : encoding);
+      writeUrlValue("codec", encoding === "h264" ? "h.264" : encoding);
       window.dispatchEvent(new Event(VIDEO_ENCODING_CHANGED));
     },
     [supportedEncodings],
@@ -119,6 +100,7 @@ export function useVideoEncodings({
       actualFps: number,
       output: (chunk: VideoChunk, codec: CompressedVideoEncoding) => void,
       after?: CompressedVideoEncoding,
+      hostCapabilities?: number,
     ) => {
       validate();
       return selectVideoEncoder(
@@ -128,6 +110,7 @@ export function useVideoEncodings({
         actualFps,
         output,
         after,
+        hostCapabilities,
       );
     },
     [choice.preference, validate],

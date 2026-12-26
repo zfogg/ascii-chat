@@ -1,23 +1,15 @@
 import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useSyncExternalStore,
-} from "react";
-import {
-  getMirrorModule,
+  type AsciiChatOptions,
   ColorMode,
-  TextRenderer,
+  getMirrorModule,
   paletteName,
   runtimeOptions,
   type RuntimeSnapshot,
-  type RuntimeValues,
-} from "@ascii-chat/shared/wasm";
-import type { BinarySettingsConfig } from "../components";
-import {
-  acknowledgeEngineSettings,
-  applyMirrorWasmSettings,
-} from "./useWasmOptions";
+  TextRenderer,
+} from "ascii-chat/wasm";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import type { AsciiChatSettingsState } from "../components";
+import { acknowledgeEngineSettings, applyMirrorWasmSettings } from "./useWasmOptions";
 
 const emptySubscribe = () => () => {};
 const emptySnapshot = () => null;
@@ -25,10 +17,10 @@ const emptySnapshot = () => null;
 /** Observe changes from every C writer, including keyboard and network adapters. */
 export function useEngineSettings(
   ready: boolean,
-  settings: BinarySettingsConfig,
-  onChange: (settings: BinarySettingsConfig) => void,
+  settings: AsciiChatSettingsState,
+  onChange: (settings: AsciiChatSettingsState) => void,
   applySettings: (
-    settings: BinarySettingsConfig,
+    settings: AsciiChatSettingsState,
   ) => void = applyMirrorWasmSettings,
 ) {
   const module = ready ? getMirrorModule() : null;
@@ -65,18 +57,17 @@ export function useEngineSettings(
     const { settings, onChange } = current.current;
     const values = snapshot.values;
     const next = { ...settings };
-    const changed = (name: string) =>
-      values[name] !== undefined && (!old || old.values[name] !== values[name]);
+    const changed = (name: string) => values[name] !== undefined && (!old || old.values[name] !== values[name]);
     if (store) acknowledgeEngineSettings(store, values, changed);
     const numeric = (name: string) => Number(values[name]);
-    const colors: Record<number, BinarySettingsConfig["colorMode"]> = {
+    const colors: Record<number, AsciiChatSettingsState["colorMode"]> = {
       [ColorMode.Auto]: "auto",
       [ColorMode.None]: "none",
       [ColorMode.Ansi16]: "16",
       [ColorMode.Ansi256]: "256",
       [ColorMode.Truecolor]: "truecolor",
     };
-    const filters: BinarySettingsConfig["colorFilter"][] = [
+    const filters: AsciiChatSettingsState["colorFilter"][] = [
       "none",
       "black",
       "white",
@@ -91,58 +82,65 @@ export function useEngineSettings(
       "yellow",
       "rainbow",
     ];
-    if (changed("color_mode"))
+    if (changed("color_mode")) {
       next.colorMode = colors[numeric("color_mode")] ?? "auto";
+    }
     if (
-      changed("color_filter") &&
-      !(
-        settings.animationEnabled &&
-        ["fft", "waveform"].includes(settings.animation ?? "")
+      changed("color_filter")
+      && !(
+        settings.animationEnabled
+        && ["fft", "waveform"].includes(settings.animation ?? "")
       )
-    )
+    ) {
       next.colorFilter = filters[numeric("color_filter")] ?? "none";
+    }
     if (changed("render_mode")) next.renderMode = numeric("render_mode");
-    if (changed("renderer"))
-      next.renderer =
-        numeric("renderer") === TextRenderer.Glyph ? "glyph" : "luminance";
+    if (changed("renderer")) {
+      next.renderer = numeric("renderer") === TextRenderer.Glyph ? "glyph" : "luminance";
+    }
     if (changed("stabilize")) next.stabilize = !!values["stabilize"];
-    if (changed("palette_type"))
+    if (changed("palette_type")) {
       next.palette = paletteName(numeric("palette_type"));
-    if (changed("palette_explicit"))
+    }
+    if (changed("palette_explicit")) {
       next.paletteExplicit = !!values["palette_explicit"];
-    if (changed("palette_custom"))
+    }
+    if (changed("palette_custom")) {
       next.paletteChars = String(values["palette_custom"]);
+    }
     if (changed("flip_x")) next.flipX = !!values["flip_x"];
-    if (changed("flip_x_explicit"))
+    if (changed("flip_x_explicit")) {
       next.flipXExplicit = !!values["flip_x_explicit"];
+    }
     if (changed("flip_y")) next.flipY = !!values["flip_y"];
     if (changed("fps")) next.targetFps = numeric("fps");
     if (["matrix_rain", "waveform", "fft"].some(changed)) {
       next.animationEnabled = !!(
-        values["matrix_rain"] ||
-        values["waveform"] ||
-        values["fft"]
+        values["matrix_rain"]
+        || values["waveform"]
+        || values["fft"]
       );
       next.matrixRain = !!values["matrix_rain"];
       next.animation = values["waveform"]
         ? "waveform"
         : values["fft"]
-          ? "fft"
-          : "matrix";
+        ? "fft"
+        : "matrix";
     }
     if (
       Object.keys(next).some(
         (key) =>
-          next[key as keyof BinarySettingsConfig] !==
-          settings[key as keyof BinarySettingsConfig],
+          next[key as keyof AsciiChatSettingsState]
+          !== settings[key as keyof AsciiChatSettingsState],
       )
-    )
+    ) {
       onChange(next);
+    }
   }, [snapshot, store]);
 }
 
 /** The network adapter transmits C's committed preferences, with viewport dimensions. */
-export function renderPreferences(cols: number, rows: number): RuntimeValues {
+export function renderPreferences(cols: number, rows: number): AsciiChatOptions {
   const module = getMirrorModule();
   if (!module) throw new Error("Renderer is not ready");
   const values = runtimeOptions(module).getSnapshot().values;
@@ -150,10 +148,9 @@ export function renderPreferences(cols: number, rows: number): RuntimeValues {
     width: cols,
     height: rows,
     fps: values["fps"]!,
-    color_mode:
-      values["color_mode"] === ColorMode.Auto
-        ? ColorMode.Truecolor
-        : values["color_mode"]!,
+    color_mode: values["color_mode"] === ColorMode.Auto
+      ? ColorMode.Truecolor
+      : values["color_mode"]!,
     color_filter: values["color_filter"]!,
     render_mode: values["render_mode"]!,
     renderer: values["renderer"]!,

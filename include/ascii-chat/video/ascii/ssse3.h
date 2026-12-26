@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/ascii/ssse3.h
- * @brief SSSE3-optimized ASCII rendering functions
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief SSSE3-optimized ASCII rendering functions
  * @addtogroup video
  * @{
  *
@@ -14,10 +17,14 @@
  * @date August 2025
  */
 
-#include <stdint.h>
-#include <stddef.h>
-#include <stdbool.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #if SIMD_SUPPORT_SSSE3
 
@@ -39,11 +46,13 @@ char *render_ascii_mono_ssse3(const image_t *image, const char *ascii_chars);
  * @param use_background Use background colors
  * @param use_256color Use 256-color mode (vs truecolor)
  * @param ascii_chars Character palette
- * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on error
+ * @return Allocated ASCII string with ANSI codes (caller must free), or NULL on
+ * error
  *
  * @ingroup video
  */
-char *render_ascii_color_ssse3(const image_t *image, bool use_background, bool use_256color, const char *ascii_chars);
+char *render_ascii_color_ssse3(const image_t *image, bool use_background,
+                               bool use_256color, const char *ascii_chars);
 
 /**
  * @brief Destroy SSSE3 caches
@@ -57,17 +66,26 @@ void ssse3_caches_destroy(void);
 /** @} */
 
 #if SIMD_SUPPORT_SSSE3
-char *rgb_to_truecolor_halfblocks_ssse3(const uint8_t *rgb, int width, int height, int stride);
+char *rgb_to_truecolor_halfblocks_ssse3(const uint8_t *rgb, int width,
+                                        int height, int stride);
 #endif
 
 #if SIMD_SUPPORT_SSSE3
-char *rgb_to_256color_halfblocks_ssse3(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_256color_halfblocks_ssse3(const uint8_t *rgb, int width,
+                                       int height, int stride,
+                                       const char *palette);
 #endif
 
 #if SIMD_SUPPORT_SSSE3
-char *rgb_to_16color_halfblocks_ssse3(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_16color_halfblocks_ssse3(const uint8_t *rgb, int width, int height,
+                                      int stride, const char *palette);
 #endif
 
 #if SIMD_SUPPORT_SSSE3
-char *rgb_to_halfblocks_ssse3(const uint8_t *rgb, int width, int height, int stride, const char *palette);
+char *rgb_to_halfblocks_ssse3(const uint8_t *rgb, int width, int height,
+                              int stride, const char *palette);
+#endif
+
+#ifdef __cplusplus
+}
 #endif

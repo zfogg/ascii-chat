@@ -1,7 +1,18 @@
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
+
 #include "mcp.h"
+#include <ctoon.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
 static int protocol_fd = -1;
 asciichat_error_t mcp_stdio_reserve(void) {
@@ -16,20 +27,37 @@ void mcp_stdio_release(void) {
     protocol_fd = -1;
   }
 }
-void mcp_stdio_send(mcp_server_t *s, yyjson_mut_doc *response) {
-  size_t size;
-  char *json = yyjson_mut_write(response, 0, &size);
+char *mcp_response_encode_toon(yyjson_mut_doc *response, size_t *length) {
+  size_t json_length = 0;
+  char *json = yyjson_mut_write(response, 0, &json_length);
   if (!json)
+    return NULL;
+  ctoon_doc *doc = ctoon_read_json_const(json, json_length, CTOON_READ_NOFLAG);
+  free(json);
+  if (!doc)
+    return NULL;
+  char *toon = ctoon_write(doc, length);
+  ctoon_doc_free(doc);
+  return toon;
+}
+
+void mcp_stdio_send(mcp_server_t *s, yyjson_mut_doc *response) {
+  size_t size = 0;
+  char *toon = mcp_response_encode_toon(response, &size);
+  if (!toon)
     return;
   mutex_lock(&s->output_mutex);
-  bool ok = platform_write_all(protocol_fd, json, size) == size && platform_write_all(protocol_fd, "\n", 1) == 1;
+  bool ok = platform_write_all(protocol_fd, toon, size) == size &&
+            platform_write_all(protocol_fd, "\n", 1) == 1;
   mutex_unlock(&s->output_mutex);
-  free(json); // yyjson owns allocations made by its default allocator.
+  free(toon);
   if (!ok)
     atomic_store_bool(&s->stopping, true);
 }
 asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
-  char *line = SAFE_MALLOC(MCP_MAX_INPUT + 1, char *);
+  size_t limit = mcp_request_body_limit(&s->policy);
+  size_t capacity = 4096;
+  char *line = SAFE_MALLOC(capacity, char *);
   size_t n = 0;
   bool overflow = false;
   while (!atomic_load_bool(&s->stopping)) {
@@ -37,9 +65,19 @@ asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
     if (c == EOF)
       break;
     if (c != '\n') {
-      if (n < MCP_MAX_INPUT)
+      if (n < limit) {
+        if (n == capacity) {
+          size_t next = capacity > limit / 2 ? limit : capacity * 2;
+          char *resized = SAFE_REALLOC(line, next, char *);
+          if (!resized) {
+            SAFE_FREE(line);
+            return SET_ERRNO(ERROR_MEMORY, "Cannot grow MCP request buffer");
+          }
+          line = resized;
+          capacity = next;
+        }
         line[n++] = (char)c;
-      else
+      } else
         overflow = true;
       continue;
     }
@@ -47,11 +85,14 @@ asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
       --n;
     if (!n && !overflow)
       continue;
-    yyjson_doc *doc = overflow ? NULL : yyjson_read(line, n, YYJSON_READ_NOFLAG);
+    yyjson_doc *doc =
+        overflow ? NULL : yyjson_read(line, n, YYJSON_READ_NOFLAG);
     bool pending = false;
     yyjson_mut_doc *response =
         doc ? mcp_dispatch(s, doc, NULL, NULL, &pending)
-            : mcp_error(NULL, overflow ? -32600 : -32700, overflow ? "Request exceeds 24 MiB" : "Parse error");
+            : mcp_error(NULL, overflow ? -32600 : -32700,
+                        overflow ? "Request exceeds the configured limit"
+                                 : "Parse error");
     if (response) {
       mcp_stdio_send(s, response);
       yyjson_mut_doc_free(response);
@@ -69,3 +110,5 @@ asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
   mcp_jobs_reap(s, true);
   return ASCIICHAT_OK;
 }
+
+/** @} */

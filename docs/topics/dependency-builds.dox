@@ -17,6 +17,12 @@
  * its upstream interface target. FFTW, libuv and yyjson already use upstream
  * CMake builds. libvterm has a small local target because upstream supplies a
  * Makefile; its generated encoding tables are tracked build outputs.
+ * Native OpenPGP builds link pinned RNP with the OpenSSL provider selected by
+ * CMake. RNP and its bundled json-c and sexpp libraries follow
+ * `BUILD_SHARED_LIBS` and `BUILD_STATIC_LIBS`. With both enabled, the
+ * application links the shared libraries and the corresponding static
+ * archives are built as well. The dependency installers do not provision a
+ * GnuPG executable for these builds.
  *
  * `FetchContent` downloads pinned sources during configuration. The upstream
  * targets compile when `cmake --build` runs, so Ninja handles their ordering,
@@ -25,9 +31,11 @@
  * configurations, while each build directory keeps its own generated files and
  * objects.
  *
- * `ASCIICHAT_SHARED_DEPS=ON` selects shared native dependencies;
- * `ASCIICHAT_SHARED_DEPS=OFF` selects static source targets. WASM, iOS and musl
- * retain their static dependency policy. AEC3's upstream components remain static
+ * Debug and Dev builds default to shared native dependencies; Release-style
+ * builds default to static dependencies. `BUILD_SHARED_LIBS=ON` explicitly
+ * selects shared dependencies and `BUILD_SHARED_LIBS=OFF` explicitly selects
+ * static dependencies. WASM, iOS and musl retain their static dependency policy.
+ * AEC3's upstream components remain static
  * and can be linked into either the shared ascii-chat library or an executable.
  * CMake records the circular dependency between its factory and implementation,
  * so consumers do not need whole-archive flags or hand-written archive lists.
@@ -58,13 +66,13 @@
  * ```sh
  * cmake -S tests/cmake/dependencies -B build/dependency-static -G Ninja \
  *   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
- *   -DCMAKE_BUILD_TYPE=Release -DASCIICHAT_SHARED_DEPS=OFF
+ *   -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
  * cmake --build build/dependency-static
  * ctest --test-dir build/dependency-static --output-on-failure
  *
  * cmake -S tests/cmake/dependencies -B build/dependency-shared -G Ninja \
  *   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
- *   -DCMAKE_BUILD_TYPE=Release -DASCIICHAT_SHARED_DEPS=ON
+ *   -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
  * cmake --build build/dependency-shared
  * ctest --test-dir build/dependency-shared --output-on-failure
  * ```

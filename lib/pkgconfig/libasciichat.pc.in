@@ -13,7 +13,7 @@ libdir=${exec_prefix}/lib
 includedir=${prefix}/include
 
 Name: ascii-chat
-Description: Video chat in your terminal
+Description: @ASCIICHAT_MOTTO_TITLE@
 Version: @PROJECT_VERSION@
 URL: @PROJECT_HOMEPAGE_URL@
 

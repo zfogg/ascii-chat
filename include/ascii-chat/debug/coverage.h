@@ -1,3 +1,13 @@
+/**
+ * @weakgroup debug_util
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup debug_util
+ */
+
 #pragma once
 
 // Informational actions and intentionally blocked test fixtures bypass atexit.
@@ -17,3 +27,5 @@ static inline void asciichat_coverage_flush(void) {
   __gcov_dump();
 #endif
 }
+
+/** @} */

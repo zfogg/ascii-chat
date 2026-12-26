@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
@@ -12,11 +12,9 @@
   </head>
   <body>
     <header>
-      <a class="brand" href="#"
-        ><span class="logo">a<span>:</span></span
-        ><strong>ascii-chat</strong><span class="slash">/</span
-        ><span>code atlas</span></a
-      >
+      <a class="brand" href="#"><span class="logo">a<span>:</span></span><strong
+        >ascii-chat</strong><span class="slash">/</span><span>code
+          atlas</span></a>
       <div class="header-right">
         <span class="live"></span> SOURCE EXPLORER
         <button id="about">About this map ↗</button>
@@ -27,14 +25,11 @@
         <div class="eyebrow">TRACE THE IMPLEMENTATION</div>
         <h1>Follow a call.<br />Through the code.</h1>
         <p class="intro">18 journeys from user action to implementation.</p>
-        <label class="search"
-          ><span>⌕</span
-          ><input
+        <label class="search"><span>⌕</span><input
             id="search"
             placeholder="Search the atlas…"
             aria-label="Find guided path, file, or function"
-          /><kbd>/</kbd></label
-        >
+          /><kbd>/</kbd></label>
         <div id="results" hidden></div>
         <div class="section-label">
           GUIDED PATHS <span id="path-count">18</span>
@@ -46,8 +41,7 @@
             <span class="dot c"></span>Native C
             <span class="dot ts"></span>TypeScript<br /><span
               class="dot wasm"
-            ></span
-            >WASM bridge <span class="dot lib"></span>Shared lib/
+            ></span>WASM bridge <span class="dot lib"></span>Shared lib/
           </div>
           <div class="snapshot" id="snapshot"></div>
           <button id="method">How to read the map ↗</button>
@@ -68,8 +62,8 @@
             >
               Inspector
             </button>
-            <button id="guide-notes">Guide notes</button
-            ><button id="back" hidden>← Back to path</button>
+            <button id="guide-notes">Guide notes</button>
+            <button id="back" hidden>← Back to path</button>
           </div>
         </div>
         <div id="chapter-tabs" aria-label="Guided path chapters"></div>
@@ -95,19 +89,19 @@
             connection for evidence
           </div>
           <div class="controls">
-            <button id="minus" aria-label="Zoom out">−</button
-            ><span id="zoom">100%</span
-            ><button id="plus" aria-label="Zoom in">+</button><i></i
-            ><button id="fit">Fit view</button
-            ><button id="expand" aria-label="Toggle expanded canvas">⛶</button>
+            <button id="minus" aria-label="Zoom out">−</button><span id="zoom"
+            >100%</span><button id="plus" aria-label="Zoom in">
+              +
+            </button><i></i><button id="fit">Fit view</button>
+            <button id="expand" aria-label="Toggle expanded canvas">⛶</button>
           </div>
         </div>
         <footer>
-          <span id="counts"></span
-          ><span
-            >Solid: symbol reference <span class="dashed">┄</span> Dashed:
-            import/resource <button id="reset">Reset view ↺</button></span
-          >
+          <span id="counts"></span><span>Solid: symbol reference <span
+              class="dashed"
+            >┄</span> Dashed: import/resource <button id="reset">
+              Reset view ↺
+            </button></span>
         </footer>
       </main>
       <aside
@@ -117,8 +111,12 @@
         aria-label="Guide notes and source details"
       >
         <div class="inspector-label">
-          INSPECTOR <span id="inspect-kind">FILE</span
-          ><button id="detail-close" aria-label="Close inspector">×</button>
+          INSPECTOR <span id="inspect-kind">FILE</span><button
+            id="detail-close"
+            aria-label="Close inspector"
+          >
+            ×
+          </button>
         </div>
         <div id="details"></div>
       </aside>

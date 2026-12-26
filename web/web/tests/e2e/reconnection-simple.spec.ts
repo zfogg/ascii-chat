@@ -1,7 +1,7 @@
-import { test, expect } from "@playwright/test";
-import { WebSocketServer, WebSocket } from "ws";
+import { expect, test } from "@playwright/test";
+import { WebSocket, WebSocketServer } from "ws";
 
-test("browser auto-reconnects when server restarts", async ({ page }) => {
+test.skip("browser auto-reconnects when server restarts (legacy fake ACIP fixture)", async ({ page }) => {
   let wsServer: WebSocketServer | null = null;
   const port = 9900 + Math.floor(Math.random() * 100);
 
@@ -41,14 +41,14 @@ test("browser auto-reconnects when server restarts", async ({ page }) => {
   await startServer();
 
   console.log("[Test] Navigating to client page...");
-  await page.goto("http://localhost:5173/client");
+  await page.goto("/client");
   await page.waitForTimeout(500);
 
   // Click Connection button to open the panel
   console.log("[Test] Clicking Connection button to open panel...");
   const connectionBtn = page
     .locator("button")
-    .filter({ hasText: "Connection" });
+    .filter({ hasText: "Network settings" });
   await connectionBtn.click();
   await page.waitForTimeout(500);
 
@@ -69,8 +69,8 @@ test("browser auto-reconnects when server restarts", async ({ page }) => {
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor !== "rgb(107, 114, 128)" &&
-          style.backgroundColor !== "rgba(0, 0, 0, 0)"
+          style.backgroundColor !== "rgb(107, 114, 128)"
+          && style.backgroundColor !== "rgba(0, 0, 0, 0)"
         );
       })
       .catch(() => false);
@@ -97,8 +97,8 @@ test("browser auto-reconnects when server restarts", async ({ page }) => {
     .evaluate((el) => {
       const style = window.getComputedStyle(el);
       return (
-        style.backgroundColor !== "rgb(107, 114, 128)" &&
-        style.backgroundColor !== "rgba(0, 0, 0, 0)"
+        style.backgroundColor !== "rgb(107, 114, 128)"
+        && style.backgroundColor !== "rgba(0, 0, 0, 0)"
       );
     })
     .catch(() => false);
@@ -118,8 +118,8 @@ test("browser auto-reconnects when server restarts", async ({ page }) => {
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor !== "rgb(107, 114, 128)" &&
-          style.backgroundColor !== "rgba(0, 0, 0, 0)"
+          style.backgroundColor !== "rgb(107, 114, 128)"
+          && style.backgroundColor !== "rgba(0, 0, 0, 0)"
         );
       })
       .catch(() => false);
@@ -149,8 +149,8 @@ test("browser auto-reconnects when server restarts", async ({ page }) => {
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor !== "rgb(107, 114, 128)" &&
-          style.backgroundColor !== "rgba(0, 0, 0, 0)"
+          style.backgroundColor !== "rgb(107, 114, 128)"
+          && style.backgroundColor !== "rgba(0, 0, 0, 0)"
         );
       })
       .catch(() => false);

@@ -9,8 +9,7 @@ export default function BroadcastingSection() {
       </Heading>
 
       <p className="docs-paragraph">
-        Run a server streaming media, and have multiple clients view
-        simultaneously:
+        Run a server streaming media, and have multiple clients view simultaneously:
       </p>
 
       <div className="docs-subsection-spacing">
@@ -18,9 +17,7 @@ export default function BroadcastingSection() {
           Server: Stream Local File
         </Heading>
         <CodeBlock language="bash">
-          {
-            "# Server: Mirror local file to all connected clients\nascii-chat server --file movie.mp4\n\n# Server: With custom settings\nascii-chat server --file movie.mp4 --fps 30 --width 160 --audio\n\n# Server: On specific port with password\nascii-chat server --file movie.mp4 --port 8080 --password 'watch123'\n\n# Server: Register with ACDS (memorable session string)\nascii-chat server --file movie.mp4 --acds --password 'watch123'\n\n# Server: Stream file repeatedly\nascii-chat server --file movie.mp4 --loop --acds"
-          }
+          {"# Server: Mirror local file to all connected clients\nascii-chat server --file movie.mp4\n\n# Server: With custom settings\nascii-chat server --file movie.mp4 --fps 30 --width 160 --audio\n\n# Server: On specific port with password\nascii-chat server --file movie.mp4 --port 8080 --password 'watch123'\n\n# Server: Register with ACDS (memorable session string)\nascii-chat server --file movie.mp4 --acds --password 'watch123'\n\n# Server: Stream file repeatedly\nascii-chat server --file movie.mp4 --loop --acds"}
         </CodeBlock>
       </div>
 
@@ -29,9 +26,7 @@ export default function BroadcastingSection() {
           Server: Stream Remote URL
         </Heading>
         <CodeBlock language="bash">
-          {
-            "# Server: Stream YouTube to all clients\nascii-chat server --url 'https://youtu.be/7ynHVGCehoM' --acds\n\n# Server: Stream live HLS broadcast\nascii-chat server --url 'https://stream.example.com/live.m3u8' \\\n  --fps 15 --acds --password 'live123'\n\n# Server: Stream with high quality\nascii-chat server --url 'https://example.com/video.mp4' \\\n  --color-mode truecolor --acds"
-          }
+          {"# Server: Stream YouTube to all clients\nascii-chat server --url 'https://youtu.be/7ynHVGCehoM' --acds\n\n# Server: Stream live HLS broadcast\nascii-chat server --url 'https://stream.example.com/live.m3u8' \\\n  --fps 15 --acds --password 'live123'\n\n# Server: Stream with high quality\nascii-chat server --url 'https://example.com/video.mp4' \\\n  --color-mode truecolor --acds"}
         </CodeBlock>
       </div>
 
@@ -40,9 +35,7 @@ export default function BroadcastingSection() {
           Client: Watch Broadcast
         </Heading>
         <CodeBlock language="bash">
-          {
-            "# Connect to local broadcast via IP\nascii-chat client 192.168.1.50:27224\n\n# Connect with password\nascii-chat client --password 'watch123' 192.168.1.50\n\n# Join via ACDS session string\nascii-chat --password 'watch123' happy-movie-night\n\n# Adjust for slow network\nascii-chat --fps 15 --color-mode mono happy-movie-night\n\n# Save broadcast to file\nascii-chat --snapshot happy-movie-night > recording.txt"
-          }
+          {"# Connect to local broadcast via IP\nascii-chat client 192.168.1.50:27224\n\n# Connect with password\nascii-chat client --password 'watch123' 192.168.1.50\n\n# Join via ACDS session string\nascii-chat --password 'watch123' happy-movie-night\n\n# Adjust for slow network\nascii-chat --fps 15 --color-mode mono happy-movie-night\n\n# Save broadcast to file\nascii-chat --snapshot happy-movie-night > recording.txt"}
         </CodeBlock>
       </div>
     </section>

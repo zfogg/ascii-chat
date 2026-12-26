@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>coordinator.h(3)</title>
   </head>
@@ -109,8 +109,7 @@
             Main orchestration loop - call periodically.
             <b>asciichat_error_t</b>
             <b>consensus_coordinator_on_ring_members</b> (<b
-              >consensus_coordinator_t</b
-            >
+            >consensus_coordinator_t</b>
             *coordinator, const <b>consensus_topology_t</b> *new_topology)
             <br />
             Update ring topology when participants change.
@@ -121,8 +120,7 @@
             <br />
             Handle STATS_COLLECTION_START packet. <b>asciichat_error_t</b>
             <b>consensus_coordinator_on_stats_update</b> (<b
-              >consensus_coordinator_t</b
-            >
+            >consensus_coordinator_t</b>
             *coordinator, const
             <b>uint8_t</b> sender_id[<b>SESSION_ID_SIZE</b>], const
             participant_metrics_t *metrics, <b>uint8_t</b> num_metrics)
@@ -131,8 +129,7 @@
             participant).
             <b>asciichat_error_t</b>
             <b>consensus_coordinator_on_election_result</b> (<b
-              >consensus_coordinator_t</b
-            >
+            >consensus_coordinator_t</b>
             *coordinator, const <b>uint8_t</b> host_id[<b>SESSION_ID_SIZE</b>],
             const <b>uint8_t</b>
             backup_id[<b>SESSION_ID_SIZE</b>])
@@ -168,8 +165,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Ring consensus coordinator orchestration.</p>
         <p class="Pp">Orchestrates the entire ring consensus flow:</p>
@@ -188,8 +184,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -234,8 +229,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -348,11 +342,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_consensus_coordinator_destroy_(">
             <a class="permalink" href="#void_consensus_coordinator_destroy_("
-              >void consensus_coordinator_destroy (<b
-                >consensus_coordinator_t</b
-              >
-              * coordinator)</a
-            >
+            >void consensus_coordinator_destroy (<b>consensus_coordinator_t</b>
+              * coordinator)</a>
           </h2>
           <p class="Pp">
             Destroy coordinator and free resources. Clean up coordinator
@@ -474,9 +465,8 @@
             <a
               class="permalink"
               href="#int_consensus_coordinator_get_metrics_count_(const_"
-              >int consensus_coordinator_get_metrics_count (const
-              <b>consensus_coordinator_t</b> * coordinator)</a
-            >
+            >int consensus_coordinator_get_metrics_count (const
+              <b>consensus_coordinator_t</b> * coordinator)</a>
           </h2>
           <p class="Pp">
             Get count of metrics collected in current round. Get count of
@@ -703,8 +693,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_coordinator_on_ring_members (<b
-              >consensus_coordinator_t</b
-            >
+            >consensus_coordinator_t</b>
             * coordinator, const <b>consensus_topology_t</b> * new_topology)
           </h2>
           <p class="Pp">
@@ -770,8 +759,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_coordinator_on_stats_update (<b
-              >consensus_coordinator_t</b
-            >
+            >consensus_coordinator_t</b>
             * coordinator, const <b>uint8_t</b>
             sender_id[SESSION_ID_SIZE], const participant_metrics_t * metrics,
             <b>uint8_t</b> num_metrics)
@@ -850,8 +838,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> consensus_coordinator_process (<b
-              >consensus_coordinator_t</b
-            >
+            >consensus_coordinator_t</b>
             * coordinator, <b>uint32_t</b> timeout_ms)
           </h2>
           <p class="Pp">
@@ -944,12 +931,10 @@
             <a
               class="permalink"
               href="#void_consensus_coordinator_set_metrics_provider_("
-              >void consensus_coordinator_set_metrics_provider (<b
-                >consensus_coordinator_t</b
-              >
+            >void consensus_coordinator_set_metrics_provider (<b
+              >consensus_coordinator_t</b>
               * coordinator, <b>consensus_metrics_provider_fn</b> provider, void
-              * context)</a
-            >
+              * context)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>453</b> of file <b>coordinator.c</b>.

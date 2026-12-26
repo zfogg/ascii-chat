@@ -1,5 +1,10 @@
 /**
- * @file server/client.h
+ * @weakgroup server_client
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup server_client
  * @brief Per-client state management and lifecycle orchestration
  *
@@ -11,6 +16,10 @@
 
 #include <ascii-chat/network/client.h>
 #include <libplatform/rwlock.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // Forward declaration to avoid circular dependency with main.h
 // Files that need the full definition should include main.h themselves
@@ -54,7 +63,8 @@ typedef struct server_context_t server_context_t;
  * - mutex: Legacy mutex (mostly replaced by rwlock)
  * - next_client_id: Monotonic counter for unique client IDs
  *
- * @note The hashtable uses client_id as key and points to elements in clients[] array.
+ * @note The hashtable uses client_id as key and points to elements in clients[]
+ * array.
  * @note next_client_id is atomic for thread-safe ID assignment.
  * @note All client access should go through find_client_by_id()
  *       to ensure proper locking.
@@ -78,8 +88,11 @@ extern rwlock_t g_client_manager_rwlock;
 extern bool g_client_manager_rwlock_initialized;
 
 // Client management functions
-client_info_t *add_transport_client(server_context_t *server_ctx, acip_transport_t *transport, const char *client_ip);
-int start_transport_client_threads(server_context_t *server_ctx, const char *client_id);
+client_info_t *add_transport_client(server_context_t *server_ctx,
+                                    acip_transport_t *transport,
+                                    const char *client_ip);
+int start_transport_client_threads(server_context_t *server_ctx,
+                                   const char *client_id);
 int remove_client(server_context_t *server_ctx, const char *client_id);
 client_info_t *find_client_by_id(const char *client_id);
 void cleanup_client_media_buffers(client_info_t *client);
@@ -91,3 +104,9 @@ void cleanup_client_packet_queues(client_info_t *client);
 
 // Client initialization
 void initialize_client_info(client_info_t *client);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

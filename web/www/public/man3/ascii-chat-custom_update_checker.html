@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_update_checker(3)</title>
   </head>
@@ -65,8 +65,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Update_Checker_Implementation_Plan">
           <a class="permalink" href="#Update_Checker_Implementation_Plan"
-            >Update Checker Implementation Plan</a
-          >
+          >Update Checker Implementation Plan</a>
         </h1>
         <div class="Bd-indent">
           <b>For Claude:</b> REQUIRED SUB-SKILL: Use superpowers:executing-plans
@@ -80,21 +79,19 @@
         <p class="Pp"></p>
         <p class="Pp">
           <b>Architecture:</b> Three-layer system: (1) Core update checker in
-          <b>lib/network/update_checker.c</b
-          ><b>
+          <b>lib/network/update_checker.c</b><b>
             with DNS test, HTTPS GitHub API call, simple JSON parsing, SHA
             comparison, and cache file management. (2) Installation method
             detection (Homebrew, Arch AUR, GitHub releases). (3) UI integration
-            in splash/status screens with colored banner and deferred action for </b
-          >--check-update<b>.</b>
+            in splash/status screens with colored banner and deferred action for
+          </b>--check-update<b>.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>Tech Stack:</b> BearSSL HTTPS (existing <b>https_get()</b
-          ><b>), manual JSON parsing (no dependencies), DNS resolution via </b
-          >getaddrinfo()<b>, cache file in </b>~/.config/ascii-chat/<b
-            >, options system deferred actions, splash/status UI integration.</b
-          >
+          <b>Tech Stack:</b> BearSSL HTTPS (existing <b>https_get()</b><b>),
+            manual JSON parsing (no dependencies), DNS resolution via
+          </b>getaddrinfo()<b>, cache file in </b>~/.config/ascii-chat/<b>,
+            options system deferred actions, splash/status UI integration.</b>
         </p>
         <p class="Pp"></p>
         <section class="Ss">
@@ -105,8 +102,7 @@
             <a
               class="permalink"
               href="#Task_1:_Add_Update_Checker_Header_and_Data_Structures"
-              >Task 1: Add Update Checker Header and Data Structures</a
-            >
+            >Task 1: Add Update Checker Header and Data Structures</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -177,8 +173,7 @@ git commit -m &quot;feat: add update checker header with data structures and API
         <section class="Ss">
           <h2 class="Ss" id="Task_2:_Implement_Cache_File_Management">
             <a class="permalink" href="#Task_2:_Implement_Cache_File_Management"
-              >Task 2: Implement Cache File Management</a
-            >
+            >Task 2: Implement Cache File Management</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -414,8 +409,7 @@ git commit -m &quot;feat: implement update check cache file management&quot;</pr
             <a
               class="permalink"
               href="#Task_3:_Implement_DNS_Connectivity_Check"
-              >Task 3: Implement DNS Connectivity Check</a
-            >
+            >Task 3: Implement DNS Connectivity Check</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -476,8 +470,7 @@ git commit -m &quot;feat: add DNS connectivity test for update checker&quot;</pr
             <a
               class="permalink"
               href="#Task_4:_Implement_Simple_JSON_Parsing_for_GitHub_API_Response"
-              >Task 4: Implement Simple JSON Parsing for GitHub API Response</a
-            >
+            >Task 4: Implement Simple JSON Parsing for GitHub API Response</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -607,8 +600,7 @@ git commit -m &quot;feat: add simple JSON parser for GitHub API responses&quot;<
             <a
               class="permalink"
               href="#Task_5:_Implement_Core_Update_Check_Logic"
-              >Task 5: Implement Core Update Check Logic</a
-            >
+            >Task 5: Implement Core Update Check Logic</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -745,8 +737,7 @@ git commit -m &quot;feat: implement core update check logic with GitHub API&quot
             <a
               class="permalink"
               href="#Task_6:_Implement_Installation_Method_Detection"
-              >Task 6: Implement Installation Method Detection</a
-            >
+            >Task 6: Implement Installation Method Detection</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -845,8 +836,7 @@ git commit -m &quot;feat: add installation method detection for Homebrew and Arc
             <a
               class="permalink"
               href="#Task_7:_Implement_Upgrade_Suggestion_Formatting"
-              >Task 7: Implement Upgrade Suggestion Formatting</a
-            >
+            >Task 7: Implement Upgrade Suggestion Formatting</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -947,8 +937,7 @@ git commit -m &quot;feat: add upgrade suggestion formatting for different instal
             <a
               class="permalink"
               href="#Task_8:_Add_Update_Checker_to_CMake_Build"
-              >Task 8: Add Update Checker to CMake Build</a
-            >
+            >Task 8: Add Update Checker to CMake Build</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -957,8 +946,8 @@ git commit -m &quot;feat: add upgrade suggestion formatting for different instal
             <dd>Modify: cmake/targets/Libraries.cmake</dd>
           </dl>
           <p class="Pp">
-            <b>Step 1: Find the network library section and add </b
-            ><b>update_checker.c</b><b></b><b></b>
+            <b>Step 1: Find the network library section and add </b><b
+            >update_checker.c</b><b></b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -986,8 +975,7 @@ git commit -m &quot;build: add update_checker.c to network library&quot;</pre>
             <a
               class="permalink"
               href="#Task_9:_Add_--check-update_Deferred_Action"
-              >Task 9: Add --check-update Deferred Action</a
-            >
+            >Task 9: Add --check-update Deferred Action</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -996,13 +984,13 @@ git commit -m &quot;build: add update_checker.c to network library&quot;</pre>
             <li>Modify: <b>lib/options/parsing/actions.c</b><b></b></li>
           </ul>
           <p class="Pp">
-            <b>Step 1: Add ACTION_CHECK_UPDATE to </b><b>actions.h</b
-            ><b> enum</b><b></b>
+            <b>Step 1: Add ACTION_CHECK_UPDATE to </b><b>actions.h</b><b>
+              enum</b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            In <b>include/ascii-chat/options/actions.h</b><b>, add to the </b
-            ><b>deferred_action_t</b><b> enum:</b>
+            In <b>include/ascii-chat/options/actions.h</b><b>, add to the </b><b
+            >deferred_action_t</b><b> enum:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1080,14 +1068,13 @@ static void action_check_update_impl(void) {
   exit(0);
 }</pre>
           <p class="Pp">
-            <b>Step 3: Wire up action in </b><b>actions_execute_deferred()</b
-            ><b></b><b></b>
+            <b>Step 3: Wire up action in </b><b
+            >actions_execute_deferred()</b><b></b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
             Find <b>actions_execute_deferred()</b><b> in </b>actions.c<b>
-              and add case:</b
-            >
+              and add case:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1156,16 +1143,15 @@ git commit -m &quot;feat: add --check-update deferred action&quot;</pre>
             <a
               class="permalink"
               href="#Task_10:_Register_--check-update_and_--no-check-update_Options"
-              >Task 10: Register --check-update and --no-check-update Options</a
-            >
+            >Task 10: Register --check-update and --no-check-update Options</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              Modify: <b>lib/options/registry/general.c</b
-              ><b> (or wherever binary-level options are registered)</b>
+              Modify: <b>lib/options/registry/general.c</b><b>
+                (or wherever binary-level options are registered)</b>
             </dd>
           </dl>
           <p class="Pp">
@@ -1197,8 +1183,8 @@ OPTION_BUILDER_ADD_BOOL_FIELD(builder, &quot;no-check-update&quot;, '\0',
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            In <b>include/ascii-chat/options/options.h</b><b>, find the </b
-            ><b>options_t</b><b> struct and add:</b>
+            In <b>include/ascii-chat/options/options.h</b><b>, find the </b><b
+            >options_t</b><b> struct and add:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1233,16 +1219,15 @@ git commit -m &quot;feat: register --check-update and --no-check-update options&
             <a
               class="permalink"
               href="#Task_11:_Integrate_Automatic_Update_Check_at_Startup"
-              >Task 11: Integrate Automatic Update Check at Startup</a
-            >
+            >Task 11: Integrate Automatic Update Check at Startup</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              Modify: <b>lib/options/options.c</b><b> (or </b><b>src/main.c</b
-              ><b> depending on architecture)</b>
+              Modify: <b>lib/options/options.c</b><b> (or </b><b
+              >src/main.c</b><b> depending on architecture)</b>
             </dd>
           </dl>
           <p class="Pp">
@@ -1250,8 +1235,8 @@ git commit -m &quot;feat: register --check-update and --no-check-update options&
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            Find where <b>options_init()</b><b> completes in </b
-            ><b>src/main.c</b><b> (after RCU publishing), add:</b>
+            Find where <b>options_init()</b><b> completes in </b><b
+            >src/main.c</b><b> (after RCU publishing), add:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1308,8 +1293,7 @@ git commit -m &quot;feat: add automatic update check at startup with cache&quot;
             <a
               class="permalink"
               href="#Task_12:_Add_Update_Notification_to_Splash_Screen"
-              >Task 12: Add Update Notification to Splash Screen</a
-            >
+            >Task 12: Add Update Notification to Splash Screen</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1390,8 +1374,7 @@ git commit -m &quot;feat: display update notification banner on splash screen&qu
             <a
               class="permalink"
               href="#Task_13:_Add_Update_Notification_to_Server_Status_Screen"
-              >Task 13: Add Update Notification to Server Status Screen</a
-            >
+            >Task 13: Add Update Notification to Server Status Screen</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1471,8 +1454,7 @@ git commit -m &quot;feat: display update notification banner on server status sc
             <a
               class="permalink"
               href="#Task_14:_Write_Unit_Tests_for_Update_Checker"
-              >Task 14: Write Unit Tests for Update Checker</a
-            >
+            >Task 14: Write Unit Tests for Update Checker</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1646,8 +1628,7 @@ git commit -m &quot;test: add unit tests for update checker&quot;</pre>
             <a
               class="permalink"
               href="#Task_15:_Add_Manual_Testing_and_Documentation"
-              >Task 15: Add Manual Testing and Documentation</a
-            >
+            >Task 15: Add Manual Testing and Documentation</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1718,8 +1699,7 @@ ascii-chat automatically checks for updates from GitHub releases.
         <section class="Ss">
           <h2 class="Ss" id="Update_Notifications">
             <a class="permalink" href="#Update_Notifications"
-              >Update Notifications</a
-            >
+            >Update Notifications</a>
           </h2>
           <p class="Pp">When an update is available:</p>
           <p class="Pp"></p>
@@ -1730,8 +1710,8 @@ ascii-chat automatically checks for updates from GitHub releases.
               below title
             </li>
             <li>
-              <b>Log message</b>: <b>log_warn()</b
-              ><b> with version comparison</b>
+              <b>Log message</b>: <b>log_warn()</b><b>
+                with version comparison</b>
             </li>
           </ul>
           <p class="Pp">Example notification:</p>
@@ -1743,8 +1723,7 @@ Update available: v0.8.1 (f8dc35e1) &#x2192; v0.9.0 (a1b2c3d4). Run: brew upgrad
         <section class="Ss">
           <h2 class="Ss" id="Installation_Method_Detection">
             <a class="permalink" href="#Installation_Method_Detection"
-              >Installation Method Detection</a
-            >
+            >Installation Method Detection</a>
           </h2>
           <p class="Pp">
             The update checker detects how ascii-chat was installed:
@@ -1797,8 +1776,7 @@ git commit -m &quot;docs: add update checker manual tests and documentation&quot
         <section class="Ss">
           <h2 class="Ss" id="Final_Verification">
             <a class="permalink" href="#Final_Verification"
-              >Final Verification</a
-            >
+            >Final Verification</a>
           </h2>
           <p class="Pp"><b>Run full test suite:</b></p>
           <p class="Pp"></p>

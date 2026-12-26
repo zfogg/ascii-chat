@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>transport.c(3)</title>
   </head>
@@ -106,24 +106,20 @@
           <br />
           <p class="Pp">
             <b>acip_security_t</b> * <b>acip_webrtc_transport_security</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             <b>acip_transport_t</b> * <b>acip_webrtc_transport_create</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *peer_conn, <b>webrtc_data_channel_t</b> *data_channel,
             <b>crypto_context_t</b> *crypto_ctx)
             <br />
             <b>acip_transport_t</b> *
             <b>acip_webrtc_transport_create_secure</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *peer_conn, <b>webrtc_data_channel_t</b> *data_channel,
             <b>acip_security_t</b> *security, void(*on_ready)(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *, void *), void *user_data)
             <br />
             <br />
@@ -133,17 +129,15 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_WEBRTC_DISCONNECTED_GRACE_NS___(30_*_">
             <a
               class="permalink"
               href="#_define_WEBRTC_DISCONNECTED_GRACE_NS___(30_*_"
-              >#define WEBRTC_DISCONNECTED_GRACE_NS (30 *
-              <b>NS_PER_SEC_INT</b>)</a
-            >
+            >#define WEBRTC_DISCONNECTED_GRACE_NS (30 *
+              <b>NS_PER_SEC_INT</b>)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>66</b> of file <b>webrtc/transport.c</b>.
@@ -154,8 +148,7 @@
             <a
               class="permalink"
               href="#_define_WEBRTC_RECV_QUEUE_HIGH_WATER___12"
-              >#define WEBRTC_RECV_QUEUE_HIGH_WATER 12</a
-            >
+            >#define WEBRTC_RECV_QUEUE_HIGH_WATER 12</a>
           </h2>
           <p class="Pp">
             Definition at line <b>57</b> of file <b>webrtc/transport.c</b>.
@@ -164,8 +157,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_WEBRTC_RECV_QUEUE_SIZE___512">
             <a class="permalink" href="#_define_WEBRTC_RECV_QUEUE_SIZE___512"
-              >#define WEBRTC_RECV_QUEUE_SIZE 512</a
-            >
+            >#define WEBRTC_RECV_QUEUE_SIZE 512</a>
           </h2>
           <p class="Pp">
             Maximum receive queue size (messages buffered before recv()). Power
@@ -185,8 +177,7 @@
             <a
               class="permalink"
               href="#_define_WEBRTC_SEND_VIDEO_HIGH_WATER___(256_*_1024)"
-              >#define WEBRTC_SEND_VIDEO_HIGH_WATER (256 * 1024)</a
-            >
+            >#define WEBRTC_SEND_VIDEO_HIGH_WATER (256 * 1024)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>62</b> of file <b>webrtc/transport.c</b>.
@@ -196,14 +187,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_transport_t</b> * acip_webrtc_transport_create (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             * peer_conn, <b>webrtc_data_channel_t</b> * data_channel,
             <b>crypto_context_t</b> * crypto_ctx)
           </h2>
@@ -258,8 +247,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_security_t</b> * acip_webrtc_transport_security (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport)
           </h2>
           <p class="Pp">

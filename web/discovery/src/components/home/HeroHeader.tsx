@@ -18,9 +18,7 @@ export default function HeroHeader({
         Session signalling for{" "}
         <Link
           href={SITES.MAIN}
-          onClick={() =>
-            handleLinkClick(SITES.MAIN, "ascii-chat website (header)")
-          }
+          onClick={() => handleLinkClick(SITES.MAIN, "ascii-chat website (header)")}
         >
           ascii-chat
         </Link>

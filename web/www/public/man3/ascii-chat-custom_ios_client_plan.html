@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_ios_client_plan(3)</title>
   </head>
@@ -68,8 +68,7 @@
           <a
             class="permalink"
             href="#ascii-chat_iOS_Client_-_Implementation_Plan_(WIP)"
-            >ascii-chat iOS Client - Implementation Plan (WIP)</a
-          >
+          >ascii-chat iOS Client - Implementation Plan (WIP)</a>
         </h1>
         <div class="Bd-indent">
           <b>Status</b>: Draft / Research Phase <b>Last Updated</b>: 2026-03-06
@@ -82,18 +81,14 @@
           </h2>
           <p class="Pp">
             The iOS client runs the <b>actual C main functions</b> (<b
-              >client_main</b
-            ><b>, </b><b>mirror_main</b><b>, </b><b>server_main</b><b>, </b
-            ><b>discovery_main</b
-            ><b
-              >) natively on iOS. All terminal output is captured into a buffer,
-              rendered through libvterm + FreeType into an RGB24 pixel buffer,
-              and delivered to Swift via a registered callback every frame. The
-              Swift app is a thin display layer &#x2014; it never reimplements
-              session logic, handshake state machines, packet parsing, or
-              connection management. All of that stays in C where it already
-              works.</b
-            >
+            >client_main</b><b>, </b><b>mirror_main</b><b>, </b><b
+            >server_main</b><b>, </b><b>discovery_main</b><b>) natively on iOS.
+              All terminal output is captured into a buffer, rendered through
+              libvterm + FreeType into an RGB24 pixel buffer, and delivered to
+              Swift via a registered callback every frame. The Swift app is a
+              thin display layer &#x2014; it never reimplements session logic,
+              handshake state machines, packet parsing, or connection
+              management. All of that stays in C where it already works.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -143,19 +138,16 @@
         <section class="Ss">
           <h2 class="Ss" id="Unified_C_Main_">
             <a class="permalink" href="#Unified_C_Main_"
-              >Unified C Main &#x2192; iOS Callback Architecture</a
-            >
+            >Unified C Main &#x2192; iOS Callback Architecture</a>
           </h2>
           <p class="Pp">
             The key insight: every byte of terminal output goes through
             platform_write_all(STDOUT_FILENO, ...) in
-            <b>lib/platform/system.c</b
-            ><b
-              >. On iOS, we override this single function to feed bytes to
-              libvterm instead of writing to a file descriptor. libvterm +
-              FreeType renders the terminal state to an RGB24 pixel buffer, and
-              a registered Swift callback receives it every frame.</b
-            >
+            <b>lib/platform/system.c</b><b>. On iOS, we override this single
+              function to feed bytes to libvterm instead of writing to a file
+              descriptor. libvterm + FreeType renders the terminal state to an
+              RGB24 pixel buffer, and a registered Swift callback receives it
+              every frame.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -376,8 +368,7 @@ endif()</pre>
         <section class="Ss">
           <h2 class="Ss" id="2">
             <a class="permalink" href="#2"
-              >2. iOS Platform Layer (lib/platform/ios/)</a
-            >
+            >2. iOS Platform Layer (lib/platform/ios/)</a>
           </h2>
           <p class="Pp">
             <b>Key insight</b>: iOS is Darwin, which is POSIX. Unlike WASM
@@ -410,9 +401,8 @@ endif()</pre>
               verification &#x2014; iOS needs full crypto
             </li>
             <li>
-              WASM terminal code uses <b></b><b>EM_JS()</b
-              ><b> bridges to JavaScript</b
-              ><b> &#x2014; doesn't exist on iOS</b>
+              WASM terminal code uses <b></b><b>EM_JS()</b><b>
+                bridges to JavaScript</b><b> &#x2014; doesn't exist on iOS</b>
             </li>
             <li>
               WASM logging routes to <b>browser console.log</b> &#x2014; iOS
@@ -423,8 +413,7 @@ endif()</pre>
         <section class="Ss">
           <h2 class="Ss" id="Inheritance_strategy">
             <a class="permalink" href="#Inheritance_strategy"
-              >Inheritance strategy</a
-            >
+            >Inheritance strategy</a>
           </h2>
           <pre>
 lib/platform/posix/      &#x2190; iOS inherits everything here (pthreads, BSD sockets, time, strings, ...)
@@ -441,8 +430,7 @@ lib/platform/ios/        &#x2190; Only the iOS-specific differences (5-6 files)<
         <section class="Ss">
           <h2 class="Ss" id="Shared_non-desktop_stubs_(">
             <a class="permalink" href="#Shared_non-desktop_stubs_("
-              >Shared non-desktop stubs (lib/platform/stubs/)</a
-            >
+            >Shared non-desktop stubs (lib/platform/stubs/)</a>
           </h2>
           <p class="Pp">
             These stubs apply to both WASM and iOS (and future mobile/embedded
@@ -472,8 +460,8 @@ lib/platform/stubs/
               iOS needs REAL crypto.
             </li>
             <li>
-              filesystem.c &#x2014; routes fd 1/2 to <b>wasm_log_to_console()</b
-              ><b> via EM_JS. iOS uses real files.</b>
+              filesystem.c &#x2014; routes fd 1/2 to <b
+              >wasm_log_to_console()</b><b> via EM_JS. iOS uses real files.</b>
             </li>
             <li>log.c &#x2014; mmap stubs. iOS can use real mmap logging.</li>
           </ul>
@@ -503,21 +491,20 @@ lib/platform/stubs/
             <a
               class="permalink"
               href="#What_works_as-is_from_POSIX_(no_iOS_code_needed)"
-              >What works as-is from POSIX (no iOS code needed)</a
-            >
+            >What works as-is from POSIX (no iOS code needed)</a>
           </h2>
           <p class="Pp">
             Module Why it works threading.c pthreads (mutex, rwlock, condvar,
             TLS) work on iOS
-            <b>socket.c</b><b> BSD sockets work on iOS </b>time.c<b
-            > </b>clock_gettime<b>, </b>gettimeofday<b>, </b>nanosleep<b>
-              all work </b
-            >string.c<b> Standard libc string functions </b>memory.c<b
-            > </b>malloc<b>/</b>free<b>/</b>mmap<b> work </b>pipe.c<b>
-              POSIX pipes work </b
-            ><b>errno.c</b><b> Standard errno </b>backtrace.c<b>
-              Darwin backtrace works on iOS (Mach-O symbols) </b
-            >lifecycle.c<b> Atomic operations and pthreads work</b>
+            <b>socket.c</b><b> BSD sockets work on iOS </b>time.c<b>
+            </b>clock_gettime<b>, </b>gettimeofday<b>, </b>nanosleep<b>
+              all work
+            </b>string.c<b> Standard libc string functions </b>memory.c<b>
+            </b>malloc<b>/</b>free<b>/</b>mmap<b> work </b>pipe.c<b>
+              POSIX pipes work
+            </b><b>errno.c</b><b> Standard errno </b>backtrace.c<b>
+              Darwin backtrace works on iOS (Mach-O symbols)
+            </b>lifecycle.c<b> Atomic operations and pthreads work</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -526,8 +513,7 @@ lib/platform/stubs/
             <a
               class="permalink"
               href="#What_works_from_macOS_(no_or_minor_changes)"
-              >What works from macOS (no or minor changes)</a
-            >
+            >What works from macOS (no or minor changes)</a>
           </h2>
           <p class="Pp">
             Module Notes system.c Darwin system calls, signal handling.
@@ -542,8 +528,7 @@ lib/platform/stubs/
         <section class="Ss">
           <h2 class="Ss" id="What_iOS_needs_to_override">
             <a class="permalink" href="#What_iOS_needs_to_override"
-              >What iOS needs to override</a
-            >
+            >What iOS needs to override</a>
           </h2>
           <p class="Pp">
             Platform module (lib/platform/ios/) &#x2014; only what the platform
@@ -584,25 +569,21 @@ lib/options/registry/ios_mode_defaults.c  # iOS defaults (truecolor, dimensions)
           <p class="Pp"></p>
           <div class="Bd-indent">
             <b></b>isatty()<b> routing</b>: All isatty() calls in
-            <b>lib/tui/splash.c</b><b>, </b><b>lib/tui/status.c</b
-            ><b>, </b>lib/platform/posix/keyboard.c<b>, and </b
-            >lib/platform/posix/terminal.c<b> now go through </b
-            ><b>platform_isatty()</b
-            ><b
-              >. On iOS, the platform layer can override this to control which
-              screens display. By default, </b
-            >fd 1<b>
+            <b>lib/tui/splash.c</b><b>, </b><b>lib/tui/status.c</b><b>,
+            </b>lib/platform/posix/keyboard.c<b>, and
+            </b>lib/platform/posix/terminal.c<b> now go through </b><b
+            >platform_isatty()</b><b>. On iOS, the platform layer can override
+              this to control which screens display. By default,
+            </b>fd 1<b>
               is not a TTY on iOS, so splash/status screens will suppress
               themselves &#x2014; correct behavior since the pixel render bridge
-              handles display.</b
-            >
+              handles display.</b>
           </div>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="iOS_override_implementations">
             <a class="permalink" href="#iOS_override_implementations"
-              >iOS override implementations</a
-            >
+            >iOS override implementations</a>
           </h2>
           <p class="Pp">
             <b>terminal.c</b> &#x2014; no TTY, but we know what the display
@@ -654,8 +635,8 @@ void platform_disable_keepawake(void) {
     });
 }</pre>
           <p class="Pp">
-            <b></b><b>filesystem.m</b><b></b
-            ><b> &#x2014; sandbox-aware paths:</b>
+            <b></b><b>filesystem.m</b><b></b><b>
+              &#x2014; sandbox-aware paths:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -781,8 +762,9 @@ asciichat_error_t platform_popen(const char *name, const char *command,
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            Implements the <b>platform_log_hook()</b
-            ><b> weak symbol defined in </b><b>lib/log/log.c</b><b>.</b>
+            Implements the <b>platform_log_hook()</b><b>
+              weak symbol defined in
+            </b><b>lib/log/log.c</b><b>.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -802,12 +784,10 @@ void platform_log_hook(log_level_t level, const char *message) {
                               : OS_LOG_TYPE_DEBUG, &quot;%{public}s&quot;, message);
 }</pre>
           <p class="Pp">
-            This makes all <b>log_debug()</b><b>, </b><b>log_info()</b><b>, </b
-            ><b>log_error()</b
-            ><b>
+            This makes all <b>log_debug()</b><b>, </b><b>log_info()</b><b>,
+            </b><b>log_error()</b><b>
               etc. show up natively in the unified logging system. Debug from a
-              physical device without Xcode open:</b
-            >
+              physical device without Xcode open:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -860,8 +840,7 @@ void apply_ios_defaults(options_t *opts) {
         <section class="Ss">
           <h2 class="Ss" id="PortAudio_on_iOS:_AVAudioEngine_shim">
             <a class="permalink" href="#PortAudio_on_iOS:_AVAudioEngine_shim"
-              >PortAudio on iOS: AVAudioEngine shim</a
-            >
+            >PortAudio on iOS: AVAudioEngine shim</a>
           </h2>
           <p class="Pp">
             PortAudio itself can't be compiled for iOS (its CoreAudio host API
@@ -882,12 +861,12 @@ Pa_CloseStream         Pa_Sleep               Pa_WriteStream
 Pa_GetDefaultInputDevice   Pa_GetDefaultOutputDevice
 Pa_GetDeviceCount      Pa_GetDeviceInfo</pre>
           <p class="Pp">
-            And ~11 types/constants: <b>PaError</b><b>, </b><b>PaStream</b
-            ><b>, </b>PaDeviceIndex<b>, </b>PaDeviceInfo<b>, </b
-            >PaStreamParameters<b>, </b>PaStreamCallback<b>, </b
-            ><b>PaStreamCallbackTimeInfo</b><b>, </b><b>PaStreamCallbackFlags</b
-            ><b>, </b>paFloat32<b>, </b>paClipOff<b>, </b><b>paNoError</b
-            ><b>, </b>paNoDevice<b>.</b>
+            And ~11 types/constants: <b>PaError</b><b>, </b><b>PaStream</b><b>,
+            </b>PaDeviceIndex<b>, </b>PaDeviceInfo<b>, </b>PaStreamParameters<b
+            >,
+            </b>PaStreamCallback<b>, </b><b>PaStreamCallbackTimeInfo</b><b>,
+            </b><b>PaStreamCallbackFlags</b><b>, </b>paFloat32<b>,
+            </b>paClipOff<b>, </b><b>paNoError</b><b>, </b>paNoDevice<b>.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1132,8 +1111,7 @@ endif()</pre>
         <section class="Ss">
           <h2 class="Ss" id="3a">
             <a class="permalink" href="#3a"
-              >3a. Render bridge (lib/platform/ios/render_bridge.c)</a
-            >
+            >3a. Render bridge (lib/platform/ios/render_bridge.c)</a>
           </h2>
           <p class="Pp">
             The render bridge is the core of the unified architecture. It
@@ -1280,19 +1258,18 @@ void ios_render_bridge_destroy(void) {
         <section class="Ss">
           <h2 class="Ss" id="3b">
             <a class="permalink" href="#3b"
-              >3b. <b>platform_write()</b> iOS override</a
-            >
+            >3b. <b>platform_write()</b> iOS override</a>
           </h2>
           <p class="Pp">
-            In lib/platform/ios/system.c, override <b>platform_write()</b
-            ><b> (not </b><b>platform_write_all()</b><b>). </b
-            ><b>platform_write_all()</b><b> is defined in the shared </b
-            ><b>lib/platform/system.c</b><b> and calls </b
-            ><b>platform_write()</b
-            ><b>
+            In lib/platform/ios/system.c, override <b>platform_write()</b><b>
+              (not
+            </b><b>platform_write_all()</b><b>). </b><b
+            >platform_write_all()</b><b> is defined in the shared </b><b
+            >lib/platform/system.c</b><b> and calls </b><b
+            >platform_write()</b><b>
               in a loop &#x2014; overriding at the inner function is the correct
-              layer, and matches what the WASM layer does in </b
-            ><b>lib/platform/wasm/filesystem.c</b><b>.</b>
+              layer, and matches what the WASM layer does in
+            </b><b>lib/platform/wasm/filesystem.c</b><b>.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1322,14 +1299,12 @@ ssize_t platform_write(int fd, const void *buf, size_t count) {
           </h2>
           <p class="Pp">
             The C render loop already has frame boundaries &#x2014;
-            <b>session_display_render_frame()</b
-            ><b> writes a complete frame then flushes. Instead of hooking </b
-            ><b>terminal_flush()</b
-            ><b>
+            <b>session_display_render_frame()</b><b>
+              writes a complete frame then flushes. Instead of hooking
+            </b><b>terminal_flush()</b><b>
               separately and hoping it fires exactly once per frame in all
               modes, we introduce a unified function that all render paths call
-              exactly once per frame:</b
-            >
+              exactly once per frame:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -1361,17 +1336,16 @@ void platform_frame_flush(void) {
     ios_render_bridge_flush();
 }</pre>
           <p class="Pp">
-            Refactor all render paths (<b>session_display_render_frame()</b
-            ><b>, splash screen, status screen, discovery screen) to call </b
-            >platform_frame_flush()<b> instead of </b><b>terminal_flush()</b
-            ><b>
+            Refactor all render paths (<b>session_display_render_frame()</b><b>,
+              splash screen, status screen, discovery screen) to call
+            </b>platform_frame_flush()<b> instead of </b><b
+            >terminal_flush()</b><b>
               directly. This is a single call site change per render path and
-              eliminates the question of whether </b
-            ><b>terminal_flush()</b
-            ><b> fires exactly once per frame &#x2014; </b
-            >platform_frame_flush()<b>
-              is the canonical frame boundary, on all platforms.</b
-            >
+              eliminates the question of whether
+            </b><b>terminal_flush()</b><b>
+              fires exactly once per frame &#x2014;
+            </b>platform_frame_flush()<b>
+              is the canonical frame boundary, on all platforms.</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -1594,8 +1568,8 @@ src/ios/
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              ConnectionManager.swift &#x2014; C <b>client_main()</b
-              ><b> handles connections</b>
+              ConnectionManager.swift &#x2014; C <b>client_main()</b><b>
+                handles connections</b>
             </li>
             <li>PacketParser.swift &#x2014; C ACIP code handles packets</li>
             <li>
@@ -1724,8 +1698,7 @@ src/ios/
         <section class="Ss">
           <h2 class="Ss" id="5">
             <a class="permalink" href="#5"
-              >5. stdout Capture &#x2192; libvterm &#x2192; Callback Pipeline</a
-            >
+            >5. stdout Capture &#x2192; libvterm &#x2192; Callback Pipeline</a>
           </h2>
           <p class="Pp">
             This is the core innovation of the iOS architecture. Instead of
@@ -1739,8 +1712,7 @@ src/ios/
             <a
               class="permalink"
               href="#How_terminal_output_flows_today_(desktop)"
-              >How terminal output flows today (desktop)</a
-            >
+            >How terminal output flows today (desktop)</a>
           </h2>
           <pre>session_display_convert_to_ascii()     # Image &#x2192; ANSI escape codes
 <br/>
@@ -1772,17 +1744,16 @@ write() syscall &#x2192; terminal emulator &#x2192; user sees ASCII art</pre>
           <p class="Pp">
             The session screens (splash, status) also go through this path via
             the
-            <b>frame_buffer</b
-            ><b> abstraction, which ultimately calls </b
-            >platform_write_all(g_terminal_screen_output_fd, ...)<b>.</b>
+            <b>frame_buffer</b><b>
+              abstraction, which ultimately calls
+            </b>platform_write_all(g_terminal_screen_output_fd, ...)<b>.</b>
           </p>
           <p class="Pp"></p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_it_flows_on_iOS">
             <a class="permalink" href="#How_it_flows_on_iOS"
-              >How it flows on iOS</a
-            >
+            >How it flows on iOS</a>
           </h2>
           <pre>session_display_convert_to_ascii()     # Same as desktop
 <br/>
@@ -1813,11 +1784,9 @@ FreeType renders glyphs &#x2192; RGB24 pixel buffer
 ios_frame_callback(pixels, w, h, pitch, ctx)  &#x2192; Swift UI update</pre>
           <p class="Pp">
             Zero changes to the C render pipeline. All render paths call
-            platform_frame_flush() (replacing direct <b>terminal_flush()</b
-            ><b>
+            platform_frame_flush() (replacing direct <b>terminal_flush()</b><b>
               calls). On desktop, it flushes the terminal. On iOS, it also
-              triggers the render bridge.</b
-            >
+              triggers the render bridge.</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -1829,8 +1798,8 @@ ios_frame_callback(pixels, w, h, pitch, ctx)  &#x2192; Swift UI update</pre>
             <dt>1.</dt>
             <dd>
               <b>Single interception point</b>: All output goes through
-              <b>platform_write_all()</b
-              ><b>. One function override captures everything.</b>
+              <b>platform_write_all()</b><b>. One function override captures
+                everything.</b>
             </dd>
             <dt>2.</dt>
             <dd>
@@ -1861,19 +1830,16 @@ ios_frame_callback(pixels, w, h, pitch, ctx)  &#x2192; Swift UI update</pre>
         <section class="Ss">
           <h2 class="Ss" id="6">
             <a class="permalink" href="#6"
-              >6. Display: Pixel Buffer Rendering</a
-            >
+            >6. Display: Pixel Buffer Rendering</a>
           </h2>
           <p class="Pp">
             The library already has a complete terminal renderer that takes ANSI
-            text and produces a pixel buffer: <b>lib/media/render/terminal.c</b
-            ><b> (public API in </b
-            ><b>include/ascii-chat/media/render/renderer.h</b
-            ><b
-              >). It uses libvterm for terminal emulation and FreeType for font
+            text and produces a pixel buffer: <b
+            >lib/media/render/terminal.c</b><b> (public API in </b><b
+            >include/ascii-chat/media/render/renderer.h</b><b>). It uses
+              libvterm for terminal emulation and FreeType for font
               rasterization. It's production code, already used for render-file
-              mode.</b
-            >
+              mode.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1959,11 +1925,10 @@ func cgImageFromRGB(_ data: Data, width: Int, height: Int, pitch: Int) -&gt; CGI
           <p class="Pp">
             The frame callback in AsciiChatEngine must copy the pixel data
             before returning, because
-            <b>term_renderer_pixels()</b
-            ><b>
+            <b>term_renderer_pixels()</b><b>
               returns a pointer into the renderer's internal buffer that will be
-              overwritten on the next call to </b
-            ><b>term_renderer_feed()</b><b>:</b>
+              overwritten on the next call to
+            </b><b>term_renderer_feed()</b><b>:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -2175,10 +2140,8 @@ xcodebuild -create-xcframework \
 # Open Xcode project
 open src/ios/AsciiChat.xcodeproj</pre>
           <p class="Pp">
-            <i
-              >This is a living document. Updated as research continues and
-              implementation progresses.</i
-            >
+            <i>This is a living document. Updated as research continues and
+              implementation progresses.</i>
           </p>
         </section>
       </section>

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>sdp.h(3)</title>
   </head>
@@ -152,16 +152,14 @@
             <br />
             Extract selected video codec from SDP answer.
             <b>asciichat_error_t</b> <b>sdp_detect_terminal_capabilities</b> (<b
-              >terminal_capability_t</b
-            >
+            >terminal_capability_t</b>
             *capabilities, size_t capability_count, size_t *detected_count)
             <br />
             Detect client terminal capabilities at startup. void
             <b>sdp_session_destroy</b> (<b>sdp_session_t</b> *session)
             <br />
             Free SDP session resources. const char * <b>sdp_codec_name</b> (<b
-              >acip_codec_t</b
-            >
+            >acip_codec_t</b>
             codec)
             <br />
             Get human-readable codec name. const char *
@@ -175,8 +173,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           SDP (Session Description Protocol) for WebRTC audio/video negotiation.
@@ -198,8 +195,7 @@
         <section class="Ss">
           <h2 class="Ss" id="SDP_Offer/Answer_Flow">
             <a class="permalink" href="#SDP_Offer/Answer_Flow"
-              >SDP Offer/Answer Flow</a
-            >
+            >SDP Offer/Answer Flow</a>
           </h2>
           <p class="Pp"><b>Client (Joiner) generates OFFER:</b></p>
           <ul class="Bl-bullet">
@@ -219,8 +215,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Terminal_Capability_Codecs__">
             <a class="permalink" href="#Terminal_Capability_Codecs__"
-              >Terminal Capability Codecs&quot;&quot;</a
-            >
+            >Terminal Capability Codecs&quot;&quot;</a>
           </h2>
           <p class="Pp">
             These are RTP payload types that represent terminal rendering modes:
@@ -241,8 +236,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -252,8 +246,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_SDP_SDP_STRING_BUFFER_SIZE___4096"
-              >#define NETWORK_WEBRTC_SDP_SDP_STRING_BUFFER_SIZE 4096</a
-            >
+            >#define NETWORK_WEBRTC_SDP_SDP_STRING_BUFFER_SIZE 4096</a>
           </h2>
           <p class="Pp">Definition at line <b>41</b> of file <b>sdp.h</b>.</p>
         </section>
@@ -265,8 +258,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_SDP_SESSION_ID_BUFFER_SIZE___32"
-              >#define NETWORK_WEBRTC_SDP_SESSION_ID_BUFFER_SIZE 32</a
-            >
+            >#define NETWORK_WEBRTC_SDP_SESSION_ID_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">Definition at line <b>39</b> of file <b>sdp.h</b>.</p>
         </section>
@@ -278,8 +270,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_SDP_SESSION_VERSION_BUFFER_SIZE___16"
-              >#define NETWORK_WEBRTC_SDP_SESSION_VERSION_BUFFER_SIZE 16</a
-            >
+            >#define NETWORK_WEBRTC_SDP_SESSION_VERSION_BUFFER_SIZE 16</a>
           </h2>
           <p class="Pp">Definition at line <b>40</b> of file <b>sdp.h</b>.</p>
         </section>
@@ -287,8 +278,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
@@ -305,27 +295,26 @@
           </p>
           <dl class="Bl-tag">
             <dt id="ACIP_CODEC_TRUECOLOR">
-              <a class="permalink" href="#ACIP_CODEC_TRUECOLOR"
-                ><b><i>ACIP_CODEC_TRUECOLOR </i></b></a
-              >
+              <a class="permalink" href="#ACIP_CODEC_TRUECOLOR"><b><i
+                  >ACIP_CODEC_TRUECOLOR
+                  </i></b></a>
             </dt>
             <dd>24-bit RGB (truecolor)</dd>
             <dt id="ACIP_CODEC_256COLOR">
-              <a class="permalink" href="#ACIP_CODEC_256COLOR"
-                ><b><i>ACIP_CODEC_256COLOR </i></b></a
-              >
+              <a class="permalink" href="#ACIP_CODEC_256COLOR"><b><i
+                  >ACIP_CODEC_256COLOR
+                  </i></b></a>
             </dt>
             <dd>256-color (xterm palette)</dd>
             <dt id="ACIP_CODEC_16COLOR">
-              <a class="permalink" href="#ACIP_CODEC_16COLOR"
-                ><b><i>ACIP_CODEC_16COLOR </i></b></a
-              >
+              <a class="permalink" href="#ACIP_CODEC_16COLOR"><b><i
+                  >ACIP_CODEC_16COLOR
+                  </i></b></a>
             </dt>
             <dd>16-color (ANSI standard)</dd>
             <dt id="ACIP_CODEC_MONO">
-              <a class="permalink" href="#ACIP_CODEC_MONO"
-                ><b><i>ACIP_CODEC_MONO </i></b></a
-              >
+              <a class="permalink" href="#ACIP_CODEC_MONO"><b><i>ACIP_CODEC_MONO
+                  </i></b></a>
             </dt>
             <dd>Monochrome (ASCII only).</dd>
           </dl>
@@ -344,14 +333,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_sdp_codec_name_(">
             <a class="permalink" href="#const_char_*_sdp_codec_name_("
-              >const char * sdp_codec_name (<b>acip_codec_t</b> codec)</a
-            >
+            >const char * sdp_codec_name (<b>acip_codec_t</b> codec)</a>
           </h2>
           <p class="Pp">Get human-readable codec name.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -392,8 +379,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> sdp_detect_terminal_capabilities (<b
-              >terminal_capability_t</b
-            >
+            >terminal_capability_t</b>
             * capabilities, size_t capability_count, size_t * detected_count)
           </h2>
           <p class="Pp">
@@ -1279,8 +1265,7 @@
             <a
               class="permalink"
               href="#const_char_*_sdp_renderer_name_(int_renderer_type)"
-              >const char * sdp_renderer_name (int renderer_type)</a
-            >
+            >const char * sdp_renderer_name (int renderer_type)</a>
           </h2>
           <p class="Pp">Get human-readable renderer name.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1312,8 +1297,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_sdp_session_destroy_(">
             <a class="permalink" href="#void_sdp_session_destroy_("
-              >void sdp_session_destroy (<b>sdp_session_t</b> * session)</a
-            >
+            >void sdp_session_destroy (<b>sdp_session_t</b> * session)</a>
           </h2>
           <p class="Pp">Free SDP session resources.</p>
           <p class="Pp"><b>Parameters</b></p>

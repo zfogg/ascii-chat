@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2simd-emission(3)</title>
   </head>
@@ -65,16 +65,14 @@
           Each ISA owns its image and half-block processing loops in its color.c
           and halfblock.c. Monochrome uses that ISA's same pixel pipeline.
           Shared output allocation, terminal state, and ANSI emission live in
-          <b>lib/video/ascii/render.c</b
-          ><b
-            >. The normal ISA entry points do not call a shared scalar renderer.
-            SSE2, SSSE3, AVX2, NEON, and SVE each supply vector stages for
-            luminance, RGB packing, palette lookup, exact indexed-color
-            quantization, run comparison, and half-block classification. Runtime
-            selection keeps the CPU/OS safety checks; incomplete fixed-width
-            vector tails use the scalar stages. ISA types do not cross the
-            shared output boundary in </b
-          ><b>simd/cells.h</b><b>.</b>
+          <b>lib/video/ascii/render.c</b><b>. The normal ISA entry points do not
+            call a shared scalar renderer. SSE2, SSSE3, AVX2, NEON, and SVE each
+            supply vector stages for luminance, RGB packing, palette lookup,
+            exact indexed-color quantization, run comparison, and half-block
+            classification. Runtime selection keeps the CPU/OS safety checks;
+            incomplete fixed-width vector tails use the scalar stages. ISA types
+            do not cross the shared output boundary in
+          </b><b>simd/cells.h</b><b>.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -90,17 +88,15 @@
         <p class="Pp"></p>
         <p class="Pp">
           The architecture mono.c, color.c, and halfblock.c files also
-          instantiate their vector implementations from <b>simd/lookup.c</b
-          ><b>, </b><b>simd/quantize.c</b><b>, and </b><b>simd/pack.c</b
-          ><b
-            >, with per-file ISA flags and no unity/PCH mixing. The shared math
+          instantiate their vector implementations from <b>simd/lookup.c</b><b>,
+          </b><b>simd/quantize.c</b><b>, and </b><b>simd/pack.c</b><b>, with
+            per-file ISA flags and no unity/PCH mixing. The shared math
             expresses one color contract using vector operations; it does not
             call the scalar renderer for complete SIMD blocks. The retained NEON
-            table lookup uses </b
-          >tbl<b>, NEON half-block input uses interleaved </b>ld3<b
-            >, x86 uses byte shuffles/gathers where available, and SVE uses
-            predicated scalable loads and comparisons.</b
-          >
+            table lookup uses
+          </b>tbl<b>, NEON half-block input uses interleaved </b>ld3<b>, x86
+            uses byte shuffles/gathers where available, and SVE uses predicated
+            scalable loads and comparisons.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -118,8 +114,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Cell_and_row_contract">
           <a class="permalink" href="#Cell_and_row_contract"
-            >Cell and row contract</a
-          >
+          >Cell and row contract</a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -175,13 +170,12 @@
           </li>
         </ul>
         <p class="Pp">
-          <b>lib/video/ascii/sgr.c</b
-          ><b> owns truecolor and 256-color sequence encoding. </b
-          >append_truecolor_*<b> and </b>append_256color_*<b>
+          <b>lib/video/ascii/sgr.c</b><b>
+            owns truecolor and 256-color sequence encoding.
+          </b>append_truecolor_*<b> and </b>append_256color_*<b>
             remain compatibility entry points into those encoders. Indexed SGR
             caches are thread-local, so concurrent first use does not publish
-            partially initialized sequences.</b
-          >
+            partially initialized sequences.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -263,8 +257,7 @@ ctest --test-dir build-emission --output-on-failure</pre>
       <section class="Sh">
         <h1 class="Sh" id="Before/after_measurements">
           <a class="permalink" href="#Before/after_measurements"
-            >Before/after measurements</a
-          >
+          >Before/after measurements</a>
         </h1>
         <p class="Pp">
           Raw CSVs are in tests/simd/results/issue503/. The baseline is

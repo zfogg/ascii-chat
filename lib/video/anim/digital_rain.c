@@ -1,49 +1,51 @@
 /**
- * @file video/anim/digital_rain.c
+ * @file
  * @ingroup video
  * @brief Matrix-style digital rain effect implementation
  */
 
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include "backends.h"
-#include <defer.h>
-#include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/debug/memory.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/util/utf8.h>
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/rgba/color_filter.h>
 #include <math.h>
+#include <recast/defer.h>
+#include <stdckdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
 
 /* ============================================================================
  * Math Helpers
- * ============================================================================ */
+ * ============================================================================
+ */
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
 
-/**
- * Generate pseudo-random float from 2D coordinates
- * Uses hash function to generate deterministic randomness per column
- */
-static float random_float(float x, float y) {
-  float dt = x * 12.9898f + y * 78.233f;
-  float sn = fmodf(dt, (float)M_PI);
-  return fmodf(sinf(sn) * 43758.5453f, 1.0f);
+static uint64_t rain_cell_index(int col, int row) {
+  return ((uint64_t)(uint32_t)row << 32) | (uint32_t)col;
 }
 
 /**
  * Fractional part of float (wraps to 0-1 range)
  */
-static inline float fract(float x) {
-  return x - floorf(x);
-}
+static inline float fract(float x) { return x - floorf(x); }
 
 /* ============================================================================
  * Core Algorithm
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Calculate rain brightness for a given position and time
@@ -57,15 +59,17 @@ static inline float fract(float x) {
  * @param sim_time Current simulation time
  * @return Brightness value (0.0 to 1.0)
  */
-static float get_rain_brightness(digital_rain_t *rain, int col, int row, float sim_time, float *head) {
+static float get_rain_brightness(digital_rain_t *rain, int col, int row,
+                                 float sim_time, float *head) {
   *head = 0.0f;
   if (col < 0 || col >= rain->num_columns)
     return 0.0f;
   const digital_rain_column_t *column = &rain->columns[col];
-  float length = rain->raindrop_length * (0.75f + 0.5f * random_float((float)col + 0.3f, 0));
-  float gap = length * (0.25f + 0.65f * random_float((float)col + 0.4f, 0));
+  float length = rain->raindrop_length * column->length_multiplier;
+  float gap = length * column->gap_multiplier;
   float period = length + gap;
-  float travel = column->time_offset + sim_time * rain->fall_speed * column->speed_multiplier;
+  float travel = column->time_offset +
+                 sim_time * rain->fall_speed * column->speed_multiplier;
   travel += 0.35f * sinf(sim_time * 0.7f + column->phase_offset);
   float distance = fract((travel - (float)row) / period) * period;
   float head_distance = fminf(distance, period - distance);
@@ -75,9 +79,11 @@ static float get_rain_brightness(digital_rain_t *rain, int col, int row, float s
   return 0.45f + 0.55f * tail;
 }
 
-// Ordered by approximate ink coverage in a monospace terminal. Keeping mutations
-// within a group preserves the source image's shading and leaves spaces untouched.
-static const char *glyph_groups[] = {".,'`",           ":;-_",        "!|/\\()[]{}", "iltfrxnvczXYUJLC",
+// Ordered by approximate ink coverage in a monospace terminal. Keeping
+// mutations within a group preserves the source image's shading and leaves
+// spaces untouched.
+static const char *glyph_groups[] = {".,'`",           ":;-_",
+                                     "!|/\\()[]{}",    "iltfrxnvczXYUJLC",
                                      "oahkbdpqwmZO0Q", "*+?%&$#@MWB8"};
 
 int digital_rain_glyph_group(uint32_t codepoint) {
@@ -89,25 +95,25 @@ int digital_rain_glyph_group(uint32_t codepoint) {
   return -1;
 }
 
-static uint32_t mutate_glyph(uint32_t codepoint, int col, int row, float time) {
+static uint32_t mutate_glyph(const digital_rain_t *rain, uint32_t codepoint,
+                             int col, int row, float time) {
   int group = digital_rain_glyph_group(codepoint);
   if (group < 0)
     return codepoint;
   // Independent periods and phase offsets avoid synchronized full-grid flicker.
-  float seed = random_float((float)col + 1.3f, (float)row + 2.7f);
-  unsigned int cycle = (unsigned int)floorf(time * (1.2f + 2.0f * seed) + seed * 13.0f);
-  uint32_t hash = (uint32_t)((uint64_t)(col + 1) * UINT64_C(73856093) ^ (uint64_t)(row + 1) * UINT64_C(19349663) ^
-                             (uint64_t)cycle * UINT64_C(83492791));
-  hash ^= hash >> 16;
-  hash = (uint32_t)((uint64_t)hash * UINT64_C(0x7feb352d));
-  hash ^= hash >> 15;
+  uint64_t cell = rain_cell_index(col, row);
+  float seed = ascii_random_unit(rain->glyph_stream, cell);
+  unsigned int cycle =
+      (unsigned int)floorf(time * (1.2f + 2.0f * seed) + seed * 13.0f);
+  uint32_t hash = ascii_random_at(rain->glyph_stream ^ cell, cycle);
   const char *choices = glyph_groups[group];
   return (uint8_t)choices[hash % strlen(choices)];
 }
 
 /* ============================================================================
  * Initialization and Cleanup
- * ============================================================================ */
+ * ============================================================================
+ */
 
 digital_rain_t *digital_rain_init(int num_columns, int num_rows) {
   if (num_columns <= 0 || num_rows <= 0) {
@@ -115,7 +121,8 @@ digital_rain_t *digital_rain_init(int num_columns, int num_rows) {
     return NULL;
   }
 
-  digital_rain_t *rain = SAFE_CALLOC(1, sizeof(digital_rain_t), digital_rain_t *);
+  digital_rain_t *rain =
+      SAFE_CALLOC(1, sizeof(digital_rain_t), digital_rain_t *);
   if (!rain) {
     log_error("failed to allocate context");
     return NULL;
@@ -126,7 +133,9 @@ digital_rain_t *digital_rain_init(int num_columns, int num_rows) {
   rain->num_rows = num_rows;
 
   // Allocate column state array
-  rain->columns = SAFE_CALLOC((size_t)num_columns, sizeof(digital_rain_column_t), digital_rain_column_t *);
+  rain->columns =
+      SAFE_CALLOC((size_t)num_columns, sizeof(digital_rain_column_t),
+                  digital_rain_column_t *);
   if (!rain->columns) {
     log_error("failed to allocate column array");
     return NULL;
@@ -141,12 +150,21 @@ digital_rain_t *digital_rain_init(int num_columns, int num_rows) {
     return NULL;
   }
 
+  uint64_t column_stream = ascii_random_stream(UINT64_C(0x5241494e));
+  rain->glyph_stream = ascii_random_stream(UINT64_C(0x5241494e474c5950));
   // Initialize per-column random offsets
   for (int col = 0; col < num_columns; col++) {
     digital_rain_column_t *column = &rain->columns[col];
-    column->time_offset = random_float((float)col, 0.0f) * 1000.0f;
-    column->speed_multiplier = random_float((float)col + 0.1f, 0.0f) * 0.5f + 0.5f;
-    column->phase_offset = random_float((float)col + 0.2f, 0.0f) * (float)M_PI * 2.0f;
+    uint64_t index = (uint64_t)col * 5;
+    column->time_offset = ascii_random_unit(column_stream, index) * 1000.0f;
+    column->speed_multiplier =
+        ascii_random_unit(column_stream, index + 1) * 0.5f + 0.5f;
+    column->phase_offset =
+        ascii_random_unit(column_stream, index + 2) * (float)M_PI * 2.0f;
+    column->length_multiplier =
+        0.75f + 0.5f * ascii_random_unit(column_stream, index + 3);
+    column->gap_multiplier =
+        0.25f + 0.65f * ascii_random_unit(column_stream, index + 4);
   }
 
   // Set default parameters
@@ -164,8 +182,10 @@ digital_rain_t *digital_rain_init(int num_columns, int num_rows) {
 
   animation_init(
       &rain->animation, "digital_rain",
-      (animation_config_t){
-          .type = ANIMATION_DIGITAL_RAIN, .fps = 60, .speed = 1, .hidden_policy = ANIMATION_HIDDEN_CONTINUE});
+      (animation_config_t){.type = ANIMATION_DIGITAL_RAIN,
+                           .fps = 60,
+                           .speed = 1,
+                           .hidden_policy = ANIMATION_HIDDEN_CONTINUE});
   animation_sample_t initial;
   animation_update(&rain->animation, 0, &initial);
   log_info("Digital rain initialized: %dx%d grid", num_columns, num_rows);
@@ -192,6 +212,7 @@ void digital_rain_reset(digital_rain_t *rain) {
 
   animation_reset(&rain->animation);
   rain->animation_timestamp_ns = 0;
+  rain->animation_frame = 0;
   animation_sample_t initial;
   animation_update(&rain->animation, 0, &initial);
   rain->time = 0.0f;
@@ -204,7 +225,8 @@ void digital_rain_reset(digital_rain_t *rain) {
 
 /* ============================================================================
  * Parameter Adjustment
- * ============================================================================ */
+ * ============================================================================
+ */
 
 void digital_rain_set_fall_speed(digital_rain_t *rain, float speed) {
   if (rain) {
@@ -218,7 +240,8 @@ void digital_rain_set_raindrop_length(digital_rain_t *rain, float length) {
   }
 }
 
-void digital_rain_set_color(digital_rain_t *rain, uint8_t r, uint8_t g, uint8_t b) {
+void digital_rain_set_color(digital_rain_t *rain, uint8_t r, uint8_t g,
+                            uint8_t b) {
   if (rain) {
     rain->color_r = r;
     rain->color_g = g;
@@ -226,7 +249,8 @@ void digital_rain_set_color(digital_rain_t *rain, uint8_t r, uint8_t g, uint8_t 
   }
 }
 
-void digital_rain_set_color_from_filter(digital_rain_t *rain, color_filter_t filter) {
+void digital_rain_set_color_from_filter(digital_rain_t *rain,
+                                        color_filter_t filter) {
   if (!rain) {
     return;
   }
@@ -234,7 +258,8 @@ void digital_rain_set_color_from_filter(digital_rain_t *rain, color_filter_t fil
   // If no filter is set, use default Matrix green
   if (filter == COLOR_FILTER_NONE) {
     rain->rainbow_mode = false;
-    digital_rain_set_color(rain, DIGITAL_RAIN_DEFAULT_COLOR_R, DIGITAL_RAIN_DEFAULT_COLOR_G,
+    digital_rain_set_color(rain, DIGITAL_RAIN_DEFAULT_COLOR_R,
+                           DIGITAL_RAIN_DEFAULT_COLOR_G,
                            DIGITAL_RAIN_DEFAULT_COLOR_B);
     return;
   }
@@ -257,14 +282,16 @@ void digital_rain_set_color_from_filter(digital_rain_t *rain, color_filter_t fil
 
 /* ============================================================================
  * Frame Processing
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * Parse ANSI truecolor sequence and extract RGB values
  * Returns pointer after sequence, or NULL if not a color sequence
  * Sets r, g, b to parsed values if found
  */
-static const char *parse_ansi_color(const char *str, int *r, int *g, int *b, bool *is_foreground) {
+static const char *parse_ansi_color(const char *str, int *r, int *g, int *b,
+                                    bool *is_foreground) {
   if (*str != '\033') {
     return NULL;
   }
@@ -350,8 +377,9 @@ static const char *skip_ansi_sequence(const char *str) {
   return str;
 }
 
-static int generate_rain_color(char *buf, size_t size, digital_rain_t *rain, float brightness, float head,
-                               float luminance, bool foreground) {
+static int generate_rain_color(char *buf, size_t size, digital_rain_t *rain,
+                               float brightness, float head, float luminance,
+                               bool foreground) {
   // Source luminance shapes both the saturated body and the pale leading glint.
   float light = foreground ? 0.80f + 0.20f * sqrtf(luminance) : luminance;
   // Limit whitening so even boosted heads retain the selected rain hue.
@@ -360,28 +388,38 @@ static int generate_rain_color(char *buf, size_t size, digital_rain_t *rain, flo
   int r = (int)((rain->color_r + (255 - rain->color_r) * white) * level);
   int g = (int)((rain->color_g + (255 - rain->color_g) * white) * level);
   int b = (int)((rain->color_b + (255 - rain->color_b) * white) * level);
-  return snprintf(buf, size, "\033[%d;2;%d;%d;%dm", foreground ? 38 : 48, r, g, b);
+  return snprintf(buf, size, "\033[%d;2;%d;%d;%dm", foreground ? 38 : 48, r, g,
+                  b);
 }
 
-char *digital_rain_apply(digital_rain_t *rain, const char *frame, float delta_time) {
+char *digital_rain_apply(digital_rain_t *rain, const char *frame,
+                         float delta_time) {
   if (!rain || !frame || !isfinite(delta_time) || delta_time < 0 ||
-      (double)delta_time * 1e9 >= (double)(UINT64_MAX - rain->animation_timestamp_ns))
+      (double)delta_time * 1e9 >=
+          (double)(UINT64_MAX - rain->animation_timestamp_ns))
     return NULL;
-  if (animation_set_speed(&rain->animation, rain->animation_speed) != ASCIICHAT_OK)
+  if (animation_set_speed(&rain->animation, rain->animation_speed) !=
+      ASCIICHAT_OK)
     return NULL;
-  uint64_t now = rain->animation_timestamp_ns + (uint64_t)((double)delta_time * 1e9);
+  uint64_t now =
+      rain->animation_timestamp_ns + (uint64_t)((double)delta_time * 1e9);
+  now = ascii_random_animation_time(&rain->animation_frame,
+                                    (unsigned)GET_OPTION(fps), now);
   animation_sample_t sample;
   if (animation_update(&rain->animation, now, &sample) != ASCIICHAT_OK)
     return NULL;
   rain->animation_timestamp_ns = now;
   char *output = NULL;
-  animation_target_t target = {.type = ANIMATION_TARGET_ANSI, .ansi = {.input = frame, .out = &output, .rain = rain}};
+  animation_target_t target = {
+      .type = ANIMATION_TARGET_ANSI,
+      .ansi = {.input = frame, .out = &output, .rain = rain}};
   if (animation_apply(&sample, &target) != ASCIICHAT_OK)
     return NULL;
   return output;
 }
 
-char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seconds) {
+char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
+                             float seconds) {
   if (!rain || !frame) {
     log_error("NULL parameter");
     return NULL;
@@ -397,12 +435,14 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seco
   float alpha = elapsed > 0 ? 1.0f - powf(1.0f - decay, elapsed * 60.0f) : 0.0f;
 
   if (rain->rainbow_mode)
-    color_filter_calculate_rainbow(sim_time, &rain->color_r, &rain->color_g, &rain->color_b);
+    color_filter_calculate_rainbow(sim_time, &rain->color_r, &rain->color_g,
+                                   &rain->color_b);
 
   size_t input_len = strlen(frame);
-  if (input_len > (SIZE_MAX - 1024) / 48)
+  size_t output_capacity;
+  if (ckd_mul(&output_capacity, input_len, 48) ||
+      ckd_add(&output_capacity, output_capacity, 1024))
     return NULL;
-  size_t output_capacity = input_len * 48 + 1024;
   char *output = SAFE_MALLOC(output_capacity, char *);
   if (!output)
     return NULL;
@@ -421,7 +461,9 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seco
       bool foreground;
       const char *after = parse_ansi_color(src, &r, &g, &b, &foreground);
       if (after) {
-        float luminance = fminf(1.0f, fmaxf(0.0f, (0.2126f * r + 0.7152f * g + 0.0722f * b) / 255.0f));
+        float luminance =
+            fminf(1.0f, fmaxf(0.0f, (0.2126f * r + 0.7152f * g + 0.0722f * b) /
+                                        255.0f));
         if (foreground)
           foreground_luminance = luminance;
         else {
@@ -432,7 +474,8 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seco
       } else {
         after = skip_ansi_sequence(src);
         size_t count = (size_t)(after - src);
-        if ((count == 4 && memcmp(src, "\033[0m", 4) == 0) || (count == 3 && memcmp(src, "\033[m", 3) == 0)) {
+        if ((count == 4 && memcmp(src, "\033[0m", 4) == 0) ||
+            (count == 3 && memcmp(src, "\033[m", 3) == 0)) {
           foreground_luminance = 1.0f;
           has_background = false;
         }
@@ -454,19 +497,23 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seco
 
     float head;
     float brightness = get_rain_brightness(rain, col, row, sim_time, &head);
-    // Update once per cell, independently of how many ANSI sequences precede it.
+    // Update once per cell, independently of how many ANSI sequences precede
+    // it.
     if (row < rain->num_rows && col < rain->num_columns) {
       size_t idx = (size_t)row * (size_t)rain->num_columns + (size_t)col;
       if (!rain->first_frame)
-        brightness = rain->previous_brightness[idx] + (brightness - rain->previous_brightness[idx]) * alpha;
+        brightness = rain->previous_brightness[idx] +
+                     (brightness - rain->previous_brightness[idx]) * alpha;
       rain->previous_brightness[idx] = brightness;
     }
-    int count = generate_rain_color(dst, remaining, rain, brightness, head, foreground_luminance, true);
+    int count = generate_rain_color(dst, remaining, rain, brightness, head,
+                                    foreground_luminance, true);
     colored = true;
     dst += count;
     remaining -= (size_t)count;
     if (has_background) {
-      count = generate_rain_color(dst, remaining, rain, brightness, head, background_luminance, false);
+      count = generate_rain_color(dst, remaining, rain, brightness, head,
+                                  background_luminance, false);
       dst += count;
       remaining -= (size_t)count;
     }
@@ -477,7 +524,7 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seco
       codepoint = (uint8_t)*src;
     }
     if (bytes == 1 && codepoint > 32 && codepoint < 127) {
-      *dst++ = (char)mutate_glyph(codepoint, col, row, sim_time);
+      *dst++ = (char)mutate_glyph(rain, codepoint, col, row, sim_time);
       src++;
       remaining--;
     } else {
@@ -503,3 +550,5 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame, float seco
   rain->first_frame = false;
   return output;
 }
+
+/** @} */

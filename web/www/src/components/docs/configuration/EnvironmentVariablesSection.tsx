@@ -13,10 +13,8 @@ export default function EnvironmentVariablesSection() {
           <strong>📖 Complete Reference:</strong>
         </p>
         <p className="text-gray-400 text-sm">
-          For the complete list of all{" "}
-          <code className="text-cyan-300">ASCII_CHAT_*</code> environment
-          variables and their descriptions, see the <strong>ENVIRONMENT</strong>{" "}
-          section of the{" "}
+          For the complete list of all <code className="text-cyan-300">ASCII_CHAT_*</code>{" "}
+          environment variables and their descriptions, see the <strong>ENVIRONMENT</strong> section of the{" "}
           <a
             href="/man1#ENVIRONMENT"
             className="text-cyan-400 hover:text-cyan-300 transition-colors"
@@ -28,11 +26,10 @@ export default function EnvironmentVariablesSection() {
       </div>
 
       <p className="docs-paragraph">
-        Environment variables provide session-wide configuration and are the
-        second level in the priority chain. CLI flags override environment
-        variables. They serve two purposes: <strong>(1)</strong> overriding
-        option values (when not overridden by CLI flags), and{" "}
-        <strong>(2)</strong> discovering config file locations.
+        Environment variables provide session-wide configuration and are the second level in the priority chain. CLI
+        flags override environment variables. They serve two purposes: <strong>(1)</strong>{" "}
+        overriding option values (when not overridden by CLI flags), and <strong>(2)</strong>{" "}
+        discovering config file locations.
       </p>
 
       <div className="docs-subsection-spacing">
@@ -40,9 +37,8 @@ export default function EnvironmentVariablesSection() {
           Option Override Variables
         </Heading>
         <p className="text-gray-400 text-sm mb-3">
-          Most CLI options have a corresponding environment variable.
-          Environment variables provide session-wide configuration that can be
-          overridden by explicit CLI flags. For a complete list of all available{" "}
+          Most CLI options have a corresponding environment variable. Environment variables provide session-wide
+          configuration that can be overridden by explicit CLI flags. For a complete list of all available{" "}
           <code className="text-cyan-300">ASCII_CHAT_*</code> variables, see the{" "}
           <code className="text-cyan-300">ENVIRONMENT</code> section of the{" "}
           <a
@@ -59,8 +55,8 @@ export default function EnvironmentVariablesSection() {
               Naming Convention
             </Heading>
             <p className="text-gray-400 text-sm mb-2">
-              Environment variable names are uppercase option names with hyphens
-              converted to underscores, prefixed with{" "}
+              Environment variable names are uppercase option names with hyphens converted to underscores, prefixed with
+              {" "}
               <code className="text-cyan-300">ASCII_CHAT_</code>:
             </p>
             <ul className="list-disc ml-6 text-gray-300 text-sm space-y-1">
@@ -79,22 +75,22 @@ export default function EnvironmentVariablesSection() {
                 <code className="text-cyan-300">ASCII_CHAT_WIDTH=120</code>
               </li>
               <li>
-                <code className="text-cyan-300">--fps</code> →{" "}
-                <code className="text-cyan-300">ASCII_CHAT_FPS=60</code>
+                <code className="text-cyan-300">--fps</code> → <code className="text-cyan-300">ASCII_CHAT_FPS=60</code>
               </li>
             </ul>
             <p className="text-gray-400 text-sm mt-3">
               View <code className="text-cyan-300">man ascii-chat</code> or the{" "}
-              <code className="text-cyan-300">ascii-chat(1)</code> documentation
-              for the complete list of all supported options and their
-              corresponding environment variables.
+              <code className="text-cyan-300">ascii-chat(1)</code>{" "}
+              documentation for the complete list of all supported options and their corresponding environment
+              variables.
             </p>
           </div>
           <div className="card-standard accent-pink">
             <Heading level={4} className="text-pink-300 font-semibold mb-2">
               Example: Override Chain in Action
             </Heading>
-            <CodeBlock language="bash">{`# config.toml:
+            <CodeBlock language="bash">
+              {`# config.toml:
 [network]
 port = 8080
 
@@ -114,7 +110,8 @@ $ ascii-chat client --port 8888
 port = 8888            # from --port CLI flag (HIGHEST priority)
 width = 120            # from ASCII_CHAT_WIDTH env var (overrides config)
 color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
-`}</CodeBlock>
+`}
+            </CodeBlock>
           </div>
         </div>
       </div>
@@ -157,9 +154,8 @@ color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
           Special Purpose Variables
         </Heading>
         <p className="text-gray-400 text-sm mb-4">
-          Beyond the standard{" "}
-          <code className="text-cyan-300">ASCII_CHAT_*</code> option variables,
-          ascii-chat recognizes these system variables:
+          Beyond the standard <code className="text-cyan-300">ASCII_CHAT_*</code>{" "}
+          option variables, ascii-chat recognizes these system variables:
         </p>
         <div className="space-y-3">
           <div className="card-standard accent-purple">
@@ -181,8 +177,7 @@ color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
               GPG home directory for key management and gpg-agent
             </p>
             <p className="text-gray-400 text-sm">
-              Defaults to <code className="text-cyan-300">~/.gnupg</code> if not
-              set
+              Defaults to <code className="text-cyan-300">~/.gnupg</code> if not set
             </p>
           </div>
           <div className="card-standard accent-purple">
@@ -193,8 +188,7 @@ color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
               ⚠️ Passphrase for encrypted SSH/GPG keys
             </p>
             <p className="text-gray-400 text-sm text-red-400 mb-2">
-              <strong>SECURITY WARNING:</strong> Only use in CI/CD environments,
-              never commit to version control
+              <strong>SECURITY WARNING:</strong> Only use in CI/CD environments, never commit to version control
             </p>
             <p className="text-gray-400 text-sm">
               Example:{" "}
@@ -211,8 +205,7 @@ color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
               Use test pattern instead of real webcam
             </p>
             <p className="text-gray-400 text-sm">
-              Equivalent to{" "}
-              <code className="text-cyan-300">--test-pattern</code> CLI flag
+              Equivalent to <code className="text-cyan-300">--test-pattern</code> CLI flag
             </p>
           </div>
           <div className="card-standard accent-purple">
@@ -223,8 +216,7 @@ color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
               Additional system-wide config directories (Linux/macOS)
             </p>
             <p className="text-gray-400 text-sm">
-              Colon-separated paths (default:{" "}
-              <code className="text-cyan-300">/etc/xdg</code>)
+              Colon-separated paths (default: <code className="text-cyan-300">/etc/xdg</code>)
             </p>
           </div>
           <div className="card-standard accent-purple">
@@ -235,8 +227,7 @@ color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
               XDG Base Directory data location (Linux/macOS)
             </p>
             <p className="text-gray-400 text-sm">
-              Defaults to <code className="text-cyan-300">~/.local/share</code>{" "}
-              if not set
+              Defaults to <code className="text-cyan-300">~/.local/share</code> if not set
             </p>
           </div>
           <div className="card-standard accent-purple">
@@ -247,8 +238,7 @@ color_mode = truecolor # from ASCII_CHAT_COLOR_MODE env var (overrides config)
               Current user identifier (system-set)
             </p>
             <p className="text-gray-400 text-sm">
-              Used for TOFU verification and user identification. Set by OS
-              automatically.
+              Used for TOFU verification and user identification. Set by OS automatically.
             </p>
           </div>
           <div className="card-standard accent-purple">

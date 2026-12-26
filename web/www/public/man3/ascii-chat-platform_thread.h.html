@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>thread.h(3)</title>
   </head>
@@ -123,8 +123,7 @@
             char *name, void *(*func)(void *), void *arg)
             <br />
             Create a new named thread. int <b>thread_join</b> (<b
-              >asciichat_thread_t</b
-            >
+            >asciichat_thread_t</b>
             *thread, void **retval)
             <br />
             Wait for a thread to complete (blocking). int
@@ -138,8 +137,7 @@
             (void)
             <br />
             Get the current thread's ID. int <b>thread_equal</b> (<b
-              >thread_id_t</b
-            >
+            >thread_id_t</b>
             t1, <b>thread_id_t</b> t2)
             <br />
             Compare two thread IDs for equality. <b>uint64_t</b>
@@ -157,8 +155,7 @@
             <br />
             Set the current thread to real-time priority.
             <b>asciichat_error_t</b> <b>thread_create_or_fail</b> (<b
-              >asciichat_thread_t</b
-            >
+            >asciichat_thread_t</b>
             *thread, void *(*func)(void *), void *arg, const char *thread_name,
             const char *client_id)
             <br />
@@ -175,13 +172,11 @@
             key)
             <br />
             Delete a thread-local storage key. void * <b>ascii_tls_get</b> (<b
-              >tls_key_t</b
-            >
+            >tls_key_t</b>
             key)
             <br />
             Get thread-local value for a key. int <b>ascii_tls_set</b> (<b
-              >tls_key_t</b
-            >
+            >tls_key_t</b>
             key, void *value)
             <br />
             Set thread-local value for a key.
@@ -192,8 +187,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F9F5; Cross-platform thread interface for ascii-chat

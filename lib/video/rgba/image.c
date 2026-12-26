@@ -1,37 +1,45 @@
 /**
- * @file video/image.c
- * @ingroup video
- * @brief 🖨️ Image processing: format detection, decoding, scaling, and pixel format conversion
+ * @file
+ * @ingroup video_frame
+ * @brief 🖨️ Image processing: format detection, decoding, scaling, and pixel
+ * format conversion
  */
 
+/**
+ * @weakgroup video_frame
+ * @{
+ */
+
+#include <limits.h>
+#include <math.h>
 #include <stdbool.h>
+#include <stdckdint.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
 
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/ascii/output_buffer.h>
-#include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/scalar/halfblock.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/scalar/foreground.h>
+#include <ascii-chat/video/ascii/scalar/halfblock.h>
+#include <ascii-chat/video/rgba/image.h>
 
-#include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/options/options.h>
 #include <ascii-chat/buffer.h> // For buffer domain allocation functions
-#include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/image.h>
 #include <ascii-chat/util/math.h>
+#include <ascii-chat/util/overflow.h>
+#include <ascii-chat/video/terminal/ansi.h>
+#include <options/options.h>
 
-// NOTE: luminance_palette is now passed as parameter to functions instead of using global cache
+// NOTE: luminance_palette is now passed as parameter to functions instead of
+// using global cache
 
 // ansi_fast functions are declared in ansi_fast.h (already included)
 
@@ -39,10 +47,12 @@ image_t *image_new(size_t width, size_t height) {
   if (image_validate_dimensions(width, height) != ASCIICHAT_OK)
     return NULL;
   size_t pixels_size;
-  if (checked_size_mul3(width, height, sizeof(rgb_pixel_t), &pixels_size) != ASCIICHAT_OK ||
+  if (checked_size_mul3(width, height, sizeof(rgb_pixel_t), &pixels_size) !=
+          ASCIICHAT_OK ||
       pixels_size > IMAGE_MAX_PIXELS_SIZE)
     return NULL;
-  const size_t offset = (sizeof(image_t) + BUFFER_DEFAULT_ALIGNMENT - 1) & ~(size_t)(BUFFER_DEFAULT_ALIGNMENT - 1);
+  const size_t offset = (sizeof(image_t) + BUFFER_DEFAULT_ALIGNMENT - 1) &
+                        ~(size_t)(BUFFER_DEFAULT_ALIGNMENT - 1);
   size_t total;
   if (checked_size_add(offset, pixels_size, &total) != ASCIICHAT_OK)
     return NULL;
@@ -55,28 +65,23 @@ image_t *image_new(size_t width, size_t height) {
   return image;
 }
 
-void image_destroy(image_t *image) {
-  buffer_release(image);
-}
+void image_destroy(image_t *image) { buffer_release(image); }
 
 void image_clear(image_t *p) {
   if (!p || !p->pixels) {
     SET_ERRNO(ERROR_INVALID_PARAM, "p or p->pixels is NULL");
     return;
   }
-  // Check for integer overflow before multiplication.
-  unsigned long w_ul = (unsigned long)p->w;
-  unsigned long h_ul = (unsigned long)p->h;
-  if (w_ul > 0 && h_ul > ULONG_MAX / w_ul) {
+  unsigned long pixel_count;
+  if (ckd_mul(&pixel_count, (unsigned long)p->w, (unsigned long)p->h)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "dimensions overflow: %d x %d", p->w, p->h);
     return;
   }
-  unsigned long pixel_count = w_ul * h_ul;
-  if (pixel_count > ULONG_MAX / sizeof(rgb_pixel_t)) {
+  unsigned long clear_size;
+  if (ckd_mul(&clear_size, pixel_count, sizeof(rgb_pixel_t))) {
     SET_ERRNO(ERROR_INVALID_PARAM, "buffer size overflow");
     return;
   }
-  size_t clear_size = pixel_count * sizeof(rgb_pixel_t);
   SAFE_MEMSET(p->pixels, clear_size, 0, clear_size);
 }
 
@@ -107,7 +112,7 @@ inline rgb_pixel_t *image_pixel(image_t *p, const int x, const int y) {
   if (!p || !p->pixels || x < 0 || x >= p->w || y < 0 || y >= p->h) {
     return NULL;
   }
-  return &p->pixels[x + y * p->w];
+  return &p->pixels[x + (size_t)y * (size_t)p->w];
 }
 
 void image_resize(const image_t *s, image_t *d) {
@@ -134,84 +139,68 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
 
   // Handle edge cases
   if (src_w <= 0 || src_h <= 0 || dst_w <= 0 || dst_h <= 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid image dimensions for resize: src=%dx%d dst=%dx%d", src_w, src_h, dst_w,
-              dst_h);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid image dimensions for resize: src=%dx%d dst=%dx%d", src_w,
+              src_h, dst_w, dst_h);
     return;
   }
 
-  // Defensive checks to prevent invalid shift (UBSan protection)
-  if (src_w < 1 || src_h < 1 || dst_w < 1 || dst_h < 1) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid dimensions detected after first check");
-    return;
-  }
-
-  // Use fixed-point arithmetic for better performance
-  // Use uint64_t intermediate to prevent overflow when shifting large dimensions
-  const uint32_t x_ratio = (uint32_t)((((uint64_t)src_w << 16) / (uint64_t)dst_w) + 1);
-  const uint32_t y_ratio = (uint32_t)((((uint64_t)src_h << 16) / (uint64_t)dst_h) + 1);
-
-  const rgb_pixel_t *src_pixels = source->pixels;
-  rgb_pixel_t *dst_pixels = dest->pixels;
+  // For each axis the product is bounded by
+  // (source_dimension << 16) + dest_dimension.
+  const uint64_t x_ratio = (((uint64_t)src_w << 16) / (uint64_t)dst_w) + 1;
+  const uint64_t y_ratio = (((uint64_t)src_h << 16) / (uint64_t)dst_h) + 1;
 
   for (int y = 0; y < dst_h; y++) {
-    const uint32_t src_y = ((uint32_t)(unsigned int)y * y_ratio) >> 16;
-    // Explicitly clamp to valid range [0, src_h-1]
-    const uint32_t safe_src_y = src_y >= (uint32_t)(unsigned int)src_h ? (uint32_t)(src_h - 1) : src_y;
-
-    // Bounds check: ensure safe_src_y is valid
-    if (safe_src_y >= (uint32_t)(unsigned int)src_h) {
-      SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_y out of bounds: %u >= %d", safe_src_y, src_h);
-      return;
-    }
-
-    const rgb_pixel_t *src_row = src_pixels + (safe_src_y * (size_t)src_w);
-
-    rgb_pixel_t *dst_row = dst_pixels + ((size_t)y * (size_t)dst_w);
+    uint64_t src_y = ((uint64_t)y * y_ratio) >> 16;
+    if (src_y >= (uint64_t)src_h)
+      src_y = (uint64_t)(src_h - 1);
+    const rgb_pixel_t *src_row = source->pixels + (size_t)src_y * (size_t)src_w;
+    rgb_pixel_t *dst_row = dest->pixels + (size_t)y * (size_t)dst_w;
 
     for (int x = 0; x < dst_w; x++) {
-      const uint32_t src_x = ((uint32_t)(unsigned int)x * x_ratio) >> 16;
-      // Explicitly clamp to valid range [0, src_w-1]
-      const uint32_t safe_src_x = src_x >= (uint32_t)(unsigned int)src_w ? (uint32_t)(src_w - 1) : src_x;
-
-      // Bounds check: ensure safe_src_x is valid
-      if (safe_src_x >= (uint32_t)(unsigned int)src_w) {
-        SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_x out of bounds: %u >= %d", safe_src_x, src_w);
-        return;
-      }
-
-      dst_row[x] = src_row[safe_src_x];
+      uint64_t src_x = ((uint64_t)x * x_ratio) >> 16;
+      if (src_x >= (uint64_t)src_w)
+        src_x = (uint64_t)(src_w - 1);
+      dst_row[x] = src_row[(size_t)src_x];
     }
   }
 }
 
-// Note: luminance_palette is now handled by ascii_simd.c via g_ascii_cache.luminance_palette
+// Note: luminance_palette is now handled by ascii_simd.c via
+// g_ascii_cache.luminance_palette
 
-void precalc_rgb_palettes(const float red, const float green, const float blue) {
+void precalc_rgb_palettes(const float red, const float green,
+                          const float blue) {
   // Validate input parameters to prevent overflow
   // Luminance weights should typically be in range 0.0-1.0
   // But allow slightly larger values for brightness adjustment
-  const float max_weight = 255.0f;  // Maximum value that won't overflow when multiplied by 255
+  const float max_weight =
+      255.0f; // Maximum value that won't overflow when multiplied by 255
   const float min_weight = -255.0f; // Allow negative for color correction
 
-  // Note: isfinite() checks are skipped in Release builds due to -ffinite-math-only flag
-  // which disables NaN/infinity support for performance. Range checks below are sufficient.
+  // Note: isfinite() checks are skipped in Release builds due to
+  // -ffinite-math-only flag which disables NaN/infinity support for
+  // performance. Range checks below are sufficient.
 #if !defined(NDEBUG) && !defined(__FAST_MATH__)
   if (!isfinite(red) || !isfinite(green) || !isfinite(blue)) {
-    log_error("Invalid weight values (non-finite): red=%f, green=%f, blue=%f", red, green, blue);
+    log_error("Invalid weight values (non-finite): red=%f, green=%f, blue=%f",
+              red, green, blue);
     SET_ERRNO(ERROR_INVALID_PARAM, "non-finite weight values");
     return;
   }
 #endif
 
-  if (red < min_weight || red > max_weight || green < min_weight || green > max_weight || blue < min_weight ||
-      blue > max_weight) {
-    log_warn("Weight values out of expected range: red=%f, green=%f, blue=%f (clamping to safe range)", red, green,
-             blue);
+  if (red < min_weight || red > max_weight || green < min_weight ||
+      green > max_weight || blue < min_weight || blue > max_weight) {
+    log_warn("Weight values out of expected range: red=%f, green=%f, blue=%f "
+             "(clamping to safe range)",
+             red, green, blue);
   }
 
   // A corrupted startup value must not turn into a black/invalid palette.
   // Restore the canonical luminance weights instead of clamping it to +/-255.
-  const bool invalid_weight = red < min_weight || red > max_weight || green < min_weight || green > max_weight ||
+  const bool invalid_weight = red < min_weight || red > max_weight ||
+                              green < min_weight || green > max_weight ||
                               blue < min_weight || blue > max_weight;
   const float effective_red = invalid_weight ? 0.2989f : red;
   const float effective_green = invalid_weight ? 0.5866f : green;
@@ -219,11 +208,17 @@ void precalc_rgb_palettes(const float red, const float green, const float blue) 
 
   // Clamp weights to safe range to prevent overflow
   const float safe_red =
-      (effective_red < min_weight) ? min_weight : ((effective_red > max_weight) ? max_weight : effective_red);
+      (effective_red < min_weight)
+          ? min_weight
+          : ((effective_red > max_weight) ? max_weight : effective_red);
   const float safe_green =
-      (effective_green < min_weight) ? min_weight : ((effective_green > max_weight) ? max_weight : effective_green);
+      (effective_green < min_weight)
+          ? min_weight
+          : ((effective_green > max_weight) ? max_weight : effective_green);
   const float safe_blue =
-      (effective_blue < min_weight) ? min_weight : ((effective_blue > max_weight) ? max_weight : effective_blue);
+      (effective_blue < min_weight)
+          ? min_weight
+          : ((effective_blue > max_weight) ? max_weight : effective_blue);
 
   const unsigned short max_ushort = 65535;
   const unsigned short min_ushort = 0;
@@ -259,3 +254,5 @@ void precalc_rgb_palettes(const float red, const float green, const float blue) 
     GRAY[n] = (unsigned short)n;
   }
 }
+
+/** @} */

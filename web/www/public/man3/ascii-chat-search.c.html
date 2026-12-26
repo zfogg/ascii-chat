@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>search.c(3)</title>
   </head>
@@ -140,8 +140,7 @@
             *text)
             <br />
             <b>asciichat_error_t</b> <b>log_search_handle_key</b> (<b
-              >keyboard_key_t</b
-            >
+            >keyboard_key_t</b>
             key)
             <br />
             Process keyboard input for grep. <b>asciichat_error_t</b>
@@ -193,8 +192,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Interactive search filtering implementation.</p>
         <p class="Pp">
@@ -206,16 +204,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_SEARCH_DEBOUNCE_NS___200000000ULL">
             <a
               class="permalink"
               href="#_define_LOG_SEARCH_DEBOUNCE_NS___200000000ULL"
-              >#define LOG_SEARCH_DEBOUNCE_NS 200000000ULL</a
-            >
+            >#define LOG_SEARCH_DEBOUNCE_NS 200000000ULL</a>
           </h2>
           <p class="Pp">
             Definition at line <b>43</b> of file <b>search.c</b>.
@@ -227,8 +223,7 @@
             <a
               class="permalink"
               href="#_define_LOG_SEARCH_INPUT_BUFFER_SIZE___256"
-              >#define LOG_SEARCH_INPUT_BUFFER_SIZE 256</a
-            >
+            >#define LOG_SEARCH_INPUT_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">Input buffer size.</p>
           <p class="Pp">
@@ -241,16 +236,14 @@
             <a
               class="permalink"
               href="#_define_LOG_SEARCH_OUTPUT_BUFFER_SIZE___512"
-              >#define LOG_SEARCH_OUTPUT_BUFFER_SIZE 512</a
-            >
+            >#define LOG_SEARCH_OUTPUT_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">Definition at line <b>3</b> of file <b>search.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_MAX_LOG_SEARCH_PATTERNS___32">
             <a class="permalink" href="#_define_MAX_LOG_SEARCH_PATTERNS___32"
-              >#define MAX_LOG_SEARCH_PATTERNS 32</a
-            >
+            >#define MAX_LOG_SEARCH_PATTERNS 32</a>
           </h2>
           <p class="Pp">Maximum number of patterns to support.</p>
           <p class="Pp">
@@ -261,8 +254,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> log_search_check_signal_cancel (void )</h2>
@@ -296,8 +288,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_destroy_(void_)">
             <a class="permalink" href="#void_log_search_destroy_(void_)"
-              >void log_search_destroy (void )</a
-            >
+            >void log_search_destroy (void )</a>
           </h2>
           <p class="Pp">
             Clean up interactive grep subsystem. Frees all allocated resources.
@@ -330,8 +321,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_enter_mode_(void_)">
             <a class="permalink" href="#void_log_search_enter_mode_(void_)"
-              >void log_search_enter_mode (void )</a
-            >
+            >void log_search_enter_mode (void )</a>
           </h2>
           <p class="Pp">
             Enter search mode (user pressed '/'). Saves current CLI --grep
@@ -443,8 +433,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_exit_mode_(">
             <a class="permalink" href="#void_log_search_exit_mode_("
-              >void log_search_exit_mode (<b>bool</b> accept)</a
-            >
+            >void log_search_exit_mode (<b>bool</b> accept)</a>
           </h2>
           <p class="Pp">Exit search mode.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -554,8 +543,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> log_search_filter_buffer (<b
-              >session_log_buffer_t</b
-            >
+            >session_log_buffer_t</b>
             * log_buf, <b>session_log_entry_t</b> ** out_entries, size_t *
             out_count)
           </h2>
@@ -730,8 +718,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> log_search_gather_and_filter_logs (<b
-              >session_log_entry_t</b
-            >
+            >session_log_entry_t</b>
             ** out_entries, size_t * out_count)
           </h2>
           <p class="Pp">Gather and filter logs for display.</p>
@@ -796,8 +783,7 @@
             <a
               class="permalink"
               href="#int_log_search_get_cursor_position_(void_)"
-              >int log_search_get_cursor_position (void )</a
-            >
+            >int log_search_get_cursor_position (void )</a>
           </h2>
           <p class="Pp">
             Get current cursor position in input buffer (must hold mutex).
@@ -867,8 +853,7 @@
             <a
               class="permalink"
               href="#const_char_*_log_search_get_input_buffer_(void_)"
-              >const char * log_search_get_input_buffer (void )</a
-            >
+            >const char * log_search_get_input_buffer (void )</a>
           </h2>
           <p class="Pp">Get current input buffer content (must hold mutex).</p>
           <p class="Pp"><b>Returns</b></p>
@@ -892,8 +877,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_log_search_get_input_len_(void_)">
             <a class="permalink" href="#int_log_search_get_input_len_(void_)"
-              >int log_search_get_input_len (void )</a
-            >
+            >int log_search_get_input_len (void )</a>
           </h2>
           <p class="Pp">Get current input buffer length (must hold mutex).</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1082,8 +1066,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_log_search_get_mutex_(void_)">
             <a class="permalink" href="#void_*_log_search_get_mutex_(void_)"
-              >void * log_search_get_mutex (void )</a
-            >
+            >void * log_search_get_mutex (void )</a>
           </h2>
           <p class="Pp">Get the mutex protecting grep state.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1112,8 +1095,7 @@
             <a
               class="permalink"
               href="#void_*_log_search_get_pattern_singleton_(void_)"
-              >void * log_search_get_pattern_singleton (void )</a
-            >
+            >void * log_search_get_pattern_singleton (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>938</b> of file <b>search.c</b>.
@@ -1152,8 +1134,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> log_search_handle_key (<b
-              >keyboard_key_t</b
-            >
+            >keyboard_key_t</b>
             key)
           </h2>
           <p class="Pp">Process keyboard input for grep.</p>
@@ -1472,8 +1453,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_process_pending_(void_)">
             <a class="permalink" href="#void_log_search_process_pending_(void_)"
-              >void log_search_process_pending (void )</a
-            >
+            >void log_search_process_pending (void )</a>
           </h2>
           <p class="Pp">
             Apply a pending interactive-search action after its debounce
@@ -1502,8 +1482,7 @@
             <a
               class="permalink"
               href="#void_log_search_render_input_line_(int_width)"
-              >void log_search_render_input_line (int width)</a
-            >
+            >void log_search_render_input_line (int width)</a>
           </h2>
           <p class="Pp">Render grep input line at bottom of screen.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1593,8 +1572,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_signal_cancel_(void_)">
             <a class="permalink" href="#void_log_search_signal_cancel_(void_)"
-              >void log_search_signal_cancel (void )</a
-            >
+            >void log_search_signal_cancel (void )</a>
           </h2>
           <p class="Pp">
             Cancel grep mode from a signal handler (async-signal-safe). Sets an

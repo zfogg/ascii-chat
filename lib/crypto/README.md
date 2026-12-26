@@ -2,14 +2,14 @@
 
 # Crypto Module - lib/crypto/
 
-End-to-end encrypted communication for ascii-chat using modern cryptography (X25519, XSalsa20-Poly1305, Ed25519).
+End-to-end encrypted communication for ascii-chat uses X25519, XChaCha20-Poly1305 authenticated records, and Ed25519. The low-level crypto_encrypt and crypto_decrypt helpers retain their XSalsa20-Poly1305 API.
 
 ## Quick Overview
 
 ```
 Core Crypto (libsodium)
   ├── X25519 key exchange (Diffie-Hellman)
-  ├── XSalsa20-Poly1305 encryption/decryption
+  ├── ACIP v3 XChaCha20-Poly1305 records and raw XSalsa20-Poly1305 helpers
   ├── HMAC-SHA256 authentication
   └── Argon2id password-based KDF
 
@@ -81,26 +81,26 @@ uint8_t our_pubkey[32];
 crypto_get_public_key(&ctx, our_pubkey);
 
 // Step 2: Receive peer's ephemeral public key and compute shared secret
-uint8_t peer_pubkey[32];  // Received from peer
+uint8_t peer_pubkey[32]; // Received from peer
 crypto_set_peer_public_key(&ctx, peer_pubkey);
 
 // Step 3: Check if ready for encryption
 if (crypto_is_ready(&ctx)) {
-    printf("Key exchange complete, ready for encryption\n");
+  printf("Key exchange complete, ready for encryption\n");
 }
 
 // Encrypt data
 uint8_t plaintext[] = "Hello, World!";
 uint8_t ciphertext[1024];
 size_t ciphertext_len;
-crypto_encrypt(&ctx, plaintext, strlen((char*)plaintext),
-               ciphertext, sizeof(ciphertext), &ciphertext_len);
+crypto_encrypt(&ctx, plaintext, strlen((char *)plaintext), ciphertext,
+               sizeof(ciphertext), &ciphertext_len);
 
 // Decrypt data
 uint8_t decrypted[1024];
 size_t decrypted_len;
-crypto_decrypt(&ctx, ciphertext, ciphertext_len,
-               decrypted, sizeof(decrypted), &decrypted_len);
+crypto_decrypt(&ctx, ciphertext, ciphertext_len, decrypted, sizeof(decrypted),
+               &decrypted_len);
 
 crypto_destroy(&ctx);
 ```
@@ -120,9 +120,9 @@ ssh_keys_parse(key_data, key_len, &key);
 
 // Check if SSH agent is available
 if (ssh_agent_is_available()) {
-    // Use agent for signing (no passphrase prompt)
-    uint8_t signature[64];
-    ssh_agent_sign(&key, data_to_sign, sizeof(data_to_sign), signature);
+  // Use agent for signing (no passphrase prompt)
+  uint8_t signature[64];
+  ssh_agent_sign(&key, data_to_sign, sizeof(data_to_sign), signature);
 }
 ```
 
@@ -146,16 +146,16 @@ gpg_agent_sign("zfogg", data_to_sign, sizeof(data_to_sign), signature);
 #include "ascii-chat/crypto/known_hosts.h"
 
 // Verify server identity key
-uint8_t server_key[32];  // Received from server during handshake
+uint8_t server_key[32]; // Received from server during handshake
 if (!known_hosts_verify("localhost:27224", server_key)) {
-    if (known_hosts_key_changed("localhost:27224", server_key)) {
-        printf("ERROR: Server key has changed! Possible MITM attack!\n");
-        return -1;
-    }
-    // New server: Ask user to trust
-    if (user_confirms_server_key("localhost:27224", server_key)) {
-        known_hosts_add("localhost:27224", server_key);
-    }
+  if (known_hosts_key_changed("localhost:27224", server_key)) {
+    printf("ERROR: Server key has changed! Possible MITM attack!\n");
+    return -1;
+  }
+  // New server: Ask user to trust
+  if (user_confirms_server_key("localhost:27224", server_key)) {
+    known_hosts_add("localhost:27224", server_key);
+  }
 }
 ```
 
@@ -170,9 +170,9 @@ size_t keys_len;
 https_keys_fetch_github("zfogg", github_keys, sizeof(github_keys), &keys_len);
 
 // Verify server identity against GitHub key
-uint8_t server_identity_key[32];  // From handshake
+uint8_t server_identity_key[32]; // From handshake
 if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
-    printf("Server identity verified via GitHub!\n");
+  printf("Server identity verified via GitHub!\n");
 }
 ```
 
@@ -185,7 +185,7 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
 - **32-byte keys:** Compact, secure
 - **libsodium:** Hardware-optimized, constant-time
 
-### XSalsa20-Poly1305 Encryption
+### Raw XSalsa20-Poly1305 Helpers
 
 - **Authenticated encryption:** Detects tampering
 - **Nonce-based:** Different nonce per packet avoids reuse; replay detection requires additional receive state
@@ -217,7 +217,7 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
 
 - `SSH_AUTH_SOCK` - SSH agent socket (Unix domain socket or named pipe)
 - `GNUPGHOME` - GPG home directory (default: ~/.gnupg)
-- `CRITERION_TEST` / `TESTING` - Enable test mode (reduced rekeying thresholds)
+- `TESTING` - Enable test mode (reduced rekeying thresholds)
 
 ### Configuration Files
 
@@ -227,7 +227,7 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
 
 ## Dependencies
 
-- **libsodium** - Modern cryptography (X25519, XSalsa20-Poly1305, Argon2id, Ed25519)
+- **libsodium** - Modern cryptography (X25519, XChaCha20-Poly1305, XSalsa20-Poly1305, Argon2id, Ed25519)
 - **BearSSL** - TLS for HTTPS key fetching (OpenSSL compatibility)
 - **OpenSSL** (optional) - For gpg-agent communication
 
@@ -277,7 +277,7 @@ ctest --test-dir build -R crypto
 
 ✅ **Encryption:**
 
-- XSalsa20-Poly1305 (AEAD)
+- XChaCha20-Poly1305 authenticated packet records with visible headers as associated data
 - Unique nonces per packet (session_id || counter)
 - Automatic MAC verification
 - Constant-time comparison
@@ -318,15 +318,14 @@ cat ~/.ascii-chat/known_hosts
 ### Check SSH Agent
 
 ```bash
-ssh-add -L  # List available keys
+ssh-add -L # List available keys
 ```
 
-### Check GPG Agent
+### Check OpenPGP keys
 
-```bash
-gpg --list-keys
-echo "test" | gpg -s  # Test agent availability
-```
+Use `--key gpg:<fingerprint>` to select an Ed25519 key from the local
+OpenPGP keyring. For agent-backed signing, check the agent socket selected
+by `ASCII_CHAT_GPG_AGENT_SOCKET` or found under `GNUPGHOME`.
 
 ## Further Reading
 

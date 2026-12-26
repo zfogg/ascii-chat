@@ -1,13 +1,22 @@
 /**
- * @file log/types.h
- * @brief Log level types and constants
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
+ * @brief Log level types and constants
  *
  * Lightweight header containing only log level definitions.
  * This header has NO dependencies to avoid circular inclusion issues.
  */
 
 #pragma once
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Logging bit conversion
@@ -41,3 +50,9 @@ typedef enum {
 #define LOG_WARN ASCIICHAT_LOG_WARN
 #define LOG_ERROR ASCIICHAT_LOG_ERROR
 #define LOG_FATAL ASCIICHAT_LOG_FATAL
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

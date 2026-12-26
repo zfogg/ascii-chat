@@ -1,7 +1,10 @@
 /**
- * @file network/acip/acds_server.h
+ * @file
+ * @ingroup acds_server acip
+ */
+
+/**
  * @brief ACIP server-side protocol library and ACDS server utilities
- * @ingroup acip
  * @addtogroup acds_server
  * @{
  *
@@ -29,7 +32,8 @@
  * 5. **Respond**: Send response packet back to client
  *
  * ## Security Features
- * - **Identity Verification**: Ed25519 digital signatures (replay-protected with timestamps)
+ * - **Identity Verification**: Ed25519 digital signatures (replay-protected
+ * with timestamps)
  * - **Password Auth**: Argon2id hashing (resistant to brute-force)
  * - **IP Privacy**: Host IP only revealed after authentication
  * - **CRC32 Validation**: Detect payload corruption
@@ -42,8 +46,10 @@
  * - **Cleanup**: Automatic garbage collection of expired sessions
  *
  * ## Packet Type Reference (Server Perspective)
- * - **Inbound**: SESSION_CREATE, SESSION_LOOKUP, SESSION_JOIN, SESSION_LEAVE, WEBRTC_SDP, WEBRTC_ICE
- * - **Outbound**: SESSION_CREATED, SESSION_INFO, SESSION_JOINED, SESSION_END, PARTICIPANT_JOINED, PARTICIPANT_LEFT
+ * - **Inbound**: SESSION_CREATE, SESSION_LOOKUP, SESSION_JOIN, SESSION_LEAVE,
+ * WEBRTC_SDP, WEBRTC_ICE
+ * - **Outbound**: SESSION_CREATED, SESSION_INFO, SESSION_JOINED, SESSION_END,
+ * PARTICIPANT_JOINED, PARTICIPANT_LEFT
  * - **Broadcast**: PARTICIPANT_* notifications to all session members
  *
  * **ACIP Protocol Overview:**
@@ -78,13 +84,14 @@
 
 #pragma once
 
-#include <stdint.h>
-#include <stdbool.h>
 #include "../../asciichat_errno.h"
-#include "../../network/acip/protocol.h"
 #include "../../network/acip/acds.h"
+#include "../../network/acip/protocol.h"
 #include "../../network/packet/packet.h"
-#include "../../os/socket.h"
+#include <ascii-chat/api.h>
+#include <libplatform/socket.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -93,7 +100,7 @@ extern "C" {
 /**
  * @name ACIP Packet Validation
  * @{
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 
 /**
@@ -104,7 +111,7 @@ extern "C" {
  * Checks if packet type is a valid ACIP packet that a server
  * should accept from clients (range 6000-6199).
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 static inline bool acip_server_is_valid_packet_type(packet_type_t type) {
   return packet_is_acip_type(type);
@@ -118,9 +125,10 @@ static inline bool acip_server_is_valid_packet_type(packet_type_t type) {
  * Validates that a SESSION_CREATE request has all required fields
  * populated correctly (identity, signature, capabilities, etc.).
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
-asciichat_error_t acip_server_validate_session_create(const acip_session_create_t *req);
+ASCIICHAT_API asciichat_error_t
+acip_server_validate_session_create(const acip_session_create_t *req);
 
 /**
  * @brief Validate ACIP session join request
@@ -130,16 +138,17 @@ asciichat_error_t acip_server_validate_session_create(const acip_session_create_
  * Validates that a SESSION_JOIN request has all required fields
  * populated correctly (session string, identity, signature, etc.).
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
-asciichat_error_t acip_server_validate_session_join(const acip_session_join_t *req);
+ASCIICHAT_API asciichat_error_t
+acip_server_validate_session_join(const acip_session_join_t *req);
 
 /** @} */
 
 /**
  * @name ACIP Error Response Helpers
  * @{
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 
 /**
@@ -153,9 +162,10 @@ asciichat_error_t acip_server_validate_session_join(const acip_session_join_t *r
  * error code and message. Message will be truncated if longer than
  * 255 characters.
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
-asciichat_error_t acip_server_send_error(socket_t sockfd, acip_error_code_t error_code, const char *error_message);
+ASCIICHAT_API asciichat_error_t acip_server_send_error(
+    socket_t sockfd, acip_error_code_t error_code, const char *error_message);
 
 /** @} */
 

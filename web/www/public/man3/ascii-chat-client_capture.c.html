@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>capture.c(3)</title>
   </head>
@@ -90,18 +90,15 @@
             int <b>capture_init</b> ()
             <br />
             Initialize capture subsystem. int <b>capture_start_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Start capture thread. void <b>capture_stop_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Stop capture thread. <b>bool</b> <b>capture_thread_exited</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Check if capture thread has exited. void <b>capture_cleanup</b> ()
@@ -118,8 +115,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4F9; Client webcam capture: dedicated capture thread with frame
@@ -168,8 +164,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Frame_Processing_Pipeline">
             <a class="permalink" href="#Frame_Processing_Pipeline"
-              >Frame Processing Pipeline</a
-            >
+            >Frame Processing Pipeline</a>
           </h2>
           <p class="Pp">Raw webcam frames undergo comprehensive processing:</p>
           <dl class="Bl-tag">
@@ -194,8 +189,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Frame_Rate_Management">
             <a class="permalink" href="#Frame_Rate_Management"
-              >Frame Rate Management</a
-            >
+            >Frame Rate Management</a>
           </h2>
           <p class="Pp">Implements intelligent frame rate limiting:</p>
           <ul class="Bl-bullet">
@@ -220,8 +214,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Image_Resizing_Strategy">
             <a class="permalink" href="#Image_Resizing_Strategy"
-              >Image Resizing Strategy</a
-            >
+            >Image Resizing Strategy</a>
           </h2>
           <p class="Pp">Optimizes frame size for network efficiency:</p>
           <ul class="Bl-bullet">
@@ -245,8 +238,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Packet_Format_and_Transmission">
             <a class="permalink" href="#Packet_Format_and_Transmission"
-              >Packet Format and Transmission</a
-            >
+            >Packet Format and Transmission</a>
           </h2>
           <p class="Pp">Frame data serialized for network transmission:</p>
           <ul class="Bl-bullet">
@@ -267,8 +259,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Platform_Compatibility">
             <a class="permalink" href="#Platform_Compatibility"
-              >Platform Compatibility</a
-            >
+            >Platform Compatibility</a>
           </h2>
           <p class="Pp">
             Uses webcam abstraction layer for cross-platform support:
@@ -287,8 +278,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Integration_Points">
             <a class="permalink" href="#Integration_Points"
-              >Integration Points</a
-            >
+            >Integration Points</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>main.c</b>: Capture subsystem lifecycle management</li>
@@ -332,8 +322,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Resource_Management">
             <a class="permalink" href="#Resource_Management"
-              >Resource Management</a
-            >
+            >Resource Management</a>
           </h2>
           <p class="Pp">Careful resource lifecycle management:</p>
           <ul class="Bl-bullet">
@@ -361,14 +350,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CAPTURE_TARGET_FPS___144">
             <a class="permalink" href="#_define_CAPTURE_TARGET_FPS___144"
-              >#define CAPTURE_TARGET_FPS 144</a
-            >
+            >#define CAPTURE_TARGET_FPS 144</a>
           </h2>
           <p class="Pp">Fallback capture FPS when no target was configured</p>
           <p class="Pp">
@@ -384,8 +371,7 @@
             <a
               class="permalink"
               href="#_define_CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE___32"
-              >#define CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE 32</a
-            >
+            >#define CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>client/capture.c</b>.
@@ -396,8 +382,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -418,8 +403,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_capture_get_media_source_(void_)">
             <a class="permalink" href="#void_*_capture_get_media_source_(void_)"
-              >void * capture_get_media_source (void )</a
-            >
+            >void * capture_get_media_source (void )</a>
           </h2>
           <p class="Pp">
             Definition at line <b>554</b> of file <b>client/capture.c</b>.

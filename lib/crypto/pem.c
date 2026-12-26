@@ -1,7 +1,8 @@
 /**
- * @file crypto/pem.c
+ * @file
  * @ingroup crypto
- * @brief 📄 PEM format encoding/decoding utilities for certificates and keys (adapted from BearSSL)
+ * @brief 📄 PEM format encoding/decoding utilities for certificates and keys
+ * (adapted from BearSSL)
  *
  * Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
  * Adapted for ascii-chat by Zachary Fogg <me@zfo.gg>
@@ -27,9 +28,14 @@
  * SOFTWARE.
  */
 
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/pem.h>
-#include <ascii-chat/asciichat_errno.h>
 
 #include <ascii-chat-deps/bearssl/inc/bearssl.h>
 #include <stdio.h>
@@ -38,45 +44,47 @@
 
 /* ========== VECTOR MACROS (from BearSSL tools) ========== */
 
-#define VECTOR(type)                                                                                                   \
-  struct {                                                                                                             \
-    type *buf;                                                                                                         \
-    size_t ptr, len;                                                                                                   \
+#define VECTOR(type)                                                           \
+  struct {                                                                     \
+    type *buf;                                                                 \
+    size_t ptr, len;                                                           \
   }
 
 // clang-format off
 #define VEC_INIT {0, 0, 0}
 // clang-format on
 
-#define VEC_CLEAR(vec)                                                                                                 \
-  do {                                                                                                                 \
-    SAFE_FREE((vec).buf);                                                                                              \
-    (vec).buf = NULL;                                                                                                  \
-    (vec).ptr = 0;                                                                                                     \
-    (vec).len = 0;                                                                                                     \
+#define VEC_CLEAR(vec)                                                         \
+  do {                                                                         \
+    SAFE_FREE((vec).buf);                                                      \
+    (vec).buf = NULL;                                                          \
+    (vec).ptr = 0;                                                             \
+    (vec).len = 0;                                                             \
   } while (0)
 
-#define VEC_CLEAREXT(vec, fun)                                                                                         \
-  do {                                                                                                                 \
-    size_t vec_tmp;                                                                                                    \
-    for (vec_tmp = 0; vec_tmp < (vec).ptr; vec_tmp++) {                                                                \
-      (fun)(&(vec).buf[vec_tmp]);                                                                                      \
-    }                                                                                                                  \
-    VEC_CLEAR(vec);                                                                                                    \
+#define VEC_CLEAREXT(vec, fun)                                                 \
+  do {                                                                         \
+    size_t vec_tmp;                                                            \
+    for (vec_tmp = 0; vec_tmp < (vec).ptr; vec_tmp++) {                        \
+      (fun)(&(vec).buf[vec_tmp]);                                              \
+    }                                                                          \
+    VEC_CLEAR(vec);                                                            \
   } while (0)
 
-#define VEC_ADD(vec, x)                                                                                                \
-  do {                                                                                                                 \
-    (vec).buf = vector_expand((vec).buf, sizeof *((vec).buf), &(vec).ptr, &(vec).len, 1);                              \
-    (vec).buf[(vec).ptr++] = (x);                                                                                      \
+#define VEC_ADD(vec, x)                                                        \
+  do {                                                                         \
+    (vec).buf = vector_expand((vec).buf, sizeof *((vec).buf), &(vec).ptr,      \
+                              &(vec).len, 1);                                  \
+    (vec).buf[(vec).ptr++] = (x);                                              \
   } while (0)
 
-#define VEC_ADDMANY(vec, xp, num)                                                                                      \
-  do {                                                                                                                 \
-    size_t vec_num = (num);                                                                                            \
-    (vec).buf = vector_expand((vec).buf, sizeof *((vec).buf), &(vec).ptr, &(vec).len, vec_num);                        \
-    memcpy((vec).buf + (vec).ptr, (xp), vec_num * sizeof *((vec).buf));                                                \
-    (vec).ptr += vec_num;                                                                                              \
+#define VEC_ADDMANY(vec, xp, num)                                              \
+  do {                                                                         \
+    size_t vec_num = (num);                                                    \
+    (vec).buf = vector_expand((vec).buf, sizeof *((vec).buf), &(vec).ptr,      \
+                              &(vec).len, vec_num);                            \
+    memcpy((vec).buf + (vec).ptr, (xp), vec_num * sizeof *((vec).buf));        \
+    (vec).ptr += vec_num;                                                      \
   } while (0)
 
 #define VEC_ELT(vec, idx) ((vec).buf[idx])
@@ -116,7 +124,8 @@ static char *xstrdup(const char *src) {
 
 /* ========== VECTOR EXPANSION (from BearSSL vector.c) ========== */
 
-static void *vector_expand(void *buf, size_t esize, size_t *ptr, size_t *len, size_t extra) {
+static void *vector_expand(void *buf, size_t esize, size_t *ptr, size_t *len,
+                           size_t extra) {
   size_t nlen;
   void *nbuf;
 
@@ -166,7 +175,7 @@ static int looks_like_DER(const unsigned char *buf, size_t len) {
     }
     len -= (size_t)fb;
     dlen = 0;
-    while (fb-- > 0) {
+    for (; fb > 0; --fb) {
       if (dlen > (len >> 8)) {
         return 0;
       }
@@ -306,7 +315,9 @@ static pem_object_t *decode_pem(const void *src, size_t len, size_t *num) {
  * Read certificates from memory buffer (PEM or DER format)
  * Returns array of br_x509_certificate, terminated by entry with NULL data
  */
-static br_x509_certificate *read_certificates_from_memory(const unsigned char *buf, size_t len, size_t *num) {
+static br_x509_certificate *
+read_certificates_from_memory(const unsigned char *buf, size_t len,
+                              size_t *num) {
   VECTOR(br_x509_certificate) cert_list = VEC_INIT;
   pem_object_t *pos;
   size_t u, num_pos;
@@ -335,7 +346,8 @@ static br_x509_certificate *read_certificates_from_memory(const unsigned char *b
   // Extract certificates
   for (u = 0; u < num_pos; u++) {
     // Windows CryptBinaryToStringA may append dashes to the name, so check for:
-    // "CERTIFICATE", "CERTIFICATE-----", "X509 CERTIFICATE", "X509 CERTIFICATE-----"
+    // "CERTIFICATE", "CERTIFICATE-----", "X509 CERTIFICATE", "X509
+    // CERTIFICATE-----"
     const char *name = pos[u].name;
     if (name) {
       // Strip trailing dashes for comparison
@@ -344,7 +356,8 @@ static br_x509_certificate *read_certificates_from_memory(const unsigned char *b
         name_len--;
       }
 
-      // Check if name matches CERTIFICATE or X509 CERTIFICATE (ignoring trailing dashes)
+      // Check if name matches CERTIFICATE or X509 CERTIFICATE (ignoring
+      // trailing dashes)
       if ((name_len == 11 && strncmp(name, "CERTIFICATE", 11) == 0) ||
           (name_len == 16 && strncmp(name, "X509 CERTIFICATE", 16) == 0)) {
         br_x509_certificate xc;
@@ -390,7 +403,9 @@ static void dn_append(void *ctx, const void *buf, size_t len) {
   VEC_ADDMANY(*(bvector *)ctx, buf, len);
 }
 
-static asciichat_error_t certificate_to_trust_anchor_inner(br_x509_trust_anchor *ta, br_x509_certificate *xc) {
+static asciichat_error_t
+certificate_to_trust_anchor_inner(br_x509_trust_anchor *ta,
+                                  br_x509_certificate *xc) {
   br_x509_decoder_context dc;
   bvector vdn = VEC_INIT;
   br_x509_pkey *pk;
@@ -400,7 +415,8 @@ static asciichat_error_t certificate_to_trust_anchor_inner(br_x509_trust_anchor 
   pk = br_x509_decoder_get_pkey(&dc);
   if (pk == NULL) {
     VEC_CLEAR(vdn);
-    return SET_ERRNO(ERROR_CRYPTO, "CA decoding failed with error %d", br_x509_decoder_last_error(&dc));
+    return SET_ERRNO(ERROR_CRYPTO, "CA decoding failed with error %d",
+                     br_x509_decoder_last_error(&dc));
   }
 
   ta->dn.data = VEC_TOARRAY(vdn);
@@ -427,7 +443,8 @@ static asciichat_error_t certificate_to_trust_anchor_inner(br_x509_trust_anchor 
     break;
   default:
     xfree(ta->dn.data);
-    return SET_ERRNO(ERROR_CRYPTO, "Unsupported public key type in CA certificate");
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "Unsupported public key type in CA certificate");
   }
 
   return ASCIICHAT_OK;
@@ -454,7 +471,9 @@ void free_ta_contents(br_x509_trust_anchor *ta) {
 
 /* ========== PUBLIC API ========== */
 
-size_t read_trust_anchors_from_memory(anchor_list *dst, const unsigned char *pem_data, size_t pem_len) {
+size_t read_trust_anchors_from_memory(anchor_list *dst,
+                                      const unsigned char *pem_data,
+                                      size_t pem_len) {
   br_x509_certificate *xcs;
   anchor_list tas = VEC_INIT;
   size_t u, num;
@@ -480,3 +499,5 @@ size_t read_trust_anchors_from_memory(anchor_list *dst, const unsigned char *pem
   free_certificates(xcs, num);
   return num;
 }
+
+/** @} */

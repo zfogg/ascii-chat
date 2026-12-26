@@ -1,6 +1,8 @@
 /**
- * @file main_wasm.c
- * @brief WASM entry point that initializes the module without running a blocking loop
+ * @file
+ * @ingroup wasm_bindings
+ * @brief WASM entry point that initializes the module without running a
+ * blocking loop
  *
  * IMPORTANT: Do NOT call mirror_main() or client_main()!
  * Those functions implement terminal-based rendering with blocking main loops

@@ -134,6 +134,16 @@
  *
  * This is for minimalism lovers and performance purists.
  *
+ * @subsection palette_braille Braille Palette
+ *
+ * Use \c --palette=braille with either \c --renderer=luminance or
+ * \c --renderer=glyph. Braille requires UTF-8 output.
+ *
+ * Luminance uses a nine-entry ramp with one representative at each dot
+ * count, from blank to eight dots. Glyph matching uses 83 shapes grouped
+ * by dot count. It compares their coverage with the source image using
+ * the same scoring as printable ASCII and block glyphs.
+ *
  * @subsection palette_cool Cool Palette
  *
  * The Cool palette is another UTF-8 option that uses ascending block characters

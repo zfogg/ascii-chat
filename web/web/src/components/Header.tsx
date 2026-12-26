@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { ModeInstructions, type InstructionMode } from "./ModeInstructions";
 import { Link } from "@ascii-chat/shared/components/Link";
+import { useState } from "react";
+import { type InstructionMode, ModeInstructions } from "./ModeInstructions";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -67,21 +67,23 @@ export function Header() {
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              {mobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
+              {mobileMenuOpen
+                ? (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                )
+                : (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                )}
             </svg>
           </button>
         </div>

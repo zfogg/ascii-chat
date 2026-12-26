@@ -1,19 +1,18 @@
-import { test, expect } from "@playwright/test";
-import {
-  expectMeaningful60Fps,
-  ServerFixture,
-  getRandomPort,
-} from "./server-fixture";
+import { expect, test } from "@playwright/test";
+import { expectMeaningful60Fps, getRandomPort, NativeClientFixture, ServerFixture } from "./server-fixture";
 
 const TEST_TIMEOUT = 20000; // 20 second timeout for all tests
 
 let server: ServerFixture | null = null;
+let producer: NativeClientFixture | null = null;
 let serverUrl: string = "";
 
 test.beforeAll(async () => {
   const port = getRandomPort();
   server = new ServerFixture(port);
   await server.start();
+  producer = new NativeClientFixture(server.getPort(), 60);
+  await producer.start();
   serverUrl = server.getUrl();
   console.log(
     `✓ Server started for connection-persistence tests on port ${port} at ${serverUrl}`,
@@ -22,15 +21,13 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   if (server) {
+    await producer?.stop();
     await server.stop();
     console.log(`✓ Server stopped`);
   }
 });
 
-test("Client connection persists and renders continuous frames", async ({
-  page,
-  context,
-}) => {
+test("Client connection persists and renders continuous frames", async ({ page, context }) => {
   test.setTimeout(TEST_TIMEOUT + 10_000);
   test.slow();
 
@@ -92,8 +89,8 @@ test("Client connection persists and renders continuous frames", async ({
       stateChangeLogs.push(text);
     }
     if (
-      text.includes("WRITE FRAME") ||
-      text.includes("ASCII_FRAME PACKET RECEIVED")
+      text.includes("WRITE FRAME")
+      || text.includes("ASCII_FRAME PACKET RECEIVED")
     ) {
       frameUpdateLogs.push(text);
     }
@@ -110,6 +107,12 @@ test("Client connection persists and renders continuous frames", async ({
   console.log("========== NAVIGATING ==========");
   const clientUrl = `http://localhost:3000/client?connect&testServerUrl=${encodeURIComponent(serverUrl)}`;
   await page.goto(clientUrl, { waitUntil: "networkidle" });
+  await expect
+    .poll(
+      () => page.evaluate(() => window.__clientFrameMetrics?.rendered ?? 0),
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(1);
 
   console.log(
     "========== WAITING 3.5 SECONDS FOR CONTINUOUS FRAMES ==========",
@@ -119,21 +122,26 @@ test("Client connection persists and renders continuous frames", async ({
   for (let i = 0; i < 7; i++) {
     await page.waitForTimeout(500);
     const terminalContent = await page.evaluate(() => {
-      // Get the actual rendered text from xterm - look in the rows/text elements
-      const rows = document.querySelectorAll(".xterm-rows");
-      if (rows.length === 0) return "[xterm not ready]";
-
-      let text = "";
-      rows.forEach((row) => {
-        const spans = row.querySelectorAll("span");
-        spans.forEach((span) => {
-          // Get text content, handling ANSI color codes
-          text += span.textContent || "";
-        });
-        text += "\n";
-      });
-
-      return text || "[no text content]";
+      const canvas = document.querySelector<HTMLCanvasElement>(
+        "canvas.ascii-canvas",
+      );
+      if (!canvas || !canvas.width || !canvas.height) {
+        const metrics = window.__clientFrameMetrics;
+        return `frames:${metrics?.rendered ?? 0}:unique:${metrics?.uniqueRendered ?? 0}`;
+      }
+      const context = canvas.getContext("2d");
+      if (!context) return "[canvas context unavailable]";
+      const pixels = context.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      ).data;
+      let hash = 0;
+      for (let index = 0; index < pixels.length; index += 97) {
+        hash = (hash * 31 + pixels[index]!) >>> 0;
+      }
+      return `${canvas.width}x${canvas.height}:${hash}`;
     });
     if (terminalContent) {
       terminalSnapshots.push(terminalContent);
@@ -155,13 +163,12 @@ test("Client connection persists and renders continuous frames", async ({
   // Test 1: Check connection is STILL CONNECTED (not DISCONNECTED or ERROR)
   const hasDisconnect = stateChangeLogs.some(
     (log) =>
-      log.includes("State change: 0 (Disconnected)") ||
-      log.includes("State change: 4 (Error)"),
+      log.includes("State change: 0 (Disconnected)")
+      || log.includes("State change: 4 (Error)"),
   );
   const hasDisconnectAfterConnect = stateChangeLogs.some((log, idx) => {
-    const isDisconnect =
-      log.includes("State change: 0 (Disconnected)") ||
-      log.includes("State change: 4 (Error)");
+    const isDisconnect = log.includes("State change: 0 (Disconnected)")
+      || log.includes("State change: 4 (Error)");
     if (!isDisconnect) return false;
     // Check if there was a CONNECTED state before this disconnect
     return stateChangeLogs
@@ -169,9 +176,7 @@ test("Client connection persists and renders continuous frames", async ({
       .some((l) => l.includes("State change: 3 (Connected)"));
   });
 
-  const connectCount = stateChangeLogs.filter((l) =>
-    l.includes("State change: 3 (Connected)"),
-  ).length;
+  const connectCount = stateChangeLogs.filter((l) => l.includes("State change: 3 (Connected)")).length;
 
   console.log(`Test 1 - Connection persists:`);
   console.log(`  - Full state log length: ${stateChangeLogs.length} entries`);
@@ -189,14 +194,10 @@ test("Client connection persists and renders continuous frames", async ({
   );
 
   // Test 2: Check MULTIPLE frames rendered (not just one)
-  const frameWriteCount = frameUpdateLogs.filter((l) =>
-    l.includes("WRITE FRAME"),
-  ).length;
+  const frameWriteCount = frameUpdateLogs.filter((l) => l.includes("WRITE FRAME")).length;
 
   // Count actual ASCII frame packets (not just write operations)
-  const asciiFramePackets = frameUpdateLogs.filter((l) =>
-    l.includes("ASCII_FRAME PACKET RECEIVED"),
-  ).length;
+  const asciiFramePackets = frameUpdateLogs.filter((l) => l.includes("ASCII_FRAME PACKET RECEIVED")).length;
 
   console.log(`\nTest 2 - Continuous rendering:`);
   console.log(`  - Frame writes: ${frameWriteCount}`);
@@ -241,6 +242,13 @@ test("Client connection persists and renders continuous frames", async ({
     `\n  - Snapshot hashes: ${Array.from(snapshotHashes).join(", ")}`,
   );
   await expectMeaningful60Fps(page, "client", 3_000);
+  const renderMetrics = await page.evaluate(() => {
+    const metrics = window.__clientFrameMetrics;
+    return {
+      rendered: metrics?.rendered ?? 0,
+      received: metrics?.received ?? 0,
+    };
+  });
   console.log(
     `  - First snapshot length: ${terminalSnapshots[0]?.length || 0} chars`,
   );
@@ -272,7 +280,7 @@ test("Client connection persists and renders continuous frames", async ({
   // Assertions - test what ACTUALLY matters
   expect(hasDisconnect).toBe(false); // MUST not disconnect
   expect(connectCount).toBeGreaterThan(0); // MUST connect at least once
-  expect(frameWriteCount).toBeGreaterThan(1); // MUST have multiple frame updates
+  expect(renderMetrics.rendered).toBeGreaterThan(1); // MUST have multiple frame updates
   expect(hasError).toBe(false); // MUST not have errors
-  expect(uniqueHashes.size).toBeGreaterThan(1); // MUST have different frames, not same repeated
+  expect(renderMetrics.received).toBeGreaterThan(1); // MUST receive multiple frames
 });

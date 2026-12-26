@@ -1,4 +1,5 @@
 import { Button, Heading, Link, PreCode } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/utils";
 
 export default function PublicKeysSection({
   sshKey,
@@ -22,29 +23,27 @@ export default function PublicKeysSection({
         🔑 Public Keys
       </Heading>
       <p className="leading-relaxed mb-4 text-base md:text-lg">
-        These Ed25519 public keys verify the identity of the official ACDS
-        server at the endpoints listed in the{" "}
+        These Ed25519 public keys verify the identity of the official ACDS server at the endpoints listed in the{" "}
         <Link href="#official-acds-infrastructure">
           Official ACDS Infrastructure
         </Link>{" "}
-        section. The ascii-chat client automatically downloads and trusts these
-        keys, establishing a secure connection to the ACDS server without
-        requiring manual verification. You may also download and verify these
-        keys yourself if preferred.
+        section. The ascii-chat client automatically downloads and trusts these keys, establishing a secure connection
+        to the ACDS server without requiring manual verification. You may also download and verify these keys yourself
+        if preferred.
       </p>
       <p className="leading-relaxed mb-4 text-base md:text-lg">
         Keys are available at:
       </p>
       <ul className="leading-relaxed ml-0 pl-4 space-y-2">
         <li>
-          <Link href="/key.pub">
-            <code className="bg-gray-800 px-1 rounded">{baseUrl}/key.pub</code>
+          <Link href={service.sshKeyPath}>
+            <code className="bg-gray-800 px-1 rounded">{baseUrl}{service.sshKeyPath}</code>
           </Link>{" "}
           (SSH)
         </li>
         <li>
-          <Link href="/key.gpg">
-            <code className="bg-gray-800 px-1 rounded">{baseUrl}/key.gpg</code>
+          <Link href={service.gpgKeyPath}>
+            <code className="bg-gray-800 px-1 rounded">{baseUrl}{service.gpgKeyPath}</code>
           </Link>{" "}
           (GPG)
         </li>
@@ -60,8 +59,8 @@ export default function PublicKeysSection({
         <strong>Fingerprint:</strong>
       </p>
       <PreCode>
-        {sshFingerprint ||
-          (sshKey ? "..." : "(set SSH_PUBLIC_KEY env var at build time)")}
+        {sshFingerprint
+          || (sshKey ? "..." : "(set SSH_PUBLIC_KEY env var at build time)")}
       </PreCode>
       <p className="leading-relaxed mb-2 text-base md:text-lg">
         <strong>Public Key:</strong>
@@ -71,7 +70,7 @@ export default function PublicKeysSection({
       </PreCode>
       <Button
         variant="secondary"
-        href="/key.pub"
+        href={service.sshKeyPath}
         download
         className="inline-block mt-2 mb-4"
       >
@@ -88,8 +87,8 @@ export default function PublicKeysSection({
         <strong>Fingerprint:</strong>
       </p>
       <PreCode>
-        {gpgFingerprint ||
-          (gpgKey ? "..." : "(set GPG_PUBLIC_KEY env var at build time)")}
+        {gpgFingerprint
+          || (gpgKey ? "..." : "(set GPG_PUBLIC_KEY env var at build time)")}
       </PreCode>
       <p className="leading-relaxed mb-2 text-base md:text-lg">
         <strong>Public Key:</strong>
@@ -99,7 +98,7 @@ export default function PublicKeysSection({
       </PreCode>
       <Button
         variant="secondary"
-        href="/key.gpg"
+        href={service.gpgKeyPath}
         download
         className="inline-block mt-2 mb-4"
       >

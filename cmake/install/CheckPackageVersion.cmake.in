@@ -1,0 +1,18 @@
+# CMake configures filenames and package metadata before the version header
+# can be refreshed by a regular incremental build.
+set(version_header [==[@CMAKE_BINARY_DIR@/generated/ascii-chat/version.h]==])
+if(NOT EXISTS "${version_header}")
+  message(FATAL_ERROR "Build ascii-chat before installing or packaging it.")
+endif()
+file(READ "${version_header}" version)
+foreach(kind IN ITEMS ASCII_CHAT_VERSION_STRING ASCIICHAT_LIB_VERSION)
+  if(kind STREQUAL "ASCII_CHAT_VERSION_STRING")
+    set(expected [==[@PROJECT_VERSION@]==])
+  else()
+    set(expected [==[@ASCIICHAT_LIB_VERSION@]==])
+  endif()
+  string(REGEX MATCH "#define ${kind} \"([^\"]+)\"" match "${version}")
+  if(NOT match OR NOT CMAKE_MATCH_1 STREQUAL expected)
+    message(FATAL_ERROR "The built ${kind} (${CMAKE_MATCH_1}) differs from the configured package version (${expected}). Reconfigure this build directory with the intended tags or overrides, then rebuild and package.")
+  endif()
+endforeach()

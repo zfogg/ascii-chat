@@ -94,13 +94,13 @@
  * cmake --preset default -B build -DBUILD_TESTS=ON
  * cmake --build build --target test-network-vectors
  * ctest --test-dir build -R '^network-vectors$' --output-on-failure
- * uv run --project tests/ascii_chat_tests --frozen python tests/benchmarks/network_copy_benchmark.py \
+ * uv run --frozen python tests/benchmarks/network_copy_benchmark.py \
  *   build/bin/test-network-vectors --runs 3 --output network-results.json
  * ```
  *
  * On Windows use `python` and the `.exe` binary. CTest configures vcpkg DLL paths;
  * direct benchmark invocation also needs the dependency DLL directories on `PATH`.
- * The test does not require Criterion and links the production library.
+ * The test does not require Catch2 and links the production library.
  *
  * The suite verifies CRC continuity, empty slices, length rejection, short writes,
  * blocked-peer deadlines, malformed headers/CRCs, partial-header disconnects,

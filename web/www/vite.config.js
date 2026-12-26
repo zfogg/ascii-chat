@@ -1,18 +1,21 @@
-import { defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
-import sitemap from "vite-plugin-sitemap";
 import { execFileSync, execSync } from "child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "fs";
 import { createHash } from "node:crypto";
 import path from "path";
 import { fileURLToPath } from "url";
+import sitemap from "vite-plugin-sitemap";
+import { defaultClientConditions, defineConfig } from "vite-plus";
+import { service } from "../packages/shared/src/service.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-execFileSync(
-  process.execPath,
-  [path.resolve(__dirname, "../web/scripts/wasm-build.mjs"), "--publish-only"],
-  { stdio: "inherit" },
-);
+if (process.env.ASCII_CHAT_WASM_PREPARED !== "1") {
+  execFileSync(
+    process.execPath,
+    [path.resolve(__dirname, "../web/scripts/wasm-build.mjs"), "--publish-only"],
+    { stdio: "inherit" },
+  );
+}
 const wasmDirectory = path.resolve(__dirname, "../web/src/wasm/dist");
 const wasmVersion = createHash("sha256")
   .update(readFileSync(path.join(wasmDirectory, "manifest.json")))
@@ -37,7 +40,7 @@ const getCommitSha = () => {
 
   // Fall back to git command for local development
   try {
-    return execSync("git rev-parse HEAD").toString().trim();
+    return process.env.ASCII_CHAT_BUILD_COMMIT || execSync("git rev-parse HEAD").toString().trim();
   } catch {
     return "unknown";
   }
@@ -57,16 +60,9 @@ export default defineConfig({
     __WASM_ASSET_BASE__: JSON.stringify(`/wasm/${wasmVersion}/`),
   },
   resolve: {
+    conditions: ["ascii-chat-source", ...defaultClientConditions],
     alias: {
-      "ascii-chat": path.resolve(
-        __dirname,
-        "../../src/web/renderer/src/index.ts",
-      ),
       "@ascii-chat/shared": path.resolve(__dirname, "../packages/shared/src"),
-      "mirror-wasm-factory": path.resolve(
-        __dirname,
-        "../web/src/wasm/dist/mirror.js",
-      ),
     },
     extensions: [".ts", ".tsx", ".js", ".jsx"],
     dedupe: ["react", "react-dom"],
@@ -106,11 +102,11 @@ export default defineConfig({
       name: "ensure-outdir",
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
-          const pathname = new URL(request.url || "/", "http://localhost")
-            .pathname;
+          const pathname = new URL(request.url || "/", "http://localhost").pathname;
           const name = pathname.replace(/^\/wasm\/(?:[a-f0-9]{32}\/)?/, "");
-          if (!pathname.startsWith("/wasm/") || !wasmFiles.includes(name))
+          if (!pathname.startsWith("/wasm/") || !wasmFiles.includes(name)) {
             return next();
+          }
           response.setHeader(
             "Content-Type",
             name.endsWith(".wasm") ? "application/wasm" : "text/javascript",
@@ -121,16 +117,15 @@ export default defineConfig({
       closeBundle() {
         for (const destination of ["dist/wasm", `dist/wasm/${wasmVersion}`]) {
           mkdirSync(destination, { recursive: true });
-          for (const name of wasmFiles)
-            copyFileSync(
-              path.join(wasmDirectory, name),
-              path.join(destination, name),
-            );
+          for (const name of wasmFiles) {
+            copyFileSync(path.join(wasmDirectory, name), path.join(destination, name));
+          }
         }
       },
     },
     sitemap({
-      hostname: "https://ascii-chat.com",
+      hostname: service.projectHomepage,
+      lastmod: process.env.ASCII_CHAT_BUILD_DATE ? new Date(process.env.ASCII_CHAT_BUILD_DATE) : undefined,
       dynamicRoutes: [
         "/crypto",
         "/man",
@@ -142,6 +137,7 @@ export default defineConfig({
         "/docs/snapshot",
         "/docs/network",
         "/docs/media",
+        "/docs/http-server",
         "/docs/mcp",
         "/docs/architecture",
       ],
@@ -153,24 +149,18 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           // React core — tiny, needed immediately
-          if (
-            id.includes("node_modules/react/") ||
-            id.includes("node_modules/react-dom/")
-          ) {
+          if (id.includes("node_modules/react/") || id.includes("node_modules/react-dom/")) {
             return "vendor-react";
           }
           // React Router — only needed when routing activates
-          if (
-            id.includes("node_modules/react-router") ||
-            id.includes("node_modules/@remix-run")
-          ) {
+          if (id.includes("node_modules/react-router") || id.includes("node_modules/@remix-run")) {
             return "vendor-router";
           }
           // react-helmet-async — small, used on every page
           if (
-            id.includes("node_modules/react-helmet-async") ||
-            id.includes("node_modules/react-fast-compare") ||
-            id.includes("node_modules/invariant")
+            id.includes("node_modules/react-helmet-async")
+            || id.includes("node_modules/react-fast-compare")
+            || id.includes("node_modules/invariant")
           ) {
             return "vendor-helmet";
           }

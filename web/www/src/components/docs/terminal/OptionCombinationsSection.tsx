@@ -18,8 +18,7 @@ export default function OptionCombinationsSection() {
               half-block Requires UTF-8
             </Heading>
             <p className="text-gray-300 text-sm">
-              <strong>Combination:</strong>{" "}
-              <code>--render-mode half-block</code> + <code>--utf8 true</code>
+              <strong>Combination:</strong> <code>--render-mode half-block</code> + <code>--utf8 true</code>
             </p>
           </div>
 

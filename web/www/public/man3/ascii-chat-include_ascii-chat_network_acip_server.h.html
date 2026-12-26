@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>server.h(3)</title>
   </head>
@@ -84,8 +84,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>acip_server_receive_and_dispatch</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, void *client_ctx, const
             <b>acip_server_callbacks_t</b> *callbacks)
             <br />
@@ -94,30 +93,26 @@
             *workspace)
             <br />
             <b>asciichat_error_t</b> <b>acip_send_ascii_frame</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>acip_frame_workspace_t</b> *workspace, const char
             *frame_data, size_t frame_size, <b>uint32_t</b> width,
             <b>uint32_t</b>
             height, const char *client_id)
             <br />
             <b>asciichat_error_t</b> <b>acip_send_ascii_frame_contract</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>acip_frame_workspace_t</b> *workspace, const char
             *text, size_t length, <b>uint32_t</b> width, <b>uint32_t</b> height,
             const <b>acip_render_settings_t</b> *settings,
             <b>uint32_t</b> effects, const char *client_id)
             <br />
             <b>asciichat_error_t</b> <b>acip_send_clear_console</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             Send clear console command to client (server &#x2192; client).
             <b>asciichat_error_t</b> <b>acip_send_server_state</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>server_state_packet_t</b>
             *state)
             <br />
@@ -129,8 +124,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">ACIP server-side protocol API.</p>
         <p class="Pp">
@@ -153,15 +147,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_acip_frame_workspace_destroy_(">
             <a class="permalink" href="#void_acip_frame_workspace_destroy_("
-              >void acip_frame_workspace_destroy (<b>acip_frame_workspace_t</b>
-              * workspace)</a
-            >
+            >void acip_frame_workspace_destroy (<b>acip_frame_workspace_t</b>
+              * workspace)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>288</b> of file
@@ -189,8 +181,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_ascii_frame (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>acip_frame_workspace_t</b> * workspace, const char *
             frame_data, size_t frame_size, <b>uint32_t</b> width,
             <b>uint32_t</b> height, const char * client_id)
@@ -218,8 +209,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_ascii_frame_contract (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>acip_frame_workspace_t</b> * workspace, const char *
             text, size_t length, <b>uint32_t</b> width, <b>uint32_t</b> height,
             const <b>acip_render_settings_t</b> * settings,
@@ -320,8 +310,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_clear_console (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport)
           </h2>
           <p class="Pp">
@@ -362,8 +351,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_server_state (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>server_state_packet_t</b> * state)
           </h2>
           <p class="Pp">
@@ -411,8 +399,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_server_receive_and_dispatch (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, void * client_ctx, const
             <b>acip_server_callbacks_t</b> * callbacks)
           </h2>

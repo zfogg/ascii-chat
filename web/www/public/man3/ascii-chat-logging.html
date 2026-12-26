@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>logging(3)</title>
   </head>
@@ -170,8 +170,7 @@
             16384
             <br />
             #define <b>LOG_TERMINAL_ENTRY_BUFFER_SIZE</b> (<b
-              >LOG_HEADER_BUFFER_SIZE</b
-            >
+            >LOG_HEADER_BUFFER_SIZE</b>
             + <b>LOG_TERMINAL_BUFFER_SIZE</b>)
             <br />
             #define <b>log_colored_msg</b>(level, colored_message,
@@ -357,14 +356,12 @@
             (void)
             <br />
             Manually truncate large log files. void <b>log_msg</b> (<b
-              >log_level_t</b
-            >
+            >log_level_t</b>
             level, const char *file, int line, const char *func, const char
             *fmt,...)
             <br />
             Log a message at a specific level. void <b>log_terminal_msg</b> (<b
-              >log_level_t</b
-            >
+            >log_level_t</b>
             level, const char *file, int line, const char *func, const char
             *fmt,...)
             <br />
@@ -541,8 +538,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4DD; Logging API with multiple log levels and terminal output
@@ -619,8 +615,7 @@
       <section class="Sh">
         <h1 class="Sh" id="System_Architecture">
           <a class="permalink" href="#System_Architecture"
-            >System Architecture</a
-          >
+          >System Architecture</a>
         </h1>
         <p class="Pp">The logging system is organized into modular layers:</p>
         <p class="Pp"></p>
@@ -677,12 +672,10 @@
             LOG_COMPILE_LEVEL=<b>LOG_DEV</b><b> to keep them.</b>
           </li>
           <li>
-            <b>INFO/WARN</b> use <b>log_info_every()</b><b> and </b
-            ><b>log_warn_every()</b
-            ><b>
+            <b>INFO/WARN</b> use <b>log_info_every()</b><b> and </b><b
+            >log_warn_every()</b><b>
               for high-frequency paths (video/audio loops) to avoid log spam
-              while maintaining visibility.</b
-            >
+              while maintaining visibility.</b>
           </li>
           <li>
             <b>ERROR/FATAL</b> go to stderr; others go to stdout (unless
@@ -747,20 +740,18 @@ log_set_format(&quot;[%time(%H:%M:%S.%microseconds)] %file_relative:%line %messa
           <li>nanoseconds - Nanosecond component of timestamp</li>
         </ul>
         <p class="Pp">
-          <b>Console-only formatting:</b> By passing console_only=<b>true</b
-          ><b> to </b><b>log_set_format()</b
-          ><b
-            >, the custom format applies only to terminal output. File logging
-            uses the default format, which is useful for preserving readable
-            logs while having fancy terminal colors.</b
-          >
+          <b>Console-only formatting:</b> By passing console_only=<b>true</b><b>
+            to
+          </b><b>log_set_format()</b><b>, the custom format applies only to
+            terminal output. File logging uses the default format, which is
+            useful for preserving readable logs while having fancy terminal
+            colors.</b>
         </p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Log_Filtering_with_Grep">
           <a class="permalink" href="#Log_Filtering_with_Grep"
-            >Log Filtering with Grep</a
-          >
+          >Log Filtering with Grep</a>
         </h1>
         <p class="Pp">
           The filtering system uses PCRE2 regex to dynamically filter log
@@ -860,8 +851,7 @@ log_unlock_terminal(prev);             // Unlock and flush buffered logs
       <section class="Sh">
         <h1 class="Sh" id="Performance_Characteristics">
           <a class="permalink" href="#Performance_Characteristics"
-            >Performance Characteristics</a
-          >
+          >Performance Characteristics</a>
         </h1>
         <p class="Pp">
           The logging system is designed for low-latency, high-throughput
@@ -922,8 +912,7 @@ log_info_once(&quot;Client connected from %s&quot;, client_address);
       <section class="Sh">
         <h1 class="Sh" id="Appropriate_Use_Cases">
           <a class="permalink" href="#Appropriate_Use_Cases"
-            >Appropriate Use Cases</a
-          >
+          >Appropriate Use Cases</a>
         </h1>
         <p class="Pp"><b>Good use cases for logging:</b></p>
         <ul class="Bl-bullet">
@@ -966,13 +955,12 @@ void process_frame(void) {
       <section class="Sh">
         <h1 class="Sh" id="Error_Handling_in_Logs">
           <a class="permalink" href="#Error_Handling_in_Logs"
-            >Error Handling in Logs</a
-          >
+          >Error Handling in Logs</a>
         </h1>
         <p class="Pp">
           The logging system integrates with the application's error tracking
-          system. For critical failures, use <b>SET_ERRNO()</b
-          ><b> to capture error context:</b>
+          system. For critical failures, use <b>SET_ERRNO()</b><b>
+            to capture error context:</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
@@ -995,8 +983,7 @@ if (result != ASCIICHAT_OK) {
       <section class="Sh">
         <h1 class="Sh" id="Initialization_and_Shutdown">
           <a class="permalink" href="#Initialization_and_Shutdown"
-            >Initialization and Shutdown</a
-          >
+          >Initialization and Shutdown</a>
         </h1>
         <p class="Pp"><b>Standard initialization (debug mode):</b></p>
         <p class="Pp"></p>
@@ -1054,12 +1041,12 @@ log_destroy();
             <b></b><b>log_msg()</b><b></b><b> - Safe to call from any thread</b>
           </li>
           <li>
-            <b></b><b>log_set_level()</b><b></b
-            ><b> - Safe to call while logging active</b>
+            <b></b><b>log_set_level()</b><b></b><b>
+              - Safe to call while logging active</b>
           </li>
           <li>
-            <b></b><b>log_lock_terminal()</b><b></b
-            ><b> - Safe for nested calls</b>
+            <b></b><b>log_lock_terminal()</b><b></b><b>
+              - Safe for nested calls</b>
           </li>
           <li>
             <b>Rate-limited macros</b> - Atomic operations ensure correctness
@@ -1080,8 +1067,7 @@ log_info(&quot;Received %d bytes&quot;, packet_size);  // Buffered during lock
       <section class="Sh">
         <h1 class="Sh" id="Debugging_with_Logs">
           <a class="permalink" href="#Debugging_with_Logs"
-            >Debugging with Logs</a
-          >
+          >Debugging with Logs</a>
         </h1>
         <p class="Pp"><b>Enable verbose logging:</b></p>
         <p class="Pp"></p>
@@ -1166,14 +1152,12 @@ log_net_message(server_socket, crypto_ctx, LOG_INFO, REMOTE_LOG_OUTBOUND,
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_DEFAULT_LOG_LEVEL___">
-            <a class="permalink" href="#_define_DEFAULT_LOG_LEVEL___"
-              >#define DEFAULT_LOG_LEVEL <b>LOG_DEBUG</b></a
-            >
+            <a class="permalink" href="#_define_DEFAULT_LOG_LEVEL___">#define
+              DEFAULT_LOG_LEVEL <b>LOG_DEBUG</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -1189,12 +1173,11 @@ log_net_message(server_socket, crypto_ctx, LOG_INFO, REMOTE_LOG_OUTBOUND,
         <section class="Ss">
           <h2 class="Ss" id="_define_log_as(_level,__">
             <a class="permalink" href="#_define_log_as(_level,__"
-              >#define log_as( level, ...)</a
-            >
+            >#define log_as( level, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_msg(level, __FILE__, __LINE__, __func__, __VA_ARGS__)</pre>
           <pre></pre>
@@ -1212,9 +1195,8 @@ log_net_message(server_socket, crypto_ctx, LOG_INFO, REMOTE_LOG_OUTBOUND,
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_ATOMIC_UINT64___">
-            <a class="permalink" href="#_define_LOG_ATOMIC_UINT64___"
-              >#define LOG_ATOMIC_UINT64 <b>atomic_t</b></a
-            >
+            <a class="permalink" href="#_define_LOG_ATOMIC_UINT64___">#define
+              LOG_ATOMIC_UINT64 <b>atomic_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -1226,12 +1208,11 @@ log_net_message(server_socket, crypto_ctx, LOG_INFO, REMOTE_LOG_OUTBOUND,
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_ATOMIC_UINT64_INIT(_val)">
             <a class="permalink" href="#_define_LOG_ATOMIC_UINT64_INIT(_val)"
-              >#define LOG_ATOMIC_UINT64_INIT( val)</a
-            >
+            >#define LOG_ATOMIC_UINT64_INIT( val)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>{.impl = (uint64_t)0,                                                                                                \
 <br/>
@@ -1259,12 +1240,11 @@ log_net_message(server_socket, crypto_ctx, LOG_INFO, REMOTE_LOG_OUTBOUND,
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_BIT(_n)">
             <a class="permalink" href="#_define_LOG_BIT(_n)"
-              >#define LOG_BIT( n)</a
-            >
+            >#define LOG_BIT( n)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/types.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/types.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>(1ULL &lt;&lt; (n))</pre>
           <pre></pre>
@@ -1280,12 +1260,11 @@ log_net_message(server_socket, crypto_ctx, LOG_INFO, REMOTE_LOG_OUTBOUND,
             <a
               class="permalink"
               href="#_define_LOG_CLIENT_IMPL(_client,__level,__fmt,__"
-              >#define LOG_CLIENT_IMPL( client, level, fmt, ...)</a
-            >
+            >#define LOG_CLIENT_IMPL( client, level, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -1311,13 +1290,11 @@ log_net_message(server_socket, crypto_ctx, LOG_INFO, REMOTE_LOG_OUTBOUND,
             <a
               class="permalink"
               href="#_define_log_colored_msg(_level,__colored_message,__plain_message)"
-              >#define log_colored_msg( level, colored_message,
-              plain_message)</a
-            >
+            >#define log_colored_msg( level, colored_message, plain_message)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>
 log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (plain_message))</pre>
@@ -1331,12 +1308,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_debug(_">
             <a class="permalink" href="#_define_log_debug(_"
-              >#define log_debug( ...)</a
-            >
+            >#define log_debug( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_only(LOG_BIT(LOG_DEBUG), LOG_DEBUG, __VA_ARGS__)</pre>
           <pre></pre>
@@ -1574,12 +1550,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_debug_client(_client,__fmt,__"
-              >#define log_debug_client( client, fmt, ...)</a
-            >
+            >#define log_debug_client( client, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_CLIENT_IMPL(client, LOG_DEBUG, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -1594,12 +1569,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_debug_server(_transport,__fmt,__"
-              >#define log_debug_server( transport, fmt, ...)</a
-            >
+            >#define log_debug_server( transport, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_SERVER_IMPL(transport, LOG_DEBUG, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -1612,12 +1586,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_dev(_">
             <a class="permalink" href="#_define_log_dev(_"
-              >#define log_dev( ...)</a
-            >
+            >#define log_dev( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_only(LOG_BIT(LOG_DEV), LOG_DEV, __VA_ARGS__)</pre>
           <pre></pre>
@@ -1667,12 +1640,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_error(_">
             <a class="permalink" href="#_define_log_error(_"
-              >#define log_error( ...)</a
-            >
+            >#define log_error( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_only(LOG_BIT(LOG_ERROR), LOG_ERROR, __VA_ARGS__)</pre>
           <pre></pre>
@@ -1799,12 +1771,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_error_client(_client,__fmt,__"
-              >#define log_error_client( client, fmt, ...)</a
-            >
+            >#define log_error_client( client, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_CLIENT_IMPL(client, LOG_ERROR, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -1819,12 +1790,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_error_server(_transport,__fmt,__"
-              >#define log_error_server( transport, fmt, ...)</a
-            >
+            >#define log_error_server( transport, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_SERVER_IMPL(transport, LOG_ERROR, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -1842,12 +1812,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_every(_log_level,__interval_us,__fmt,__"
-              >#define log_every( log_level, interval_us, fmt, ...)</a
-            >
+            >#define log_every( log_level, interval_us, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -1903,12 +1872,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_fatal(_">
             <a class="permalink" href="#_define_log_fatal(_"
-              >#define log_fatal( ...)</a
-            >
+            >#define log_fatal( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_only(LOG_BIT(LOG_FATAL), LOG_FATAL, __VA_ARGS__)</pre>
           <pre></pre>
@@ -1938,12 +1906,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_fatal_client(_client,__fmt,__"
-              >#define log_fatal_client( client, fmt, ...)</a
-            >
+            >#define log_fatal_client( client, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_CLIENT_IMPL(client, LOG_FATAL, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -1958,12 +1925,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_fatal_server(_transport,__fmt,__"
-              >#define log_fatal_server( transport, fmt, ...)</a
-            >
+            >#define log_fatal_server( transport, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_SERVER_IMPL(transport, LOG_FATAL, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -1976,12 +1942,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_file(_">
             <a class="permalink" href="#_define_log_file(_"
-              >#define log_file( ...)</a
-            >
+            >#define log_file( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_file_msg(__VA_ARGS__)</pre>
           <pre></pre>
@@ -2003,8 +1968,7 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_HEADER_BUFFER_SIZE___512">
             <a class="permalink" href="#_define_LOG_HEADER_BUFFER_SIZE___512"
-              >#define LOG_HEADER_BUFFER_SIZE 512</a
-            >
+            >#define LOG_HEADER_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2022,12 +1986,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_info(_">
             <a class="permalink" href="#_define_log_info(_"
-              >#define log_info( ...)</a
-            >
+            >#define log_info( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_only(LOG_BIT(LOG_INFO), LOG_INFO, __VA_ARGS__)</pre>
           <pre></pre>
@@ -2136,12 +2099,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_info_client(_client,__fmt,__"
-              >#define log_info_client( client, fmt, ...)</a
-            >
+            >#define log_info_client( client, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_CLIENT_IMPL(client, LOG_INFO, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -2163,12 +2125,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_info_server(_transport,__fmt,__"
-              >#define log_info_server( transport, fmt, ...)</a
-            >
+            >#define log_info_server( transport, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_SERVER_IMPL(transport, LOG_INFO, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -2181,8 +2142,7 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_MMAP_MSG_BUFFER_SIZE___1024">
             <a class="permalink" href="#_define_LOG_MMAP_MSG_BUFFER_SIZE___1024"
-              >#define LOG_MMAP_MSG_BUFFER_SIZE 1024</a
-            >
+            >#define LOG_MMAP_MSG_BUFFER_SIZE 1024</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2198,8 +2158,7 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_MSG_BUFFER_SIZE___4096">
             <a class="permalink" href="#_define_LOG_MSG_BUFFER_SIZE___4096"
-              >#define LOG_MSG_BUFFER_SIZE 4096</a
-            >
+            >#define LOG_MSG_BUFFER_SIZE 4096</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2219,12 +2178,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_nth(_log_level,__n,__fmt,__">
             <a class="permalink" href="#_define_log_nth(_log_level,__n,__fmt,__"
-              >#define log_nth( log_level, n, fmt, ...)</a
-            >
+            >#define log_nth( log_level, n, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -2277,12 +2235,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_once(_log_level,__fmt,__">
             <a class="permalink" href="#_define_log_once(_log_level,__fmt,__"
-              >#define log_once( log_level, fmt, ...)</a
-            >
+            >#define log_once( log_level, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -2329,12 +2286,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_only(_bitmask,__level,__">
             <a class="permalink" href="#_define_log_only(_bitmask,__level,__"
-              >#define log_only( bitmask, level, ...)</a
-            >
+            >#define log_only( bitmask, level, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>({                                                                                                                   \
 <br/>
@@ -2363,12 +2319,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_plain(_">
             <a class="permalink" href="#_define_log_plain(_"
-              >#define log_plain( ...)</a
-            >
+            >#define log_plain( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_plain_msg(__VA_ARGS__)</pre>
           <pre></pre>
@@ -2397,12 +2352,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_plain_stderr(_">
             <a class="permalink" href="#_define_log_plain_stderr(_"
-              >#define log_plain_stderr( ...)</a
-            >
+            >#define log_plain_stderr( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_plain_stderr_msg(__VA_ARGS__)</pre>
           <pre></pre>
@@ -2419,12 +2373,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_plain_stderr_nonewline(_">
             <a class="permalink" href="#_define_log_plain_stderr_nonewline(_"
-              >#define log_plain_stderr_nonewline( ...)</a
-            >
+            >#define log_plain_stderr_nonewline( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_plain_stderr_nonewline_msg(__VA_ARGS__)</pre>
           <pre></pre>
@@ -2443,12 +2396,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
         <section class="Ss">
           <h2 class="Ss" id="_define_log_plain_stdout(_">
             <a class="permalink" href="#_define_log_plain_stdout(_"
-              >#define log_plain_stdout( ...)</a
-            >
+            >#define log_plain_stdout( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_plain_stdout_msg(__VA_ARGS__)</pre>
           <pre></pre>
@@ -2470,12 +2422,11 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_LOG_SERVER_IMPL(_transport,__level,__fmt,__"
-              >#define LOG_SERVER_IMPL( transport, level, fmt, ...)</a
-            >
+            >#define LOG_SERVER_IMPL( transport, level, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_net_message(transport, level, REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER, __FILE__, __LINE__, __func__,               \
 <br/>
@@ -2491,14 +2442,12 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_LOG_TERMINAL_BUFFER_SIZE___16384"
-              >#define LOG_TERMINAL_BUFFER_SIZE 16384</a
-            >
+            >#define LOG_TERMINAL_BUFFER_SIZE 16384</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b
-              >Terminal formatting budget, including NUL; distinct from
-              persisted message storage.</b
-            >
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b>Terminal
+              formatting budget, including NUL; distinct from persisted message
+              storage.</b>
           </p>
           <p class="Pp">
             Definition at line <b>101</b> of file <b>log/log.h</b>.
@@ -2513,13 +2462,12 @@ log_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (
             <a
               class="permalink"
               href="#_define_log_terminal_colored_msg(_level,__colored_message,__plain_message)"
-              >#define log_terminal_colored_msg( level, colored_message,
-              plain_message)</a
-            >
+            >#define log_terminal_colored_msg( level, colored_message,
+              plain_message)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>
 log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_message), (plain_message))</pre>
@@ -2534,16 +2482,13 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#_define_LOG_TERMINAL_ENTRY_BUFFER_SIZE___("
-              >#define LOG_TERMINAL_ENTRY_BUFFER_SIZE (<b
-                >LOG_HEADER_BUFFER_SIZE</b
-              >
-              + <b>LOG_TERMINAL_BUFFER_SIZE</b>)</a
-            >
+            >#define LOG_TERMINAL_ENTRY_BUFFER_SIZE (<b
+              >LOG_HEADER_BUFFER_SIZE</b>
+              + <b>LOG_TERMINAL_BUFFER_SIZE</b>)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b
-              >Header plus terminal formatting budget, including NUL.</b
-            >
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b>Header plus
+              terminal formatting budget, including NUL.</b>
           </p>
           <p class="Pp">
             Definition at line <b>104</b> of file <b>log/log.h</b>.
@@ -2552,8 +2497,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="_define_LOG_TIMESTAMP_BUFFER_SIZE___32">
             <a class="permalink" href="#_define_LOG_TIMESTAMP_BUFFER_SIZE___32"
-              >#define LOG_TIMESTAMP_BUFFER_SIZE 32</a
-            >
+            >#define LOG_TIMESTAMP_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2571,12 +2515,11 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="_define_log_warn(_">
             <a class="permalink" href="#_define_log_warn(_"
-              >#define log_warn( ...)</a
-            >
+            >#define log_warn( ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>log_only(LOG_BIT(LOG_WARN), LOG_WARN, __VA_ARGS__)</pre>
           <pre></pre>
@@ -2695,12 +2638,11 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#_define_log_warn_client(_client,__fmt,__"
-              >#define log_warn_client( client, fmt, ...)</a
-            >
+            >#define log_warn_client( client, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_CLIENT_IMPL(client, LOG_WARN, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -2715,12 +2657,11 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#_define_log_warn_server(_transport,__fmt,__"
-              >#define log_warn_server( transport, fmt, ...)</a
-            >
+            >#define log_warn_server( transport, fmt, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>LOG_SERVER_IMPL(transport, LOG_WARN, fmt, ##__VA_ARGS__)</pre>
           <pre></pre>
@@ -2735,8 +2676,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#_define_MAX_LOG_SIZE___(3_*_1024_*_1024)"
-              >#define MAX_LOG_SIZE (3 * 1024 * 1024)</a
-            >
+            >#define MAX_LOG_SIZE (3 * 1024 * 1024)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2754,8 +2694,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#_define_MAX_TERMINAL_BUFFER_ENTRIES___256"
-              >#define MAX_TERMINAL_BUFFER_ENTRIES 256</a
-            >
+            >#define MAX_TERMINAL_BUFFER_ENTRIES 256</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2770,8 +2709,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#_define_MAX_TERMINAL_BUFFER_SIZE___(64_*_1024)"
-              >#define MAX_TERMINAL_BUFFER_SIZE (64 * 1024)</a
-            >
+            >#define MAX_TERMINAL_BUFFER_SIZE (64 * 1024)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2785,16 +2723,14 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_color_scheme_t_color_scheme_t">
             <a
               class="permalink"
               href="#typedef_struct_color_scheme_t_color_scheme_t"
-              >typedef struct color_scheme_t color_scheme_t</a
-            >
+            >typedef struct color_scheme_t color_scheme_t</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -2805,10 +2741,9 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_enum_">
-            <a class="permalink" href="#typedef_enum_"
-              >typedef enum <b>remote_log_direction</b>
-              <b>remote_log_direction_t</b></a
-            >
+            <a class="permalink" href="#typedef_enum_">typedef enum <b
+              >remote_log_direction</b>
+              <b>remote_log_direction_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/log.h</b>&gt;<b></b>
@@ -2827,14 +2762,13 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>session_log_buffer</b>
-              <b>session_log_buffer_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >session_log_buffer</b>
+              <b>session_log_buffer_t</b></a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>lib/platform/wasm/stubs/session_log_buffer.h</b>&gt;<b></b>
+            #include &lt;<b
+            >lib/platform/wasm/stubs/session_log_buffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Opaque handle to log buffer instance.</p>
           <p class="Pp">
@@ -2846,8 +2780,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>log_color_t</b></h2>
@@ -2865,57 +2798,48 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
           </p>
           <dl class="Bl-tag">
             <dt id="LOG_COLOR_DEV">
-              <a class="permalink" href="#LOG_COLOR_DEV"
-                ><b><i>LOG_COLOR_DEV </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_DEV"><b><i>LOG_COLOR_DEV
+                  </i></b></a>
             </dt>
             <dd>Blue - DEV messages</dd>
             <dt id="LOG_COLOR_DEBUG">
-              <a class="permalink" href="#LOG_COLOR_DEBUG"
-                ><b><i>LOG_COLOR_DEBUG </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_DEBUG"><b><i>LOG_COLOR_DEBUG
+                  </i></b></a>
             </dt>
             <dd>Cyan - DEBUG messages</dd>
             <dt id="LOG_COLOR_INFO">
-              <a class="permalink" href="#LOG_COLOR_INFO"
-                ><b><i>LOG_COLOR_INFO </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_INFO"><b><i>LOG_COLOR_INFO
+                  </i></b></a>
             </dt>
             <dd>Green - INFO messages</dd>
             <dt id="LOG_COLOR_WARN">
-              <a class="permalink" href="#LOG_COLOR_WARN"
-                ><b><i>LOG_COLOR_WARN </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_WARN"><b><i>LOG_COLOR_WARN
+                  </i></b></a>
             </dt>
             <dd>Yellow - WARN messages</dd>
             <dt id="LOG_COLOR_ERROR">
-              <a class="permalink" href="#LOG_COLOR_ERROR"
-                ><b><i>LOG_COLOR_ERROR </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_ERROR"><b><i>LOG_COLOR_ERROR
+                  </i></b></a>
             </dt>
             <dd>Red - ERROR messages</dd>
             <dt id="LOG_COLOR_FATAL">
-              <a class="permalink" href="#LOG_COLOR_FATAL"
-                ><b><i>LOG_COLOR_FATAL </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_FATAL"><b><i>LOG_COLOR_FATAL
+                  </i></b></a>
             </dt>
             <dd>Magenta - FATAL messages</dd>
             <dt id="LOG_COLOR_GREY">
-              <a class="permalink" href="#LOG_COLOR_GREY"
-                ><b><i>LOG_COLOR_GREY </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_GREY"><b><i>LOG_COLOR_GREY
+                  </i></b></a>
             </dt>
             <dd>Grey - for neutral messages or labels</dd>
             <dt id="LOG_COLOR_RESET">
-              <a class="permalink" href="#LOG_COLOR_RESET"
-                ><b><i>LOG_COLOR_RESET </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_RESET"><b><i>LOG_COLOR_RESET
+                  </i></b></a>
             </dt>
             <dd>Reset to default</dd>
             <dt id="LOG_COLOR_WHITE">
-              <a class="permalink" href="#LOG_COLOR_WHITE"
-                ><b><i>LOG_COLOR_WHITE </i></b></a
-              >
+              <a class="permalink" href="#LOG_COLOR_WHITE"><b><i>LOG_COLOR_WHITE
+                  </i></b></a>
             </dt>
             <dd>White text, independent of the accent palette</dd>
           </dl>
@@ -2953,39 +2877,39 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
           </p>
           <dl class="Bl-tag">
             <dt id="ASCIICHAT_LOG_DEV">
-              <a class="permalink" href="#ASCIICHAT_LOG_DEV"
-                ><b><i>ASCIICHAT_LOG_DEV </i></b></a
-              >
+              <a class="permalink" href="#ASCIICHAT_LOG_DEV"><b><i
+                  >ASCIICHAT_LOG_DEV
+                  </i></b></a>
             </dt>
             <dd>Development messages (most verbose)</dd>
             <dt id="ASCIICHAT_LOG_DEBUG">
-              <a class="permalink" href="#ASCIICHAT_LOG_DEBUG"
-                ><b><i>ASCIICHAT_LOG_DEBUG </i></b></a
-              >
+              <a class="permalink" href="#ASCIICHAT_LOG_DEBUG"><b><i
+                  >ASCIICHAT_LOG_DEBUG
+                  </i></b></a>
             </dt>
             <dd>Debug messages</dd>
             <dt id="ASCIICHAT_LOG_INFO">
-              <a class="permalink" href="#ASCIICHAT_LOG_INFO"
-                ><b><i>ASCIICHAT_LOG_INFO </i></b></a
-              >
+              <a class="permalink" href="#ASCIICHAT_LOG_INFO"><b><i
+                  >ASCIICHAT_LOG_INFO
+                  </i></b></a>
             </dt>
             <dd>Informational messages</dd>
             <dt id="ASCIICHAT_LOG_WARN">
-              <a class="permalink" href="#ASCIICHAT_LOG_WARN"
-                ><b><i>ASCIICHAT_LOG_WARN </i></b></a
-              >
+              <a class="permalink" href="#ASCIICHAT_LOG_WARN"><b><i
+                  >ASCIICHAT_LOG_WARN
+                  </i></b></a>
             </dt>
             <dd>Warning messages</dd>
             <dt id="ASCIICHAT_LOG_ERROR">
-              <a class="permalink" href="#ASCIICHAT_LOG_ERROR"
-                ><b><i>ASCIICHAT_LOG_ERROR </i></b></a
-              >
+              <a class="permalink" href="#ASCIICHAT_LOG_ERROR"><b><i
+                  >ASCIICHAT_LOG_ERROR
+                  </i></b></a>
             </dt>
             <dd>Error messages</dd>
             <dt id="ASCIICHAT_LOG_FATAL">
-              <a class="permalink" href="#ASCIICHAT_LOG_FATAL"
-                ><b><i>ASCIICHAT_LOG_FATAL </i></b></a
-              >
+              <a class="permalink" href="#ASCIICHAT_LOG_FATAL"><b><i
+                  >ASCIICHAT_LOG_FATAL
+                  </i></b></a>
             </dt>
             <dd>Fatal error messages (most severe)</dd>
           </dl>
@@ -3024,21 +2948,23 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
           </p>
           <dl class="Bl-tag">
             <dt id="REMOTE_LOG_DIRECTION_UNKNOWN">
-              <a class="permalink" href="#REMOTE_LOG_DIRECTION_UNKNOWN"
-                ><b><i>REMOTE_LOG_DIRECTION_UNKNOWN </i></b></a
-              >
+              <a class="permalink" href="#REMOTE_LOG_DIRECTION_UNKNOWN"><b><i
+                  >REMOTE_LOG_DIRECTION_UNKNOWN
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="REMOTE_LOG_DIRECTION_SERVER_TO_CLIENT">
-              <a class="permalink" href="#REMOTE_LOG_DIRECTION_SERVER_TO_CLIENT"
-                ><b><i>REMOTE_LOG_DIRECTION_SERVER_TO_CLIENT </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#REMOTE_LOG_DIRECTION_SERVER_TO_CLIENT"
+              ><b><i>REMOTE_LOG_DIRECTION_SERVER_TO_CLIENT </i></b></a>
             </dt>
             <dd></dd>
             <dt id="REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER">
-              <a class="permalink" href="#REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER"
-                ><b><i>REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER"
+              ><b><i>REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -3058,8 +2984,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -3069,8 +2994,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#const_char_*_colorize_named_string_(const_char_*_name_str)"
-              >const char * colorize_named_string (const char * name_str)</a
-            >
+            >const char * colorize_named_string (const char * name_str)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/named.h</b>&gt;<b></b>
@@ -3239,8 +3163,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#char_*_format_message_(const_char_*_format,_va_list_args)"
-              >char * format_message (const char * format, va_list args)</a
-            >
+            >char * format_message (const char * format, va_list args)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3307,8 +3230,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#size_t_get_current_time_formatted_(char_*_time_buf)"
-              >size_t get_current_time_formatted (char * time_buf)</a
-            >
+            >size_t get_current_time_formatted (char * time_buf)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3374,8 +3296,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_cleanup_colors_(void_)">
             <a class="permalink" href="#void_log_cleanup_colors_(void_)"
-              >void log_cleanup_colors (void )</a
-            >
+            >void log_cleanup_colors (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3402,8 +3323,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#void_log_clear_session_log_buffer_(void_)"
-              >void log_clear_session_log_buffer (void )</a
-            >
+            >void log_clear_session_log_buffer (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3440,10 +3360,9 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_colored_msg_impl_(">
             <a class="permalink" href="#void_log_colored_msg_impl_("
-              >void log_colored_msg_impl (<b>log_level_t</b> level, const char *
+            >void log_colored_msg_impl (<b>log_level_t</b> level, const char *
               file, int line, const char * func, const char * colored_message,
-              const char * plain_message)</a
-            >
+              const char * plain_message)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3481,8 +3400,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_destroy_(void_)">
             <a class="permalink" href="#void_log_destroy_(void_)"
-              >void log_destroy (void )</a
-            >
+            >void log_destroy (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3546,8 +3464,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_disable_file_output_(void_)">
             <a class="permalink" href="#void_log_disable_file_output_(void_)"
-              >void log_disable_file_output (void )</a
-            >
+            >void log_disable_file_output (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3584,8 +3501,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_disable_mmap_(void_)">
             <a class="permalink" href="#void_log_disable_mmap_(void_)"
-              >void log_disable_mmap (void )</a
-            >
+            >void log_disable_mmap (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3718,8 +3634,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_file_msg_(const_char_*_fmt,__">
             <a class="permalink" href="#void_log_file_msg_(const_char_*_fmt,__"
-              >void log_file_msg (const char * fmt, ...)</a
-            >
+            >void log_file_msg (const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3785,8 +3700,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#const_char_**_log_get_color_array_(void_)"
-              >const char ** log_get_color_array (void )</a
-            >
+            >const char ** log_get_color_array (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -3829,14 +3743,11 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="int_log_get_color_mode_(void_)">
             <a class="permalink" href="#int_log_get_color_mode_(void_)"
-              >int log_get_color_mode (void )</a
-            >
+            >int log_get_color_mode (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b
-              >Current detected terminal color depth, shared by UI
-              components.</b
-            >
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b>Current
+              detected terminal color depth, shared by UI components.</b>
           </p>
           <p class="Pp">
             Definition at line <b>1906</b> of file <b>log/log.c</b>.
@@ -3887,14 +3798,11 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#const_char_*_log_get_foreground_color_(void_)"
-              >const char * log_get_foreground_color (void )</a
-            >
+            >const char * log_get_foreground_color (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b
-              >Theme- and capability-aware neutral text color from the active
-              scheme.</b
-            >
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b>Theme- and
+              capability-aware neutral text color from the active scheme.</b>
           </p>
           <p class="Pp">
             Definition at line <b>1911</b> of file <b>log/log.c</b>.
@@ -3982,8 +3890,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_*_log_get_template_(void_)">
             <a class="permalink" href="#void_*_log_get_template_(void_)"
-              >void * log_get_template (void )</a
-            >
+            >void * log_get_template (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -4078,9 +3985,8 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_init_(const_char_*_filename,_">
             <a class="permalink" href="#void_log_init_(const_char_*_filename,_"
-              >void log_init (const char * filename, <b>log_level_t</b> level,
-              <b>bool</b> force_stderr, <b>bool</b> use_mmap)</a
-            >
+            >void log_init (const char * filename, <b>log_level_t</b> level,
+              <b>bool</b> force_stderr, <b>bool</b> use_mmap)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -4228,8 +4134,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_init_colors_(void_)">
             <a class="permalink" href="#void_log_init_colors_(void_)"
-              >void log_init_colors (void )</a
-            >
+            >void log_init_colors (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -4263,9 +4168,8 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_labeled_(const_char_*_label,_">
             <a class="permalink" href="#void_log_labeled_(const_char_*_label,_"
-              >void log_labeled (const char * label, <b>log_color_t</b> color,
-              const char * message, ...)</a
-            >
+            >void log_labeled (const char * label, <b>log_color_t</b> color,
+              const char * message, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -4302,8 +4206,7 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_log_level_color_(">
             <a class="permalink" href="#const_char_*_log_level_color_("
-              >const char * log_level_color (<b>log_color_t</b> color)</a
-            >
+            >const char * log_level_color (<b>log_color_t</b> color)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -4344,17 +4247,14 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#const_char_*_log_level_color_for_output_("
-              >const char * log_level_color_for_output (<b>log_color_t</b>
-              color, <b>bool</b> enabled)</a
-            >
+            >const char * log_level_color_for_output (<b>log_color_t</b>
+              color, <b>bool</b> enabled)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b
-              >Resolve a color after the caller has selected an output policy.
-              Explicitly colored non-terminal output uses the portable 16-color
-              palette. The returned thread-local string is valid until the next
-              call.</b
-            >
+            #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b>Resolve a
+              color after the caller has selected an output policy. Explicitly
+              colored non-terminal output uses the portable 16-color palette.
+              The returned thread-local string is valid until the next call.</b>
           </p>
           <p class="Pp">
             Definition at line <b>1929</b> of file <b>log/log.c</b>.
@@ -4444,9 +4344,8 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
         <section class="Ss">
           <h2 class="Ss" id="void_log_msg_(">
             <a class="permalink" href="#void_log_msg_("
-              >void log_msg (<b>log_level_t</b> level, const char * file, int
-              line, const char * func, const char * fmt, ...)</a
-            >
+            >void log_msg (<b>log_level_t</b> level, const char * file, int
+              line, const char * func, const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -4695,9 +4594,8 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#int_log_named_format_message_(const_char_*_message,_char_*_output,_size_t_output_size)"
-              >int log_named_format_message (const char * message, char *
-              output, size_t output_size)</a
-            >
+            >int log_named_format_message (const char * message, char * output,
+              size_t output_size)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/named.h</b>&gt;<b></b>
@@ -5083,9 +4981,8 @@ log_terminal_colored_msg_impl((level), __FILE__, __LINE__, __func__, (colored_me
             <a
               class="permalink"
               href="#const_char_*_log_named_format_or_original_(const_char_*_message)"
-              >const char * log_named_format_or_original (const char *
-              message)</a
-            >
+            >const char * log_named_format_or_original (const char *
+              message)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/named.h</b>&gt;<b></b>
@@ -5288,8 +5185,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_plain_msg_(const_char_*_fmt,__">
             <a class="permalink" href="#void_log_plain_msg_(const_char_*_fmt,__"
-              >void log_plain_msg (const char * fmt, ...)</a
-            >
+            >void log_plain_msg (const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -5416,8 +5312,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
             <a
               class="permalink"
               href="#void_log_plain_stderr_msg_(const_char_*_fmt,__"
-              >void log_plain_stderr_msg (const char * fmt, ...)</a
-            >
+            >void log_plain_stderr_msg (const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -5466,8 +5361,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
             <a
               class="permalink"
               href="#void_log_plain_stderr_nonewline_msg_(const_char_*_fmt,__"
-              >void log_plain_stderr_nonewline_msg (const char * fmt, ...)</a
-            >
+            >void log_plain_stderr_nonewline_msg (const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -5517,8 +5411,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
             <a
               class="permalink"
               href="#void_log_plain_stdout_msg_(const_char_*_fmt,__"
-              >void log_plain_stdout_msg (const char * fmt, ...)</a
-            >
+            >void log_plain_stdout_msg (const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -5568,9 +5461,8 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
             <a
               class="permalink"
               href="#size_t_log_recolor_plain_entry_(const_char_*_plain_line,_char_*_colored_buf,_size_t_buf_size)"
-              >size_t log_recolor_plain_entry (const char * plain_line, char *
-              colored_buf, size_t buf_size)</a
-            >
+            >size_t log_recolor_plain_entry (const char * plain_line, char *
+              colored_buf, size_t buf_size)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -5886,8 +5778,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
             <a
               class="permalink"
               href="#void_log_redetect_terminal_capabilities_(void_)"
-              >void log_redetect_terminal_capabilities (void )</a
-            >
+            >void log_redetect_terminal_capabilities (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -5941,9 +5832,8 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_set_color_scheme_(const_">
             <a class="permalink" href="#void_log_set_color_scheme_(const_"
-              >void log_set_color_scheme (const <b>color_scheme_t</b> *
-              scheme)</a
-            >
+            >void log_set_color_scheme (const <b>color_scheme_t</b> *
+              scheme)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -5980,8 +5870,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
             <a
               class="permalink"
               href="#void_log_set_flush_delay_(unsigned_int_delay_ms)"
-              >void log_set_flush_delay (unsigned int delay_ms)</a
-            >
+            >void log_set_flush_delay (unsigned int delay_ms)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6019,8 +5908,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_set_force_stderr_(">
             <a class="permalink" href="#void_log_set_force_stderr_("
-              >void log_set_force_stderr (<b>bool</b> enabled)</a
-            >
+            >void log_set_force_stderr (<b>bool</b> enabled)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6141,8 +6029,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_set_level_(">
             <a class="permalink" href="#void_log_set_level_("
-              >void log_set_level (<b>log_level_t</b> level)</a
-            >
+            >void log_set_level (<b>log_level_t</b> level)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6171,9 +6058,8 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_set_session_log_buffer_(">
             <a class="permalink" href="#void_log_set_session_log_buffer_("
-              >void log_set_session_log_buffer (<b>session_log_buffer_t</b> *
-              buf)</a
-            >
+            >void log_set_session_log_buffer (<b>session_log_buffer_t</b> *
+              buf)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6210,8 +6096,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_set_terminal_output_(">
             <a class="permalink" href="#void_log_set_terminal_output_("
-              >void log_set_terminal_output (<b>bool</b> enabled)</a
-            >
+            >void log_set_terminal_output (<b>bool</b> enabled)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6260,8 +6145,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_shutdown_begin_(void_)">
             <a class="permalink" href="#void_log_shutdown_begin_(void_)"
-              >void log_shutdown_begin (void )</a
-            >
+            >void log_shutdown_begin (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6306,8 +6190,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_shutdown_end_(void_)">
             <a class="permalink" href="#void_log_shutdown_end_(void_)"
-              >void log_shutdown_end (void )</a
-            >
+            >void log_shutdown_end (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6342,8 +6225,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_system_destroy_(void_)">
             <a class="permalink" href="#void_log_system_destroy_(void_)"
-              >void log_system_destroy (void )</a
-            >
+            >void log_system_destroy (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6388,8 +6270,7 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="void_log_system_init_(void_)">
             <a class="permalink" href="#void_log_system_init_(void_)"
-              >void log_system_init (void )</a
-            >
+            >void log_system_init (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6427,12 +6308,11 @@ log_info(&quot;State: %s&quot;, log_named_format_or_original(msg));
         <section class="Ss">
           <h2 class="Ss" id="int_log_template_apply_(const_">
             <a class="permalink" href="#int_log_template_apply_(const_"
-              >int log_template_apply (const <b>log_template_t</b> * format,
-              char * buf, size_t buf_size, <b>log_level_t</b> level, const char
-              * timestamp, const char * file, int line, const char * func,
+            >int log_template_apply (const <b>log_template_t</b> * format, char
+              * buf, size_t buf_size, <b>log_level_t</b> level, const char *
+              timestamp, const char * file, int line, const char * func,
               <b>uint64_t</b> tid, const char * message, <b>bool</b> use_colors,
-              <b>uint64_t</b> time_nanoseconds)</a
-            >
+              <b>uint64_t</b> time_nanoseconds)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/format.h</b>&gt;<b></b>
@@ -6776,8 +6656,7 @@ int len = log_template_apply(fmt, output, sizeof(output),
         <section class="Ss">
           <h2 class="Ss" id="void_log_template_free_(">
             <a class="permalink" href="#void_log_template_free_("
-              >void log_template_free (<b>log_template_t</b> * format)</a
-            >
+            >void log_template_free (<b>log_template_t</b> * format)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/format.h</b>&gt;<b></b>
@@ -6882,10 +6761,9 @@ int len = log_template_apply(fmt, output, sizeof(output),
         <section class="Ss">
           <h2 class="Ss" id="void_log_terminal_colored_msg_impl_(">
             <a class="permalink" href="#void_log_terminal_colored_msg_impl_("
-              >void log_terminal_colored_msg_impl (<b>log_level_t</b> level,
-              const char * file, int line, const char * func, const char *
-              colored_message, const char * plain_message)</a
-            >
+            >void log_terminal_colored_msg_impl (<b>log_level_t</b> level, const
+              char * file, int line, const char * func, const char *
+              colored_message, const char * plain_message)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6922,9 +6800,8 @@ int len = log_template_apply(fmt, output, sizeof(output),
         <section class="Ss">
           <h2 class="Ss" id="void_log_terminal_msg_(">
             <a class="permalink" href="#void_log_terminal_msg_("
-              >void log_terminal_msg (<b>log_level_t</b> level, const char *
-              file, int line, const char * func, const char * fmt, ...)</a
-            >
+            >void log_terminal_msg (<b>log_level_t</b> level, const char * file,
+              int line, const char * func, const char * fmt, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -6987,8 +6864,7 @@ int len = log_template_apply(fmt, output, sizeof(output),
         <section class="Ss">
           <h2 class="Ss" id="void_log_truncate_if_large_(void_)">
             <a class="permalink" href="#void_log_truncate_if_large_(void_)"
-              >void log_truncate_if_large (void )</a
-            >
+            >void log_truncate_if_large (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>
@@ -7025,8 +6901,7 @@ int len = log_template_apply(fmt, output, sizeof(output),
         <section class="Ss">
           <h2 class="Ss" id="void_log_unlock_terminal_(">
             <a class="permalink" href="#void_log_unlock_terminal_("
-              >void log_unlock_terminal (<b>bool</b> previous_state)</a
-            >
+            >void log_unlock_terminal (<b>bool</b> previous_state)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/log/log.h</b>&gt;<b></b>

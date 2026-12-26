@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>render.h(3)</title>
   </head>
@@ -98,8 +98,7 @@
             <br />
             Create and initialize per-client rendering threads.
             <b>asciichat_error_t</b> <b>stop_client_render_threads</b> (<b
-              >client_info_t</b
-            >
+            >client_info_t</b>
             *client)
             <br />
             Stop and cleanup per-client rendering threads.
@@ -110,8 +109,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Per-client rendering threads with rate limiting.</p>
         <p class="Pp"></p>
@@ -121,14 +119,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_PACKET_FPS___50">
             <a class="permalink" href="#_define_AUDIO_PACKET_FPS___50"
-              >#define AUDIO_PACKET_FPS 50</a
-            >
+            >#define AUDIO_PACKET_FPS 50</a>
           </h2>
           <p class="Pp">
             Definition at line <b>26</b> of file <b>src/server/render.h</b>.
@@ -138,8 +134,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_VIDEO_RENDER_FPS___60">
             <a class="permalink" href="#_define_VIDEO_RENDER_FPS___60"
-              >#define VIDEO_RENDER_FPS 60</a
-            >
+            >#define VIDEO_RENDER_FPS 60</a>
           </h2>
           <p class="Pp">
             Definition at line <b>22</b> of file <b>src/server/render.h</b>.
@@ -150,16 +145,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_*_client_audio_render_thread_(void_*_arg)">
             <a
               class="permalink"
               href="#void_*_client_audio_render_thread_(void_*_arg)"
-              >void * client_audio_render_thread (void * arg)</a
-            >
+            >void * client_audio_render_thread (void * arg)</a>
           </h2>
           <p class="Pp">
             Main audio rendering thread function for individual clients. This is
@@ -204,8 +197,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="AUDIO_MIXING_STRATEGY:">
-          <a class="permalink" href="#AUDIO_MIXING_STRATEGY:"
-            >AUDIO MIXING STRATEGY:
+          <a class="permalink" href="#AUDIO_MIXING_STRATEGY:">AUDIO MIXING
+            STRATEGY:
           </a>
         </h1>
         <p class="Pp">ECHO PREVENTION:</p>
@@ -253,8 +246,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="AUDIO_PIPELINE_INTEGRATION:">
-          <a class="permalink" href="#AUDIO_PIPELINE_INTEGRATION:"
-            >AUDIO PIPELINE INTEGRATION:
+          <a class="permalink" href="#AUDIO_PIPELINE_INTEGRATION:">AUDIO
+            PIPELINE INTEGRATION:
           </a>
         </h1>
         <p class="Pp">AUDIO MIXING:</p>
@@ -286,8 +279,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PERFORMANCE_OPTIMIZATIONS:">
-          <a class="permalink" href="#PERFORMANCE_OPTIMIZATIONS:"
-            >PERFORMANCE OPTIMIZATIONS:
+          <a class="permalink" href="#PERFORMANCE_OPTIMIZATIONS:">PERFORMANCE
+            OPTIMIZATIONS:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -643,8 +636,7 @@
             <a
               class="permalink"
               href="#void_*_client_video_render_thread_(void_*_arg)"
-              >void * client_video_render_thread (void * arg)</a
-            >
+            >void * client_video_render_thread (void * arg)</a>
           </h2>
           <p class="Pp">
             Interruptible sleep function with platform-specific optimizations.
@@ -658,8 +650,10 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PLATFORM-SPECIFIC_BEHAVIOR:">
-          <a class="permalink" href="#PLATFORM-SPECIFIC_BEHAVIOR:"
-            >PLATFORM-SPECIFIC BEHAVIOR:
+          <a
+            class="permalink"
+            href="#PLATFORM-SPECIFIC_BEHAVIOR:"
+          >PLATFORM-SPECIFIC BEHAVIOR:
           </a>
         </h1>
         <p class="Pp">WINDOWS IMPLEMENTATION:</p>
@@ -803,8 +797,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="VIDEO_PIPELINE_INTEGRATION:">
-          <a class="permalink" href="#VIDEO_PIPELINE_INTEGRATION:"
-            >VIDEO PIPELINE INTEGRATION:
+          <a class="permalink" href="#VIDEO_PIPELINE_INTEGRATION:">VIDEO
+            PIPELINE INTEGRATION:
           </a>
         </h1>
         <p class="Pp">FRAME GENERATION:</p>
@@ -837,8 +831,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="LOGGING_AND_MONITORING:">
-          <a class="permalink" href="#LOGGING_AND_MONITORING:"
-            >LOGGING AND MONITORING:
+          <a class="permalink" href="#LOGGING_AND_MONITORING:">LOGGING AND
+            MONITORING:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -1173,9 +1167,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_create_client_render_threads_(">
             <a class="permalink" href="#int_create_client_render_threads_("
-              >int create_client_render_threads (<b>server_context_t</b> *
-              server_ctx, <b>client_info_t</b> * client)</a
-            >
+            >int create_client_render_threads (<b>server_context_t</b> *
+              server_ctx, <b>client_info_t</b> * client)</a>
           </h2>
           <p class="Pp">
             Create and initialize per-client rendering threads. Sets up the
@@ -1189,8 +1182,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="INITIALIZATION_SEQUENCE:">
-          <a class="permalink" href="#INITIALIZATION_SEQUENCE:"
-            >INITIALIZATION SEQUENCE:
+          <a class="permalink" href="#INITIALIZATION_SEQUENCE:">INITIALIZATION
+            SEQUENCE:
           </a>
         </h1>
         <dl class="Bl-tag">
@@ -1218,8 +1211,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="THREAD_SYNCHRONIZATION_SETUP:">
-          <a class="permalink" href="#THREAD_SYNCHRONIZATION_SETUP:"
-            >THREAD SYNCHRONIZATION SETUP:
+          <a class="permalink" href="#THREAD_SYNCHRONIZATION_SETUP:">THREAD
+            SYNCHRONIZATION SETUP:
           </a>
         </h1>
         <p class="Pp">
@@ -1260,8 +1253,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="INTEGRATION_POINTS:">
-          <a class="permalink" href="#INTEGRATION_POINTS:"
-            >INTEGRATION POINTS:
+          <a class="permalink" href="#INTEGRATION_POINTS:">INTEGRATION POINTS:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -1375,8 +1367,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> stop_client_render_threads (<b
-              >client_info_t</b
-            >
+            >client_info_t</b>
             * client)
           </h2>
           <p class="Pp">
@@ -1390,8 +1381,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SHUTDOWN_SEQUENCE:">
-          <a class="permalink" href="#SHUTDOWN_SEQUENCE:"
-            >SHUTDOWN SEQUENCE:
+          <a class="permalink" href="#SHUTDOWN_SEQUENCE:">SHUTDOWN SEQUENCE:
           </a>
         </h1>
         <dl class="Bl-tag">
@@ -1423,8 +1413,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="GRACEFUL_TERMINATION:">
-          <a class="permalink" href="#GRACEFUL_TERMINATION:"
-            >GRACEFUL TERMINATION:
+          <a class="permalink" href="#GRACEFUL_TERMINATION:">GRACEFUL
+            TERMINATION:
           </a>
         </h1>
         <p class="Pp">THREAD COORDINATION:</p>
@@ -1460,8 +1450,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="RESOURCE_MANAGEMENT:">
-          <a class="permalink" href="#RESOURCE_MANAGEMENT:"
-            >RESOURCE MANAGEMENT:
+          <a class="permalink" href="#RESOURCE_MANAGEMENT:">RESOURCE MANAGEMENT:
           </a>
         </h1>
         <p class="Pp">MUTEX CLEANUP:</p>
@@ -1479,8 +1468,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="INTEGRATION_REQUIREMENTS:">
-          <a class="permalink" href="#INTEGRATION_REQUIREMENTS:"
-            >INTEGRATION REQUIREMENTS:
+          <a class="permalink" href="#INTEGRATION_REQUIREMENTS:">INTEGRATION
+            REQUIREMENTS:
           </a>
         </h1>
         <ul class="Bl-bullet">

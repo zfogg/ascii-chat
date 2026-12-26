@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>panic(3)</title>
   </head>
@@ -133,8 +133,7 @@
             <br />
             Get or create the thread-local runtime context. void
             <b>asciichat_instr_runtime_destroy</b> (<b
-              >asciichat_instr_runtime_t</b
-            >
+            >asciichat_instr_runtime_t</b>
             *runtime)
             <br />
             Destroy a runtime context and release resources. void
@@ -161,8 +160,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F6A8; Per-statement logging for crash debugging in C programs
@@ -205,8 +203,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Environment_Variables">
             <a class="permalink" href="#Environment_Variables"
-              >Environment Variables</a
-            >
+            >Environment Variables</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -287,8 +284,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Background:_The_Core_Idea">
           <a class="permalink" href="#Background:_The_Core_Idea"
-            >Background: The Core Idea</a
-          >
+          >Background: The Core Idea</a>
         </h1>
         <p class="Pp">
           <b>The Problem</b>: C programs crash without error messages. When a
@@ -363,8 +359,7 @@ With panic instrumentation:
         <section class="Ss">
           <h2 class="Ss" id="Multi-Threaded_Programs">
             <a class="permalink" href="#Multi-Threaded_Programs"
-              >Multi-Threaded Programs</a
-            >
+            >Multi-Threaded Programs</a>
           </h2>
           <p class="Pp">
             With multiple threads, the &quot;last printed line globally&quot;
@@ -441,8 +436,7 @@ return y;               log(&quot;lib/foo.c:12: return y;&quot;);       // Never
         <section class="Ss">
           <h2 class="Ss" id="Building_with_Panic_Instrumentation">
             <a class="permalink" href="#Building_with_Panic_Instrumentation"
-              >Building with Panic Instrumentation</a
-            >
+            >Building with Panic Instrumentation</a>
           </h2>
           <pre>
 # Build with panic instrumentation
@@ -452,8 +446,7 @@ cmake --build build</pre>
         <section class="Ss">
           <h2 class="Ss" id="Debugging_Workflow">
             <a class="permalink" href="#Debugging_Workflow"
-              >Debugging Workflow</a
-            >
+            >Debugging Workflow</a>
           </h2>
           <pre>
 # 1. Build with panic instrumentation
@@ -473,8 +466,7 @@ tail -n1 /tmp/crash-logs/ascii-instr-*.log
       <section class="Sh">
         <h1 class="Sh" id="The_ascii-panic-report_Tool">
           <a class="permalink" href="#The_ascii-panic-report_Tool"
-            >The ascii-panic-report Tool</a
-          >
+          >The ascii-panic-report Tool</a>
         </h1>
         <p class="Pp">
           For multi-threaded programs, ascii-panic-report parses all log files
@@ -505,8 +497,7 @@ cmake --build build --target ascii-panic-report
         <section class="Ss">
           <h2 class="Ss" id="Report_Tool_Options">
             <a class="permalink" href="#Report_Tool_Options"
-              >Report Tool Options</a
-            >
+            >Report Tool Options</a>
           </h2>
           <pre>
 # Filter to specific thread
@@ -547,8 +538,7 @@ pid=12345 tid=678 seq=42 ts=2025-11-07T18:32:01.123456789Z elapsed=12.3ms file=l
       <section class="Sh">
         <h1 class="Sh" id="Environment_Variable_Filtering">
           <a class="permalink" href="#Environment_Variable_Filtering"
-            >Environment Variable Filtering</a
-          >
+          >Environment Variable Filtering</a>
         </h1>
         <p class="Pp">
           Reduce log volume by filtering what gets logged. Filters are checked
@@ -574,8 +564,7 @@ pid=12345 tid=678 seq=42 ts=2025-11-07T18:32:01.123456789Z elapsed=12.3ms file=l
         <section class="Ss">
           <h2 class="Ss" id="Regex_Filters_(POSIX_platforms_only)">
             <a class="permalink" href="#Regex_Filters_(POSIX_platforms_only)"
-              >Regex Filters (POSIX platforms only)</a
-            >
+            >Regex Filters (POSIX platforms only)</a>
           </h2>
           <p class="Pp">
             Variable Purpose ASCII_INSTR_SOURCE_PRINT_INCLUDE_REGEX POSIX regex
@@ -590,8 +579,7 @@ pid=12345 tid=678 seq=42 ts=2025-11-07T18:32:01.123456789Z elapsed=12.3ms file=l
         <section class="Ss">
           <h2 class="Ss" id="ONLY_Selectors_(Advanced)">
             <a class="permalink" href="#ONLY_Selectors_(Advanced)"
-              >ONLY Selectors (Advanced)</a
-            >
+            >ONLY Selectors (Advanced)</a>
           </h2>
           <p class="Pp">
             The ASCII_INSTR_SOURCE_PRINT_ONLY variable supports sophisticated
@@ -651,8 +639,7 @@ export ASCII_CHAT_DEBUG_SELF_SOURCE_CODE_LOG_STDERR=1</pre>
       <section class="Sh">
         <h1 class="Sh" id="Signal_Handler_Annotations">
           <a class="permalink" href="#Signal_Handler_Annotations"
-            >Signal Handler Annotations</a
-          >
+          >Signal Handler Annotations</a>
         </h1>
         <p class="Pp">Mark functions that must remain async-signal-safe:</p>
         <p class="Pp"></p>
@@ -694,8 +681,7 @@ void handle_sigint(int signum) {
       <section class="Sh">
         <h1 class="Sh" id="Limitations_and_Best_Practices">
           <a class="permalink" href="#Limitations_and_Best_Practices"
-            >Limitations and Best Practices</a
-          >
+          >Limitations and Best Practices</a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -720,8 +706,7 @@ void handle_sigint(int signum) {
       <section class="Sh">
         <h1 class="Sh" id="Build_System_Details">
           <a class="permalink" href="#Build_System_Details"
-            >Build System Details</a
-          >
+          >Build System Details</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="File_Locations">
@@ -729,16 +714,16 @@ void handle_sigint(int signum) {
           </h2>
           <ul class="Bl-bullet">
             <li>
-              <b>Tool source</b>: <b>src/tooling/panic/tool.cpp</b
-              ><b> (Clang libTooling rewriter)</b>
+              <b>Tool source</b>: <b>src/tooling/panic/tool.cpp</b><b>
+                (Clang libTooling rewriter)</b>
             </li>
             <li>
-              <b>Runtime library</b>: <b>lib/tooling/panic/instrument_log.c</b
-              ><b> and </b>.h<b></b>
+              <b>Runtime library</b>: <b
+              >lib/tooling/panic/instrument_log.c</b><b> and </b>.h<b></b>
             </li>
             <li>
-              <b>Coverage runtime</b>: <b>lib/tooling/panic/instrument_cov.c</b
-              ><b></b>
+              <b>Coverage runtime</b>: <b
+              >lib/tooling/panic/instrument_cov.c</b><b></b>
             </li>
             <li><b>CMake integration</b>: cmake/tooling/Panic.cmake</li>
             <li>
@@ -763,8 +748,7 @@ void handle_sigint(int signum) {
         <section class="Ss">
           <h2 class="Ss" id="SanitizerCoverage_Mode">
             <a class="permalink" href="#SanitizerCoverage_Mode"
-              >SanitizerCoverage Mode</a
-            >
+            >SanitizerCoverage Mode</a>
           </h2>
           <p class="Pp">
             For lightweight edge coverage without full statement logging:
@@ -785,8 +769,7 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
         <section class="Ss">
           <h2 class="Ss" id="Tool_Command-Line_Options">
             <a class="permalink" href="#Tool_Command-Line_Options"
-              >Tool Command-Line Options</a
-            >
+            >Tool Command-Line Options</a>
           </h2>
           <p class="Pp">The ascii-instr-panic tool supports:</p>
           <p class="Pp"></p>
@@ -837,8 +820,7 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
       <section class="Sh">
         <h1 class="Sh" id="Related_Tools_and_Alternatives">
           <a class="permalink" href="#Related_Tools_and_Alternatives"
-            >Related Tools and Alternatives</a
-          >
+          >Related Tools and Alternatives</a>
         </h1>
         <p class="Pp">
           Tool Approach Pros Cons <b>Panic instrumentation</b> Source rewriting
@@ -884,21 +866,18 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER">
             <a
               class="permalink"
               href="#_define_ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER"
-              >#define ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER</a
-            >
+            >#define ASCII_INSTR_SOURCE_PRINT_SIGNAL_HANDLER</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Attribute to mark signal handler functions. Functions marked with
@@ -913,15 +892,13 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>asciichat_instr_runtime</b>
-              <b>asciichat_instr_runtime_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >asciichat_instr_runtime</b>
+              <b>asciichat_instr_runtime_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>lib/tooling/panic/instrument_log.c</b>&gt;<b></b>
@@ -949,17 +926,15 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="anonymous_enum">
             <a class="permalink" href="#anonymous_enum">anonymous enum</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Macro expansion indicator values for
@@ -973,25 +948,24 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
           </p>
           <dl class="Bl-tag">
             <dt id="ASCII_INSTR_SOURCE_PRINT_MACRO_NONE">
-              <a class="permalink" href="#ASCII_INSTR_SOURCE_PRINT_MACRO_NONE"
-                ><b><i>ASCII_INSTR_SOURCE_PRINT_MACRO_NONE </i></b></a
-              >
+              <a
+                class="permalink"
+                href="#ASCII_INSTR_SOURCE_PRINT_MACRO_NONE"
+              ><b><i>ASCII_INSTR_SOURCE_PRINT_MACRO_NONE </i></b></a>
             </dt>
             <dd>Regular code, not from a macro</dd>
             <dt id="ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION">
               <a
                 class="permalink"
                 href="#ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION"
-                ><b><i>ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION </i></b></a
-              >
+              ><b><i>ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION </i></b></a>
             </dt>
             <dd>Inside macro expansion</dd>
             <dt id="ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION">
               <a
                 class="permalink"
                 href="#ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION"
-                ><b><i>ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION </i></b></a
-              >
+              ><b><i>ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION </i></b></a>
             </dt>
             <dd>At macro invocation site</dd>
           </dl>
@@ -1011,17 +985,15 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> asciichat_instr_coverage_enabled (void )
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Check if coverage logging is enabled. Coverage mode logs program
@@ -1072,15 +1044,13 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
             <a
               class="permalink"
               href="#void_asciichat_instr_log_line_(const_char_*_file_path,_"
-              >void asciichat_instr_log_line (const char * file_path,
+            >void asciichat_instr_log_line (const char * file_path,
               <b>uint32_t</b> line_number, const char * function_name, const
-              char * snippet, <b>uint8_t</b> is_macro_expansion)</a
-            >
+              char * snippet, <b>uint8_t</b> is_macro_expansion)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Log a source line execution event. Called by instrumented code at
@@ -1298,13 +1268,11 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
             <a
               class="permalink"
               href="#void_asciichat_instr_log_pc_(uintptr_t_program_counter)"
-              >void asciichat_instr_log_pc (uintptr_t program_counter)</a
-            >
+            >void asciichat_instr_log_pc (uintptr_t program_counter)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Log a program counter for coverage analysis. Records just the PC
@@ -1348,16 +1316,13 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_instr_runtime_destroy_(">
             <a class="permalink" href="#void_asciichat_instr_runtime_destroy_("
-              >void asciichat_instr_runtime_destroy (<b
-                >asciichat_instr_runtime_t</b
-              >
-              * runtime)</a
-            >
+            >void asciichat_instr_runtime_destroy (<b
+              >asciichat_instr_runtime_t</b>
+              * runtime)</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Destroy a runtime context and release resources. Closes the log file
@@ -1432,9 +1397,8 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
             )
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Get or create the thread-local runtime context. Returns the
@@ -1539,13 +1503,11 @@ export ASCII_INSTR_SOURCE_PRINT_ENABLE_COVERAGE=1
             <a
               class="permalink"
               href="#void_asciichat_instr_runtime_global_destroy_(void_)"
-              >void asciichat_instr_runtime_global_destroy (void )</a
-            >
+            >void asciichat_instr_runtime_global_destroy (void )</a>
           </h2>
           <p class="Pp">
-            #include
-            &lt;<b>include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/tooling/panic/instrument_log.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Global shutdown of the instrumentation system. Disables all logging,

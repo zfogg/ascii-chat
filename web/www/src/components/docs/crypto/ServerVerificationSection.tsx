@@ -12,8 +12,7 @@ export default function ServerVerificationSection() {
       </Heading>
 
       <p className="text-gray-300 mb-6">
-        Prevent man-in-the-middle attacks by verifying the server's public key
-        before connecting.
+        Prevent man-in-the-middle attacks by verifying the server's public key before connecting.
       </p>
 
       <div className="space-y-6">
@@ -24,8 +23,10 @@ export default function ServerVerificationSection() {
           >
             Verify with local public key file
           </Heading>
-          <CodeBlock language="bash">{`# Client verifies server identity
-ascii-chat happy-sunset-ocean --server-key ~/.ssh/server1.pub`}</CodeBlock>
+          <CodeBlock language="bash">
+            {`# Client verifies server identity
+ascii-chat happy-sunset-ocean --server-key ~/.ssh/server1.pub`}
+          </CodeBlock>
         </div>
 
         <div>
@@ -35,11 +36,13 @@ ascii-chat happy-sunset-ocean --server-key ~/.ssh/server1.pub`}</CodeBlock>
           >
             Verify with GitHub/GitLab GPG keys
           </Heading>
-          <CodeBlock language="bash">{`# Fetches server's GPG keys from GitHub
+          <CodeBlock language="bash">
+            {`# Fetches server's GPG keys from GitHub
 ascii-chat happy-sunset-ocean --server-key github:ethernetdan.gpg
 
 # Or from GitLab
-ascii-chat happy-sunset-ocean --server-key gitlab:agentwaj.gpg`}</CodeBlock>
+ascii-chat happy-sunset-ocean --server-key gitlab:agentwaj.gpg`}
+          </CodeBlock>
         </div>
 
         <div>
@@ -49,8 +52,10 @@ ascii-chat happy-sunset-ocean --server-key gitlab:agentwaj.gpg`}</CodeBlock>
           >
             Verify with GPG key ID
           </Heading>
-          <CodeBlock language="bash">{`# Verify against specific GPG key
-ascii-chat happy-sunset-ocean --server-key gpg:897607FA43DC66F6`}</CodeBlock>
+          <CodeBlock language="bash">
+            {`# Verify against specific GPG key
+ascii-chat happy-sunset-ocean --server-key gpg:897607FA43DC66F6`}
+          </CodeBlock>
         </div>
       </div>
     </section>

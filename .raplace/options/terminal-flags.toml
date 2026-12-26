@@ -1,0 +1,10 @@
+# Terminal flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+TERMINAL_WIDTH = { c = "OPT_STATE_WIDTH_DEFAULT", type = "int", help_int = true, symbol = "OPTION_HELP_TERMINAL_WIDTH", help_default = "auto" }
+TERMINAL_HEIGHT = { c = "OPT_STATE_HEIGHT_DEFAULT", type = "int", help_int = true, symbol = "OPTION_HELP_TERMINAL_HEIGHT", help_default = "auto" }
+TERMINAL_COLOR_MODE = { c = "OPT_STATE_COLOR_MODE_DEFAULT", type = "int" }
+TERMINAL_SHOW_CAPABILITIES = { c = "NULL" }
+TERMINAL_UTF8 = { c = "OPT_STATE_FORCE_UTF8_DEFAULT", type = "int" }
+TERMINAL_STRIP_ANSI = { c = "OPT_STATE_STRIP_ANSI_DEFAULT", type = "bool" }
+TERMINAL_COLOR = { c = "OPT_STATE_COLOR_DEFAULT", type = "int" }

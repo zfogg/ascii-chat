@@ -1,35 +1,42 @@
 #pragma once
 
+#include <libflags/builder.h>
+#include <libflags/config.h>
+
+/**
+ * @file
+ * @ingroup config
+ */
+
 /**
  * @defgroup config Config Module
- * @ingroup module_core
- * @brief The toml text file configuration file module.
+ * @ingroup options
+ * @brief Configuration file discovery, loading, and template generation.
  *
- * @file config.h
- * @brief TOML configuration file support for ascii-chat
- * @ingroup config
- * @addtogroup config
+ * @brief TOML, JSON, and YAML configuration file support for ascii-chat
  * @{
  *
- * This module provides functionality for loading configuration from TOML files
+ * This module provides functionality for loading configuration files
  * (typically located at ~/.ascii-chat/config.toml). Configuration values are
  * applied to global options, but command-line arguments always take precedence
  * over config file values.
  *
  * The interface provides:
- * - TOML file parsing and validation
+ * - TOML, JSON, and YAML file parsing and validation
  * - Automatic configuration loading from standard location
  * - Non-fatal error handling (missing or malformed config files are ignored)
  * - Support for network, client, palette, crypto, and logging configuration
  *
- * @note Configuration Priority: Command-line arguments override config file values.
- *       Config file values override default values. The config file is loaded
+ * @note Configuration Priority: Command-line arguments override config file
+ * values. Config file values override default values. The config file is loaded
  *       before CLI argument parsing to ensure this precedence.
  *
  * @note Configuration File Location: The config file is loaded from the
  *       ascii-chat configuration directory:
- *       - Unix: `$XDG_CONFIG_HOME/ascii-chat/config.toml` if set, otherwise `~/.ascii-chat/config.toml`
- *       - Windows: `%APPDATA%\ascii-chat\config.toml` if set, otherwise `~\.ascii-chat\config.toml`
+ *       - Unix: `$XDG_CONFIG_HOME/ascii-chat/config.toml` if set, otherwise
+ * `~/.ascii-chat/config.toml`
+ *       - Windows: `%APPDATA%\ascii-chat\config.toml` if set, otherwise
+ * `~\.ascii-chat\config.toml`
  *
  * @note Error Handling: Config file parsing errors are non-fatal. If the file
  *       is missing, malformed, or contains invalid values, warnings are printed
@@ -43,8 +50,8 @@
  *
  * @warning Password Storage: While passwords can be stored in the config file
  *          (via `crypto.password`), this is strongly discouraged for security
- *          reasons. A warning is printed if a password is found in the config file.
- *          Use CLI `--password` or environment variables instead.
+ *          reasons. A warning is printed if a password is found in the config
+ * file. Use CLI `--password` or environment variables instead.
  *
  * @warning File Permissions: Users should secure their config file to prevent
  *          unauthorized access, especially if it contains sensitive information
@@ -54,33 +61,41 @@
  * @date October 2025
  */
 
-#include <stdbool.h>
 #include "../common.h"
 #include "../options/options.h" // For asciichat_mode_t
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
- * @brief Load configuration from TOML file and apply to global options
- * @param is_client `true` if loading client configuration, `false` for server configuration
+ * @brief Load configuration from a TOML, JSON, or YAML file
+ * @param detected_mode Mode whose configuration keys are available.
  * @param config_path Optional path to config file (NULL uses default location)
- * @param strict If true, errors are fatal; if false, errors are non-fatal warnings
- * @return ASCIICHAT_OK on success, error code on failure (if strict) or non-fatal (if !strict)
+ * @param strict If true, errors are fatal; if false, errors are non-fatal
+ * warnings
+ * @return ASCIICHAT_OK on success, error code on failure (if strict) or
+ * non-fatal (if !strict)
  *
- * Loads configuration from the specified path (or default location if config_path is NULL)
- * and applies values to global options.
+ * Loads configuration from the specified path (or default location if
+ * config_path is NULL) and applies values to global options.
  *
  * Default config file location (when config_path is NULL):
- * - Unix: $XDG_CONFIG_HOME/ascii-chat/config.toml if set, otherwise ~/.ascii-chat/config.toml
- * - Windows: %APPDATA%\ascii-chat\config.toml if set, otherwise ~\.ascii-chat\config.toml
+ * - Unix: $XDG_CONFIG_HOME/ascii-chat/config.toml if set, otherwise
+ * ~/.ascii-chat/config.toml
+ * - Windows: %APPDATA%\ascii-chat\config.toml if set, otherwise
+ * ~\.ascii-chat\config.toml
  *
- * Only applies configuration values that haven't already been set (though in practice,
- * CLI arguments will override config values anyway since this is called before
- * CLI parsing).
+ * Only applies configuration values that haven't already been set (though in
+ * practice, CLI arguments will override config values anyway since this is
+ * called before CLI parsing).
  *
  * Supported configuration sections:
  * - `[network]`: `port`
  * - `[server]`: `bind_ipv4`, `bind_ipv6`
- * - `[client]`: `address`, `width`, `height`, `webcam_index`, `flip_x`, `flip_y`,
- *               `color_mode`, `render_mode`, `fps`, `stretch`, `quiet`,
+ * - `[client]`: `address`, `width`, `height`, `webcam_index`, `flip_x`,
+ * `flip_y`, `color_mode`, `render_mode`, `fps`, `stretch`, `quiet`,
  *               `snapshot_mode`, `snapshot_delay`, `test_pattern`,
  *               `show_capabilities`, `force_utf8`
  * - `[audio]`: `enabled`, `device`
@@ -89,64 +104,75 @@
  *               `server_key` (client only), `client_keys` (server only)
  * - `[logging]` or root: `log_file`
  *
- * @note This function should be called before `options_init()` parses command-line
- *       arguments, so that CLI arguments can override config file values.
+ * @note This function should be called before `options_init()` parses
+ * command-line arguments, so that CLI arguments can override config file
+ * values.
  *
- * @note If strict is false and the config file doesn't exist, is not a regular file,
- *       or fails to parse, the function returns ASCIICHAT_OK (non-fatal). Individual
- *       invalid values are skipped with warnings, but valid values are still applied.
+ * @note If strict is false and the config file doesn't exist, is not a regular
+ * file, or fails to parse, the function returns ASCIICHAT_OK (non-fatal).
+ * Individual invalid values are skipped with warnings, but valid values are
+ * still applied.
  *
- * @note If strict is true, any error (file not found, parse error, etc.) causes the
- *       function to return an error code immediately.
+ * @note If strict is true, any error (file not found, parse error, etc.) causes
+ * the function to return an error code immediately.
  *
- * @warning Configuration warnings are printed directly to stderr because logging
- *          may not be initialized yet when this function is called.
+ * @warning Configuration warnings are printed directly to stderr because
+ * logging may not be initialized yet when this function is called.
  *
  * @ingroup config
  */
-asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode, const char *config_path, bool strict,
+asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
+                                        const char *config_path, bool strict,
                                         options_t *opts);
 
 /**
- * @brief Load system config first, then user config (user config overrides system)
+ * @brief Load system config first, then user config (user config overrides
+ * system)
  * @param detected_mode The detected mode (client or server)
- * @param strict If true, user config errors are fatal; system config is always non-strict
+ * @param strict If true, stop at the first error in a discovered file.
  * @param opts Options structure to write configuration to
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Loads configuration from two locations in order:
- * 1. System config: ${INSTALL_PREFIX}/etc/ascii-chat/config.toml (non-strict, optional)
- * 2. User config: default location (strictness as specified)
+ * Discovers config.toml, config.json, config.yaml, or config.yml in the
+ * standard locations. Discovery rejects files with different extensions,
+ * including .yaml and .yml. Matching extensions layer in platform priority.
  *
  * User config values override system config values. Both override defaults.
- * This function should be called before options_init() parses command-line arguments.
+ * This function should be called before options_init() parses command-line
+ * arguments.
  *
- * @note System config is always loaded non-strict (missing file is not an error)
- * @note User config strictness follows the strict parameter
+ * @note Missing optional configuration files are allowed during discovery.
  *
  * @ingroup config
  */
-asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode, bool strict, options_t *opts);
+asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
+                                              bool strict, options_t *opts);
+
+flags_schema_builder_t *
+options_config_build_flags_schema(option_mode_bitmask_t mode_mask);
 
 /**
- * @brief Create default configuration file with all default values
- * @param config_path Path to config file to create (NULL uses default location)
- * @param opts Options structure with values to write (use defaults for a "default" config)
+ * @brief Create a configuration template using the output path's extension.
+ * @param config_path Path to config file to create (NULL writes to stdout)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Creates a new configuration file at the specified path (or default location
- * if config_path is NULL) with all configuration options set to values from opts.
- *
- * The created file includes:
- * - Version comment at the top (current ascii-chat version)
- * - All supported configuration sections with default values
- * - Comments explaining each option
+ * TOML templates contain commented settings. JSON and YAML templates are
+ * empty mappings, preserving runtime defaults.
  *
  * @note The function will create the directory structure if needed.
- * @note If the file already exists, it will not be overwritten (returns error).
+ * @note Overwriting an existing file requires confirmation.
  *
  * @ingroup config
  */
 asciichat_error_t config_create_default(const char *config_path);
 
+/** @brief Create a configuration template in the specified format. */
+asciichat_error_t
+config_create_default_with_format(const char *config_path,
+                                  flags_config_format_t format);
+
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

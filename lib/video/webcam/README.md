@@ -71,12 +71,14 @@ lib/video/webcam/
 **Platform-Specific Interface:**
 
 ```c
-typedef struct webcam_context_t webcam_context_t;  // Opaque handle
+typedef struct webcam_context_t webcam_context_t; // Opaque handle
 
-asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int device_index);
+asciichat_error_t webcam_init_context(webcam_context_t **ctx,
+                                      unsigned short int device_index);
 void webcam_cleanup_context(webcam_context_t *ctx);
 image_t *webcam_read_context(webcam_context_t *ctx);
-asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *height);
+asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width,
+                                        int *height);
 ```
 
 ## Platform-Specific Features
@@ -116,35 +118,35 @@ asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *
 ### Basic Webcam Capture
 
 ```c
-#include "video/webcam/webcam.h"
 #include "video/image.h"
+#include "video/webcam/webcam.h"
 
 int main() {
-    webcam_context_t *ctx = NULL;
+  webcam_context_t *ctx = NULL;
 
-    // Initialize webcam (device 0)
-    if (webcam_init_context(&ctx, 0) != 0) {
-        fprintf(stderr, "Failed to initialize webcam\n");
-        return 1;
+  // Initialize webcam (device 0)
+  if (webcam_init_context(&ctx, 0) != 0) {
+    fprintf(stderr, "Failed to initialize webcam\n");
+    return 1;
+  }
+
+  int width, height;
+  webcam_get_dimensions(ctx, &width, &height);
+  printf("Webcam resolution: %dx%d\n", width, height);
+
+  // Capture frames
+  for (int i = 0; i < 100; i++) {
+    image_t *frame = webcam_read_context(ctx);
+    if (frame) {
+      printf("Captured frame: %dx%d\n", frame->width, frame->height);
+      // Process frame...
+      // Frame buffer is owned by ctx.
     }
+  }
 
-    int width, height;
-    webcam_get_dimensions(ctx, &width, &height);
-    printf("Webcam resolution: %dx%d\n", width, height);
-
-    // Capture frames
-    for (int i = 0; i < 100; i++) {
-        image_t *frame = webcam_read_context(ctx);
-        if (frame) {
-            printf("Captured frame: %dx%d\n", frame->width, frame->height);
-            // Process frame...
-            // Frame buffer is owned by ctx.
-        }
-    }
-
-    // Cleanup
-    webcam_cleanup_context(ctx);
-    return 0;
+  // Cleanup
+  webcam_cleanup_context(ctx);
+  return 0;
 }
 ```
 
@@ -157,11 +159,11 @@ The OS abstraction layer is integrated into the CMake build system:
 ```cmake
 # Platform-specific webcam sources are automatically selected
 if(APPLE)
-    set(WEBCAM_SOURCES lib/video/webcam/macos/webcam_avfoundation.m)
+  set(WEBCAM_SOURCES lib/video/webcam/macos/webcam_avfoundation.m)
 elseif(UNIX)
-    set(WEBCAM_SOURCES lib/video/webcam/linux/webcam_v4l2.c)
+  set(WEBCAM_SOURCES lib/video/webcam/linux/webcam_v4l2.c)
 elseif(WIN32)
-    set(WEBCAM_SOURCES lib/video/webcam/windows/webcam_mediafoundation.c)
+  set(WEBCAM_SOURCES lib/video/webcam/windows/webcam_mediafoundation.c)
 endif()
 
 # Audio is handled directly by PortAudio without additional abstraction

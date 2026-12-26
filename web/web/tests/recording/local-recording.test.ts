@@ -1,4 +1,4 @@
-import { beforeEach, afterEach, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import {
   LocalRecording,
   RECORDING_LIMIT_BYTES,

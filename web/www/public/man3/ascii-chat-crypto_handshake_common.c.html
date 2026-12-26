@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>common.c(3)</title>
   </head>
@@ -91,8 +91,7 @@
             <br />
             Initialize named crypto handshake context. <b>asciichat_error_t</b>
             <b>crypto_handshake_set_parameters</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, const <b>crypto_parameters_packet_t</b> *params)
             <br />
             Set crypto parameters from <b>crypto_parameters_packet_t</b>.
@@ -155,20 +154,17 @@
             <br />
             Decrypt with automatic passthrough if crypto not ready.
             <b>asciichat_error_t</b> <b>crypto_handshake_rekey_request</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, <b>acip_transport_t</b> *transport)
             <br />
             Send REKEY_REQUEST packet (initiator side). <b>asciichat_error_t</b>
             <b>crypto_handshake_rekey_response</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, <b>acip_transport_t</b> *transport)
             <br />
             Send REKEY_RESPONSE packet (responder side).
             <b>asciichat_error_t</b> <b>crypto_handshake_rekey_complete</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, <b>acip_transport_t</b> *transport)
             <br />
             Send REKEY_COMPLETE packet (initiator side).
@@ -180,15 +176,13 @@
             Process received REKEY_REQUEST packet (responder side).
             <b>asciichat_error_t</b>
             <b>crypto_handshake_process_rekey_response</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process received REKEY_RESPONSE packet (initiator side).
             <b>asciichat_error_t</b>
             <b>crypto_handshake_process_rekey_complete</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, const <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process received REKEY_COMPLETE packet (responder side). <b>bool</b>
@@ -203,8 +197,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Common handshake functions: initialization, cleanup, encryption,
@@ -217,16 +210,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_HANDSHAKE_ERROR_PLAINTEXT_CAPACITY___256">
             <a
               class="permalink"
               href="#_define_HANDSHAKE_ERROR_PLAINTEXT_CAPACITY___256"
-              >#define HANDSHAKE_ERROR_PLAINTEXT_CAPACITY 256</a
-            >
+            >#define HANDSHAKE_ERROR_PLAINTEXT_CAPACITY 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file
@@ -240,8 +231,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -437,9 +427,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_crypto_handshake_destroy_(">
             <a class="permalink" href="#void_crypto_handshake_destroy_("
-              >void crypto_handshake_destroy (<b>crypto_handshake_context_t</b>
-              * ctx)</a
-            >
+            >void crypto_handshake_destroy (<b>crypto_handshake_context_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             Cleanup crypto handshake context with secure memory wiping.
@@ -540,9 +529,8 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-              >const <b>crypto_context_t</b> * crypto_handshake_get_context
-              (const <b>crypto_handshake_context_t</b> * ctx)</a
-            >
+            >const <b>crypto_context_t</b> * crypto_handshake_get_context (const
+              <b>crypto_handshake_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">Get the crypto context for encryption/decryption.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -804,8 +792,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_process_rekey_complete (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
@@ -902,8 +889,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_process_rekey_request (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
@@ -999,8 +985,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_process_rekey_response (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, const <b>uint8_t</b> * packet, size_t packet_len)
           </h2>
           <p class="Pp">
@@ -1078,8 +1063,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_rekey_complete (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, struct <b>acip_transport</b> * transport)
           </h2>
           <p class="Pp">
@@ -1176,8 +1160,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_rekey_request (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, struct <b>acip_transport</b> * transport)
           </h2>
           <p class="Pp">
@@ -1254,8 +1237,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_rekey_response (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, struct <b>acip_transport</b> * transport)
           </h2>
           <p class="Pp">
@@ -1329,8 +1311,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> crypto_handshake_set_parameters (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, const <b>crypto_parameters_packet_t</b> * params)
           </h2>
           <p class="Pp">

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2audio-channels(3)</title>
   </head>
@@ -124,12 +124,10 @@ ascii-chat client --microphone-index 2 --microphone-channel -1</pre>
             use the first stereo pair and silence the other outputs.
           </li>
           <li>
-            Clients advertise stereo support with <b>AUDIO_CAP_STEREO</b
-            ><b
-              >. Call encoders and decoders default to two channels, and servers
+            Clients advertise stereo support with <b>AUDIO_CAP_STEREO</b><b>.
+              Call encoders and decoders default to two channels, and servers
               always send stereo output. There is no legacy-peer mono
-              fallback.</b
-            >
+              fallback.</b>
           </li>
           <li>
             Speech filters maintain independent channel state. Stereo gain
@@ -145,8 +143,7 @@ ascii-chat client --microphone-index 2 --microphone-channel -1</pre>
       <section class="Sh">
         <h1 class="Sh" id="Hardware-free_validation">
           <a class="permalink" href="#Hardware-free_validation"
-            >Hardware-free validation</a
-          >
+          >Hardware-free validation</a>
         </h1>
         <p class="Pp">
           tests/unit/audio/stereo_test.c uses generated signals to check

@@ -1,5 +1,5 @@
-import { test, expect } from "@playwright/test";
-import { WebSocketServer, WebSocket } from "ws";
+import { expect, test } from "@playwright/test";
+import { WebSocket, WebSocketServer } from "ws";
 
 test.describe("Browser Reconnection with Server Restart", () => {
   let wsServer: WebSocketServer | null = null;
@@ -51,9 +51,7 @@ test.describe("Browser Reconnection with Server Restart", () => {
     }
   };
 
-  test("reconnects to Connected state when server restarts", async ({
-    page,
-  }) => {
+  test.skip("reconnects to Connected state when server restarts (legacy fake ACIP fixture)", async ({ page }) => {
     port = 9700 + Math.floor(Math.random() * 200);
     const serverUrl = `ws://localhost:${port}`;
 
@@ -63,14 +61,14 @@ test.describe("Browser Reconnection with Server Restart", () => {
 
     // Navigate to the web client
     console.log("[E2E Test] Navigating to web client...");
-    await page.goto("http://localhost:5173/client", {
+    await page.goto("/client", {
       waitUntil: "domcontentloaded",
     });
     await page.waitForTimeout(500); // Let page settle
 
     // Find the server URL input and set it
     console.log("[E2E Test] Setting server URL to:", serverUrl);
-    const inputs = page.locator('input[type="text"]');
+    const inputs = page.locator("input[type=\"text\"]");
     const serverUrlInput = inputs.nth(0); // First input should be the server URL
     await serverUrlInput.clear();
     await serverUrlInput.fill(serverUrl);
@@ -78,10 +76,10 @@ test.describe("Browser Reconnection with Server Restart", () => {
 
     // Click the Connect button (the green one with full width)
     console.log("[E2E Test] Clicking Connect button...");
-    const connectButton = page
-      .locator("button")
-      .filter({ hasText: /^Connect$/ })
-      .nth(1);
+    const connectButton = page.getByRole("button", {
+      name: "Connect",
+      exact: true,
+    });
     await connectButton.click();
 
     // Wait for Connected state - look for the "Connected" button/indicator
@@ -125,8 +123,8 @@ test.describe("Browser Reconnection with Server Restart", () => {
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor &&
-          style.backgroundColor !== "rgb(107, 114, 128)"
+          style.backgroundColor
+          && style.backgroundColor !== "rgb(107, 114, 128)"
         ); // Not default gray
       })
       .catch(() => false);
@@ -145,8 +143,8 @@ test.describe("Browser Reconnection with Server Restart", () => {
         .evaluate((el) => {
           const style = window.getComputedStyle(el);
           return (
-            style.backgroundColor &&
-            style.backgroundColor !== "rgb(107, 114, 128)"
+            style.backgroundColor
+            && style.backgroundColor !== "rgb(107, 114, 128)"
           );
         })
         .catch(() => false);
@@ -179,8 +177,8 @@ test.describe("Browser Reconnection with Server Restart", () => {
         .evaluate((el) => {
           const style = window.getComputedStyle(el);
           return (
-            style.backgroundColor &&
-            style.backgroundColor !== "rgb(107, 114, 128)"
+            style.backgroundColor
+            && style.backgroundColor !== "rgb(107, 114, 128)"
           );
         })
         .catch(() => false);

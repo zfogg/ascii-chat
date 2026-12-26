@@ -1,7 +1,12 @@
 /**
- * @file options.h
- * @brief OPTIONS section generator for man pages
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief OPTIONS section generator for man pages
  *
  * Generates the OPTIONS section from option descriptors in the config.
  */
@@ -9,8 +14,12 @@
 #pragma once
 
 #include "../../../options/builder.h"
-#include <stdio.h>
 #include <stddef.h>
+#include <stdio.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Generate OPTIONS section content
@@ -33,3 +42,9 @@ char *manpage_content_generate_options(const options_config_t *config);
  * @ingroup options_manpage
  */
 void manpage_content_free_options(char *content);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

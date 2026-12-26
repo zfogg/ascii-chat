@@ -43,7 +43,7 @@
  * ## Tests
  *
  * The standalone suite uses the production detector, selector, and kernels without
- * requiring the application's media dependencies or Criterion:
+ * requiring the application's media dependencies or Catch2:
  *
  * ```sh
  * cmake -S tests/simd -B build_simd -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release
@@ -77,8 +77,8 @@
  * the actual application's rendered output across backends:
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python tests/simd/smoke.py build_release/bin/ascii-chat auto sse2 ssse3 avx2
- * uv run --project tests/ascii_chat_tests --frozen python tests/simd/audit_flags.py build_release/compile_commands.json
+ * uv run --frozen python tests/simd/smoke.py build_release/bin/ascii-chat auto sse2 ssse3 avx2
+ * uv run --frozen python tests/simd/audit_flags.py build_release/compile_commands.json
  * ```
  *
  * Full release validation must also run the application (including rendering and

@@ -1,14 +1,5 @@
 # ascii-chat Development Guide for Claude
 
-> **Current repository guidance (updated 2026-11-08)**
->
-> This guide retains the detailed subsystem notes below, but the repository has
-> changed substantially since the original version was written. The current
-> source of truth for a workflow is the checked-in CMake preset, workflow,
-> topic page, or skill named in the relevant section. If this guide conflicts
-> with those files, inspect the current implementation and update this guide
-> as part of the same change.
-
 ## Current State and Recent Direction
 
 The recent development cycle has broadened ascii-chat from a TCP/WebSocket-
@@ -33,7 +24,7 @@ The major changes visible in the last six months are:
   authenticated application-key epochs while media is live. Discovery and
   direct transport code must use the shared authenticated-record and rekey
   abstractions.
-- The wire compatibility marker is currently protocol `2.3.0`. Change the
+- The wire compatibility marker is currently protocol `3.0.0`. Change the
   protocol constants deliberately and update the compatibility tests and
   release annotation when changing packet layouts, negotiation, or encoded
   media contracts.
@@ -73,6 +64,9 @@ or another task's worktree just to obtain a clean build.
 
 ### Use the repository's skills and current authorities
 
+For any Git worktree, read [ascii-chat-git-worktree](.agents/skills/ascii-chat-git-worktree/SKILL.md)
+before configuring or building. Use the main checkout's compiled dependency cache.
+
 The repository's `.agents/skills/` guidance is part of the development
 contract. For native C work, read `ascii-chat-c-development/SKILL.md`; for
 tests, read `ascii-chat-testing/SKILL.md`; for Python tooling, read
@@ -85,6 +79,35 @@ change.
 When the task is a release, use the CLI release skill. CLI tags (`vX.Y.Z`) and
 library tags (`lib/vX.Y.Z`) are independent. Release tags are annotated and
 immutable: never move, delete, force-push, or reuse a tag after publishing it.
+
+### Update Raplace templates at the source
+
+Edit shared values in `.raplace/` and the corresponding `.j2` files in
+`template/`. Run `make templates` from the repository root and commit any
+updated snapshots alongside their inputs. For a narrower refresh, use
+`make templates-docker` or `make templates-deployment`. Cargo and the web
+tools can consume the checked-in snapshots directly. A normal CMake
+configure renders native inputs into the selected build directory, including
+the generated CMake files that supply values to the checked-in build logic.
+
+### Rebuild after creating version tags
+
+The CLI uses reachable `vX.Y.Z` tags, the library uses `lib/vX.Y.Z`, and
+ACIP uses `proto/vX.Y.Z`. Run `cmake --build <build-dir>` after creating
+or fetching a tag or making a commit. The build refreshes the generated
+`version.h` without reconfiguring, and Raplace reruns the Git queries whose
+inputs changed. Raplace also caches the release date used by CMake and docs. Native, WASM, release and
+snapshot builds use project-only rendering. CI and snapshot checks verify
+cached source bytes. Use `-DASCIICHAT_RAPLACE_VERIFY_CONTENT=ON` locally
+when restoring a build cache or working on a filesystem with coarse timestamps.
+A library or CLI tag can refresh the compiled version header during a build.
+Reconfigure and rebuild before installing or packaging so CMake's precomputed
+filenames, the library SONAME and package versions agree with that header.
+When cutting a protocol release, run
+`cmake -P cmake/install/ProtocolVersion.cmake` to record the minimum wire
+version. Builds with incomplete tag history use at least that version.
+In CI, configure after restoring caches so Raplace checks the current checkout
+and its tags.
 
 ### Prefer abstractions over new parallel paths
 
@@ -103,20 +126,38 @@ details as public API.
 
 ## Current Build and Test Workflow
 
-The native build uses Clang, Ninja, and the checked-in CMake presets. On
-Windows use the native PowerShell environment and the `default` preset; do not
-substitute MSVC or GCC. Reconfigure an existing build rather than deleting it.
+The native build uses Ninja and the checked-in CMake presets. The compiler
+family is selected through CMake's native `CMAKE_C_COMPILER` and
+`CMAKE_CXX_COMPILER` cache variables in the compiler-specific presets. The
+generic `default` preset auto-detects Clang, then GCC, then MSVC on Windows.
+After `project()`, compiler-specific logic uses CMake's detected
+`CMAKE_C_COMPILER_ID` rather than a second compiler-identity variable. Use a
+separate build directory when changing compiler families and reconfigure
+rather than deleting it.
 
 ```bash
-# Standard sanitized debug build
+# Standard debug build with automatic compiler selection
 cmake --preset default -B build
 cmake --build build
+
+# Pin a compiler family (each preset selects CMAKE_C_COMPILER/CXX_COMPILER)
+cmake --preset default-clang -B build-clang
+cmake --preset default-gcc -B build-gcc
+cmake --preset default-msvc -B build-msvc
+
+# Fast developer and optimized release variants
+cmake --preset dev-clang -B build-dev-clang
+cmake --preset release-clang -B build-release-clang
+cmake --preset dev-gcc -B build-dev-gcc           # Linux/WSL
+cmake --preset release-gcc -B build-release-gcc   # Linux/WSL
+cmake --preset dev-msvc -B build-dev-msvc         # Windows
+cmake --preset release-msvc -B build-release-msvc # Windows
 
 # Faster debug build without sanitizer instrumentation
 cmake --preset debug-fast
 cmake --build build-fast-debug
 
-# Configure, build, and run the complete native test preset
+# Configure, build, and run the native correctness suite
 cmake --preset tests
 cmake --build --preset tests
 ctest --preset all
@@ -124,7 +165,11 @@ ctest --preset all
 # Narrow test groups
 ctest --preset unit
 ctest --preset integration
-ctest --preset performance
+
+# Build and run uninstrumented Release benchmarks
+cmake --preset tests
+cmake --build build/tests --target benchmark-tests
+ctest --test-dir build/tests/benchmarks -L '^benchmarks$'
 ```
 
 The preset names and binary directories in `CMakePresets.json` are authoritative.
@@ -137,9 +182,9 @@ not infer one preset's behavior from another.
 Python commands must use the locked `uv` environment:
 
 ```bash
-uv sync --project tests/ascii_chat_tests --frozen
-uv run --project tests/ascii_chat_tests --frozen pytest tests/python/...
-uv run --project tests/ascii_chat_tests --frozen python tests/standalone/...
+uv sync --frozen
+uv run --frozen pytest tests/python/...
+uv run --frozen python tests/standalone/...
 ```
 
 Set `Python3_EXECUTABLE` to the interpreter returned by the test environment
@@ -163,8 +208,8 @@ cmake -S docs -B build_docs -DASCII_CHAT_SOURCE_DIR="$PWD"
 cmake --build build_docs --target docs
 ```
 
-The formatter workflow has a dependency-free standalone configuration. Changed
-C/C++ files are checked with clang-format in CI, and pushes to master may
+Run `dprint fmt` and `dprint check` from the repository root. CI checks changed
+files with the root `dprint.json`, and pushes to master may
 produce a metadata-only formatting commit. Avoid editing generated HTML or
 browser artifacts by hand; regenerate them through the documented build.
 
@@ -277,9 +322,9 @@ an assertion.
 
 ### C cleanup with defer
 
-Include `<defer.h>` and use `defer(action);` for
+Include `<recast/defer.h>` and use `defer(action);` for
 block-scoped cleanup. CMake transforms C and Objective-C sources and supported header functions;
-C++ uses scope guards. Use the C development skill and `docs/topics/defer.dox`
+C++ uses scope guards. Use the C development skill and `docs/topics/recast.dox`
 for scope, header discovery, restrictions, diagnostics, and build requirements.
 Do not assume cleanup runs on `longjmp` or process termination.
 
@@ -299,8 +344,7 @@ ctest --test-dir build --output-on-failure --parallel 0
 
 **IMPORTANT**:
 
-- This project uses Clang only, not MSVC or GCC
-- Use `cmake --preset default` - use Ninja and don't switch to Makefiles or Visual Studio generators
+- Use Ninja and don't switch to Makefiles or Visual Studio generators
 - **Avoid deleting build/** - just re-run `cmake --preset default` and rebuild
 
 ### Running
@@ -519,9 +563,9 @@ Searches logs and log headers. Supports two formats:
 ./build/bin/ascii-chat client --grep "ERROR|WARN"
 
 # Slash format with flags
-./build/bin/ascii-chat server --grep "/handshake/i"        # Case-insensitive
-./build/bin/ascii-chat client --grep "/ERROR/C2"           # 2 lines of context
-./build/bin/ascii-chat client --grep "/(YO)/F"             # Fixed string (literal)
+./build/bin/ascii-chat server --grep "/handshake/i" # Case-insensitive
+./build/bin/ascii-chat client --grep "/ERROR/C2"    # 2 lines of context
+./build/bin/ascii-chat client --grep "/(YO)/F"      # Fixed string (literal)
 
 # Flags: i(case-insensitive), F(fixed string), C/A/B(context), g(global highlight), I(invert)
 ./build/bin/ascii-chat client --grep "/test/igC2"
@@ -541,7 +585,7 @@ Searches logs and log headers. Supports two formats:
 ./build/bin/ascii-chat --log-file /tmp/server.log server
 
 # Increase verbosity
-./build/bin/ascii-chat -VV server  # -V, -VV, -VVV
+./build/bin/ascii-chat -VV server # -V, -VV, -VVV
 
 # Set log level explicitly
 ./build/bin/ascii-chat --log-level dev server
@@ -554,19 +598,19 @@ Searches logs and log headers. Supports two formats:
 ```c
 // ✅ CORRECT
 asciichat_error_t process_data(void) {
-    if (some_error) {
-        return SET_ERRNO(ERROR_INVALID_STATE, "Failed to process: %s", reason);
-    }
-    return ASCIICHAT_OK;
+  if (some_error) {
+    return SET_ERRNO(ERROR_INVALID_STATE, "Failed to process: %s", reason);
+  }
+  return ASCIICHAT_OK;
 }
 
 // ❌ WRONG
 int process_data(void) {
-    if (some_error) {
-        log_error("Failed");
-        return -1;  // No context, no error tracking!
-    }
-    return 0;
+  if (some_error) {
+    log_error("Failed");
+    return -1; // No context, no error tracking!
+  }
+  return 0;
 }
 ```
 
@@ -575,11 +619,11 @@ int process_data(void) {
 ```c
 asciichat_error_t result = do_something();
 if (result != ASCIICHAT_OK) {
-    asciichat_error_context_t ctx;
-    if (HAS_ERRNO(&ctx)) {
-        log_error("Operation failed: %s", ctx.context_message);
-    }
-    return result;
+  asciichat_error_context_t ctx;
+  if (HAS_ERRNO(&ctx)) {
+    log_error("Operation failed: %s", ctx.context_message);
+  }
+  return result;
 }
 ```
 
@@ -594,28 +638,31 @@ client_t *client = SAFE_CALLOC(1, sizeof(client_t), client_t *);
 SAFE_FREE(buffer);
 
 // ❌ WRONG
-uint8_t *buffer = malloc(1024);  // No leak tracking!
+uint8_t *buffer = malloc(1024); // No leak tracking!
 free(buffer);
 ```
 
 Memory reports show at program exit in debug builds. Red numbers indicate leaks.
 
-## Platform Abstraction Layer (lib/platform)
+## Platform Abstraction Layer (libplatform)
 
-Cross-platform support via abstraction:
+Cross-platform operating-system support is provided by the standalone
+`libplatform` dependency, checked out under `deps/ascii-chat-deps/libplatform`
+and configured by `cmake/dependencies/Libplatform.cmake`. Its public headers
+are included as `<libplatform/...>`; do not add a second platform abstraction
+under this repository's `lib/` tree.
 
-- **lib/platform/posix/** - Linux/macOS implementations
-- **lib/platform/windows/** - Windows implementations
-- **lib/platform/abstraction.h** - Platform-independent API
+libplatform provides the shared APIs for threads, mutexes, rwlocks, condition
+variables, atomics, sockets, filesystems, processes, signals, timing,
+terminals, keyboards, memory mapping, backtraces, symbolization, diagnostics,
+and platform startup/shutdown. It supports Windows, Linux, Apple platforms,
+and WebAssembly through common, POSIX, Windows, Linux, macOS, and WASM
+implementations.
 
-Key abstractions:
-
-- Threads: `platform_thread_t`, `platform_thread_create()`
-- Mutexes: `mutex_t`, `mutex_init/lock/unlock()`
-- Sockets: `socket_t`, `socket_close()`, `INVALID_SOCKET_VALUE`
-- Safe wrappers: `SAFE_GETENV()`, `SAFE_STRERROR()`, `platform_open()`
-
-Always use abstraction layer functions, never direct POSIX/Windows APIs.
+Use libplatform APIs and the existing `platform_*`/`mutex_*` abstractions in
+application code; do not call platform-specific POSIX or Win32 APIs directly.
+The repository-local `os/` directory contains ascii-chat-specific operating
+system integration: `os/wakeup.cpp` and the `os/wasm/` stubs.
 
 ## Session Management (lib/session)
 
@@ -626,7 +673,7 @@ The session layer handles:
 - **help_screen.c** - Interactive help UI
 - **server_status.c** - Server status screen with live log feed
 - **discovery_status.c** - Discovery UI
-- **session_log_buffer.c** - Shared log buffer for session screens
+- **log_buffer.c** - Shared log buffer for session screens
 
 ### Session Screens (Status + Splash)
 
@@ -728,7 +775,7 @@ Stream URLs extracted by yt-dlp are cached for 30 seconds to avoid repeated subp
 
 - **lib/media/yt_dlp.c/h** - yt-dlp subprocess integration with caching
 - **lib/media/source.c** - Smart routing logic and media source creation
-- **include/ascii-chat/options/options.h** - `yt_dlp_options` STRING option
+- **src/common/options/options.h** - `yt_dlp_options` STRING option
 
 ## Cryptographic Protocol
 
@@ -737,7 +784,7 @@ Stream URLs extracted by yt-dlp are cached for 30 seconds to avoid repeated subp
 ascii-chat uses libsodium for E2E encryption by default:
 
 - **X25519** - Key exchange
-- **XSalsa20-Poly1305** - AEAD cipher
+- **XChaCha20-Poly1305** - ACIP v3 authenticated packet records
 - **Ed25519** - SSH key signatures
 
 ### Authentication Modes
@@ -780,7 +827,7 @@ The Discovery Service enables automatic session discovery and connection:
 
 ```bash
 # Start discovery server
-./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db
+./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db --database-password-file /run/credentials/acds-db
 
 # Register with ACDS (server mode)
 ./build/bin/ascii-chat server --discovery-service --discovery-service-port 27225
@@ -858,14 +905,14 @@ ascii-chat/
 │   ├── common/                 # Shared code and utilities used by multiple modes
 │   ├── session/                # Session initialization and lifecycle management across modes
 │   ├── tooling/                # Development and debugging tools integrated into the binary
+│   ├── mcp-server/              # MCP server mode and tool transport
+│   ├── api-server/              # HTTP API server mode
 │   └── web/                    # Web components and WebRTC integration for browser-based clients
 ├── lib/                        # Core reusable libraries for all modes
-│   ├── platform/               # Cross-platform abstractions (threads, mutexes, sockets, file I/O)
-│   │   ├── linux/              # Linux-specific implementations using POSIX APIs and system calls
-│   │   ├── macos/              # macOS-specific implementations using Cocoa and Darwin APIs
-│   │   ├── windows/            # Windows-specific implementations using Win32 APIs
-│   │   ├── posix/              # POSIX-compliant implementations for Unix-like systems
-│   │   └── wasm/               # WebAssembly implementations for browser environments
+│   ├── os/                     # ascii-chat-specific OS integration and WASM stubs
+│   ├── terminal/               # Terminal capability and output support
+│   ├── tui/                    # Interactive terminal UI controllers and screens
+│   ├── stats/                  # Runtime statistics and telemetry state
 │   ├── session/                # Session management UI including splash screens, status displays, and help overlays
 │   ├── crypto/                 # Encryption, authentication, SSH key parsing, and cryptographic handshakes
 │   │   ├── ssh/                # SSH key parsing, format detection, and serialization utilities
@@ -908,14 +955,17 @@ ascii-chat/
 │   │   └── query/              # Query and introspection tools for runtime analysis
 │   ├── tests/                  # Shared test utilities and fixtures for the test suite
 │   ├── uthash/                 # Hash table implementation library (vendored dependency)
-│   ├── cmake/                  # CMake support libraries and configuration helpers
 │   └── pkgconfig/              # pkg-config definition files for library installation
 ├── cmake/                      # Build system configuration and utilities
-│   ├── dependencies/           # CMake modules for finding/configuring external libraries (PCRE2, FFmpeg, etc.)
+│   ├── dependencies/           # CMake modules for finding/configuring external libraries (including libplatform)
 │   ├── targets/                # Build target definitions and custom commands for code generation
 │   ├── tools/                  # CMake utility scripts for template substitution and binary embedding
+│   ├── deps/                   # Dependency configuration and source-build helpers
+│   ├── find/                   # CMake package and program discovery helpers
+│   ├── probes/                 # Compiler and platform capability probes
+│   ├── tooling/                # Build-time tooling integration
 │   ├── platform/               # Platform-specific CMake configuration (Windows, macOS, Linux)
-│   ├── compiler/               # Compiler detection and flag configuration for Clang
+│   ├── compilers/              # Compiler-family selection and toolchain configuration
 │   ├── toolchains/             # CMake toolchain files for cross-compilation and build environments
 │   ├── init/                   # CMake initialization and project setup helpers
 │   ├── install/                # Installation configuration and packaging rules
@@ -924,7 +974,7 @@ ascii-chat/
 │   └── scripts/                # CMake-invoked scripts for build-time operations
 ├── include/                    # Public header files organized by module
 │   └── ascii-chat/             # Main header directory with subdirectories mirroring lib/ structure
-├── tests/                      # Criterion test suite with unit and integration tests for all modules
+├── tests/                      # Catch2 v3 test suite with unit, contract, integration, and benchmark tests
 │   └── unit/                   # Unit tests for individual modules organized by component
 ├── docs/                       # Protocol documentation, architecture guides, and usage examples
 ├── deploy/                     # Deployment configurations for ACDS, coturn, and cloud infrastructure
@@ -951,17 +1001,15 @@ ctest --test-dir build --label-regex "^unit$" --output-on-failure
 ctest --test-dir build -R "crypto_handshake" --output-on-failure
 ```
 
-**Note**: On Intel macOS (not ARM), use Docker for Criterion tests:
+**Note**: Native Catch2 tests run on Intel and ARM macOS through the same CMake/CTest workflow:
 
 ```bash
 docker-compose -f ./tests/docker-compose.yml run --rm ascii-chat-tests bash -c 'build_docker/bin/test_unit_crypto_handshake'
 ```
 
 On Linux run the tests directly.
-On Windows Criterion isn't supported.
-
-When running Criterion test binaries, run individual tests inside of a test suite by using a filter like `--filter
-"*my_test_name_filter*"` (don't forget the asterisks).
+On Windows Catch2 v3 is supported by the native Clang build. Run individual
+cases with a Catch2 expression, for example `unit_tests "[crypto]~[slow]"`.
 
 ## Development Best Practices
 
@@ -1083,7 +1131,7 @@ Requirements vary by platform and build target:
   unavailable; follow its dependency module's platform-specific checks.
 - mimalloc is controlled by `USE_MIMALLOC` and is skipped on iOS.
 - libexecinfo supplies backtrace support for musl builds.
-- Criterion is a test dependency on supported Unix platforms, not Windows.
+- Catch2 v3 is a native test dependency on Windows, Linux, and macOS.
 - Platform libraries, source-build support libraries, and codec dependencies
   are selected by the corresponding CMake modules. Native, WASM, iOS,
   static, and shared builds do not all link the same libraries.
@@ -1144,7 +1192,7 @@ Ignored Build Step to avoid deployment quota usage.
 
 **SIGTTOU when piping**: Fixed - program now checks terminal control before modifying terminal
 
-**Compilation database for defer tool**: Build system automatically handles this
+**Compilation database for Recast**: Build system automatically handles this
 
 ### Network Issues
 
@@ -1194,7 +1242,7 @@ cmake --build build
 ## Resources
 
 - **Crypto Protocol**: `docs/crypto.md`
-- **Platform Abstraction**: `lib/platform/README.md`
+- **Platform Abstraction**: standalone `libplatform` dependency under `deps/ascii-chat-deps/libplatform/`
 - **Build System**: `cmake/` directory
 
 ## Shared limits

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>cells.c(3)</title>
   </head>
@@ -117,8 +117,8 @@
           </h2>
           <br />
           <p class="Pp">
-            const <b>simd_cells_t</b> <b>simd_cells_scalar</b> =
-            {<b>simd_luminance_scalar</b>, <b>simd_pack_scalar</b>,
+            const <b>simd_cells_t</b> <b>simd_cells_scalar</b> = {<b
+            >simd_luminance_scalar</b>, <b>simd_pack_scalar</b>,
             <b>simd_lookup_scalar</b>, <b>simd_quantize_scalar</b>,
             <b>simd_halfblock_scalar</b>, <b>simd_run_scalar</b>, NULL,
             <b>glyph_shape_correlation_scalar</b>}
@@ -130,14 +130,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_CELLS(_isa,__mono,__dot)">
             <a class="permalink" href="#_define_CELLS(_isa,__mono,__dot)"
-              >#define CELLS( isa, mono, dot)</a
-            >
+            >#define CELLS( isa, mono, dot)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>{simd_luminance_##isa,                                                                                               \
@@ -161,10 +159,11 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_GLYPH_CORRELATION_X86___">
-            <a class="permalink" href="#_define_GLYPH_CORRELATION_X86___"
-              >#define GLYPH_CORRELATION_X86
-              <b>glyph_shape_correlation_scalar</b></a
-            >
+            <a
+              class="permalink"
+              href="#_define_GLYPH_CORRELATION_X86___"
+            >#define GLYPH_CORRELATION_X86
+              <b>glyph_shape_correlation_scalar</b></a>
           </h2>
           <p class="Pp">Definition at line <b>55</b> of file <b>cells.c</b>.</p>
         </section>
@@ -172,8 +171,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -183,9 +181,8 @@
             <a
               class="permalink"
               href="#int_glyph_shape_correlation_scalar_(const_int16_t_samples_16_,_const_int16_t_mask_16_)"
-              >int glyph_shape_correlation_scalar (const int16_t samples[16],
-              const int16_t mask[16])</a
-            >
+            >int glyph_shape_correlation_scalar (const int16_t samples[16],
+              const int16_t mask[16])</a>
           </h2>
           <p class="Pp">Definition at line <b>4</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -261,11 +258,10 @@
         <section class="Ss">
           <h2 class="Ss" id="void_simd_halfblock_scalar_(const_">
             <a class="permalink" href="#void_simd_halfblock_scalar_(const_"
-              >void simd_halfblock_scalar (const <b>uint32_t</b> * top, const
+            >void simd_halfblock_scalar (const <b>uint32_t</b> * top, const
               <b>uint32_t</b> * bottom, <b>uint32_t</b> * glyph,
               <b>uint32_t</b> * fg, <b>uint32_t</b> * bg, size_t count, unsigned
-              mode, const <b>uint32_t</b> keys[5])</a
-            >
+              mode, const <b>uint32_t</b> keys[5])</a>
           </h2>
           <p class="Pp">Definition at line <b>30</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -291,9 +287,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_simd_lookup_scalar_(const_">
             <a class="permalink" href="#void_simd_lookup_scalar_(const_"
-              >void simd_lookup_scalar (const <b>uint8_t</b> * luma, const
-              <b>uint32_t</b> table[64], <b>uint32_t</b> * out, size_t count)</a
-            >
+            >void simd_lookup_scalar (const <b>uint8_t</b> * luma, const
+              <b>uint32_t</b> table[64], <b>uint32_t</b> * out, size_t
+              count)</a>
           </h2>
           <p class="Pp">Definition at line <b>14</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -312,9 +308,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_simd_pack_scalar_(const_">
             <a class="permalink" href="#void_simd_pack_scalar_(const_"
-              >void simd_pack_scalar (const <b>uint8_t</b> * rgb,
-              <b>uint32_t</b> * out, size_t count)</a
-            >
+            >void simd_pack_scalar (const <b>uint8_t</b> * rgb,
+              <b>uint32_t</b> * out, size_t count)</a>
           </h2>
           <p class="Pp">Definition at line <b>10</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -333,9 +328,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_simd_quantize_scalar_(const_">
             <a class="permalink" href="#void_simd_quantize_scalar_(const_"
-              >void simd_quantize_scalar (const <b>uint32_t</b> * rgb,
-              <b>uint32_t</b> * out, size_t count, unsigned colors)</a
-            >
+            >void simd_quantize_scalar (const <b>uint32_t</b> * rgb,
+              <b>uint32_t</b> * out, size_t count, unsigned colors)</a>
           </h2>
           <p class="Pp">Definition at line <b>18</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -359,9 +353,9 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_simd_run_scalar_(const_">
             <a class="permalink" href="#size_t_simd_run_scalar_(const_"
-              >size_t simd_run_scalar (const <b>uint32_t</b> * glyph, const
-              <b>uint32_t</b> * fg, const <b>uint32_t</b> * bg, size_t count)</a
-            >
+            >size_t simd_run_scalar (const <b>uint32_t</b> * glyph, const
+              <b>uint32_t</b> * fg, const <b>uint32_t</b> * bg, size_t
+              count)</a>
           </h2>
           <p class="Pp">Definition at line <b>24</b> of file <b>cells.c</b>.</p>
           <pre>
@@ -380,13 +374,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            const <b>simd_cells_t</b> simd_cells_scalar =
-            {<b>simd_luminance_scalar</b>, <b>simd_pack_scalar</b>,
+            const <b>simd_cells_t</b> simd_cells_scalar = {<b
+            >simd_luminance_scalar</b>, <b>simd_pack_scalar</b>,
             <b>simd_lookup_scalar</b>, <b>simd_quantize_scalar</b>,
             <b>simd_halfblock_scalar</b>, <b>simd_run_scalar</b>, NULL,
             <b>glyph_shape_correlation_scalar</b>}

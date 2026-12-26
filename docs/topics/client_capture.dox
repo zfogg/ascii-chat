@@ -1,4 +1,10 @@
 /**
+ * @defgroup client_capture Client Media Capture
+ * @ingroup module_client
+ * @brief Client-side capture and media transmission.
+ */
+
+/**
  * @page topic_client_capture Media Capture
  * @ingroup module_client
  * @brief Capture, encode, and publish client video frames.

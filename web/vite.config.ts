@@ -5,7 +5,7 @@ export default defineConfig({
     projects: ["web/vitest.config.ts"],
   },
   staged: {
-    "*": "vp check --fix",
+    "*": () => "dprint check --staged --allow-no-files",
   },
   lint: {
     plugins: ["oxc", "typescript", "unicorn", "react"],
@@ -231,15 +231,5 @@ export default defineConfig({
       typeAware: true,
       typeCheck: true,
     },
-  },
-  fmt: {
-    printWidth: 80,
-    sortPackageJson: false,
-    ignorePatterns: [
-      "**/public/wasm/**",
-      "**/src/wasm/dist/**",
-      "**/playwright-report/**",
-      "**/test-results/**",
-    ],
   },
 });

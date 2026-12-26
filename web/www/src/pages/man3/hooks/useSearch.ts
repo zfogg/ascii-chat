@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { API_RELATIVE } from "@ascii-chat/shared/utils";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface ManPage {
   name: string;

@@ -8,6 +8,7 @@ set(UTIL_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/url.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ip.c
     ${CMAKE_CURRENT_SOURCE_DIR}/aspect_ratio.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/random.c
     ${CMAKE_CURRENT_SOURCE_DIR}/time.c
     ${CMAKE_CURRENT_SOURCE_DIR}/flow_control.c
     ${CMAKE_CURRENT_SOURCE_DIR}/image.c
@@ -16,18 +17,15 @@ set(UTIL_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/display.c
     ${CMAKE_CURRENT_SOURCE_DIR}/pcre2.c
     ${CMAKE_CURRENT_SOURCE_DIR}/env.c
-)
+    ${CMAKE_CURRENT_SOURCE_DIR}/symbols.c)
 
 if(USE_MUSL)
-    list(APPEND UTIL_SRCS ${CMAKE_SOURCE_DIR}/lib/musl_c23_compat.c)
+  list(APPEND UTIL_SRCS ${CMAKE_SOURCE_DIR}/lib/musl_c23_compat.c)
 endif()
 
 # Data structures (from lib/ root)
-set(DATA_STRUCTURES_SRCS
-    ${CMAKE_SOURCE_DIR}/lib/ringbuffer.c
-    ${CMAKE_SOURCE_DIR}/lib/buffer.c
-    ${CMAKE_SOURCE_DIR}/lib/thread_pool.c
-)
+set(DATA_STRUCTURES_SRCS ${CMAKE_SOURCE_DIR}/lib/ringbuffer.c
+    ${CMAKE_SOURCE_DIR}/lib/buffer.c ${CMAKE_SOURCE_DIR}/lib/thread_pool.c)
 
 set(UTIL_SRCS ${UTIL_SRCS} PARENT_SCOPE)
 set(DATA_STRUCTURES_SRCS ${DATA_STRUCTURES_SRCS} PARENT_SCOPE)

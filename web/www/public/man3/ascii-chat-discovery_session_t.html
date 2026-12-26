@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>discovery_session_t(3)</title>
   </head>
@@ -244,8 +244,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Discovery session context.</p>
         <p class="Pp">
@@ -255,16 +254,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="char_discovery_session_t::acds_address_64_">
             <a
               class="permalink"
               href="#char_discovery_session_t::acds_address_64_"
-              >char discovery_session_t::acds_address[64]</a
-            >
+            >char discovery_session_t::acds_address[64]</a>
           </h2>
           <p class="Pp">
             Definition at line <b>122</b> of file
@@ -313,8 +310,7 @@
         <section class="Ss">
           <h2 class="Ss" id="char_discovery_session_t::acds_url_512_">
             <a class="permalink" href="#char_discovery_session_t::acds_url_512_"
-              >char discovery_session_t::acds_url[512]</a
-            >
+            >char discovery_session_t::acds_url[512]</a>
           </h2>
           <p class="Pp">
             instead of TCP) ACDS WebSocket URL (ws:// or wss://, if set uses
@@ -343,8 +339,7 @@
             <a
               class="permalink"
               href="#void*_discovery_session_t::callback_user_data"
-              >void* discovery_session_t::callback_user_data</a
-            >
+            >void* discovery_session_t::callback_user_data</a>
           </h2>
           <p class="Pp">
             Definition at line <b>192</b> of file
@@ -366,8 +361,7 @@
             <a
               class="permalink"
               href="#void*_discovery_session_t::exit_callback_data"
-              >void* discovery_session_t::exit_callback_data</a
-            >
+            >void* discovery_session_t::exit_callback_data</a>
           </h2>
           <p class="Pp">
             Definition at line <b>196</b> of file
@@ -419,9 +413,8 @@
         <section class="Ss">
           <h2 class="Ss" id="char_discovery_session_t::host_address_">
             <a class="permalink" href="#char_discovery_session_t::host_address_"
-              >char
-              discovery_session_t::host_address[<b>ACIP_ADDRESS_SIZE</b>]</a
-            >
+            >char discovery_session_t::host_address[<b
+              >ACIP_ADDRESS_SIZE</b>]</a>
           </h2>
           <p class="Pp">
             Definition at line <b>129</b> of file
@@ -557,7 +550,8 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint8_t</b>
-            discovery_session_t::identity_pubkeys[<b>MAX_SESSION_KEYS</b>][<b>ED25519_PUBLIC_KEY_SIZE</b>]
+            discovery_session_t::identity_pubkeys[<b>MAX_SESSION_KEYS</b>][<b
+            >ED25519_PUBLIC_KEY_SIZE</b>]
           </h2>
           <p class="Pp">All public keys for multi-key protocol.</p>
           <p class="Pp">
@@ -569,7 +563,8 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint8_t</b>
-            discovery_session_t::identity_seckey[<b>ED25519_PRIVATE_KEY_SIZE</b>]
+            discovery_session_t::identity_seckey[<b
+            >ED25519_PRIVATE_KEY_SIZE</b>]
           </h2>
           <p class="Pp">Ed25519 secret key for signing (primary key).</p>
           <p class="Pp">
@@ -585,7 +580,8 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint8_t</b>
-            discovery_session_t::identity_seckeys[<b>MAX_SESSION_KEYS</b>][<b>ED25519_PRIVATE_KEY_SIZE</b>]
+            discovery_session_t::identity_seckeys[<b>MAX_SESSION_KEYS</b>][<b
+            >ED25519_PRIVATE_KEY_SIZE</b>]
           </h2>
           <p class="Pp">Matching Ed25519 signing keys.</p>
           <p class="Pp">
@@ -749,8 +745,7 @@
             <a
               class="permalink"
               href="#size_t_discovery_session_t::num_identity_keys"
-              >size_t discovery_session_t::num_identity_keys</a
-            >
+            >size_t discovery_session_t::num_identity_keys</a>
           </h2>
           <p class="Pp">Number of identity keys loaded.</p>
           <p class="Pp">
@@ -762,9 +757,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void(*)_discovery_session_t::on_error(">
             <a class="permalink" href="#void(*)_discovery_session_t::on_error("
-              >void(*) discovery_session_t::on_error(<b>asciichat_error_t</b>
-              <b>error</b>, const char *message, void *user_data)</a
-            >
+            >void(*) discovery_session_t::on_error(<b>asciichat_error_t</b>
+              <b>error</b>, const char *message, void *user_data)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>191</b> of file
@@ -780,9 +774,8 @@
             <a
               class="permalink"
               href="#void(*)_discovery_session_t::on_session_ready(const_char_*"
-              >void(*) discovery_session_t::on_session_ready(const char
-              *<b>session_string</b>, void *user_data)</a
-            >
+            >void(*) discovery_session_t::on_session_ready(const char *<b
+              >session_string</b>, void *user_data)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>190</b> of file
@@ -795,11 +788,9 @@
             <a
               class="permalink"
               href="#void(*)_discovery_session_t::on_state_change("
-              >void(*) discovery_session_t::on_state_change(<b
-                >discovery_state_t</b
-              >
-              new_state, void *user_data)</a
-            >
+            >void(*) discovery_session_t::on_state_change(<b
+              >discovery_state_t</b>
+              new_state, void *user_data)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>189</b> of file
@@ -842,8 +833,7 @@
         <section class="Ss">
           <h2 class="Ss" id="char_discovery_session_t::password_">
             <a class="permalink" href="#char_discovery_session_t::password_"
-              >char discovery_session_t::password[<b>ACIP_PASSWORD_SIZE</b>]</a
-            >
+            >char discovery_session_t::password[<b>ACIP_PASSWORD_SIZE</b>]</a>
           </h2>
           <p class="Pp">
             Session password used when joining password-protected sessions.
@@ -860,9 +850,8 @@
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-              >struct <b>webrtc_peer_manager</b>*
-              discovery_session_t::peer_manager</a
-            >
+            >struct <b>webrtc_peer_manager</b>*
+              discovery_session_t::peer_manager</a>
           </h2>
           <p class="Pp">
             WebRTC peer connection manager (NULL for TCP sessions).
@@ -897,9 +886,8 @@
             <a
               class="permalink"
               href="#char_discovery_session_t::session_string_"
-              >char
-              discovery_session_t::session_string[<b>SESSION_STRING_BUFFER_SIZE</b>]</a
-            >
+            >char discovery_session_t::session_string[<b
+              >SESSION_STRING_BUFFER_SIZE</b>]</a>
           </h2>
           <p class="Pp">
             Definition at line <b>103</b> of file
@@ -957,8 +945,7 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_discovery_session_t::stun_count">
             <a class="permalink" href="#size_t_discovery_session_t::stun_count"
-              >size_t discovery_session_t::stun_count</a
-            >
+            >size_t discovery_session_t::stun_count</a>
           </h2>
           <p class="Pp">Number of STUN servers.</p>
           <p class="Pp">
@@ -987,8 +974,7 @@
         <section class="Ss">
           <h2 class="Ss" id="size_t_discovery_session_t::turn_count">
             <a class="permalink" href="#size_t_discovery_session_t::turn_count"
-              >size_t discovery_session_t::turn_count</a
-            >
+            >size_t discovery_session_t::turn_count</a>
           </h2>
           <p class="Pp">Number of TURN servers.</p>
           <p class="Pp">
@@ -1005,9 +991,8 @@
             <a
               class="permalink"
               href="#char_discovery_session_t::turn_password_"
-              >char
-              discovery_session_t::turn_password[<b>ACIP_PASSWORD_SIZE</b>]</a
-            >
+            >char discovery_session_t::turn_password[<b
+              >ACIP_PASSWORD_SIZE</b>]</a>
           </h2>
           <p class="Pp">
             Definition at line <b>135</b> of file
@@ -1033,9 +1018,8 @@
             <a
               class="permalink"
               href="#char_discovery_session_t::turn_username_"
-              >char
-              discovery_session_t::turn_username[<b>ACIP_TURN_AUTH_SIZE</b>]</a
-            >
+            >char discovery_session_t::turn_username[<b
+              >ACIP_TURN_AUTH_SIZE</b>]</a>
           </h2>
           <p class="Pp">
             Definition at line <b>134</b> of file
@@ -1101,8 +1085,7 @@
             <a
               class="permalink"
               href="#int_discovery_session_t::webrtc_retry_attempt"
-              >int discovery_session_t::webrtc_retry_attempt</a
-            >
+            >int discovery_session_t::webrtc_retry_attempt</a>
           </h2>
           <p class="Pp">
             Current retry attempt number (0 = initial, 1+ = retries).

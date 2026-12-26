@@ -1,11 +1,11 @@
+import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { BrowserHostSession } from "../../src/network/BrowserHostSession";
 import { ConnectionState } from "../../src/wasm/client";
 const runtime = vi.hoisted(() => ({
   ready: undefined as undefined | (() => void),
   close: vi.fn(),
 }));
-vi.mock("../../src/network/BrowserHostRuntime", () => ({
+vi.mock("ascii-chat/network/BrowserHostRuntime", () => ({
   BrowserHostRuntime: class {
     start() {
       return new Promise<void>((resolve) => {
@@ -48,9 +48,9 @@ function adopt() {
       stunServers: [],
       turnServers: [],
     },
-    signaling as any,
-    joined as any,
-    protocol as any,
+    signaling as unknown as Parameters<typeof BrowserHostSession.adopt>[1],
+    joined as unknown as Parameters<typeof BrowserHostSession.adopt>[2],
+    protocol as unknown as Parameters<typeof BrowserHostSession.adopt>[3],
   );
   return { host, signaling, protocol };
 }

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>debug_sync(3)</title>
   </head>
@@ -121,8 +121,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           This module provides comprehensive synchronization state inspection
@@ -210,8 +209,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Integration_with_Named_Registry">
             <a class="permalink" href="#Integration_with_Named_Registry"
-              >Integration with Named Registry</a
-            >
+            >Integration with Named Registry</a>
           </h2>
           <p class="Pp">
             Synchronization primitives are identified by their names in the
@@ -239,8 +237,7 @@ debug_sync_print_state();  // Prints &quot;recv.1 (mutex)&quot; with timing
         <section class="Ss">
           <h2 class="Ss" id="Development:_Print_Current_Lock_State">
             <a class="permalink" href="#Development:_Print_Current_Lock_State"
-              >Development: Print Current Lock State</a
-            >
+            >Development: Print Current Lock State</a>
           </h2>
           <pre>
 // When you suspect a deadlock or lock contention:
@@ -249,8 +246,7 @@ debug_sync_print_state();  // Prints all mutexes, rwlocks, conds with timing</pr
         <section class="Ss">
           <h2 class="Ss" id="Production:_Periodic_State_Dumps">
             <a class="permalink" href="#Production:_Periodic_State_Dumps"
-              >Production: Periodic State Dumps</a
-            >
+            >Production: Periodic State Dumps</a>
           </h2>
           <pre>// In a signal handler (e.g., SIGUSR2):
 void handle_debug_signal(int sig) {
@@ -268,8 +264,7 @@ signal(SIGUSR2, handle_debug_signal);  // SIGUSR2 is mapped to sync state printi
             <a
               class="permalink"
               href="#Testing:_Capture_State_at_Specific_Moments"
-              >Testing: Capture State at Specific Moments</a
-            >
+            >Testing: Capture State at Specific Moments</a>
           </h2>
           <pre>
 // Schedule a state dump after 100ms (during critical section):
@@ -279,8 +274,7 @@ debug_sync_print_state_delayed(100 * 1000000);  // 100ms in nanoseconds
         <section class="Ss">
           <h2 class="Ss" id="Backtrace_on_Lock_Contention">
             <a class="permalink" href="#Backtrace_on_Lock_Contention"
-              >Backtrace on Lock Contention</a
-            >
+            >Backtrace on Lock Contention</a>
           </h2>
           <pre>
 // Combined with backtrace:
@@ -318,16 +312,14 @@ send.2 (mutex) @ lib/network/socket.c:89:socket_send()
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_debug_sync_check_cond_deadlocks_(void_)">
             <a
               class="permalink"
               href="#void_debug_sync_check_cond_deadlocks_(void_)"
-              >void debug_sync_check_cond_deadlocks (void )</a
-            >
+            >void debug_sync_check_cond_deadlocks (void )</a>
           </h2>
           <p class="Pp">#include &lt;<b>lib/debug/mutex.c</b>&gt;<b></b></p>
           <p class="Pp">
@@ -459,10 +451,9 @@ is FREE &#x2014; producer is not calling cond_signal</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_debug_sync_get_stats_(">
             <a class="permalink" href="#void_debug_sync_get_stats_("
-              >void debug_sync_get_stats (<b>uint64_t</b> * total_acquired,
+            >void debug_sync_get_stats (<b>uint64_t</b> * total_acquired,
               <b>uint64_t</b> * total_released, <b>uint32_t</b> *
-              currently_held)</a
-            >
+              currently_held)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/sync.h</b>&gt;<b></b>
@@ -539,8 +530,7 @@ if (acquired == released &amp;&amp; held == 0) {
             <a
               class="permalink"
               href="#void_debug_sync_print_cond_state_(void_)"
-              >void debug_sync_print_cond_state (void )</a
-            >
+            >void debug_sync_print_cond_state (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/sync.h</b>&gt;<b></b>
@@ -594,8 +584,7 @@ if (acquired == released &amp;&amp; held == 0) {
             <a
               class="permalink"
               href="#void_debug_sync_print_mutex_state_(void_)"
-              >void debug_sync_print_mutex_state (void )</a
-            >
+            >void debug_sync_print_mutex_state (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/sync.h</b>&gt;<b></b>
@@ -642,8 +631,7 @@ if (acquired == released &amp;&amp; held == 0) {
             <a
               class="permalink"
               href="#void_debug_sync_print_rwlock_state_(void_)"
-              >void debug_sync_print_rwlock_state (void )</a
-            >
+            >void debug_sync_print_rwlock_state (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/sync.h</b>&gt;<b></b>
@@ -685,8 +673,7 @@ if (acquired == released &amp;&amp; held == 0) {
         <section class="Ss">
           <h2 class="Ss" id="void_debug_sync_print_state_(void_)">
             <a class="permalink" href="#void_debug_sync_print_state_(void_)"
-              >void debug_sync_print_state (void )</a
-            >
+            >void debug_sync_print_state (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/sync.h</b>&gt;<b></b>

@@ -9,11 +9,11 @@
 # This script replaces all "directory" fields with the source directory path.
 
 if(NOT INPUT_FILE)
-    message(FATAL_ERROR "FixCompilationDBDirectory: INPUT_FILE not specified")
+  message(FATAL_ERROR "FixCompilationDBDirectory: INPUT_FILE not specified")
 endif()
 
 if(NOT SOURCE_DIR)
-    message(FATAL_ERROR "FixCompilationDBDirectory: SOURCE_DIR not specified")
+  message(FATAL_ERROR "FixCompilationDBDirectory: SOURCE_DIR not specified")
 endif()
 
 # Read the entire file
@@ -22,12 +22,8 @@ file(READ "${INPUT_FILE}" _db_content)
 # Replace all "directory" fields with the source directory
 # This regex matches: "directory": "..something.."
 # And replaces it with: "directory": "..SOURCE_DIR.."
-string(REGEX REPLACE
-    "\"directory\": \"[^\"]*\""
-    "\"directory\": \"${SOURCE_DIR}\""
-    _db_content
-    "${_db_content}"
-)
+string(REGEX REPLACE "\"directory\": \"[^\"]*\""
+       "\"directory\": \"${SOURCE_DIR}\"" _db_content "${_db_content}")
 
 # Write the fixed content back
 file(WRITE "${INPUT_FILE}" "${_db_content}")

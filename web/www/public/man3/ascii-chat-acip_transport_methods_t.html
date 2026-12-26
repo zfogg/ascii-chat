@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>acip_transport_methods_t(3)</title>
   </head>
@@ -90,18 +90,15 @@
             *transport)
             <br />
             Close this transport. void(*) <b>interrupt</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             <b>acip_transport_type_t</b>(*) <b>get_type</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             Get transport type. <b>socket_t</b>(*) <b>get_socket</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
             <br />
             Get underlying socket (if applicable). <b>bool</b>(*)
@@ -133,8 +130,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Transport method table (virtual function table).</p>
         <p class="Pp">
@@ -148,14 +144,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
           <a class="permalink" href="#Field_Documentation"
-            >Field Documentation</a
-          >
+          >Field Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b>(*) acip_transport_methods_t::close(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
           </h2>
           <p class="Pp">Close this transport.</p>
@@ -184,11 +178,9 @@
             <a
               class="permalink"
               href="#void(*)_acip_transport_methods_t::destroy_impl("
-              >void(*) acip_transport_methods_t::destroy_impl(<b
-                >acip_transport_t</b
-              >
-              *transport)</a
-            >
+            >void(*) acip_transport_methods_t::destroy_impl(<b
+              >acip_transport_t</b>
+              *transport)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>226</b> of file <b>transport.h</b>.
@@ -198,8 +190,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>socket_t</b>(*) acip_transport_methods_t::get_socket(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
           </h2>
           <p class="Pp">Get underlying socket (if applicable).</p>
@@ -240,8 +231,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b>(*) acip_transport_methods_t::has_pending_data(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
           </h2>
           <p class="Pp">
@@ -267,11 +257,8 @@
             <a
               class="permalink"
               href="#void(*)_acip_transport_methods_t::interrupt("
-              >void(*) acip_transport_methods_t::interrupt(<b
-                >acip_transport_t</b
-              >
-              *transport)</a
-            >
+            >void(*) acip_transport_methods_t::interrupt(<b>acip_transport_t</b>
+              *transport)</a>
           </h2>
           <p class="Pp">
             Interrupt pending I/O from normal thread context without freeing the
@@ -287,8 +274,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b>(*) acip_transport_methods_t::is_connected(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport)
           </h2>
           <p class="Pp">Check if transport is connected.</p>
@@ -310,11 +296,9 @@
             <a
               class="permalink"
               href="#size_t(*)_acip_transport_methods_t::queued_bytes("
-              >size_t(*) acip_transport_methods_t::queued_bytes(<b
-                >acip_transport_t</b
-              >
-              *transport)</a
-            >
+            >size_t(*) acip_transport_methods_t::queued_bytes(<b
+              >acip_transport_t</b>
+              *transport)</a>
           </h2>
           <p class="Pp">
             Bytes retained by this backend, including an in-progress packet.
@@ -326,8 +310,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b>(*) acip_transport_methods_t::recv(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, void **buffer, size_t *out_len, void
             **out_allocated_buffer)
           </h2>
@@ -368,8 +351,7 @@
             <a
               class="permalink"
               href="#size_t_acip_transport_methods_t::reserved_bytes"
-              >size_t acip_transport_methods_t::reserved_bytes</a
-            >
+            >size_t acip_transport_methods_t::reserved_bytes</a>
           </h2>
           <p class="Pp">
             Bound for backend-owned pending data not exposed by queued_bytes.
@@ -385,8 +367,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b>(*) acip_transport_methods_t::send(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const void *data, size_t len)
           </h2>
           <p class="Pp">Send data through this transport.</p>
@@ -420,8 +401,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b>(*) acip_transport_methods_t::sendv(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>socket_buffer_t</b> *buffers, size_t count)
           </h2>
           <p class="Pp">Custom destroy implementation (optional).</p>

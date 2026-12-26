@@ -1,19 +1,26 @@
 # Dockerfile for running ascii-chat tests on Windows via Docker
-# Uses Arch Linux for a lightweight container with full Criterion compatibility
+# Uses Arch Linux for a lightweight container with the full Catch2 test suite.
 
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM archlinux:latest
+
+# Host toolchain for the pinned Raplace submodule.
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Initialize pacman keyring (required for package verification)
 RUN pacman-key --init && pacman-key --populate archlinux
 
 # Use Clang as the default compiler, Ninja as default generator
 ENV CC=clang \
-  CXX=clang++ \
-  CMAKE_GENERATOR=Ninja \
-  LANG=C.UTF-8 \
-  LC_ALL=C.UTF-8 \
-  TESTING=1 \
-  ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer
+    CXX=clang++ \
+    CMAKE_GENERATOR=Ninja \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    TESTING=1 \
+    ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer
 
 # Configure ccache for Docker volume caching
 # CCACHE_DIR: Cache directory (will be mounted as volume)
@@ -21,9 +28,9 @@ ENV CC=clang \
 # CCACHE_HARDLINK: Use hard links to save space
 # CCACHE_NLEVELS: Hash directory levels (default 2 is optimal)
 ENV CCACHE_DIR=/ccache \
-  CCACHE_UMASK=002 \
-  CCACHE_HARDLINK=true \
-  CCACHE_NLEVELS=2
+    CCACHE_UMASK=002 \
+    CCACHE_HARDLINK=true \
+    CCACHE_NLEVELS=2
 
 # Install git first (needed for install-deps.sh to work)
 RUN pacman -Sy --noconfirm git
@@ -67,4 +74,4 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.1 /uv /usr/local/bin/uv
 WORKDIR /app
 
 # Default command builds and runs tests with ctest
-CMD ["sh", "-c", "cmake --preset docker && cmake --build build_docker --target all tests-criterion-build && ctest --test-dir build_docker --output-on-failure --parallel 0"]
+CMD ["sh", "-c", "cmake --preset docker && cmake --build build_docker --target all tests && ctest --test-dir build_docker --output-on-failure --parallel 0"]

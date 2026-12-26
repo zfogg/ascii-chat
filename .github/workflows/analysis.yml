@@ -59,11 +59,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 2
-          fetch-tags: true
-          submodules: true
+          fetch-depth: 0
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
@@ -75,7 +76,7 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7 # Bumped to force WebRTC rebuild with correct SIMD support
+          cache-version: v8 # Bumped to discard dependency trees from before the Recast migration merge
 
       - name: Clean cached build outputs
         run: |

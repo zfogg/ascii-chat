@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>audio.h(3)</title>
   </head>
@@ -74,8 +74,7 @@
           <br />
           <p class="Pp">
             void <b>audio_process_received_samples</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection, const float *samples, int num_samples)
             <br />
             Process received audio samples from server. int
@@ -87,21 +86,18 @@
             *connection)
             <br />
             Initialize audio sender thread. void <b>audio_sender_cleanup</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Cleanup async audio sender. void <b>audio_sender_finalize</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             int <b>audio_start_thread</b> (<b>client_connection_t</b>
             *connection)
             <br />
             Start audio capture thread. void <b>audio_stop_thread</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             Stop audio capture thread. <b>bool</b>
@@ -125,8 +121,7 @@
             <br />
             Get the global audio context for use by other subsystems.
             <b>asciichat_error_t</b> <b>audio_connection_init</b> (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             *connection)
             <br />
             <br />
@@ -136,8 +131,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           ascii-chat Client Audio Processing Management Interface
@@ -202,14 +196,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> audio_connection_init (<b
-              >client_connection_t</b
-            >
+            >client_connection_t</b>
             * connection)
           </h2>
           <p class="Pp">
@@ -297,9 +289,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_audio_sender_cleanup_(">
             <a class="permalink" href="#void_audio_sender_cleanup_("
-              >void audio_sender_cleanup (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >void audio_sender_cleanup (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">
             Cleanup async audio sender. Signal the asynchronous audio sender to
@@ -345,9 +336,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_audio_sender_finalize_(">
             <a class="permalink" href="#void_audio_sender_finalize_("
-              >void audio_sender_finalize (<b>client_connection_t</b> *
-              connection)</a
-            >
+            >void audio_sender_finalize (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
           <p class="Pp">
             Release asynchronous audio sender resources after its worker has

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>webrtc.h(3)</title>
   </head>
@@ -91,44 +91,37 @@
             <b>webrtc_data_channel_t</b>
             <br />
             typedef void(*) <b>webrtc_state_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, <b>webrtc_state_t</b> state, void *user_data)
             <br />
             Callback for state changes. typedef void(*)
             <b>webrtc_local_description_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, const char *sdp, const char *type, void *user_data)
             <br />
             Callback for local SDP offer/answer generation. typedef void(*)
             <b>webrtc_local_candidate_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, const char *candidate, const char *mid, void *user_data)
             <br />
             Callback for local ICE candidate discovery. typedef void(*)
             <b>webrtc_gathering_state_callback_t</b>(<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, <b>webrtc_gathering_state_t</b> state, void *user_data)
             <br />
             Callback for ICE gathering state changes. typedef void(*)
             <b>webrtc_datachannel_open_callback_t</b>(<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, void *user_data)
             <br />
             Callback for DataChannel open event. typedef void(*)
             <b>webrtc_datachannel_message_callback_t</b>(<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>uint8_t</b> *data, size_t size, void *user_data)
             <br />
             Callback for DataChannel message received. typedef void(*)
             <b>webrtc_datachannel_error_callback_t</b>(<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const char *error, void *user_data)
             <br />
             Callback for DataChannel error.
@@ -184,8 +177,7 @@
             <br />
             Get current ICE gathering state. <b>bool</b>
             <b>webrtc_is_gathering_timed_out</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, <b>uint32_t</b> timeout_ms)
             <br />
             Check if ICE gathering has timed out. void *
@@ -197,8 +189,7 @@
             <br />
             Create and set local SDP offer (for connection initiator).
             <b>asciichat_error_t</b> <b>webrtc_set_remote_description</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, const char *sdp, const char *type)
             <br />
             Set remote SDP offer/answer. <b>asciichat_error_t</b>
@@ -211,31 +202,26 @@
             <br />
             Create a DataChannel (for connection initiator).
             <b>asciichat_error_t</b> <b>webrtc_datachannel_send</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>uint8_t</b> *data, size_t size)
             <br />
             Send data over DataChannel. <b>asciichat_error_t</b>
             <b>webrtc_datachannel_get_buffered_amount</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, size_t *amount)
             <br />
             <b>asciichat_error_t</b>
             <b>webrtc_datachannel_get_max_message_size</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, size_t *size)
             <br />
             <b>bool</b> <b>webrtc_datachannel_is_open</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc)
             <br />
             Check if DataChannel is open and ready. void
             <b>webrtc_datachannel_set_open_state</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, <b>bool</b> is_open)
             <br />
             Set DataChannel open state (internal use). const char *
@@ -244,18 +230,15 @@
             <br />
             Get DataChannel label. <b>asciichat_error_t</b>
             <b>webrtc_datachannel_set_callbacks</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>webrtc_datachannel_callbacks_t</b> *callbacks)
             <br />
             Set DataChannel callbacks. void <b>webrtc_close_datachannel</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc)
             <br />
             Close a DataChannel. void <b>webrtc_datachannel_destroy</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc)
             <br />
             Destroy a DataChannel and free resources. void
@@ -264,8 +247,7 @@
             <br />
             Close a peer connection. void
             <b>webrtc_peer_connection_destroy</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc)
             <br />
             Destroy a peer connection and free resources. int

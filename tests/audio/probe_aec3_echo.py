@@ -3,7 +3,18 @@
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 
@@ -59,7 +70,9 @@ with tempfile.TemporaryDirectory() as directory:
     ).astype("float32")
     near[: 12 * rate] = 0
     if channels == 2:
-        independent = np.convolve(rng.normal(0, 0.2, size), np.ones(8) / 8, "same").astype("float32")
+        independent = np.convolve(
+            rng.normal(0, 0.2, size), np.ones(8) / 8, "same"
+        ).astype("float32")
         far = np.column_stack((far, independent))
         near = np.column_stack((near, near * 0.8))
     for delay_ms, level in [(40, 0.4), (100, 0.8)]:
@@ -72,6 +85,7 @@ with tempfile.TemporaryDirectory() as directory:
             config.jitter_margin_ms,
         ) == (48000, 20, 32000, 2048, 60)
         config.flags = Flags(echo_cancel=True)
+        config.processor.rnnoise_enabled = False
         config.channels = config.encoder_channels = channels
         pipeline = lib.client_audio_pipeline_create(c.byref(config))
         assert pipeline
@@ -92,10 +106,13 @@ with tempfile.TemporaryDirectory() as directory:
             )
         assert np.isfinite(out).all()
         # Require echo reduction on every capture channel independently.
-        erle = np.min(10 * np.log10(
-            np.mean(echo[8 * rate : 11 * rate] ** 2, axis=0)
-            / np.maximum(1e-12, np.mean(out[8 * rate : 11 * rate] ** 2, axis=0))
-        ))
+        erle = np.min(
+            10
+            * np.log10(
+                np.mean(echo[8 * rate : 11 * rate] ** 2, axis=0)
+                / np.maximum(1e-12, np.mean(out[8 * rate : 11 * rate] ** 2, axis=0))
+            )
+        )
         # Find the analysis/synthesis filterbank delay without assuming zero latency.
         reference = near[14 * rate : 17 * rate].reshape(-1)
         best = (-1, 0, 0)

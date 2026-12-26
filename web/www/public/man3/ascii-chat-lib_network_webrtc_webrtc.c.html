@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>webrtc.c(3)</title>
   </head>
@@ -97,8 +97,7 @@
             #define <b>WEBRTC_PERCENT_ESCAPE_EXPANSION</b> 3
             <br />
             #define <b>WEBRTC_ESCAPED_AUTH_BUFFER_SIZE</b> (<b
-              >WEBRTC_AUTH_INPUT_BUFFER_SIZE</b
-            >
+            >WEBRTC_AUTH_INPUT_BUFFER_SIZE</b>
             * <b>WEBRTC_PERCENT_ESCAPE_EXPANSION</b>)
             <br />
             #define <b>WEBRTC_TURN_URL_BUFFER_SIZE</b> 1024
@@ -136,8 +135,7 @@
             <br />
             Get current ICE gathering state. <b>bool</b>
             <b>webrtc_is_gathering_timed_out</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, <b>uint32_t</b> timeout_ms)
             <br />
             Check if ICE gathering has timed out. void *
@@ -149,8 +147,7 @@
             <br />
             Create and set local SDP offer (for connection initiator).
             <b>asciichat_error_t</b> <b>webrtc_set_remote_description</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc, const char *sdp, const char *type)
             <br />
             Set remote SDP offer/answer. <b>asciichat_error_t</b>
@@ -164,19 +161,16 @@
             Create a DataChannel (for connection initiator).
             <b>asciichat_error_t</b>
             <b>webrtc_datachannel_get_buffered_amount</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, size_t *amount)
             <br />
             <b>asciichat_error_t</b>
             <b>webrtc_datachannel_get_max_message_size</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, size_t *size)
             <br />
             <b>asciichat_error_t</b> <b>webrtc_datachannel_send</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>uint8_t</b> *data, size_t size)
             <br />
             Send data over DataChannel. <b>bool</b>
@@ -185,8 +179,7 @@
             <br />
             Check if DataChannel is open and ready. void
             <b>webrtc_datachannel_set_open_state</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, <b>bool</b> is_open)
             <br />
             Set DataChannel open state (internal use). const char *
@@ -194,14 +187,12 @@
             *dc)
             <br />
             Get DataChannel label. void <b>webrtc_close_datachannel</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc)
             <br />
             Close a DataChannel. <b>asciichat_error_t</b>
             <b>webrtc_datachannel_set_callbacks</b> (<b
-              >webrtc_data_channel_t</b
-            >
+            >webrtc_data_channel_t</b>
             *dc, const <b>webrtc_datachannel_callbacks_t</b> *callbacks)
             <br />
             Set DataChannel callbacks. void
@@ -214,8 +205,7 @@
             <br />
             Close a peer connection. void
             <b>webrtc_peer_connection_destroy</b> (<b
-              >webrtc_peer_connection_t</b
-            >
+            >webrtc_peer_connection_t</b>
             *pc)
             <br />
             Destroy a peer connection and free resources. int
@@ -230,16 +220,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_NETWORK_WEBRTC_LABEL_BUFFER_SIZE___256">
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_LABEL_BUFFER_SIZE___256"
-              >#define NETWORK_WEBRTC_LABEL_BUFFER_SIZE 256</a
-            >
+            >#define NETWORK_WEBRTC_LABEL_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>6</b> of file
@@ -255,8 +243,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_LOCAL_CANDIDATE_BUFFER_SIZE___512"
-              >#define NETWORK_WEBRTC_LOCAL_CANDIDATE_BUFFER_SIZE 512</a
-            >
+            >#define NETWORK_WEBRTC_LOCAL_CANDIDATE_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file
@@ -268,8 +255,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_PC_NAME_BUFFER_SIZE___64"
-              >#define NETWORK_WEBRTC_PC_NAME_BUFFER_SIZE 64</a
-            >
+            >#define NETWORK_WEBRTC_PC_NAME_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file
@@ -287,8 +273,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_REMOTE_CANDIDATE_BUFFER_SIZE___512"
-              >#define NETWORK_WEBRTC_REMOTE_CANDIDATE_BUFFER_SIZE 512</a
-            >
+            >#define NETWORK_WEBRTC_REMOTE_CANDIDATE_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file
@@ -300,8 +285,7 @@
             <a
               class="permalink"
               href="#_define_WEBRTC_AUTH_INPUT_BUFFER_SIZE___128"
-              >#define WEBRTC_AUTH_INPUT_BUFFER_SIZE 128</a
-            >
+            >#define WEBRTC_AUTH_INPUT_BUFFER_SIZE 128</a>
           </h2>
           <p class="Pp">
             Definition at line <b>9</b> of file
@@ -313,11 +297,9 @@
             <a
               class="permalink"
               href="#_define_WEBRTC_ESCAPED_AUTH_BUFFER_SIZE___("
-              >#define WEBRTC_ESCAPED_AUTH_BUFFER_SIZE (<b
-                >WEBRTC_AUTH_INPUT_BUFFER_SIZE</b
-              >
-              * <b>WEBRTC_PERCENT_ESCAPE_EXPANSION</b>)</a
-            >
+            >#define WEBRTC_ESCAPED_AUTH_BUFFER_SIZE (<b
+              >WEBRTC_AUTH_INPUT_BUFFER_SIZE</b>
+              * <b>WEBRTC_PERCENT_ESCAPE_EXPANSION</b>)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>11</b> of file
@@ -332,8 +314,7 @@
             <a
               class="permalink"
               href="#_define_WEBRTC_PERCENT_ESCAPE_EXPANSION___3"
-              >#define WEBRTC_PERCENT_ESCAPE_EXPANSION 3</a
-            >
+            >#define WEBRTC_PERCENT_ESCAPE_EXPANSION 3</a>
           </h2>
           <p class="Pp">
             Definition at line <b>10</b> of file
@@ -345,8 +326,7 @@
             <a
               class="permalink"
               href="#_define_WEBRTC_TURN_URL_BUFFER_SIZE___1024"
-              >#define WEBRTC_TURN_URL_BUFFER_SIZE 1024</a
-            >
+            >#define WEBRTC_TURN_URL_BUFFER_SIZE 1024</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file

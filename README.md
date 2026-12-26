@@ -10,7 +10,14 @@ true). Initial commits _November 20-24, 2013_, with
 
 ascii-chat is an ascii-art communication application that operates over TCP/IP, Websocket, and WebRTC. It
 supports color and audio and crypto and compression and multiple clients
-and has many little features and options.
+and has many little features and options. It is also a strong foundation for
+this sort of systems work: the project is written in portable C, keeps
+platform-specific behavior behind shared abstractions, and exercises the
+entire stack from terminal rendering and media pipelines to networking,
+diagnostics, and cross-platform builds. If you want a real-world codebase for
+tracking down compiler warnings, hardening native utilities, or extending a
+feature across Windows, macOS, Linux, and the browser, ascii-chat is built for
+that kind of work.
 
 The client functions by simply printing text and terminal escape codes to your
 terminal, so it works EVERYWHERE that terminals work: on rxvt-unicode in
@@ -49,8 +56,12 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Code Coverage](#code-coverage)
   - [Table of Contents](#table-of-contents)
   - [Get ascii-chat](#get-ascii-chat)
+    - [GitHub Releases](#github-releases)
+    - [Install from a package manager](#install-from-a-package-manager)
+    - [Verify release signatures](#verify-release-signatures)
   - [Build From Source](#build-from-source)
   - [Usage and --flags](#usage-and---flags)
+    - [Features](#features)
   - [MCP Server](#mcp-server)
   - [Cryptography](#cryptography)
   - [Environment Variables](#environment-variables)
@@ -62,6 +73,18 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Notes](#notes)
 
 ## Get ascii-chat
+
+### GitHub Releases
+
+GitHub Releases is the source of truth for official ascii-chat releases. Each release
+has version-specific release notes and an Assets list with installers and portable
+archives for Linux, macOS, and Windows, libasciichat development packages, and
+detached `.asc` signatures where available.
+[Download the latest release](https://github.com/zfogg/ascii-chat/releases/latest)
+
+The `ascii-chat` and `libasciichat` releases target **Windows 10 → Windows 11, Windows Server 2016 → Windows Server 2025**. Choose a package that matches your OS architecture (x64 or ARM64). The executable requires Windows Media Foundation.
+
+### Install from a package manager
 
 **macOS (Homebrew):**
 
@@ -85,19 +108,77 @@ brew install libasciichat
 
 ```bash
 # Stable releases
-paru -S ascii-chat           # Runtime binary
-paru -S libasciichat         # Development libraries (headers, libs, docs)
+paru -S ascii-chat   # Runtime binary
+paru -S libasciichat # Development libraries (headers, libs, docs)
 
 # Latest git versions (recommended for development)
-paru -S ascii-chat-git       # Runtime binary from git
-paru -S libasciichat-git     # Development libraries from git
+paru -S ascii-chat-git   # Runtime binary from git
+paru -S libasciichat-git # Development libraries from git
 ```
+
+**Windows (Scoop):**
+
+```powershell
+scoop bucket add ascii-chat https://github.com/zfogg/ascii-chat-scoop
+scoop install ascii-chat/ascii-chat
+```
+
+Scoop selects the matching x64 or ARM64 portable release. The development
+library is also available as `ascii-chat/libasciichat`.
+
+**Windows (Npackd):**
+
+Add the publisher repository once, then install the package:
+
+```powershell
+ncl add-repo --url https://raw.githubusercontent.com/zfogg/npackd-repository/main/repository.xml
+ncl add ascii-chat
+```
+
+On ARM64, use `ascii-chat-arm64`. Development packages are `libasciichat` and
+`libasciichat-arm64`.
 
 **All Platforms:**
 
-- All downloads: [GitHub Releases](https://github.com/zfogg/ascii-chat/releases)
 - Documentation: **[ascii-chat.com/man3](https://ascii-chat.com/man3)** — C library API reference and man3 pages
 - Source installation: follow the [Build from source](#build-from-source) steps
+
+### Verify release signatures
+
+<!-- release-signing-keys:start -->
+
+- **OpenPGP** (key ID `B95124621822044A`). [Public key](deploy/crypto/release-signing-openpgp-ed25519.asc)
+- **macOS installer** (SHA-256 prefix `ECA145DA7333808C`). [Public certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
+
+<!-- release-signing-keys:end -->
+
+Match the full fingerprint against the one in the release notes before verifying
+a download. Each `.asc` signs the release asset with the same filename minus
+`.asc`. [Release notes and verification examples](https://github.com/zfogg/ascii-chat/releases/latest#signing-keys-and-verification)
+
+```bash
+gpg --show-keys --fingerprint release-signing-openpgp-ed25519.asc
+gpg --import release-signing-openpgp-ed25519.asc
+gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-amd64.sh
+```
+
+Replace the example filenames with the asset and signature you downloaded.
+For macOS installers with an embedded signature, use
+`pkgutil --check-signature path/to/installer.pkg` and compare the certificate’s
+SHA-256 fingerprint. macOS reports the self-signed certificate as untrusted by default.
+
+The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) refreshes the short identifiers when the public key files change.
+
+Release packages named `ascii-chat*` or `libasciichat*` and the matching binaries
+and libraries inside the portable archives carry GitHub build provenance. The
+website deployment also attests `install.ps1`. Verify a download or an extracted
+file with the GitHub CLI, using the matching workflow for each file.
+
+```powershell
+gh attestation verify ./downloaded-package.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
+gh attestation verify ./lib/libasciichat.a --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
+gh attestation verify ./install.ps1 --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/deploy-web-www.yml
+```
 
 ## Build From Source
 
@@ -107,14 +188,14 @@ paru -S libasciichat-git     # Development libraries from git
 
 ```bash
 # 1. Clone the repository
-git clone git@github.com:zfogg/ascii-chat.git
+git clone --recurse-submodules --shallow-submodules git@github.com:zfogg/ascii-chat.git
 cd ascii-chat
 
 # 2. Get submodules
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 
 # 3. Install dependencies (see supported platforms above)
-./scripts/install-deps.sh     # Linux or macOS
+./scripts/install-deps.sh # Linux or macOS
 # ./scripts/install-deps.ps1  # Windows
 
 # 4. Configure and build with Clang and Ninja
@@ -129,40 +210,27 @@ cmake --install build
 ascii-chat --help
 man ascii-chat
 # Use ascii-chat
-ascii-chat mirror -S -D 0  # Take an ASCII art selfie with your webcam
-ascii-chat server          # Start server
-ascii-chat client          # Connect client (in another terminal)
+ascii-chat mirror -S -D 0 # Take an ASCII art selfie with your webcam
+ascii-chat server         # Start server
+ascii-chat client         # Connect client (in another terminal)
 ```
+
+To install selected dependencies, repeat `--package` on POSIX or `-Package` on Windows:
+
+```sh
+./scripts/install-deps.sh --package dprint --package llvm
+```
+
+```powershell
+./scripts/install-deps.ps1 -Package dprint -Package opus
+```
+
+Use `--list-packages` or `-ListPackages` to see supported names. On APT-based systems, pass `--update-alternatives-llvm=false` to install LLVM without registering alternatives.
 
 For detailed build instructions, configuration options, and troubleshooting, see the **[Build System Documentation](https://zfogg.github.io/ascii-chat/group__build.html)**.
 
-See [Dependency builds](docs/dependency-builds.md) for upstream CMake targets,
+See [Dependency builds](docs/topics/dependency-builds.dox) for upstream CMake targets,
 static and shared linkage, and the source dependency smoke tests.
-
-### Regenerating discovery SQL
-
-Discovery and rate-limit queries live in `lib/discovery/sql/` and
-`lib/network/rate_limit/sql/`. After editing them, run:
-
-```sh
-make sql-generate
-make sql-check
-```
-
-These targets initialize the pinned mmmbed submodule if needed and build
-`bin/mmmbed` (`bin/mmmbed.exe` on Windows) when missing or when its source
-changes. Build caches are kept separately for each host OS and architecture.
-The generated header is `lib/discovery/queries_generated.h`;
-commit it with the SQL changes. The binary and intermediate build files are
-ignored by Git. Mmmbed uses its pinned Sequel Go dependency to format SQL, so
-contributors generate the same output without a separate Sequel executable.
-
-Building mmmbed needs Git, Go 1.26, CGo and a C compiler. Go 1.21 or newer can fetch
-the required toolchain automatically; the dependency installers also provision
-the version specified by mmmbed for older Go installations. The make targets
-use Clang on Unix, MinGW GCC on Windows x64, and MinGW Clang on Windows ARM64;
-`GO` and `SQL_CC` can be overridden when invoking make. Set `MMMBED` to use an existing executable instead of
-building the bundled one.
 
 ### Useful CMake Targets
 
@@ -178,7 +246,7 @@ Common development targets (run with `cmake --build build --target <name>`):
 | `completions`                                                             | Generate shell completions (bash, fish, zsh, powershell)                                                                                                      |
 | `docs`                                                                    | Generate API documentation with Doxygen                                                                                                                       |
 | `docs-open`                                                               | Generate documentation and open in browser                                                                                                                    |
-| `format`                                                                  | Format all C/C++ code with clang-format                                                                                                                       |
+| `format`                                                                  | Format the repository with dprint                                                                                                                             |
 | `format-check`                                                            | Check code formatting without modifying files                                                                                                                 |
 | `scan-build`                                                              | Run Clang static analyzer with detailed reports                                                                                                               |
 | `scan-build-view`                                                         | Run Clang analyzer and open report in browser                                                                                                                 |
@@ -192,28 +260,28 @@ ascii-chat uses a unified binary with `server`, `client`, `mirror`, `discovery`,
 **Get help:**
 
 ```bash
-ascii-chat --help                      # Top-level help
-ascii-chat server --help               # Server-specific help
-ascii-chat client --help               # Client-specific help
-ascii-chat mirror --help               # Mirror-specific help
-ascii-chat discovery --help             # Discovery-specific help
-ascii-chat discovery-service --help     # Discovery-service-specific help
-ascii-chat mcp-server --help            # MCP server help
+ascii-chat --help                   # Top-level help
+ascii-chat server --help            # Server-specific help
+ascii-chat client --help            # Client-specific help
+ascii-chat mirror --help            # Mirror-specific help
+ascii-chat discovery --help         # Discovery-specific help
+ascii-chat discovery-service --help # Discovery-service-specific help
+ascii-chat mcp-server --help        # MCP server help
 ```
 
 **Read the installed manual:**
 
 ```bash
-man 1 ascii-chat       # Main manual page
-man 5 ascii-chat       # File formats
+man 1 ascii-chat # Main manual page
+man 5 ascii-chat # File formats
 ```
 
 **Or create it from source:**
 
 ```bash
 cmake --build build --target man1 --target man5
-man build/share/man/man1/ascii-chat.1     # Main manual page
-man build/share/man/man5/ascii-chat.5     # File formats
+man build/share/man/man1/ascii-chat.1 # Main manual page
+man build/share/man/man5/ascii-chat.5 # File formats
 ```
 
 **Or view online:**
@@ -221,27 +289,34 @@ man build/share/man/man5/ascii-chat.5     # File formats
 - [ascii-chat.com/man1](https://ascii-chat.com/man1)
 - [ascii-chat.com/man5](https://ascii-chat.com/man5)
 
-### Zalgo text
+### Features
 
-Use `--zalgo` to add combining marks to terminal text output. The default
-intensity is 7; choose a level from 1 to 10 with, for example, `--zalgo=3`.
-This option is available in client, mirror, and discovery modes.
-
-### Audio visualizations
-
-Use `--waveform` to view the selected audio as a live, volume-shaped waveform, or
-`--fft` to view a scrolling frequency display. The displays replace the video
-image, follow the source selected by `--audio-source` (all by default), and adapt their colors to
-dark and light terminal backgrounds. Choose one visualization at a time.
-
-```bash
-# Inspect the audio track in a local video
-ascii-chat mirror --file music.mp4 --audio-source media --waveform
-ascii-chat mirror --file music.mp4 --audio-source media --fft
-
-# Inspect received call audio
-ascii-chat client --audio-source call --fft
-```
+- **Face Detect** (`--face-follow`) - The camera zooms in on and follows your face.
+- **Group Calls** (`server --max-clients`) - See everyone in a grid of live ASCII video.
+- **Mirror Mode** (`mirror --webcam-index 0`) - Turn your own webcam into ASCII art without starting a call.
+- **Browser Client** (`server --websocket-port`) - Join a call or try the mirror from your browser.
+- **Truecolor** (`--color-mode=truecolor`) - Draw terminal video in full 24-bit color.
+- **Character Palettes** (`--palette`, `--palette-chars`) - Pick the characters that make up your image, from classic ASCII to Braille.
+- **Glyph Rendering** (`--renderer=glyph`) - Match the shape of each part of the image to a character.
+- **Luminance Rendering** (`--renderer=luminance`) - Choose characters based on how light or dark the image is.
+- **Stabilization** (`--stabilize`) - Reduce character flicker between frames.
+- **Terminal Resize** - Video fits the window as you resize it, or set fixed dimensions with `--width` and `--height`.
+- **Matrix Rain** (`--matrix`) - Send cascading characters through the picture.
+- **Animated Zalgo** (`--zalgo`) - Watch Unicode marks ripple through the picture and grow into stacks.
+- **Color Filters** (`--color-filter`) - Tint the image green, magenta, teal, or rainbow.
+- **Waveforms** (`--waveform`, `--audio-source`) - See the shape of your mic, call, or media audio.
+- **Scrolling Spectrum** (`--fft`, `--audio-source`) - Watch the frequencies in your audio change over time.
+- **Local Media** (`--file`) - Play videos or audio files in the terminal.
+- **Online Streams** (`--url`) - Play a direct stream or load a video from a site supported by yt-dlp.
+- **Watch Parties** (`--audio`, `--audio-capture-source=both`) - Share a video and its audio in a call so you can watch together.
+- **Playlists** (`--pause`, `--seek`, `--loop`) - Queue files and URLs, then pause, seek, or loop playback.
+- **Snapshots** (`--snapshot`) - Capture one frame as terminal art.
+- **Video Export** (`--render-file`) - Save your ASCII video as an MP4, WebM, or GIF.
+- **Echo Cancellation** - Keep speaker playback from feeding back through your microphone.
+- **Session Strings** (`server --discovery`) - Join with a name like `bright-forest-river`.
+- **LAN Discovery** (`--scan`) - Find nearby sessions on the same network.
+- **Automatic Reconnect** (`--reconnect-attempts`) - Pick up a call again after a connection drop.
+- **Test Patterns** (`--test-pattern`) - Try the renderers and effects without a webcam.
 
 **Client video uploads:**
 
@@ -263,7 +338,7 @@ export FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH
 
 # Bash: if you have a custom BASH_COMPLETION_USER_DIR
 export BASH_COMPLETION_USER_DIR=~/.bash-completions
-ascii-chat --completions bash > $BASH_COMPLETION_USER_DIR/completions/ascii-chat.bash
+ascii-chat --completions bash >$BASH_COMPLETION_USER_DIR/completions/ascii-chat.bash
 ```
 
 **If building from source or without a package manager:** Generate completions on-demand:
@@ -340,7 +415,7 @@ So I designed ACIP. It's a binary protocol over TCP built for low-latency, encry
 
 ACIP is a binary packet protocol over TCP. It starts with a TCP handshake and capability negotiation, followed by a cryptographic handshake using X25519 Diffie-Hellman key exchange with Ed25519 authentication. Clients send their terminal dimensions, color support, and audio capabilities. The server sends session info, connected clients, and grid layout.
 
-All packets are encrypted with XSalsa20-Poly1305 (AEAD cipher). Ephemeral session keys provide perfect forward secrecy. Optional SSH/GPG key verification prevents MITM attacks. Session keys rotate periodically for long-lived connections.
+ACIP v3 authenticates visible packet headers and encrypts session payloads with XChaCha20-Poly1305. Ephemeral session keys provide perfect forward secrecy. Optional SSH/GPG key verification prevents MITM attacks. Session keys rotate periodically for long-lived connections.
 
 Clients must complete the crypto handshake before sending media. TCP guarantees packet order, and ACIP relies on this. Senders adapt to slow receivers via TCP flow control. Hardware-accelerated CRC32 checksums detect corruption.
 
@@ -357,6 +432,8 @@ The protocol is efficient (20-byte headers, binary), reliable (TCP handles packe
 > 🔑 **Official ACDS Server: discovery-service.ascii-chat.com:27225** (trusted by default)
 >
 > 📄 **Public Keys: [discovery.ascii-chat.com](https://discovery.ascii-chat.com)** — Server authentication keys
+
+The discovery server's public keys are also available here. [SSH Ed25519 key](deploy/crypto/discovery-ssh-ed25519.pub), [OpenPGP Ed25519 key](deploy/crypto/discovery-openpgp-ed25519.asc)
 
 ### Philosophy
 
@@ -435,7 +512,7 @@ ascii-chat is built on a modern, reusable C library called **libasciichat** that
 - **Image Processing**: The `video` module converts images and videos to ASCII art with hardware acceleration via SIMD (AVX2, NEON, SSE) for 1-4x performance gains. Includes grid layout algorithms for multi-client rendering.
 - **Platform Abstraction**: Write once, run anywhere. Cross-platform abstractions for threads, mutexes, read-write locks, condition variables, sockets, and terminal I/O that work identically on Windows, macOS, and Linux.
 - **Media Support**: Audio capture, mixing, and playback via PortAudio; webcam integration with V4L2 (Linux), AVFoundation (macOS), and Media Foundation (Windows); frame buffering and synchronization. File media support via ffmpeg.
-- **Cryptography**: End-to-end encryption with libsodium (X25519 key exchange, XSalsa20-Poly1305 AEAD, Ed25519 signatures) and SSH key authentication with agent support.
+- **Cryptography**: End-to-end encryption with libsodium (X25519 key exchange, XChaCha20-Poly1305 authenticated records, Ed25519 signatures) and SSH key authentication with agent support.
 - **Debugging & Profiling**: Built-in memory leak detection with source file/line tracking, lock contention analysis, AddressSanitizer integration, and comprehensive logging infrastructure.
 - **Memory Management**: Bounded aligned buffers with explicit ownership, reusable worker storage, and packet queues with byte limits and explicit overflow policies.
 
@@ -446,17 +523,17 @@ ascii-chat is built on a modern, reusable C library called **libasciichat** that
 brew install libasciichat
 
 # Arch Linux (AUR)
-paru -S libasciichat       # Stable release
-paru -S libasciichat-git   # Latest from git
+paru -S libasciichat     # Stable release
+paru -S libasciichat-git # Latest from git
 ```
 
-The library headers, static and shared libraries, and API documentation are included. Installation also provides CMake config files (`asciichatConfig.cmake`) and pkg-config metadata (`libasciichat.pc`) for integration into your own projects.
+The SDK includes library headers, library artifacts, and API documentation. Installation also provides CMake config files (`ascii-chatConfig.cmake`) and pkg-config metadata (`libasciichat.pc`) for integration into your own projects.
 
 **Using libasciichat in your CMake project:**
 
 ```cmake
-find_package(asciichat REQUIRED)
-target_link_libraries(your_project asciichat::asciichat)
+find_package(ascii-chat CONFIG REQUIRED COMPONENTS static)
+target_link_libraries(your_project PRIVATE ascii-chat::static)
 ```
 
 **Using libasciichat with pkg-config:**
@@ -477,7 +554,7 @@ The first thing you need to do is get the dependencies. Some of them are git sub
 
 ```bash
 git submodule init
-git submodule update --recursive
+git submodule update --init --recursive --depth 1
 ```
 
 Now let's list out and talk about the dependencies before we install them.
@@ -502,16 +579,20 @@ ascii-chat is built on operating system code and several libraries.
 - [**PCRE2**](https://www.pcre.org/) - Regular expressions for strings; validation and parsing and search
 - [**ICU**](https://icu.unicode.org/) - Unicode and locale support
 - [**libsodium**](https://libsodium.org/) - End-to-end encryption and authentication
-- [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Decrypt password-protected SSH Ed25519 keys
-- [**OpenSSL**](https://www.openssl.org/) - TLS and cryptographic support for WebRTC, WebSockets, and TURN credentials
-- [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES for SSH key decryption
+- [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Key derivation for AEAD-encrypted OpenSSH Ed25519 private keys
+- [**OpenSSL**](https://www.openssl.org/) - TLS for network transports and the crypto backend for OpenPGP and libssh
+- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations, with `json-c` and `sexpp` bundled as RNP dependencies
+- [**libassuan**](https://gnupg.org/software/libassuan/) - Assuan IPC client for communicating with `gpg-agent`
+- [**libgpg-error**](https://gnupg.org/software/libgpg-error/) - Common error codes and runtime support for `libassuan`
+- [**libssh**](https://www.libssh.org/) - OpenSSH Ed25519 public and private key parsing and decryption
+- [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES-GCM for AEAD-encrypted OpenSSH private keys
 - [**zlib**](https://zlib.net/) - Compression support required by libwebsockets and FFmpeg
 - [**zstd**](https://facebook.github.io/zstd/) - Network data compression
 - [**Opus**](https://opus-codec.org/) - Audio codec for low-latency voice transmission
 - [**Abseil**](https://abseil.io/) - C++ support library used by WebRTC audio processing
 - [**WebRTC AEC3**](https://github.com/nicnacnic/webrtc_AEC3) - WebRTC acoustic echo cancellation so you can talk to each other without hearing yourself
 - [**Sokol**](https://github.com/floooh/sokol) - Header-only cross-platform utilities (timing, audio)
-- [**SQLite3**](https://www.sqlite.org/) - Database for discovery service session storage
+- [**SQLite3 Multiple Ciphers**](https://github.com/utelle/SQLite3MultipleCiphers) - Encrypted discovery session storage and plaintext SQLite support for rate limiting and GnuPG keyboxd
 - [**libdatachannel**](https://github.com/paullouisageneau/libdatachannel) - WebRTC DataChannels
 - [**libwebsockets**](https://libwebsockets.org/) - WebSocket server for browser clients
 - [**miniupnpc**](https://miniupnp.tuxfamily.org/) - Opens ports in your router to ascii-chat so clients can connect
@@ -525,7 +606,7 @@ ascii-chat is built on operating system code and several libraries.
 - [**FreeType2**](https://freetype.org/) - Font rasterization for `--render-file` glyph rendering
 - [**fontconfig**](https://www.freedesktop.org/wiki/Software/fontconfig/) - Font resolution and configuration for `--render-file`
 - [**libexecinfo**](https://github.com/termux/libexecinfo) - Backtrace support for musl builds (musl only)
-- [**Criterion**](https://criterion.readthedocs.io/en/master/) - C test framework (Unix test builds only)
+- [**Catch2 v3**](https://catch2.github.io/) - Cross-platform C++ test framework and benchmark runner
 - [**ssh-agent**](https://linux.die.net/man/1/ssh-agent) - SSH key agent authentication (optional)
 - [**gpg-agent**](https://linux.die.net/man/1/gpg-agent) - GPG key agent authentication (optional)
 
@@ -585,25 +666,24 @@ The documentation is automatically generated from source code using Doxygen and 
 
 #### Testing Framework
 
-- **Framework**: [libcriterion](https://criterion.readthedocs.io/en/master/)
-- **Coverage**: CI publishes one Codecov upload after all seven Ubuntu and macOS unit, integration, and performance reports are present, with completed CTest results and nonzero Criterion cases. Download the `complete-coverage` artifact for the original reports and a summary of executed-line coverage. Completed runs contribute coverage even when assertions fail; those failures remain visible in the test checks. The badge uses Codecov's coverage metric, which counts partially covered branches as uncovered lines; it can be lower than gcovr's executed-line percentage.
+- **Framework**: [Catch2 v3](https://catch2.github.io/), with CTest discovery, tags, sections, generators, matchers, and benchmarks
+- **Coverage**: CI publishes test JUnit XML from `build/Testing/xml/`, CTest results, and the instrumented coverage data to Codecov. Completed runs contribute coverage even when assertions fail; those failures remain visible in the test checks. The badge uses Codecov's coverage metric, which counts partially covered branches as uncovered lines; it can be lower than gcovr's executed-line percentage.
 - **Performance**: SIMD performance tests with aggressive speedup expectations (1-4x)
 - **Memory Checking**: Comprehensive sanitizer support via `-b debug` for detecting memory issues, undefined behavior, and more
 
-Tests are run using CMake's ctest tool, which integrates with Criterion for parallel execution and XML output.
+Tests are run using CMake's CTest tool, which discovers Catch2 cases, schedules them in parallel, and collects JUnit XML.
 
 #### Quick Start
 
 - Have the dependencies installed.
 - Choose:
-  1. Linux or macOS: Use ctest directly
-  2. Windows: Use Docker: `./tests/scripts/run-docker-tests.ps1`
+  1. Windows, Linux, or macOS: Use the checked-in CMake preset and CTest directly
 
 #### Test Types
 
 - **Unit Tests**: Test individual components in isolation
 - **Integration Tests**: Test component interactions and full workflows
-- **Performance Tests**: Benchmark stuff like SIMD vs scalar implementations
+- **Benchmarks**: Catch2 benchmarks for SIMD and rendering performance under `tests/benchmarks/`
 
 #### Running Tests with ctest
 
@@ -629,34 +709,6 @@ ctest --test-dir build -R "buffer-ownership" --output-on-failure
 ctest --test-dir build -N
 ```
 
-#### Windows Docker Testing
-
-On Windows, since Criterion is POSIX-based, tests must be run in a Docker container. Use the PowerShell wrapper script:
-
-```powershell
-# Run all tests
-./tests/scripts/run-docker-tests.ps1
-
-# Run specific test category
-./tests/scripts/run-docker-tests.ps1 unit
-./tests/scripts/run-docker-tests.ps1 integration
-./tests/scripts/run-docker-tests.ps1 performance
-
-# Run tests matching a pattern
-./tests/scripts/run-docker-tests.ps1 -Filter "*buffer*"
-
-# INFO: powershell doesn't like when you pass -Verbose to a script - use -VerboseOutput
-./tests/scripts/run-docker-tests.ps1 unit options -VerboseOutput
-
-```
-
-The Docker script automatically:
-
-- Builds the test container if needed
-- Mounts your source code for live testing
-- Handles incremental builds
-- Provides the same test interface as the native script
-
 #### Manual Test Execution
 
 You can also run individual test executables directly:
@@ -664,11 +716,11 @@ You can also run individual test executables directly:
 ```bash
 # Configure with tests enabled and build the desired test targets
 cmake --preset default -B build -DBUILD_TESTS=ON
-cmake --build build --target test_unit_mixer test_performance_ascii_simd
+cmake --build build --target unit_tests benchmarks
 
 # Run individual tests
-build/bin/test_unit_mixer --verbose
-build/bin/test_performance_ascii_simd --filter "*monochrome*"
+ctest --test-dir build -R "unit\." --output-on-failure
+build/bin/benchmarks "[benchmark]"
 ```
 
 ## TODO
@@ -714,7 +766,7 @@ build/bin/test_performance_ascii_simd --filter "*monochrome*"
 - [ ] submit an ascii-chat discovery service (ACDS) ietf rfc
 - [x] ascii-chat homebrew tap (zfogg/homebrew-ascii-chat)
 - [ ] ascii-chat official homebrew bottles (brew install ascii-chat with no tap)
-- [ ] get libgcrypt and gpg fixed and integrate with libgcrypt
+- [x] Link native OpenPGP support with RNP and OpenSSL
 
 ## Links
 
@@ -725,4 +777,8 @@ build/bin/test_performance_ascii_simd --filter "*monochrome*"
 - **Note:** Colored frames are many times larger than monochrome frames due
   to the ANSI color codes.
 
-- We don't really save bandwidth by sending color ascii video. I did the math with Claude Code.
+- Sending truecolor ASCII art at 60 fps at a decent resolution is actually more
+  expensive in bandwidth than sending individual pixels, if we consider a
+  terminal character to be a pixel of an ASCII art image. We do save space by
+  using HEVC and H.264 when possible from client to server before converting to
+  ASCII art, though you can also request raw RGB encoding.

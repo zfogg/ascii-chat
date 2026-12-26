@@ -1,0 +1,13 @@
+# ACIP wire assignments. Existing IDs must stay fixed.
+[value.codec]
+video = [
+  { symbol = "RGBA", rust = "Raw", id = 0 },
+  { symbol = "H265", rust = "H265", id = 1 },
+  { symbol = "JPEG", rust = "Jpeg", id = 2 },
+  { symbol = "H264", rust = "H264", id = 3 },
+]
+audio = [
+  { symbol = "RAW", id = 0 },
+  { symbol = "OPUS", id = 1 },
+]
+stereo_bit = 8

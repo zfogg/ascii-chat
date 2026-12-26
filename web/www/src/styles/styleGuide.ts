@@ -129,8 +129,7 @@ export const accentText = {
  */
 export const code = {
   inline: "bg-gray-950 px-2 py-1 rounded font-mono text-sm text-teal-300",
-  block:
-    "bg-gray-900 border border-gray-800 rounded-lg p-4 overflow-x-auto font-mono text-sm",
+  block: "bg-gray-900 border border-gray-800 rounded-lg p-4 overflow-x-auto font-mono text-sm",
   blockCode: "text-teal-300",
   blockText: "text-gray-400 text-sm",
 };
@@ -181,8 +180,7 @@ export const infoBoxText = {
  * Button styles
  */
 export const button = {
-  primary:
-    "inline-block bg-cyan-600 hover:bg-cyan-500 text-white font-semibold px-6 py-3 rounded-lg transition-colors",
+  primary: "inline-block bg-cyan-600 hover:bg-cyan-500 text-white font-semibold px-6 py-3 rounded-lg transition-colors",
   secondary:
     "inline-block bg-gray-800 hover:bg-gray-700 text-gray-100 font-semibold px-6 py-3 rounded-lg transition-colors border border-gray-700",
 };

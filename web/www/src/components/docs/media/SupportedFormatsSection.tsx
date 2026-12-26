@@ -12,8 +12,7 @@ export default function SupportedFormatsSection() {
           Video Formats
         </Heading>
         <p className="docs-paragraph">
-          ASCII art rendering supports any video container and codec that FFmpeg
-          supports:
+          ASCII art rendering supports any video container and codec that FFmpeg supports:
         </p>
         <div className="space-y-3">
           <div className="card-standard accent-cyan">
@@ -29,8 +28,7 @@ export default function SupportedFormatsSection() {
               Video Codecs
             </Heading>
             <p className="text-gray-400 text-sm">
-              H.264, H.265 (HEVC), VP8, VP9, AV1, MPEG-2, MPEG-4, Theora, and
-              more
+              H.264, H.265 (HEVC), VP8, VP9, AV1, MPEG-2, MPEG-4, Theora, and more
             </p>
           </div>
           <div className="card-standard accent-purple">

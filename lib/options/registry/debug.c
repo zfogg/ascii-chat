@@ -1,22 +1,27 @@
 /**
- * @file registry/debug.c
- * @brief Debug options registry (backtrace, sync-state)
+ * @file
  * @ingroup options
+ * @brief Debug options registry (backtrace, sync-state)
  *
  * Debug-only options for development and troubleshooting.
  */
 
-#include <ascii-chat/options/registry/common.h>
+/**
+ * @weakgroup options
+ * @{
+ */
+
+#include <ascii-chat/options/help.inc>
+#include <options/registry/common.h>
 
 #ifndef NDEBUG
-static const bool default_face_follow_debug_value = false;
 #endif
 
 // clang-format off
 const registry_entry_t g_debug_entries[] = {
 #ifndef NDEBUG
     {"face-follow-debug", '\0', OPTION_TYPE_BOOL, offsetof(options_t, face_follow_debug),
-     &default_face_follow_debug_value, sizeof(bool), "Outline the selected detected face with a red square (debug builds only).",
+     OPT_FLAG_DEBUG_FACE_FOLLOW_DEBUG_DEFAULT, sizeof(bool), OPTION_HELP_DEBUG_FACE_FOLLOW_DEBUG,
      "DEBUG", NULL, false, "ASCII_CHAT_FACE_FOLLOW_DEBUG", NULL, NULL, false, false,
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY, {0}, NULL},
 
@@ -24,9 +29,9 @@ const registry_entry_t g_debug_entries[] = {
      '\0',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, debug_sync_state_time),
-     &default_debug_sync_state_time_value,
+     OPT_FLAG_DEBUG_SYNC_STATE_DEFAULT,
      sizeof(double),
-     "Print synchronization state and named registry statistics after TIME seconds.",
+     OPTION_HELP_DEBUG_SYNC_STATE,
      "DEBUG",
      "TIME",
      false,  // required
@@ -42,9 +47,9 @@ const registry_entry_t g_debug_entries[] = {
      '\0',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, debug_errno_stacks_time),
-     &default_debug_errno_stacks_time_value,
+     OPT_FLAG_DEBUG_ERRNO_STACKS_DEFAULT,
      sizeof(double),
-     "Print pending errors, handled history, and registry statistics after TIME seconds.",
+     OPTION_HELP_DEBUG_ERRNO_STACKS,
      "DEBUG",
      "TIME",
      false,  // required
@@ -60,9 +65,9 @@ const registry_entry_t g_debug_entries[] = {
      '\0',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, debug_backtrace_time),
-     &default_debug_backtrace_time_value,
+     OPT_FLAG_DEBUG_BACKTRACE_DEFAULT,
      sizeof(double),
-     "Print backtrace with optional time offset (debug builds only).",
+     OPTION_HELP_DEBUG_BACKTRACE,
      "DEBUG",
      "TIME",
      false,  // required
@@ -78,9 +83,9 @@ const registry_entry_t g_debug_entries[] = {
      '\0',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, debug_memory_report_interval),
-     &default_debug_memory_report_interval_value,
+     OPT_FLAG_DEBUG_MEMORY_REPORT_DEFAULT,
      sizeof(double),
-     "Print memory report periodically at specified interval in seconds (debug builds only).",
+     OPTION_HELP_DEBUG_MEMORY_REPORT,
      "DEBUG",
      "TIME",
      false,  // required
@@ -96,3 +101,5 @@ const registry_entry_t g_debug_entries[] = {
 #endif
     REGISTRY_TERMINATOR()};
 // clang-format on
+
+/** @} */

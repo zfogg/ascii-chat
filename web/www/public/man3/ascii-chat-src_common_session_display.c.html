@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>display.c(3)</title>
   </head>
@@ -99,8 +99,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>session_display_init_render_file</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, <b>uint32_t</b> fps)
             <br />
             Perform complete terminal reset. <b>session_display_ctx_t</b> *
@@ -114,16 +113,14 @@
             <br />
             <b>asciichat_error_t</b>
             <b>session_display_finish_render_file</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Destroy session display context and free resources. void
             <b>session_display_destroy</b> (<b>session_display_ctx_t</b> *ctx)
             <br />
             void <b>session_display_set_stdin_reader</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, void *reader)
             <br />
             Set stdin frame reader for ASCII-to-video rendering. <b>bool</b>
@@ -131,14 +128,12 @@
             <br />
             Check if display has a TTY (terminal) available. const
             <b>terminal_capabilities_t</b> * <b>session_display_get_caps</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get detected terminal capabilities. const char *
             <b>session_display_get_palette_chars</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get the palette characters string. size_t
@@ -147,8 +142,7 @@
             <br />
             Get the palette character count. const char *
             <b>session_display_get_luminance_palette</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get the luminance mapping palette. int
@@ -157,14 +151,12 @@
             <br />
             Get the TTY file descriptor. void *
             <b>session_display_get_stdin_reader</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get the stdin frame reader for ASCII-to-video rendering.
             <b>uint32_t</b> <b>session_display_get_render_fps</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Get the render FPS configured for file output. void
@@ -177,15 +169,13 @@
             <br />
             Check if the display has rendered its first frame. void
             <b>session_display_reset_first_frame</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Reset the first frame flag to allow splash screen to show again on
             next render.
             <b>bool</b> <b>session_display_has_render_file</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Check if display has render-file configured. void
@@ -194,40 +184,33 @@
             <br />
             Render an ASCII frame to the terminal. char *
             <b>session_display_convert_to_ascii</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const <b>image_t</b> *image)
             <br />
             Convert an image to ASCII art using display context and command-line
             options. char *
             <b>session_display_convert_to_ascii_reuse</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const <b>image_t</b> *image)
             <br />
             void <b>session_display_reset_stabilizer</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, <b>bool</b> recording)
             <br />
             void <b>session_display_release_ascii</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, char *ascii)
             <br />
             void <b>session_display_write_ascii_frame</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const char *ascii, <b>bool</b> fresh)
             <br />
             void <b>session_display_set_render_live_timing</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             <b>asciichat_error_t</b> <b>session_display_encode_frame</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const <b>image_t</b> *image, <b>uint64_t</b> captured_ns)
             <br />
             Encode frame to render-file (FFmpeg only, no terminal output). void
@@ -247,20 +230,17 @@
             <br />
             Move cursor to home position (top-left). <b>bool</b>
             <b>session_display_has_audio_playback</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Check if display has audio playback configured.
             <b>asciichat_error_t</b> <b>session_display_write_audio</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx, const float *buffer, size_t num_samples)
             <br />
             Write audio samples to playback buffer. void
             <b>session_display_set_global_context</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Set the global display context (for signal handlers like Ctrl+C).
@@ -271,8 +251,7 @@
             Get the global display context (used for signal handlers and special
             cleanup). void
             <b>session_display_set_global_context_public</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Set the global display context (public setter for discovery
@@ -284,8 +263,7 @@
             <br />
             Check if help screen closure was requested by signal handler.
             <b>bool</b> <b>keyboard_help_is_active</b> (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             *ctx)
             <br />
             Check if keyboard help is currently active. <b>bool</b>
@@ -312,8 +290,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F5A5;&#xFE0F; Unified terminal display implementation
@@ -334,19 +311,16 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="char_*_session_display_convert_to_ascii_reuse_(">
             <a
               class="permalink"
               href="#char_*_session_display_convert_to_ascii_reuse_("
-              >char * session_display_convert_to_ascii_reuse (<b
-                >session_display_ctx_t</b
-              >
-              * ctx, const <b>image_t</b> * image)</a
-            >
+            >char * session_display_convert_to_ascii_reuse (<b
+              >session_display_ctx_t</b>
+              * ctx, const <b>image_t</b> * image)</a>
           </h2>
           <p class="Pp">
             Single display owner; result must be released before its next
@@ -375,8 +349,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_display_init_render_file (<b
-              >session_display_ctx_t</b
-            >
+            >session_display_ctx_t</b>
             * ctx, <b>uint32_t</b> fps)
           </h2>
           <p class="Pp">
@@ -469,9 +442,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_release_ascii_(">
             <a class="permalink" href="#void_session_display_release_ascii_("
-              >void session_display_release_ascii (<b>session_display_ctx_t</b>
-              * ctx, char * ascii)</a
-            >
+            >void session_display_release_ascii (<b>session_display_ctx_t</b>
+              * ctx, char * ascii)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>922</b> of file
@@ -497,11 +469,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_session_display_reset_stabilizer_(">
             <a class="permalink" href="#void_session_display_reset_stabilizer_("
-              >void session_display_reset_stabilizer (<b
-                >session_display_ctx_t</b
-              >
-              * ctx, <b>bool</b> recording)</a
-            >
+            >void session_display_reset_stabilizer (<b>session_display_ctx_t</b>
+              * ctx, <b>bool</b> recording)</a>
           </h2>
           <p class="Pp">
             Clear only the history owned by the calling display or recording
@@ -534,11 +503,9 @@
             <a
               class="permalink"
               href="#void_session_display_set_render_live_timing_("
-              >void session_display_set_render_live_timing (<b
-                >session_display_ctx_t</b
-              >
-              * ctx)</a
-            >
+            >void session_display_set_render_live_timing (<b
+              >session_display_ctx_t</b>
+              * ctx)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>1179</b> of file
@@ -566,11 +533,9 @@
             <a
               class="permalink"
               href="#void_session_display_write_ascii_frame_("
-              >void session_display_write_ascii_frame (<b
-                >session_display_ctx_t</b
-              >
-              * ctx, const char * ascii, <b>bool</b> fresh)</a
-            >
+            >void session_display_write_ascii_frame (<b
+              >session_display_ctx_t</b>
+              * ctx, const char * ascii, <b>bool</b> fresh)</a>
           </h2>
           <p class="Pp">
             Publish an acquired frame, or redraw retained content without

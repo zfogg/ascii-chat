@@ -1,0 +1,12 @@
+diff --git a/Configurations/windows-makefile.tmpl b/Configurations/windows-makefile.tmpl
+--- a/Configurations/windows-makefile.tmpl
++++ b/Configurations/windows-makefile.tmpl
+@@ -829,7 +829,7 @@
+           return <<"EOF";
+ $args{src}: "$gen0" $deps
+ 	if exist \$@ attrib -r \$@
+-	"\$(PERL)"$perlmodules "$dofile" "-o$target{build_file}" "$gen0"$gen_args > \$@
++	"\$(PERL)"$perlmodules "$dofile" "-o$target{build_file}" "$gen0"$gen_args > "\$@.tmp" && move /Y "\$@.tmp" "\$@" > NUL
+ 	attrib +r \$@
+ EOF
+       } elsif (grep { $_ eq $gen0 } @{$unified_info{programs}}) {

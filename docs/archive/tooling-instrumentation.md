@@ -146,9 +146,7 @@ The formatted output highlights timestamp, file/line, function, macro flag, and 
 
 ```c
 ASCII_PANIC_SIGNAL_HANDLER
-void handle_sigint(int signum) {
-    /* ... */
-}
+void handle_sigint(int signum) { /* ... */ }
 ```
 
 - The panic instrumentation tool skips any function carrying that annotation, ensuring inserted logging calls never appear inside signal handlers.

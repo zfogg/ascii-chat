@@ -1,7 +1,12 @@
 /**
- * @file positional.h
- * @brief POSITIONAL ARGUMENTS section generator for man pages
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief POSITIONAL ARGUMENTS section generator for man pages
  *
  * Generates the POSITIONAL ARGUMENTS section from positional argument
  * descriptors showing what arguments a program accepts.
@@ -10,8 +15,12 @@
 #pragma once
 
 #include "../../../options/builder.h"
-#include <stdio.h>
 #include <stddef.h>
+#include <stdio.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Generate POSITIONAL ARGUMENTS section content
@@ -34,3 +43,9 @@ char *manpage_content_generate_positional(const options_config_t *config);
  * @ingroup options_manpage
  */
 void manpage_content_free_positional(char *content);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

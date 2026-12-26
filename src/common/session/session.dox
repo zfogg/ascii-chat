@@ -30,7 +30,7 @@
  * - session_render_loop() (@ref render.h) - Unified frame processing loop
  * - session_audio_* (@ref audio.h) - Audio capture and playback
  * - session_handle_keyboard_input() (@ref keyboard_handler.h) - Interactive controls
- * - session_log_buffer_t (@ref session_log_buffer.h) - Log capture for UI screens
+ * - session_log_buffer_t (@ref log_buffer.h) - Log capture for UI screens
  * - session_client_like_run() (@ref client_like.h) - Unified initialization/cleanup framework
  *
  * ### State Management
@@ -511,6 +511,8 @@
  * - **TTY Detection**: Check if output is a terminal
  * - **Capability Detection**: Detect color support (mono/16/256/truecolor)
  * - **Palette Selection**: Choose luminance mapping for ASCII conversion
+ * - **Text Renderer**: Press `Shift-r` to cycle between luminance and glyph renderers; lowercase `r` continues to cycle render modes
+ * - **Stabilization**: Press `Shift-s` to toggle frame stabilization
  * - **Frame Rendering**: Convert and output to terminal
  * - **Color Modes**: Support for ANSI, 256-color, and true color
  *
@@ -710,7 +712,7 @@
  *
  * All connections are encrypted by default using:
  * - **X25519**: Key exchange
- * - **XSalsa20-Poly1305**: AEAD symmetric encryption
+ * - **XChaCha20-Poly1305**: ACIP v3 authenticated packet records
  * - **Ed25519**: Signature verification (SSH key auth)
  *
  * Supported authentication modes:
@@ -735,7 +737,7 @@
  * @ref render.h - Unified render loop
  * @ref audio.h - Audio capture and playback
  * @ref keyboard_handler.h - Interactive keyboard controls
- * @ref session_log_buffer.h - Log capture for UI
+ * @ref log_buffer.h - Log capture for UI
  * @ref settings.h - Thread-safe session settings
  * @ref consensus.h - Distributed consensus protocol
  * @ref consensus_integration.h - Consensus integration helpers
@@ -746,7 +748,7 @@
  * - **Cryptography**: lib/crypto/ (encryption implementation)
  * - **Network Protocol**: lib/network/ (ACIP packet protocol)
  * - **Media**: lib/media/ (FFmpeg/yt-dlp integration)
- * - **Platform**: lib/platform/ (cross-platform abstractions)
+ * - **Platform**: libplatform (cross-platform abstractions)
  *
  * @{
  * @}

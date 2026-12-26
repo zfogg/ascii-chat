@@ -1,33 +1,27 @@
 /**
+ * @file
+ * @ingroup protocol_constants
+ */
+
+/**
  * @defgroup protocol_constants Protocol Constants
- * @ingroup module_core
+ * @ingroup acip
  * @brief Protocol version, feature flags, compression, and frame constants
  *
- * @file protocol_constants.h
  * @brief Protocol version, features, compression, and frame flag constants
- * @ingroup protocol_constants
- * @addtogroup protocol_constants
  * @{
  */
 
 #pragma once
 
-/* ============================================================================
- * Protocol Version Constants
- * ============================================================================ */
-
-/** @brief Major protocol version number */
-#define PROTOCOL_VERSION_MAJOR 2
-
-/** @brief Minor protocol version number */
-#define PROTOCOL_VERSION_MINOR 3
-
-/** @brief Patch protocol version number */
-#define PROTOCOL_VERSION_PATCH 0
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * Feature Flags
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief Run-length encoding support flag */
 #define FEATURE_RLE_ENCODING 0x01
@@ -37,7 +31,8 @@
 
 /* ============================================================================
  * Compression Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief No compression algorithm */
 #define COMPRESS_ALGO_NONE 0x00
@@ -53,7 +48,8 @@
 
 /* ============================================================================
  * Frame Flags
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief Frame includes ANSI color codes */
 #define FRAME_FLAG_HAS_COLOR 0x01
@@ -69,10 +65,12 @@
 
 /** @brief Explicit versioned render contract precedes encoded ASCII text. */
 #define FRAME_FLAG_RENDER_CONTRACT 0x10
+#define FRAME_FLAG_ORDERED_DIMENSIONS 0x20
 
 /* ============================================================================
  * Pixel Format Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /** @brief Packed RGB24 pixel format used by ACIP image-frame senders */
 #define PIXEL_FORMAT_RGB 1
@@ -87,3 +85,7 @@
 #define PIXEL_FORMAT_BGRA 4
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

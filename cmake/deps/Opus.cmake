@@ -22,55 +22,127 @@
 #   - CMAKE_BUILD_TYPE: Build type
 #   - FETCHCONTENT_BASE_DIR: Shared source cache directory
 #
-# Outputs (variables set by this file):
-#   - OPUS_FOUND: Whether Opus was found
-#   - OPUS_LIBRARIES: Libraries to link against
-#   - OPUS_INCLUDE_DIRS: Include directories
+# Output:
+#   - opus: canonical INTERFACE target for consumers
 # =============================================================================
-
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
 if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
-    function(asciichat_build_opus)
-        asciichat_dependency_defaults()
-        set(OPUS_BUILD_SHARED_LIBRARY ${BUILD_SHARED_LIBS})
-        set(OPUS_BUILD_TESTING OFF)
-        set(OPUS_BUILD_PROGRAMS OFF)
-        if(EMSCRIPTEN)
-            set(OPUS_DISABLE_INTRINSICS ON)
-        endif()
-        FetchContent_Declare(asciichat_opus
-            BINARY_DIR "${CMAKE_BINARY_DIR}/_deps/asciichat_opus"
-            EXCLUDE_FROM_ALL
-            URL https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz
-            URL_HASH SHA256=65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1
-            DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
-        FetchContent_MakeAvailable(asciichat_opus)
-        set(OPUS_INCLUDE_DIRS "${asciichat_opus_SOURCE_DIR}/include" PARENT_SCOPE)
-    endfunction()
-    asciichat_build_opus()
-    set(OPUS_LIBRARIES Opus::opus)
-    set(OPUS_FOUND TRUE)
-    return()
+  function(asciichat_build_opus)
+    asciichat_dependency_defaults()
+    set(OPUS_BUILD_SHARED_LIBRARY ${BUILD_SHARED_LIBS})
+    set(OPUS_BUILD_TESTING OFF)
+    set(OPUS_BUILD_PROGRAMS OFF)
+    if(EMSCRIPTEN)
+      set(OPUS_DISABLE_INTRINSICS ON)
+    endif()
+    dependency_cache_declare(
+      opus
+      BINARY_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/opus"
+      EXCLUDE_FROM_ALL
+      URL
+      https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz
+      URL_HASH
+      SHA256=65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1
+      DOWNLOAD_EXTRACT_TIMESTAMP
+      TRUE)
+    fetchcontent_getproperties(opus)
+    if(NOT opus_POPULATED)
+      cmake_policy(PUSH)
+      if(POLICY CMP0169)
+        cmake_policy(SET CMP0169 OLD)
+      endif()
+      dependency_cache_populate(opus)
+      cmake_policy(POP)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(OPUS_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    if(EMSCRIPTEN)
+      set(OPUS_CACHE_SHARED OFF)
+    endif()
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${OPUS_CACHE_SHARED}")
+    asciichat_cached_child_library(
+      opus
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/opus"
+      "${opus_SOURCE_DIR}"
+      OPUS_SOURCE_DIR
+      opus
+      opus
+      opus
+      _opus_child_binary)
+    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+    set_target_properties(
+      opus
+      PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${opus_SOURCE_DIR}/include")
+    if(UNIX)
+      target_link_libraries(opus INTERFACE m)
+    endif()
+    add_library(Opus::opus ALIAS opus)
+    set(_opus_cached_source "${opus_SOURCE_DIR}" PARENT_SCOPE)
+  endfunction()
+  asciichat_build_opus()
+  if(NOT TARGET opus)
+    add_library(opus INTERFACE)
+    target_link_libraries(opus INTERFACE Opus::opus)
+    set(_opus_source "${_opus_cached_source}")
+    target_include_directories(opus INTERFACE "${_opus_source}/include")
+  endif()
+  return()
 endif()
 
 # Native builds: Use find_dependency_library helper
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/FindDependency.cmake)
 
 find_dependency_library(
-    NAME OPUS
-    VCPKG_NAMES opus
-    HEADER opus/opus.h
-    PKG_CONFIG opus
-    HOMEBREW_PKG opus
-    STATIC_LIB_NAME libopus.a
-    REQUIRED
-)
+  NAME
+  OPUS
+  # vcpkg's Windows static port installs libopus.lib, while other
+  # platforms and triplets expose the shorter opus library name.
+  VCPKG_NAMES
+  opus
+  libopus
+  HEADER
+  opus/opus.h
+  PKG_CONFIG
+  opus
+  HOMEBREW_PKG
+  opus
+  STATIC_LIB_NAME
+  libopus.a
+  REQUIRED)
 
 # Match the header layout exported by Opus::opus and pkg-config.
-if(PkgConfig_FOUND)
-    pkg_get_variable(OPUS_PKG_INCLUDE_DIR opus includedir)
+get_target_property(_opus_interface_includes opus INTERFACE_INCLUDE_DIRECTORIES)
+if(NOT _opus_interface_includes
+   OR _opus_interface_includes STREQUAL "_opus_interface_includes-NOTFOUND")
+  set(_opus_interface_includes)
 endif()
-find_path(OPUS_HEADER_INCLUDE_DIR NAMES opus.h
-    HINTS ${OPUS_INCLUDE_DIRS} ${OPUS_PKG_INCLUDE_DIR} PATH_SUFFIXES opus REQUIRED)
-set(OPUS_INCLUDE_DIRS "${OPUS_HEADER_INCLUDE_DIR}")
+foreach(
+  _opus_include_candidate
+  IN
+  ITEMS
+  ${_opus_interface_includes}
+  /usr/include
+  /usr/include/opus
+  /usr/local/include
+  /usr/local/include/opus)
+  if(EXISTS "${_opus_include_candidate}/opus.h")
+    set(_opus_header_include_dir "${_opus_include_candidate}")
+    break()
+  elseif(EXISTS "${_opus_include_candidate}/opus/opus.h")
+    set(_opus_header_include_dir "${_opus_include_candidate}/opus")
+    break()
+  endif()
+endforeach()
+if(NOT _opus_header_include_dir)
+  find_path(
+    _opus_header_include_dir
+    NAMES opus.h
+    HINTS ${_opus_interface_includes} PATH_SUFFIXES opus
+    REQUIRED)
+endif()
+if(_opus_header_include_dir)
+  target_include_directories(opus INTERFACE "${_opus_header_include_dir}")
+endif()

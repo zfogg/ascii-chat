@@ -1,16 +1,9 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useCallback, useRef, useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { MirrorPage } from "../../src/pages/Mirror";
+import type { AsciiChatSettingsState } from "../../src/components/shared/BinarySettings";
 import { MediaSourceType } from "../../src/hooks/useClientLike";
-import type { BinarySettingsConfig } from "../../src/components/shared/BinarySettings";
+import { MirrorPage } from "../../src/pages/Mirror";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 
 const backend = vi.hoisted(() => ({
@@ -24,13 +17,13 @@ const backend = vi.hoisted(() => ({
   start: vi.fn(),
   stop: vi.fn(),
 }));
-vi.mock("@ascii-chat/shared/hooks", () => ({
+vi.mock("ascii-chat/video", () => ({
   useMirrorRenderLoop: vi.fn(),
   useTestPattern: () => ({ enabled: false }),
   useCanvasCapture: () => ({ captureFrame: vi.fn() }),
 }));
-vi.mock("@ascii-chat/shared/wasm", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@ascii-chat/shared/wasm")>()),
+vi.mock("ascii-chat/wasm", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("ascii-chat/wasm")>()),
   getMirrorModule: () => null,
   initMirrorWasm: vi.fn(),
   createWasmModule: vi.fn(),
@@ -41,8 +34,8 @@ vi.mock("../../src/components/shared/BinarySettings", () => ({
     config,
     onChange,
   }: {
-    config: BinarySettingsConfig;
-    onChange: (config: BinarySettingsConfig) => void;
+    config: AsciiChatSettingsState;
+    onChange: (config: AsciiChatSettingsState) => void;
   }) => (
     <>
       <button
@@ -60,8 +53,8 @@ vi.mock("../../src/components/shared/BinarySettings", () => ({
     </>
   ),
 }));
-vi.mock("@ascii-chat/shared/components/AsciiRenderer", () => ({
-  AsciiCanvas: ({ uiLoading }: { uiLoading: boolean }) => (
+vi.mock("ascii-chat/react", () => ({
+  AsciiRenderer: ({ uiLoading }: { uiLoading: boolean }) => (
     <div data-testid="renderer">{uiLoading ? "splash" : "frame"}</div>
   ),
 }));
@@ -172,6 +165,7 @@ vi.mock("../../src/hooks/useMirrorWebcam", () => ({
 vi.mock("../../src/hooks/useMirrorFile", () => ({
   useMirrorFile: ({ stopWebcam }: { stopWebcam: () => void }) => ({
     kind: backend.file ? "video" : null,
+    subtitles: [],
     loading: backend.loading,
     setSuspended: backend.suspended,
     stop: stopWebcam,
@@ -179,13 +173,18 @@ vi.mock("../../src/hooks/useMirrorFile", () => ({
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  const tracks = Object.assign(new EventTarget(), { length: 0, getTrackById: () => null });
+  vi.spyOn(HTMLMediaElement.prototype, "textTracks", "get").mockReturnValue(tracks as unknown as TextTrackList);
   backend.ready = false;
   backend.file = false;
   backend.loading = false;
   backend.cameraReady = null;
   history.replaceState({}, "", "/mirror");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 test("refresh resumes once after WASM and dimensions are ready, and Stop clears intent", async () => {
   history.replaceState({}, "", "/mirror?playing=true");
@@ -255,9 +254,7 @@ test("horizontal orientation is shared across sources while media vertical flip 
     expect.objectContaining({ flipX: false, flipY: true }),
     true,
   );
-  await act(async () =>
-    fireEvent.click(screen.getByRole("button", { name: "Toggle Media" })),
-  );
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Toggle Media" })));
   expect(vertical.getAttribute("aria-pressed")).toBe("false");
   expect(backend.applySettings).toHaveBeenLastCalledWith(
     expect.objectContaining({

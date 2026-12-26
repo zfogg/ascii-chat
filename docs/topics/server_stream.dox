@@ -1,4 +1,10 @@
 /**
+ * @defgroup server_stream Server Stream Generation
+ * @ingroup module_server
+ * @brief Server media stream generation and scheduling.
+ */
+
+/**
  * @page topic_server_stream Stream Generation
  * @ingroup module_server
  * @ingroup server_stream

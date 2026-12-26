@@ -1,10 +1,10 @@
 import {
-  ColorMode as WasmColorMode,
   ColorFilter as WasmColorFilter,
-  colorModeValues,
   colorFilterValues,
-} from "@ascii-chat/shared/wasm";
-import type { ColorMode, ColorFilter } from "../components";
+  ColorMode as WasmColorMode,
+  colorModeValues,
+} from "ascii-chat/wasm";
+import type { ColorFilter, ColorMode } from "../components";
 
 /**
  * Map Settings ColorMode to WASM mirror module enum

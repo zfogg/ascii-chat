@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>common(3)</title>
   </head>
@@ -174,13 +174,11 @@
             <b>asciichat_shared_destroy</b> (void)
             <br />
             Clean up shared library subsystems. void <b>fps_init</b> (<b
-              >fps_t</b
-            >
+            >fps_t</b>
             *tracker, int expected_fps, const char *name)
             <br />
             Initialize FPS tracker. void <b>fps_init_with_interval</b> (<b
-              >fps_t</b
-            >
+            >fps_t</b>
             *tracker, int expected_fps, const char *name, <b>uint64_t</b>
             report_interval_ns)
             <br />
@@ -225,8 +223,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Memory_Debugging_Macros">
             <a class="permalink" href="#Memory_Debugging_Macros"
-              >Memory Debugging Macros</a
-            >
+            >Memory Debugging Macros</a>
           </h2>
           <br />
           <p class="Pp">
@@ -298,8 +295,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x2699;&#xFE0F; Code shared throughout the library</p>
         <p class="Pp">
@@ -370,18 +366,16 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ALLOC_CALLOC(_count,__size)">
             <a class="permalink" href="#_define_ALLOC_CALLOC(_count,__size)"
-              >#define ALLOC_CALLOC( count, size)</a
-            >
+            >#define ALLOC_CALLOC( count, size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>calloc((count), (size))</pre>
           <pre></pre>
@@ -394,12 +388,11 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_ALLOC_FREE(_ptr)">
             <a class="permalink" href="#_define_ALLOC_FREE(_ptr)"
-              >#define ALLOC_FREE( ptr)</a
-            >
+            >#define ALLOC_FREE( ptr)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>free(ptr)</pre>
           <pre></pre>
@@ -411,12 +404,11 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_ALLOC_MALLOC(_size)">
             <a class="permalink" href="#_define_ALLOC_MALLOC(_size)"
-              >#define ALLOC_MALLOC( size)</a
-            >
+            >#define ALLOC_MALLOC( size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>malloc(size)</pre>
           <pre></pre>
@@ -429,12 +421,11 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_ALLOC_REALLOC(_ptr,__size)">
             <a class="permalink" href="#_define_ALLOC_REALLOC(_ptr,__size)"
-              >#define ALLOC_REALLOC( ptr, size)</a
-            >
+            >#define ALLOC_REALLOC( ptr, size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>realloc((ptr), (size))</pre>
           <pre></pre>
@@ -446,8 +437,7 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_ASCII_CHAT_APP_NAME___'ascii">
             <a class="permalink" href="#_define_ASCII_CHAT_APP_NAME___'ascii"
-              >#define ASCII_CHAT_APP_NAME 'ascii-chat'</a
-            >
+            >#define ASCII_CHAT_APP_NAME 'ascii-chat'</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -468,12 +458,11 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
             <a
               class="permalink"
               href="#_define_ASCIICHAT_CHECK_AND_LOG(_expr,__ok_value,__msg,__"
-              >#define ASCIICHAT_CHECK_AND_LOG( expr, ok_value, msg, ...)</a
-            >
+            >#define ASCIICHAT_CHECK_AND_LOG( expr, ok_value, msg, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -515,12 +504,11 @@ if (result != OK) {
         <section class="Ss">
           <h2 class="Ss" id="_define_FATAL(_code,__">
             <a class="permalink" href="#_define_FATAL(_code,__"
-              >#define FATAL( code, ...)</a
-            >
+            >#define FATAL( code, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>
 asciichat_fatal_with_context(code, __FILE__, __LINE__, __func__, ##__VA_ARGS__)</pre>
@@ -569,12 +557,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_MUTEX_INIT_OR_RETURN(_m)">
             <a class="permalink" href="#_define_MUTEX_INIT_OR_RETURN(_m)"
-              >#define MUTEX_INIT_OR_RETURN( m)</a
-            >
+            >#define MUTEX_INIT_OR_RETURN( m)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -620,8 +607,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_PLATFORM_MAX_PATH_LENGTH___4096">
             <a class="permalink" href="#_define_PLATFORM_MAX_PATH_LENGTH___4096"
-              >#define PLATFORM_MAX_PATH_LENGTH 4096</a
-            >
+            >#define PLATFORM_MAX_PATH_LENGTH 4096</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -638,8 +624,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_read_u16_unaligned___bytes_read_u16_unaligned"
-              >#define read_u16_unaligned bytes_read_u16_unaligned</a
-            >
+            >#define read_u16_unaligned bytes_read_u16_unaligned</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -656,8 +641,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_read_u32_unaligned___bytes_read_u32_unaligned"
-              >#define read_u32_unaligned bytes_read_u32_unaligned</a
-            >
+            >#define read_u32_unaligned bytes_read_u32_unaligned</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -674,13 +658,12 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_RUN_BURST_AND_THROTTLE(_burst_ns,__throttle_ns,__code_block)"
-              >#define RUN_BURST_AND_THROTTLE( burst_ns, throttle_ns,
-              code_block)</a
-            >
+            >#define RUN_BURST_AND_THROTTLE( burst_ns, throttle_ns,
+              code_block)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -738,12 +721,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_BUFFER_SIZE(_">
             <a class="permalink" href="#_define_SAFE_BUFFER_SIZE(_"
-              >#define SAFE_BUFFER_SIZE( <b>buffer_size</b>, offset)</a
-            >
+            >#define SAFE_BUFFER_SIZE( <b>buffer_size</b>, offset)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>
 ((offset) &lt; 0 || (size_t)(offset) &gt;= (buffer_size) ? 0 : (buffer_size) - (size_t)(offset))</pre>
@@ -764,12 +746,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_CALLOC(_count,__size,__cast)"
-              >#define SAFE_CALLOC( count, size, cast)</a
-            >
+            >#define SAFE_CALLOC( count, size, cast)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>({                                                                                                                   \
 <br/>
@@ -841,12 +822,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_CALLOC_SIMD(_count,__size,__cast)"
-              >#define SAFE_CALLOC_SIMD( count, size, cast)</a
-            >
+            >#define SAFE_CALLOC_SIMD( count, size, cast)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>({                                                                                                                   \
 <br/>
@@ -867,12 +847,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_FCLOSE(_fp)">
             <a class="permalink" href="#_define_SAFE_FCLOSE(_fp)"
-              >#define SAFE_FCLOSE( fp)</a
-            >
+            >#define SAFE_FCLOSE( fp)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -898,12 +877,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_FREE(_ptr)">
             <a class="permalink" href="#_define_SAFE_FREE(_ptr)"
-              >#define SAFE_FREE( ptr)</a
-            >
+            >#define SAFE_FREE( ptr)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -1143,12 +1121,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_GETENV(_name)">
             <a class="permalink" href="#_define_SAFE_GETENV(_name)"
-              >#define SAFE_GETENV( name)</a
-            >
+            >#define SAFE_GETENV( name)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>platform_getenv(name)</pre>
           <pre></pre>
@@ -1184,12 +1161,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_MALLOC(_size,__cast)">
             <a class="permalink" href="#_define_SAFE_MALLOC(_size,__cast)"
-              >#define SAFE_MALLOC( size, cast)</a
-            >
+            >#define SAFE_MALLOC( size, cast)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>({                                                                                                                   \
 <br/>
@@ -1331,12 +1307,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_MALLOC_ALIGNED(_size,__alignment,__cast)"
-              >#define SAFE_MALLOC_ALIGNED( size, alignment, cast)</a
-            >
+            >#define SAFE_MALLOC_ALIGNED( size, alignment, cast)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>({                                                                                                                   \
 <br/>
@@ -1365,12 +1340,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_MALLOC_SIMD(_size,__cast)">
             <a class="permalink" href="#_define_SAFE_MALLOC_SIMD(_size,__cast)"
-              >#define SAFE_MALLOC_SIMD( size, cast)</a
-            >
+            >#define SAFE_MALLOC_SIMD( size, cast)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>SAFE_MALLOC_ALIGNED(size, 16, cast)</pre>
           <pre></pre>
@@ -1387,12 +1361,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_MEMCPY(_dest,__dest_size,__src,__count)"
-              >#define SAFE_MEMCPY( dest, dest_size, src, count)</a
-            >
+            >#define SAFE_MEMCPY( dest, dest_size, src, count)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>platform_memcpy((dest), (dest_size), (src), (count))</pre>
           <pre></pre>
@@ -1433,12 +1406,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_MEMMOVE(_dest,__dest_size,__src,__count)"
-              >#define SAFE_MEMMOVE( dest, dest_size, src, count)</a
-            >
+            >#define SAFE_MEMMOVE( dest, dest_size, src, count)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>platform_memmove((dest), (dest_size), (src), (count))</pre>
           <pre></pre>
@@ -1455,12 +1427,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_MEMSET(_dest,__dest_size,__ch,__count)"
-              >#define SAFE_MEMSET( dest, dest_size, ch, count)</a
-            >
+            >#define SAFE_MEMSET( dest, dest_size, ch, count)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>platform_memset((dest), (dest_size), (ch), (count))</pre>
           <pre></pre>
@@ -1486,12 +1457,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_REALLOC(_ptr,__size,__cast)"
-              >#define SAFE_REALLOC( ptr, size, cast)</a
-            >
+            >#define SAFE_REALLOC( ptr, size, cast)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>({                                                                                                                   \
 <br/>
@@ -1533,8 +1503,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_safe_size_mul___bytes_safe_size_mul"
-              >#define safe_size_mul bytes_safe_size_mul</a
-            >
+            >#define safe_size_mul bytes_safe_size_mul</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -1550,12 +1519,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_SNPRINTF(_buffer,__">
             <a class="permalink" href="#_define_SAFE_SNPRINTF(_buffer,__"
-              >#define SAFE_SNPRINTF( buffer, <b>buffer_size</b>, ...)</a
-            >
+            >#define SAFE_SNPRINTF( buffer, <b>buffer_size</b>, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>(size_t)safe_snprintf((buffer), (buffer_size), __VA_ARGS__)</pre>
           <pre></pre>
@@ -1590,12 +1558,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_SSCANF(_str,__format,__">
             <a class="permalink" href="#_define_SAFE_SSCANF(_str,__format,__"
-              >#define SAFE_SSCANF( str, format, ...)</a
-            >
+            >#define SAFE_SSCANF( str, format, ...)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>sscanf(str, format, __VA_ARGS__)</pre>
           <pre></pre>
@@ -1610,12 +1577,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_SAFE_STRCPY(_dest,__dest_size,__src)"
-              >#define SAFE_STRCPY( dest, dest_size, src)</a
-            >
+            >#define SAFE_STRCPY( dest, dest_size, src)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>platform_strcpy((dest), (dest_size), (src))</pre>
           <pre></pre>
@@ -1632,12 +1598,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_STRDUP(_dst,__src)">
             <a class="permalink" href="#_define_SAFE_STRDUP(_dst,__src)"
-              >#define SAFE_STRDUP( dst, src)</a
-            >
+            >#define SAFE_STRDUP( dst, src)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -1676,12 +1641,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_STRERROR(_errnum)">
             <a class="permalink" href="#_define_SAFE_STRERROR(_errnum)"
-              >#define SAFE_STRERROR( errnum)</a
-            >
+            >#define SAFE_STRERROR( errnum)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>platform_strerror(errnum)</pre>
           <pre></pre>
@@ -1699,12 +1663,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_STRNCPY(_dst,__src,__size)">
             <a class="permalink" href="#_define_SAFE_STRNCPY(_dst,__src,__size)"
-              >#define SAFE_STRNCPY( dst, src, size)</a
-            >
+            >#define SAFE_STRNCPY( dst, src, size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>platform_strlcpy((dst), (src), (size))</pre>
           <pre></pre>
@@ -1789,12 +1752,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_THREAD_CREATE_OR_RETURN(_thread,__func,__arg)"
-              >#define THREAD_CREATE_OR_RETURN( thread, func, arg)</a
-            >
+            >#define THREAD_CREATE_OR_RETURN( thread, func, arg)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -1839,12 +1801,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_TRACK_ALIGNED_ALLOC(_ptr,__size,__file,__line)"
-              >#define TRACK_ALIGNED_ALLOC( ptr, size, file, line)</a
-            >
+            >#define TRACK_ALIGNED_ALLOC( ptr, size, file, line)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>((void)0)</pre>
           <pre></pre>
@@ -1856,12 +1817,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_UNTRACKED_FREE(_ptr)">
             <a class="permalink" href="#_define_UNTRACKED_FREE(_ptr)"
-              >#define UNTRACKED_FREE( ptr)</a
-            >
+            >#define UNTRACKED_FREE( ptr)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>do {                                                                                                                 \
 <br/>
@@ -1887,12 +1847,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="_define_UNTRACKED_MALLOC(_size,__cast)">
             <a class="permalink" href="#_define_UNTRACKED_MALLOC(_size,__cast)"
-              >#define UNTRACKED_MALLOC( size, cast)</a
-            >
+            >#define UNTRACKED_MALLOC( size, cast)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>({                                                                                                                   \
 <br/>
@@ -1924,8 +1883,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_write_u16_unaligned___bytes_write_u16_unaligned"
-              >#define write_u16_unaligned bytes_write_u16_unaligned</a
-            >
+            >#define write_u16_unaligned bytes_write_u16_unaligned</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -1942,8 +1900,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <a
               class="permalink"
               href="#_define_write_u32_unaligned___bytes_write_u32_unaligned"
-              >#define write_u32_unaligned bytes_write_u32_unaligned</a
-            >
+            >#define write_u32_unaligned bytes_write_u32_unaligned</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -1956,14 +1913,12 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_unsigned_short_">
-            <a class="permalink" href="#typedef_unsigned_short_"
-              >typedef unsigned short <b>uint16_t</b></a
-            >
+            <a class="permalink" href="#typedef_unsigned_short_">typedef
+              unsigned short <b>uint16_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -1974,9 +1929,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_unsigned_int_">
-            <a class="permalink" href="#typedef_unsigned_int_"
-              >typedef unsigned int <b>uint32_t</b></a
-            >
+            <a class="permalink" href="#typedef_unsigned_int_">typedef unsigned
+              int <b>uint32_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -1987,9 +1941,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_unsigned_long_long_">
-            <a class="permalink" href="#typedef_unsigned_long_long_"
-              >typedef unsigned long long <b>uint64_t</b></a
-            >
+            <a class="permalink" href="#typedef_unsigned_long_long_">typedef
+              unsigned long long <b>uint64_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -2000,9 +1953,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_unsigned_char_">
-            <a class="permalink" href="#typedef_unsigned_char_"
-              >typedef unsigned char <b>uint8_t</b></a
-            >
+            <a class="permalink" href="#typedef_unsigned_char_">typedef unsigned
+              char <b>uint8_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -2015,16 +1967,14 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_fatal_with_context_(">
             <a class="permalink" href="#void_asciichat_fatal_with_context_("
-              >void asciichat_fatal_with_context (<b>asciichat_error_t</b> code,
+            >void asciichat_fatal_with_context (<b>asciichat_error_t</b> code,
               const char * file, int line, const char * function, const char *
-              format, ...)</a
-            >
+              format, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -2066,8 +2016,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_shared_destroy_(void_)">
             <a class="permalink" href="#void_asciichat_shared_destroy_(void_)"
-              >void asciichat_shared_destroy (void )</a
-            >
+            >void asciichat_shared_destroy (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
@@ -2453,9 +2402,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
         <section class="Ss">
           <h2 class="Ss" id="void_fps_frame_ns_(">
             <a class="permalink" href="#void_fps_frame_ns_("
-              >void fps_frame_ns (<b>fps_t</b> * tracker,
-              <b>uint64_t</b> current_time_ns, const char * context)</a
-            >
+            >void fps_frame_ns (<b>fps_t</b> * tracker,
+              <b>uint64_t</b> current_time_ns, const char * context)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b></b>
@@ -2554,9 +2502,8 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
         <section class="Ss">
           <h2 class="Ss" id="void_fps_init_(">
             <a class="permalink" href="#void_fps_init_("
-              >void fps_init (<b>fps_t</b> * tracker, int expected_fps, const
-              char * name)</a
-            >
+            >void fps_init (<b>fps_t</b> * tracker, int expected_fps, const char
+              * name)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b></b>
@@ -2599,10 +2546,9 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
         <section class="Ss">
           <h2 class="Ss" id="void_fps_init_with_interval_(">
             <a class="permalink" href="#void_fps_init_with_interval_("
-              >void fps_init_with_interval (<b>fps_t</b> * tracker, int
+            >void fps_init_with_interval (<b>fps_t</b> * tracker, int
               expected_fps, const char * name,
-              <b>uint64_t</b> report_interval_ns)</a
-            >
+              <b>uint64_t</b> report_interval_ns)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b></b>
@@ -2659,8 +2605,7 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="int_g_argc">
@@ -2686,8 +2631,7 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
         <section class="Ss">
           <h2 class="Ss" id="char**_g_argv">
             <a class="permalink" href="#char**_g_argv"
-              >char** g_argv [extern]</a
-            >
+            >char** g_argv [extern]</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>

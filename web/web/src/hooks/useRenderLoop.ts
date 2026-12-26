@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, MutableRefObject } from "react";
+import { MutableRefObject, useCallback, useEffect, useRef } from "react";
 
 interface UseRenderLoopReturn {
   startRenderLoop: () => void;

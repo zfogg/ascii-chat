@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
 import { SITES } from "@ascii-chat/shared/utils";
-import { Footer, Man, AsciiChatHead } from "../components";
-import { setBreadcrumbSchema } from "../utils";
+import { useEffect, useState } from "react";
+import { AsciiChatHead, Footer, Man } from "../components";
 import { useAnchorNavigation } from "../hooks";
 import { pageMetadata } from "../metadata";
+import { setBreadcrumbSchema } from "../utils";
 import "../styles/man.css";
 
 export default function Man5() {
@@ -47,8 +47,7 @@ export default function Man5() {
               <span className="text-cyan-400">📋</span> File Formats
             </h1>
             <p className="text-lg sm:text-xl text-gray-300">
-              File format specifications for configuration, authentication, and
-              data files
+              File format specifications for configuration, authentication, and data files
             </p>
           </header>
 

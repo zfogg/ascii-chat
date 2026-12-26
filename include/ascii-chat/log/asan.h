@@ -1,4 +1,16 @@
+/**
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup logging
+ */
+
 #pragma once
 
-void sanitizer_log_init(const char *filename);
-void sanitizer_log_destroy(void);
+/** Set the borrowed text log descriptor for sanitizer reports. */
+void sanitizer_log_set_fd(int fd);
+
+/** @} */

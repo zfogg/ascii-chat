@@ -3,8 +3,9 @@
 # =============================================================================
 # Configures CPack to generate NSIS (.exe) installers on Windows
 #
-# NSIS (Nullsoft Scriptable Install System) creates self-extracting executable installers
-# that work without admin privileges and are easy to distribute.
+# NSIS (Nullsoft Scriptable Install System) creates self-extracting executable
+# installers
+# that request administrator privileges for system installation.
 #
 # Prerequisites:
 #   - NSIS must be installed (makensis.exe in PATH)
@@ -20,25 +21,33 @@ include(${CMAKE_SOURCE_DIR}/cmake/utils/CPackGenerator.cmake)
 
 option(ASCIICHAT_ENABLE_NSIS "Enable the optional NSIS Windows installer" ON)
 if(NOT ASCIICHAT_ENABLE_NSIS)
-    message(STATUS "${Yellow}CPack:${ColorReset} NSIS disabled by ASCIICHAT_ENABLE_NSIS")
-    return()
+  message(
+    STATUS "${Yellow}CPack:${ColorReset} NSIS disabled by ASCIICHAT_ENABLE_NSIS"
+  )
+  return()
 endif()
 
 # NSIS is x86-only; skip on ARM64
-if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64" OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
-    message(STATUS "${Yellow}CPack:${ColorReset} NSIS skipped on ARM64 (x86-only toolset)")
-    return()
+if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64"
+   OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
+  message(
+    STATUS
+      "${Yellow}CPack:${ColorReset} NSIS skipped on ARM64 (x86-only toolset)")
+  return()
 endif()
 
 enable_cpack_generator(
-    NAME "NSIS"
-    PLATFORM WIN32
-    REQUIRED_TOOL ASCIICHAT_NSIS_EXECUTABLE
-    TOOL_DISPLAY_NAME "makensis"
-)
+  NAME
+  "NSIS"
+  PLATFORM
+  WIN32
+  REQUIRED_TOOL
+  ASCIICHAT_NSIS_EXECUTABLE
+  TOOL_DISPLAY_NAME
+  "makensis")
 
 if(NOT NSIS_GENERATOR_ENABLED)
-    return()
+  return()
 endif()
 
 # =============================================================================
@@ -59,27 +68,17 @@ set(CPACK_NSIS_CONTACT "${CPACK_PACKAGE_CONTACT}")
 # =============================================================================
 # PATH Environment Variable Configuration
 # =============================================================================
-# Add bin directory to PATH using custom NSIS code
-# CPACK_NSIS_MODIFY_PATH only adds $INSTDIR, but we need $INSTDIR\bin
-# This ensures 'ascii-chat' can be run from any directory
-# The installer will add to user PATH (HKCU) for non-admin installations
-
 set(CPACK_NSIS_MODIFY_PATH ON)
+set(CPACK_NSIS_EXECUTABLES_DIRECTORY "bin")
 
-# Custom NSIS code to add bin directory to PATH
-set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
-    ; Add bin directory to user PATH (works without admin)
-    EnVar::SetHKCU
-    EnVar::AddValue \\\"PATH\\\" \\\"$INSTDIR\\\\bin\\\"
-    Pop \\\$0
-")
-
-set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
-    ; Remove bin directory from user PATH
-    EnVar::SetHKCU
-    EnVar::DeleteValue \\\"PATH\\\" \\\"$INSTDIR\\\\bin\\\"
-    Pop \\\$0
-")
+if(BUILD_EXECUTABLES)
+  configure_file(
+    "${CMAKE_CURRENT_LIST_DIR}/WindowsServices.ps1.in"
+    "${CMAKE_BINARY_DIR}/WindowsServices.ps1"
+    @ONLY)
+  set(CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT
+      "${CMAKE_BINARY_DIR}/WindowsServices.ps1")
+endif()
 
 # =============================================================================
 # Installer Behavior
@@ -94,21 +93,25 @@ set(CPACK_NSIS_COMPONENT_INSTALL ON)
 
 # Custom installer icon
 set(CPACK_NSIS_MUI_ICON "${CMAKE_SOURCE_DIR}/images/installer_icon.ico")
-set(CPACK_NSIS_INSTALLED_ICON_NAME "${CMAKE_SOURCE_DIR}/images/installer_icon.ico")
+set(CPACK_NSIS_INSTALLED_ICON_NAME
+    "${CMAKE_SOURCE_DIR}/images/installer_icon.ico")
 
 # =============================================================================
 # Start Menu Shortcuts
 # =============================================================================
 # Create shortcuts with command-line arguments using custom NSIS code
-# NSIS CreateShortCut syntax: CreateShortCut "link.lnk" "target.exe" "parameters" "icon.file" icon_index start_options
+# NSIS CreateShortCut syntax: CreateShortCut "link.lnk" "target.exe"
+# "parameters" "icon.file" icon_index start_options
 
-set(CPACK_NSIS_CREATE_ICONS_EXTRA "
+set(CPACK_NSIS_CREATE_ICONS_EXTRA
+    "
   CreateShortCut \\\"\$SMPROGRAMS\\\\\$STARTMENU_FOLDER\\\\ascii-chat Client.lnk\\\" \\\"\$INSTDIR\\\\bin\\\\ascii-chat.exe\\\" \\\"client\\\"
   CreateShortCut \\\"\$SMPROGRAMS\\\\\$STARTMENU_FOLDER\\\\ascii-chat Server.lnk\\\" \\\"\$INSTDIR\\\\bin\\\\ascii-chat.exe\\\" \\\"server\\\"
 ")
 
 # Remove custom shortcuts on uninstall
-set(CPACK_NSIS_DELETE_ICONS_EXTRA "
+set(CPACK_NSIS_DELETE_ICONS_EXTRA
+    "
   Delete \\\"\$SMPROGRAMS\\\\\$STARTMENU_FOLDER\\\\ascii-chat Client.lnk\\\"
   Delete \\\"\$SMPROGRAMS\\\\\$STARTMENU_FOLDER\\\\ascii-chat Server.lnk\\\"
 ")
@@ -116,9 +119,6 @@ set(CPACK_NSIS_DELETE_ICONS_EXTRA "
 # Add documentation link to Start Menu
 # CPACK_NSIS_MENU_LINKS uses pairs of (source_file, display_name)
 # The source_file path is relative to the installation directory
-set(CPACK_NSIS_MENU_LINKS
-    "doc/html/index.html" "Documentation"
-   
-)
+set(CPACK_NSIS_MENU_LINKS "doc/html/index.html" "Documentation")
 
 message(STATUS "${Yellow}CPack:${ColorReset} NSIS configuration complete")

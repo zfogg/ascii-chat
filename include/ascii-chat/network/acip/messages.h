@@ -1,5 +1,11 @@
 /**
- * @file network/acip/messages.h
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
  * @brief ACIP protocol message structures and helpers
  *
  * This header provides a centralized location for all ACIP message structures
@@ -23,10 +29,15 @@
 
 #pragma once
 
-#include "../../network/packet/packet.h"
 #include "../../network/acip/acds.h"
-#include <stdint.h>
+#include "../../network/packet/packet.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // =============================================================================
 // ACIP Packet Classification Helpers
@@ -39,7 +50,8 @@
  * @return true if packet contains media data
  */
 static inline bool acip_is_media_packet(uint16_t type) {
-  return (type == PACKET_TYPE_ASCII_FRAME || type == PACKET_TYPE_IMAGE_FRAME || type == PACKET_TYPE_AUDIO_BATCH ||
+  return (type == PACKET_TYPE_ASCII_FRAME || type == PACKET_TYPE_IMAGE_FRAME ||
+          type == PACKET_TYPE_AUDIO_BATCH ||
           type == PACKET_TYPE_AUDIO_OPUS_BATCH);
 }
 
@@ -50,10 +62,15 @@ static inline bool acip_is_media_packet(uint16_t type) {
  * @return true if packet is control/signaling
  */
 static inline bool acip_is_control_packet(uint16_t type) {
-  return (type == PACKET_TYPE_CLIENT_JOIN || type == PACKET_TYPE_CLIENT_LEAVE || type == PACKET_TYPE_STREAM_START ||
-          type == PACKET_TYPE_STREAM_STOP || type == PACKET_TYPE_PING || type == PACKET_TYPE_PONG ||
-          type == PACKET_TYPE_CLEAR_CONSOLE || type == PACKET_TYPE_SERVER_STATE ||
-          type == PACKET_TYPE_CLIENT_CAPABILITIES || type == PACKET_TYPE_PROTOCOL_VERSION);
+  return (type == PACKET_TYPE_CLIENT_JOIN || type == PACKET_TYPE_CLIENT_LEAVE ||
+          type == PACKET_TYPE_STREAM_START || type == PACKET_TYPE_STREAM_STOP ||
+          type == PACKET_TYPE_PING || type == PACKET_TYPE_PONG ||
+          type == PACKET_TYPE_CLEAR_CONSOLE ||
+          type == PACKET_TYPE_SERVER_STATE ||
+          type == PACKET_TYPE_VIDEO_UPLOAD_TARGET ||
+          type == PACKET_TYPE_RENDER_DIMENSIONS ||
+          type == PACKET_TYPE_CLIENT_CAPABILITIES ||
+          type == PACKET_TYPE_PROTOCOL_VERSION);
 }
 
 /**
@@ -63,7 +80,7 @@ static inline bool acip_is_control_packet(uint16_t type) {
  * @return true if packet is part of crypto handshake
  */
 static inline bool acip_is_crypto_packet(uint16_t type) {
-  return packet_is_handshake_type(type);
+  return packet_is_handshake_type((packet_type_t)type);
 }
 
 /**
@@ -73,7 +90,9 @@ static inline bool acip_is_crypto_packet(uint16_t type) {
  * @return true if packet contains text/error messages
  */
 static inline bool acip_is_message_packet(uint16_t type) {
-  return (type == PACKET_TYPE_SIZE_MESSAGE || type == PACKET_TYPE_AUDIO_MESSAGE || type == PACKET_TYPE_TEXT_MESSAGE ||
+  return (type == PACKET_TYPE_SIZE_MESSAGE ||
+          type == PACKET_TYPE_AUDIO_MESSAGE ||
+          type == PACKET_TYPE_TEXT_MESSAGE ||
           type == PACKET_TYPE_ERROR_MESSAGE || type == PACKET_TYPE_REMOTE_LOG);
 }
 
@@ -100,6 +119,10 @@ static inline size_t acip_get_min_packet_size(uint16_t type) {
     return sizeof(image_frame_packet_t);
   case PACKET_TYPE_AUDIO_BATCH:
     return sizeof(audio_batch_packet_t);
+  case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
+    return sizeof(video_upload_target_packet_t);
+  case PACKET_TYPE_RENDER_DIMENSIONS:
+    return sizeof(render_dimensions_packet_t);
   case PACKET_TYPE_SERVER_STATE:
     return sizeof(server_state_packet_t);
   case PACKET_TYPE_ERROR_MESSAGE:
@@ -142,4 +165,10 @@ static inline size_t acip_get_min_packet_size(uint16_t type) {
  * @param type Packet type from packet_type_t enum
  * @return String name or "UNKNOWN"
  */
-const char *acip_packet_type_name(uint16_t type);
+ASCIICHAT_API const char *acip_packet_type_name(uint16_t type);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

@@ -1,4 +1,10 @@
 /**
+ * @defgroup telemetry OpenTelemetry
+ * @ingroup module_development
+ * @brief Tracing, metrics, logging, and OpenTelemetry integration.
+ */
+
+/**
  * @page md_docs_2telemetry OpenTelemetry
  * @ingroup module_development
  *
@@ -65,12 +71,12 @@
  * Every Python test imports the shared `tests/_environment.py` bootstrap before
  * loading helpers or launching native children. It sets `TESTING=1` and disables
  * signals as a second default. As in the existing C helper, presence of TESTING or
- * CRITERION_TEST denotes test mode, including the string value `0`. Do not remove
+ * TESTING denotes test mode, including the string value `0`. Do not remove
  * those variables to enable export in tests.
  *
  * Collector-based OTEL smoke scripts now report skip code 77. In-process gotel
  * transport tests still validate spans, metrics, sampling and failures without
- * network I/O. `tests/python/integration/telemetry/test_disabled.py` runs real native media with explicit collector
+ * network I/O. `tests/python/tests/integration/telemetry/test_disabled.py` runs real native media with explicit collector
  * and signal overrides and asserts zero received requests. Historical exported-load
  * measurements below describe earlier manual runs; they are not test permissions.
  *
@@ -87,7 +93,7 @@
  * registered query names and redaction. The CLI must be installed to run this
  * second check; its absence produces an explicit CTest skip.
  *
- * `tests/scripts/check_query_names.py` checks production SQLite calls with
+ * `tests/tools/check_query_names.py` checks production SQLite calls with
  * Gotel's public `querynames.check_c` API. It reads CMake's compile database so
  * Clang sees the same headers and definitions as the native build. Gotel owns
  * source resolution and query identity checks; project code only supplies the
@@ -97,7 +103,7 @@
  * environment:
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --extra telemetry python tests/scripts/check_query_names.py --build-dir build
+ * uv run --extra telemetry python tests/tools/check_query_names.py --build-dir build
  * ```
  *
  * Install the matching Spaniel verifier at its immutable source revision and make
@@ -135,7 +141,7 @@
  * and restores the original session in a finally block:
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python tests/manual/probe_spaniel_alert_pack.py
+ * uv run --frozen python tests/manual/probe_spaniel_alert_pack.py
  * ```
  *
  * Debug and Dev builds export traces, logs, and metrics to the local Compose
@@ -275,6 +281,16 @@
  *
  * ## Instrumentation
  *
+ * The operation IDs in @ref ascii_otel_operation_t come from this table.
+ * The `id` column becomes an `ASCII_OTEL_` enum value.
+ *
+ * @include otel_operations.def
+ *
+ * The metric IDs in @ref ascii_otel_metric_t come from the metric table, using
+ * the same prefix. The table also defines each metric's instrument type and unit.
+ *
+ * @include otel_metrics.def
+ *
  * `include/ascii-chat/otel_operations.def` is the finite operation catalog. It
  * covers CLI lifecycle, source creation and URL resolution, media seek/decode,
  * H.265 encode/decode, ASCII conversion and terminal output, render-file encoding,
@@ -310,10 +326,9 @@
  * HTTP names use gotel's sanitized application-prefixed convention. DNS spans
  * include question names. Named SQL templates live in `lib/discovery/sql/`, with
  * table, index and trigger definitions in `lib/discovery/sql/schema.sql`;
- * rate-limit templates are shared through `lib/network/rate_limit/sql/`. After
- * editing either directory, run `make sql-generate` and
- * commit the updated `lib/discovery/queries_generated.h`; `make sql-check` checks
- * whether it is current. The checked-in header avoids requiring mmmbed when
+ * rate-limit templates are shared through `lib/network/rate_limit/sql/`. The
+ * checked-in `lib/discovery/queries_generated.h` must be updated and committed
+ * with query changes. The checked-in header avoids requiring a SQL generator when
  * building ascii-chat. Gotel consumes the generated catalog through an accessor,
  * including its SQL and names without assuming the application's record layout.
  * SQLite bind/step/reset/finalize calls retain their driver semantics. Gotel
@@ -415,12 +430,12 @@
  * native unit/wire tests in its repository, including forced HTTP 503 recovery,
  * structured retry events, cumulative custom instruments and SQLite delta buckets.
  *
- * The Criterion suite `test_unit_otel_otel` exercises the host API and ascii-chat
+ * The Catch2 suite `test_unit_otel_otel` exercises the host API and ascii-chat
  * adapter, including all signal masks, context restoration, sampling and budgets,
  * metric intervals/validation, retries and permanent loss, queue saturation, SQLite
  * lifecycle, and the complete application catalog. It links `gotel::testing` from
  * c-gotel; fake clocks, scripted no-I/O transport and atomic event counts remain
- * independent of Criterion. The Python integration test shares c-gotel's loopback
+ * independent of Catch2. The Python integration test shares c-gotel's loopback
  * collector/OTLP decoder and waits for complete asynchronous exports.
  *
  * Collector failures produce local warnings at most once every 30 seconds while
@@ -469,7 +484,7 @@
  * The sustained-load test is deliberately absent from CTest. Run it explicitly:
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python tests/manual/test_otel_load.py build/bin/ascii-chat --seconds 60
+ * uv run --frozen python tests/manual/test_otel_load.py build/bin/ascii-chat --seconds 60
  * ```
  *
  * It measures payload bytes and spans with default sampling, compares disabled/enabled elapsed and child CPU time, records exported RSS,
@@ -539,7 +554,7 @@
  * cycles and checks live export before terminating its disposable child:
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python tests/manual/test_otel_watchdog.py build/lib/libasciichat.so
+ * uv run --frozen python tests/manual/test_otel_watchdog.py build/lib/libasciichat.so
  * # macOS: build/lib/libasciichat.dylib; Windows: build/bin/asciichat.dll
  * ```
  *
@@ -574,7 +589,7 @@
  * four ERROR spans and exact counter totals with media sampling set to zero:
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python tests/manual/test_otel_frame_validation.py build/bin/asciichat.dll
+ * uv run --frozen python tests/manual/test_otel_frame_validation.py build/bin/asciichat.dll
  * ```
  *
  * ## TUI usage

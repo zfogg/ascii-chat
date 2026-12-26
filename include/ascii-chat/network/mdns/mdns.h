@@ -1,3 +1,8 @@
+/**
+ * @weakgroup network_discovery
+ * @{
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -10,9 +15,9 @@
 #include <ascii-chat/common/limits.h>
 
 /**
- * @file lib/network/mdns.h
+ * @file
+ * @ingroup network_discovery network
  * @brief mDNS (Multicast DNS) service discovery for ascii-chat
- * @ingroup network
  *
  * Provides cross-platform service advertisement and discovery for LAN.
  *
@@ -55,10 +60,10 @@
  * @date January 2026
  */
 
+#include "../../common.h"
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <stdbool.h>
-#include "../../common.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -77,9 +82,11 @@ typedef struct {
   uint16_t port;
   /** Service type (e.g., "_ascii-chat._tcp") */
   const char *type;
-  /** Host name with .local suffix (e.g., "myhost.local"). Bonjour uses the system-registered local host. */
+  /** Host name with .local suffix (e.g., "myhost.local"). Bonjour uses the
+   * system-registered local host. */
   const char *host;
-  /** Optional TXT record properties (null-terminated array of "key=value" strings) */
+  /** Optional TXT record properties (null-terminated array of "key=value"
+   * strings) */
   const char **txt_records;
   /** Number of TXT records */
   size_t txt_count;
@@ -109,13 +116,17 @@ typedef struct {
 } asciichat_mdns_discovery_t;
 
 /**
- * @brief This is the handoff point for asciichat mdns discovery. Callers fill `port`, `ttl` before passing it on; consumers read the values during the operation and return ownership only where the member contract explicitly says they do.
+ * @brief This is the handoff point for asciichat mdns discovery. Callers fill
+ * `port`, `ttl` before passing it on; consumers read the values during the
+ * operation and return ownership only where the member contract explicitly says
+ * they do.
  * @brief Callback for discovered services
  *
  * @param service Discovered service information
  * @param user_data User pointer passed to query
  */
-typedef void (*asciichat_mdns_discovery_callback_fn)(const asciichat_mdns_discovery_t *service, void *user_data);
+typedef void (*asciichat_mdns_discovery_callback_fn)(
+    const asciichat_mdns_discovery_t *service, void *user_data);
 
 /**
  * @brief Initialize mDNS context
@@ -139,9 +150,12 @@ void asciichat_mdns_destroy(asciichat_mdns_t *mdns);
  * @return ASCIICHAT_OK on success, error code otherwise
  *
  * @note Copies service records; caller storage may be released after return.
- * One service is owned per context. Re-advertising replaces it after joining its worker.
+ * One service is owned per context. Re-advertising replaces it after joining
+ * its worker.
  */
-asciichat_error_t asciichat_mdns_advertise(asciichat_mdns_t *mdns, const asciichat_mdns_service_t *service);
+asciichat_error_t
+asciichat_mdns_advertise(asciichat_mdns_t *mdns,
+                         const asciichat_mdns_service_t *service);
 
 /**
  * @brief Stop advertising a service
@@ -150,7 +164,8 @@ asciichat_error_t asciichat_mdns_advertise(asciichat_mdns_t *mdns, const asciich
  * @param service_name Service instance name to unadvertise
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t asciichat_mdns_unadvertise(asciichat_mdns_t *mdns, const char *service_name);
+asciichat_error_t asciichat_mdns_unadvertise(asciichat_mdns_t *mdns,
+                                             const char *service_name);
 
 /**
  * @brief Query for services on the local network
@@ -161,8 +176,10 @@ asciichat_error_t asciichat_mdns_unadvertise(asciichat_mdns_t *mdns, const char 
  * @param user_data User pointer passed to callback
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t asciichat_mdns_query(asciichat_mdns_t *mdns, const char *service_type,
-                                       asciichat_mdns_discovery_callback_fn callback, void *user_data);
+asciichat_error_t
+asciichat_mdns_query(asciichat_mdns_t *mdns, const char *service_type,
+                     asciichat_mdns_discovery_callback_fn callback,
+                     void *user_data);
 
 /**
  * @brief Process pending mDNS events (must be called regularly)
@@ -191,3 +208,5 @@ int asciichat_mdns_get_socket(asciichat_mdns_t *mdns);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

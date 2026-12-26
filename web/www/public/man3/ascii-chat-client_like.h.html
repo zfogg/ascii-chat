@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client_like.h(3)</title>
   </head>
@@ -143,8 +143,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Shared initialization and teardown for client-like modes (mirror,
@@ -181,8 +180,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Shared_Responsibilities">
             <a class="permalink" href="#Shared_Responsibilities"
-              >Shared Responsibilities</a
-            >
+            >Shared Responsibilities</a>
           </h2>
           <p class="Pp">This layer automatically handles:</p>
           <ul class="Bl-bullet">
@@ -199,8 +197,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Mode-Specific_Responsibilities">
             <a class="permalink" href="#Mode-Specific_Responsibilities"
-              >Mode-Specific Responsibilities</a
-            >
+            >Mode-Specific Responsibilities</a>
           </h2>
           <p class="Pp">Mode files provide:</p>
           <ul class="Bl-bullet">
@@ -219,8 +216,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Memory_and_Lifecycle">
             <a class="permalink" href="#Memory_and_Lifecycle"
-              >Memory and Lifecycle</a
-            >
+            >Memory and Lifecycle</a>
           </h2>
           <p class="Pp">
             All allocations (capture, display, audio) are owned and cleaned up
@@ -240,15 +236,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>session_client_like_config</b>
-              <b>session_client_like_config_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >session_client_like_config</b>
+              <b>session_client_like_config_t</b></a>
           </h2>
           <p class="Pp">Configuration for <b>session_client_like_run()</b></p>
           <p class="Pp"></p>
@@ -261,21 +255,18 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_enum_">
-            <a class="permalink" href="#typedef_enum_"
-              >typedef enum <b>session_client_like_kind</b>
-              <b>session_client_like_kind_t</b></a
-            >
+            <a class="permalink" href="#typedef_enum_">typedef enum <b
+              >session_client_like_kind</b>
+              <b>session_client_like_kind_t</b></a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="typedef_">
             <a class="permalink" href="#typedef_"
-              >typedef <b>asciichat_error_t</b>(*) session_client_like_run_fn(<b
-                >session_capture_ctx_t</b
-              >
+            >typedef <b>asciichat_error_t</b>(*) session_client_like_run_fn(<b
+              >session_capture_ctx_t</b>
               *capture, <b>session_display_ctx_t</b> *display, void
-              *user_data)</a
-            >
+              *user_data)</a>
           </h2>
           <p class="Pp">Mode-specific main loop callback</p>
           <p class="Pp"></p>
@@ -319,14 +310,12 @@ return ASCIICHAT_OK;
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>session_client_like_kind</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >session_client_like_kind</b></a>
           </h2>
           <p class="Pp">
             <b>Enumerator</b>
@@ -334,21 +323,20 @@ return ASCIICHAT_OK;
           </p>
           <dl class="Bl-tag">
             <dt id="SESSION_CLIENT_LIKE_KIND_MIRROR">
-              <a class="permalink" href="#SESSION_CLIENT_LIKE_KIND_MIRROR"
-                ><b><i>SESSION_CLIENT_LIKE_KIND_MIRROR </i></b></a
-              >
+              <a class="permalink" href="#SESSION_CLIENT_LIKE_KIND_MIRROR"><b><i
+                  >SESSION_CLIENT_LIKE_KIND_MIRROR
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="SESSION_CLIENT_LIKE_KIND_CLIENT">
-              <a class="permalink" href="#SESSION_CLIENT_LIKE_KIND_CLIENT"
-                ><b><i>SESSION_CLIENT_LIKE_KIND_CLIENT </i></b></a
-              >
+              <a class="permalink" href="#SESSION_CLIENT_LIKE_KIND_CLIENT"><b><i
+                  >SESSION_CLIENT_LIKE_KIND_CLIENT
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="SESSION_CLIENT_LIKE_KIND_DISCOVERY">
-              <a class="permalink" href="#SESSION_CLIENT_LIKE_KIND_DISCOVERY"
-                ><b><i>SESSION_CLIENT_LIKE_KIND_DISCOVERY </i></b></a
-              >
+              <a class="permalink" href="#SESSION_CLIENT_LIKE_KIND_DISCOVERY"><b
+                ><i>SESSION_CLIENT_LIKE_KIND_DISCOVERY </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -368,8 +356,7 @@ return ASCIICHAT_OK;
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -389,8 +376,7 @@ return ASCIICHAT_OK;
         <section class="Ss">
           <h2 class="Ss" id="Initialization_(automatic_from_">
             <a class="permalink" href="#Initialization_(automatic_from_"
-              >Initialization (automatic from <b>GET_OPTION()</b>)</a
-            >
+            >Initialization (automatic from <b>GET_OPTION()</b>)</a>
           </h2>
           <p class="Pp"><b>Terminal:</b></p>
           <ul class="Bl-bullet">
@@ -496,8 +482,7 @@ return ASCIICHAT_OK;
         <section class="Ss">
           <h2 class="Ss" id="Mode-Specific_Loop">
             <a class="permalink" href="#Mode-Specific_Loop"
-              >Mode-Specific Loop</a
-            >
+            >Mode-Specific Loop</a>
           </h2>
           <p class="Pp">
             Calls config-&gt;run_fn(capture, display, config-&gt;run_user_data)
@@ -510,8 +495,7 @@ return ASCIICHAT_OK;
         <section class="Ss">
           <h2 class="Ss" id="Cleanup_(always_runs,_even_on_error)">
             <a class="permalink" href="#Cleanup_(always_runs,_even_on_error)"
-              >Cleanup (always runs, even on error)</a
-            >
+            >Cleanup (always runs, even on error)</a>
           </h2>
           <p class="Pp">Cleanup sequence (order is critical):</p>
           <dl class="Bl-tag">
@@ -641,8 +625,7 @@ return ASCIICHAT_OK;
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">

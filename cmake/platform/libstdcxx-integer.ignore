@@ -1,0 +1,10 @@
+# libstdc++ converts the signed reference-count delta to unsigned on purpose
+# so addition has defined wraparound (ext/atomicity.h).
+[implicit-integer-sign-change]
+fun:_ZN9__gnu_cxx25__exchange_and_add_singleE*
+
+[unsigned-integer-overflow]
+fun:_ZN9__gnu_cxx25__exchange_and_add_singleE*
+# basic_string deliberately subtracts unsigned lengths before converting the
+# difference to a signed type (bits/basic_string.h).
+fun:_ZNSt7__cxx1112basic_stringI*E10_S_compareE*

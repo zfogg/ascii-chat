@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>sync.c(3)</title>
   </head>
@@ -154,8 +154,7 @@
             <b>uint64_t</b> *total_released, <b>uint32_t</b> *currently_held)
             <br />
             Get synchronization statistics. int <b>debug_sync_mutex_lock</b> (<b
-              >mutex_t</b
-            >
+            >mutex_t</b>
             *mutex, const char *file_name, int line_number, const char
             *function_name)
             <br />
@@ -200,8 +199,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F512; Synchronization primitive debugging with dynamic state
@@ -220,14 +218,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_SYNC_BUFFER_SIZE___65536">
             <a class="permalink" href="#_define_SYNC_BUFFER_SIZE___65536"
-              >#define SYNC_BUFFER_SIZE 65536</a
-            >
+            >#define SYNC_BUFFER_SIZE 65536</a>
           </h2>
           <p class="Pp">Referenced by <b>debug_sync_print_state()</b>.</p>
         </section>
@@ -235,14 +231,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>debug_request_type_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >debug_request_type_t</b></a>
           </h2>
           <p class="Pp">
             <b>Enumerator</b>
@@ -250,21 +244,21 @@
           </p>
           <dl class="Bl-tag">
             <dt id="DEBUG_REQUEST_STATE">
-              <a class="permalink" href="#DEBUG_REQUEST_STATE"
-                ><b><i>DEBUG_REQUEST_STATE </i></b></a
-              >
+              <a class="permalink" href="#DEBUG_REQUEST_STATE"><b><i
+                  >DEBUG_REQUEST_STATE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="DEBUG_REQUEST_BACKTRACE">
-              <a class="permalink" href="#DEBUG_REQUEST_BACKTRACE"
-                ><b><i>DEBUG_REQUEST_BACKTRACE </i></b></a
-              >
+              <a class="permalink" href="#DEBUG_REQUEST_BACKTRACE"><b><i
+                  >DEBUG_REQUEST_BACKTRACE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="DEBUG_REQUEST_MEMORY_REPORT">
-              <a class="permalink" href="#DEBUG_REQUEST_MEMORY_REPORT"
-                ><b><i>DEBUG_REQUEST_MEMORY_REPORT </i></b></a
-              >
+              <a class="permalink" href="#DEBUG_REQUEST_MEMORY_REPORT"><b><i
+                  >DEBUG_REQUEST_MEMORY_REPORT
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -282,15 +276,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="int_debug_sync_cond_broadcast_(">
             <a class="permalink" href="#int_debug_sync_cond_broadcast_("
-              >int debug_sync_cond_broadcast (<b>cond_t</b> * cond, const char *
-              file_name, int line_number, const char * function_name)</a
-            >
+            >int debug_sync_cond_broadcast (<b>cond_t</b> * cond, const char *
+              file_name, int line_number, const char * function_name)</a>
           </h2>
           <p class="Pp">Definition at line <b>813</b> of file <b>sync.c</b>.</p>
           <pre>
@@ -307,9 +299,8 @@
         <section class="Ss">
           <h2 class="Ss" id="int_debug_sync_cond_signal_(">
             <a class="permalink" href="#int_debug_sync_cond_signal_("
-              >int debug_sync_cond_signal (<b>cond_t</b> * cond, const char *
-              file_name, int line_number, const char * function_name)</a
-            >
+            >int debug_sync_cond_signal (<b>cond_t</b> * cond, const char *
+              file_name, int line_number, const char * function_name)</a>
           </h2>
           <p class="Pp">Definition at line <b>806</b> of file <b>sync.c</b>.</p>
           <pre>
@@ -326,8 +317,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_debug_sync_init_(void_)">
             <a class="permalink" href="#int_debug_sync_init_(void_)"
-              >int debug_sync_init (void )</a
-            >
+            >int debug_sync_init (void )</a>
           </h2>
           <p class="Pp">Definition at line <b>644</b> of file <b>sync.c</b>.</p>
           <pre>

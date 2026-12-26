@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Man3 Pages", () => {
   test("page loads and displays search", async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe("Man3 Pages", () => {
 
     // All results should be relevant to the search query
     const allResults = page.locator(
-      'button[class*="w-full"][class*="text-left"]',
+      "button[class*=\"w-full\"][class*=\"text-left\"]",
     );
     const resultCount = await allResults.count();
 
@@ -37,7 +37,7 @@ test.describe("Man3 Pages", () => {
 
     // Find first clickable button in the results area (has class w-full)
     const firstButton = page
-      .locator('button[class*="w-full"][class*="text-left"]')
+      .locator("button[class*=\"w-full\"][class*=\"text-left\"]")
       .first();
     await firstButton.click();
     await page.waitForTimeout(500);
@@ -91,7 +91,7 @@ test.describe("Man3 Pages", () => {
     await searchInput.fill("acds");
     await page.waitForTimeout(1500);
     const firstButton = page
-      .locator('button[class*="w-full"][class*="text-left"]')
+      .locator("button[class*=\"w-full\"][class*=\"text-left\"]")
       .first();
     await firstButton.click();
     await page.waitForTimeout(1000);
@@ -102,7 +102,7 @@ test.describe("Man3 Pages", () => {
     await searchInput.fill("acip");
     await page.waitForTimeout(1500);
     const secondButton = page
-      .locator('button[class*="w-full"][class*="text-left"]')
+      .locator("button[class*=\"w-full\"][class*=\"text-left\"]")
       .first();
     const isVisible = await secondButton.isVisible().catch(() => false);
     if (isVisible) {
@@ -135,7 +135,7 @@ test.describe("Man3 Pages", () => {
 
     // Click a few result buttons rapidly
     const resultButtons = page.locator(
-      'button[class*="w-full"][class*="text-left"]',
+      "button[class*=\"w-full\"][class*=\"text-left\"]",
     );
     const count = await resultButtons.count();
 

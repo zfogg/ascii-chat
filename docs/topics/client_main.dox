@@ -1,4 +1,10 @@
 /**
+ * @defgroup client_main Client Entry Point
+ * @ingroup module_client
+ * @brief Client startup and top-level lifecycle.
+ */
+
+/**
  * @page topic_client_main Client Lifecycle
  * @ingroup module_client
  * @brief Client startup, session orchestration, reconnect, and teardown.

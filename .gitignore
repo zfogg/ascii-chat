@@ -4,6 +4,9 @@
 /bin/mmmbed.exe
 /build/*
 /node_modules/
+.turbo/
+/.venv/
+/ascii_chat.egg-info/
 /.claude/settings.local.json
 
 # Auto-generated version header (created by CMake)
@@ -19,6 +22,8 @@ acds.json
 discovery.json
 *.txt
 !CMakeLists.txt
+!/cmake/install/ProtocolVersion.txt
+!/share/third-party/*.txt
 *.old
 .cache
 *.o

@@ -1,7 +1,7 @@
 /**
- * @file mode_defaults.c
- * @brief Mode-aware default value getters for options
+ * @file
  * @ingroup options
+ * @brief Mode-aware default value getters for options
  *
  * Provides mode-specific default values for options that vary by mode,
  * and mode metadata (names, descriptions, groups) for UI generation.
@@ -10,12 +10,18 @@
  * @date February 2026
  */
 
-#include <ascii-chat/options/registry/mode_defaults.h>
-#include <ascii-chat/options/registry/common.h>
-#include <ascii-chat/options/options.h>
+/**
+ * @weakgroup options
+ * @{
+ */
+
+#include <libflags/explicit.h>
 #include <libplatform/system.h>
-#include <string.h>
+#include <options/options.h>
+#include <options/registry/common.h>
+#include <options/registry/mode_defaults.h>
 #include <stdio.h>
+#include <string.h>
 
 // ============================================================================
 // Mode Descriptors - Names, Descriptions, and Groups
@@ -26,13 +32,7 @@
  * @brief Mode metadata for all modes
  */
 static const mode_descriptor_t g_mode_descriptors[] = {
-    {MODE_SERVER, "server", "Multi-client video broadcast server", "server-like"},
-    {MODE_DISCOVERY_SERVICE, "discovery-service", "Session discovery and registration service", "server-like"},
-    {MODE_CLIENT, "client", "Connect to a server and send/receive streams", "client-like"},
-    {MODE_MIRROR, "mirror", "Local webcam preview without networking", "client-like"},
-    {MODE_DISCOVERY, "discovery", "Participant with dynamic session discovery", "client-like"},
-    {MODE_MCP_SERVER, "mcp-server", "MCP media rendering tools", "server-like"},
-    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API", "server-like"},
+#include <ascii-chat/options/mode-descriptors.inc>
     {MODE_INVALID, NULL, NULL, NULL}};
 
 /**
@@ -55,7 +55,8 @@ const mode_descriptor_t *get_mode_descriptor(asciichat_mode_t mode) {
  * @param out_count OUTPUT: Number of modes in this group
  * @return Array of mode descriptors, or NULL if group not found
  */
-const mode_descriptor_t *get_modes_by_group(const char *group, size_t *out_count) {
+const mode_descriptor_t *get_modes_by_group(const char *group,
+                                            size_t *out_count) {
   if (!group || !out_count) {
     return NULL;
   }
@@ -74,7 +75,8 @@ const mode_descriptor_t *get_modes_by_group(const char *group, size_t *out_count
   }
 
   // Allocate result array
-  mode_descriptor_t *result = SAFE_MALLOC((count + 1) * sizeof(mode_descriptor_t), mode_descriptor_t *);
+  mode_descriptor_t *result =
+      SAFE_MALLOC((count + 1) * sizeof(mode_descriptor_t), mode_descriptor_t *);
   size_t idx = 0;
 
   // Fill result array
@@ -121,7 +123,8 @@ const void *get_default_log_file(asciichat_mode_t mode) {
 static const int g_port_server = OPT_PORT_INT_DEFAULT;                 // 27224
 static const int g_port_client = OPT_PORT_INT_DEFAULT;                 // 27224
 static const int g_port_discovery_service = OPT_ACDS_PORT_INT_DEFAULT; // 27225
-static const int g_port_discovery = OPT_PORT_INT_DEFAULT;              // 27224 (connects via discovery)
+static const int g_port_discovery =
+    OPT_PORT_INT_DEFAULT; // 27224 (connects via discovery)
 
 /**
  * @brief Get mode-specific default value for --port
@@ -133,7 +136,7 @@ const void *get_default_port(asciichat_mode_t mode) {
     return &port;
   }
   case MODE_API_SERVER: {
-    static const int port = OPT_MCP_PORT_DEFAULT;
+    static const int port = OPT_API_PORT_DEFAULT;
     return &port;
   }
   case MODE_SERVER:
@@ -156,8 +159,10 @@ const void *get_default_port(asciichat_mode_t mode) {
 // Mode-Aware Default: websocket-port
 // ============================================================================
 
-static const int g_websocket_port_server = OPT_WEBSOCKET_PORT_SERVER_DEFAULT;          // 27226
-static const int g_websocket_port_discovery_service = OPT_WEBSOCKET_PORT_ACDS_DEFAULT; // 27227
+static const int g_websocket_port_server =
+    OPT_WEBSOCKET_PORT_SERVER_DEFAULT; // 27226
+static const int g_websocket_port_discovery_service =
+    OPT_WEBSOCKET_PORT_ACDS_DEFAULT; // 27227
 
 /**
  * @brief Get mode-specific default value for --websocket-port
@@ -183,11 +188,10 @@ const void *get_default_websocket_port(asciichat_mode_t mode) {
 // ============================================================================
 
 /**
- * @brief Apply mode-specific defaults to an options struct after mode detection
+ * @brief Resolve the WebSocket default after config and CLI parsing
  *
- * This function updates options that have mode-dependent defaults (port and
- * websocket_port) based on the detected mode. Log file paths are handled
- * separately by options_get_log_filepath().
+ * The TCP port default is initialized before config, environment and CLI
+ * settings are applied. The WebSocket default also depends on TLS settings.
  *
  * @param opts Options struct to update (must have detected_mode already set)
  */
@@ -196,31 +200,18 @@ void apply_mode_specific_defaults(options_t *opts) {
     return;
   }
 
-  // Apply port default based on mode
-  const int *mode_port = (const int *)get_default_port(opts->detected_mode);
-  if (mode_port && opts->detected_mode != MODE_MCP_SERVER && opts->detected_mode != MODE_API_SERVER) {
-    // Only update if still at a generic default (27224 or 27225)
-    if (opts->port == OPT_PORT_INT_DEFAULT || opts->port == OPT_ACDS_PORT_INT_DEFAULT) {
-      opts->port = *mode_port;
-    }
-  }
-
-  // Apply websocket-port default based on mode
-  const int *mode_websocket_port = (const int *)get_default_websocket_port(opts->detected_mode);
-  if (mode_websocket_port) {
-    // Only update if still at a generic default (27226 or 27227)
-    if (opts->websocket_port == OPT_WEBSOCKET_PORT_SERVER_DEFAULT ||
-        opts->websocket_port == OPT_WEBSOCKET_PORT_ACDS_DEFAULT) {
+  if (!flags_explicit_state_was_set("websocket-port") &&
+      (opts->websocket_port == OPT_WEBSOCKET_PORT_SERVER_DEFAULT ||
+       opts->websocket_port == OPT_WEBSOCKET_PORT_ACDS_DEFAULT)) {
+    // TLS listeners default to the standard HTTPS/WSS port.
+    if (opts->tls_cert[0] != '\0' && opts->tls_key[0] != '\0') {
+      opts->websocket_port = 443;
+    } else {
+      const int *mode_websocket_port =
+          (const int *)get_default_websocket_port(opts->detected_mode);
       opts->websocket_port = *mode_websocket_port;
     }
   }
-
-  // If TLS cert+key are provided and websocket-port was not explicitly set,
-  // default to 443 (standard HTTPS/WSS port) instead of the mode default.
-  if (opts->tls_cert[0] != '\0' && opts->tls_key[0] != '\0') {
-    if (opts->websocket_port == OPT_WEBSOCKET_PORT_SERVER_DEFAULT ||
-        opts->websocket_port == OPT_WEBSOCKET_PORT_ACDS_DEFAULT) {
-      opts->websocket_port = 443;
-    }
-  }
 }
+
+/** @} */

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>sdp.c(3)</title>
   </head>
@@ -122,8 +122,7 @@
             <br />
             Extract selected video codec from SDP answer.
             <b>asciichat_error_t</b> <b>sdp_detect_terminal_capabilities</b> (<b
-              >terminal_capability_t</b
-            >
+            >terminal_capability_t</b>
             *capabilities, size_t capability_count, size_t *detected_count)
             <br />
             Detect client terminal capabilities at startup. void
@@ -137,8 +136,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">SDP offer/answer generation and parsing.</p>
         <p class="Pp">
@@ -154,8 +152,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -165,8 +162,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_SDP_CODEC_LIST_BUFFER_SIZE___128"
-              >#define NETWORK_WEBRTC_SDP_CODEC_LIST_BUFFER_SIZE 128</a
-            >
+            >#define NETWORK_WEBRTC_SDP_CODEC_LIST_BUFFER_SIZE 128</a>
           </h2>
           <p class="Pp">Definition at line <b>12</b> of file <b>sdp.c</b>.</p>
           <p class="Pp">Referenced by <b>sdp_generate_offer()</b>.</p>
@@ -179,8 +175,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_SDP_CODEC_NAME_BUFFER_SIZE___32"
-              >#define NETWORK_WEBRTC_SDP_CODEC_NAME_BUFFER_SIZE 32</a
-            >
+            >#define NETWORK_WEBRTC_SDP_CODEC_NAME_BUFFER_SIZE 32</a>
           </h2>
           <p class="Pp">Definition at line <b>14</b> of file <b>sdp.c</b>.</p>
           <p class="Pp">Referenced by <b>sdp_parse()</b>.</p>
@@ -193,8 +188,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_WEBRTC_SDP_O_COPY_BUFFER_SIZE___256"
-              >#define NETWORK_WEBRTC_SDP_O_COPY_BUFFER_SIZE 256</a
-            >
+            >#define NETWORK_WEBRTC_SDP_O_COPY_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">Definition at line <b>13</b> of file <b>sdp.c</b>.</p>
           <p class="Pp">Referenced by <b>sdp_parse()</b>.</p>
@@ -202,8 +196,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_SDP_VIDEO_CODEC_CAPACITY___4">
             <a class="permalink" href="#_define_SDP_VIDEO_CODEC_CAPACITY___4"
-              >#define SDP_VIDEO_CODEC_CAPACITY 4</a
-            >
+            >#define SDP_VIDEO_CODEC_CAPACITY 4</a>
           </h2>
           <p class="Pp">Definition at line <b>17</b> of file <b>sdp.c</b>.</p>
           <p class="Pp">Referenced by <b>sdp_parse()</b>.</p>
@@ -212,14 +205,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_sdp_codec_name_(">
             <a class="permalink" href="#const_char_*_sdp_codec_name_("
-              >const char * sdp_codec_name (<b>acip_codec_t</b> codec)</a
-            >
+            >const char * sdp_codec_name (<b>acip_codec_t</b> codec)</a>
           </h2>
           <p class="Pp">Get human-readable codec name.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -260,8 +251,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> sdp_detect_terminal_capabilities (<b
-              >terminal_capability_t</b
-            >
+            >terminal_capability_t</b>
             * capabilities, size_t capability_count, size_t * detected_count)
           </h2>
           <p class="Pp">
@@ -1147,8 +1137,7 @@
             <a
               class="permalink"
               href="#const_char_*_sdp_renderer_name_(int_renderer_type)"
-              >const char * sdp_renderer_name (int renderer_type)</a
-            >
+            >const char * sdp_renderer_name (int renderer_type)</a>
           </h2>
           <p class="Pp">Get human-readable renderer name.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1180,8 +1169,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_sdp_session_destroy_(">
             <a class="permalink" href="#void_sdp_session_destroy_("
-              >void sdp_session_destroy (<b>sdp_session_t</b> * session)</a
-            >
+            >void sdp_session_destroy (<b>sdp_session_t</b> * session)</a>
           </h2>
           <p class="Pp">Free SDP session resources.</p>
           <p class="Pp"><b>Parameters</b></p>

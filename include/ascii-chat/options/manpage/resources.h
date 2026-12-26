@@ -1,7 +1,12 @@
 /**
- * @file resources.h
- * @brief Resource management for man page generation
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief Resource management for man page generation
  *
  * This module abstracts loading man page resources from either embedded
  * (production) or filesystem (development) sources. Provides a clean interface
@@ -12,6 +17,10 @@
 
 #include "../../common.h"
 #include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Man page resource container
@@ -26,7 +35,7 @@ typedef struct {
   const char *content_sections; ///< Content sections file (.1.content)
   size_t content_len;           ///< Length of content_sections
   bool is_embedded;             ///< True if resources from embedded binary
-  bool allocated;               ///< True if resources were allocated (need freeing)
+  bool allocated; ///< True if resources were allocated (need freeing)
 } manpage_resources_t;
 
 /**
@@ -74,5 +83,11 @@ void manpage_resources_destroy(manpage_resources_t *resources);
  * @ingroup options_manpage
  */
 bool manpage_resources_is_valid(const manpage_resources_t *resources);
+
+/** @} */
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

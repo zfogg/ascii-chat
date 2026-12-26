@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>client.h(3)</title>
   </head>
@@ -72,53 +72,45 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>acip_client_receive_packet</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>packet_envelope_t</b> *envelope)
             <br />
             <b>asciichat_error_t</b> <b>acip_client_receive_and_dispatch</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>acip_client_callbacks_t</b>
             *callbacks)
             <br />
             Receive packet from server and dispatch to callbacks.
             <b>asciichat_error_t</b> <b>acip_send_image_frame</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const void *pixel_data, <b>uint32_t</b> width,
             <b>uint32_t</b> height, <b>uint32_t</b>
             pixel_format)
             <br />
             Send image frame to server (client &#x2192; server).
             <b>asciichat_error_t</b> <b>acip_send_image_frame_h265</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>h265_encoder_t</b> *encoder, const void *pixel_data,
             <b>uint32_t</b> width, <b>uint32_t</b> height)
             <br />
             Send H.265-encoded video frame to server (client &#x2192; server).
             <b>asciichat_error_t</b> <b>acip_send_stream_start</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint8_t</b> stream_types)
             <br />
             Request to start media streaming (client &#x2192; server).
             <b>asciichat_error_t</b> <b>acip_send_stream_stop</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint8_t</b> stream_types)
             <br />
             Request to stop media streaming (client &#x2192; server).
             <b>asciichat_error_t</b> <b>acip_send_capabilities</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const void *cap_data, size_t cap_len)
             <br />
             Send terminal capabilities to server (client &#x2192; server).
             <b>asciichat_error_t</b> <b>acip_send_protocol_version</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>protocol_version_packet_t</b>
             *version)
             <br />
@@ -130,8 +122,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">ACIP client-side protocol API.</p>
         <p class="Pp">
@@ -154,14 +145,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_client_receive_and_dispatch (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>acip_client_callbacks_t</b> * callbacks)
           </h2>
           <p class="Pp">
@@ -217,8 +206,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_client_receive_packet (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_envelope_t</b> * envelope)
           </h2>
           <p class="Pp">
@@ -349,8 +337,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_capabilities (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const void * cap_data, size_t cap_len)
           </h2>
           <p class="Pp">
@@ -395,8 +382,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_image_frame (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const void * pixel_data, <b>uint32_t</b> width,
             <b>uint32_t</b> height, <b>uint32_t</b> pixel_format)
           </h2>
@@ -474,8 +460,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_image_frame_h265 (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>h265_encoder_t</b> * encoder, const void *
             pixel_data, <b>uint32_t</b> width, <b>uint32_t</b> height)
           </h2>
@@ -626,8 +611,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_protocol_version (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, const <b>protocol_version_packet_t</b> * version)
           </h2>
           <p class="Pp">
@@ -669,8 +653,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_stream_start (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>uint8_t</b> stream_types)
           </h2>
           <p class="Pp">
@@ -716,8 +699,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_send_stream_stop (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>uint8_t</b> stream_types)
           </h2>
           <p class="Pp">

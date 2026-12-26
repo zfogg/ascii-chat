@@ -17,8 +17,8 @@ export default function DebuggingDetectionSection() {
         </p>
         <CodeBlock language="bash">ascii-chat --show-capabilities</CodeBlock>
         <p className="text-gray-400 text-sm mt-2">
-          Output includes: color support, Unicode support, terminal size, isatty
-          status, environment variables, and detected TERM type.
+          Output includes: color support, Unicode support, terminal size, isatty status, environment variables, and
+          detected TERM type.
         </p>
       </div>
 

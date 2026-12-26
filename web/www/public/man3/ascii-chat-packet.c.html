@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>packet.c(3)</title>
   </head>
@@ -86,8 +86,7 @@
             <br />
             Send a packet with encryption and compression support.
             <b>packet_recv_result_t</b> <b>receive_packet_secure</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, void *crypto_ctx, <b>bool</b> enforce_encryption,
             <b>packet_envelope_t</b> *envelope)
             <br />
@@ -132,8 +131,7 @@
             <br />
             Parse an error packet payload into components.
             <b>asciichat_error_t</b> <b>packet_send_remote_log</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, const <b>crypto_context_t</b> *crypto_ctx,
             <b>log_level_t</b> level, <b>remote_log_direction_t</b> direction,
             <b>uint16_t</b> flags, const char *message)
@@ -165,8 +163,7 @@
             <br />
             Send Opus-encoded audio batch packet with encryption support.
             <b>asciichat_error_t</b> <b>send_image_frame_packet</b> (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, const void *image_data, <b>uint16_t</b> width,
             <b>uint16_t</b> height, <b>uint8_t</b> format)
             <br />
@@ -178,8 +175,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -189,8 +185,7 @@
             <a
               class="permalink"
               href="#size_t_packet_format_error_stack_(char_*_buffer,_size_t_size)"
-              >size_t packet_format_error_stack (char * buffer, size_t size)</a
-            >
+            >size_t packet_format_error_stack (char * buffer, size_t size)</a>
           </h2>
           <p class="Pp">
             Format the current thread's error stack for transport to a peer.
@@ -712,8 +707,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>packet_recv_result_t</b> receive_packet_secure_with_timeout (<b
-              >socket_t</b
-            >
+            >socket_t</b>
             sockfd, void * crypto_ctx, <b>bool</b> enforce_encryption,
             <b>packet_envelope_t</b> * envelope, <b>uint64_t</b> timeout_ns)
           </h2>

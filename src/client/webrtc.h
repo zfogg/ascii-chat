@@ -1,5 +1,11 @@
 /**
- * @file client/webrtc.h
+ * @weakgroup client_connection
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup client_connection
  * @brief Client-side WebRTC signaling callback implementations
  *
  * Provides callback functions for sending SDP/ICE via ACDS when the peer
@@ -26,11 +32,15 @@
 
 #pragma once
 
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/network/webrtc/peer_manager.h>
-#include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/acip/transport.h>
+#include <ascii-chat/network/webrtc/peer_manager.h>
 #include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Get signaling callbacks for WebRTC peer manager
@@ -109,3 +119,9 @@ acip_transport_t *webrtc_get_transport(void);
  *       should be done by caller before calling this
  */
 void webrtc_cleanup_transport(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>peer_manager.h(3)</title>
   </head>
@@ -86,8 +86,7 @@
           <br />
           <p class="Pp">
             typedef void(*) <b>webrtc_transport_ready_callback_t</b>(<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, const <b>uint8_t</b> participant_id[16], void
             *user_data)
             <br />
@@ -143,8 +142,7 @@
             <br />
             Destroy peer manager and close all connections.
             <b>asciichat_error_t</b> <b>webrtc_peer_manager_handle_sdp</b> (<b
-              >webrtc_peer_manager_t</b
-            >
+            >webrtc_peer_manager_t</b>
             *manager, const <b>acip_webrtc_sdp_t</b> *sdp)
             <br />
             Handle incoming SDP message from ACDS. <b>asciichat_error_t</b>
@@ -162,21 +160,18 @@
             <b>webrtc_state_t</b> *state_out)
             <br />
             <b>asciichat_error_t</b> <b>webrtc_peer_manager_remove_peer</b> (<b
-              >webrtc_peer_manager_t</b
-            >
+            >webrtc_peer_manager_t</b>
             *manager, const <b>uint8_t</b>
             participant_id[16])
             <br />
             int <b>webrtc_peer_manager_check_gathering_timeouts</b> (<b
-              >webrtc_peer_manager_t</b
-            >
+            >webrtc_peer_manager_t</b>
             *manager, <b>uint32_t</b> timeout_ms)
             <br />
             Report slow ICE gathering and remove failed connections.
             <b>asciichat_error_t</b>
             <b>webrtc_peer_manager_dispatch_ready</b> (<b
-              >webrtc_peer_manager_t</b
-            >
+            >webrtc_peer_manager_t</b>
             *manager)
             <br />
             <br />

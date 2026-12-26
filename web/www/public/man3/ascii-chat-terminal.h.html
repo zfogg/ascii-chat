@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>terminal.h(3)</title>
   </head>
@@ -136,8 +136,7 @@
           <br />
           <p class="Pp">
             typedef <b>bool</b>(*) <b>console_ctrl_handler_t</b>(<b
-              >console_ctrl_event_t</b
-            >
+            >console_ctrl_event_t</b>
             event)
             <br />
             Console control handler callback type.
@@ -191,16 +190,14 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>terminal_get_size</b> (<b
-              >terminal_size_t</b
-            >
+            >terminal_size_t</b>
             *size)
             <br />
             Get terminal size. <b>asciichat_error_t</b>
             <b>terminal_get_size_fd</b> (int fd, <b>terminal_size_t</b> *size)
             <br />
             <b>asciichat_error_t</b> <b>terminal_resize_poll</b> (<b
-              >terminal_resize_watcher_t</b
-            >
+            >terminal_resize_watcher_t</b>
             *watcher, int fd, <b>bool</b> *changed)
             <br />
             <b>asciichat_error_t</b> <b>terminal_set_raw_mode</b> (<b>bool</b>
@@ -364,8 +361,7 @@
             <br />
             Determine if interactive user prompts are appropriate. <b>bool</b>
             <b>platform_set_console_ctrl_handler</b> (<b
-              >console_ctrl_handler_t</b
-            >
+            >console_ctrl_handler_t</b>
             handler)
             <br />
             Register a console control handler (for Ctrl+C, etc.). int
@@ -402,8 +398,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F5A5;&#xFE0F; Cross-platform terminal interface for ascii-chat
@@ -415,17 +410,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_">
             <a class="permalink" href="#typedef_"
-              >typedef <b>bool</b>(*) console_ctrl_handler_t(<b
-                >console_ctrl_event_t</b
-              >
-              event)</a
-            >
+            >typedef <b>bool</b>(*) console_ctrl_handler_t(<b
+              >console_ctrl_event_t</b>
+              event)</a>
           </h2>
           <p class="Pp">Console control handler callback type.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -454,8 +446,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>color_filter_t</b></h2>
@@ -470,87 +461,87 @@
           </p>
           <dl class="Bl-tag">
             <dt id="COLOR_FILTER_NONE">
-              <a class="permalink" href="#COLOR_FILTER_NONE"
-                ><b><i>COLOR_FILTER_NONE </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_NONE"><b><i
+                  >COLOR_FILTER_NONE
+                  </i></b></a>
             </dt>
             <dd>No filtering (default).</dd>
             <dt id="COLOR_FILTER_BLACK">
-              <a class="permalink" href="#COLOR_FILTER_BLACK"
-                ><b><i>COLOR_FILTER_BLACK </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_BLACK"><b><i
+                  >COLOR_FILTER_BLACK
+                  </i></b></a>
             </dt>
             <dd>Dark content on white background.</dd>
             <dt id="COLOR_FILTER_WHITE">
-              <a class="permalink" href="#COLOR_FILTER_WHITE"
-                ><b><i>COLOR_FILTER_WHITE </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_WHITE"><b><i
+                  >COLOR_FILTER_WHITE
+                  </i></b></a>
             </dt>
             <dd>White content on black background.</dd>
             <dt id="COLOR_FILTER_GREEN">
-              <a class="permalink" href="#COLOR_FILTER_GREEN"
-                ><b><i>COLOR_FILTER_GREEN </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_GREEN"><b><i
+                  >COLOR_FILTER_GREEN
+                  </i></b></a>
             </dt>
             <dd>Green (#00FF41).</dd>
             <dt id="COLOR_FILTER_MAGENTA">
-              <a class="permalink" href="#COLOR_FILTER_MAGENTA"
-                ><b><i>COLOR_FILTER_MAGENTA </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_MAGENTA"><b><i
+                  >COLOR_FILTER_MAGENTA
+                  </i></b></a>
             </dt>
             <dd>Magenta (#FF00FF).</dd>
             <dt id="COLOR_FILTER_FUCHSIA">
-              <a class="permalink" href="#COLOR_FILTER_FUCHSIA"
-                ><b><i>COLOR_FILTER_FUCHSIA </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_FUCHSIA"><b><i
+                  >COLOR_FILTER_FUCHSIA
+                  </i></b></a>
             </dt>
             <dd>Fuchsia (#FF00AA).</dd>
             <dt id="COLOR_FILTER_ORANGE">
-              <a class="permalink" href="#COLOR_FILTER_ORANGE"
-                ><b><i>COLOR_FILTER_ORANGE </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_ORANGE"><b><i
+                  >COLOR_FILTER_ORANGE
+                  </i></b></a>
             </dt>
             <dd>Orange (#FF8800).</dd>
             <dt id="COLOR_FILTER_TEAL">
-              <a class="permalink" href="#COLOR_FILTER_TEAL"
-                ><b><i>COLOR_FILTER_TEAL </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_TEAL"><b><i
+                  >COLOR_FILTER_TEAL
+                  </i></b></a>
             </dt>
             <dd>Teal (#00DDDD).</dd>
             <dt id="COLOR_FILTER_CYAN">
-              <a class="permalink" href="#COLOR_FILTER_CYAN"
-                ><b><i>COLOR_FILTER_CYAN </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_CYAN"><b><i
+                  >COLOR_FILTER_CYAN
+                  </i></b></a>
             </dt>
             <dd>Cyan (#00FFFF).</dd>
             <dt id="COLOR_FILTER_PINK">
-              <a class="permalink" href="#COLOR_FILTER_PINK"
-                ><b><i>COLOR_FILTER_PINK </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_PINK"><b><i
+                  >COLOR_FILTER_PINK
+                  </i></b></a>
             </dt>
             <dd>Pink (#FFB6C1).</dd>
             <dt id="COLOR_FILTER_RED">
-              <a class="permalink" href="#COLOR_FILTER_RED"
-                ><b><i>COLOR_FILTER_RED </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_RED"><b><i
+                  >COLOR_FILTER_RED
+                  </i></b></a>
             </dt>
             <dd>Red (#FF3333).</dd>
             <dt id="COLOR_FILTER_YELLOW">
-              <a class="permalink" href="#COLOR_FILTER_YELLOW"
-                ><b><i>COLOR_FILTER_YELLOW </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_YELLOW"><b><i
+                  >COLOR_FILTER_YELLOW
+                  </i></b></a>
             </dt>
             <dd>Yellow (#FFEB99).</dd>
             <dt id="COLOR_FILTER_RAINBOW">
-              <a class="permalink" href="#COLOR_FILTER_RAINBOW"
-                ><b><i>COLOR_FILTER_RAINBOW </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_RAINBOW"><b><i
+                  >COLOR_FILTER_RAINBOW
+                  </i></b></a>
             </dt>
             <dd>Rainbow (cycles through spectrum over 3.5s).</dd>
             <dt id="COLOR_FILTER_COUNT">
-              <a class="permalink" href="#COLOR_FILTER_COUNT"
-                ><b><i>COLOR_FILTER_COUNT </i></b></a
-              >
+              <a class="permalink" href="#COLOR_FILTER_COUNT"><b><i
+                  >COLOR_FILTER_COUNT
+                  </i></b></a>
             </dt>
             <dd>Total count of filters (not a valid filter).</dd>
           </dl>
@@ -588,33 +579,30 @@
           </p>
           <dl class="Bl-tag">
             <dt id="CONSOLE_CTRL_C">
-              <a class="permalink" href="#CONSOLE_CTRL_C"
-                ><b><i>CONSOLE_CTRL_C </i></b></a
-              >
+              <a class="permalink" href="#CONSOLE_CTRL_C"><b><i>CONSOLE_CTRL_C
+                  </i></b></a>
             </dt>
             <dd>Ctrl+C pressed (SIGINT equivalent)</dd>
             <dt id="CONSOLE_CTRL_BREAK">
-              <a class="permalink" href="#CONSOLE_CTRL_BREAK"
-                ><b><i>CONSOLE_CTRL_BREAK </i></b></a
-              >
+              <a class="permalink" href="#CONSOLE_CTRL_BREAK"><b><i
+                  >CONSOLE_CTRL_BREAK
+                  </i></b></a>
             </dt>
             <dd>Ctrl+Break pressed (Windows only, maps to SIGINT on Unix)</dd>
             <dt id="CONSOLE_CLOSE">
-              <a class="permalink" href="#CONSOLE_CLOSE"
-                ><b><i>CONSOLE_CLOSE </i></b></a
-              >
+              <a class="permalink" href="#CONSOLE_CLOSE"><b><i>CONSOLE_CLOSE
+                  </i></b></a>
             </dt>
             <dd>Console window closed</dd>
             <dt id="CONSOLE_LOGOFF">
-              <a class="permalink" href="#CONSOLE_LOGOFF"
-                ><b><i>CONSOLE_LOGOFF </i></b></a
-              >
+              <a class="permalink" href="#CONSOLE_LOGOFF"><b><i>CONSOLE_LOGOFF
+                  </i></b></a>
             </dt>
             <dd>User logoff event (Windows only)</dd>
             <dt id="CONSOLE_SHUTDOWN">
-              <a class="permalink" href="#CONSOLE_SHUTDOWN"
-                ><b><i>CONSOLE_SHUTDOWN </i></b></a
-              >
+              <a class="permalink" href="#CONSOLE_SHUTDOWN"><b><i
+                  >CONSOLE_SHUTDOWN
+                  </i></b></a>
             </dt>
             <dd>System shutdown event (Windows only)</dd>
           </dl>
@@ -645,21 +633,21 @@
           </p>
           <dl class="Bl-tag">
             <dt id="RENDER_MODE_FOREGROUND">
-              <a class="permalink" href="#RENDER_MODE_FOREGROUND"
-                ><b><i>RENDER_MODE_FOREGROUND </i></b></a
-              >
+              <a class="permalink" href="#RENDER_MODE_FOREGROUND"><b><i
+                  >RENDER_MODE_FOREGROUND
+                  </i></b></a>
             </dt>
             <dd>Foreground colors only (text color).</dd>
             <dt id="RENDER_MODE_BACKGROUND">
-              <a class="permalink" href="#RENDER_MODE_BACKGROUND"
-                ><b><i>RENDER_MODE_BACKGROUND </i></b></a
-              >
+              <a class="permalink" href="#RENDER_MODE_BACKGROUND"><b><i
+                  >RENDER_MODE_BACKGROUND
+                  </i></b></a>
             </dt>
             <dd>Background colors (block colors).</dd>
             <dt id="RENDER_MODE_HALF_BLOCK">
-              <a class="permalink" href="#RENDER_MODE_HALF_BLOCK"
-                ><b><i>RENDER_MODE_HALF_BLOCK </i></b></a
-              >
+              <a class="permalink" href="#RENDER_MODE_HALF_BLOCK"><b><i
+                  >RENDER_MODE_HALF_BLOCK
+                  </i></b></a>
             </dt>
             <dd>
               Unicode half-block characters (mixed foreground/background).
@@ -691,39 +679,38 @@
           </p>
           <dl class="Bl-tag">
             <dt id="TERM_CAP_COLOR_16">
-              <a class="permalink" href="#TERM_CAP_COLOR_16"
-                ><b><i>TERM_CAP_COLOR_16 </i></b></a
-              >
+              <a class="permalink" href="#TERM_CAP_COLOR_16"><b><i
+                  >TERM_CAP_COLOR_16
+                  </i></b></a>
             </dt>
             <dd>16-color support (TERM_CAP_COLOR_16)</dd>
             <dt id="TERM_CAP_COLOR_256">
-              <a class="permalink" href="#TERM_CAP_COLOR_256"
-                ><b><i>TERM_CAP_COLOR_256 </i></b></a
-              >
+              <a class="permalink" href="#TERM_CAP_COLOR_256"><b><i
+                  >TERM_CAP_COLOR_256
+                  </i></b></a>
             </dt>
             <dd>256-color support (TERM_CAP_COLOR_256)</dd>
             <dt id="TERM_CAP_COLOR_TRUE">
-              <a class="permalink" href="#TERM_CAP_COLOR_TRUE"
-                ><b><i>TERM_CAP_COLOR_TRUE </i></b></a
-              >
+              <a class="permalink" href="#TERM_CAP_COLOR_TRUE"><b><i
+                  >TERM_CAP_COLOR_TRUE
+                  </i></b></a>
             </dt>
             <dd>Truecolor support (TERM_CAP_COLOR_TRUE).</dd>
             <dt id="TERM_CAP_UTF8">
-              <a class="permalink" href="#TERM_CAP_UTF8"
-                ><b><i>TERM_CAP_UTF8 </i></b></a
-              >
+              <a class="permalink" href="#TERM_CAP_UTF8"><b><i>TERM_CAP_UTF8
+                  </i></b></a>
             </dt>
             <dd>UTF-8 encoding support (TERM_CAP_UTF8).</dd>
             <dt id="TERM_CAP_BACKGROUND">
-              <a class="permalink" href="#TERM_CAP_BACKGROUND"
-                ><b><i>TERM_CAP_BACKGROUND </i></b></a
-              >
+              <a class="permalink" href="#TERM_CAP_BACKGROUND"><b><i
+                  >TERM_CAP_BACKGROUND
+                  </i></b></a>
             </dt>
             <dd>Background color support (TERM_CAP_BACKGROUND).</dd>
             <dt id="TERM_CAP_MATRIX_RAIN">
-              <a class="permalink" href="#TERM_CAP_MATRIX_RAIN"
-                ><b><i>TERM_CAP_MATRIX_RAIN </i></b></a
-              >
+              <a class="permalink" href="#TERM_CAP_MATRIX_RAIN"><b><i
+                  >TERM_CAP_MATRIX_RAIN
+                  </i></b></a>
             </dt>
             <dd>Client requests Matrix digital-rain post-processing.</dd>
           </dl>
@@ -789,33 +776,29 @@
           </p>
           <dl class="Bl-tag">
             <dt id="TERM_COLOR_AUTO">
-              <a class="permalink" href="#TERM_COLOR_AUTO"
-                ><b><i>TERM_COLOR_AUTO </i></b></a
-              >
+              <a class="permalink" href="#TERM_COLOR_AUTO"><b><i>TERM_COLOR_AUTO
+                  </i></b></a>
             </dt>
             <dd>Auto-detect color support from terminal capabilities.</dd>
             <dt id="TERM_COLOR_NONE">
-              <a class="permalink" href="#TERM_COLOR_NONE"
-                ><b><i>TERM_COLOR_NONE </i></b></a
-              >
+              <a class="permalink" href="#TERM_COLOR_NONE"><b><i>TERM_COLOR_NONE
+                  </i></b></a>
             </dt>
             <dd>No color support (monochrome terminal).</dd>
             <dt id="TERM_COLOR_16">
-              <a class="permalink" href="#TERM_COLOR_16"
-                ><b><i>TERM_COLOR_16 </i></b></a
-              >
+              <a class="permalink" href="#TERM_COLOR_16"><b><i>TERM_COLOR_16
+                  </i></b></a>
             </dt>
             <dd>16-color support (standard ANSI colors)</dd>
             <dt id="TERM_COLOR_256">
-              <a class="permalink" href="#TERM_COLOR_256"
-                ><b><i>TERM_COLOR_256 </i></b></a
-              >
+              <a class="permalink" href="#TERM_COLOR_256"><b><i>TERM_COLOR_256
+                  </i></b></a>
             </dt>
             <dd>256-color support (extended ANSI palette)</dd>
             <dt id="TERM_COLOR_TRUECOLOR">
-              <a class="permalink" href="#TERM_COLOR_TRUECOLOR"
-                ><b><i>TERM_COLOR_TRUECOLOR </i></b></a
-              >
+              <a class="permalink" href="#TERM_COLOR_TRUECOLOR"><b><i
+                  >TERM_COLOR_TRUECOLOR
+                  </i></b></a>
             </dt>
             <dd>24-bit truecolor support (RGB colors)</dd>
           </dl>
@@ -837,14 +820,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>terminal_capabilities_t</b> apply_color_mode_override (<b
-              >terminal_capabilities_t</b
-            >
+            >terminal_capabilities_t</b>
             caps)
           </h2>
           <p class="Pp">
@@ -1125,8 +1106,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_platform_isatty_(int_fd)">
             <a class="permalink" href="#int_platform_isatty_(int_fd)"
-              >int platform_isatty (int fd)</a
-            >
+            >int platform_isatty (int fd)</a>
           </h2>
           <p class="Pp">Check if a file descriptor is a terminal.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1164,8 +1144,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> platform_set_console_ctrl_handler (<b
-              >console_ctrl_handler_t</b
-            >
+            >console_ctrl_handler_t</b>
             handler)
           </h2>
           <p class="Pp">
@@ -1211,8 +1190,7 @@
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_platform_ttyname_(int_fd)">
             <a class="permalink" href="#const_char_*_platform_ttyname_(int_fd)"
-              >const char * platform_ttyname (int fd)</a
-            >
+            >const char * platform_ttyname (int fd)</a>
           </h2>
           <p class="Pp">
             Get the name of the terminal associated with a file descriptor.
@@ -1364,9 +1342,8 @@
             <a
               class="permalink"
               href="#const_char_*_terminal_capabilities_summary_(const_"
-              >const char * terminal_capabilities_summary (const
-              <b>terminal_capabilities_t</b> * caps)</a
-            >
+            >const char * terminal_capabilities_summary (const
+              <b>terminal_capabilities_t</b> * caps)</a>
           </h2>
           <p class="Pp">Get summary string of terminal capabilities.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1400,8 +1377,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_terminal_choose_log_fd_(">
             <a class="permalink" href="#int_terminal_choose_log_fd_("
-              >int terminal_choose_log_fd (<b>log_level_t</b> level)</a
-            >
+            >int terminal_choose_log_fd (<b>log_level_t</b> level)</a>
           </h2>
           <p class="Pp">
             Choose output file descriptor for logging based on level and
@@ -1476,11 +1452,9 @@
             <a
               class="permalink"
               href="#const_char_*_terminal_color_level_name_("
-              >const char * terminal_color_level_name (<b
-                >terminal_color_mode_t</b
-              >
-              level)</a
-            >
+            >const char * terminal_color_level_name (<b
+              >terminal_color_mode_t</b>
+              level)</a>
           </h2>
           <p class="Pp">Get name of color level.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1520,9 +1494,8 @@
             <a
               class="permalink"
               href="#int_terminal_format_hyperlink_(char_*_buffer,_size_t_capacity,_const_char_*_url,_const_char_*_label,_"
-              >int terminal_format_hyperlink (char * buffer, size_t capacity,
-              const char * url, const char * label, <b>bool</b> enabled)</a
-            >
+            >int terminal_format_hyperlink (char * buffer, size_t capacity,
+              const char * url, const char * label, <b>bool</b> enabled)</a>
           </h2>
           <p class="Pp">
             Format a clickable, underlined OSC 8 terminal link. Uses the same
@@ -1582,10 +1555,9 @@
             <a
               class="permalink"
               href="#void_terminal_get_default_background_color_(int_theme,_"
-              >void terminal_get_default_background_color (int theme,
+            >void terminal_get_default_background_color (int theme,
               <b>uint8_t</b> * out_r, <b>uint8_t</b> * out_g, <b>uint8_t</b> *
-              out_b)</a
-            >
+              out_b)</a>
           </h2>
           <p class="Pp">
             Get theme-aware default background color for pixel renderers. Get
@@ -1668,10 +1640,9 @@
             <a
               class="permalink"
               href="#void_terminal_get_default_foreground_color_(int_theme,_"
-              >void terminal_get_default_foreground_color (int theme,
+            >void terminal_get_default_foreground_color (int theme,
               <b>uint8_t</b> * out_r, <b>uint8_t</b> * out_g, <b>uint8_t</b> *
-              out_b)</a
-            >
+              out_b)</a>
           </h2>
           <p class="Pp">
             Get theme-aware default foreground color for pixel renderers. Get
@@ -1806,8 +1777,7 @@
             <a
               class="permalink"
               href="#unsigned_short_int_terminal_get_effective_height_(void_)"
-              >unsigned short int terminal_get_effective_height (void )</a
-            >
+            >unsigned short int terminal_get_effective_height (void )</a>
           </h2>
           <p class="Pp">
             Get effective terminal height with fallback priority.
@@ -1834,8 +1804,8 @@
             </dd>
             <dt>3.</dt>
             <dd>
-              <b>Default</b>: Return <b>OPT_HEIGHT_DEFAULT</b
-              ><b> (70) as final fallback</b>
+              <b>Default</b>: Return <b>OPT_HEIGHT_DEFAULT</b><b>
+                (70) as final fallback</b>
             </dd>
           </dl>
           <p class="Pp">
@@ -1932,8 +1902,7 @@ unsigned short int height = terminal_get_effective_height();
             <a
               class="permalink"
               href="#unsigned_short_int_terminal_get_effective_width_(void_)"
-              >unsigned short int terminal_get_effective_width (void )</a
-            >
+            >unsigned short int terminal_get_effective_width (void )</a>
           </h2>
           <p class="Pp">Get effective terminal width with fallback priority.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1958,8 +1927,8 @@ unsigned short int height = terminal_get_effective_height();
             </dd>
             <dt>3.</dt>
             <dd>
-              <b>Default</b>: Return <b>OPT_WIDTH_DEFAULT</b
-              ><b> (110) as final fallback</b>
+              <b>Default</b>: Return <b>OPT_WIDTH_DEFAULT</b><b>
+                (110) as final fallback</b>
             </dd>
           </dl>
           <p class="Pp">
@@ -2746,8 +2715,7 @@ unsigned short int width = terminal_get_effective_width();
             <a
               class="permalink"
               href="#void_terminal_stop_resize_detection_(void_)"
-              >void terminal_stop_resize_detection (void )</a
-            >
+            >void terminal_stop_resize_detection (void )</a>
           </h2>
           <p class="Pp">
             No-op stub on POSIX platforms (no resize detection thread).
@@ -2766,8 +2734,7 @@ unsigned short int width = terminal_get_effective_width();
         <section class="Ss">
           <h2 class="Ss" id="void_test_terminal_output_modes_(void_)">
             <a class="permalink" href="#void_test_terminal_output_modes_(void_)"
-              >void test_terminal_output_modes (void )</a
-            >
+            >void test_terminal_output_modes (void )</a>
           </h2>
           <p class="Pp">
             Test terminal output modes. Tests various terminal output modes to

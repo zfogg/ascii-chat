@@ -69,8 +69,8 @@ export async function getGpgFingerprint(
     // Fix missing blank line after BEGIN header (Coolify env var processing issue)
     let processedKey = keyString;
     if (
-      keyString.includes("-----BEGIN PGP PUBLIC KEY BLOCK-----") &&
-      !keyString.includes("-----BEGIN PGP PUBLIC KEY BLOCK-----\n\n")
+      keyString.includes("-----BEGIN PGP PUBLIC KEY BLOCK-----")
+      && !keyString.includes("-----BEGIN PGP PUBLIC KEY BLOCK-----\n\n")
     ) {
       processedKey = keyString.replace(
         "-----BEGIN PGP PUBLIC KEY BLOCK-----\n",

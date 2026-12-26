@@ -8,7 +8,18 @@ isolated loopback server. --address can exercise an existing LAN server.
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 from ascii_chat_tests.cli import start_cli
 from ascii_chat_tests.cli import cli_command
@@ -57,10 +68,20 @@ def main():
         # This bypass is confined to the loopback fixture created by this test.
         env["ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK"] = "1"
         server_output = (output / "server.out").open("wb")
-        server = start_cli(binary, "--log-level", "warn", "server",
-             "127.0.0.1", "--port", str(tcp), "--websocket-port", str(ws),
-             "--status-screen=false",
-            env=env, stdin=subprocess.DEVNULL, stdout=server_output,
+        server = start_cli(
+            binary,
+            "--log-level",
+            "warn",
+            "server",
+            "127.0.0.1",
+            "--port",
+            str(tcp),
+            "--websocket-port",
+            str(ws),
+            "--status-screen=false",
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=server_output,
             stderr=server_output,
         )
         deadline = time.monotonic() + 20
@@ -75,10 +96,26 @@ def main():
 
     log = output / "client.log"
     log.unlink(missing_ok=True)
-    command = cli_command(binary, "--log-file", str(log), "--log-level",
-        "debug", "client", address,
-        "--test-pattern", "--video-codec", "raw", "--fps", "60", "--width",
-        "80", "--height", "25", "--color-mode", "truecolor", "--audio=false",
+    command = cli_command(
+        binary,
+        "--log-file",
+        str(log),
+        "--log-level",
+        "debug",
+        "client",
+        address,
+        "--test-pattern",
+        "--video-codec",
+        "raw",
+        "--fps",
+        "60",
+        "--width",
+        "80",
+        "--height",
+        "25",
+        "--color-mode",
+        "truecolor",
+        "--audio=false",
         "--splash-screen=false",
     )
     if args.server_key:
@@ -107,13 +144,21 @@ def main():
     try:
         before = bytearray()
         warmup_deadline = time.monotonic() + 20
-        while before.count(b"\x1b[H") < 30 and time.monotonic() < warmup_deadline and not ended:
+        while (
+            before.count(b"\x1b[H") < 30
+            and time.monotonic() < warmup_deadline
+            and not ended
+        ):
             before.extend(drain(0.25))
         assert not ended, "Client exited before the terminal stall"
-        assert before.count(b"\x1b[H") >= 30, "No sustained media presentation before the stall"
+        assert before.count(b"\x1b[H") >= 30, (
+            "No sustained media presentation before the stall"
+        )
         drain(1)
         previous = receive_times(log.read_text(errors="replace"))
-        assert previous, "No pre-stall receive samples; client DEBUG frame logs are required"
+        assert previous, (
+            "No pre-stall receive samples; client DEBUG frame logs are required"
+        )
         log_offset = log.stat().st_size
         # Fill the PTY's finite output queue, as a slow/minimized terminal can.
         time.sleep(2)
@@ -121,7 +166,9 @@ def main():
             logfile.seek(log_offset)
             stalled_samples = receive_times(logfile.read().decode(errors="replace"))
         after = drain(4)
-        assert after.count(b"\x1b[H") >= 8, "Media did not resume after draining the terminal"
+        assert after.count(b"\x1b[H") >= 8, (
+            "Media did not resume after draining the terminal"
+        )
         with log.open("rb") as logfile:
             logfile.seek(log_offset)
             text = logfile.read().decode(errors="replace")
@@ -137,7 +184,9 @@ def main():
         }
         (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
         print(json.dumps(result), flush=True)
-        assert len(stalled_samples) >= 8, "Reception did not continue while the terminal was stalled"
+        assert len(stalled_samples) >= 8, (
+            "Reception did not continue while the terminal was stalled"
+        )
         assert max(intervals) < 500, "A terminal stall delayed network frames"
     finally:
         try:

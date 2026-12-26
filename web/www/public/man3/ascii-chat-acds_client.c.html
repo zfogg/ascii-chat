@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>acds_client.c(3)</title>
   </head>
@@ -74,8 +74,7 @@
             sizeof(<b>uint64_t</b>))
             <br />
             #define <b>ACDS_CREATE_SIGNATURE_MESSAGE_SIZE</b> (<b
-              >ACDS_SIGNATURE_PREFIX_SIZE</b
-            >
+            >ACDS_SIGNATURE_PREFIX_SIZE</b>
             + 2 * sizeof(<b>uint8_t</b>))
             <br />
             <br />
@@ -122,50 +121,41 @@
             void <b>acds_protocol_destroy</b> (<b>acds_protocol_t</b> *p)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_create</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *p, const <b>acds_session_create_params_t</b> *params,
             <b>uint8_t</b> total_keys, <b>uint8_t</b> key_index)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_lookup</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *p, const char *name)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_join</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *p, const <b>acds_session_join_params_t</b> *params)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_enter</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *p, <b>bool</b> create, const char *name, const char *password)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_receive</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *p, <b>packet_type_t</b> type, const void *payload, size_t length)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_leave</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *p)
             <br />
             <b>asciichat_error_t</b> <b>acds_handshake_begin</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint8_t</b> mode)
             <br />
             <b>asciichat_error_t</b> <b>acds_handshake_receive</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *ctx, <b>acip_transport_t</b> *transport, <b>packet_type_t</b> type,
             const void *payload, size_t length)
             <br />
             <b>asciichat_error_t</b> <b>acds_receive_packet</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>packet_type_t</b> *type, void **payload, size_t
             *length, void **allocation)
             <br />
@@ -176,19 +166,16 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_ACDS_CREATE_SIGNATURE_MESSAGE_SIZE___(">
             <a
               class="permalink"
               href="#_define_ACDS_CREATE_SIGNATURE_MESSAGE_SIZE___("
-              >#define ACDS_CREATE_SIGNATURE_MESSAGE_SIZE (<b
-                >ACDS_SIGNATURE_PREFIX_SIZE</b
-              >
-              + 2 * sizeof(<b>uint8_t</b>))</a
-            >
+            >#define ACDS_CREATE_SIGNATURE_MESSAGE_SIZE (<b
+              >ACDS_SIGNATURE_PREFIX_SIZE</b>
+              + 2 * sizeof(<b>uint8_t</b>))</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file <b>acds_client.c</b>.
@@ -203,9 +190,8 @@
             <a
               class="permalink"
               href="#_define_ACDS_SIGNATURE_PREFIX_SIZE___(sizeof("
-              >#define ACDS_SIGNATURE_PREFIX_SIZE (sizeof(<b>uint8_t</b>) +
-              sizeof(<b>uint64_t</b>))</a
-            >
+            >#define ACDS_SIGNATURE_PREFIX_SIZE (sizeof(<b>uint8_t</b>) +
+              sizeof(<b>uint64_t</b>))</a>
           </h2>
           <p class="Pp">
             Definition at line <b>3</b> of file <b>acds_client.c</b>.
@@ -219,14 +205,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_handshake_begin (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>uint8_t</b> mode)
           </h2>
           <p class="Pp">
@@ -262,8 +246,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_handshake_receive (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * ctx, <b>acip_transport_t</b> * transport,
             <b>packet_type_t</b> type, const void * payload, size_t length)
           </h2>
@@ -323,8 +306,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_protocol_create (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p, const <b>acds_session_create_params_t</b> * params,
             <b>uint8_t</b> total_keys, <b>uint8_t</b> key_index)
           </h2>
@@ -398,8 +380,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acds_protocol_destroy_(">
             <a class="permalink" href="#void_acds_protocol_destroy_("
-              >void acds_protocol_destroy (<b>acds_protocol_t</b> * p)</a
-            >
+            >void acds_protocol_destroy (<b>acds_protocol_t</b> * p)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>219</b> of file <b>acds_client.c</b>.
@@ -486,9 +467,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acds_protocol_init_(">
             <a class="permalink" href="#void_acds_protocol_init_("
-              >void acds_protocol_init (<b>acds_protocol_t</b> * p,
-              <b>acds_protocol_send_fn</b> send, void * user_data)</a
-            >
+            >void acds_protocol_init (<b>acds_protocol_t</b> * p,
+              <b>acds_protocol_send_fn</b> send, void * user_data)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>214</b> of file <b>acds_client.c</b>.
@@ -599,8 +579,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_protocol_lookup (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p, const char * name)
           </h2>
           <p class="Pp">
@@ -636,8 +615,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_protocol_receive (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * p, <b>packet_type_t</b> type, const void * payload, size_t length)
           </h2>
           <p class="Pp">
@@ -749,8 +727,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_receive_packet (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_type_t</b> * type, void ** payload, size_t *
             length, void ** allocation)
           </h2>

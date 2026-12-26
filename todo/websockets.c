@@ -1,6 +1,7 @@
 // Minimal WebSocket client implementation (RFC 6455) in C23
-// Single-file library. Build with:  cc -std=c23 -O2 ws_minimal_websocket_c23.c -o ws_example
-// This file contains both the library and a tiny example main() guarded by WS_MINI_DEMO.
+// Single-file library. Build with:  cc -std=c23 -O2 ws_minimal_websocket_c23.c
+// -o ws_example This file contains both the library and a tiny example main()
+// guarded by WS_MINI_DEMO.
 //
 // Features:
 //  - Client handshake (HTTP/1.1 Upgrade) with Sec-WebSocket-Key
@@ -12,16 +13,19 @@
 //
 // Limitations (kept small on purpose):
 //  - Does not support permessage-deflate or extensions
-//  - Fragmentation: accepts unfragmented data frames (FIN=1); collects control frames anytime
-//  - Very small HTTP parser (status line + headers); tolerant but not exhaustive
+//  - Fragmentation: accepts unfragmented data frames (FIN=1); collects control
+//  frames anytime
+//  - Very small HTTP parser (status line + headers); tolerant but not
+//  exhaustive
 //
 // Public API (see bottom for demo):
-//  int  ws_connect(struct ws_conn* ws, const char* host, const char* path, const char* port, int timeout_ms);
-//  int  ws_send_text(struct ws_conn* ws, const void* data, size_t len);
-//  int  ws_send_binary(struct ws_conn* ws, const void* data, size_t len);
-//  ssize_t ws_recv(struct ws_conn* ws, uint8_t* buf, size_t cap, int* opcode_out); // returns payload size or <0
-//  int  ws_close(struct ws_conn* ws, uint16_t code, const char* reason);
-//  void ws_shutdown(struct ws_conn* ws);
+//  int  ws_connect(struct ws_conn* ws, const char* host, const char* path,
+//  const char* port, int timeout_ms); int  ws_send_text(struct ws_conn* ws,
+//  const void* data, size_t len); int  ws_send_binary(struct ws_conn* ws, const
+//  void* data, size_t len); ssize_t ws_recv(struct ws_conn* ws, uint8_t* buf,
+//  size_t cap, int* opcode_out); // returns payload size or <0 int
+//  ws_close(struct ws_conn* ws, uint16_t code, const char* reason); void
+//  ws_shutdown(struct ws_conn* ws);
 //
 // SPDX: MIT
 
@@ -98,7 +102,8 @@ static int read_all_timeout(int fd, void *buf, size_t n, int timeout_ms) {
   return 0;
 }
 
-static int write_all_timeout(int fd, const void *buf, size_t n, int timeout_ms) {
+static int write_all_timeout(int fd, const void *buf, size_t n,
+                             int timeout_ms) {
   const uint8_t *p = buf;
   size_t sent = 0;
   while (sent < n) {
@@ -128,8 +133,10 @@ static int urandom_bytes(void *out, size_t n) {
 }
 
 // ---------- Base64 (minimal) ----------
-static const char b64tab[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static int base64_encode(const uint8_t *in, size_t inlen, char *out, size_t outcap) {
+static const char b64tab[] =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+static int base64_encode(const uint8_t *in, size_t inlen, char *out,
+                         size_t outcap) {
   size_t olen = ((inlen + 2) / 3) * 4;
   if (outcap < olen + 1)
     return -1;
@@ -165,9 +172,7 @@ struct sha1_ctx {
   size_t buf_len;
 };
 
-static uint32_t rol(uint32_t x, int n) {
-  return (x << n) | (x >> (32 - n));
-}
+static uint32_t rol(uint32_t x, int n) { return (x << n) | (x >> (32 - n)); }
 
 static void sha1_init(struct sha1_ctx *c) {
   c->h[0] = 0x67452301;
@@ -182,7 +187,8 @@ static void sha1_init(struct sha1_ctx *c) {
 static void sha1_chunk(struct sha1_ctx *c, const uint8_t *p) {
   uint32_t w[80];
   for (int i = 0; i < 16; i++)
-    w[i] = (p[4 * i] << 24) | (p[4 * i + 1] << 16) | (p[4 * i + 2] << 8) | p[4 * i + 3];
+    w[i] = (p[4 * i] << 24) | (p[4 * i + 1] << 16) | (p[4 * i + 2] << 8) |
+           p[4 * i + 3];
   for (int i = 16; i < 80; i++)
     w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
   uint32_t a = c->h[0], b = c->h[1], g = c->h[2], d = c->h[3], e = c->h[4];
@@ -256,7 +262,14 @@ static void sha1_final(struct sha1_ctx *c, uint8_t out[20]) {
 
 // ---------- WebSocket client ----------
 
-enum ws_opcode { WS_CONT = 0x0, WS_TEXT = 0x1, WS_BINARY = 0x2, WS_CLOSE = 0x8, WS_PING = 0x9, WS_PONG = 0xA };
+enum ws_opcode {
+  WS_CONT = 0x0,
+  WS_TEXT = 0x1,
+  WS_BINARY = 0x2,
+  WS_CLOSE = 0x8,
+  WS_PING = 0x9,
+  WS_PONG = 0xA
+};
 
 struct ws_conn {
   int fd;
@@ -308,7 +321,8 @@ static const char *http_hdr_get(const char *hdrs, const char *key) {
   size_t klen = strlen(key);
   const char *p = hdrs;
   while ((p = strcasestr(p, key))) {
-    if ((p == hdrs || p[-1] == '\n') && strncasecmp(p, key, klen) == 0 && p[klen] == ':') {
+    if ((p == hdrs || p[-1] == '\n') && strncasecmp(p, key, klen) == 0 &&
+        p[klen] == ':') {
       p += klen + 1;
       while (*p == ' ' || *p == '\t')
         p++;
@@ -319,7 +333,8 @@ static const char *http_hdr_get(const char *hdrs, const char *key) {
   return NULL;
 }
 
-static int ws_compute_accept(const char *sec_key_b64, char out_b64[WS_ACCEPT_BUFFER_SIZE]) {
+static int ws_compute_accept(const char *sec_key_b64,
+                             char out_b64[WS_ACCEPT_BUFFER_SIZE]) {
   static const char *GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
   char concat[WS_ACCEPT_INPUT_BUFFER_SIZE];
   int n = snprintf(concat, sizeof concat, "%s%s", sec_key_b64, GUID);
@@ -330,7 +345,8 @@ static int ws_compute_accept(const char *sec_key_b64, char out_b64[WS_ACCEPT_BUF
   sha1_update(&c, concat, (size_t)n);
   uint8_t digest[20];
   sha1_final(&c, digest);
-  int enc = base64_encode(digest, sizeof digest, out_b64, WS_ACCEPT_BUFFER_SIZE);
+  int enc =
+      base64_encode(digest, sizeof digest, out_b64, WS_ACCEPT_BUFFER_SIZE);
   return enc < 0 ? -1 : 0;
 }
 
@@ -338,10 +354,12 @@ static int mk_nonce_b64(char out[WS_KEY_BUFFER_SIZE]) {
   uint8_t nonce[16];
   if (urandom_bytes(nonce, sizeof nonce) != 0)
     return -1;
-  return base64_encode(nonce, sizeof nonce, out, WS_KEY_BUFFER_SIZE) < 0 ? -1 : 0;
+  return base64_encode(nonce, sizeof nonce, out, WS_KEY_BUFFER_SIZE) < 0 ? -1
+                                                                         : 0;
 }
 
-int ws_connect(struct ws_conn *ws, const char *host, const char *path, const char *port, int timeout_ms) {
+int ws_connect(struct ws_conn *ws, const char *host, const char *path,
+               const char *port, int timeout_ms) {
   memset(ws, 0, sizeof *ws);
   ws->fd = -1;
   ws->timeout_ms = timeout_ms > 0 ? timeout_ms : 10000;
@@ -421,7 +439,8 @@ int ws_connect(struct ws_conn *ws, const char *host, const char *path, const cha
   }
 
   // Verify 101 status
-  if (strncmp(hdrs, "HTTP/1.1 101", 12) != 0 && strncmp(hdrs, "HTTP/1.0 101", 12) != 0) {
+  if (strncmp(hdrs, "HTTP/1.1 101", 12) != 0 &&
+      strncmp(hdrs, "HTTP/1.0 101", 12) != 0) {
     free(hdrs);
     close(fd);
     return -7;
@@ -430,7 +449,8 @@ int ws_connect(struct ws_conn *ws, const char *host, const char *path, const cha
   // Check Upgrade/Connection
   const char *up = http_hdr_get(hdrs, "Upgrade");
   const char *co = http_hdr_get(hdrs, "Connection");
-  if (!up || !co || strcasestr(up, "websocket") == NULL || strcasestr(co, "Upgrade") == NULL) {
+  if (!up || !co || strcasestr(up, "websocket") == NULL ||
+      strcasestr(co, "Upgrade") == NULL) {
     free(hdrs);
     close(fd);
     return -8;
@@ -465,7 +485,8 @@ int ws_connect(struct ws_conn *ws, const char *host, const char *path, const cha
   return 0;
 }
 
-static int ws_send_frame(struct ws_conn *ws, enum ws_opcode op, const void *data, size_t len) {
+static int ws_send_frame(struct ws_conn *ws, enum ws_opcode op,
+                         const void *data, size_t len) {
   if (!ws || ws->fd < 0 || !ws->open)
     return -1;
   uint8_t hdr[14];

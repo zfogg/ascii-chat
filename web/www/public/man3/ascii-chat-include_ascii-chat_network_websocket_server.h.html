@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>server.h(3)</title>
   </head>
@@ -107,8 +107,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>websocket_server_init</b> (<b
-              >websocket_server_t</b
-            >
+            >websocket_server_t</b>
             *server, const <b>websocket_server_config_t</b>
             *config)
             <br />
@@ -132,8 +131,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           WebSocket server for accepting browser client connections.
@@ -217,8 +215,7 @@ if (websocket_server_init(&amp;server, &amp;config) == ASCIICHAT_OK) {
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -237,8 +234,7 @@ if (websocket_server_init(&amp;server, &amp;config) == ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#typedef_void_*(*)_websocket_client_handler_fn(void_*arg)"
-              >typedef void *(*) websocket_client_handler_fn(void *arg)</a
-            >
+            >typedef void *(*) websocket_client_handler_fn(void *arg)</a>
           </h2>
           <p class="Pp">
             Client handler function type. Called when a new WebSocket client
@@ -270,15 +266,13 @@ if (websocket_server_init(&amp;server, &amp;config) == ASCIICHAT_OK) {
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_server_cancel_service_(">
             <a class="permalink" href="#void_websocket_server_cancel_service_("
-              >void websocket_server_cancel_service (<b>websocket_server_t</b> *
-              server)</a
-            >
+            >void websocket_server_cancel_service (<b>websocket_server_t</b> *
+              server)</a>
           </h2>
           <p class="Pp">
             Wake the WebSocket server event loop immediately. Thread-safe. Wakes
@@ -315,9 +309,8 @@ if (websocket_server_init(&amp;server, &amp;config) == ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss" id="void_websocket_server_destroy_(">
             <a class="permalink" href="#void_websocket_server_destroy_("
-              >void websocket_server_destroy (<b>websocket_server_t</b> *
-              server)</a
-            >
+            >void websocket_server_destroy (<b>websocket_server_t</b> *
+              server)</a>
           </h2>
           <p class="Pp">Destroy WebSocket server and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -373,8 +366,7 @@ if (websocket_server_init(&amp;server, &amp;config) == ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> websocket_server_init (<b
-              >websocket_server_t</b
-            >
+            >websocket_server_t</b>
             * server, const <b>websocket_server_config_t</b> * config)
           </h2>
           <p class="Pp">
@@ -558,8 +550,7 @@ if (websocket_server_init(&amp;server, &amp;config) == ASCIICHAT_OK) {
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> websocket_server_run (<b
-              >websocket_server_t</b
-            >
+            >websocket_server_t</b>
             * server)
           </h2>
           <p class="Pp">

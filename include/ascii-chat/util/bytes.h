@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/bytes.h
- * @brief 🔢 Byte-Level Access and Arithmetic Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔢 Byte-Level Access and Arithmetic Utilities
  * @addtogroup util
  * @{
  *
@@ -31,10 +34,18 @@
  * @date December 2025
  */
 
-#include <stdint.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <limits.h>
+#include <stdint.h>
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
+#include <stdckdint.h>
+#endif
+#include <string.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * Unaligned Memory Access Helpers
@@ -62,7 +73,7 @@
  */
 static inline uint16_t bytes_read_u16_unaligned(const void *ptr) {
   uint16_t value;
-  __builtin_memcpy(&value, ptr, sizeof(value));
+  memcpy(&value, ptr, sizeof(value));
   return value;
 }
 
@@ -85,7 +96,7 @@ static inline uint16_t bytes_read_u16_unaligned(const void *ptr) {
  */
 static inline uint32_t bytes_read_u32_unaligned(const void *ptr) {
   uint32_t value;
-  __builtin_memcpy(&value, ptr, sizeof(value));
+  memcpy(&value, ptr, sizeof(value));
   return value;
 }
 
@@ -107,7 +118,7 @@ static inline uint32_t bytes_read_u32_unaligned(const void *ptr) {
  * @endcode
  */
 static inline void bytes_write_u16_unaligned(void *ptr, uint16_t value) {
-  __builtin_memcpy(ptr, &value, sizeof(value));
+  memcpy(ptr, &value, sizeof(value));
 }
 
 /**
@@ -128,7 +139,7 @@ static inline void bytes_write_u16_unaligned(void *ptr, uint16_t value) {
  * @endcode
  */
 static inline void bytes_write_u32_unaligned(void *ptr, uint32_t value) {
-  __builtin_memcpy(ptr, &value, sizeof(value));
+  memcpy(ptr, &value, sizeof(value));
 }
 
 /* ============================================================================
@@ -153,7 +164,8 @@ static inline void bytes_write_u32_unaligned(void *ptr, uint32_t value) {
  * @endcode
  */
 static inline uint32_t read_u32_be(const uint8_t *ptr) {
-  return ((uint32_t)ptr[0] << 24) | ((uint32_t)ptr[1] << 16) | ((uint32_t)ptr[2] << 8) | (uint32_t)ptr[3];
+  return ((uint32_t)ptr[0] << 24) | ((uint32_t)ptr[1] << 16) |
+         ((uint32_t)ptr[2] << 8) | (uint32_t)ptr[3];
 }
 
 /**
@@ -162,7 +174,8 @@ static inline uint32_t read_u32_be(const uint8_t *ptr) {
  * @param value 32-bit value in host byte order
  *
  * Writes a 32-bit integer to memory in big-endian (network byte order).
- * Used for constructing SSH agent protocol messages and other network protocols.
+ * Used for constructing SSH agent protocol messages and other network
+ * protocols.
  *
  * @par Example
  * @code
@@ -224,13 +237,22 @@ static inline bool bytes_safe_size_mul(size_t a, size_t b, size_t *result) {
     return true; // ERROR: NULL pointer
   }
 
-  if (a != 0 && b > SIZE_MAX / a) {
-    *result = 0;
-    return true; // ERROR: Overflow detected
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
+  if (!ckd_mul(result, a, b))
+    return false;
+#else
+  // Keep the public header usable by C++ and earlier C clients.
+  if (a == 0 || b <= SIZE_MAX / a) {
+    *result = a * b;
+    return false;
   }
-
-  *result = a * b;
-  return false; // SUCCESS
+#endif
+  *result = 0;
+  return true;
 }
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

@@ -1,21 +1,35 @@
 /**
+ * @defgroup wasm_bindings Browser WASM Bindings
+ * @ingroup module_development
+ * @brief Embind interfaces and browser runtime adapters.
+ */
+
+/**
+ * @defgroup wasm_platform WASM Platform
+ * @ingroup wasm_bindings
+ * @brief Browser platform adapters and compatibility stubs.
+ */
+
+/**
  * @page md_docs_2wasm-interop Browser WASM bindings
  * @ingroup module_development
  *
  * # Browser WASM bindings
  *
+ * For reusable React settings and crypto dialogs, see @ref md_docs_2browser-modals.
+ *
  * The mirror and client modules expose the C implementation through the C++
  * adapters in `src/web/bindings/`. Embind generates the declarations in
- * `web/packages/shared/src/wasm/generated/` from those adapters. The adapters
+ * `web/packages/ascii-chat/src/wasm/generated/` from those adapters. The adapters
  * are only compiled for WASM; native APIs remain C APIs. `wasm-build.mjs` copies
  * the declarations from both builds and records their hashes alongside the WASM
  * artifacts. Rebuild and publish both modules together after changing a binding.
  *
  * Browser code should prefer the shared TypeScript facades and generated binding
- * types. `SessionUiBinding`, `MirrorFrameBinding`, `TerminalRendererBinding`,
- * `AudioProcessorBinding`, `OpusCodecBinding`, `ClientSessionBinding`, and `PeerCryptoBinding` own their
+ * types. `SessionUiBinding`, `MirrorFrameBinding`, `AsciiRendererBinding`,
+ * `AudioProcessorBinding`, `OpusCodecBinding`, `ClientSessionBinding`, and `BrowserSessionBinding` own their
  * C resources. An Embind object must be deleted once after its last use; facades
- * such as the renderer lifecycle and `PeerCryptoSession.close()` make repeated
+ * such as the renderer lifecycle and `BrowserSession.close()` make repeated
  * cleanup safe. Deleting a client session releases its handshake state; browser host
  * state also releases its clients and transports together. The C options and mirror initialization functions remain
  * module-local, so they must be initialized before creating objects that use
@@ -33,9 +47,9 @@
  * work.
  *
  * Client bindings are grouped by responsibility: `networking.cpp` owns connection
- * setup and QUIC transport operations; `protocol.cpp` handles handshake and packet conversion; `common/opts.cpp`
+ * setup, handshake, packet conversion, and QUIC transport operations; `common/opts.cpp`
  * handles settings conversion; `client_frames.cpp` validates and sends frames.
- * `discovery.cpp` binds discovery and handoff, `session_host.cpp` binds the shared
+ * `discovery.cpp` binds discovery while `networking.cpp` binds handoff, `session_host.cpp` binds the shared
  * session host, and `av_state.cpp` owns asynchronous media lifecycle state. Their
  * bindings call their native APIs directly. Common byte
  * copies are shared, and these file boundaries do not change the JavaScript API.
@@ -46,7 +60,23 @@
  * cannot be reliably wiped. C error snapshots are copied into JavaScript values
  * before reporting them.
  *
- * Embind is the browser-facing API, including options and host control. The browser renderer owns its `SessionUiBinding` directly and deletes it when the renderer is released; browser key conversion stays with the renderer. Options use `patchOptions({ width: 80, height: 40 }, revision)` for one validated atomic update and `readOptions()` for an owned snapshot object. Pass `-1` to accept any revision; stale revisions and invalid fields reject the entire patch. The TypeScript options facade supplies the default revision and returns the committed snapshot. The
+ * Browser discovery hosting probes WebCodecs decoding separately from encoding
+ * and announces the supported receive codecs on each session connection.
+ * Use ?codec=hevc or ?codec=h.264 to request a codec.
+ *
+ * Browser video upload probes the exact HEVC and H.264 Annex B configurations
+ * with no hardware preference, allowing WebCodecs to choose a supported
+ * hardware or software encoder before automatic selection falls back to raw
+ * pixels. Explicit codec requests still fail when that codec is unavailable.
+ * Browser image validation accepts up to 7680 × 4320 pixels; the RGBA buffer
+ * for such a frame contains 132,710,400 bytes. Network packet and queue limits
+ * are separate from this image allocation bound. Raw video uploads are limited
+ * to 2048 × 1080; 8K uploads require H.264 or HEVC. Their respective maximum
+ * ACIP payload sizes are 16 MiB and 12 MiB. A 20 MiB crypto plaintext bound
+ * includes the packet and record headers. See @ref discovery_video for the
+ * RGB24 wire representation and the associated resource bounds.
+ *
+ * Embind is the browser-facing API, including options and host control. The browser renderer owns its `SessionUiBinding` directly and deletes it when the renderer is released; browser key conversion stays with the renderer. `AsciiRendererBinding` exposes `dimensions()` and `render(text, zalgo)`, returning a fresh JavaScript-owned pixel snapshot for each successful render. Render failures remain available through `error()` even when construction succeeded. The npm package exposes `CanvasRenderer` for frame conversion and canvas rendering. Callers can pass a stable source identity to `CanvasRenderer.render()`; changing that identity resets temporal history. Frame dimension, renderer, render-mode, and palette changes also invalidate history. Call `reset()` when a seek or other discontinuity occurs within the same source. Options use `OptionsBinding.patch({ width: 80, height: 40 }, revision)` for one validated atomic update and `OptionsBinding.read()` for an owned snapshot object. Pass `-1` to accept any revision; stale revisions and invalid fields reject the entire patch. The TypeScript options facade supplies the default revision and returns the committed snapshot. The
  * client and mirror initialization bindings accept an options object using the same field names and atomic validation; they initialize native mode defaults before applying that object. No shell-style argument parsing is involved.
  * C functions used by adapters are declared in the corresponding web headers,
  * which their implementations include as well. Emscripten's filesystem remains
@@ -55,10 +85,24 @@
  * preallocated where practical, and test any additional copies in the actual
  * worker or rendering path.
  *
- * The standalone [`ascii-chat` renderer package](https://github.com/zfogg/ascii-chat/blob/master/src/web/renderer/README.md)
+ * The client, mirror, and standalone renderer links enable Binaryen's
+ * memory-packing pass. It replaces long zero-filled passive TLS data ranges
+ * with initialization operations, keeping the modules small while retaining
+ * per-thread initialization and the renderer's allocation-free scratch pools.
+ *
+ * The standalone [`ascii-chat` renderer package](https://github.com/zfogg/ascii-chat/blob/master/web/packages/ascii-chat/README.md)
  * uses shared Embind frame bindings and options in `src/web/bindings/` and `src/web/common/` and is
  * built by the separate `renderer-web` target. It produces an independently
  * initialized WASM module and npm package rather than adding another site asset.
  * Its Embind session object runs native cleanup in its destructor when the TypeScript facade is disposed. Its README documents its TypeScript API, ownership, browser isolation headers,
  * build, and real-browser performance test.
+ *
+ * @section wasm_browser_seed URL seed
+ *
+ * Open the web client with `?seed=TEXT` to reproduce the C engine's
+ * non-security random choices. The browser passes the decoded UTF-8 string
+ * to each WASM instance before creating a session or renderer. An empty
+ * value is an explicit seed. Omitting the parameter selects a clock seed.
+ * Within the same page, adding, removing, or changing the seed after startup
+ * produces a browser error. Reload with a new URL to use a different seed.
  */

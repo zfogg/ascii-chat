@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/video/ascii/simd/dispatch.h>
 #include <libplatform/system.h>
 #include <string.h>
@@ -27,7 +37,8 @@ static const simd_backend_t backends[] = {
 
 const simd_backend_t *simd_select_backend(uint32_t features) {
   for (size_t i = 0; i < sizeof(backends) / sizeof(backends[0]); i++) {
-    if ((features & backends[i].required_features) == backends[i].required_features)
+    if ((features & backends[i].required_features) ==
+        backends[i].required_features)
       return &backends[i];
   }
   return &backends[sizeof(backends) / sizeof(backends[0]) - 1];
@@ -44,7 +55,8 @@ const simd_backend_t *simd_backend(void) {
       selected = simd_select_backend(0);
       for (size_t i = 0; i < sizeof(backends) / sizeof(backends[0]); i++) {
         if (strcmp(requested, backends[i].name) == 0 &&
-            (features & backends[i].required_features) == backends[i].required_features) {
+            (features & backends[i].required_features) ==
+                backends[i].required_features) {
           selected = &backends[i];
           break;
         }
@@ -56,5 +68,9 @@ const simd_backend_t *simd_backend(void) {
 
 void simd_luminance_scalar(const uint8_t *rgb, uint8_t *out, size_t count) {
   for (size_t i = 0; i < count; i++)
-    out[i] = (uint8_t)((77u * rgb[3 * i] + 150u * rgb[3 * i + 1] + 29u * rgb[3 * i + 2] + 128u) >> 8);
+    out[i] = (uint8_t)((77u * rgb[3 * i] + 150u * rgb[3 * i + 1] +
+                        29u * rgb[3 * i + 2] + 128u) >>
+                       8);
 }
+
+/** @} */

@@ -1,7 +1,7 @@
 /**
- * @file strings.c
- * @brief Centralized enum and mode string conversion - single source of truth
+ * @file
  * @ingroup options
+ * @brief Centralized enum and mode string conversion - single source of truth
  *
  * This module provides bidirectional conversion between enums and strings:
  * - Mode enum ↔ mode string ("server", "client", "mirror", etc.)
@@ -11,19 +11,24 @@
  * All mode and enum string conversions should use this module.
  */
 
+/**
+ * @weakgroup options
+ * @{
+ */
+
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MODE_NAME_CAPACITY 32
 
-#include <ascii-chat/options/options.h> // For asciichat_mode_t and MODE_ enums
-#include <ascii-chat/options/strings.h>
-#include <ascii-chat/options/levenshtein.h>
-#include <ascii-chat/options/enums.h>
-#include <ascii-chat/options/registry.h>
-#include <libplatform/terminal.h>           // For terminal color modes
-#include <ascii-chat/video/ascii/palette.h> // For palette_type_t
 #include <ascii-chat/common.h>
-#include <string.h>
+#include <ascii-chat/video/ascii/palette.h> // For palette_type_t
+#include <libflags/levenshtein.h>
+#include <libplatform/terminal.h> // For terminal color modes
+#include <options/enums.h>
+#include <options/options.h> // For asciichat_mode_t and MODE_ enums
+#include <options/registry/registry.h>
+#include <options/strings.h>
 #include <stdio.h>
+#include <string.h>
 
 // ============================================================================
 // Mode String Conversions
@@ -31,12 +36,10 @@
 
 /**
  * @brief Mode name mapping for string conversion
- * @brief Mode name mapping for string conversion
  */
 typedef struct {
   asciichat_mode_t mode;
   const char *name;
-  const char *description;
 } mode_string_mapping_t;
 
 /**
@@ -47,18 +50,13 @@ typedef struct {
  * explicitly invoke it with "ascii-chat default" or "ascii-chat discovery".
  */
 static const mode_string_mapping_t mode_registry[] = {
-    {MODE_SERVER, "server", "Multi-client video chat server"},
-    {MODE_CLIENT, "client", "Connect to ascii-chat server"},
-    {MODE_MIRROR, "mirror", "Local webcam preview (no networking)"},
-    {MODE_DISCOVERY_SERVICE, "discovery-service", "Session discovery server (ACDS)"},
-    {MODE_DISCOVERY_SERVICE, "acds", "Alias for discovery-service"},
-    {MODE_MCP_SERVER, "mcp-server", "MCP rendering server"},
-    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API"},
-    {MODE_INVALID, NULL, NULL} // Terminator
+#include <ascii-chat/options/mode-names.inc>
+    {MODE_INVALID, NULL} // Terminator
 };
 
 const char *asciichat_mode_to_string(asciichat_mode_t mode) {
-  // Special case: MODE_DISCOVERY is the default mode, show as "default" to users
+  // Special case: MODE_DISCOVERY is the default mode, show as "default" to
+  // users
   if (mode == MODE_DISCOVERY) {
     return "default";
   }
@@ -75,6 +73,9 @@ asciichat_mode_t asciichat_string_to_mode(const char *str) {
   if (!str) {
     return MODE_INVALID;
   }
+
+  if (strcmp(str, "acds") == 0)
+    return MODE_DISCOVERY_SERVICE;
 
   for (size_t i = 0; mode_registry[i].name != NULL; i++) {
     if (strcmp(mode_registry[i].name, str) == 0) {
@@ -93,8 +94,13 @@ size_t asciichat_get_all_mode_strings(const char ***out_names) {
   static const char *names[MODE_NAME_CAPACITY]; // Max 32 modes
   size_t count = 0;
 
-  for (size_t i = 0; mode_registry[i].name != NULL && count < MODE_NAME_CAPACITY; i++) {
-    // Skip duplicates (like "acds" alias)
+  for (size_t i = 0;
+       mode_registry[i].name != NULL && count < MODE_NAME_CAPACITY; i++) {
+    // The HTTP API entry point is selected by its dedicated launcher and is
+    // not a user-facing mode for generic mode completion/help lists.
+    if (mode_registry[i].mode == MODE_API_SERVER)
+      continue;
+    // Skip duplicate mode names.
     bool duplicate = false;
     for (size_t j = 0; j < count; j++) {
       if (strcmp(names[j], mode_registry[i].name) == 0) {
@@ -121,8 +127,9 @@ const char *asciichat_suggest_mode(const char *input) {
   const char **names = NULL;
   size_t count = asciichat_get_all_mode_strings(&names);
 
-  // Create NULL-terminated array for levenshtein_find_similar
-  static const char *null_terminated[MODE_NAME_CAPACITY + 1]; // Max 32 modes + NULL
+  // Create a NULL-terminated array for libflags suggestion matching.
+  static const char
+      *null_terminated[MODE_NAME_CAPACITY + 1]; // Max 32 modes + NULL
   for (size_t i = 0; i < count && i < MODE_NAME_CAPACITY; i++) {
     null_terminated[i] = names[i];
   }
@@ -185,6 +192,8 @@ const char *palette_type_to_string(palette_type_t type) {
     return OPT_PALETTE_MINIMAL;
   case PALETTE_COOL:
     return OPT_PALETTE_COOL;
+  case PALETTE_BRAILLE:
+    return OPT_PALETTE_BRAILLE;
   case PALETTE_CUSTOM:
     return OPT_PALETTE_CUSTOM;
   default:
@@ -196,12 +205,16 @@ const char *palette_type_to_string(palette_type_t type) {
 // Generic Enum Value Fuzzy Matching
 // ============================================================================
 
-const char *asciichat_suggest_enum_value(const char *option_name, const char *input) {
+const char *asciichat_suggest_enum_value(const char *option_name,
+                                         const char *input) {
   if (!option_name || !input) {
     return NULL;
   }
 
   size_t value_count = 0;
-  const char **values = options_registry_get_enum_values(option_name, NULL, &value_count);
+  const char **values =
+      options_registry_get_enum_values(option_name, NULL, &value_count);
   return values ? levenshtein_find_similar(input, values) : NULL;
 }
+
+/** @} */

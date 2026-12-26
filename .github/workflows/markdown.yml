@@ -25,10 +25,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install markdown link checker
         run: |
@@ -48,10 +50,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install aspell
         run: |

@@ -15,20 +15,20 @@ echo "========================================="
 
 # Check if running as root
 if [[ $EUID -ne 0 ]]; then
-   echo "Error: This script must be run as root"
-   exit 1
+	echo "Error: This script must be run as root"
+	exit 1
 fi
 
 # Check if Docker is installed
-if ! command -v docker &> /dev/null; then
-    echo "Error: Docker is not installed"
-    exit 1
+if ! command -v docker &>/dev/null; then
+	echo "Error: Docker is not installed"
+	exit 1
 fi
 
 # Check if Docker Compose is installed
-if ! command -v docker-compose &> /dev/null; then
-    echo "Error: Docker Compose is not installed"
-    exit 1
+if ! command -v docker-compose &>/dev/null; then
+	echo "Error: Docker Compose is not installed"
+	exit 1
 fi
 
 # Step 1: Ensure installation directory exists
@@ -38,11 +38,11 @@ mkdir -p "$INSTALL_DIR"
 # Step 2: Copy configuration files (if not already in place)
 echo "Step 2: Ensuring configuration files are in place..."
 if [ "$SCRIPT_DIR" != "$INSTALL_DIR" ]; then
-    echo "Copying files from $SCRIPT_DIR to $INSTALL_DIR..."
-    cp -v "${SCRIPT_DIR}/docker-compose.yml" "$INSTALL_DIR/"
-    cp -v "${SCRIPT_DIR}/turnserver.conf" "$INSTALL_DIR/"
+	echo "Copying files from $SCRIPT_DIR to $INSTALL_DIR..."
+	cp -v "${SCRIPT_DIR}/docker-compose.yml" "$INSTALL_DIR/"
+	cp -v "${SCRIPT_DIR}/turnserver.conf" "$INSTALL_DIR/"
 else
-    echo "Already running from installation directory, skipping copy..."
+	echo "Already running from installation directory, skipping copy..."
 fi
 chmod 644 "$INSTALL_DIR/turnserver.conf"
 

@@ -1,12 +1,14 @@
-import { test, expect, type Page } from "./browser-fixture";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
+import { expect, type Page, test } from "./browser-fixture";
 
-const moduleUrl = `/@fs/${fileURLToPath(
-  new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
-)
-  .replaceAll("\\", "/")
-  .replace(/^\/+/, "")}`;
+const moduleUrl = `/@fs/${
+  fileURLToPath(
+    new URL("../../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
+  )
+    .replaceAll("\\", "/")
+    .replace(/^\/+/, "")
+}`;
 
 declare global {
   interface Window {
@@ -30,29 +32,31 @@ async function observe(page: Page) {
   await page.evaluate(async (url) => {
     const { getMirrorModule } = await import(url);
     const m = getMirrorModule();
-    const patch = m.patchOptions;
+    const patch = m.OptionsBinding.patch;
     window.__sessionSettingsPatches = [];
-    m.patchOptions = (
+    m.OptionsBinding.patch = (
       values: Record<string, number | string | boolean>,
       revision: number,
     ) => {
       window.__sessionSettingsPatches!.push(JSON.stringify(values));
-      if (window.__sessionSettingsPatches!.length > 100)
+      if (window.__sessionSettingsPatches!.length > 100) {
         throw new Error(
           `Settings feedback loop: ${window.__sessionSettingsPatches!.slice(-10).join("; ")}`,
         );
+      }
       return patch(values, revision);
     };
-    const renderer = m.TerminalRendererBinding.prototype;
-    const feed = renderer.feed;
+    const renderer = m.AsciiRendererBinding.prototype;
+    const render = renderer.render;
     window.__sessionUiFrames = [];
-    renderer.feed = function (this: unknown, value: string) {
+    renderer.render = function(this: unknown, value: string, zalgo: number) {
       // Inspect rendered text independently of terminal color decoration.
       const text = value.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, "");
       window.__sessionUiFrames!.push(text);
-      if (window.__sessionUiFrames!.length > 30)
+      if (window.__sessionUiFrames!.length > 30) {
         window.__sessionUiFrames!.shift();
-      return feed.call(this, value);
+      }
+      return render.call(this, value, zalgo);
     };
   }, moduleUrl);
   await expect
@@ -68,9 +72,7 @@ async function lastFrame(page: Page) {
 
 test.use({ viewport: { width: 1440, height: 1000 } });
 
-test("C splash animates and keyboard settings update both C and the web controls", async ({
-  page,
-}) => {
+test("C splash animates and keyboard settings update both C and the web controls", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await observe(page);
@@ -139,11 +141,12 @@ test("C splash animates and keyboard settings update both C and the web controls
   await expect(
     page
       .locator("select")
-      .filter({ has: page.locator('option[value="truecolor"]') }),
+      .filter({ has: page.locator("option[value=\"truecolor\"]") }),
   ).toHaveValue("none");
   expect(
     await page.evaluate(() => window.__sessionSettingsPatches!.length),
   ).toBeLessThan(100);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await canvas.focus();
   await page.keyboard.press("Escape");
   await expect
@@ -152,9 +155,7 @@ test("C splash animates and keyboard settings update both C and the web controls
   expect(errors).toEqual([]);
 });
 
-test("help owns presentation during live video and recovers after resize", async ({
-  page,
-}) => {
+test("help owns presentation during live video and recovers after resize", async ({ page }) => {
   await observe(page);
   await page.getByRole("button", { name: "Start Webcam", exact: true }).click();
   await expect(
@@ -185,17 +186,15 @@ test("help owns presentation during live video and recovers after resize", async
     .poll(async () => {
       const frame = await lastFrame(page);
       return (
-        frame.length > 100 &&
-        !frame.includes("Keyboard Shortcuts") &&
-        !frame.includes("Video chat in your terminal")
+        frame.length > 100
+        && !frame.includes("Keyboard Shortcuts")
+        && !frame.includes("Video chat in your terminal")
       );
     })
     .toBe(true);
 });
 
-test("compiled C runtime retains newest covered frame, bounds input and tears down repeatedly", async ({
-  page,
-}) => {
+test("compiled C runtime retains newest covered frame, bounds input and tears down repeatedly", async ({ page }) => {
   await observe(page);
   const result = await page.evaluate(async (url) => {
     const { getMirrorModule } = await import(url);
@@ -213,14 +212,13 @@ test("compiled C runtime retains newest covered frame, bounds input and tears do
         session.key(27);
         const restored = session.tick(300) ?? "";
         const unchanged = session.tick(400);
-        const invalid =
-          i === 0 ? session.media("x".repeat(16 * 1024 * 1024 + 1)) : 1;
+        const invalid = i === 0 ? session.media("x".repeat(16 * 1024 * 1024 + 1)) : 1;
         outcomes.push(
-          help.includes("Keyboard Shortcuts") &&
-            covered.includes("Keyboard Shortcuts") &&
-            restored.endsWith("newest") &&
-            unchanged === undefined &&
-            invalid !== 0,
+          help.includes("Keyboard Shortcuts")
+            && covered.includes("Keyboard Shortcuts")
+            && restored.endsWith("newest")
+            && unchanged === undefined
+            && invalid !== 0,
         );
       } finally {
         session.delete();
@@ -231,16 +229,62 @@ test("compiled C runtime retains newest covered frame, bounds input and tears do
   expect(result).toEqual(Array(10).fill(true));
 });
 
-test("C application logs survive search, log help, and media transitions", async ({
-  page,
-}) => {
+test("compiled WASM reconnect view hands off to the fresh media frame", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const url = "/wasm/mirror.js";
+    const { default: createModule } = await import(url);
+    const module = await createModule({ pthreadPoolSize: 0 });
+    const session = new module.SessionUiBinding(false);
+    const details = [
+      "ws://localhost",
+      "LOST / WebSocket",
+      "CUSTOM",
+      "WAITING",
+      "WAITING",
+      "connection closed",
+      2,
+      0,
+      0,
+      true,
+      true,
+      true,
+    ];
+    try {
+      session.resize(100, 34);
+      session.media("stale media");
+      session.tick(100);
+      session.reconnecting(true, ...details);
+      const reconnect = session.tick(200);
+      const action = session.key(114);
+      const accepted = session.media("fresh media");
+      const waiting = session.tick(400);
+      session.reconnecting(false, ...details);
+      const media = session.tick(500);
+      return { reconnect, action, accepted, waiting, media };
+    } finally {
+      session.delete();
+    }
+  });
+  expect(result.reconnect).toContain("CONNECTION LOST");
+  expect(result.reconnect).toContain("retry now");
+  expect(result.reconnect).not.toContain("stale media");
+  expect(result.action).toBe(13);
+  expect(result.accepted).toBe(0);
+  expect(result.waiting).toContain("CONNECTION LOST");
+  expect(result.media).toContain("fresh media");
+  expect(result.media).not.toContain("stale media");
+});
+
+test("C application logs survive search, log help, and media transitions", async ({ page }) => {
   const renderErrors: string[] = [];
   page.on("console", (message) => {
     if (
-      ["warning", "error"].includes(message.type()) &&
-      /Frame rendering failed|Camera frame failed/.test(message.text())
-    )
+      ["warning", "error"].includes(message.type())
+      && /Frame rendering failed|Camera frame failed/.test(message.text())
+    ) {
       renderErrors.push(message.text());
+    }
   });
   await observe(page);
   const canvas = page.locator("canvas.ascii-canvas");
@@ -300,10 +344,10 @@ test("C application logs survive search, log help, and media transitions", async
     .poll(async () => {
       const frame = await lastFrame(page);
       return (
-        frame.length > 100 &&
-        !frame.includes("/: search logs") &&
-        !frame.includes("Keyboard Shortcuts") &&
-        !frame.includes("Video chat in your terminal")
+        frame.length > 100
+        && !frame.includes("/: search logs")
+        && !frame.includes("Keyboard Shortcuts")
+        && !frame.includes("Video chat in your terminal")
       );
     })
     .toBe(true);
@@ -328,20 +372,43 @@ test("connected web client shows its C network logs", async ({ page }) => {
   await page.evaluate(async (url) => {
     const { getMirrorModule } = await import(url);
     const m = getMirrorModule();
-    const renderer = m.TerminalRendererBinding.prototype;
-    const feed = renderer.feed;
+    const renderer = m.AsciiRendererBinding.prototype;
+    const render = renderer.render;
+    const postMessage = Worker.prototype.postMessage;
     window.__sessionUiFrames = [];
-    renderer.feed = function (this: unknown, value: string) {
+    const capture = (value: string) => {
       window.__sessionUiFrames!.push(value);
-      if (window.__sessionUiFrames!.length > 30)
+      if (window.__sessionUiFrames!.length > 30) {
         window.__sessionUiFrames!.shift();
-      return feed.call(this, value);
+      }
+    };
+    renderer.render = function(this: unknown, value: string, zalgo: number) {
+      capture(value);
+      return render.call(this, value, zalgo);
+    };
+    Worker.prototype.postMessage = function(
+      message: unknown,
+      ...args: unknown[]
+    ) {
+      if (
+        message
+        && typeof message === "object"
+        && "text" in message
+        && typeof message.text === "string"
+      ) {
+        capture(message.text);
+      }
+      return (postMessage as (...args: unknown[]) => void).call(
+        this,
+        message,
+        ...args,
+      );
     };
   }, moduleUrl);
   await canvas.focus();
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("]");
   await expect.poll(() => lastFrame(page)).toContain("/: search logs");
-  await page.keyboard.press("ArrowDown");
   await expect.poll(() => lastFrame(page)).toContain("Volume DOWN");
   await expect.poll(() => lastFrame(page)).toContain("Handshake complete");
   const canvasFps = async () =>
@@ -365,21 +432,24 @@ test("connected web client shows its C network logs", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("C owns automatic horizontal orientation and the browser echoes it without selecting it", async ({
-  page,
-}) => {
+test("C owns automatic horizontal orientation and the browser echoes it without selecting it", async ({ page }) => {
   await observe(page);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const horizontal = page.getByRole("button", { name: /Flip Horizontal/ });
+  const horizontal = page.getByRole("switch", { name: "Flip horizontally" });
   const canvas = page.locator("canvas.ascii-canvas");
+  const outside = async (action: () => Promise<void>) => {
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await action();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+  };
   const state = () =>
     page.evaluate(async (url) => {
       const { getMirrorModule } = await import(url);
       const m = getMirrorModule();
-      return m.readOptions().values;
+      return m.OptionsBinding.read().values;
     }, moduleUrl);
   const orientation = async (flip: boolean, explicit = false) => {
-    await expect(horizontal).toHaveAttribute("aria-pressed", String(flip));
+    await expect(horizontal).toHaveAttribute("aria-checked", String(flip));
     await expect
       .poll(async () => {
         const values = await state();
@@ -388,8 +458,10 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
       .toEqual([flip, explicit]);
   };
   const key = async (value: string) => {
-    await canvas.focus();
-    await page.keyboard.press(value);
+    await outside(async () => {
+      await canvas.focus();
+      await page.keyboard.press(value);
+    });
   };
   await orientation(true);
   await key("2");
@@ -399,24 +471,24 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
   await key("3");
   await orientation(true);
   expect(new URL(page.url()).searchParams.has("horizontalFlip")).toBe(false);
-  await page.getByRole("button", { name: "Start Webcam", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Stop", exact: true }),
-  ).toBeVisible();
+  await outside(async () => {
+    await page.getByRole("button", { name: "Start Webcam", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeVisible();
+  });
   await orientation(true);
-  await page.getByRole("button", { name: "Upload file", exact: true }).click();
-  await page
-    .getByLabel("Choose media file")
-    .setInputFiles("tests/fixtures/media/still.png");
+  await outside(async () => {
+    await page.getByRole("button", { name: "Upload file", exact: true }).click();
+    await page.getByLabel("Choose media file").setInputFiles("tests/fixtures/media/still.png");
+  });
   await orientation(false);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await orientation(true);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await orientation(false);
   // Choose on while viewing media; the choice applies to every subsequent source.
   await horizontal.click();
   await orientation(true, true);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await key("2");
   await orientation(true, true);
   await key("3");
@@ -425,7 +497,7 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
   await orientation(false, true);
   await key("3");
   await orientation(false, true);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await orientation(false, true);
   await key("x");
   await orientation(true, true);
@@ -441,32 +513,33 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
 });
 
 for (const mode of ["client", "discovery"]) {
-  test(`${mode}: horizontal orientation follows uploaded media and shares an explicit choice`, async ({
-    page,
-  }) => {
+  test(`${mode}: horizontal orientation follows uploaded media and shares an explicit choice`, async ({ page }) => {
     await page.goto(`/${mode}`);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
-    const horizontal = page.getByRole("button", { name: /Flip Horizontal/ });
+    const horizontal = page.getByRole("switch", { name: "Flip horizontally" });
+    const outside = async (action: () => Promise<void>) => {
+      await page.getByRole("button", { name: "Done", exact: true }).click();
+      await action();
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+    };
     const state = () =>
       page.evaluate(async (url) => {
         const { getMirrorModule } = await import(url);
         const m = getMirrorModule();
         if (!m) return null;
-        const values = m.readOptions().values;
+        const values = m.OptionsBinding.read().values;
         return [values.flip_x, values.flip_x_explicit];
       }, moduleUrl);
-    await expect(horizontal).toHaveAttribute("aria-pressed", "true");
-    await page
-      .getByRole("button", { name: "Upload file", exact: true })
-      .click();
-    await page
-      .getByLabel("Choose media file")
-      .setInputFiles("tests/fixtures/media/still.png");
+    await expect(horizontal).toHaveAttribute("aria-checked", "true");
+    await outside(async () => {
+      await page.getByRole("button", { name: "Upload file", exact: true }).click();
+      await page.getByLabel("Choose media file").setInputFiles("tests/fixtures/media/still.png");
+    });
     await expect.poll(state).toEqual([false, false]);
-    await expect(horizontal).toHaveAttribute("aria-pressed", "false");
+    await expect(horizontal).toHaveAttribute("aria-checked", "false");
     await horizontal.click();
     await expect.poll(state).toEqual([true, true]);
-    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await outside(() => page.getByRole("button", { name: "Stop", exact: true }).click());
     await expect.poll(state).toEqual([true, true]);
     await horizontal.click();
     await expect.poll(state).toEqual([false, true]);
@@ -474,13 +547,13 @@ for (const mode of ["client", "discovery"]) {
   });
 }
 
-test("horizontal orientation startup commits saved choices before reading C", async ({
-  page,
-}) => {
-  for (const [query, flip] of [
-    ["animationEnabled=true&animation=waveform&horizontalFlip=on", true],
-    ["horizontalFlip=off", false],
-  ] as const) {
+test("horizontal orientation startup commits saved choices before reading C", async ({ page }) => {
+  for (
+    const [query, flip] of [
+      ["animationEnabled=true&animation=waveform&horizontalFlip=on", true],
+      ["horizontalFlip=off", false],
+    ] as const
+  ) {
     await page.goto(`/mirror?${query}`);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     const state = () =>
@@ -488,13 +561,14 @@ test("horizontal orientation startup commits saved choices before reading C", as
         const { getMirrorModule } = await import(url);
         const m = getMirrorModule();
         if (!m) return null;
-        const values = m.readOptions().values;
+        const values = m.OptionsBinding.read().values;
         return [values.flip_x, values.flip_x_explicit];
       }, moduleUrl);
     await expect.poll(state).toEqual([flip, true]);
     await expect(
-      page.getByRole("button", { name: /Flip Horizontal/ }),
-    ).toHaveAttribute("aria-pressed", String(flip));
+      page.getByRole("switch", { name: "Flip horizontally" }),
+    ).toHaveAttribute("aria-checked", String(flip));
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.locator("canvas.ascii-canvas").focus();
     await page.keyboard.press("2");
     await expect.poll(state).toEqual([flip, true]);

@@ -1,16 +1,22 @@
 /**
+ * @file
+ * @ingroup string_constants
+ */
+
+/**
  * @defgroup string_constants String Literal Constants
- * @ingroup module_core
+ * @ingroup common
  * @brief Common string literal constants for boolean and value comparisons
  *
- * @file string_constants.h
  * @brief String literal constants
- * @ingroup string_constants
- * @addtogroup string_constants
  * @{
  */
 
 #pragma once
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief String literal: "0" (zero)
@@ -85,3 +91,7 @@
 #define STR_YES "yes"
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

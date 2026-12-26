@@ -48,10 +48,12 @@ export class LocalRecording {
     if (this.disposed || this.recorder) throw new Error("Recording is busy");
     this.failure = undefined;
     const mimeType = recordingMimeType();
-    if (!mimeType || typeof canvas.captureStream !== "function")
+    if (!mimeType || typeof canvas.captureStream !== "function") {
       throw new Error("This browser cannot record ASCII video with audio.");
-    if (!canvas.width || !canvas.height)
+    }
+    if (!canvas.width || !canvas.height) {
       throw new Error("Wait for an ASCII frame before recording.");
+    }
     // Freeze export dimensions across source changes and window resizes. This
     // copies final pixels, with no second renderer or settings/flip policy.
     const output = document.createElement("canvas");
@@ -59,8 +61,9 @@ export class LocalRecording {
     output.width = Math.max(2, Math.floor((canvas.width * scale) / 2) * 2);
     output.height = Math.max(2, Math.floor((canvas.height * scale) / 2) * 2);
     const context = output.getContext("2d");
-    if (!context)
+    if (!context) {
       throw new Error("Cannot copy the ASCII canvas for recording.");
+    }
     const paint = () => {
       const displayed = readCanvas();
       if (!displayed) {
@@ -76,7 +79,7 @@ export class LocalRecording {
       const width = displayed.width * fit;
       const height = displayed.height * fit;
       context.imageSmoothingEnabled = false;
-      if (width && height)
+      if (width && height) {
         context.drawImage(
           displayed,
           (output.width - width) / 2,
@@ -84,13 +87,15 @@ export class LocalRecording {
           width,
           height,
         );
+      }
       this.frame = requestAnimationFrame(paint);
     };
     try {
       paint();
       this.stream = output.captureStream(30);
-      for (const track of audio.getAudioTracks())
+      for (const track of audio.getAudioTracks()) {
         this.stream.addTrack(track.clone());
+      }
       for (const track of [
         ...audio.getAudioTracks(),
         ...this.stream.getVideoTracks(),
@@ -111,8 +116,7 @@ export class LocalRecording {
       recorder.ondataavailable = ({ data }) => {
         if (this.disposed || this.failure || !data.size) return;
         if (this.bytes + data.size > RECORDING_LIMIT_BYTES) {
-          this.failure =
-            "Recording reached the 128 MiB memory limit. Record a shorter clip.";
+          this.failure = "Recording reached the 128 MiB memory limit. Record a shorter clip.";
           void this.stop();
           return;
         }
@@ -120,8 +124,9 @@ export class LocalRecording {
         this.bytes += data.size;
         // Leave headroom for the encoder's final chunk instead of losing a
         // long clip exactly at the hard memory bound.
-        if (this.bytes >= RECORDING_LIMIT_BYTES - 8 * 1024 * 1024)
+        if (this.bytes >= RECORDING_LIMIT_BYTES - 8 * 1024 * 1024) {
           void this.stop();
+        }
       };
       recorder.onerror = () => {
         this.failure = "The browser encoder failed to record this session.";
@@ -149,8 +154,7 @@ export class LocalRecording {
       clearTimeout(this.deadline);
       cancelAnimationFrame(this.frame);
       this.finalization = setTimeout(() => {
-        this.failure =
-          "The browser did not finish the recording. Try a shorter clip.";
+        this.failure = "The browser did not finish the recording. Try a shorter clip.";
         this.finish();
       }, 10_000);
       if (recorder.state !== "inactive") {
@@ -175,13 +179,12 @@ export class LocalRecording {
     const recorder = this.recorder;
     if (!recorder) return;
     const type = recorder.mimeType;
-    const result =
-      !this.failure && !this.disposed && this.bytes
-        ? {
-            blob: new Blob(this.chunks, { type }),
-            extension: type.includes("mp4") ? "mp4" : "webm",
-          }
-        : null;
+    const result = !this.failure && !this.disposed && this.bytes
+      ? {
+        blob: new Blob(this.chunks, { type }),
+        extension: type.includes("mp4") ? "mp4" : "webm",
+      }
+      : null;
     const failure = this.failure;
     this.cleanup();
     this.recorder = null;
@@ -191,8 +194,9 @@ export class LocalRecording {
     this.resolve = undefined;
     if (!this.disposed) {
       if (failure) this.onError(failure);
-      else if (!result)
+      else if (!result) {
         this.onError("The browser produced an empty recording.");
+      }
       this.onState("idle");
     }
   }

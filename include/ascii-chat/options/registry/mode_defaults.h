@@ -1,10 +1,16 @@
 /**
- * @file mode_defaults.h
- * @brief Mode-aware default value getters and mode metadata
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Mode-aware default value getters and mode metadata
  *
- * Provides mode-specific default values and metadata (names, descriptions, groups)
- * for all application modes. Used by option parsing and completion generation.
+ * Provides mode-specific default values and metadata (names, descriptions,
+ * groups) for all application modes. Used by option parsing and completion
+ * generation.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date February 2026
@@ -55,11 +61,7 @@ const void *get_default_port(asciichat_mode_t mode);
 const void *get_default_websocket_port(asciichat_mode_t mode);
 
 /**
- * @brief Apply mode-specific defaults to an options struct after mode detection
- *
- * Updates options that have mode-dependent defaults (like log_file, port, and
- * websocket_port) based on the detected mode. Should be called after mode
- * detection but before option parsing.
+ * @brief Resolve the WebSocket port default after applying user settings
  *
  * @param opts Options struct to update (must have detected_mode already set)
  */
@@ -93,22 +95,25 @@ const mode_descriptor_t *get_mode_descriptor(asciichat_mode_t mode);
  *
  * @param group Group name ("server-like" or "client-like")
  * @param out_count OUTPUT: Number of modes in this group
- * @return Array of mode descriptors (caller must free with SAFE_FREE), or NULL if group not found
+ * @return Array of mode descriptors (caller must free with SAFE_FREE), or NULL
+ * if group not found
  *
  * @par Example
  * @code
  * size_t count;
- * const mode_descriptor_t *server_modes = get_modes_by_group("server-like", &count);
- * if (server_modes) {
- *     for (size_t i = 0; i < count; i++) {
- *         printf("%s: %s\n", server_modes[i].name, server_modes[i].description);
+ * const mode_descriptor_t *server_modes = get_modes_by_group("server-like",
+ * &count); if (server_modes) { for (size_t i = 0; i < count; i++) { printf("%s:
+ * %s\n", server_modes[i].name, server_modes[i].description);
  *     }
  *     SAFE_FREE(server_modes);
  * }
  * @endcode
  */
-const mode_descriptor_t *get_modes_by_group(const char *group, size_t *out_count);
+const mode_descriptor_t *get_modes_by_group(const char *group,
+                                            size_t *out_count);
 
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

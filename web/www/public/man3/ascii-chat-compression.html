@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>compression(3)</title>
   </head>
@@ -112,8 +112,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Compression_Settings">
             <a class="permalink" href="#Compression_Settings"
-              >Compression Settings</a
-            >
+            >Compression Settings</a>
           </h2>
           <br />
           <p class="Pp">
@@ -131,8 +130,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F4E6; Network compression utilities for ascii-chat</p>
         <p class="Pp">
@@ -156,8 +154,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="COMPRESSION_STRATEGY:">
-          <a class="permalink" href="#COMPRESSION_STRATEGY:"
-            >COMPRESSION STRATEGY:
+          <a class="permalink" href="#COMPRESSION_STRATEGY:">COMPRESSION
+            STRATEGY:
           </a>
         </h1>
         <p class="Pp">Compression is only applied when:</p>
@@ -216,8 +214,10 @@
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_does_the_compression_module_do?">
-            <a class="permalink" href="#What_does_the_compression_module_do?"
-              >What does the compression module do?
+            <a
+              class="permalink"
+              href="#What_does_the_compression_module_do?"
+            >What does the compression module do?
             </a>
           </h2>
           <p class="Pp">
@@ -246,10 +246,8 @@
               compression overhead isn't worth it
             </li>
             <li>
-              <b
-                >Memory-efficient compression/decompression**&#x2014;we don't
-                use a lot of memory for compression</b
-              >
+              <b>Memory-efficient compression/decompression**&#x2014;we don't
+                use a lot of memory for compression</b>
             </li>
             <li>
               <b>**Pure utility functions</b> (no state
@@ -265,8 +263,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Compression_Strategy">
           <a class="permalink" href="#Compression_Strategy"
-            >Compression Strategy</a
-          >
+          >Compression Strategy</a>
         </h1>
         <p class="Pp">
           Compression isn't always worth it&#x2014;sometimes the compressed data
@@ -277,8 +274,8 @@
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="When_do_we_compress?">
-            <a class="permalink" href="#When_do_we_compress?"
-              >When do we compress?
+            <a class="permalink" href="#When_do_we_compress?">When do we
+              compress?
             </a>
           </h2>
           <p class="Pp">Compression is automatically applied when:</p>
@@ -296,8 +293,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="What_problems_does_this_prevent?">
-            <a class="permalink" href="#What_problems_does_this_prevent?"
-              >What problems does this prevent?
+            <a class="permalink" href="#What_problems_does_this_prevent?">What
+              problems does this prevent?
             </a>
           </h2>
           <p class="Pp">This strategy prevents several common problems:</p>
@@ -416,8 +413,7 @@ SAFE_FREE(decompressed_data);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Network_Integration">
           <a class="permalink" href="#Network_Integration"
-            >Network Integration</a
-          >
+          >Network Integration</a>
         </h1>
         <p class="Pp">
           Compression is automatically integrated into the packet protocol:
@@ -456,8 +452,7 @@ send_packet_data(data, data_size);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Performance_Characteristics">
           <a class="permalink" href="#Performance_Characteristics"
-            >Performance Characteristics</a
-          >
+          >Performance Characteristics</a>
         </h1>
         <p class="Pp">
           Compression performance is all about balancing speed and compression
@@ -468,8 +463,8 @@ send_packet_data(data, data_size);</pre>
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="How_fast_is_compression?">
-            <a class="permalink" href="#How_fast_is_compression?"
-              >How fast is compression?
+            <a class="permalink" href="#How_fast_is_compression?">How fast is
+              compression?
             </a>
           </h2>
           <p class="Pp"><b>Compression Speed</b>:</p>
@@ -498,8 +493,8 @@ send_packet_data(data, data_size);</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_much_bandwidth_do_we_save?">
-            <a class="permalink" href="#How_much_bandwidth_do_we_save?"
-              >How much bandwidth do we save?
+            <a class="permalink" href="#How_much_bandwidth_do_we_save?">How much
+              bandwidth do we save?
             </a>
           </h2>
           <p class="Pp"><b>Compression Ratio</b>:</p>
@@ -529,24 +524,21 @@ send_packet_data(data, data_size);</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="How_much_memory_does_it_use?">
-            <a class="permalink" href="#How_much_memory_does_it_use?"
-              >How much memory does it use?
+            <a class="permalink" href="#How_much_memory_does_it_use?">How much
+              memory does it use?
             </a>
           </h2>
           <p class="Pp"><b>Memory Usage</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>Output buffer allocated by </b><b>compress_data()</b><b></b
-              ><b>
+              <b>Output buffer allocated by </b><b>compress_data()</b><b></b><b>
                 (must be freed by caller)&#x2014; we allocate the compressed
-                output buffer, but you're responsible for freeing it</b
-              >
+                output buffer, but you're responsible for freeing it</b>
             </li>
             <li>
-              <b>Input buffer must be provided by caller for </b
-              ><b>decompress_data()</b
-              ><b>**&#x2014;you provide the decompressed output buffer</b
-              ><b></b>
+              <b>Input buffer must be provided by caller for </b><b
+              >decompress_data()</b><b>**&#x2014;you provide the decompressed
+                output buffer</b><b></b>
             </li>
             <li>
               <b>**No persistent state</b> (pure functions)&#x2014;no global
@@ -573,8 +565,8 @@ send_packet_data(data, data_size);</pre>
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_thresholds_do_we_use?">
-            <a class="permalink" href="#What_thresholds_do_we_use?"
-              >What thresholds do we use?
+            <a class="permalink" href="#What_thresholds_do_we_use?">What
+              thresholds do we use?
             </a>
           </h2>
           <p class="Pp"><b>Compression Thresholds</b>:</p>
@@ -599,8 +591,8 @@ send_packet_data(data, data_size);</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="What_compression_level_do_we_use?">
-            <a class="permalink" href="#What_compression_level_do_we_use?"
-              >What compression level do we use?
+            <a class="permalink" href="#What_compression_level_do_we_use?">What
+              compression level do we use?
             </a>
           </h2>
           <p class="Pp"><b>Compression Level</b>:</p>
@@ -676,18 +668,16 @@ send_packet_data(data, data_size);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_COMPRESSION_MIN_SIZE___1024">
             <a class="permalink" href="#_define_COMPRESSION_MIN_SIZE___1024"
-              >#define COMPRESSION_MIN_SIZE 1024</a
-            >
+            >#define COMPRESSION_MIN_SIZE 1024</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/compression.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Minimum packet size to attempt compression (1KB).</p>
           <p class="Pp">
@@ -701,12 +691,11 @@ send_packet_data(data, data_size);</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_COMPRESSION_RATIO_THRESHOLD___0">
             <a class="permalink" href="#_define_COMPRESSION_RATIO_THRESHOLD___0"
-              >#define COMPRESSION_RATIO_THRESHOLD 0.8f</a
-            >
+            >#define COMPRESSION_RATIO_THRESHOLD 0.8f</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/compression.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Compression ratio threshold - only use if &lt;80% original size.
@@ -723,8 +712,7 @@ send_packet_data(data, data_size);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -733,8 +721,8 @@ send_packet_data(data, data_size);</pre>
             compression_level)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/compression.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Compress data using zstd with configurable compression level.
@@ -876,8 +864,8 @@ send_packet_data(data, data_size);</pre>
             input_size, void * output, size_t output_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/compression.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Decompress data using zstd.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -960,9 +948,8 @@ send_packet_data(data, data_size);</pre>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/network/compression.h</b>&gt;<b
-              >Decode an exact-size payload, rejecting short output as well as
-              overflow.</b
-            >
+            >Decode an exact-size payload, rejecting short output as well as
+              overflow.</b>
           </p>
           <p class="Pp">
             Definition at line <b>106</b> of file <b>compression.c</b>.
@@ -1004,8 +991,8 @@ send_packet_data(data, data_size);</pre>
             compressed_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/compression.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Determine if compression should be used for given data sizes.

@@ -1,4 +1,4 @@
-import { cameraRateStore, cameraAcquisitionFps } from "../capture/cameraRate";
+import { cameraAcquisitionFps, cameraRateStore } from "ascii-chat/capture/cameraRate";
 import { acquireMediaStream } from "./acquireMediaStream";
 
 /** Clone the live camera so device setup cannot renegotiate its capture mode. */

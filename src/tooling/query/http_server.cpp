@@ -1,6 +1,12 @@
 /**
- * @file http_server.cpp
+ * @file
+ * @ingroup query_tool
  * @brief Minimal single-threaded HTTP/1.1 server implementation
+ */
+
+/**
+ * @weakgroup query_tool
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -41,7 +47,8 @@ namespace ascii_query {
 // HttpRequest
 // =============================================================================
 
-std::string HttpRequest::header(const std::string &name, const std::string &default_value) const {
+std::string HttpRequest::header(const std::string &name,
+                                const std::string &default_value) const {
   // Case-insensitive header lookup
   std::string lower_name = name;
   std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(),
@@ -119,7 +126,9 @@ HttpServer::HttpServer() {
 #endif
 
   // Default 404 handler
-  default_handler_ = [](const HttpRequest &) { return HttpResponse::notFound(); };
+  default_handler_ = [](const HttpRequest &) {
+    return HttpResponse::notFound();
+  };
 }
 
 HttpServer::~HttpServer() {
@@ -130,7 +139,8 @@ HttpServer::~HttpServer() {
 #endif
 }
 
-void HttpServer::addRoute(const std::string &method, const std::string &path, RouteHandler handler) {
+void HttpServer::addRoute(const std::string &method, const std::string &path,
+                          RouteHandler handler) {
   routes_.push_back({method, path, std::move(handler)});
 }
 
@@ -154,7 +164,8 @@ bool HttpServer::start(uint16_t port) {
   // Set SO_REUSEADDR
   int opt = 1;
 #if defined(_WIN32)
-  setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&opt), sizeof(opt));
+  setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR,
+             reinterpret_cast<const char *>(&opt), sizeof(opt));
 #else
   setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 #endif
@@ -165,7 +176,8 @@ bool HttpServer::start(uint16_t port) {
   addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK); // localhost only for security
   addr.sin_port = htons(port);
 
-  if (bind(server_socket_, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0) {
+  if (bind(server_socket_, reinterpret_cast<struct sockaddr *>(&addr),
+           sizeof(addr)) < 0) {
     last_error_ = "Failed to bind to port " + std::to_string(port);
     close_socket(server_socket_);
     server_socket_ = -1;
@@ -218,7 +230,9 @@ void HttpServer::serverLoop() {
     struct sockaddr_in client_addr{};
     socklen_t client_len = sizeof(client_addr);
 
-    socket_t client_socket = accept(server_socket_, reinterpret_cast<struct sockaddr *>(&client_addr), &client_len);
+    socket_t client_socket =
+        accept(server_socket_,
+               reinterpret_cast<struct sockaddr *>(&client_addr), &client_len);
 
     if (client_socket == INVALID_SOCKET_VAL) {
       if (running_) {
@@ -240,7 +254,9 @@ bool HttpServer::processOneRequest() {
   struct sockaddr_in client_addr{};
   socklen_t client_len = sizeof(client_addr);
 
-  socket_t client_socket = accept(server_socket_, reinterpret_cast<struct sockaddr *>(&client_addr), &client_len);
+  socket_t client_socket =
+      accept(server_socket_, reinterpret_cast<struct sockaddr *>(&client_addr),
+             &client_len);
 
   if (client_socket == INVALID_SOCKET_VAL) {
     return false;
@@ -373,7 +389,9 @@ bool HttpServer::parseRequest(const std::string &raw, HttpRequest &request) {
   return true;
 }
 
-void HttpServer::parseQueryString(const std::string &query, std::unordered_map<std::string, std::string> &params) {
+void HttpServer::parseQueryString(
+    const std::string &query,
+    std::unordered_map<std::string, std::string> &params) {
   size_t pos = 0;
   while (pos < query.size()) {
     // Find next parameter
@@ -426,7 +444,8 @@ std::string HttpServer::urlDecode(const std::string &str) {
   return result;
 }
 
-RouteHandler HttpServer::findHandler(const std::string &method, const std::string &path) {
+RouteHandler HttpServer::findHandler(const std::string &method,
+                                     const std::string &path) {
   for (const auto &route : routes_) {
     if (route.method == method && route.path == path) {
       return route.handler;
@@ -436,3 +455,5 @@ RouteHandler HttpServer::findHandler(const std::string &method, const std::strin
 }
 
 } // namespace ascii_query
+
+/** @} */

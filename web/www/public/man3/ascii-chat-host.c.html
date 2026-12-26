@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>host.c(3)</title>
   </head>
@@ -136,18 +136,15 @@
             *data, size_t len)
             <br />
             <b>asciichat_error_t</b> <b>session_host_render_video</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             <b>asciichat_error_t</b> <b>session_host_render_audio</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             <b>asciichat_error_t</b> <b>session_host_start</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             Start accepting client connections. <b>asciichat_error_t</b>
@@ -155,8 +152,7 @@
             <br />
             Stop accepting connections and disconnect all clients.
             <b>asciichat_error_t</b> <b>session_host_accept_peer</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>acip_transport_t</b> *transport)
             <br />
             <b>bool</b> <b>session_host_is_running</b> (<b>session_host_t</b>
@@ -169,27 +165,23 @@
             port)
             <br />
             <b>uint32_t</b> <b>session_host_add_memory_participant</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             Add a memory participant (host's own media).
             <b>asciichat_error_t</b> <b>session_host_inject_frame</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> participant_id, const <b>image_t</b> *frame)
             <br />
             Inject a video frame from memory participant.
             <b>asciichat_error_t</b> <b>session_host_inject_audio</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> participant_id, const float *samples, size_t
             count)
             <br />
             Inject audio samples from memory participant.
             <b>asciichat_error_t</b> <b>session_host_remove_client</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> client_id)
             <br />
             Remove a client by ID. <b>asciichat_error_t</b>
@@ -197,8 +189,7 @@
             <b>uint32_t</b> client_id, <b>session_host_client_info_t</b> *info)
             <br />
             Find a client by ID. int <b>session_host_get_client_count</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             Get number of connected clients. int
@@ -219,14 +210,12 @@
             const <b>session_host_render_target_t</b> *target)
             <br />
             <b>asciichat_error_t</b> <b>session_host_set_display</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, struct <b>session_display_ctx</b> *display)
             <br />
             Set a native terminal display context for local frame rendering.
             <b>asciichat_error_t</b> <b>session_host_start_render</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host)
             <br />
             Start media rendering thread (video mixing and audio distribution).
@@ -246,8 +235,7 @@
             <br />
             Get the current transport for a specific client in the host.
             <b>bool</b> <b>session_host_client_has_transport</b> (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             *host, <b>uint32_t</b> client_id)
             <br />
             Check if a specific client has an active ACIP transport.
@@ -258,8 +246,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F3E0; Server-side session hosting implementation</p>
         <p class="Pp">
@@ -276,14 +263,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_HOST_AUDIO_BUFFER_FRAMES___10">
             <a class="permalink" href="#_define_HOST_AUDIO_BUFFER_FRAMES___10"
-              >#define HOST_AUDIO_BUFFER_FRAMES 10</a
-            >
+            >#define HOST_AUDIO_BUFFER_FRAMES 10</a>
           </h2>
           <p class="Pp">Definition at line <b>5</b> of file <b>host.c</b>.</p>
           <p class="Pp">
@@ -296,9 +281,8 @@
             <a
               class="permalink"
               href="#_define_SESSION_HOST_DEFAULT_MAX_CLIENTS___"
-              >#define SESSION_HOST_DEFAULT_MAX_CLIENTS
-              <b>MAX_SESSION_PARTICIPANTS</b></a
-            >
+            >#define SESSION_HOST_DEFAULT_MAX_CLIENTS
+              <b>MAX_SESSION_PARTICIPANTS</b></a>
           </h2>
           <p class="Pp">Default maximum clients.</p>
           <p class="Pp">Definition at line <b>65</b> of file <b>host.c</b>.</p>
@@ -309,8 +293,7 @@
             <a
               class="permalink"
               href="#_define_SESSION_HOST_KEY_PATH_BUFFER_SIZE___512"
-              >#define SESSION_HOST_KEY_PATH_BUFFER_SIZE 512</a
-            >
+            >#define SESSION_HOST_KEY_PATH_BUFFER_SIZE 512</a>
           </h2>
           <p class="Pp">Definition at line <b>4</b> of file <b>host.c</b>.</p>
         </section>
@@ -318,15 +301,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>host_render_history</b>
-              <b>host_render_history_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >host_render_history</b>
+              <b>host_render_history_t</b></a>
           </h2>
           <p class="Pp">
             Internal session host structure. Contains server state, client list,
@@ -337,14 +318,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_accept_peer (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>acip_transport_t</b> * transport)
           </h2>
           <p class="Pp">
@@ -514,8 +493,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_receive_packet (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, <b>uint32_t</b> client_id, <b>packet_type_t</b> type, const
             void * data, size_t len)
           </h2>
@@ -803,8 +781,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_render_audio (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host)
           </h2>
           <p class="Pp">
@@ -904,8 +881,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_render_video (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host)
           </h2>
           <p class="Pp">
@@ -934,8 +910,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_host_set_render_target (<b
-              >session_host_t</b
-            >
+            >session_host_t</b>
             * host, const <b>session_host_render_target_t</b> * target)
           </h2>
           <p class="Pp">

@@ -1,4 +1,4 @@
-import { test, expect } from "./browser-fixture";
+import { expect, test } from "./browser-fixture";
 test("device preview releases streams and can reopen", async ({ page }) => {
   await page.goto("/mirror");
   await page.evaluate(() => {
@@ -17,11 +17,10 @@ test("device preview releases streams and can reopen", async ({ page }) => {
     await page
       .getByRole("button", { name: "Device setup", exact: true })
       .click();
+    await page.getByRole("button", { name: "Test camera", exact: true }).click();
     const preview = page.getByLabel("Camera preview");
     await expect
-      .poll(() =>
-        preview.evaluate((video: HTMLVideoElement) => video.currentTime),
-      )
+      .poll(() => preview.evaluate((video: HTMLVideoElement) => video.currentTime))
       .toBeGreaterThan(0);
     await page.getByRole("button", { name: "Close device setup" }).click();
     await expect
@@ -29,10 +28,8 @@ test("device preview releases streams and can reopen", async ({ page }) => {
         page.evaluate(() =>
           (
             window as unknown as { __previewStreams: MediaStream[] }
-          ).__previewStreams.every((s) =>
-            s.getTracks().every((t) => t.readyState === "ended"),
-          ),
-        ),
+          ).__previewStreams.every((s) => s.getTracks().every((t) => t.readyState === "ended"))
+        )
       )
       .toBe(true);
   }

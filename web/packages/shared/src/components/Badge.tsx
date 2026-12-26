@@ -1,9 +1,11 @@
 import type { HTMLAttributes } from "react";
 
-interface BadgeProps extends Omit<
-  HTMLAttributes<HTMLSpanElement>,
-  "className"
-> {
+interface BadgeProps extends
+  Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    "className"
+  >
+{
   variant?: "primary" | "secondary" | "warning" | "error";
   className?: string;
 }

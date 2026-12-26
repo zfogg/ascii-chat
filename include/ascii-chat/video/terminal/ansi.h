@@ -1,6 +1,6 @@
 /**
- * @file video/terminal/ansi.h
- * @ingroup video
+ * @file
+ * @ingroup ansi
  * @brief ANSI escape sequence utilities and fast color code generation
  *
  * Provides functions for:
@@ -13,16 +13,18 @@
 #ifndef ASCIICHAT_VIDEO_TERMINAL_ANSI_H
 #define ASCIICHAT_VIDEO_TERMINAL_ANSI_H
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
-#include <libplatform/lifecycle.h>
-#include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/util/math.h>
 #include <ascii-chat/common/sync.h>
 #include <ascii-chat/options/options.h>
+#include <ascii-chat/util/math.h>
+#include <ascii-chat/video/ascii/common.h>
+#include <libplatform/lifecycle.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
 
+/** @ingroup ansi */
 #define ANSI_RESET "\033[0m"
 
 #ifdef __cplusplus
@@ -52,17 +54,20 @@ typedef struct {
   uint8_t last_r;
   uint8_t last_g;
   uint8_t last_b;
-/**
- */
+  /**
+   */
 } ansi_rle_context_t;
 
 /* ===== ANSI Timing ===== */
 typedef struct {
   uint64_t start_ns;
   uint64_t end_ns;
-/**
- * @brief When code needs to work with ansi rle context, it keeps `buffer`, `capacity`, `length`, `mode` here instead of scattering it across globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread, or callback context recorded in those fields.
- */
+  /**
+   * @brief When code needs to work with ansi rle context, it keeps `buffer`,
+   * `capacity`, `length`, `mode` here instead of scattering it across globals.
+   * Initialization establishes the handles and sizes; teardown must release any
+   * allocation, lock, thread, or callback context recorded in those fields.
+   */
 } ansi_timing_t;
 
 /* ===== RGB Error for Dithering ===== */
@@ -70,15 +75,21 @@ typedef struct {
   int r;
   int g;
   int b;
-/**
- * @brief ansi timing is intentionally a small, concrete record. Fields such as `start_ns`, `end_ns` give callers the identity and current value they need. It is normally borrowed from, or owned by, the surrounding subsystem—not independently managed.
- */
+  /**
+   * @brief ansi timing is intentionally a small, concrete record. Fields such
+   * as `start_ns`, `end_ns` give callers the identity and current value they
+   * need. It is normally borrowed from, or owned by, the surrounding
+   * subsystem—not independently managed.
+   */
 } rgb_error_t;
 
 /* ===== Basic ANSI Utilities ===== */
 
 /**
- * @brief When code needs to work with rgb error, it keeps `r`, `g`, `b` here instead of scattering it across globals. Initialization establishes the handles and sizes; teardown must release any allocation, lock, thread, or callback context recorded in those fields.
+ * @brief When code needs to work with rgb error, it keeps `r`, `g`, `b` here
+ * instead of scattering it across globals. Initialization establishes the
+ * handles and sizes; teardown must release any allocation, lock, thread, or
+ * callback context recorded in those fields.
  * @brief Strip all ANSI escape sequences from a string
  *
  * Removes all ANSI CSI sequences (ESC [ ... final_byte) from the input,
@@ -109,7 +120,8 @@ const char *ansi_skip_escape(const char *ptr, const char *end);
  * @brief Check if a position in text is already colored
  *
  * Scans from the start of the message to the given position, tracking ANSI
- * escape codes. Returns true if there is an active color code (not in reset state).
+ * escape codes. Returns true if there is an active color code (not in reset
+ * state).
  *
  * Detects reset codes: \x1b[0m and \x1b[m
  *
@@ -155,7 +167,8 @@ char *append_truecolor_bg(char *dst, uint8_t r, uint8_t g, uint8_t b);
  * @param bg_b Background blue component
  * @return Pointer to end of written data
  */
-char *append_truecolor_fg_bg(char *dst, uint8_t fg_r, uint8_t fg_g, uint8_t fg_b, uint8_t bg_r, uint8_t bg_g,
+char *append_truecolor_fg_bg(char *dst, uint8_t fg_r, uint8_t fg_g,
+                             uint8_t fg_b, uint8_t bg_r, uint8_t bg_g,
                              uint8_t bg_b);
 
 /* ===== Run-Length Encoding Functions ===== */
@@ -167,7 +180,8 @@ char *append_truecolor_fg_bg(char *dst, uint8_t fg_r, uint8_t fg_g, uint8_t fg_b
  * @param capacity Buffer capacity
  * @param mode Color mode (foreground/background/both)
  */
-void ansi_rle_init(ansi_rle_context_t *ctx, char *buffer, size_t capacity, ansi_color_mode_t mode);
+void ansi_rle_init(ansi_rle_context_t *ctx, char *buffer, size_t capacity,
+                   ansi_color_mode_t mode);
 
 /**
  * Add pixel with run-length encoding (only emits SGR when color changes)
@@ -177,7 +191,8 @@ void ansi_rle_init(ansi_rle_context_t *ctx, char *buffer, size_t capacity, ansi_
  * @param b Blue component
  * @param ascii_char ASCII character to append
  */
-void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g, uint8_t b, char ascii_char);
+void ansi_rle_add_pixel(ansi_rle_context_t *ctx, uint8_t r, uint8_t g,
+                        uint8_t b, char ascii_char);
 
 /**
  * Finish RLE sequence with reset and null terminator
@@ -228,10 +243,11 @@ char *append_256color_bg(char *dst, uint8_t color_index);
  * @param b Blue component
  * @return 256-color palette index (0-255)
  */
-uint8_t rgb_to_256color(uint8_t r, uint8_t g, uint8_t b);
+ASCIICHAT_API uint8_t rgb_to_256color(uint8_t r, uint8_t g, uint8_t b);
 
 /** Expand an xterm 256-color palette entry to RGB. */
-void get_256color_rgb(uint8_t index, uint8_t *r, uint8_t *g, uint8_t *b);
+ASCIICHAT_API void get_256color_rgb(uint8_t index, uint8_t *r, uint8_t *g,
+                                    uint8_t *b);
 
 /* ===== 16-Color Functions ===== */
 
@@ -259,7 +275,7 @@ char *append_16color_bg(char *dst, uint8_t color_index);
  * @param b Blue component
  * @return 16-color index (0-15)
  */
-uint8_t rgb_to_16color(uint8_t r, uint8_t g, uint8_t b);
+ASCIICHAT_API uint8_t rgb_to_16color(uint8_t r, uint8_t g, uint8_t b);
 
 /**
  * Get RGB values for a 16-color ANSI index
@@ -268,7 +284,8 @@ uint8_t rgb_to_16color(uint8_t r, uint8_t g, uint8_t b);
  * @param g Output green component
  * @param b Output blue component
  */
-void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g, uint8_t *b);
+ASCIICHAT_API void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g,
+                                   uint8_t *b);
 
 /**
  * Convert RGB to 16-color with Floyd-Steinberg dithering
@@ -282,7 +299,8 @@ void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g, uint8_t *b);
  * @param error_buffer Dithering error buffer (width*height elements)
  * @return 16-color index with dithering applied
  */
-uint8_t rgb_to_16color_dithered(int r, int g, int b, int x, int y, int width, int height, rgb_error_t *error_buffer);
+uint8_t rgb_to_16color_dithered(int r, int g, int b, int x, int y, int width,
+                                int height, rgb_error_t *error_buffer);
 
 /* ===== Mode-Aware Color Functions ===== */
 
@@ -295,7 +313,8 @@ uint8_t rgb_to_16color_dithered(int r, int g, int b, int x, int y, int width, in
  * @param mode Terminal color mode capability
  * @return Pointer to end of written data
  */
-char *append_color_fg_for_mode(char *dst, uint8_t r, uint8_t g, uint8_t b, terminal_color_mode_t mode);
+char *append_color_fg_for_mode(char *dst, uint8_t r, uint8_t g, uint8_t b,
+                               terminal_color_mode_t mode);
 
 /**
  * @}

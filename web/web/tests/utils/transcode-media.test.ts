@@ -25,8 +25,8 @@ beforeEach(() => {
 async function prepare(codec: string, profile?: string) {
   backend.readFile.mockImplementation(async (name: string) =>
     name === "probe.json"
-      ? JSON.stringify({ streams: [{ codec_name: codec, profile }] })
-      : new Uint8Array([1]),
+      ? JSON.stringify({ streams: [{ codec_type: "audio", codec_name: codec, profile }] })
+      : new Uint8Array([1])
   );
   const file = { size: 1, arrayBuffer: async () => new ArrayBuffer(1) } as File;
   const result = await transcodeMedia(

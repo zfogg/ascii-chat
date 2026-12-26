@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_ring_consensus(3)</title>
   </head>
@@ -65,8 +65,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Ring_Consensus_Protocol_for_ACDS">
           <a class="permalink" href="#Ring_Consensus_Protocol_for_ACDS"
-            >Ring Consensus Protocol for ACDS</a
-          >
+          >Ring Consensus Protocol for ACDS</a>
         </h1>
         <p class="Pp">
           This document is the historical ring design. See
@@ -165,8 +164,7 @@ Ring order: A &#x2192; B &#x2192; C &#x2192; D &#x2192; A (circularly back to A)
             <a
               class="permalink"
               href="#Network_Quality_Metrics_(Per_Participant)"
-              >Network Quality Metrics (Per Participant)</a
-            >
+            >Network Quality Metrics (Per Participant)</a>
           </h2>
           <p class="Pp">Each participant measures and shares these metrics:</p>
           <p class="Pp"></p>
@@ -270,8 +268,7 @@ Ring order: A &#x2192; B &#x2192; C &#x2192; D &#x2192; A (circularly back to A)
         <section class="Ss">
           <h2 class="Ss" id="Phase_1:_Ring_Formation">
             <a class="permalink" href="#Phase_1:_Ring_Formation"
-              >Phase 1: Ring Formation</a
-            >
+            >Phase 1: Ring Formation</a>
           </h2>
           <p class="Pp">
             <b>When</b>: Session starts OR participant joins/leaves
@@ -318,8 +315,7 @@ Ring order: A &#x2192; B &#x2192; C &#x2192; D &#x2192; A (circularly back to A)
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_Metrics_Collection_Round">
             <a class="permalink" href="#Phase_2:_Metrics_Collection_Round"
-              >Phase 2: Metrics Collection Round</a
-            >
+            >Phase 2: Metrics Collection Round</a>
           </h2>
           <p class="Pp">
             <b>When</b>: Every 5 minutes OR after new participant joins
@@ -331,8 +327,7 @@ Ring order: A &#x2192; B &#x2192; C &#x2192; D &#x2192; A (circularly back to A)
         <section class="Ss">
           <h2 class="Ss" id="Step_1:_Leader_Sends_Collection_Request">
             <a class="permalink" href="#Step_1:_Leader_Sends_Collection_Request"
-              >Step 1: Leader Sends Collection Request</a
-            >
+            >Step 1: Leader Sends Collection Request</a>
           </h2>
           <p class="Pp">
             Ring leader sends STATS_COLLECTION_START packet to previous
@@ -354,8 +349,7 @@ Ring order: A &#x2192; B &#x2192; C &#x2192; D &#x2192; A (circularly back to A)
         <section class="Ss">
           <h2 class="Ss" id="Step_2:_Metrics_Flow_Around_Ring">
             <a class="permalink" href="#Step_2:_Metrics_Flow_Around_Ring"
-              >Step 2: Metrics Flow Around Ring</a
-            >
+            >Step 2: Metrics Flow Around Ring</a>
           </h2>
           <p class="Pp">Each participant:</p>
           <p class="Pp"></p>
@@ -412,8 +406,7 @@ D measures, receives from C, processes locally:
             <a
               class="permalink"
               href="#Step_3:_Leader_Computation_(After_All_Metrics_Received)"
-              >Step 3: Leader Computation (After All Metrics Received)</a
-            >
+            >Step 3: Leader Computation (After All Metrics Received)</a>
           </h2>
           <p class="Pp">
             Once leader receives metrics from all participants (within
@@ -461,8 +454,7 @@ D measures, receives from C, processes locally:
         <section class="Ss">
           <h2 class="Ss" id="Phase_3:_Leader_Announcement">
             <a class="permalink" href="#Phase_3:_Leader_Announcement"
-              >Phase 3: Leader Announcement</a
-            >
+            >Phase 3: Leader Announcement</a>
           </h2>
           <p class="Pp">
             Ring leader broadcasts RING_ELECTION_RESULT to all clients via
@@ -496,8 +488,7 @@ D measures, receives from C, processes locally:
         <section class="Ss">
           <h2 class="Ss" id="Phase_4:_Participant_Acknowledgment">
             <a class="permalink" href="#Phase_4:_Participant_Acknowledgment"
-              >Phase 4: Participant Acknowledgment</a
-            >
+            >Phase 4: Participant Acknowledgment</a>
           </h2>
           <p class="Pp">All participants:</p>
           <p class="Pp"></p>
@@ -532,15 +523,13 @@ D measures, receives from C, processes locally:
         <section class="Ss">
           <h2 class="Ss" id="Handling_Participant_Changes">
             <a class="permalink" href="#Handling_Participant_Changes"
-              >Handling Participant Changes</a
-            >
+            >Handling Participant Changes</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="When_Participant_Joins">
             <a class="permalink" href="#When_Participant_Joins"
-              >When Participant Joins</a
-            >
+            >When Participant Joins</a>
           </h2>
           <p class="Pp"><b>Timeline:</b></p>
           <p class="Pp"></p>
@@ -570,8 +559,7 @@ D measures, receives from C, processes locally:
         <section class="Ss">
           <h2 class="Ss" id="When_Participant_Leaves">
             <a class="permalink" href="#When_Participant_Leaves"
-              >When Participant Leaves</a
-            >
+            >When Participant Leaves</a>
           </h2>
           <p class="Pp"><b>Timeline:</b></p>
           <p class="Pp"></p>
@@ -606,8 +594,7 @@ After:  A &#x2192; B &#x2192; C (C becomes new leader)
         <section class="Ss">
           <h2 class="Ss" id="Host_Death_During_Collection">
             <a class="permalink" href="#Host_Death_During_Collection"
-              >Host Death During Collection</a
-            >
+            >Host Death During Collection</a>
           </h2>
           <p class="Pp">
             <b>Scenario:</b> Host dies mid-collection (e.g., metrics flow:
@@ -636,8 +623,7 @@ After:  A &#x2192; B &#x2192; C (C becomes new leader)
         <section class="Ss">
           <h2 class="Ss" id="Election_Algorithm_(Deterministic)">
             <a class="permalink" href="#Election_Algorithm_(Deterministic)"
-              >Election Algorithm (Deterministic)</a
-            >
+            >Election Algorithm (Deterministic)</a>
           </h2>
           <p class="Pp">
             <b>Critical:</b> All clients must compute identical results when
@@ -691,8 +677,7 @@ After:  A &#x2192; B &#x2192; C (C becomes new leader)
         <section class="Ss">
           <h2 class="Ss" id="Verification_by_All_Clients">
             <a class="permalink" href="#Verification_by_All_Clients"
-              >Verification by All Clients</a
-            >
+            >Verification by All Clients</a>
           </h2>
           <p class="Pp">
             Each participant can independently verify the election:
@@ -717,8 +702,7 @@ assert sorted_by_score[1] == announced_backup_id</pre>
         <section class="Ss">
           <h2 class="Ss" id="Server_Side_(ACDS)">
             <a class="permalink" href="#Server_Side_(ACDS)"
-              >Server Side (ACDS)</a
-            >
+            >Server Side (ACDS)</a>
           </h2>
           <pre>typedef struct {
 <br/>
@@ -754,8 +738,7 @@ assert sorted_by_score[1] == announced_backup_id</pre>
         <section class="Ss">
           <h2 class="Ss" id="Client_Side_(Discovery_Mode)">
             <a class="permalink" href="#Client_Side_(Discovery_Mode)"
-              >Client Side (Discovery Mode)</a
-            >
+            >Client Side (Discovery Mode)</a>
           </h2>
           <pre>typedef struct {
 <br/>
@@ -824,8 +807,7 @@ assert sorted_by_score[1] == announced_backup_id</pre>
         <section class="Ss">
           <h2 class="Ss" id="STATS_COLLECTION_START">
             <a class="permalink" href="#STATS_COLLECTION_START"
-              >STATS_COLLECTION_START</a
-            >
+            >STATS_COLLECTION_START</a>
           </h2>
           <p class="Pp">
             Ring leader &#x2192; Previous in ring (initiates metrics collection)
@@ -888,8 +870,7 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="RING_ELECTION_RESULT">
             <a class="permalink" href="#RING_ELECTION_RESULT"
-              >RING_ELECTION_RESULT</a
-            >
+            >RING_ELECTION_RESULT</a>
           </h2>
           <p class="Pp">
             Ring leader &#x2192; All clients via server (announces decision)
@@ -955,8 +936,7 @@ typedef struct {
         <section class="Ss">
           <h2 class="Ss" id="Host_Death_During_Active_Session">
             <a class="permalink" href="#Host_Death_During_Active_Session"
-              >Host Death During Active Session</a
-            >
+            >Host Death During Active Session</a>
           </h2>
           <p class="Pp"><b>Timeline:</b></p>
           <p class="Pp"></p>
@@ -979,8 +959,7 @@ T=8.50s:  Media resumed on new host</pre>
         <section class="Ss">
           <h2 class="Ss" id="Ring_Leader_Dies_During_Collection">
             <a class="permalink" href="#Ring_Leader_Dies_During_Collection"
-              >Ring Leader Dies During Collection</a
-            >
+            >Ring Leader Dies During Collection</a>
           </h2>
           <p class="Pp"><b>Example:</b></p>
           <p class="Pp"></p>
@@ -1017,15 +996,13 @@ T=8.50s:  Media resumed on new host</pre>
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Notes">
             <a class="permalink" href="#Implementation_Notes"
-              >Implementation Notes</a
-            >
+            >Implementation Notes</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Deterministic_Ordering">
             <a class="permalink" href="#Deterministic_Ordering"
-              >Deterministic Ordering</a
-            >
+            >Deterministic Ordering</a>
           </h2>
           <p class="Pp">
             Ring must be identical on all clients. Use
@@ -1045,8 +1022,7 @@ for i in range(len(ring_order)):
         <section class="Ss">
           <h2 class="Ss" id="Collection_Timeout">
             <a class="permalink" href="#Collection_Timeout"
-              >Collection Timeout</a
-            >
+            >Collection Timeout</a>
           </h2>
           <p class="Pp">
             If metrics don't arrive within deadline, leader proceeds with what
@@ -1059,8 +1035,7 @@ for i in range(len(ring_order)):
         <section class="Ss">
           <h2 class="Ss" id="Collection_Frequency">
             <a class="permalink" href="#Collection_Frequency"
-              >Collection Frequency</a
-            >
+            >Collection Frequency</a>
           </h2>
           <p class="Pp">Run full metrics collection every:</p>
           <p class="Pp"></p>
@@ -1079,8 +1054,7 @@ for i in range(len(ring_order)):
         <section class="Ss">
           <h2 class="Ss" id="Measuring_STUN_Probe_Success_Rate">
             <a class="permalink" href="#Measuring_STUN_Probe_Success_Rate"
-              >Measuring STUN Probe Success Rate</a
-            >
+            >Measuring STUN Probe Success Rate</a>
           </h2>
           <p class="Pp"><b>Why STUN probes?</b></p>
           <p class="Pp"></p>
@@ -1122,8 +1096,7 @@ metrics.stun_probe_success_pct = (success_count * 100) / 10;  // 0-100%</pre>
         <section class="Ss">
           <h2 class="Ss" id="Metrics_Measurement_Window">
             <a class="permalink" href="#Metrics_Measurement_Window"
-              >Metrics Measurement Window</a
-            >
+            >Metrics Measurement Window</a>
           </h2>
           <p class="Pp">Each participant should measure during:</p>
           <p class="Pp"></p>
@@ -1155,8 +1128,7 @@ metrics.stun_probe_success_pct = (success_count * 100) / 10;  // 0-100%</pre>
         <section class="Ss">
           <h2 class="Ss" id="Security_Considerations">
             <a class="permalink" href="#Security_Considerations"
-              >Security Considerations</a
-            >
+            >Security Considerations</a>
           </h2>
         </section>
         <section class="Ss">
@@ -1199,8 +1171,7 @@ metrics.stun_probe_success_pct = (success_count * 100) / 10;  // 0-100%</pre>
         <section class="Ss">
           <h2 class="Ss" id="Optional:_Signed_Election">
             <a class="permalink" href="#Optional:_Signed_Election"
-              >Optional: Signed Election</a
-            >
+            >Optional: Signed Election</a>
           </h2>
           <p class="Pp">
             If stronger guarantees needed, ring leader can sign the election
@@ -1222,8 +1193,7 @@ metrics.stun_probe_success_pct = (success_count * 100) / 10;  // 0-100%</pre>
         <section class="Ss">
           <h2 class="Ss" id="Comparison_to_Alternatives">
             <a class="permalink" href="#Comparison_to_Alternatives"
-              >Comparison to Alternatives</a
-            >
+            >Comparison to Alternatives</a>
           </h2>
         </section>
         <section class="Ss">
@@ -1254,8 +1224,7 @@ metrics.stun_probe_success_pct = (success_count * 100) / 10;  // 0-100%</pre>
         <section class="Ss">
           <h2 class="Ss" id="Example:_4-Participant_Election">
             <a class="permalink" href="#Example:_4-Participant_Election"
-              >Example: 4-Participant Election</a
-            >
+            >Example: 4-Participant Election</a>
           </h2>
           <p class="Pp"><b>Setup:</b></p>
           <p class="Pp"></p>
@@ -1327,15 +1296,13 @@ All participants verify:
         <section class="Ss">
           <h2 class="Ss" id="Implementation_Roadmap">
             <a class="permalink" href="#Implementation_Roadmap"
-              >Implementation Roadmap</a
-            >
+            >Implementation Roadmap</a>
           </h2>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Phase_1:_Ring_Formation_(Week_1)">
             <a class="permalink" href="#Phase_1:_Ring_Formation_(Week_1)"
-              >Phase 1: Ring Formation (Week 1)</a
-            >
+            >Phase 1: Ring Formation (Week 1)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
@@ -1351,8 +1318,7 @@ All participants verify:
         <section class="Ss">
           <h2 class="Ss" id="Phase_2:_Metrics_Collection_(Week_2)">
             <a class="permalink" href="#Phase_2:_Metrics_Collection_(Week_2)"
-              >Phase 2: Metrics Collection (Week 2)</a
-            >
+            >Phase 2: Metrics Collection (Week 2)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
@@ -1372,8 +1338,7 @@ All participants verify:
             <a
               class="permalink"
               href="#Phase_3:_Election_&amp;_Broadcasting_(Week_3)"
-              >Phase 3: Election &amp; Broadcasting (Week 3)</a
-            >
+            >Phase 3: Election &amp; Broadcasting (Week 3)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
@@ -1391,8 +1356,7 @@ All participants verify:
         <section class="Ss">
           <h2 class="Ss" id="Phase_4:_Migration_Integration_(Week_4)">
             <a class="permalink" href="#Phase_4:_Migration_Integration_(Week_4)"
-              >Phase 4: Migration Integration (Week 4)</a
-            >
+            >Phase 4: Migration Integration (Week 4)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>
@@ -1408,8 +1372,7 @@ All participants verify:
         <section class="Ss">
           <h2 class="Ss" id="Phase_5:_Testing_&amp;_Polish_(Week_5)">
             <a class="permalink" href="#Phase_5:_Testing_&amp;_Polish_(Week_5)"
-              >Phase 5: Testing &amp; Polish (Week 5)</a
-            >
+            >Phase 5: Testing &amp; Polish (Week 5)</a>
           </h2>
           <dl class="Bl-tag">
             <dt>[ ]</dt>

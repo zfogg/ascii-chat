@@ -14,11 +14,9 @@ export function CommitLink({
 
   return (
     <a
-      href={
-        isUnknown
-          ? undefined
-          : `https://github.com/zfogg/ascii-chat/commit/${commitSha}`
-      }
+      href={isUnknown
+        ? undefined
+        : `https://github.com/zfogg/ascii-chat/commit/${commitSha}`}
       target={isUnknown ? undefined : "_blank"}
       rel={isUnknown ? undefined : "noopener noreferrer"}
       className={className + (isUnknown ? " cursor-default" : "")}

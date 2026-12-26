@@ -1,15 +1,24 @@
 #pragma once
 
+#include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
- * @file video/rle.h
- * @brief ANSI RLE (REP) sequence compression and expansion
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief ANSI RLE (REP) sequence compression and expansion
  * @addtogroup video
  * @{
  *
- * This module provides functions for working with ANSI RLE (Run-Length Encoding)
- * escape sequences. The REP sequence (CSI Ps b) repeats the preceding graphic
- * character Ps times.
+ * This module provides functions for working with ANSI RLE (Run-Length
+ * Encoding) escape sequences. The REP sequence (CSI Ps b) repeats the preceding
+ * graphic character Ps times.
  *
  * RLE FORMAT:
  * ===========
@@ -87,3 +96,7 @@ char *ansi_expand_rle(const char *input, size_t input_len);
 char *ansi_compress_rle(const char *input, size_t input_len);
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

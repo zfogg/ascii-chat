@@ -1,7 +1,12 @@
 /**
- * @file categories.h
- * @brief Extern declarations for all category entry arrays
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Extern declarations for all category entry arrays
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -11,6 +16,9 @@
 
 #include "common.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 // Category arrays - each file contains options from only ONE help group
 extern const registry_entry_t g_general_entries[];
 extern const registry_entry_t g_logging_entries[];
@@ -25,3 +33,9 @@ extern const registry_entry_t g_security_entries[];
 extern const registry_entry_t g_database_entries[];
 
 extern const registry_entry_t g_debug_entries[];
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

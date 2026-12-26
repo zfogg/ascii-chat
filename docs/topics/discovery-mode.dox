@@ -1,0 +1,16 @@
+/**
+ * @defgroup discovery Discovery Mode
+ * @ingroup module_client
+ * @brief Client-side discovery orchestration, session negotiation, and peer transport setup.
+ *
+ * The `discovery` mode turns a session string into an authenticated shared
+ * session. The mode entry point in `src/discovery/main.c` drives the setup;
+ * the session implementation owns signaling, negotiation, and its transition
+ * to the host or participant path in @ref session.
+ *
+ * The @ref acds_client "ACDS Client" provides the rendezvous connection and
+ * packet exchanges with the @ref module_acds "Discovery Service". The
+ * discovery-mode negotiation and transport callbacks coordinate the next
+ * connection. See @ref md_docs_2host-designation for host selection and
+ * @ref md_docs_2measured-host-handoff for handoff behavior.
+ */

@@ -1,7 +1,12 @@
 /**
- * @file strings.h
- * @brief Centralized enum and mode string conversion API
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Centralized enum and mode string conversion API
  *
  * Single source of truth for all enum/mode ↔ string conversions.
  * Use these functions instead of hardcoded string literals.
@@ -9,13 +14,17 @@
 
 #pragma once
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 // Include headers for type definitions
 // Note: options.h includes these, so we just need options.h
-#include <ascii-chat/options/options.h>
 #include <ascii-chat/options/enums.h>
+#include <ascii-chat/options/options.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // ============================================================================
 // Mode String Conversions
@@ -84,4 +93,11 @@ const char *palette_type_to_string(palette_type_t type);
  * @param input Invalid enum value string
  * @return Suggested enum value, or NULL if no close match
  */
-const char *asciichat_suggest_enum_value(const char *option_name, const char *input);
+ASCIICHAT_API const char *asciichat_suggest_enum_value(const char *option_name,
+                                                       const char *input);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

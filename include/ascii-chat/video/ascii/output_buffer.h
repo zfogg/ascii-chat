@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/output_buffer.h
- * @brief Dynamic Output Buffer with ANSI Sequence Support
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief Dynamic Output Buffer with ANSI Sequence Support
  * @addtogroup video
  * @{
  *
@@ -51,12 +54,16 @@
  * @date September 2025
  */
 
-#include <stdio.h>
-#include <string.h>
+#include <ascii-chat/util/number.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <ascii-chat/util/number.h>
+#include <stdio.h>
+#include <string.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * Data Structures
@@ -85,8 +92,8 @@ typedef struct {
   char *buf;  ///< Buffer pointer (allocated, owned by caller, must be freed)
   size_t len; ///< Current length in bytes (excluding null terminator)
   size_t cap; ///< Buffer capacity in bytes (maximum length before reallocation)
-/**
- */
+  /**
+   */
 } outbuf_t;
 
 /* ============================================================================
@@ -410,6 +417,11 @@ void emit_set_bg(outbuf_t *ob, uint8_t r, uint8_t g, uint8_t b);
 /** Emit complete UTF-8 glyphs, using REP only when it saves bytes.
  * count includes the first glyph; callers keep runs inside one terminal row.
  */
-void emit_glyph_run(outbuf_t *out, const void *glyph, size_t bytes, uint32_t count);
+void emit_glyph_run(outbuf_t *out, const void *glyph, size_t bytes,
+                    uint32_t count);
 /** Reset colored state before moving to the next row. */
 void emit_row_end(outbuf_t *out, bool colored, bool newline);
+
+#ifdef __cplusplus
+}
+#endif

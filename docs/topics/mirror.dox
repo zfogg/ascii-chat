@@ -1,0 +1,14 @@
+/**
+ * @defgroup mirror Mirror Mode
+ * @ingroup module_client
+ * @brief Local media capture, ASCII rendering, and interactive preview.
+ *
+ * The `mirror` mode previews camera, file, URL, or synthetic input locally.
+ * Its entry point configures the @ref session "shared session" capture and
+ * display lifecycle and the @ref video "video rendering pipeline". The native
+ * mode and the @ref wasm_bindings "Browser WASM Bindings" expose separate entry
+ * points for the same rendering work.
+ *
+ * See @ref md_docs_2live-media-input to change the source during a session and
+ * @ref md_docs_2recording for saving session output.
+ */

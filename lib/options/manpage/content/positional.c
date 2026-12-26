@@ -1,13 +1,18 @@
 /**
- * @file positional.c
- * @brief POSITIONAL ARGUMENTS section generator for man pages
+ * @file
  * @ingroup options_manpage
+ * @brief POSITIONAL ARGUMENTS section generator for man pages
  */
 
-#include <ascii-chat/options/manpage/content/positional.h>
-#include <ascii-chat/log/log.h>
+/**
+ * @weakgroup options_manpage
+ * @{
+ */
+
 #include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/manpage.h>
+#include <ascii-chat/options/manpage/content/positional.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,8 +29,10 @@ char *manpage_content_generate_positional(const options_config_t *config) {
     size_t buffer_capacity = 256;
     char *buffer = SAFE_MALLOC(buffer_capacity, char *);
     size_t offset = 0;
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".PP\nNo positional arguments for this mode.\n");
-    log_debug("Generated POSITIONAL ARGUMENTS section (fallback - no args found)");
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                            ".PP\nNo positional arguments for this mode.\n");
+    log_debug(
+        "Generated POSITIONAL ARGUMENTS section (fallback - no args found)");
     return buffer;
   }
 
@@ -44,26 +51,35 @@ char *manpage_content_generate_positional(const options_config_t *config) {
     }
 
     offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".TP\n");
-    offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B %s\n", pos_arg->name);
+    offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                            ".B %s\n", pos_arg->name);
 
     if (pos_arg->help_text) {
-      offset +=
-          safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n", escape_groff_special(pos_arg->help_text));
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n",
+                              escape_groff_special(pos_arg->help_text));
     }
 
     // Add examples if present
     if (pos_arg->num_examples > 0) {
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".RS\n");
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".B Examples:\n");
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".RS\n");
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".nf\n");
+      offset +=
+          safe_snprintf(buffer + offset, buffer_capacity - offset, ".RS\n");
+      offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
+                              ".B Examples:\n");
+      offset +=
+          safe_snprintf(buffer + offset, buffer_capacity - offset, ".RS\n");
+      offset +=
+          safe_snprintf(buffer + offset, buffer_capacity - offset, ".nf\n");
       for (size_t j = 0; j < pos_arg->num_examples; j++) {
-        offset += safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n",
-                                escape_groff_special(pos_arg->examples[j]));
+        offset +=
+            safe_snprintf(buffer + offset, buffer_capacity - offset, "%s\n",
+                          escape_groff_special(pos_arg->examples[j]));
       }
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".fi\n");
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".RE\n");
-      offset += safe_snprintf(buffer + offset, buffer_capacity - offset, ".RE\n");
+      offset +=
+          safe_snprintf(buffer + offset, buffer_capacity - offset, ".fi\n");
+      offset +=
+          safe_snprintf(buffer + offset, buffer_capacity - offset, ".RE\n");
+      offset +=
+          safe_snprintf(buffer + offset, buffer_capacity - offset, ".RE\n");
     }
   }
 
@@ -76,3 +92,5 @@ void manpage_content_free_positional(char *content) {
     SAFE_FREE(content);
   }
 }
+
+/** @} */

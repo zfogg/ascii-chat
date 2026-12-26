@@ -1,3 +1,5 @@
+import { service } from "@ascii-chat/shared/service";
+
 interface Breadcrumb {
   name: string;
   path: string;
@@ -20,7 +22,7 @@ export function setBreadcrumbSchema(breadcrumbs: Breadcrumb[]): void {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: `https://ascii-chat.com${item.path}`,
+      item: new URL(item.path, service.projectHomepage).href,
     })),
   };
 

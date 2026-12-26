@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>registry.h(3)</title>
   </head>
@@ -126,8 +126,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Central registry of all command-line options with mode applicability.
@@ -141,8 +140,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Architecture_Overview">
             <a class="permalink" href="#Architecture_Overview"
-              >Architecture Overview</a
-            >
+            >Architecture Overview</a>
           </h2>
           <p class="Pp">
             The registry is the <b>single source of truth</b> for option
@@ -150,18 +148,14 @@
           </p>
           <ul class="Bl-bullet">
             <li>
-              <b>Builder</b> (<b>builder.h</b
-              ><b
-                >): Use builder to construct custom option configurations,
-                populated from the registry via </b
-              ><b>options_registry_add_all_to_builder()</b><b>.</b>
+              <b>Builder</b> (<b>builder.h</b><b>): Use builder to construct
+                custom option configurations, populated from the registry via
+              </b><b>options_registry_add_all_to_builder()</b><b>.</b>
             </li>
             <li>
-              <b>RCU Thread-Safety</b> (<b>rcu.h</b
-              ><b
-                >): Registered options are parsed and published to RCU for
-                lock-free thread-safe access via </b
-              ><b>GET_OPTION()</b><b> macro.</b>
+              <b>RCU Thread-Safety</b> (<b>rcu.h</b><b>): Registered options are
+                parsed and published to RCU for lock-free thread-safe access via
+              </b><b>GET_OPTION()</b><b> macro.</b>
             </li>
             <li>
               <b>Options System</b> (options.h): The unified parsing system uses
@@ -203,13 +197,13 @@
         <section class="Ss">
           <h2 class="Ss" id="Registry_Structure">
             <a class="permalink" href="#Registry_Structure"
-              >Registry Structure</a
-            >
+            >Registry Structure</a>
           </h2>
           <p class="Pp">
-            The registry is defined in <b>registry.c</b
-            ><b> as a static array of </b><b>option_descriptor_t</b
-            ><b> structures. Each descriptor includes complete metadata:</b>
+            The registry is defined in <b>registry.c</b><b>
+              as a static array of
+            </b><b>option_descriptor_t</b><b>
+              structures. Each descriptor includes complete metadata:</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Identification</b>:</p>
@@ -270,8 +264,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Mode_Bitmask_System">
             <a class="permalink" href="#Mode_Bitmask_System"
-              >Mode Bitmask System</a
-            >
+            >Mode Bitmask System</a>
           </h2>
           <p class="Pp">
             Each option includes a mode_bitmask that controls where it appears:
@@ -280,30 +273,24 @@
           <p class="Pp"><b>Mode Bitmask Values</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>OPTION_MODE_BINARY</b
-              ><b
-                >: Parsed before mode detection (--help, --version, --log-file,
-                --log-level)</b
-              >
+              <b>OPTION_MODE_BINARY</b><b>: Parsed before mode detection
+                (--help, --version, --log-file, --log-level)</b>
             </li>
             <li>
-              <b>OPTION_MODE_SERVER</b
-              ><b
-                >: Server-only options (--max-clients, --discovery-service,
-                etc.)</b
-              >
+              <b>OPTION_MODE_SERVER</b><b>: Server-only options (--max-clients,
+                --discovery-service, etc.)</b>
             </li>
             <li>
-              <b>OPTION_MODE_CLIENT</b
-              ><b>: Client-only options (--color, --audio, --snapshot, etc.)</b>
+              <b>OPTION_MODE_CLIENT</b><b>: Client-only options (--color,
+                --audio, --snapshot, etc.)</b>
             </li>
             <li>
-              <b>OPTION_MODE_MIRROR</b
-              ><b>: Mirror mode options (local webcam preview)</b>
+              <b>OPTION_MODE_MIRROR</b><b>: Mirror mode options (local webcam
+                preview)</b>
             </li>
             <li>
-              <b>OPTION_MODE_DISCOVERY_SVC</b
-              ><b>: Discovery service (ACDS) options</b>
+              <b>OPTION_MODE_DISCOVERY_SVC</b><b>: Discovery service (ACDS)
+                options</b>
             </li>
             <li><b>OPTION_MODE_ALL</b><b>: Available in all modes</b></li>
           </ul>
@@ -380,8 +367,7 @@ if (meta &amp;&amp; meta-&gt;input_type == OPTION_INPUT_ENUM) {
         <section class="Ss">
           <h2 class="Ss" id="Adding_New_Options_to_Registry">
             <a class="permalink" href="#Adding_New_Options_to_Registry"
-              >Adding New Options to Registry</a
-            >
+            >Adding New Options to Registry</a>
           </h2>
           <p class="Pp">To add a new option to the registry:</p>
           <p class="Pp"></p>
@@ -448,64 +434,62 @@ if (meta &amp;&amp; meta-&gt;input_type == OPTION_INPUT_ENUM) {
         <section class="Ss">
           <h2 class="Ss" id="Registry_Lookup_Functions">
             <a class="permalink" href="#Registry_Lookup_Functions"
-              >Registry Lookup Functions</a
-            >
+            >Registry Lookup Functions</a>
           </h2>
           <p class="Pp"><b>Core Functions</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>options_registry_add_all_to_builder()</b
-              ><b>: Populate builder with all registry options</b>
+              <b>options_registry_add_all_to_builder()</b><b>: Populate builder
+                with all registry options</b>
             </li>
             <li>
-              <b>options_registry_find_by_name()</b
-              ><b>: Find option by long name (e.g., &quot;port&quot;)</b>
+              <b>options_registry_find_by_name()</b><b>: Find option by long
+                name (e.g., &quot;port&quot;)</b>
             </li>
             <li>
-              <b>options_registry_find_by_short()</b
-              ><b>: Find option by short name (e.g., 'p')</b>
+              <b>options_registry_find_by_short()</b><b>: Find option by short
+                name (e.g., 'p')</b>
             </li>
             <li>
-              <b>options_registry_get_for_mode()</b
-              ><b>: Get all options for a specific mode</b>
+              <b>options_registry_get_for_mode()</b><b>: Get all options for a
+                specific mode</b>
             </li>
             <li>
-              <b>options_registry_get_binary_options()</b
-              ><b>: Get all binary-level options</b>
+              <b>options_registry_get_binary_options()</b><b>: Get all
+                binary-level options</b>
             </li>
             <li>
-              <b>options_registry_get_for_display()</b
-              ><b>: Get options filtered for help/completions display</b>
+              <b>options_registry_get_for_display()</b><b>: Get options filtered
+                for help/completions display</b>
             </li>
           </ul>
           <p class="Pp"><b>Completion Metadata Functions</b> (Phase 3):</p>
           <ul class="Bl-bullet">
             <li>
-              <b>options_registry_get_metadata()</b
-              ><b>: Get complete metadata for option</b>
+              <b>options_registry_get_metadata()</b><b>: Get complete metadata
+                for option</b>
             </li>
             <li>
-              <b>options_registry_get_enum_values()</b
-              ><b>: Get enum values and descriptions</b>
+              <b>options_registry_get_enum_values()</b><b>: Get enum values and
+                descriptions</b>
             </li>
             <li>
-              <b>options_registry_get_numeric_range()</b
-              ><b>: Get numeric min/max/step</b>
+              <b>options_registry_get_numeric_range()</b><b>: Get numeric
+                min/max/step</b>
             </li>
             <li>
               <b>options_registry_get_examples()</b><b>: Get example values</b>
             </li>
             <li>
-              <b>options_registry_get_input_type()</b
-              ><b>: Get input type hint</b>
+              <b>options_registry_get_input_type()</b><b>: Get input type
+                hint</b>
             </li>
           </ul>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="RCU_Thread-Safety_Integration">
             <a class="permalink" href="#RCU_Thread-Safety_Integration"
-              >RCU Thread-Safety Integration</a
-            >
+            >RCU Thread-Safety Integration</a>
           </h2>
           <p class="Pp">
             After registry options are parsed through the builder, they're
@@ -550,14 +534,12 @@ options_state_set(&amp;opts);
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> options_registry_add_all_to_builder (<b
-              >options_builder_t</b
-            >
+            >options_builder_t</b>
             * builder)
           </h2>
           <p class="Pp">
@@ -902,9 +884,8 @@ options_state_set(&amp;opts);
             <a
               class="permalink"
               href="#const_char_**_options_registry_get_enum_values_(const_char_*_option_name,_const_char_***_descriptions,_size_t_*_count)"
-              >const char ** options_registry_get_enum_values (const char *
-              option_name, const char *** descriptions, size_t * count)</a
-            >
+            >const char ** options_registry_get_enum_values (const char *
+              option_name, const char *** descriptions, size_t * count)</a>
           </h2>
           <p class="Pp">
             Get enum values for an option. Retrieves enum values and
@@ -997,9 +978,8 @@ if (values) {
             <a
               class="permalink"
               href="#const_char_**_options_registry_get_examples_(const_char_*_option_name,_size_t_*_count)"
-              >const char ** options_registry_get_examples (const char *
-              option_name, size_t * count)</a
-            >
+            >const char ** options_registry_get_examples (const char *
+              option_name, size_t * count)</a>
           </h2>
           <p class="Pp">
             Get example values for an option. Retrieves example values or
@@ -1168,8 +1148,7 @@ if (values) {
         <section class="Ss">
           <h2 class="Ss">
             const <b>option_descriptor_t</b> * options_registry_get_for_mode (<b
-              >asciichat_mode_t</b
-            >
+            >asciichat_mode_t</b>
             mode, size_t * num_options)
           </h2>
           <p class="Pp">

@@ -4,10 +4,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const [url = "http://127.0.0.1:3000", directory] = process.argv.slice(2);
-if (!directory)
+if (!directory) {
   throw new Error(
     "Usage: node tests/wasm/audio-processor.mjs URL FIXTURE_DIRECTORY",
   );
+}
 const floats = (name) => {
   const bytes = readFileSync(resolve(directory, name));
   return Array.from(
@@ -25,8 +26,9 @@ try {
         locateFile: (file) => new URL(`/wasm/${file}`, location.origin).href,
       });
       const processor = new module.AudioProcessorBinding(48000, false, 960, 1);
-      if (!processor.valid())
+      if (!processor.valid()) {
         throw new Error("Shared audio processor initialization failed");
+      }
       try {
         const blocks = [128, 960, 13, 1, 127];
         let position = 0,
@@ -41,17 +43,20 @@ try {
             input.slice(position, position + count),
           );
           const output = new Float32Array(count);
-          if (processor.process(samples, output) !== 0)
+          if (processor.process(samples, output) !== 0) {
             throw new Error("Shared WASM processing failed");
-          for (let i = 0; i < count; ++i)
+          }
+          for (let i = 0; i < count; ++i) {
             maxError = Math.max(
               maxError,
               Math.abs(output[i] - expected[position + i]),
             );
+          }
           position += count;
         }
-        if (!Number.isFinite(maxError) || maxError > 0.00002)
+        if (!Number.isFinite(maxError) || maxError > 0.00002) {
           throw new Error(`Native/WASM PCM mismatch: ${maxError}`);
+        }
         return { samples: position, maxAbsoluteError: maxError };
       } finally {
         processor.delete();

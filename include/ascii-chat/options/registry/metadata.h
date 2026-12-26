@@ -1,13 +1,22 @@
 /**
- * @file metadata.h
- * @brief Extern declarations for shared metadata arrays
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Extern declarations for shared metadata arrays
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
  */
 
 #pragma once
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // Log level metadata
 extern const char *g_log_level_values[];
@@ -70,3 +79,14 @@ extern const char *g_speakers_examples[];
 extern const char *g_seek_examples[];
 
 extern const char *g_completion_shell_values[];
+extern const char *renderer_values[];
+extern const int renderer_integers[];
+extern const char *renderer_descriptions[];
+extern const char *pattern_values[];
+extern const char *g_mcp_transport_values[];
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

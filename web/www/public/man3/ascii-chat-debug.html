@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>debug(3)</title>
   </head>
@@ -98,16 +98,14 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           This module provides memory allocation wrappers that track all heap
-          allocations for debugging and leak detection. When <b>DEBUG_MEMORY</b
-          ><b> is defined and </b>NDEBUG<b>
+          allocations for debugging and leak detection. When <b
+          >DEBUG_MEMORY</b><b> is defined and </b>NDEBUG<b>
             is not set, all allocations are recorded in a linked list with
-            source location metadata.</b
-          >
+            source location metadata.</b>
         </p>
         <p class="Pp"></p>
         <section class="Ss">
@@ -154,11 +152,9 @@
 #define TRACKED_FREE(ptr)    debug_free(ptr, __FILE__, __LINE__)
 </pre>
           <p class="Pp">
-            At program exit, call <b>debug_memory_report()</b
-            ><b>
+            At program exit, call <b>debug_memory_report()</b><b>
               to print memory statistics and any outstanding (leaked)
-              allocations.</b
-            >
+              allocations.</b>
           </p>
           <p class="Pp"></p>
         </section>
@@ -168,21 +164,18 @@
           </h2>
           <ul class="Bl-bullet">
             <li>
-              <b>Full tracking</b> (<b>DEBUG_MEMORY</b
-              ><b>
+              <b>Full tracking</b> (<b>DEBUG_MEMORY</b><b>
                 + debug build): Full allocation tracking with linked list,
-                atomic statistics, and mutex protection</b
-              >
+                atomic statistics, and mutex protection</b>
             </li>
             <li>
-              <b>Passthrough</b> (<b>DEBUG_MEMORY</b><b> + </b>NDEBUG<b
-                >): Functions become thin wrappers around standard allocators
-                with no tracking overhead</b
-              >
+              <b>Passthrough</b> (<b>DEBUG_MEMORY</b><b> + </b>NDEBUG<b>):
+                Functions become thin wrappers around standard allocators with
+                no tracking overhead</b>
             </li>
             <li>
-              <b>Disabled</b> (no <b>DEBUG_MEMORY</b
-              ><b>): Header provides no declarations</b>
+              <b>Disabled</b> (no <b>DEBUG_MEMORY</b><b>): Header provides no
+                declarations</b>
             </li>
           </ul>
           <p class="Pp"><b>See also</b></p>
@@ -194,14 +187,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_debug_memory_ensure_init_(void_)">
             <a class="permalink" href="#void_debug_memory_ensure_init_(void_)"
-              >void debug_memory_ensure_init (void )</a
-            >
+            >void debug_memory_ensure_init (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/memory.h</b>&gt;<b></b>

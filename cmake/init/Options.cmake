@@ -9,10 +9,11 @@
 #
 # Outputs:
 #   - USE_MIMALLOC option configured based on build type and musl
-#   - USE_CCACHE disabled for musl builds
+#   - USE_CCACHE remains available for musl builds
 # =============================================================================
 
-# Option to use mimalloc (must be defined early so build type flags can check it)
+# Option to use mimalloc (must be defined early so build type flags can check
+# it)
 # =============================================================================
 # mimalloc Configuration
 # =============================================================================
@@ -32,29 +33,42 @@
 #   - musl only:         ~55 FPS
 #
 if(USE_MUSL)
-    # musl + mimalloc with MI_OVERRIDE=OFF (explicit mi_malloc/mi_free calls)
-    if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-        option(USE_MIMALLOC "Use mimalloc with musl for optimal performance (MI_OVERRIDE=OFF)" ON)
-        if(USE_MIMALLOC)
-            message(STATUS "${BoldGreen}mimalloc${ColorReset} enabled for musl build (MI_OVERRIDE=OFF, MI_LOCAL_DYNAMIC_TLS=ON)")
-        endif()
-    else()
-        set(USE_MIMALLOC OFF CACHE BOOL "Use mimalloc with musl (disabled for Debug/Dev)" FORCE)
-        message(STATUS "${BoldYellow}mimalloc${ColorReset} disabled for musl Debug/Dev build - using musl's allocator")
+  # musl + mimalloc with MI_OVERRIDE=OFF (explicit mi_malloc/mi_free calls)
+  if(CMAKE_BUILD_TYPE STREQUAL "Release"
+     OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+    option(
+      USE_MIMALLOC
+      "Use mimalloc with musl for optimal performance (MI_OVERRIDE=OFF)" ON)
+    if(USE_MIMALLOC)
+      message(
+        STATUS
+          "${BoldGreen}mimalloc${ColorReset} enabled for musl build (MI_OVERRIDE=OFF, MI_LOCAL_DYNAMIC_TLS=ON)"
+      )
     endif()
+  else()
+    set(USE_MIMALLOC OFF
+        CACHE BOOL "Use mimalloc with musl (disabled for Debug/Dev)" FORCE)
+    message(
+      STATUS
+        "${BoldYellow}mimalloc${ColorReset} disabled for musl Debug/Dev build - using musl's allocator"
+    )
+  endif()
 elseif(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "Dev")
-    # Debug/Dev: disable mimalloc for better debugging experience
-    set(USE_MIMALLOC OFF CACHE BOOL "Use mimalloc high-performance allocator (disabled for Debug/Dev)" FORCE)
+  # Debug/Dev: disable mimalloc for better debugging experience
+  set(USE_MIMALLOC OFF
+      CACHE
+        BOOL "Use mimalloc high-performance allocator (disabled for Debug/Dev)"
+        FORCE)
 else()
-    # Release/RelWithDebInfo on non-musl (macOS, Windows, glibc Linux)
-    option(USE_MIMALLOC "Use mimalloc high-performance allocator (MI_OVERRIDE=ON)" ON)
+  # Release/RelWithDebInfo on non-musl (macOS, Windows, glibc Linux)
+  option(USE_MIMALLOC "Use mimalloc high-performance allocator (MI_OVERRIDE=ON)"
+         ON)
 endif()
 
 # musl builds configuration
 if(USE_MUSL)
-    set(USE_CCACHE OFF CACHE BOOL "Disable ccache when using musl" FORCE)
-    # Note: Sanitizers are automatically disabled for musl+mimalloc builds
-    # in configure_sanitizers() - no need to change build type
+  # Note: Sanitizers are automatically disabled for musl+mimalloc builds
+  # in configure_sanitizers() - no need to change build type
 endif()
 
 # =============================================================================
@@ -80,33 +94,40 @@ endif()
 
 # Auto-detect vcpkg toolchain (loaded via preset or command line)
 if(DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg")
-    set(_vcpkg_toolchain_detected TRUE)
+  set(_vcpkg_toolchain_detected TRUE)
 else()
-    set(_vcpkg_toolchain_detected FALSE)
+  set(_vcpkg_toolchain_detected FALSE)
 endif()
 
 if(USE_MUSL)
-    # musl builds always use source dependencies
-    option(USE_VCPKG "Use vcpkg for dependency management (disabled for musl)" OFF)
+  # musl builds always use source dependencies
+  option(
+    USE_VCPKG "Use vcpkg for dependency management (disabled for musl)" OFF)
 elseif(_vcpkg_toolchain_detected)
-    # vcpkg toolchain detected - auto-enable
-    option(USE_VCPKG "Use vcpkg for dependency management" ON)
+  # vcpkg toolchain detected - auto-enable
+  option(USE_VCPKG "Use vcpkg for dependency management" ON)
 elseif(WIN32)
-    # Windows defaults to vcpkg
-    option(USE_VCPKG "Use vcpkg for dependency management" ON)
+  # Windows defaults to vcpkg
+  option(USE_VCPKG "Use vcpkg for dependency management" ON)
 else()
-    # Unix/macOS defaults to pkg-config/Homebrew
-    option(USE_VCPKG "Use vcpkg for dependency management" OFF)
+  # Unix/macOS defaults to pkg-config/Homebrew
+  option(USE_VCPKG "Use vcpkg for dependency management" OFF)
 endif()
 
 if(USE_VCPKG)
-    message(STATUS "${BoldGreen}vcpkg${ColorReset} package manager enabled")
+  message(STATUS "${BoldGreen}vcpkg${ColorReset} package manager enabled")
 else()
-    if(WIN32)
-        message(STATUS "${BoldYellow}vcpkg${ColorReset} disabled - dependency resolution may fail on Windows")
-    else()
-        message(STATUS "${BoldBlue}vcpkg${ColorReset} disabled - using pkg-config/Homebrew for dependencies")
-    endif()
+  if(WIN32)
+    message(
+      STATUS
+        "${BoldYellow}vcpkg${ColorReset} disabled - dependency resolution may fail on Windows"
+    )
+  else()
+    message(
+      STATUS
+        "${BoldBlue}vcpkg${ColorReset} disabled - using pkg-config/Homebrew for dependencies"
+    )
+  endif()
 endif()
 
 # =============================================================================
@@ -119,31 +140,67 @@ endif()
 # Default: OFF (GitHub releases use static linking for portability)
 # Homebrew: ON (link against Homebrew's shared libraries)
 #
-option(ASCIICHAT_SHARED_DEPS "Link against shared libraries instead of static (for Homebrew builds)" OFF)
-option(ASCIICHAT_BUILD_DEPS_FROM_SOURCE "Build converted dependencies from upstream sources instead of installed packages" OFF)
-option(ASCIICHAT_INSTALLED_BY_HOMEBREW "Build package-managed update behavior for Homebrew" OFF)
-option(ASCIICHAT_INSTALLED_BY_SCOOP "Build package-managed update behavior for Scoop" OFF)
-option(ASCIICHAT_INSTALLED_BY_AUR "Build package-managed update behavior for an Arch AUR helper" OFF)
+set(_asciichat_shared_deps_default OFF)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "Dev")
+  set(_asciichat_shared_deps_default ON)
+endif()
+option(
+  BUILD_SHARED_LIBS
+  "Build and link shared libraries instead of static libraries"
+  ${_asciichat_shared_deps_default})
+unset(_asciichat_shared_deps_default)
+option(
+  ASCIICHAT_BUILD_DEPS_FROM_SOURCE
+  "Build converted dependencies from upstream sources instead of installed packages"
+  OFF)
+option(ASCIICHAT_INSTALLED_BY_HOMEBREW
+       "Build package-managed update behavior for Homebrew" OFF)
+option(ASCIICHAT_INSTALLED_BY_SCOOP
+       "Build package-managed update behavior for Scoop" OFF)
+option(ASCIICHAT_INSTALLED_BY_AUR
+       "Build package-managed update behavior for an Arch AUR helper" OFF)
 
 # Release tuning controls
-set(ASCIICHAT_RELEASE_CPU_TUNE "portable" CACHE STRING "CPU tuning profile for Release builds (portable, native, x86-64-v2, x86-64-v3, custom)")
-set_property(CACHE ASCIICHAT_RELEASE_CPU_TUNE PROPERTY STRINGS "portable;x86-64-v2;x86-64-v3;native;custom")
-set(ASCIICHAT_RELEASE_CPU_CUSTOM_FLAGS "" CACHE STRING "Custom CPU compiler flags for Release builds (used when ASCIICHAT_RELEASE_CPU_TUNE=custom)")
-option(ASCIICHAT_RELEASE_ENABLE_FAST_MATH "Enable aggressive fast-math optimizations in Release builds" OFF)
-option(ASCIICHAT_RELEASE_KEEP_FRAME_POINTERS "Preserve frame pointers in Release builds for better diagnostics" ON)
+set(ASCIICHAT_RELEASE_CPU_TUNE "portable"
+    CACHE
+      STRING
+      "CPU tuning profile for Release builds (portable, native, x86-64-v2, x86-64-v3, custom)"
+)
+set_property(
+  CACHE ASCIICHAT_RELEASE_CPU_TUNE
+  PROPERTY STRINGS "portable;x86-64-v2;x86-64-v3;native;custom")
+set(ASCIICHAT_RELEASE_CPU_CUSTOM_FLAGS ""
+    CACHE
+      STRING
+      "Custom CPU compiler flags for Release builds (used when ASCIICHAT_RELEASE_CPU_TUNE=custom)"
+)
+option(ASCIICHAT_RELEASE_ENABLE_FAST_MATH
+       "Enable aggressive fast-math optimizations in Release builds" OFF)
+option(ASCIICHAT_RELEASE_KEEP_FRAME_POINTERS
+       "Preserve frame pointers in Release builds for better diagnostics" ON)
 
-# Enable analyzers by default for Release builds only (expensive for Debug incremental builds)
-if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-    option(ASCIICHAT_ENABLE_ANALYZERS "Run clang-tidy and cppcheck during builds" ON)
+# Static analysis is a developer-time Debug check.  Release builds must not
+# invoke clang-tidy/cppcheck as part of every compilation.
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  option(ASCIICHAT_ENABLE_ANALYZERS "Run clang-tidy and cppcheck during builds"
+         ON)
 else()
-    option(ASCIICHAT_ENABLE_ANALYZERS "Run clang-tidy and cppcheck during builds" OFF)
+  set(ASCIICHAT_ENABLE_ANALYZERS OFF
+      CACHE BOOL "Run clang-tidy and cppcheck during builds" FORCE)
 endif()
-set(ASCIICHAT_CLANG_TIDY "" CACHE STRING "Override clang-tidy executable (leave empty for auto-detect)")
-set(ASCIICHAT_CPPCHECK "" CACHE STRING "Override cppcheck executable (leave empty for auto-detect)")
+set(ASCIICHAT_CLANG_TIDY ""
+    CACHE STRING "Override clang-tidy executable (leave empty for auto-detect)")
+set(ASCIICHAT_CPPCHECK ""
+    CACHE STRING "Override cppcheck executable (leave empty for auto-detect)")
 
-option(ASCIICHAT_ENABLE_UNITY_BUILDS "Enable unity builds (batch compilation) for faster rebuilds" OFF)
-option(ASCIICHAT_ENABLE_CTEST_DASHBOARD "Configure CTest dashboards (include(CTest))" OFF)
-option(ASCIICHAT_FORMAT_ONLY "Configure only the source-formatting target without project dependencies" OFF)
+option(ASCIICHAT_ENABLE_UNITY_BUILDS
+       "Enable unity builds (batch compilation) for faster rebuilds" OFF)
+option(ASCIICHAT_ENABLE_CTEST_DASHBOARD
+       "Configure CTest dashboards (include(CTest))" OFF)
+option(
+  ASCIICHAT_FORMAT_ONLY
+  "Configure only the source-formatting target without project dependencies" OFF
+)
 
 # =============================================================================
 # Web Build Configuration
@@ -153,7 +210,19 @@ option(ASCIICHAT_FORMAT_ONLY "Configure only the source-formatting target withou
 # Default: OFF (web components are optional)
 # When ON: src/web/ is added as a CMake subdirectory
 #
-option(BUILD_WEB "Build web components (WASM, browser targets)" OFF)
+include(CMakeDependentOption)
+
+# BUILD_WEB is a separate Emscripten configure, so require both compiler
+# drivers to be discoverable on PATH before exposing the option as enabled.
+find_program(ASCIICHAT_EMCC_EXECUTABLE NAMES emcc emcc.bat)
+find_program(ASCIICHAT_EMXX_EXECUTABLE NAMES em++ em++.bat)
+set(ASCIICHAT_EMSCRIPTEN_ON_PATH FALSE)
+if(ASCIICHAT_EMCC_EXECUTABLE AND ASCIICHAT_EMXX_EXECUTABLE)
+  set(ASCIICHAT_EMSCRIPTEN_ON_PATH TRUE)
+endif()
+
+cmake_dependent_option(BUILD_WEB "Build web components (WASM, browser targets)"
+                       OFF "ASCIICHAT_EMSCRIPTEN_ON_PATH" OFF)
 
 # =============================================================================
 # Executable Build Configuration
@@ -165,6 +234,6 @@ option(BUILD_WEB "Build web components (WASM, browser targets)" OFF)
 #
 # Note: iOS.cmake sets BUILD_EXECUTABLES=OFF for iOS builds
 if(NOT DEFINED BUILD_EXECUTABLES)
-    option(BUILD_EXECUTABLES "Build command-line executables" ON)
+  option(BUILD_EXECUTABLES "Build command-line executables" ON)
 endif()
 

@@ -13,8 +13,7 @@ export default function PerformanceTipsSection() {
           </Heading>
           <p className="text-gray-400 text-sm">
             Reduce <code className="code-inline">--fps</code> and use lower
-            <code className="code-inline">--color-mode</code> on slow
-            connections. Mono rendering is fastest.
+            <code className="code-inline">--color-mode</code> on slow connections. Mono rendering is fastest.
           </p>
         </div>
         <div className="card-standard accent-purple">
@@ -22,8 +21,8 @@ export default function PerformanceTipsSection() {
             Bandwidth Usage
           </Heading>
           <p className="text-gray-400 text-sm">
-            Typical usage: monochrome at 10 fps ≈ 10-20 Kbps, truecolor at 30
-            fps ≈ 200-500 Kbps. Add audio for +50-100 Kbps.
+            Typical usage: monochrome at 10 fps ≈ 10-20 Kbps, truecolor at 30 fps ≈ 200-500 Kbps. Add audio for +50-100
+            Kbps.
           </p>
         </div>
         <div className="card-standard accent-green">
@@ -31,8 +30,8 @@ export default function PerformanceTipsSection() {
             CPU Usage
           </Heading>
           <p className="text-gray-400 text-sm">
-            SIMD-accelerated ASCII conversion (1-4x speedup). Smaller output
-            dimensions = lower CPU. Run on weak hardware with
+            SIMD-accelerated ASCII conversion (1-4x speedup). Smaller output dimensions = lower CPU. Run on weak
+            hardware with
             <code className="code-inline">--width 80 --height 24</code>.
           </p>
         </div>

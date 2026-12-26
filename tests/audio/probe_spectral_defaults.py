@@ -3,7 +3,18 @@
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 
@@ -47,7 +58,12 @@ with tempfile.TemporaryDirectory() as directory:
     previous = Path.cwd()
     os.chdir(directory)
     assert lib.asciichat_shared_init(None, False, False) == 0
-    args = [b"ascii-chat", b"client", b"--audio-spectral-gate=false"]
+    args = [
+        b"ascii-chat",
+        b"client",
+        b"--audio-spectral-gate=false",
+        b"--reduce-noise=false",
+    ]
     if case == "test":
         args += [b"--test-audio"]
     elif case == "disabled":

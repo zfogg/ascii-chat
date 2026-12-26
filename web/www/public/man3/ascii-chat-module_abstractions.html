@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>module_abstractions(3)</title>
   </head>
@@ -74,8 +74,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F50C; Cross-platform abstraction for threading, sockets, and
@@ -115,8 +114,10 @@
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_does_the_platform_layer_abstract?">
-            <a class="permalink" href="#What_does_the_platform_layer_abstract?"
-              >What does the platform layer abstract?
+            <a
+              class="permalink"
+              href="#What_does_the_platform_layer_abstract?"
+            >What does the platform layer abstract?
             </a>
           </h2>
           <ul class="Bl-bullet">
@@ -171,8 +172,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Complete_Isolation">
             <a class="permalink" href="#Complete_Isolation"
-              >Complete Isolation</a
-            >
+            >Complete Isolation</a>
           </h2>
           <p class="Pp">
             <b>Principle</b>: Platform-specific code is 100% isolated in
@@ -225,8 +225,7 @@ acthread_create(&amp;thread, thread_func, arg);
         <section class="Ss">
           <h2 class="Ss" id="Zero_Overhead_in_Release_Builds">
             <a class="permalink" href="#Zero_Overhead_in_Release_Builds"
-              >Zero Overhead in Release Builds</a
-            >
+            >Zero Overhead in Release Builds</a>
           </h2>
           <p class="Pp">
             <b>Principle</b>: Abstraction should add zero runtime cost in
@@ -258,8 +257,7 @@ mutex_lock(&amp;my_mutex);
         <section class="Ss">
           <h2 class="Ss" id="Optional_Debug_Support">
             <a class="permalink" href="#Optional_Debug_Support"
-              >Optional Debug Support</a
-            >
+            >Optional Debug Support</a>
           </h2>
           <p class="Pp">
             <b>Principle</b>: Enable extensive debugging without affecting
@@ -286,8 +284,7 @@ mutex_lock(&amp;my_mutex);
         <section class="Ss">
           <h2 class="Ss" id="POSIX-First_API_Design">
             <a class="permalink" href="#POSIX-First_API_Design"
-              >POSIX-First API Design</a
-            >
+            >POSIX-First API Design</a>
           </h2>
           <p class="Pp">
             <b>Principle</b>: Use POSIX semantics as the baseline, adapt Windows
@@ -338,8 +335,7 @@ int mutex_lock(mutex_t *mutex) {
         <section class="Ss">
           <h2 class="Ss" id="Strong_Type_Safety">
             <a class="permalink" href="#Strong_Type_Safety"
-              >Strong Type Safety</a
-            >
+            >Strong Type Safety</a>
           </h2>
           <p class="Pp">
             <b>Principle</b>: Use distinct types to prevent platform-specific
@@ -416,8 +412,7 @@ void critical_function() {
         <section class="Ss">
           <h2 class="Ss" id="Consistent_Semantics">
             <a class="permalink" href="#Consistent_Semantics"
-              >Consistent Semantics</a
-            >
+            >Consistent Semantics</a>
           </h2>
           <p class="Pp">
             <b>Principle</b>: The platform layer normalizes differences that
@@ -427,12 +422,12 @@ void critical_function() {
           <p class="Pp">What gets normalized:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>Type unification</b>: Socket handles are <b>socket_t</b
-              ><b> everywhere</b>
+              <b>Type unification</b>: Socket handles are <b>socket_t</b><b>
+                everywhere</b>
             </li>
             <li>
-              <b>Error code normalization</b>: Error codes use <b>errno</b
-              ><b> convention everywhere</b>
+              <b>Error code normalization</b>: Error codes use <b>errno</b><b>
+                convention everywhere</b>
             </li>
             <li>
               <b>Function signature normalization</b>: Thread functions use
@@ -451,8 +446,7 @@ void critical_function() {
         <section class="Ss">
           <h2 class="Ss" id="Minimal_Abstraction_Surface">
             <a class="permalink" href="#Minimal_Abstraction_Surface"
-              >Minimal Abstraction Surface</a
-            >
+            >Minimal Abstraction Surface</a>
           </h2>
           <p class="Pp"><b>Principle</b>: Expose only what's needed.</p>
           <p class="Pp"></p>
@@ -501,8 +495,7 @@ void critical_function() {
         <section class="Ss">
           <h2 class="Ss" id="Three-Layer_Design">
             <a class="permalink" href="#Three-Layer_Design"
-              >Three-Layer Design</a
-            >
+            >Three-Layer Design</a>
           </h2>
           <p class="Pp"><b>Layer 1: Header Definition</b> (lib/platform/*.h)</p>
           <ul class="Bl-bullet">
@@ -540,8 +533,7 @@ void critical_function() {
         <section class="Ss">
           <h2 class="Ss" id="Directory_Structure">
             <a class="permalink" href="#Directory_Structure"
-              >Directory Structure</a
-            >
+            >Directory Structure</a>
           </h2>
           <pre>lib/platform/
 &#x251C;&#x2500;&#x2500; README.md              # Platform abstraction documentation
@@ -599,8 +591,7 @@ void critical_function() {
         <section class="Ss">
           <h2 class="Ss" id="Header_Organization">
             <a class="permalink" href="#Header_Organization"
-              >Header Organization</a
-            >
+            >Header Organization</a>
           </h2>
           <p class="Pp">
             Most application code only needs to include one header:
@@ -619,23 +610,21 @@ void critical_function() {
 #include &quot;platform/terminal.h&quot;  // Just terminal I/O
 </pre>
           <p class="Pp">
-            The <b>abstraction.h</b
-            ><b>
+            The <b>abstraction.h</b><b>
               header automatically includes all component headers, so you get
-              the complete platform abstraction API in one include.</b
-            >
+              the complete platform abstraction API in one include.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            <b>Important</b>: <b>platform/internal.h</b
-            ><b> is a private header that MUST only be included within the </b
-            >lib/platform/<b>
+            <b>Important</b>: <b>platform/internal.h</b><b>
+              is a private header that MUST only be included within the
+            </b>lib/platform/<b>
               directory. External code should never include it directly. All
-              public utilities are available through </b
-            >platform/util.h<b>, </b><b>platform/abstraction.h</b
-            ><b>, or specific component headers like </b><b>platform/socket.h</b
-            ><b>.</b>
+              public utilities are available through
+            </b>platform/util.h<b>, </b><b>platform/abstraction.h</b><b>, or
+              specific component headers like
+            </b><b>platform/socket.h</b><b>.</b>
           </div>
         </section>
       </section>
@@ -650,8 +639,7 @@ void critical_function() {
         <section class="Ss">
           <h2 class="Ss" id="Threading_(thread">
             <a class="permalink" href="#Threading_(thread"
-              >Threading (thread.h)</a
-            >
+            >Threading (thread.h)</a>
           </h2>
           <p class="Pp">
             Thread creation, joining, and management with timeout support.
@@ -816,8 +804,7 @@ void update_config(const char* key, const char* value) {
         <section class="Ss">
           <h2 class="Ss" id="Read-Write_Locks_(rwlock">
             <a class="permalink" href="#Read-Write_Locks_(rwlock"
-              >Read-Write Locks (rwlock.h)</a
-            >
+            >Read-Write Locks (rwlock.h)</a>
           </h2>
           <p class="Pp">
             Read-write locks allow multiple concurrent readers but only one
@@ -910,8 +897,8 @@ void add_client(client_t* client) {
               Windows SRWLocks don't distinguish between read/write unlock
             </li>
             <li>
-              Both <b>rwlock_rdunlock()</b><b> and </b><b>rwlock_wrunlock()</b
-              ><b> call </b>ReleaseSRWLock*()<b></b>
+              Both <b>rwlock_rdunlock()</b><b> and </b><b
+              >rwlock_wrunlock()</b><b> call </b>ReleaseSRWLock*()<b></b>
             </li>
             <li>Use the explicit unlock functions for code clarity anyway</li>
           </ul>
@@ -919,8 +906,7 @@ void add_client(client_t* client) {
         <section class="Ss">
           <h2 class="Ss" id="Condition_Variables_(cond">
             <a class="permalink" href="#Condition_Variables_(cond"
-              >Condition Variables (cond.h)</a
-            >
+            >Condition Variables (cond.h)</a>
           </h2>
           <p class="Pp">
             Condition variables enable threads to wait for specific conditions
@@ -1158,9 +1144,9 @@ if (ready &gt; 0) {
           <p class="Pp">Platform differences:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>Windows</b>: Requires <b>socket_init()</b
-              ><b> to initialize Winsock (done by </b><b>platform_init()</b
-              ><b>)</b>
+              <b>Windows</b>: Requires <b>socket_init()</b><b>
+                to initialize Winsock (done by
+              </b><b>platform_init()</b><b>)</b>
             </li>
             <li><b>POSIX</b>: No initialization needed</li>
             <li>
@@ -1171,8 +1157,7 @@ if (ready &gt; 0) {
         <section class="Ss">
           <h2 class="Ss" id="Terminal_I/O_(terminal">
             <a class="permalink" href="#Terminal_I/O_(terminal"
-              >Terminal I/O (terminal.h)</a
-            >
+            >Terminal I/O (terminal.h)</a>
           </h2>
           <p class="Pp">
             Terminal control, cursor manipulation, and capability detection.
@@ -1269,8 +1254,7 @@ terminal_reset();
         <section class="Ss">
           <h2 class="Ss" id="System_Functions_(system">
             <a class="permalink" href="#System_Functions_(system"
-              >System Functions (system.h)</a
-            >
+            >System Functions (system.h)</a>
           </h2>
           <p class="Pp">
             System-level operations: sleep, signals, crash handlers, process
@@ -1400,8 +1384,7 @@ platform_backtrace_symbols_free(symbols);
         <section class="Ss">
           <h2 class="Ss" id="String_Operations_(string">
             <a class="permalink" href="#String_Operations_(string"
-              >String Operations (string.h)</a
-            >
+            >String Operations (string.h)</a>
           </h2>
           <p class="Pp">
             Safe string handling that works consistently across platforms.
@@ -1518,8 +1501,7 @@ if (platform_fsync(fd) &lt; 0) {
         <section class="Ss">
           <h2 class="Ss" id="Filesystem_Operations_(filesystem">
             <a class="permalink" href="#Filesystem_Operations_(filesystem"
-              >Filesystem Operations (filesystem.h)</a
-            >
+            >Filesystem Operations (filesystem.h)</a>
           </h2>
           <p class="Pp">
             High-level cross-platform filesystem operations: directories, paths,
@@ -1735,8 +1717,7 @@ if (platform_validate_key_file_permissions(&quot;~/.ssh/id_ed25519&quot;) == ASC
         <section class="Ss">
           <h2 class="Ss" id="Why_Static_Initialization?">
             <a class="permalink" href="#Why_Static_Initialization?"
-              >Why Static Initialization?</a
-            >
+            >Why Static Initialization?</a>
           </h2>
           <p class="Pp">Traditional approach (error-prone):</p>
           <p class="Pp"></p>
@@ -1847,8 +1828,7 @@ int static_mutex_lock(static_mutex_t* mutex) {
         <section class="Ss">
           <h2 class="Ss" id="Static_Initialization_Usage">
             <a class="permalink" href="#Static_Initialization_Usage"
-              >Static Initialization Usage</a
-            >
+            >Static Initialization Usage</a>
           </h2>
           <p class="Pp">Global mutex:</p>
           <p class="Pp"></p>
@@ -1928,8 +1908,7 @@ void submit_work() {
       <section class="Sh">
         <h1 class="Sh" id="Threading_API_Reference">
           <a class="permalink" href="#Threading_API_Reference"
-            >Threading API Reference</a
-          >
+          >Threading API Reference</a>
         </h1>
         <p class="Pp">
           Complete reference for all threading, synchronization, and
@@ -1938,8 +1917,7 @@ void submit_work() {
         <section class="Ss">
           <h2 class="Ss" id="Thread_Lifecycle_Management">
             <a class="permalink" href="#Thread_Lifecycle_Management"
-              >Thread Lifecycle Management</a
-            >
+            >Thread Lifecycle Management</a>
           </h2>
           <p class="Pp"><b>Thread Creation</b>:</p>
           <p class="Pp"></p>
@@ -2104,8 +2082,7 @@ int thread_join(asciichat_thread_t *thread, void **retval);
         <section class="Ss">
           <h2 class="Ss" id="Thread_Identification">
             <a class="permalink" href="#Thread_Identification"
-              >Thread Identification</a
-            >
+            >Thread Identification</a>
           </h2>
           <p class="Pp"><b>Get Current Thread ID</b>:</p>
           <p class="Pp"></p>
@@ -2119,8 +2096,8 @@ thread_id_t thread_self(void);
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              <b>Return type</b>: <b>thread_id_t</b
-              ><b> (platform-specific, may be int, long, or struct)</b>
+              <b>Return type</b>: <b>thread_id_t</b><b>
+                (platform-specific, may be int, long, or struct)</b>
             </li>
             <li>
               <b>Use case</b>: Compare with other thread IDs, logging with
@@ -2273,12 +2250,12 @@ int mutex_destroy(mutex_t *mutex);
               &quot;recv_lock&quot;, &quot;state_mutex&quot;)
             </li>
             <li>
-              Must call <b>mutex_init()</b
-              ><b> before any lock/unlock operations</b>
+              Must call <b>mutex_init()</b><b>
+                before any lock/unlock operations</b>
             </li>
             <li>
-              Must call <b>mutex_destroy()</b
-              ><b> when done (usually in cleanup)</b>
+              Must call <b>mutex_destroy()</b><b>
+                when done (usually in cleanup)</b>
             </li>
             <li>Never destroy a locked mutex</li>
           </ul>
@@ -2378,8 +2355,7 @@ void increment_counter(struct shared_data *data) {
         <section class="Ss">
           <h2 class="Ss" id="Condition_Variables">
             <a class="permalink" href="#Condition_Variables"
-              >Condition Variables</a
-            >
+            >Condition Variables</a>
           </h2>
           <p class="Pp"><b>Condition Variable Initialization</b>:</p>
           <p class="Pp"></p>
@@ -2524,8 +2500,7 @@ int queue_pop_timeout(queue_t *q, int *item, uint64_t timeout_ns) {
         <section class="Ss">
           <h2 class="Ss" id="Thread-Local_Storage">
             <a class="permalink" href="#Thread-Local_Storage"
-              >Thread-Local Storage</a
-            >
+            >Thread-Local Storage</a>
           </h2>
           <p class="Pp"><b>TLS Key Management</b>:</p>
           <p class="Pp"></p>
@@ -2611,8 +2586,7 @@ client_context_t* get_client_context(void) {
         <section class="Ss">
           <h2 class="Ss" id="Real-Time_Priority">
             <a class="permalink" href="#Real-Time_Priority"
-              >Real-Time Priority</a
-            >
+            >Real-Time Priority</a>
           </h2>
           <p class="Pp"><b>Set Realtime Priority</b>:</p>
           <p class="Pp"></p>
@@ -2692,8 +2666,7 @@ asciichat_error_t thread_set_realtime_priority(void);
         <section class="Ss">
           <h2 class="Ss" id="Automatic_Installation">
             <a class="permalink" href="#Automatic_Installation"
-              >Automatic Installation</a
-            >
+            >Automatic Installation</a>
           </h2>
           <p class="Pp">
             Crash handlers are automatically installed when you call
@@ -2716,8 +2689,7 @@ asciichat_error_t thread_set_realtime_priority(void);
         <section class="Ss">
           <h2 class="Ss" id="Supported_Crash_Types">
             <a class="permalink" href="#Supported_Crash_Types"
-              >Supported Crash Types</a
-            >
+            >Supported Crash Types</a>
           </h2>
           <p class="Pp"><b>POSIX (Linux/macOS):</b></p>
           <ul class="Bl-bullet">
@@ -2867,8 +2839,7 @@ int main() {
       <section class="Sh">
         <h1 class="Sh" id="Windows-Specific_Details">
           <a class="permalink" href="#Windows-Specific_Details"
-            >Windows-Specific Details</a
-          >
+          >Windows-Specific Details</a>
         </h1>
         <p class="Pp">
           Windows has some unique characteristics that the platform layer
@@ -2877,8 +2848,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Winsock_Initialization">
             <a class="permalink" href="#Winsock_Initialization"
-              >Winsock Initialization</a
-            >
+            >Winsock Initialization</a>
           </h2>
           <p class="Pp">
             Windows requires explicit initialization of the Winsock library
@@ -2906,8 +2876,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="ANSI_Escape_Sequences">
             <a class="permalink" href="#ANSI_Escape_Sequences"
-              >ANSI Escape Sequences</a
-            >
+            >ANSI Escape Sequences</a>
           </h2>
           <p class="Pp">
             Modern Windows (Windows 10+) supports ANSI escape sequences, but
@@ -2938,8 +2907,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Windows_Lock_Implementation">
             <a class="permalink" href="#Windows_Lock_Implementation"
-              >Windows Lock Implementation</a
-            >
+            >Windows Lock Implementation</a>
           </h2>
           <p class="Pp">
             Windows uses different synchronization primitives than POSIX:
@@ -3014,8 +2982,7 @@ int cond_wait(cond_t* cond, mutex_t* mutex) {
         <section class="Ss">
           <h2 class="Ss" id="Windows_Thread_Implementation">
             <a class="permalink" href="#Windows_Thread_Implementation"
-              >Windows Thread Implementation</a
-            >
+            >Windows Thread Implementation</a>
           </h2>
           <p class="Pp">
             The Windows thread implementation is the most complex part of the
@@ -3083,8 +3050,7 @@ int cond_wait(cond_t* cond, mutex_t* mutex) {
         <section class="Ss">
           <h2 class="Ss" id="Windows_Signal_Limitations">
             <a class="permalink" href="#Windows_Signal_Limitations"
-              >Windows Signal Limitations</a
-            >
+            >Windows Signal Limitations</a>
           </h2>
           <p class="Pp">
             Windows has limited signal support compared to POSIX:
@@ -3119,8 +3085,7 @@ platform_signal(SIGWINCH, resize_handler);
         <section class="Ss">
           <h2 class="Ss" id="Windows_Backtrace_Implementation">
             <a class="permalink" href="#Windows_Backtrace_Implementation"
-              >Windows Backtrace Implementation</a
-            >
+            >Windows Backtrace Implementation</a>
           </h2>
           <p class="Pp">
             Windows backtraces use the DbgHelp library with multiple fallback
@@ -3160,8 +3125,7 @@ while (StackWalk64(IMAGE_FILE_MACHINE_AMD64, process, thread,
       <section class="Sh">
         <h1 class="Sh" id="POSIX-Specific_Details">
           <a class="permalink" href="#POSIX-Specific_Details"
-            >POSIX-Specific Details</a
-          >
+          >POSIX-Specific Details</a>
         </h1>
         <p class="Pp">
           POSIX implementation is generally simpler because the platform
@@ -3192,8 +3156,7 @@ int mutex_lock(mutex_t* mutex) {
         <section class="Ss">
           <h2 class="Ss" id="Full_Signal_Support">
             <a class="permalink" href="#Full_Signal_Support"
-              >Full Signal Support</a
-            >
+            >Full Signal Support</a>
           </h2>
           <p class="Pp">POSIX platforms have complete signal support:</p>
           <p class="Pp"></p>
@@ -3252,8 +3215,7 @@ char** platform_backtrace_symbols(void* const* buffer, int size) {
         <section class="Ss">
           <h2 class="Ss" id="macOS-Specific_Notes">
             <a class="permalink" href="#macOS-Specific_Notes"
-              >macOS-Specific Notes</a
-            >
+            >macOS-Specific Notes</a>
           </h2>
           <p class="Pp">
             macOS is mostly POSIX-compliant but has a few quirks:
@@ -3313,8 +3275,7 @@ typedef struct { pthread_t thread; } asciichat_thread_t;
         <section class="Ss">
           <h2 class="Ss" id="Multi-Threaded_Server">
             <a class="permalink" href="#Multi-Threaded_Server"
-              >Multi-Threaded Server</a
-            >
+            >Multi-Threaded Server</a>
           </h2>
           <p class="Pp">
             A simple echo server that handles multiple clients using threads:
@@ -3426,8 +3387,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Producer-Consumer_Pattern">
             <a class="permalink" href="#Producer-Consumer_Pattern"
-              >Producer-Consumer Pattern</a
-            >
+            >Producer-Consumer Pattern</a>
           </h2>
           <p class="Pp">Classic producer-consumer with condition variables:</p>
           <p class="Pp"></p>
@@ -3572,8 +3532,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Interactive_Terminal_Application">
             <a class="permalink" href="#Interactive_Terminal_Application"
-              >Interactive Terminal Application</a
-            >
+            >Interactive Terminal Application</a>
           </h2>
           <p class="Pp">Simple interactive menu using terminal I/O:</p>
           <p class="Pp"></p>
@@ -3714,12 +3673,12 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Always_Init_and_Cleanup">
             <a class="permalink" href="#Always_Init_and_Cleanup"
-              >Always Init and Cleanup</a
-            >
+            >Always Init and Cleanup</a>
           </h2>
           <p class="Pp">
-            <b>Rule</b>: Always call <b>platform_init()</b
-            ><b> at program start and </b>platform_cleanup()<b> at exit.</b>
+            <b>Rule</b>: Always call <b>platform_init()</b><b>
+              at program start and
+            </b>platform_cleanup()<b> at exit.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -3758,8 +3717,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Never_Use_Platform_Ifdefs">
             <a class="permalink" href="#Never_Use_Platform_Ifdefs"
-              >Never Use Platform Ifdefs</a
-            >
+            >Never Use Platform Ifdefs</a>
           </h2>
           <p class="Pp">
             <b>Rule</b>: Never use #ifdef _WIN32 or #ifdef __linux__ in
@@ -3797,8 +3755,7 @@ acthread_create(&amp;thread, func, arg);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Use_Platform_Types">
             <a class="permalink" href="#Use_Platform_Types"
-              >Use Platform Types</a
-            >
+            >Use Platform Types</a>
           </h2>
           <p class="Pp">
             <b>Rule</b>: Use platform abstraction types, not native types.
@@ -3822,8 +3779,7 @@ socket_t sock;             // Works everywhere</pre>
         <section class="Ss">
           <h2 class="Ss" id="Check_Return_Values">
             <a class="permalink" href="#Check_Return_Values"
-              >Check Return Values</a
-            >
+            >Check Return Values</a>
           </h2>
           <p class="Pp">
             <b>Rule</b>: Always check return values from platform functions.
@@ -3871,8 +3827,7 @@ if (socket_bind(sock, &amp;addr, sizeof(addr)) &lt; 0) {
         <section class="Ss">
           <h2 class="Ss" id="Prefer_Static_Init">
             <a class="permalink" href="#Prefer_Static_Init"
-              >Prefer Static Init</a
-            >
+            >Prefer Static Init</a>
           </h2>
           <p class="Pp">
             <b>Rule</b>: Use static initialization for global synchronization
@@ -3921,8 +3876,7 @@ void use_mutex() {
         <section class="Ss">
           <h2 class="Ss" id="Check_Thread_Creation_Before_Join">
             <a class="permalink" href="#Check_Thread_Creation_Before_Join"
-              >Check Thread Creation Before Join</a
-            >
+            >Check Thread Creation Before Join</a>
           </h2>
           <p class="Pp">
             <b>Rule</b>: Only join threads that were successfully created.
@@ -3961,8 +3915,8 @@ if (thread_is_initialized(&amp;thread)) {
             <a class="permalink" href="#Socket_Validation">Socket Validation</a>
           </h2>
           <p class="Pp">
-            <b>Rule</b>: Use <b>socket_is_valid()</b
-            ><b> to check socket validity, not comparisons.</b>
+            <b>Rule</b>: Use <b>socket_is_valid()</b><b>
+              to check socket validity, not comparisons.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
@@ -4119,8 +4073,7 @@ platform_cleanup();  // Handles WSACleanup
         <section class="Ss">
           <h2 class="Ss" id="Migrating_Terminal_I/O">
             <a class="permalink" href="#Migrating_Terminal_I/O"
-              >Migrating Terminal I/O</a
-            >
+            >Migrating Terminal I/O</a>
           </h2>
           <p class="Pp"><b>From termios (POSIX)</b>:</p>
           <p class="Pp"></p>
@@ -4146,8 +4099,7 @@ terminal_set_echo(true);
         <section class="Ss">
           <h2 class="Ss" id="Migrating_Signal_Handling">
             <a class="permalink" href="#Migrating_Signal_Handling"
-              >Migrating Signal Handling</a
-            >
+            >Migrating Signal Handling</a>
           </h2>
           <p class="Pp"><b>From POSIX signals</b>:</p>
           <p class="Pp"></p>
@@ -4211,17 +4163,16 @@ add_executable(my_app main.c ${PLATFORM_SOURCES})
         <section class="Ss">
           <h2 class="Ss" id="Socket_Creation_Fails">
             <a class="permalink" href="#Socket_Creation_Fails"
-              >Socket Creation Fails</a
-            >
+            >Socket Creation Fails</a>
           </h2>
           <p class="Pp">
-            <b>Problem</b>: <b>socket_create()</b
-            ><b> returns invalid socket on Windows.</b>
+            <b>Problem</b>: <b>socket_create()</b><b>
+              returns invalid socket on Windows.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            <b>Solution</b>: Call <b>platform_init()</b
-            ><b> before using sockets:</b>
+            <b>Solution</b>: Call <b>platform_init()</b><b>
+              before using sockets:</b>
           </p>
           <p class="Pp"></p>
           <pre>int main() {
@@ -4241,8 +4192,7 @@ add_executable(my_app main.c ${PLATFORM_SOURCES})
         <section class="Ss">
           <h2 class="Ss" id="Thread_Join_Crashes">
             <a class="permalink" href="#Thread_Join_Crashes"
-              >Thread Join Crashes</a
-            >
+            >Thread Join Crashes</a>
           </h2>
           <p class="Pp">
             <b>Problem</b>: Crash when calling <b>thread_join()</b><b>.</b>
@@ -4264,8 +4214,7 @@ if (acthread_create(&amp;thread, func, arg) == 0) {
         <section class="Ss">
           <h2 class="Ss" id="No_Function_Names_in_Backtrace">
             <a class="permalink" href="#No_Function_Names_in_Backtrace"
-              >No Function Names in Backtrace</a
-            >
+            >No Function Names in Backtrace</a>
           </h2>
           <p class="Pp">
             <b>Problem</b>: Backtrace shows addresses but no function names.
@@ -4288,8 +4237,7 @@ sudo apt-get install libc6-dbg
         <section class="Ss">
           <h2 class="Ss" id="Timeout_Functions_Don't_Work_on_Windows">
             <a class="permalink" href="#Timeout_Functions_Don't_Work_on_Windows"
-              >Timeout Functions Don't Work on Windows</a
-            >
+            >Timeout Functions Don't Work on Windows</a>
           </h2>
           <p class="Pp">
             <b>Problem</b>: Timeout functions seem to block forever on Windows.
@@ -4336,8 +4284,7 @@ void* watchdog_func(void* arg) {
       <section class="Sh">
         <h1 class="Sh" id="Performance_Considerations">
           <a class="permalink" href="#Performance_Considerations"
-            >Performance Considerations</a
-          >
+          >Performance Considerations</a>
         </h1>
         <p class="Pp">
           The platform abstraction layer is designed for minimal overhead, but
@@ -4346,8 +4293,7 @@ void* watchdog_func(void* arg) {
         <section class="Ss">
           <h2 class="Ss" id="Zero_Overhead_in_Release">
             <a class="permalink" href="#Zero_Overhead_in_Release"
-              >Zero Overhead in Release</a
-            >
+            >Zero Overhead in Release</a>
           </h2>
           <p class="Pp">
             Release builds have essentially zero abstraction overhead:
@@ -4372,8 +4318,7 @@ call mutex_lock
         <section class="Ss">
           <h2 class="Ss" id="Debug_Mode_Overhead">
             <a class="permalink" href="#Debug_Mode_Overhead"
-              >Debug Mode Overhead</a
-            >
+            >Debug Mode Overhead</a>
           </h2>
           <p class="Pp">
             Debug builds can enable tracking that has some overhead:
@@ -4393,8 +4338,7 @@ call mutex_lock
         <section class="Ss">
           <h2 class="Ss" id="Socket_Auto-Optimization">
             <a class="permalink" href="#Socket_Auto-Optimization"
-              >Socket Auto-Optimization</a
-            >
+            >Socket Auto-Optimization</a>
           </h2>
           <p class="Pp">
             The platform layer automatically optimizes accepted sockets:
@@ -4464,8 +4408,7 @@ socket_setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, ...);  // Custom timeout
         <section class="Ss">
           <h2 class="Ss" id="Adding_New_Platform_APIs">
             <a class="permalink" href="#Adding_New_Platform_APIs"
-              >Adding New Platform APIs</a
-            >
+            >Adding New Platform APIs</a>
           </h2>
           <p class="Pp">When adding a new platform abstraction:</p>
           <p class="Pp"></p>
@@ -4537,8 +4480,7 @@ int foo_init(foo_t* foo) {
         <section class="Ss">
           <h2 class="Ss" id="Writing_Platform_Tests">
             <a class="permalink" href="#Writing_Platform_Tests"
-              >Writing Platform Tests</a
-            >
+            >Writing Platform Tests</a>
           </h2>
           <p class="Pp">Platform abstraction tests should:</p>
           <ul class="Bl-bullet">
@@ -4569,8 +4511,7 @@ Test(foo, thread_safety) {
       <section class="Sh">
         <h1 class="Sh" id="Additional_Resources">
           <a class="permalink" href="#Additional_Resources"
-            >Additional Resources</a
-          >
+          >Additional Resources</a>
         </h1>
         <p class="Pp">Want to learn more?</p>
         <p class="Pp"></p>
@@ -4645,8 +4586,7 @@ Test(foo, thread_safety) {
       <section class="Sh">
         <h1 class="Sh" id="Platform_Implementations">
           <a class="permalink" href="#Platform_Implementations"
-            >Platform Implementations</a
-          >
+          >Platform Implementations</a>
         </h1>
         <p class="Pp">
           Each platform has its own webcam API with different capabilities and
@@ -4655,8 +4595,7 @@ Test(foo, thread_safety) {
         <section class="Ss">
           <h2 class="Ss" id="macOS_-_AVFoundation">
             <a class="permalink" href="#macOS_-_AVFoundation"
-              >macOS - AVFoundation</a
-            >
+            >macOS - AVFoundation</a>
           </h2>
           <p class="Pp">
             <b>Implementation</b>:
@@ -4726,8 +4665,7 @@ dispatch_queue_t queue = dispatch_queue_create(&quot;webcam&quot;, NULL);
         <section class="Ss">
           <h2 class="Ss" id="Linux_-_Video4Linux2_(V4L2)">
             <a class="permalink" href="#Linux_-_Video4Linux2_(V4L2)"
-              >Linux - Video4Linux2 (V4L2)</a
-            >
+            >Linux - Video4Linux2 (V4L2)</a>
           </h2>
           <p class="Pp">
             <b>Implementation</b>:
@@ -4846,8 +4784,7 @@ ioctl(fd, VIDIOC_QBUF, &amp;buf);
         <section class="Ss">
           <h2 class="Ss" id="Windows_-_Media_Foundation">
             <a class="permalink" href="#Windows_-_Media_Foundation"
-              >Windows - Media Foundation</a
-            >
+            >Windows - Media Foundation</a>
           </h2>
           <p class="Pp">
             <b>Implementation</b>:
@@ -4959,8 +4896,7 @@ if (sample) {
         <section class="Ss">
           <h2 class="Ss" id="Unified_Webcam_API">
             <a class="permalink" href="#Unified_Webcam_API"
-              >Unified Webcam API</a
-            >
+            >Unified Webcam API</a>
           </h2>
           <p class="Pp">
             ascii-chat provides a unified C API across all platforms:
@@ -5073,8 +5009,7 @@ bool cpu_has_neon(void) {
       <section class="Sh">
         <h1 class="Sh" id="Platform-Specific_Optimizations">
           <a class="permalink" href="#Platform-Specific_Optimizations"
-            >Platform-Specific Optimizations</a
-          >
+          >Platform-Specific Optimizations</a>
         </h1>
         <p class="Pp"><b>Windows</b>:</p>
         <ul class="Bl-bullet">

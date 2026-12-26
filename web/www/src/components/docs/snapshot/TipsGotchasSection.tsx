@@ -17,14 +17,11 @@ export default function TipsGotchasSection() {
               Black Frames on macOS
             </Heading>
             <p className="text-gray-400 text-sm mb-2">
-              <strong>Problem:</strong> Using{" "}
-              <code className="text-cyan-300">-D 0</code> gives a completely
-              black frame
+              <strong>Problem:</strong> Using <code className="text-cyan-300">-D 0</code> gives a completely black frame
             </p>
             <p className="text-gray-400 text-sm">
-              <strong>Solution:</strong> Use at least{" "}
-              <code className="text-cyan-300">-D 3</code> or higher. macOS
-              hardware needs time to warm up.
+              <strong>Solution:</strong> Use at least <code className="text-cyan-300">-D 3</code>{" "}
+              or higher. macOS hardware needs time to warm up.
             </p>
           </div>
           <div className="card-standard accent-cyan">
@@ -36,8 +33,8 @@ export default function TipsGotchasSection() {
             </p>
             <p className="text-gray-400 text-sm">
               <strong>Solution:</strong> Check exit code:{" "}
-              <code className="text-cyan-300">echo $?</code>. Non-zero means the
-              command failed. Check for error messages in stderr.
+              <code className="text-cyan-300">echo $?</code>. Non-zero means the command failed. Check for error
+              messages in stderr.
             </p>
           </div>
           <div className="card-standard accent-teal">
@@ -45,14 +42,11 @@ export default function TipsGotchasSection() {
               ANSI Codes in Piped Output
             </Heading>
             <p className="text-gray-400 text-sm mb-2">
-              <strong>Problem:</strong> Output contains ANSI escape sequences
-              even when piped
+              <strong>Problem:</strong> Output contains ANSI escape sequences even when piped
             </p>
             <p className="text-gray-400 text-sm">
-              <strong>Solution:</strong> Use{" "}
-              <code className="text-cyan-300">--color-mode mono</code> or{" "}
-              <code className="text-cyan-300">--color false</code> to disable
-              colors completely.
+              <strong>Solution:</strong> Use <code className="text-cyan-300">--color-mode mono</code> or{" "}
+              <code className="text-cyan-300">--color false</code> to disable colors completely.
             </p>
           </div>
           <div className="card-standard accent-purple">
@@ -60,12 +54,10 @@ export default function TipsGotchasSection() {
               Network Timeouts
             </Heading>
             <p className="text-gray-400 text-sm mb-2">
-              <strong>Problem:</strong> Client snapshot hangs or times out
-              waiting for server
+              <strong>Problem:</strong> Client snapshot hangs or times out waiting for server
             </p>
             <p className="text-gray-400 text-sm">
-              <strong>Solution:</strong> Use the system{" "}
-              <code className="text-cyan-300">timeout</code> command:{" "}
+              <strong>Solution:</strong> Use the system <code className="text-cyan-300">timeout</code> command:{" "}
               <code className="text-cyan-300">
                 timeout 10 ascii-chat client ...
               </code>

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2terminal-notices(3)</title>
   </head>
@@ -65,20 +65,16 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          Severity Terminal color Use <b>UI_NOTICE_INFO</b
-          ><b> White Session strings and join instructions </b
-          ><b>UI_NOTICE_WARNING</b
-          ><b>
+          Severity Terminal color Use <b>UI_NOTICE_INFO</b><b>
+            White Session strings and join instructions
+          </b><b>UI_NOTICE_WARNING</b><b>
             Yellow Missing credentials, unavailable features, overwrite
-            confirmations, actionable configuration errors </b
-          ><b>UI_NOTICE_DANGER</b
-          ><b>
+            confirmations, actionable configuration errors
+          </b><b>UI_NOTICE_DANGER</b><b>
             Red Identity changes, failed authentication, disabled encryption,
-            privacy exposure </b
-          ><b>UI_NOTICE_FATAL</b
-          ><b>
-            Purple (ANSI magenta) Fatal errors and their immediate context</b
-          >
+            privacy exposure
+          </b><b>UI_NOTICE_FATAL</b><b>
+            Purple (ANSI magenta) Fatal errors and their immediate context</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -89,8 +85,7 @@
             supplied text. Use a literal format string when including remote
             messages. The renderer makes terminal control characters visible
             instead of executing them. Fingerprints, paths, and commands wrap
-            without ellipses.</b
-          >
+            without ellipses.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -114,11 +109,9 @@
           the uncolored log template, including severity, source file, function,
           and the notice body; box decorations are not part of the filter input.
           Session invitations use
-          <b>NOTICE_ANNOUNCE</b
-          ><b>
+          <b>NOTICE_ANNOUNCE</b><b>
             to remain visible at every log level; quiet mode, grep filtering,
-            and JSON output still apply to these announcements.</b
-          >
+            and JSON output still apply to these announcements.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -140,49 +133,42 @@
           <a class="permalink" href="#Coverage_checklist">Coverage checklist</a>
         </h1>
         <p class="Pp">
-          Family Covered entry points Unknown host <b>prompt_unknown_host</b
-          ><b
-            >: fingerprint prompt, noninteractive refusal, explicit/debug
-            verification bypass Changed host key </b
-          ><b>display_mitm_warning</b
-          ><b
-            >: received/expected fingerprints, known-hosts path, recovery
-            guidance, rejection Missing/removed identity </b
-          ><b>prompt_unknown_host_no_identity</b><b>, </b
-          ><b>check_known_host_no_identity</b
-          ><b
-            >, handshake client/server: unverified peer and identity downgrade
-            Discovery lookup Expected host-key mismatch rejects the lookup
-            result; insecure lookup without a pinned host key warns about MITM
-            risk ACDS trust </b
-          ><b>discovery_keys_verify_change</b
-          ><b
-            >: old/new fingerprints, operator verification, default-No
-            confirmation and noninteractive refusal Verification failure
-            Handshake client: invalid server signature, browser-pinned key
-            mismatch, configured server-key mismatch, invalid HMAC
-            Authentication rejection Handshake reason flags and client protocol:
-            incorrect/missing password, missing/rejected client key, invalid
-            signature Credentials and persistence Client identity loading,
-            private-key file permissions, known-hosts write/flush failures,
-            discovery identity fallback Encryption Client/server </b
-          >--no-encrypt<b
-            >, encryption mode mismatch, server encryption unavailable, received
-            encryption-policy violation Privacy Public IP disclosure
-            confirmation/result; discovery disabled when security was not
-            configured TLS downgrade WebSocket certificate/key configuration
+          Family Covered entry points Unknown host <b>prompt_unknown_host</b><b
+          >: fingerprint prompt, noninteractive refusal, explicit/debug
+            verification bypass Changed host key
+          </b><b>display_mitm_warning</b><b>: received/expected fingerprints,
+            known-hosts path, recovery guidance, rejection Missing/removed
+            identity
+          </b><b>prompt_unknown_host_no_identity</b><b>, </b><b
+          >check_known_host_no_identity</b><b>, handshake client/server:
+            unverified peer and identity downgrade Discovery lookup Expected
+            host-key mismatch rejects the lookup result; insecure lookup without
+            a pinned host key warns about MITM risk ACDS trust
+          </b><b>discovery_keys_verify_change</b><b>: old/new fingerprints,
+            operator verification, default-No confirmation and noninteractive
+            refusal Verification failure Handshake client: invalid server
+            signature, browser-pinned key mismatch, configured server-key
+            mismatch, invalid HMAC Authentication rejection Handshake reason
+            flags and client protocol: incorrect/missing password,
+            missing/rejected client key, invalid signature Credentials and
+            persistence Client identity loading, private-key file permissions,
+            known-hosts write/flush failures, discovery identity fallback
+            Encryption Client/server
+          </b>--no-encrypt<b>, encryption mode mismatch, server encryption
+            unavailable, received encryption-policy violation Privacy Public IP
+            disclosure confirmation/result; discovery disabled when security was
+            not configured TLS downgrade WebSocket certificate/key configuration
             falling back to plain WS Session information LAN-only and global
             session strings and join commands Operational failures Invalid
             startup options, no discovered servers, connection failure,
             camera/media failure, audio unavailable, discovery/mirror failure
             Destructive local actions Config, completions, and man-page
             overwrite prompts use yellow warnings with their existing No default
-            Fatal failures </b
-          ><b>FATAL</b
-          ><b>
+            Fatal failures
+          </b><b>FATAL</b><b>
             context summary and explicit fatal notices use purple boxes;
-            ordinary </b
-          ><b>log_fatal</b><b> records do not retire screens</b>
+            ordinary
+          </b><b>log_fatal</b><b> records do not retire screens</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">

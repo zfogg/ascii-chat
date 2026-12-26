@@ -62,9 +62,9 @@ Validate edits against Codecov's live schema:
 
 ```sh
 curl --fail --data-binary @codecov.yml https://api.codecov.io/validate
-uv run --project tests/ascii_chat_tests --frozen python .github/scripts/test_generate_coverage.py
-uv run --project tests/ascii_chat_tests --frozen python .github/scripts/test_prepare_coverage_upload.py
-uv run --project tests/ascii_chat_tests --frozen python .github/scripts/test_criterion_to_junit.py
+uv run --frozen python .github/scripts/test_generate_coverage.py
+uv run --frozen python .github/scripts/test_prepare_coverage_upload.py
+uv run --frozen python .github/scripts/test_criterion_to_junit.py
 ```
 
 References: [YAML reference](https://docs.codecov.com/docs/codecovyml-reference),
@@ -80,16 +80,16 @@ instrumented objects in a separate build tree.
 
 ```sh
 GITHUB_CMAKE_BINARY_DIR=build_coverage cmake --preset github -B build_coverage -DBUILD_TESTS=ON \
-  -DASCIICHAT_FORCE_CRITERION_TESTS=ON -DASCIICHAT_ENABLE_COVERAGE=ON \
-  -DASCIICHAT_ENABLE_SANITIZERS=OFF -DUSE_MUSL=OFF
+	-DASCIICHAT_FORCE_CRITERION_TESTS=ON -DASCIICHAT_ENABLE_COVERAGE=ON \
+	-DASCIICHAT_ENABLE_SANITIZERS=OFF -DUSE_MUSL=OFF
 cmake --build build_coverage --target ascii-chat tests
 # Remove only stale counters in this measurement's build tree before running.
 find build_coverage -name '*.gcda' -delete
 ctest --test-dir build_coverage -L '^(unit|integration|performance)$' \
-  --no-tests=error --output-on-failure --parallel 2 \
-  --output-junit Testing/coverage-tests.xml
-uv run --project tests/ascii_chat_tests --frozen python .github/scripts/generate-coverage.py \
-  --build build_coverage --output build_coverage/coverage.xml
+	--no-tests=error --output-on-failure --parallel 2 \
+	--output-junit Testing/coverage-tests.xml
+uv run --frozen python .github/scripts/generate-coverage.py \
+	--build build_coverage --output build_coverage/coverage.xml
 ```
 
 Record test failures and prerequisite skips alongside the report. Coverage

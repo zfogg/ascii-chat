@@ -1,4 +1,10 @@
 /**
+ * @defgroup media Media Sources and Output
+ * @ingroup module_video
+ * @brief Media input, rendering, and output adapters.
+ */
+
+/**
  * @page topic_av Audio/Video Networking
  * @ingroup module_network
  * @brief The current media path from capture and mixing to ACIP delivery.

@@ -1,5 +1,6 @@
 /**
- * @file client_pipeline.cpp
+ * @file
+ * @ingroup audio
  * @brief Unified client-side audio processing pipeline with WebRTC AEC3
  *
  * Implements production-grade echo cancellation using WebRTC AEC3
@@ -9,28 +10,37 @@
  * Uses WebRTC directly via C++ API - no wrapper layer.
  */
 
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 // C++ headers must come FIRST before any C headers that include stdatomic.h
 #include <algorithm>
-#include <memory>
-#include <cstring>
-#include <cmath>
 #include <atomic>
+#include <climits>
+#include <cmath>
+#include <cstring>
 #include <libplatform/filesystem.h>
+#include <memory>
 
-// WebRTC headers for AEC3 MUST come before ascii-chat headers to avoid macro conflicts
-// Define required WebRTC macros before including headers
+// WebRTC headers for AEC3 MUST come before ascii-chat headers to avoid macro
+// conflicts Define required WebRTC macros before including headers
 #define WEBRTC_APM_DEBUG_DUMP 0
 #define WEBRTC_MODULE_AUDIO_PROCESSING 1
-// WEBRTC_POSIX should only be defined on POSIX systems (Unix/macOS), not Windows
+// WEBRTC_POSIX should only be defined on POSIX systems (Unix/macOS), not
+// Windows
 #if defined(__unix__) || defined(__APPLE__)
 #define WEBRTC_POSIX 1
 #endif
 
-// Suppress WebRTC/Abseil warnings about deprecated builtins and unused parameters
-// These are third-party code issues, not our code
+// Suppress WebRTC/Abseil warnings about deprecated builtins and unused
+// parameters These are third-party code issues, not our code
+#if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-builtins"
 #pragma clang diagnostic ignored "-Wunused-parameter"
+#endif
 
 // WebRTC AEC3 extracted repository has different include paths
 // than full WebRTC (no api/audio/ subdirectory)
@@ -39,7 +49,9 @@
 // Note: extracted AEC3 doesn't have environment API - using direct classes
 #include "audio_processing/audio_buffer.h"
 
+#if defined(__clang__)
 #pragma clang diagnostic pop
+#endif
 
 // WebRTC defines FATAL() with no parameters, but ascii-chat defines
 // FATAL(code, ...) with parameters. Undefine the WebRTC version before
@@ -50,19 +62,19 @@
 
 // Now include ascii-chat headers after WebRTC to avoid macro conflicts
 #include <ascii-chat/audio/client_pipeline.h>
-#include <ascii-chat/audio/spectral.h>
 #include <ascii-chat/audio/format.h>
 #include <ascii-chat/audio/opus.h>
+#include <ascii-chat/audio/spectral.h>
 extern "C" {
-#include <ascii-chat/options/options.h>
+#include <options/options.h>
 }
 #include <ascii-chat/audio/wav_writer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <ascii-chat/util/time.h>
 
 // Include mixer.h for compressor, noise gate, and filter functions
 #include <ascii-chat/audio/mixer.h>
@@ -95,7 +107,8 @@ struct WebRTCAec3Wrapper {
   ~WebRTCAec3Wrapper() = default;
 };
 
-// Global tracking of max render RMS for AEC3 diagnostics (accessible from both threads)
+// Global tracking of max render RMS for AEC3 diagnostics (accessible from both
+// threads)
 static std::atomic<float> g_max_render_rms{0.0f};
 
 // Global counter for render frames fed to AEC3 (for warmup tracking)
@@ -112,7 +125,7 @@ extern "C" {
 // ============================================================================
 
 client_audio_pipeline_config_t client_audio_pipeline_default_config(void) {
-  return (client_audio_pipeline_config_t){
+  return client_audio_pipeline_config_t{
       .channels = AUDIO_CHANNELS,
       .encoder_channels = AUDIO_CHANNELS,
       .sample_rate = AUDIO_SAMPLE_RATE,
@@ -125,26 +138,35 @@ client_audio_pipeline_config_t client_audio_pipeline_default_config(void) {
       .processor = audio_processor_default_config(AUDIO_SAMPLE_RATE),
       .jitter_margin_ms = 60,
 
-      .flags = CLIENT_AUDIO_PIPELINE_FLAGS_ALL,
+      .flags = {true, true, true, true, true, true, true, true, true},
   };
 }
 
-client_audio_pipeline_config_t client_audio_pipeline_config_for_source(bool has_media_audio) {
-  client_audio_pipeline_config_t config = client_audio_pipeline_default_config();
+client_audio_pipeline_config_t
+client_audio_pipeline_config_for_source(bool has_media_audio) {
+  client_audio_pipeline_config_t config =
+      client_audio_pipeline_default_config();
   config.channels = AUDIO_CHANNELS;
   const options_t *options = options_get();
   if (options) {
-    config.processor.spectral_enabled = options->audio_spectral && !options->test_audio;
+    config.processor.spectral_enabled =
+        options->audio_spectral && !options->test_audio;
+    config.processor.rnnoise_enabled =
+        options->reduce_noise && !options->test_audio;
     config.processor.spectral.fft_size = options->audio_fft_size;
     config.processor.spectral.noise_gate = options->audio_spectral_gate;
     config.processor.spectral.compressor = options->audio_multiband;
     config.processor.spectral.adaptive_eq = options->audio_adaptive_eq;
     config.processor.spectral.pitch_correct = options->audio_pitch_correct;
     config.processor.spectral.auto_gain = options->audio_spectral_agc;
-    bool media = options->test_audio || (has_media_audio && options->audio_capture_source != AUDIO_CAPTURE_SOURCE_MIC &&
-                                         options->audio_capture_source != AUDIO_CAPTURE_SOURCE_REMOTE);
+    bool media = options->test_audio ||
+                 (has_media_audio &&
+                  options->audio_capture_source != AUDIO_CAPTURE_SOURCE_MIC &&
+                  options->audio_capture_source != AUDIO_CAPTURE_SOURCE_REMOTE);
     bool stereo_microphone = options->microphone_channels == 2;
-    config.opus_application = media || stereo_microphone ? OPUS_APPLICATION_AUDIO : OPUS_APPLICATION_VOIP;
+    config.opus_application = media || stereo_microphone
+                                  ? OPUS_APPLICATION_AUDIO
+                                  : OPUS_APPLICATION_VOIP;
     config.opus_bitrate = media || stereo_microphone ? 128000 : 32000;
   }
   return config;
@@ -163,8 +185,10 @@ client_audio_pipeline_config_t client_audio_pipeline_config_for_source(bool has_
  * - Sets up WebRTC AEC3 echo cancellation
  * - Configures all audio processing parameters
  */
-client_audio_pipeline_t *client_audio_pipeline_create(const client_audio_pipeline_config_t *config) {
-  client_audio_pipeline_t *p = SAFE_CALLOC(1, sizeof(client_audio_pipeline_t), client_audio_pipeline_t *);
+client_audio_pipeline_t *
+client_audio_pipeline_create(const client_audio_pipeline_config_t *config) {
+  client_audio_pipeline_t *p = SAFE_CALLOC(1, sizeof(client_audio_pipeline_t),
+                                           client_audio_pipeline_t *);
   if (!p) {
     log_error("Failed to allocate client audio pipeline");
     return NULL;
@@ -186,24 +210,39 @@ client_audio_pipeline_t *client_audio_pipeline_create(const client_audio_pipelin
     SAFE_FREE(p);
     return NULL;
   }
+  uint64_t rate_times_duration;
+  uint64_t frame_size;
+  if (p->config.sample_rate <= 0 || p->config.frame_duration_ms == 0 ||
+      __builtin_mul_overflow(p->config.sample_rate, p->config.frame_duration_ms,
+                             &rate_times_duration) ||
+      __builtin_mul_overflow(rate_times_duration / 1000, p->config.channels,
+                             &frame_size) ||
+      frame_size == 0 || frame_size > INT_MAX) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid audio pipeline frame size");
+    SAFE_FREE(p);
+    return NULL;
+  }
   p->flags = p->config.flags;
-  p->frame_size = p->config.sample_rate * p->config.frame_duration_ms / 1000 * p->config.channels;
+  p->frame_size = static_cast<int>(frame_size);
 
   // No mutex needed - full-duplex means single callback thread handles all AEC3
 
   // Initialize Opus encoder/decoder first (no exceptions)
   int opus_error = 0;
   p->encoder =
-      opus_encoder_create(p->config.sample_rate, p->config.encoder_channels, p->config.opus_application, &opus_error);
+      opus_encoder_create(p->config.sample_rate, p->config.encoder_channels,
+                          p->config.opus_application, &opus_error);
   if (!p->encoder || opus_error != OPUS_OK) {
     log_error("Failed to create Opus encoder: %d", opus_error);
     goto error;
   }
-  if (audio_opus_configure_encoder(p->encoder, p->config.opus_bitrate) != ASCIICHAT_OK)
+  if (audio_opus_configure_encoder(p->encoder, p->config.opus_bitrate) !=
+      ASCIICHAT_OK)
     goto error;
 
   // Create Opus decoder
-  p->decoder = opus_decoder_create(p->config.sample_rate, p->config.channels, &opus_error);
+  p->decoder = opus_decoder_create(p->config.sample_rate, p->config.channels,
+                                   &opus_error);
   if (!p->decoder || opus_error != OPUS_OK) {
     log_error("Failed to create Opus decoder: %d", opus_error);
     goto error;
@@ -234,13 +273,15 @@ client_audio_pipeline_t *client_audio_pipeline_create(const client_audio_pipelin
     // Create AEC3 using the factory
     auto factory = webrtc::EchoCanceller3Factory(aec3_config);
 
-    std::unique_ptr<webrtc::EchoControl> echo_control = factory.Create(static_cast<int>(p->config.sample_rate), // 48kHz
-                                                                       p->config.channels, // speaker channels
-                                                                       p->config.channels  // microphone channels
-    );
+    std::unique_ptr<webrtc::EchoControl> echo_control =
+        factory.Create(static_cast<int>(p->config.sample_rate), // 48kHz
+                       p->config.channels, // speaker channels
+                       p->config.channels  // microphone channels
+        );
 
     if (!echo_control) {
-      log_warn("Failed to create WebRTC AEC3 instance - echo cancellation unavailable");
+      log_warn("Failed to create WebRTC AEC3 instance - echo cancellation "
+               "unavailable");
       p->echo_canceller = NULL;
     } else {
       // Successfully created AEC3 - wrap in our C++ wrapper for C compatibility
@@ -249,16 +290,21 @@ client_audio_pipeline_t *client_audio_pipeline_create(const client_audio_pipelin
       wrapper->config = aec3_config;
       p->echo_canceller = wrapper;
 
-      log_info("✓ WebRTC AEC3 initialized (67ms filter for bass, adaptive delay)");
+      log_info(
+          "✓ WebRTC AEC3 initialized (67ms filter for bass, adaptive delay)");
 
       // Create persistent AudioBuffer instances for AEC3
-      p->aec3_render_buffer =
-          new webrtc::AudioBuffer(48000, p->config.channels, 48000, p->config.channels, 48000, p->config.channels);
-      p->aec3_capture_buffer =
-          new webrtc::AudioBuffer(48000, p->config.channels, 48000, p->config.channels, 48000, p->config.channels);
+      p->aec3_render_buffer = new webrtc::AudioBuffer(
+          48000, p->config.channels, 48000, p->config.channels, 48000,
+          p->config.channels);
+      p->aec3_capture_buffer = new webrtc::AudioBuffer(
+          48000, p->config.channels, 48000, p->config.channels, 48000,
+          p->config.channels);
 
-      auto *render_buf = static_cast<webrtc::AudioBuffer *>(p->aec3_render_buffer);
-      auto *capture_buf = static_cast<webrtc::AudioBuffer *>(p->aec3_capture_buffer);
+      auto *render_buf =
+          static_cast<webrtc::AudioBuffer *>(p->aec3_render_buffer);
+      auto *capture_buf =
+          static_cast<webrtc::AudioBuffer *>(p->aec3_capture_buffer);
 
       // Zero-initialize channel data
       float *const *render_ch = render_buf->channels();
@@ -320,26 +366,36 @@ client_audio_pipeline_t *client_audio_pipeline_create(const client_audio_pipelin
       log_info("Debug: Recording AEC3 output WAV to temp dir");
     }
 
-    log_info("✓ AEC3 echo cancellation enabled (full-duplex mode, no ring buffer delay)");
+    log_info("✓ AEC3 echo cancellation enabled (full-duplex mode, no ring "
+             "buffer delay)");
   }
 
   p->config.processor.channels = p->config.channels;
   p->config.processor.sample_rate = p->config.sample_rate;
   p->config.processor.spectral.sample_rate = p->config.sample_rate;
-  p->config.processor.flags = {p->flags.agc, p->flags.compressor, p->flags.noise_gate, p->flags.highpass,
-                               p->flags.lowpass};
-  if (audio_processor_create(&p->config.processor, &p->processor) != ASCIICHAT_OK)
+  p->config.processor.flags.agc = p->flags.agc;
+  p->config.processor.flags.compressor = p->flags.compressor;
+  p->config.processor.flags.noise_gate = p->flags.noise_gate;
+  p->config.processor.flags.highpass = p->flags.highpass;
+  p->config.processor.flags.lowpass = p->flags.lowpass;
+  if (audio_processor_create(&p->config.processor, &p->processor) !=
+      ASCIICHAT_OK)
     goto error;
   p->initialized = true;
 
   // Initialize startup fade-in to prevent initial microphone click
   // 200ms at 48kHz = 9600 samples - gradual ramp from silence to full volume
-  // Longer fade-in (200ms vs 50ms) gives much smoother transition without audible pop
-  p->capture_fadein_remaining = (p->config.sample_rate * 200) / 1000 * p->config.channels; // 200ms worth of samples
-  log_debug("✓ Capture fade-in: %d samples (200ms)", p->capture_fadein_remaining);
+  // Longer fade-in (200ms vs 50ms) gives much smoother transition without
+  // audible pop
+  p->capture_fadein_remaining = (p->config.sample_rate * 200) / 1000 *
+                                p->config.channels; // 200ms worth of samples
+  log_debug("✓ Capture fade-in: %d samples (200ms)",
+            p->capture_fadein_remaining);
 
-  log_info("Audio pipeline created: %dHz, %llums frames, %dkbps Opus", p->config.sample_rate,
-           (unsigned long long)p->config.frame_duration_ms, p->config.opus_bitrate / 1000);
+  log_info("Audio pipeline created: %dHz, %llums frames, %dkbps Opus",
+           p->config.sample_rate,
+           (unsigned long long)p->config.frame_duration_ms,
+           p->config.opus_bitrate / 1000);
 
   (void)NAMED_REGISTER_CLIENT_AUDIO_PIPELINE(p, "audio_pipeline", NULL);
 
@@ -402,18 +458,28 @@ void client_audio_pipeline_destroy(client_audio_pipeline_t *pipeline) {
 // Configuration Functions
 // ============================================================================
 
-void client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline, client_audio_pipeline_flags_t flags) {
+void client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline,
+                                     client_audio_pipeline_flags_t flags) {
   if (!pipeline)
     return;
   // No mutex needed - flags are only read by capture thread
   pipeline->flags = flags;
-  audio_processor_set_flags(pipeline->processor,
-                            {flags.agc, flags.compressor, flags.noise_gate, flags.highpass, flags.lowpass});
+  audio_processor_flags_t processor_flags;
+  processor_flags.agc = flags.agc;
+  processor_flags.compressor = flags.compressor;
+  processor_flags.noise_gate = flags.noise_gate;
+  processor_flags.highpass = flags.highpass;
+  processor_flags.lowpass = flags.lowpass;
+  audio_processor_set_flags(pipeline->processor, processor_flags);
 }
 
-client_audio_pipeline_flags_t client_audio_pipeline_get_flags(client_audio_pipeline_t *pipeline) {
-  if (!pipeline)
-    return CLIENT_AUDIO_PIPELINE_FLAGS_MINIMAL;
+client_audio_pipeline_flags_t
+client_audio_pipeline_get_flags(client_audio_pipeline_t *pipeline) {
+  if (!pipeline) {
+    client_audio_pipeline_flags_t minimal = {false, false, false, false, false,
+                                             false, false, false, false};
+    return minimal;
+  }
   // No mutex needed - flags are only written from main thread during setup
   return pipeline->flags;
 }
@@ -428,7 +494,8 @@ client_audio_pipeline_flags_t client_audio_pipeline_get_flags(client_audio_pipel
  * In full-duplex mode, AEC3 and DSP processing are done in process_duplex().
  * This function just does Opus encoding.
  */
-int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline, const float *input, int num_samples,
+int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline,
+                                  const float *input, int num_samples,
                                   uint8_t *opus_out, int max_opus_len) {
   if (!pipeline || !input || !opus_out || num_samples != pipeline->frame_size) {
     return -1;
@@ -440,14 +507,17 @@ int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline, const float
   const float *pcm = input;
   const int frames = num_samples / pipeline->config.channels;
   if (pipeline->config.encoder_channels != pipeline->config.channels) {
-    if (frames > (int)(sizeof(converted) / sizeof(converted[0])) / pipeline->config.encoder_channels)
+    if (frames > (int)(sizeof(converted) / sizeof(converted[0])) /
+                     pipeline->config.encoder_channels)
       return -1;
-    if (audio_convert_channels(input, (size_t)frames, pipeline->config.channels, converted,
-                               pipeline->config.encoder_channels) != ASCIICHAT_OK)
+    if (audio_convert_channels(input, (size_t)frames, pipeline->config.channels,
+                               converted, pipeline->config.encoder_channels) !=
+        ASCIICHAT_OK)
       return -1;
     pcm = converted;
   }
-  int opus_len = opus_encode_float(pipeline->encoder, pcm, frames, opus_out, max_opus_len);
+  int opus_len =
+      opus_encode_float(pipeline->encoder, pcm, frames, opus_out, max_opus_len);
 
   if (opus_len < 0) {
     log_error_every(US_PER_SEC_INT, "Opus encoding failed: %d", opus_len);
@@ -458,11 +528,14 @@ int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline, const float
 }
 
 /**
- * Process network playback (decode and register with echo canceller as reference)
+ * Process network playback (decode and register with echo canceller as
+ * reference)
  */
-int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline, const uint8_t *opus_in, int opus_len,
+int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline,
+                                   const uint8_t *opus_in, int opus_len,
                                    float *output, int num_samples) {
-  if (!pipeline || !output || num_samples <= 0 || opus_len < 0 || (!opus_in && opus_len != 0)) {
+  if (!pipeline || !output || num_samples <= 0 || opus_len < 0 ||
+      (!opus_in && opus_len != 0)) {
     return -1;
   }
 
@@ -470,17 +543,20 @@ int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline, const uint
 
   // Decode Opus
   int decoded_samples =
-      opus_decode_float(pipeline->decoder, opus_in, opus_len, output, num_samples / pipeline->config.channels, 0);
+      opus_decode_float(pipeline->decoder, opus_in, opus_len, output,
+                        num_samples / pipeline->config.channels, 0);
 
   if (decoded_samples < 0) {
-    log_error_every(US_PER_SEC_INT, "Opus decoding failed: %d", decoded_samples);
+    log_error_every(US_PER_SEC_INT, "Opus decoding failed: %d",
+                    decoded_samples);
     return -1;
   }
 
-  // Received streams can contain quiet media; microphone gating belongs at capture.
+  // Received streams can contain quiet media; microphone gating belongs at
+  // capture.
 
-  // NOTE: Render signal is queued to AEC3 in output_callback() when audio plays,
-  // not here. The capture thread drains the queue and processes AEC3.
+  // NOTE: Render signal is queued to AEC3 in output_callback() when audio
+  // plays, not here. The capture thread drains the queue and processes AEC3.
 
   return decoded_samples * pipeline->config.channels;
 }
@@ -488,7 +564,8 @@ int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline, const uint
 /**
  * Get a processed playback frame (currently just returns decoded frame)
  */
-int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline, float *output, int num_samples) {
+int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline,
+                                             float *output, int num_samples) {
   if (!pipeline || !output) {
     return -1;
   }
@@ -515,11 +592,15 @@ int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline, 
  * Returns processed capture samples in processed_output.
  * Opus encoding is done separately by the encoding thread.
  */
-void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, const float *render_samples,
-                                          int render_count, const float *capture_samples, int capture_count,
+void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline,
+                                          const float *render_samples,
+                                          int render_count,
+                                          const float *capture_samples,
+                                          int capture_count,
                                           float *processed_output) {
   if (!pipeline || !processed_output || capture_count < 0 || render_count < 0 ||
-      capture_count % pipeline->config.channels || render_count % pipeline->config.channels)
+      capture_count % pipeline->config.channels ||
+      render_count % pipeline->config.channels)
     return;
 
   // Copy capture samples to output buffer for processing
@@ -534,7 +615,8 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
   static int bypass_aec3 = -1;
   if (bypass_aec3 == -1) {
     const char *env = platform_getenv("BYPASS_AEC3");
-    bypass_aec3 = (env && (strcmp(env, "1") == 0 || strcmp(env, "true") == 0)) ? 1 : 0;
+    bypass_aec3 =
+        (env && (strcmp(env, "1") == 0 || strcmp(env, "true") == 0)) ? 1 : 0;
     if (bypass_aec3) {
       log_warn("AEC3 BYPASSED (full-duplex mode) via BYPASS_AEC3=1");
     }
@@ -542,14 +624,18 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
 
   // Debug WAV recording
   if (pipeline->debug_wav_aec3_in) {
-    wav_writer_write((wav_writer_t *)pipeline->debug_wav_aec3_in, capture_samples, capture_count);
+    wav_writer_write((wav_writer_t *)pipeline->debug_wav_aec3_in,
+                     capture_samples, capture_count);
   }
 
   // Apply startup fade-in using smoothstep curve
   if (pipeline->capture_fadein_remaining > 0) {
-    const int total_fadein_samples = (pipeline->config.sample_rate * 200) / 1000 * pipeline->config.channels;
-    for (int i = 0; i < capture_count && pipeline->capture_fadein_remaining > 0; i += pipeline->config.channels) {
-      float progress = 1.0f - ((float)pipeline->capture_fadein_remaining / (float)total_fadein_samples);
+    const int total_fadein_samples =
+        (pipeline->config.sample_rate * 200) / 1000 * pipeline->config.channels;
+    for (int i = 0; i < capture_count && pipeline->capture_fadein_remaining > 0;
+         i += pipeline->config.channels) {
+      float progress = 1.0f - ((float)pipeline->capture_fadein_remaining /
+                               (float)total_fadein_samples);
       float gain = smoothstep(progress);
       for (int channel = 0; channel < pipeline->config.channels; channel++)
         processed_output[i + channel] *= gain;
@@ -564,17 +650,22 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
       const int channels = pipeline->config.channels;
       const int webrtc_frame_size = 480 * channels; // 10ms of interleaved PCM
 
-      auto *render_buf = static_cast<webrtc::AudioBuffer *>(pipeline->aec3_render_buffer);
-      auto *capture_buf = static_cast<webrtc::AudioBuffer *>(pipeline->aec3_capture_buffer);
+      auto *render_buf =
+          static_cast<webrtc::AudioBuffer *>(pipeline->aec3_render_buffer);
+      auto *capture_buf =
+          static_cast<webrtc::AudioBuffer *>(pipeline->aec3_capture_buffer);
 
       if (render_buf && capture_buf) {
         float *const *render_channels = render_buf->channels();
         float *const *capture_channels = capture_buf->channels();
 
-        if (render_channels && render_channels[0] && capture_channels && capture_channels[0]) {
+        if (render_channels && render_channels[0] && capture_channels &&
+            capture_channels[0]) {
           // Verify render_samples is valid before accessing
           if (!render_samples && render_count > 0) {
-            log_warn_every(1000000, "AEC3: render_samples is NULL but render_count=%d", render_count);
+            log_warn_every(1000000,
+                           "AEC3: render_samples is NULL but render_count=%d",
+                           render_count);
             return;
           }
 
@@ -582,17 +673,20 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
           int render_offset = 0;
           int capture_offset = 0;
 
-          // Process only complete 480-sample frames. The worker thread guarantees
-          // render_count == capture_count and both are multiples of 480, so no
-          // partial frames should occur. If they do (defensive), the tail samples
-          // pass through unprocessed rather than corrupting AEC3 with padded data.
+          // Process only complete 480-sample frames. The worker thread
+          // guarantees render_count == capture_count and both are multiples of
+          // 480, so no partial frames should occur. If they do (defensive), the
+          // tail samples pass through unprocessed rather than corrupting AEC3
+          // with padded data.
           while (render_offset + webrtc_frame_size <= render_count &&
                  capture_offset + webrtc_frame_size <= capture_count) {
 
             // STEP 1: Feed render signal (what's playing to speakers)
             for (int channel = 0; channel < channels; channel++)
               for (int frame = 0; frame < 480; frame++)
-                render_channels[channel][frame] = render_samples[render_offset + frame * channels + channel] * 32768.0f;
+                render_channels[channel][frame] =
+                    render_samples[render_offset + frame * channels + channel] *
+                    32768.0f;
             render_buf->SplitIntoFrequencyBands();
             wrapper->aec3->AnalyzeRender(render_buf);
             render_buf->MergeFrequencyBands();
@@ -603,7 +697,9 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
             for (int channel = 0; channel < channels; channel++)
               for (int frame = 0; frame < 480; frame++)
                 capture_channels[channel][frame] =
-                    processed_output[capture_offset + frame * channels + channel] * 32768.0f;
+                    processed_output[capture_offset + frame * channels +
+                                     channel] *
+                    32768.0f;
             wrapper->aec3->AnalyzeCapture(capture_buf);
             capture_buf->SplitIntoFrequencyBands();
             wrapper->aec3->ProcessCapture(capture_buf, false);
@@ -611,18 +707,23 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
 
             // Scale back to float range and soft clip
             for (int j = 0; j < webrtc_frame_size; j++) {
-              float sample = capture_channels[j % channels][j / channels] / 32768.0f;
-              processed_output[capture_offset + j] = soft_clip(sample, 0.6f, 2.5f);
+              float sample =
+                  capture_channels[j % channels][j / channels] / 32768.0f;
+              processed_output[capture_offset + j] =
+                  soft_clip(sample, 0.6f, 2.5f);
             }
 
             // Log AEC3 metrics periodically
             static int duplex_log_count = 0;
             if (++duplex_log_count % 100 == 1) {
-              webrtc::EchoControl::Metrics metrics = wrapper->aec3->GetMetrics();
-              log_debug("AEC3 DUPLEX: ERL=%.1f ERLE=%.1f delay=%dms", metrics.echo_return_loss,
+              webrtc::EchoControl::Metrics metrics =
+                  wrapper->aec3->GetMetrics();
+              log_debug("AEC3 DUPLEX: ERL=%.1f ERLE=%.1f delay=%dms",
+                        metrics.echo_return_loss,
                         metrics.echo_return_loss_enhancement, metrics.delay_ms);
-              audio_analysis_set_aec3_metrics(metrics.echo_return_loss, metrics.echo_return_loss_enhancement,
-                                              metrics.delay_ms);
+              audio_analysis_set_aec3_metrics(
+                  metrics.echo_return_loss,
+                  metrics.echo_return_loss_enhancement, metrics.delay_ms);
             }
             capture_offset += webrtc_frame_size;
           }
@@ -633,11 +734,13 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
 
   // Debug WAV recording (after AEC3)
   if (pipeline->debug_wav_aec3_out) {
-    wav_writer_write((wav_writer_t *)pipeline->debug_wav_aec3_out, processed_output, capture_count);
+    wav_writer_write((wav_writer_t *)pipeline->debug_wav_aec3_out,
+                     processed_output, capture_count);
   }
 
   asciichat_error_t result =
-      audio_processor_process(pipeline->processor, processed_output, processed_output, (size_t)capture_count);
+      audio_processor_process(pipeline->processor, processed_output,
+                              processed_output, (size_t)capture_count);
   if (result != ASCIICHAT_OK)
     log_error("Audio enhancement failed: %d", result);
 }
@@ -648,7 +751,9 @@ void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline, con
 int client_audio_pipeline_jitter_margin(client_audio_pipeline_t *pipeline) {
   if (!pipeline)
     return 0;
-  return pipeline->config.jitter_margin_ms;
+  return pipeline->config.jitter_margin_ms > static_cast<uint64_t>(INT_MAX)
+             ? INT_MAX
+             : static_cast<int>(pipeline->config.jitter_margin_ms);
 }
 
 /**
@@ -658,7 +763,10 @@ void client_audio_pipeline_reset(client_audio_pipeline_t *pipeline) {
   if (!pipeline)
     return;
 
-  audio_processor_reset(pipeline->processor);
+  if (audio_processor_reset(pipeline->processor) != ASCIICHAT_OK) {
+    log_error("Failed to reset audio processor: %d", GET_ERRNO());
+    return;
+  }
 
   // Reset global counters
   g_render_frames_fed.store(0, std::memory_order_relaxed);
@@ -670,3 +778,5 @@ void client_audio_pipeline_reset(client_audio_pipeline_t *pipeline) {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

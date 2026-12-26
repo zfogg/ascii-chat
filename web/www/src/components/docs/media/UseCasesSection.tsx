@@ -12,8 +12,7 @@ export default function UseCasesSection() {
             Movie Night in Terminal
           </Heading>
           <p className="text-gray-300 text-sm">
-            Stream movies as ASCII art during development sessions or as a
-            novelty. Works over SSH for remote viewing.
+            Stream movies as ASCII art during development sessions or as a novelty. Works over SSH for remote viewing.
           </p>
         </div>
         <div className="card-standard accent-green">
@@ -21,8 +20,7 @@ export default function UseCasesSection() {
             Live Presentations
           </Heading>
           <p className="text-gray-300 text-sm">
-            Stream live event feeds, screen recordings, or presentation videos
-            to all participants simultaneously
+            Stream live event feeds, screen recordings, or presentation videos to all participants simultaneously
           </p>
         </div>
         <div className="card-standard accent-purple">
@@ -30,8 +28,8 @@ export default function UseCasesSection() {
             Documentation & Tutorials
           </Heading>
           <p className="text-gray-300 text-sm">
-            Create ASCII art clips for README files, blog posts, or tutorial
-            documentation. Capture specific moments with seek
+            Create ASCII art clips for README files, blog posts, or tutorial documentation. Capture specific moments
+            with seek
           </p>
         </div>
         <div className="card-standard accent-teal">
@@ -39,8 +37,8 @@ export default function UseCasesSection() {
             Screen Recording Playback
           </Heading>
           <p className="text-gray-300 text-sm">
-            Replay screen recordings as ASCII art. Great for debugging sessions
-            or demonstrating terminal-based workflows
+            Replay screen recordings as ASCII art. Great for debugging sessions or demonstrating terminal-based
+            workflows
           </p>
         </div>
         <div className="card-standard accent-orange">
@@ -57,8 +55,8 @@ export default function UseCasesSection() {
             Live Streaming Events
           </Heading>
           <p className="text-gray-300 text-sm">
-            Connect to live streams (HLS, DASH, RTMP) and display in terminal.
-            Works over satellite, cellular, or constrained networks
+            Connect to live streams (HLS, DASH, RTMP) and display in terminal. Works over satellite, cellular, or
+            constrained networks
           </p>
         </div>
         <div className="card-standard accent-yellow">
@@ -66,8 +64,8 @@ export default function UseCasesSection() {
             Automated Demonstrations
           </Heading>
           <p className="text-gray-300 text-sm">
-            Pipe FFmpeg processing chains for automated video analysis or
-            real-time monitoring dashboards in the terminal
+            Pipe FFmpeg processing chains for automated video analysis or real-time monitoring dashboards in the
+            terminal
           </p>
         </div>
       </div>

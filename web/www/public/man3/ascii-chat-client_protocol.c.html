@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>protocol.c(3)</title>
   </head>
@@ -129,8 +129,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4E1; Client protocol handler: packet reception, parsing, and
@@ -157,8 +156,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Packet_Processing_Pipeline">
             <a class="permalink" href="#Packet_Processing_Pipeline"
-              >Packet Processing Pipeline</a
-            >
+            >Packet Processing Pipeline</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -203,8 +201,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Packet_Type_Handlers">
             <a class="permalink" href="#Packet_Type_Handlers"
-              >Packet Type Handlers</a
-            >
+            >Packet Type Handlers</a>
           </h2>
           <p class="Pp">Each packet type has a dedicated handler function:</p>
           <ul class="Bl-bullet">
@@ -223,8 +220,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Compression_Support">
             <a class="permalink" href="#Compression_Support"
-              >Compression Support</a
-            >
+            >Compression Support</a>
           </h2>
           <p class="Pp">Frame packets support optional zstd compression:</p>
           <ul class="Bl-bullet">
@@ -239,8 +235,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Integration_Points">
             <a class="permalink" href="#Integration_Points"
-              >Integration Points</a
-            >
+            >Integration Points</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>main.c</b>: Thread lifecycle management and coordination</li>
@@ -248,8 +243,8 @@
             <li><b>display.c</b>: Frame rendering and terminal control</li>
             <li><b>audio.c</b>: Audio sample processing and playback</li>
             <li>
-              <b></b><b>keepalive.c</b><b></b
-              ><b>: Ping/pong response coordination</b>
+              <b></b><b>keepalive.c</b><b></b><b>: Ping/pong response
+                coordination</b>
             </li>
           </ul>
         </section>
@@ -310,8 +305,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
-            >Variable Documentation</a
-          >
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> g_snapshot_first_frame_time_ns = 0</h2>

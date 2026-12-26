@@ -18,10 +18,10 @@ Keep build outputs on a Linux volume. Prefer a source snapshot on the Linux file
 
 ```sh
 cmake --preset release -B build_release_CANDIDATE_linux \
-  -DCMAKE_INSTALL_PREFIX=/usr -DUSE_MUSL=ON \
-  -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON \
-  -DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable \
-  -DPROJECT_VERSION_FROM_GIT="$CLI_VERSION" -DASCIICHAT_LIB_VERSION="$LIB_VERSION"
+	-DCMAKE_INSTALL_PREFIX=/usr -DUSE_MUSL=ON \
+	-DASCIICHAT_ENFORCE_STATIC_RELEASE=ON \
+	-DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable \
+	-DPROJECT_VERSION_FROM_GIT="$CLI_VERSION" -DASCIICHAT_LIB_VERSION="$LIB_VERSION"
 cmake --build build_release_CANDIDATE_linux --target all static-lib docs
 (cd build_release_CANDIDATE_linux && cpack --verbose)
 ```
@@ -36,7 +36,7 @@ Let the CMake vcpkg toolchain install the manifest into that build directory. Th
 
 Keep dependency `.patch` files LF even with Windows `core.autocrlf=true` (`.gitattributes` enforces this). A corrupt CRLF BearSSL patch was once silently accepted as already applied, causing Clang's GNU/MSVC intrinsic header conflict. Patch success must be proved by application or a reverse check; cached marker files alone are insufficient. `tests/cmake/patching.cmake` exercises this contract without compiling dependencies.
 
-macOS uses `--preset release`, `ASCIICHAT_SHARED_DEPS=OFF`, and `ASCIICHAT_ENFORCE_STATIC_RELEASE=ON`. Select `SDKROOT` using `env -u SDKROOT xcrun --sdk macosx --show-sdk-path` so the SDK matches the active Apple toolchain. Do not force the CommandLineTools SDK: the macOS 27 SDK's new architecture entries broke an older active linker during the v0.14.0 OpenSSL build. Both current macOS runners disable mimalloc, fast math, and release IPO. Intel omits `ASCIICHAT_LIBCXX_STATIC_ROOT`; ARM uses official LLVM 21.1.8 static libc++ libraries. The workflow downloads LLVM 19.1.6 on Intel but does not pass that root. Match current compiler selection. Build `all`, `static-lib`, `shared-lib`, and `package`; Intel currently skips Doxygen because its runner binary crashes. ARM builds docs.
+macOS uses `--preset release`, `BUILD_SHARED_LIBS=OFF`, and `ASCIICHAT_ENFORCE_STATIC_RELEASE=ON`. Select `SDKROOT` using `env -u SDKROOT xcrun --sdk macosx --show-sdk-path` so the SDK matches the active Apple toolchain. Do not force the CommandLineTools SDK: the macOS 27 SDK's new architecture entries broke an older active linker during the v0.14.0 OpenSSL build. Both current macOS runners disable mimalloc, fast math, and release IPO. Intel omits `ASCIICHAT_LIBCXX_STATIC_ROOT`; ARM uses official LLVM 21.1.8 static libc++ libraries. The workflow downloads LLVM 19.1.6 on Intel but does not pass that root. Match current compiler selection. Build `all`, `static-lib`, `shared-lib`, and `package`; Intel currently skips Doxygen because its runner binary crashes. ARM builds docs.
 
 Generated version headers may read `VERSION` or `PROJECT_VERSION_OVERRIDE` independently of `PROJECT_VERSION_FROM_GIT`; inspect `cmake/install/Version.cmake`. For pre-tag builds set a matching environment override and check reported version and package names. Clear it when switching candidates. Final verification must use the tag's exact version.
 

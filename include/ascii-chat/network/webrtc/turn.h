@@ -1,7 +1,10 @@
 /**
- * @file networking/webrtc/turn.h
- * @brief TURN (Traversal Using Relays around NAT) Protocol Support
+ * @file
  * @ingroup webrtc
+ */
+
+/**
+ * @brief TURN (Traversal Using Relays around NAT) Protocol Support
  * @addtogroup turn
  * @{
  *
@@ -40,6 +43,7 @@
 
 #pragma once
 
+#include <ascii-chat/options/service.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -97,12 +101,14 @@ extern "C" {
 #define TURN_CREDENTIAL_BUFFER_SIZE 64
 
 typedef struct __attribute__((packed)) {
-  uint8_t url_len;                              ///< Length of URL string (actual length)
-  char url[TURN_URL_BUFFER_SIZE];               ///< TURN server URL (e.g., "turn:discovery.ascii.chat:3478")
-  uint8_t username_len;                         ///< Length of username string
-  char username[TURN_USERNAME_BUFFER_SIZE];     ///< TURN authentication username
-  uint8_t credential_len;                       ///< Length of credential string
-  char credential[TURN_CREDENTIAL_BUFFER_SIZE]; ///< Time-limited TURN credential/password
+  uint8_t url_len;                ///< Length of URL string (actual length)
+  char url[TURN_URL_BUFFER_SIZE]; ///< TURN server URL (e.g.,
+                                  ///< "turn:discovery.ascii.chat:3478")
+  uint8_t username_len;           ///< Length of username string
+  char username[TURN_USERNAME_BUFFER_SIZE]; ///< TURN authentication username
+  uint8_t credential_len;                   ///< Length of credential string
+  char credential[TURN_CREDENTIAL_BUFFER_SIZE]; ///< Time-limited TURN
+                                                ///< credential/password
 } turn_server_t;
 
 /**
@@ -110,12 +116,6 @@ typedef struct __attribute__((packed)) {
  * @{
  * @ingroup turn
  */
-
-/** @brief Standard TURN port (RFC 5766) */
-#define TURN_DEFAULT_PORT 3478
-
-/** @brief TURN over TLS port (RFC 5766) */
-#define TURN_TLS_DEFAULT_PORT 5349
 
 /** @brief Recommended credential expiration time (seconds) */
 #define TURN_CREDENTIAL_EXPIRY_SECS (24 * 60 * 60) // 24 hours

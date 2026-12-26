@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>search.h(3)</title>
   </head>
@@ -108,8 +108,7 @@
             <br />
             Check if a key should be handled by grep module.
             <b>asciichat_error_t</b> <b>log_search_handle_key</b> (<b
-              >keyboard_key_t</b
-            >
+            >keyboard_key_t</b>
             key)
             <br />
             Process keyboard input for grep. <b>asciichat_error_t</b>
@@ -176,8 +175,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Interactive search filtering for terminal screens.</p>
         <p class="Pp">
@@ -211,8 +209,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
@@ -225,21 +222,21 @@
           </p>
           <dl class="Bl-tag">
             <dt id="LOG_SEARCH_MODE_INACTIVE">
-              <a class="permalink" href="#LOG_SEARCH_MODE_INACTIVE"
-                ><b><i>LOG_SEARCH_MODE_INACTIVE </i></b></a
-              >
+              <a class="permalink" href="#LOG_SEARCH_MODE_INACTIVE"><b><i
+                  >LOG_SEARCH_MODE_INACTIVE
+                  </i></b></a>
             </dt>
             <dd>Not in search mode.</dd>
             <dt id="LOG_SEARCH_MODE_ENTERING">
-              <a class="permalink" href="#LOG_SEARCH_MODE_ENTERING"
-                ><b><i>LOG_SEARCH_MODE_ENTERING </i></b></a
-              >
+              <a class="permalink" href="#LOG_SEARCH_MODE_ENTERING"><b><i
+                  >LOG_SEARCH_MODE_ENTERING
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="LOG_SEARCH_MODE_ACTIVE">
-              <a class="permalink" href="#LOG_SEARCH_MODE_ACTIVE"
-                ><b><i>LOG_SEARCH_MODE_ACTIVE </i></b></a
-              >
+              <a class="permalink" href="#LOG_SEARCH_MODE_ACTIVE"><b><i
+                  >LOG_SEARCH_MODE_ACTIVE
+                  </i></b></a>
             </dt>
             <dd>Pattern accepted and filtering.</dd>
           </dl>
@@ -259,8 +256,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>bool</b> log_search_check_signal_cancel (void )</h2>
@@ -294,8 +290,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_log_search_copy_pattern_(void_)">
             <a class="permalink" href="#void_*_log_search_copy_pattern_(void_)"
-              >void * log_search_copy_pattern (void )</a
-            >
+            >void * log_search_copy_pattern (void )</a>
           </h2>
           <p class="Pp">
             Get the compiled regex pattern for interactive grep (internal use).
@@ -327,8 +322,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_destroy_(void_)">
             <a class="permalink" href="#void_log_search_destroy_(void_)"
-              >void log_search_destroy (void )</a
-            >
+            >void log_search_destroy (void )</a>
           </h2>
           <p class="Pp">
             Clean up interactive grep subsystem. Frees all allocated resources.
@@ -361,8 +355,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_enter_mode_(void_)">
             <a class="permalink" href="#void_log_search_enter_mode_(void_)"
-              >void log_search_enter_mode (void )</a
-            >
+            >void log_search_enter_mode (void )</a>
           </h2>
           <p class="Pp">
             Enter search mode (user pressed '/'). Saves current CLI --grep
@@ -474,8 +467,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_exit_mode_(">
             <a class="permalink" href="#void_log_search_exit_mode_("
-              >void log_search_exit_mode (<b>bool</b> accept)</a
-            >
+            >void log_search_exit_mode (<b>bool</b> accept)</a>
           </h2>
           <p class="Pp">Exit search mode.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -585,8 +577,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> log_search_filter_buffer (<b
-              >session_log_buffer_t</b
-            >
+            >session_log_buffer_t</b>
             * logs, <b>session_log_entry_t</b> ** out_entries, size_t *
             out_count)
           </h2>
@@ -761,8 +752,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> log_search_gather_and_filter_logs (<b
-              >session_log_entry_t</b
-            >
+            >session_log_entry_t</b>
             ** out_entries, size_t * out_count)
           </h2>
           <p class="Pp">Gather and filter logs for display.</p>
@@ -827,8 +817,7 @@
             <a
               class="permalink"
               href="#int_log_search_get_cursor_position_(void_)"
-              >int log_search_get_cursor_position (void )</a
-            >
+            >int log_search_get_cursor_position (void )</a>
           </h2>
           <p class="Pp">
             Get current cursor position in input buffer (must hold mutex).
@@ -898,8 +887,7 @@
             <a
               class="permalink"
               href="#const_char_*_log_search_get_input_buffer_(void_)"
-              >const char * log_search_get_input_buffer (void )</a
-            >
+            >const char * log_search_get_input_buffer (void )</a>
           </h2>
           <p class="Pp">Get current input buffer content (must hold mutex).</p>
           <p class="Pp"><b>Returns</b></p>
@@ -923,8 +911,7 @@
         <section class="Ss">
           <h2 class="Ss" id="int_log_search_get_input_len_(void_)">
             <a class="permalink" href="#int_log_search_get_input_len_(void_)"
-              >int log_search_get_input_len (void )</a
-            >
+            >int log_search_get_input_len (void )</a>
           </h2>
           <p class="Pp">Get current input buffer length (must hold mutex).</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1113,8 +1100,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_*_log_search_get_mutex_(void_)">
             <a class="permalink" href="#void_*_log_search_get_mutex_(void_)"
-              >void * log_search_get_mutex (void )</a
-            >
+            >void * log_search_get_mutex (void )</a>
           </h2>
           <p class="Pp">Get the mutex protecting grep state.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1141,8 +1127,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> log_search_handle_key (<b
-              >keyboard_key_t</b
-            >
+            >keyboard_key_t</b>
             key)
           </h2>
           <p class="Pp">Process keyboard input for grep.</p>
@@ -1461,8 +1446,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_process_pending_(void_)">
             <a class="permalink" href="#void_log_search_process_pending_(void_)"
-              >void log_search_process_pending (void )</a
-            >
+            >void log_search_process_pending (void )</a>
           </h2>
           <p class="Pp">
             Apply a pending interactive-search action after its debounce
@@ -1491,8 +1475,7 @@
             <a
               class="permalink"
               href="#void_log_search_render_input_line_(int_width)"
-              >void log_search_render_input_line (int width)</a
-            >
+            >void log_search_render_input_line (int width)</a>
           </h2>
           <p class="Pp">Render grep input line at bottom of screen.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1582,8 +1565,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_log_search_signal_cancel_(void_)">
             <a class="permalink" href="#void_log_search_signal_cancel_(void_)"
-              >void log_search_signal_cancel (void )</a
-            >
+            >void log_search_signal_cancel (void )</a>
           </h2>
           <p class="Pp">
             Cancel grep mode from a signal handler (async-signal-safe). Sets an

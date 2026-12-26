@@ -1,27 +1,24 @@
-import { useEffect, useState } from "react";
 import { Footer } from "@ascii-chat/shared/components";
-import {
-  fetchSessionStrings,
-  SITES,
-  useScrollToHash,
-} from "@ascii-chat/shared/utils";
+import { fetchSessionStrings, SITES, useScrollToHash } from "@ascii-chat/shared/utils";
+import { useEffect, useState } from "react";
 import { ACDSHead } from "../components";
-import { getGpgFingerprint, getSshFingerprint } from "../utils/keyFingerprints";
 import {
   AboutSection,
   GettingHelpWrapper,
   HeroHeader,
   PublicKeysSection,
   SecuritySection,
-  ServerStatusSection,
   SelfHostingSection,
+  ServerStatusSection,
   UsageExamplesWrapper,
 } from "../components/home";
+import { discoverySshKey } from "../config/key";
+import { getGpgFingerprint, getSshFingerprint } from "../utils/keyFingerprints";
 
 function Home() {
   useScrollToHash(100);
   const [sshKey, _setSshKey] = useState(
-    import.meta.env.VITE_SSH_PUBLIC_KEY || "",
+    import.meta.env.VITE_SSH_PUBLIC_KEY || discoverySshKey,
   );
   const [gpgKey, _setGpgKey] = useState(
     import.meta.env.VITE_GPG_PUBLIC_KEY || "",
@@ -142,8 +139,7 @@ function Home() {
             handleLinkClick(
               `https://github.com/zfogg/ascii-chat/commit/${__COMMIT_SHA__}`,
               "Commit SHA",
-            )
-          }
+            )}
           extraLine={
             <>
               ascii-chat Discovery Service · Hosted at{" "}

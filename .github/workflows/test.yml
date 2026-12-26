@@ -28,6 +28,10 @@ on:
       - "codecov.yml"
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
+      - ".github/scripts/check-memory.sh"
+      - "scripts/valgrind-*"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
   pull_request:
@@ -51,6 +55,10 @@ on:
       - "codecov.yml"
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
+      - ".github/scripts/check-memory.sh"
+      - "scripts/valgrind-*"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
 
@@ -67,6 +75,7 @@ concurrency:
 env:
   CC: clang
   CXX: clang++
+  SCCACHE_IDLE_TIMEOUT: "7200"
 
 jobs:
   preflight:
@@ -81,30 +90,30 @@ jobs:
       matrix:
         os: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) && '["ubuntu-latest","macos-15","windows-latest"]' || '["ubuntu-latest"]') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: tests/ascii_chat_tests/{pyproject.toml,uv.lock}
+          cache-dependency-glob: tests/python/ascii_chat_tests/{pyproject.toml,uv.lock}
       - name: Configure Windows linker environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
-      - run: uv sync --project tests/ascii_chat_tests --frozen
-      - run: uv run --project tests/ascii_chat_tests --frozen pytest -n 0 tests/python/standalone/test_upnp.py
+      - run: uv sync --frozen
+      - run: uv run --frozen pytest -n 0 tests/python/tests/standalone/test_upnp.py
 
   coverage-tools:
     needs: preflight
     name: Coverage report regression tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: '{pyproject.toml,uv.lock}'
+          cache-dependency-glob: "{pyproject.toml,uv.lock}"
       - run: uv python install 3.15
       - run: uv sync --frozen
       - run: uv run --frozen python .github/scripts/test_generate_coverage.py
       - run: uv run --frozen python .github/scripts/test_prepare_coverage_upload.py
-      - run: uv run --frozen python .github/scripts/test_criterion_to_junit.py
+      - run: uv run --frozen python .github/scripts/test_catch2_junit.py
 
   unit-tests:
     needs: preflight
@@ -113,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) && '["ubuntu-latest","macos-15"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) && '["ubuntu-latest","macos-15","windows-latest"]' || '["ubuntu-latest"]') }}
         build_type: [debug, release]
         # Coverage excludes compiler-generated sanitizer guards. Keep an
         # independent Ubuntu Debug sanitizer run with the same unit suites.
@@ -123,24 +132,33 @@ jobs:
         include:
           - os: ubuntu-latest
             build_type: sanitizers
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
-          submodules: true
+          fetch-depth: 0
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
         with:
-          os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
-          extra-packages: ${{ startsWith(matrix.os, 'ubuntu') && 'lcov gcovr libc6-dbg' || 'gcovr' }}
+          os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
+          extra-packages: ${{ startsWith(matrix.os, 'ubuntu') && 'lcov gcovr libc6-dbg' || '' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+
       - name: Install Python test dependencies
-        run: uv python install 3.15 && uv sync --project tests/ascii_chat_tests --frozen
+        run: uv python install 3.15 && uv sync --frozen
 
       - name: Cache build, dependencies, and ccache
         id: cache-build
@@ -150,9 +168,10 @@ jobs:
           build-cache-key: ${{ matrix.build_type }}
 
       - name: Clean test executables and libraries only
+        shell: bash
         run: |
           rm -f build/coverage.xml build/Testing/ctest-results.xml
-          rm -rf build/Testing/criterion-xml
+          rm -rf build/Testing/xml
           # Only clean test executables and old libraries
           # Keep CMakeCache.txt and CMakeFiles to preserve configure cache across build type changes
           rm -rf build/bin/test_*
@@ -165,7 +184,7 @@ jobs:
 
           # Use Homebrew LLVM on macOS for better standards support
           # Detect Homebrew prefix (ARM Mac uses /opt/homebrew, Intel uses /usr/local)
-          if [ "${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}" = "macos" ]; then
+          if [ "${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}" = "macos" ]; then
             if [ -d "/opt/homebrew/opt/llvm" ]; then
               HOMEBREW_PREFIX="/opt/homebrew"
             elif [ -d "/usr/local/opt/llvm" ]; then
@@ -187,12 +206,12 @@ jobs:
           echo "Building with CMake build type: ${BUILD_TYPE}"
           cmake_args=(
             -DBUILD_TESTS=ON
-            -DPython3_EXECUTABLE="${{ github.workspace }}/tests/ascii_chat_tests/.venv/bin/python"
+            -DPython3_EXECUTABLE="${{ startsWith(matrix.os, 'windows') && format('{0}/.venv/Scripts/python.exe', github.workspace) || format('{0}/.venv/bin/python', github.workspace) }}"
             -DUSE_MUSL=OFF
-            -DASCIICHAT_FORCE_CRITERION_TESTS=ON
             -DASCIICHAT_ENABLE_ANALYZERS=OFF
             -DASCIICHAT_ENABLE_COVERAGE=${{ matrix.build_type == 'sanitizers' && 'OFF' || 'ON' }}
             -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.build_type == 'sanitizers' && 'ON' || 'OFF' }}
+            -DASCIICHAT_USE_PCH=${{ (startsWith(matrix.os, 'ubuntu') || startsWith(matrix.os, 'windows')) && matrix.build_type != 'sanitizers' && 'OFF' || 'ON' }}
             -DCMAKE_C_COMPILER="${CLANG_BIN}"
             -DCMAKE_CXX_COMPILER="${CLANGXX_BIN}"
             -DCMAKE_BUILD_TYPE=${BUILD_TYPE}
@@ -201,9 +220,6 @@ jobs:
 
           if [ "${BUILD_TYPE}" = "Release" ]; then
             cmake_args+=(-DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF)
-            # Force Criterion tests in Release mode for CI testing
-            # Must use ASCIICHAT_FORCE_CRITERION_TESTS (cache option) not BUILD_CRITERION_TESTS (regular variable)
-            cmake_args+=(-DASCIICHAT_FORCE_CRITERION_TESTS=ON)
             # Skip hardening validation (linker checks may fail in CI environment)
             cmake_args+=(-DASCIICHAT_SKIP_HARDENING_VALIDATION=ON)
           fi
@@ -235,7 +251,9 @@ jobs:
 
       - name: Build test suite
         run: |
-          cmake --build build --target all tests tests-criterion-build
+          # The unit label also includes standalone and contract executables,
+          # and CLI-action tests launch the real application.
+          cmake --build build --target tests ascii-chat
 
           echo "Test executables built:"
           ls -la build/bin/test_* 2>/dev/null || echo "No test executables found in build/bin/"
@@ -243,8 +261,18 @@ jobs:
           ls -la build/bin/ 2>/dev/null || echo "build/bin/ directory not found"
 
       - name: Run unit tests
+        env:
+          BUILD_DIR: ${{ github.workspace }}/build
+          DEPS_CACHE_PATH: ${{ steps.cache-build.outputs['deps-cache-path'] }}
         run: |
           echo "Running tests with build type: ${{ matrix.build_type }}"
+
+          # CLI-action tests launch ascii-chat as a child. Its cached shared
+          # dependencies need the same runtime search path as memory tests.
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            library_dirs=$(find "$(realpath -e "$DEPS_CACHE_PATH")" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+            export LD_LIBRARY_PATH="$PWD/build/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          fi
 
           # Debug: check CTestTestfile
           echo "=== CTestTestfile.cmake ==="
@@ -263,7 +291,7 @@ jobs:
           # Run unit tests (filtered by label)
           set -o pipefail
           # CTest schedules isolated test processes across available cores.
-          ctest --test-dir build --label-regex "^unit$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure --parallel | tee unit-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}-${{ matrix.build_type }}.log
+          ctest --test-dir build --label-regex "^unit$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure --parallel | tee unit-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}-${{ matrix.build_type }}.log
 
           echo "Unit tests completed successfully"
 
@@ -275,7 +303,7 @@ jobs:
         if: always() && matrix.build_type != 'sanitizers'
         uses: ./.github/actions/generate-coverage
         with:
-          os-type: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
+          os-type: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
 
       - name: Save build caches
         if: always()
@@ -316,16 +344,16 @@ jobs:
         if: always()
         with:
           test-type: unit
-          os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
+          os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
           build-type: ${{ matrix.build_type }}
-          criterion-xml-dir: build/Testing/criterion-xml
+          test-xml-dir: build/Testing/xml
           coverage-files: "build/coverage.xml"
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
           upload-coverage: "false"
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: test-results-${{ runner.os }}-${{ matrix.build_type }}
           path: |
@@ -333,7 +361,7 @@ jobs:
             build/coverage.xml
             build/Testing/ctest-results.xml
             build/Testing/python-*.xml
-            build/Testing/criterion-xml/*.xml
+            build/Testing/xml/*.xml
           retention-days: 7
 
   integration-tests:
@@ -343,26 +371,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) && '["ubuntu-latest","macos-15"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) && '["ubuntu-latest","macos-15","windows-latest"]' || '["ubuntu-latest"]') }}
         instrumentation: [coverage]
         include:
           - os: ubuntu-latest
             instrumentation: sanitizers
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
-          submodules: true
+          fetch-depth: 0
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
         with:
-          os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
-          extra-packages: ${{ startsWith(matrix.os, 'ubuntu') && 'lcov gcovr pulseaudio pulseaudio-utils' || 'gcovr' }}
+          os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
+          extra-packages: ${{ startsWith(matrix.os, 'ubuntu') && 'lcov gcovr pulseaudio pulseaudio-utils' || '' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          cache-dependency-glob: "{pyproject.toml,uv.lock}"
 
       - name: Cache build, dependencies, and ccache
         id: cache-build
@@ -371,6 +408,7 @@ jobs:
           cache-version: v7-${{ matrix.instrumentation }}
 
       - name: Clean test executables and libraries only
+        shell: bash
         run: |
           # Only clean test executables and old libraries
           # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
@@ -380,19 +418,19 @@ jobs:
       - name: Clear stale integration executables and libraries
         run: |
           rm -f build/coverage.xml build/Testing/ctest-results.xml
-          rm -rf build/Testing/criterion-xml
+          rm -rf build/Testing/xml
           # macOS debug symbol bundles matching these paths are directories.
           rm -rf build/bin/test_* build/bin/ascii-chat build/bin/ascii-chat.dSYM build/lib/libasciichat*
 
       - name: Install terminal test dependencies
-        run: uv python install 3.15 && uv sync --project tests/ascii_chat_tests --frozen
+        run: uv python install 3.15 && uv sync --frozen
 
       - name: Configure integration tests
         run: |
           echo "Configuring integration tests with ${{ matrix.instrumentation }}..."
           # Use Homebrew LLVM on macOS for better standards support
           # Detect Homebrew prefix (ARM Mac uses /opt/homebrew, Intel uses /usr/local)
-          if [ "${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}" = "macos" ]; then
+          if [ "${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}" = "macos" ]; then
             if [ -d "/opt/homebrew/opt/llvm" ]; then
               HOMEBREW_PREFIX="/opt/homebrew"
             elif [ -d "/usr/local/opt/llvm" ]; then
@@ -412,14 +450,13 @@ jobs:
           cmake --fresh -B build --preset github --debug-output \
             -DCMAKE_C_COMPILER="${CLANG_BIN}" -DCMAKE_CXX_COMPILER="${CLANGXX_BIN}" \
             -DCMAKE_BUILD_TYPE=Debug \
-            -DPython3_EXECUTABLE="${{ github.workspace }}/tests/ascii_chat_tests/.venv/bin/python" \
+            -DPython3_EXECUTABLE="${{ startsWith(matrix.os, 'windows') && format('{0}/.venv/Scripts/python.exe', github.workspace) || format('{0}/.venv/bin/python', github.workspace) }}" \
             -DASCIICHAT_ENABLE_COVERAGE=${{ matrix.instrumentation == 'coverage' && 'ON' || 'OFF' }} \
             -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.instrumentation == 'sanitizers' && 'ON' || 'OFF' }} \
+            -DASCIICHAT_USE_PCH=${{ startsWith(matrix.os, 'ubuntu') && matrix.instrumentation == 'coverage' && 'OFF' || 'ON' }} \
             -DBUILD_TESTS=ON \
-            -DASCIICHAT_FORCE_CRITERION_TESTS=ON \
             -DUSE_MUSL=OFF \
             -DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF \
-            -DASCIICHAT_SHARED_DEPS=ON \
             -DCMAKE_C_FLAGS="-std=c2x" \
             -DCMAKE_VERBOSE_MAKEFILE=ON
 
@@ -459,17 +496,17 @@ jobs:
 
       - name: Build and run integration tests
         run: |
-          cmake --build build --target all tests tests-criterion-build
-          if [ "${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}" = "macos" ]; then
+          cmake --build build --target ascii-chat tests
+          if [ "${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}" = "macos" ]; then
             export ASAN_SYMBOLIZER_PATH="$(brew --prefix llvm)/bin/llvm-symbolizer"
           fi
           ctest --test-dir build -R '^test_unit_debug_memory_concurrency$' --output-on-failure
           set -o pipefail
 
           # Run integration tests via ctest preset
-          # Criterion generates detailed XML in build/Testing/criterion-xml/
+          # Test adapters generate detailed XML in build/Testing/xml/
           # Keep Python WebRTC smoke tests available locally without running them in CI.
-          ctest --test-dir build --label-regex "^integration$" --exclude-regex '^(discovery-webrtc|python-discovery-webrtc|discovery-stereo-audio|discovery-audio)$' --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure --parallel | tee integration-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}.log
+          ctest --test-dir build --label-regex "^integration$" --exclude-regex '^(discovery-webrtc|python-discovery-webrtc|discovery-stereo-audio|discovery-audio)$' --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure --parallel | tee integration-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}.log
 
           echo "Integration tests completed successfully"
 
@@ -481,7 +518,7 @@ jobs:
         if: always() && matrix.instrumentation == 'coverage'
         uses: ./.github/actions/generate-coverage
         with:
-          os-type: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
+          os-type: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
 
       - name: Save build cache (integration-tests)
         if: always()
@@ -506,15 +543,15 @@ jobs:
         if: always() && matrix.instrumentation == 'coverage'
         with:
           test-type: integration
-          os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
-          criterion-xml-dir: build/Testing/criterion-xml
+          os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
+          test-xml-dir: build/Testing/xml
           coverage-files: "build/coverage.xml"
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
           upload-coverage: "false"
 
       - name: Upload integration test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: integration-test-results-${{ runner.os }}${{ matrix.instrumentation == 'sanitizers' && '-sanitizers' || '' }}
           path: |
@@ -522,7 +559,7 @@ jobs:
             build/coverage.xml
             build/Testing/ctest-results.xml
             build/Testing/python-*.xml
-            build/Testing/criterion-xml/*.xml
+            build/Testing/xml/*.xml
             build/backpressure/
             build/Testing/mdns-terminal/
             build/mirror-lazy-audio/
@@ -534,47 +571,50 @@ jobs:
             /tmp/client_test*.log
           retention-days: 7
 
-  performance-tests:
+  benchmarks:
     needs: preflight
-    name: Performance Tests
+    name: Benchmark Tests
     runs-on: ${{ matrix.os }}
+    env:
+      # Keep the compiler cache alive through the long benchmark suite.
+      SCCACHE_IDLE_TIMEOUT: "7200"
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) && '["ubuntu-latest","macos-15"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) && '["ubuntu-latest","macos-15","windows-latest"]' || '["ubuntu-latest"]') }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
-          submodules: true
+          fetch-depth: 0
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
         with:
-          os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
+          os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+
+      - name: Install Python test dependencies
+        run: uv python install 3.15 && uv sync --frozen
 
       - name: Cache build, dependencies, and ccache
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7
+          cache-version: v10-benchmarks
 
-      - name: Clean test executables and libraries only
+      - name: Configure optimized benchmarks
+        shell: bash
         run: |
-          rm -f build/coverage.xml build/Testing/ctest-results.xml
-          rm -rf build/Testing/criterion-xml
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
-
-      - name: Configure performance tests with coverage
-        run: |
-          # Configure performance tests with Release mode + coverage for accurate performance
           # Use Homebrew LLVM on macOS for better standards support
           # Detect Homebrew prefix (ARM Mac uses /opt/homebrew, Intel uses /usr/local)
           if [ "${{ startsWith(matrix.os, 'macos') && 'macos' || 'ubuntu' }}" = "macos" ]; then
@@ -594,27 +634,11 @@ jobs:
             CLANGXX_BIN="clang++"
           fi
 
-          echo "Configuring performance tests with Release optimization and coverage instrumentation..."
-          cmake_args=(
-            --preset github
-            -DCMAKE_C_COMPILER="${CLANG_BIN}"
-            -DCMAKE_CXX_COMPILER="${CLANGXX_BIN}"
-            -DCMAKE_BUILD_TYPE=Release
-            -DASCIICHAT_ENABLE_COVERAGE=ON
-            -DASCIICHAT_ENABLE_SANITIZERS=OFF
-            -DCMAKE_C_FLAGS="-std=c2x -O3"
-            -DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF
-            -DUSE_MUSL=OFF
-            -DASCIICHAT_SHARED_DEPS=ON
-            # Skip hardening validation - coverage builds embed .gcda paths in binary
-            -DASCIICHAT_SKIP_HARDENING_VALIDATION=ON
-          )
+          cmake --preset github-benchmarks -B build \
+            -DCMAKE_C_COMPILER="$CLANG_BIN" \
+            -DCMAKE_CXX_COMPILER="$CLANGXX_BIN"
 
-          # Clean configure (cached builds may have USE_MUSL=ON or stale settings)
-          rm -rf build/
-          cmake -B build -G Ninja "${cmake_args[@]}"
-
-      - name: Save configure cache (performance-tests)
+      - name: Save configure cache (benchmark-tests)
         if: always()
         uses: ./.github/actions/cache-build-save
         with:
@@ -632,27 +656,25 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Clear cached coverage counters
-        run: find build -name '*.gcda' -type f -delete
-
-      - name: Build performance tests
+      - name: Build Benchmark Tests
+        shell: bash
         run: |
-          cmake --build build
-          echo "Performance test executables built:"
-          ls -la build/bin/test_performance_* 2>/dev/null || echo "No performance test executables found"
+          cmake --build build --target benchmark-tests
+          echo "Benchmarks test executables built:"
+          ls -la build/benchmarks/bin/benchmarks 2>/dev/null || echo "No Catch2 benchmark executable found"
 
-      - name: Run performance tests
+      - name: Run Benchmark Tests
+        shell: bash
         run: |
-          echo "Running performance tests..."
+          echo "Running Benchmark Tests..."
 
-          # Run performance tests via ctest preset
-          # Criterion generates detailed XML in build/Testing/criterion-xml/
+          # Test adapters generate detailed XML in build/benchmarks/Testing/xml/
           set -o pipefail
-          ctest --test-dir build --label-regex "^performance$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure --parallel | tee performance-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}.log
+          ctest --test-dir build/benchmarks --label-regex "^benchmarks$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure | tee benchmark-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}.log
 
-          echo "Performance tests completed successfully"
+          echo "Benchmark Tests completed successfully"
 
-      - name: Save build cache (performance-tests)
+      - name: Save build cache (benchmark-tests)
         if: always()
         uses: ./.github/actions/cache-build-save
         with:
@@ -670,59 +692,53 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Generate coverage report for performance tests
-        if: always()
-        uses: ./.github/actions/generate-coverage
-        with:
-          os-type: ${{ startsWith(matrix.os, 'macos') && 'macos' || 'ubuntu' }}
-
-      - name: Publish Test Results and Coverage
+      - name: Publish Benchmark Results
         uses: ./.github/actions/publish-test-results
         if: always()
         with:
-          test-type: performance
-          os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
-          criterion-xml-dir: build/Testing/criterion-xml
-          coverage-files: "build/coverage.xml"
+          test-type: benchmarks
+          os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
+          test-xml-dir: build/benchmarks/Testing/xml
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
           upload-coverage: "false"
 
-      - name: Upload performance test artifacts
+      - name: Upload benchmarks test artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          name: performance-test-results-${{ runner.os }}
+          name: benchmark-test-results-${{ runner.os }}
           path: |
-            performance-tests-*.log
-            build/coverage.xml
-            build/Testing/ctest-results.xml
-            build/Testing/python-*.xml
-            build/Testing/criterion-xml/*.xml
+            benchmark-tests-*.log
+            build/benchmarks/Testing/ctest-results.xml
+            build/benchmarks/Testing/python-*.xml
+            build/benchmarks/Testing/xml/*.xml
+            build/benchmarks/backpressure/**/*.json
+            build/benchmarks/test_artifacts/transport-metrics/**/*.json
           retention-days: 7
 
   coverage:
     name: Publish complete coverage
-    needs: [unit-tests, integration-tests, performance-tests]
+    needs: [unit-tests, integration-tests]
     if: ${{ always() && !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
       - uses: actions/download-artifact@v4
         with:
-          pattern: "*test-results-*"
+          pattern: "{test-results-*,integration-test-results-*}"
           path: coverage-reports
-      - name: Require all seven coverage reports
+      - name: Require all correctness coverage reports
         id: coverage
         run: uv run --frozen python .github/scripts/prepare-coverage-upload.py coverage-reports
       - name: Preserve complete coverage inputs and summary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: complete-coverage
           path: |
             coverage-reports/**/coverage.xml
             coverage-reports/**/ctest-results.xml
-            coverage-reports/**/criterion-xml/*.xml
+            coverage-reports/**/Testing/xml/*.xml
             coverage-reports/summary.json
           retention-days: 7
       - name: Install pinned Codecov CLI
@@ -744,48 +760,78 @@ jobs:
 
   memory-tests:
     needs: preflight
-    runs-on: ubuntu-latest
-
+    name: Memory tests (${{ matrix.detector }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - detector: asan
+            sanitizers: "ON"
+            extra-packages: libbz2-dev
+          - detector: valgrind
+            sanitizers: "OFF"
+            extra-packages: libbz2-dev valgrind libc6-dbg ffmpeg pulseaudio libasound2-plugins libasound2-dev portaudio19-dev
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
-          submodules: true
+          fetch-depth: 0
 
-      - name: Install dependencies with caching
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
+
+      - name: Install dependencies
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
-          extra-packages: valgrind
+          extra-packages: ${{ matrix.extra-packages }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python for Valgrind sessions
+        if: matrix.detector == 'valgrind'
+        uses: astral-sh/setup-uv@v6
+        with:
+          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+
+      - name: Install Valgrind session dependencies
+        if: matrix.detector == 'valgrind'
+        run: |
+          uv python install 3.15
+          uv sync --frozen
+          bash scripts/valgrind-build-portaudio.sh "$PWD/.valgrind-portaudio"
 
       - name: Cache build, dependencies, and ccache
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7
+          cache-version: memory-${{ matrix.detector }}-v2
+          deps-cache-directory: .cmake-cache
+          build-directory: build-memory-${{ matrix.detector }}
+          build-cache-key: ${{ matrix.detector }}
+          ccache-cache-key: ${{ matrix.detector }}
 
-      - name: Clean test executables and libraries only
+      - name: Configure ascii-chat for ${{ matrix.detector }}
         run: |
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
-
-      - name: Configure with AddressSanitizer
-        run: |
-          # Use CMake build system with AddressSanitizer
-          FLAGS="-std=c2x -fsanitize=address"
-
-          # The restored build cache may come from a static musl release build.
-          # Start from a clean configure so sanitizer builds use the host libc.
-          rm -rf build/
-          cmake -B build --preset github \
+          extra_args=()
+          if [ "${{ matrix.detector }}" = valgrind ]; then
+            extra_args+=(
+              -DASCIICHAT_USE_SYSTEM_LIBWEBSOCKETS=OFF
+              -DCMAKE_C_FLAGS_DEBUG="-g -gdwarf-4"
+              -DCMAKE_CXX_FLAGS_DEBUG="-g -gdwarf-4"
+            )
+          fi
+          cmake --preset github -B "build-memory-${{ matrix.detector }}" \
+            -DDEPENDENCY_CACHE_ROOT="$PWD/.cmake-cache" \
+            -DBZIP2_INCLUDE_DIR=/usr/include \
+            -DBZIP2_LIBRARIES=/usr/lib/x86_64-linux-gnu/libbz2.so \
+            -DBZIP2_LIBRARY_RELEASE=/usr/lib/x86_64-linux-gnu/libbz2.so \
             -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_C_FLAGS="${FLAGS}" \
-            -DASCIICHAT_ENABLE_COVERAGE=OFF
+            -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.sanitizers }} \
+            -DASCIICHAT_ENABLE_COVERAGE=OFF \
+            -DUSE_MIMALLOC=OFF \
+            -DBUILD_TESTS=OFF "${extra_args[@]}"
 
       - name: Save configure cache (memory-tests)
         if: always()
@@ -805,34 +851,38 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Build with AddressSanitizer
+      - name: Build ascii-chat
         run: |
-          cmake --build build --target ascii-chat
+          cmake --build "build-memory-${{ matrix.detector }}" --target ascii-chat
 
-      - name: Run memory leak detection
+      - name: Verify detector and run ASan checks
+        if: matrix.detector == 'asan'
         run: |
-          echo "Testing binary memory usage..."
-          # NOTE: THese are started with "&" and run in the background with no logs.
-          timeout 10s valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-            ./build/bin/ascii-chat server > valgrind-server.log 2>&1 &
-          SERVER_PID=$!
-          # Run server in the background so the command doesn't block until the process is dead so we can start the client.
-          timeout 10s valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-            ./build/bin/ascii-chat client --test-pattern > valgrind-client.log 2>&1 &
-          CLIENT_PID=$!
-          # Wait for both processes - timeout exit code 124 is expected (processes ran for full duration)
-          wait $SERVER_PID || true
-          wait $CLIENT_PID || true
+          library_dirs=$(find "$PWD/.cmake-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$PWD/build-memory-asan/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
+            "$PWD/build-memory-${{ matrix.detector }}/bin/ascii-chat" "$PWD/memory-logs"
 
-      - name: Analyze memory reports
+      - name: Run live Valgrind sessions
+        if: matrix.detector == 'valgrind'
         run: |
-          echo "=== Binary Memory Analysis ==="
-          if grep -q "definitely lost" valgrind-*.log; then
-            echo "❌ Memory leaks detected"
-            grep "definitely lost" valgrind-*.log
-          else
-            echo "✅ No memory leaks detected"
+          set -euo pipefail
+          cache="$PWD/.cmake-cache"
+          library_dirs=$(find "$cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$PWD/build-memory-valgrind/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          mkdir -p memory-logs
+          ldd -r "$PWD/build-memory-valgrind/bin/ascii-chat" > memory-logs/libraries.txt 2>&1
+          cat memory-logs/libraries.txt
+          if grep -Eq 'not found|undefined symbol:' memory-logs/libraries.txt; then
+            echo 'A required runtime library or symbol could not be resolved' >&2
+            exit 1
           fi
+          bash .github/scripts/check-memory.sh valgrind --self-test "$PWD/memory-logs/detector"
+          uv run --frozen python scripts/valgrind-sessions.py \
+            --binary "$PWD/build-memory-valgrind/bin/ascii-chat" \
+            --logs "$PWD/memory-logs/sessions" --scenario all
 
       - name: Save build cache (memory-tests)
         if: always()
@@ -852,14 +902,13 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Upload memory test artifacts
+      - name: Upload memory reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          name: memory-test-results
-          path: |
-            valgrind-*.log
-          retention-days: 7
+          name: memory-tests-${{ matrix.detector }}
+          path: memory-logs/
+          if-no-files-found: ignore
 
   functional-tests:
     needs: preflight
@@ -871,11 +920,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
-          submodules: true
+          fetch-depth: 0
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
@@ -888,7 +938,7 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7
+          cache-version: v8
 
       - name: Clean test executables and libraries only
         run: |
@@ -930,22 +980,14 @@ jobs:
             -DASCIICHAT_ENABLE_COVERAGE=OFF
 
       - name: Save configure cache (functional-tests)
-        if: always()
         uses: ./.github/actions/cache-build-save
         with:
           build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
           configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
           configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
+          build-cache-key: ""
+          cache-deps-enabled: "false"
+          cache-ccache-enabled: "false"
 
       - name: Build project
         run: |
@@ -961,7 +1003,7 @@ jobs:
           ./build/bin/ascii-chat server --help
           ./build/bin/ascii-chat client --help
           # Test basic server startup (short timeout)
-          timeout 2s ./build/bin/ascii-chat server --log-file /tmp/server_test.log || true
+          timeout 2s ./build/bin/ascii-chat --log-file /tmp/server_test.log server || true
           echo "Binary help and mode tests passed"
 
       - name: Test client capabilities
@@ -969,11 +1011,10 @@ jobs:
           TERM: xterm-256color
         run: |
           # Test client capabilities detection
-          ./build/bin/ascii-chat client --show-capabilities
+          ./build/bin/ascii-chat --show-capabilities client
           echo "✅ Client capability detection test passed"
 
       - name: Save build cache (functional-tests)
-        if: always()
         uses: ./.github/actions/cache-build-save
         with:
           build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}

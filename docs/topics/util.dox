@@ -135,6 +135,10 @@
  * }
  * @endcode
  *
+ * Use @ref utf8_script to look up a decoded code point's Unicode 17 Script
+ * property. The result is a static name such as `Latin`, `Han`, `Common`,
+ * or `Inherited`. Unassigned and invalid code points return `Unknown`.
+ *
  * @subsection util_path Path Utilities
  *
  * **Normalize Paths**:

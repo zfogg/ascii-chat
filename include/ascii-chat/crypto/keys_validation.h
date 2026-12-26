@@ -1,17 +1,20 @@
 #pragma once
 
 /**
- * @file crypto/keys/validation.h
- * @brief Key validation and security functions
+ * @file
  * @ingroup keys
+ */
+
+/**
+ * @brief Key validation and security functions
  * @addtogroup keys
  * @{
  *
  * This module provides comprehensive key validation, security checks,
  * and format verification for all supported key types.
  *
- * @note Key validation: Validates key structure, format, and security properties.
- *       Used before key operations to ensure keys are valid and secure.
+ * @note Key validation: Validates key structure, format, and security
+ * properties. Used before key operations to ensure keys are valid and secure.
  *
  * @note Security checks: Includes permission checking, weak key detection,
  *       and pattern analysis for security vulnerabilities.
@@ -25,9 +28,13 @@
 
 #include "../common.h"
 #include "key_types.h" // Include the key type definitions
-#include <stdint.h>
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @name Key Validation
@@ -50,8 +57,9 @@
  * @note Zero key check: Rejects keys with all-zero key data.
  *       Zero keys are invalid and should not be used.
  *
- * @note Comment validation: Checks that comment length is less than MAX_COMMENT_LEN.
- *       Comments can be up to 255 characters (including null terminator).
+ * @note Comment validation: Checks that comment length is less than
+ * MAX_COMMENT_LEN. Comments can be up to 255 characters (including null
+ * terminator).
  *
  * @warning Zero keys: Keys with all-zero data are rejected as invalid.
  *
@@ -71,7 +79,7 @@ asciichat_error_t validate_public_key(const public_key_t *key);
  *
  * @note Key type validation: Checks that key type is one of:
  *       KEY_TYPE_ED25519 or KEY_TYPE_X25519
- *       GPG keys are NOT supported for private keys (only public).
+ *       Private OpenPGP identities use the Ed25519 representation.
  *
  * @note Key size: Ed25519 private keys are 64 bytes (seed + public).
  *       X25519 private keys are 32 bytes.
@@ -80,7 +88,8 @@ asciichat_error_t validate_public_key(const public_key_t *key);
  * @note Zero key check: Rejects keys with all-zero key data.
  *       Zero keys are invalid and should not be used.
  *
- * @note Comment validation: Checks that comment length is less than MAX_COMMENT_LEN.
+ * @note Comment validation: Checks that comment length is less than
+ * MAX_COMMENT_LEN.
  *
  * @warning Zero keys: Keys with all-zero data are rejected as invalid.
  *
@@ -96,14 +105,14 @@ asciichat_error_t validate_private_key(const private_key_t *key);
  *
  * Checks if key has expired by parsing expiration date from key structure.
  *
- * @note Expiration checking: Would parse key creation dates and expiration times
- *       from key structure. Currently not implemented.
+ * @note Expiration checking: Would parse key creation dates and expiration
+ * times from key structure. Currently not implemented.
  *
  * @note Current implementation: Always returns false (not expired).
  *       Key expiry checking is not yet implemented.
  *
- * @warning NOT YET IMPLEMENTED: This function always returns false (not expired).
- *          Key expiry checking is not yet implemented.
+ * @warning NOT YET IMPLEMENTED: This function always returns false (not
+ * expired). Key expiry checking is not yet implemented.
  *
  * @ingroup keys
  */
@@ -117,8 +126,9 @@ asciichat_error_t check_key_expiry(const public_key_t *key, bool *is_expired);
  * Validates key file permissions and performs security checks.
  * Combines permission validation with additional security checks.
  *
- * @note Permission checking: Validates file permissions using validate_key_permissions().
- *       Checks that file has restrictive permissions (0600).
+ * @note Permission checking: Validates file permissions using
+ * validate_key_permissions(). Checks that file has restrictive permissions
+ * (0600).
  *
  * @note Security checks: Additional security checks would include:
  *       - Weak key pattern detection
@@ -126,8 +136,9 @@ asciichat_error_t check_key_expiry(const public_key_t *key, bool *is_expired);
  *       - Known weak key detection
  *       These are not yet fully implemented (TODOs in implementation).
  *
- * @warning Security checks incomplete: Additional security checks (weak keys, etc.)
- *          are not yet fully implemented. Function currently only checks permissions.
+ * @warning Security checks incomplete: Additional security checks (weak keys,
+ * etc.) are not yet fully implemented. Function currently only checks
+ * permissions.
  *
  * @ingroup keys
  */
@@ -167,15 +178,18 @@ asciichat_error_t validate_ssh_key_format(const char *key_text);
  * @return ASCIICHAT_OK if valid, error code on failure
  *
  * Validates GPG key format by checking for correct armored format markers.
- * Expects "-----BEGIN PGP PUBLIC KEY BLOCK-----" and "-----END PGP PUBLIC KEY BLOCK-----".
+ * Expects "-----BEGIN PGP PUBLIC KEY BLOCK-----" and "-----END PGP PUBLIC KEY
+ * BLOCK-----".
  *
  * @note Format validation: Checks for correct GPG armored format markers.
  *       Validates basic GPG key structure.
  *
  * @note GPG format: Expects PEM-armored GPG key format.
- *       Format: "-----BEGIN PGP PUBLIC KEY BLOCK-----" ... "-----END PGP PUBLIC KEY BLOCK-----"
+ *       Format: "-----BEGIN PGP PUBLIC KEY BLOCK-----" ... "-----END PGP PUBLIC
+ * KEY BLOCK-----"
  *
- * @warning GPG support: GPG key validation may not work until GPG support is re-enabled.
+ * @warning GPG support: GPG key validation may not work until GPG support is
+ * re-enabled.
  *
  * @ingroup keys
  */
@@ -226,8 +240,8 @@ asciichat_error_t validate_x25519_key_format(const char *key_hex);
  *       - Predictable patterns
  *       - Known weak keys
  *
- * @warning NOT YET FULLY IMPLEMENTED: Weak key detection is not yet fully implemented.
- *          Function may always return false (not weak).
+ * @warning NOT YET FULLY IMPLEMENTED: Weak key detection is not yet fully
+ * implemented. Function may always return false (not weak).
  *
  * @ingroup keys
  */
@@ -236,7 +250,8 @@ asciichat_error_t check_key_strength(const public_key_t *key, bool *is_weak);
 /**
  * @brief Check for key reuse or weak patterns
  * @param key Key to check (must not be NULL)
- * @param has_weak_patterns Output: true if weak patterns found, false otherwise (must not be NULL)
+ * @param has_weak_patterns Output: true if weak patterns found, false otherwise
+ * (must not be NULL)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Checks key for weak patterns that could indicate security vulnerabilities.
@@ -250,12 +265,13 @@ asciichat_error_t check_key_strength(const public_key_t *key, bool *is_weak);
  *       - Keys with low entropy
  *       - Keys matching known weak patterns
  *
- * @warning NOT YET FULLY IMPLEMENTED: Weak pattern detection is not yet fully implemented.
- *          Function may always return false (no weak patterns).
+ * @warning NOT YET FULLY IMPLEMENTED: Weak pattern detection is not yet fully
+ * implemented. Function may always return false (no weak patterns).
  *
  * @ingroup keys
  */
-asciichat_error_t check_key_patterns(const public_key_t *key, bool *has_weak_patterns);
+asciichat_error_t check_key_patterns(const public_key_t *key,
+                                     bool *has_weak_patterns);
 
 /** @} */
 
@@ -268,7 +284,8 @@ asciichat_error_t check_key_patterns(const public_key_t *key, bool *has_weak_pat
  * @brief Compare two public keys for equality
  * @param key1 First key to compare (must not be NULL)
  * @param key2 Second key to compare (must not be NULL)
- * @param are_equal Output: true if keys are equal, false otherwise (must not be NULL)
+ * @param are_equal Output: true if keys are equal, false otherwise (must not be
+ * NULL)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Compares two public keys for equality using constant-time comparison.
@@ -288,39 +305,47 @@ asciichat_error_t check_key_patterns(const public_key_t *key, bool *has_weak_pat
  *
  * @ingroup keys
  */
-asciichat_error_t compare_public_keys(const public_key_t *key1, const public_key_t *key2, bool *are_equal);
+asciichat_error_t compare_public_keys(const public_key_t *key1,
+                                      const public_key_t *key2,
+                                      bool *are_equal);
 
 /**
  * @brief Check if key matches a fingerprint
  * @param key Key to check (must not be NULL)
  * @param fingerprint Fingerprint to match against (must not be NULL)
  * @param fingerprint_len Length of fingerprint (must be > 0)
- * @param matches Output: true if fingerprint matches, false otherwise (must not be NULL)
+ * @param matches Output: true if fingerprint matches, false otherwise (must not
+ * be NULL)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Checks if key matches a fingerprint by computing key fingerprint and comparing.
+ * Checks if key matches a fingerprint by computing key fingerprint and
+ * comparing.
  *
- * @note Fingerprint comparison: Computes key fingerprint using generate_key_fingerprint()
- *       and compares with provided fingerprint using constant-time comparison.
+ * @note Fingerprint comparison: Computes key fingerprint using
+ * generate_key_fingerprint() and compares with provided fingerprint using
+ * constant-time comparison.
  *
  * @note Constant-time: Uses constant-time comparison to prevent timing attacks.
  *
- * @note Fingerprint format: Fingerprint is typically SHA-256 hash of key material.
- *       Length depends on hash algorithm used (typically 32 bytes for SHA-256).
+ * @note Fingerprint format: Fingerprint is typically SHA-256 hash of key
+ * material. Length depends on hash algorithm used (typically 32 bytes for
+ * SHA-256).
  *
  * @warning Always uses constant-time comparison for fingerprints.
  *          Do NOT use regular memcmp() for fingerprint comparison.
  *
  * @ingroup keys
  */
-asciichat_error_t check_key_fingerprint(const public_key_t *key, const uint8_t *fingerprint, size_t fingerprint_len,
-                                        bool *matches);
+asciichat_error_t check_key_fingerprint(const public_key_t *key,
+                                        const uint8_t *fingerprint,
+                                        size_t fingerprint_len, bool *matches);
 
 /**
  * @brief Generate key fingerprint
  * @param key Key to fingerprint (must not be NULL)
  * @param fingerprint_out Output buffer for fingerprint (must not be NULL)
- * @param fingerprint_size Size of fingerprint buffer (must be >= 32 for SHA-256)
+ * @param fingerprint_size Size of fingerprint buffer (must be >= 32 for
+ * SHA-256)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Generates key fingerprint by computing hash of key material.
@@ -332,14 +357,21 @@ asciichat_error_t check_key_fingerprint(const public_key_t *key, const uint8_t *
  * @note Key material: Hashes raw 32-byte key data (not key type or comment).
  *       Fingerprint uniquely identifies the key.
  *
- * @note Buffer requirements: Fingerprint buffer must be at least 32 bytes for SHA-256.
- *       Function may use different hash algorithms in the future.
+ * @note Buffer requirements: Fingerprint buffer must be at least 32 bytes for
+ * SHA-256. Function may use different hash algorithms in the future.
  *
  * @warning Fingerprint buffer must be large enough for hash output.
- *          Function validates buffer size but may overflow if buffer is too small.
+ *          Function validates buffer size but may overflow if buffer is too
+ * small.
  *
  * @ingroup keys
  */
-asciichat_error_t generate_key_fingerprint(const public_key_t *key, uint8_t *fingerprint_out, size_t fingerprint_size);
+asciichat_error_t generate_key_fingerprint(const public_key_t *key,
+                                           uint8_t *fingerprint_out,
+                                           size_t fingerprint_size);
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

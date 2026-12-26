@@ -9,9 +9,8 @@ export default defineConfig({
   timeout: 120_000,
   reporter: "list",
   expect: { timeout: 30_000 },
-  outputDir:
-    process.env["RECORDING_EVIDENCE"] ??
-    path.join(tmpdir(), "ascii-recording-evidence"),
+  outputDir: process.env["RECORDING_EVIDENCE"]
+    ?? path.join(tmpdir(), "ascii-recording-evidence"),
   use: {
     ...devices["Desktop Chrome"],
     baseURL: "http://127.0.0.1:4207",

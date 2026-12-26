@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @ingroup platform
+ */
+
 /* Windows compatibility stub for unistd.h
  *
  * Provides POSIX-like definitions for Windows builds.
@@ -8,10 +13,10 @@
 
 #ifdef _WIN32
 
+#include <basetsd.h>
+#include <direct.h>
 #include <io.h>
 #include <process.h>
-#include <direct.h>
-#include <basetsd.h>
 
 /* Standard file descriptors */
 #ifndef STDIN_FILENO
@@ -82,7 +87,8 @@ typedef SSIZE_T ssize_t;
 #define W_OK 2
 #endif
 #ifndef X_OK
-#define X_OK 0 /* Windows doesn't have execute permission, map to existence check */
+#define X_OK                                                                   \
+  0 /* Windows doesn't have execute permission, map to existence check */
 #endif
 
 /* sleep/usleep are handled by libplatform/system.h macros */

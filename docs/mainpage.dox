@@ -234,7 +234,7 @@
  * - **Read** @ref topics "Topic Pages" to understand the architecture before making changes
  * - **Review Best Practices** sections for coding standards and patterns
  * - **Check** @note \@note tags that look like this and @warning \@warning tags that look like this in documentation for important details
- * - **Follow the existing documentation style** when adding new code and format with clang-format
+ * - **Follow the existing documentation style** and run `dprint fmt` before submitting changes
  *
  * @section library_structure Library Structure
  *

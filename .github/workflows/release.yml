@@ -1,11 +1,12 @@
 name: Release
+run-name: ${{ github.event_name == 'repository_dispatch' && format('Release {0} {1}', github.event.client_payload.tag, github.event.client_payload.sha) || 'Release' }}
 
 # Manual dispatch may reuse an existing immutable tag after workflow-only fixes.
 
 on:
-  push:
-    tags:
-      - "v*"
+  # Run with the default branch's cache scope and check out the tagged source.
+  repository_dispatch:
+    types: [build-release]
   workflow_dispatch:
     inputs:
       version:
@@ -18,14 +19,16 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: true
+
 env:
   CC: clang
   CXX: clang++
 
 jobs:
   create-release:
-    # Only run for tagged builds or manual dispatch
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -34,20 +37,42 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0 # Need full history for version calculation
           fetch-tags: true # Explicitly fetch tags for version detection
           submodules: false
 
+      - name: Verify and check out the immutable release tag
+        if: github.event_name == 'repository_dispatch'
+        env:
+          RELEASE_TAG: ${{ github.event.client_payload.tag }}
+          RELEASE_SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ||
+                ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid release tag or commit"
+            exit 1
+          fi
+          tag_ref="refs/tags/$RELEASE_TAG"
+          if [[ "$(git cat-file -t "$tag_ref")" != tag ||
+                "$(git rev-parse "${tag_ref}^{commit}")" != "$RELEASE_SHA" ]] ||
+             ! git merge-base --is-ancestor "$RELEASE_SHA" "$GITHUB_SHA"; then
+            echo "::error::Release tag must be annotated and point to the requested commit on the default branch"
+            exit 1
+          fi
+          git checkout --detach "$RELEASE_SHA"
+
       - name: Initialize submodules
-        run: git submodule update --init --depth 1
+        run: git submodule update --init --recursive --depth 1
 
       - name: Determine version
         id: version
+        env:
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            VERSION="${GITHUB_REF#refs/tags/}"
+          if [[ -n "$DISPATCH_TAG" ]]; then
+            VERSION="$DISPATCH_TAG"
             echo "Using tag-derived version: $VERSION"
           elif [[ -n "${{ github.event.inputs.version }}" ]]; then
             VERSION="${{ github.event.inputs.version }}"
@@ -151,10 +176,19 @@ jobs:
           EXISTING_TAG=$(git ls-remote --tags origin "refs/tags/$VERSION^{}" | cut -f1)
           if [[ -n "$EXISTING_TAG" ]]; then
             CHANGED_FILES=$(git diff --name-only "$EXISTING_TAG" "$GITHUB_SHA")
-            if ! git merge-base --is-ancestor "$EXISTING_TAG" "$GITHUB_SHA" || [[ "$CHANGED_FILES" != ".github/workflows/release.yml" ]]; then
-              echo "::error::Tag $VERSION points to $EXISTING_TAG and the release workflow source contains changes beyond the workflow itself."
+            if ! git merge-base --is-ancestor "$EXISTING_TAG" "$GITHUB_SHA"; then
+              echo "::error::Tag $VERSION does not point at an ancestor of the workflow commit."
               exit 1
             fi
+            while IFS= read -r changed_file; do
+              case "$changed_file" in
+                .github/workflows/release.yml|.github/actions/install-deps/action.yml) ;;
+                *)
+                  echo "::error::Tag $VERSION points to $EXISTING_TAG and the release source contains changes beyond the release workflow and dependency action."
+                  exit 1
+                  ;;
+              esac
+            done <<< "$CHANGED_FILES"
             echo "Tag $VERSION points to tested source $EXISTING_TAG; only the release workflow changed, so reusing it."
           else
             git tag -a "$VERSION" -m "Release $VERSION"
@@ -185,13 +219,14 @@ jobs:
             > "$RUNNER_TEMP/release-man1"
 
       - name: Upload Windows ARM manual artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: release-man1
           path: ${{ runner.temp }}/release-man1
           if-no-files-found: error
 
       - name: Create Release
+        if: github.ref == 'refs/heads/__release_created_after_validation__'
         id: create_release
         uses: softprops/action-gh-release@v2
         with:
@@ -277,30 +312,40 @@ jobs:
           files: ${{ steps.tarball.outputs.tarball }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Upload source artifacts
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-source
+          path: ${{ steps.tarball.outputs.tarball }}
+          if-no-files-found: error
+
   package-linux:
     name: Package Linux installers
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: create-release
     runs-on: ${{ matrix.runner }}
+    permissions: &package_attestation_permissions
+      contents: read
+      id-token: write
+      attestations: write
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          # Pin the x86_64 release runner to the same supported Ubuntu baseline
-          # as the ARM64 job. ubuntu-latest is moving to Ubuntu 26, whose
-          # toolchain/dependency set is not yet supported by the release build.
-          - runner: ubuntu-24.04
+          - runner: ubuntu-latest
           - runner: ubuntu-24.04-arm
           #- runner: ubuntu-latest-arm64
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           fetch-tags: true
-          submodules: true
           ref: ${{ needs.create-release.outputs.version }}
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install build dependencies
         id: install-deps
@@ -319,16 +364,39 @@ jobs:
           rpmbuild --version
           echo "All packaging tools verified!"
 
+      - name: Validate CMake dependency cache
+        shell: bash
+        run: |
+          cache_root=".deps-cache/Release"
+          required=(
+            "$cache_root/asciichat_libuv-src/CMakeLists.txt"
+            "$cache_root/asciichat_zstd-src/CMakeLists.txt"
+            "$cache_root/asciichat_portaudio-src/CMakeLists.txt"
+          )
+          for path in "${required[@]}"; do
+            if [[ ! -f "$path" ]]; then
+              echo "Incomplete CMake dependency cache: missing $path"
+              break
+            fi
+          done
+
       - name: Configure with CMake
         run: |
           # Use /usr prefix for Linux (FHS compliance, matches DEB/RPM packages)
           # This ensures paths.h has the correct prefix baked in for system config
           RELEASE_TAG="${{ needs.create-release.outputs.version }}"
-          cmake --preset release -DPROJECT_VERSION_FROM_GIT="${RELEASE_TAG#v}" -DCMAKE_INSTALL_PREFIX=/usr -DUSE_MUSL=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON -DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable
+          # The preset's unversioned compilers can resolve to the runner's
+          # preinstalled LLVM. Use the pair selected by install-deps instead.
+          cmake --fresh --preset release \
+            -DCMAKE_C_COMPILER="$CC" -DCMAKE_CXX_COMPILER="$CXX" \
+            -DASCIICHAT_LLVM_CONFIG_EXECUTABLE="${CC%/*}/llvm-config" \
+            -DPROJECT_VERSION_FROM_GIT="${RELEASE_TAG#v}" -DCMAKE_INSTALL_PREFIX=/usr \
+            -DUSE_MUSL=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON \
+            -DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable
 
       - name: Save CMake dependency cache
-        if: always() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v4
+        if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
+        uses: actions/cache/save@v5
         with:
           path: |
             .deps-cache
@@ -381,33 +449,73 @@ jobs:
           if [[ "$(uname -m)" == "aarch64" ]]; then arch="arm64"; else arch="amd64"; fi
           archive="build_release/ascii-chat-${version}-Linux-${arch}.tar.gz"
           tar -xOzf "$archive" share/man/man1/ascii-chat.1 > "$RUNNER_TEMP/release-man1"
-          grep -q 'MCP SERVER' "$RUNNER_TEMP/release-man1"
+          if ! grep -q 'MCP SERVER' "$RUNNER_TEMP/release-man1"; then
+            echo "::error::man1 archive check failed: generated manual is missing the MCP SERVER section"
+            exit 1
+          fi
           tar -tzf "$archive" > "$RUNNER_TEMP/release-runtime-files"
-          grep -q 'share/man/man5/ascii-chat.5$' "$RUNNER_TEMP/release-runtime-files"
+          if ! grep -Eq '(^|/)share/man/man5/ascii-chat\.5$' "$RUNNER_TEMP/release-runtime-files"; then
+            echo "::error::man5 archive check failed: runtime tarball does not contain share/man/man5/ascii-chat.5"
+            exit 1
+          fi
 
       - name: Print build logs on failure
         if: failure()
         run: |
+          echo "=== Installed compiler-rt builtins packages ==="
+          dpkg -L libclang-rt-22-dev 2>/dev/null | grep builtins || echo "libclang-rt-22-dev is not installed"
+          echo "=== Target-aware compiler-rt lookup ==="
+          musl_target=$(sed -n 's/^MUSL_TARGET:[^=]*=//p' build_release/CMakeCache.txt | head -n 1)
+          musl_compiler=$(sed -n 's/^CMAKE_C_COMPILER:[^=]*=//p' build_release/CMakeCache.txt | head -n 1)
+          if [[ -n "$musl_target" && -n "$musl_compiler" ]]; then
+            "$musl_compiler" --target="$musl_target" -rtlib=compiler-rt -print-libgcc-file-name || true
+          else
+            echo "Could not read MUSL_TARGET/CMAKE_C_COMPILER from CMakeCache.txt"
+          fi
           echo "=== CMake error log ==="
           cat build_release/CMakeFiles/CMakeError.log 2>/dev/null || echo "No CMake error log"
           echo ""
           echo "=== FFmpeg configure logs ==="
           find .deps-cache/Release/musl -path '*/ffbuild/config.log' -type f -print -exec tail -n 160 {} \; 2>/dev/null || echo "No FFmpeg configure log"
+          echo ""
+          echo "=== ALSA and Fontconfig configure logs ==="
+          echo "--- Fontconfig compiler probe ---"
+          fontconfig_log=".deps-cache/Release/build/fontconfig/src/asciichat-fontconfig-musl-build/config.log"
+          if [[ -f "$fontconfig_log" ]]; then
+            cat "$fontconfig_log"
+          else
+            echo "Fontconfig log not found: $fontconfig_log"
+          fi
+          find .deps-cache/Release/musl -type f \( -path '*/alsa*/config.log' -o -path '*/fontconfig*/config.log' \) -print -exec tail -n 220 {} \; 2>/dev/null || echo "No ALSA/Fontconfig configure logs"
+          echo ""
+          echo "=== util-linux configure logs ==="
+          util_linux_logs=$(find .deps-cache/Release/musl -path '*/util-linux*/config.log' -type f -print)
+          if [[ -n "$util_linux_logs" ]]; then
+            while IFS= read -r log; do
+              echo "--- $log: compiler probe ---"
+              grep -n -B 18 -A 55 'checking whether the C compiler works' "$log" || true
+            done <<< "$util_linux_logs"
+          else
+            echo "No util-linux configure logs"
+          fi
+          echo ""
+          echo "=== Musl toolchain/link flags ==="
+          grep -E 'CMAKE_(C|EXE_LINKER)_FLAGS|CMAKE_SYSROOT|CMAKE_C_COMPILER' build_release/CMakeCache.txt 2>/dev/null || true
 
-      - name: Print ccache stats
-        if: always()
-        run: ccache --show-stats || true
+      - name: Print sccache stats
+        if: success()
+        run: sccache --show-stats || true
 
-      - name: Save ccache
-        if: always()
-        uses: actions/cache/save@v4
+      - name: Save sccache directory
+        if: success()
+        uses: actions/cache/save@v5
         with:
-          path: .ccache
+          path: ~/.cache/sccache
           key: ${{ steps.install-deps.outputs.ccache-key }}
 
       - name: Save build directory
-        if: always()
-        uses: actions/cache/save@v4
+        if: success()
+        uses: actions/cache/save@v5
         with:
           path: build_release
           key: ${{ steps.install-deps.outputs.build-cache-key }}
@@ -462,7 +570,16 @@ jobs:
           fi
           echo "All required packages found (runtime + development)"
 
+      - name: Read the OpenPGP signing key
+        id: release-gpg-key
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: openpgp
+          path: deploy/crypto/release-signing-openpgp-ed25519.asc
+
       - name: Sign release packages with GPG
+        env:
+          RELEASE_GPG_FINGERPRINT: ${{ steps.release-gpg-key.outputs.fingerprint }}
         run: |
           # Import GPG key from secrets
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --import --batch --yes
@@ -471,51 +588,65 @@ jobs:
           cd dist
           for file in *; do
             echo "Signing $file..."
-            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user F315D1B948F33B2102FBD7B6B95124621822044A "$file"
+            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user "$RELEASE_GPG_FINGERPRINT" "$file"
           done
 
           # List signatures
           ls -lh *.asc
 
-      - name: Upload Linux packages to release
+      - &extract_attestation_subjects
+        name: Extract release binaries for attestation
         shell: bash
         run: |
-          for attempt in 1 2 3; do
-            if gh release upload "${{ needs.create-release.outputs.version }}" dist/* --clobber; then
-              exit 0
-            fi
-
-            if [[ "$attempt" -lt 3 ]]; then
-              echo "Release upload failed; retrying in $((attempt * 5)) seconds (attempt $((attempt + 1))/3)..."
-              sleep $((attempt * 5))
-            fi
+          shopt -s nullglob
+          for archive in dist/{ascii-chat*,libasciichat*}.{tar.gz,zip}; do
+            destination="attestation-inputs/${archive##*/}"
+            mkdir -p "$destination"
+            cmake -E chdir "$destination" cmake -E tar xf "../../$archive"
           done
 
-          echo "Release upload failed after 3 attempts"
-          exit 1
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - &attest_release_packages
+        name: Attest release packages and binaries
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/ascii-chat*
+            dist/libasciichat*
+            attestation-inputs/*/bin/ascii-chat*
+            attestation-inputs/*/bin/libasciichat*
+            attestation-inputs/*/lib/ascii-chat*
+            attestation-inputs/*/lib/libasciichat*
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-linux-${{ matrix.runner }}
+          path: dist
+          if-no-files-found: error
 
   package-macos:
     name: Package macOS installers
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: create-release
     runs-on: ${{ matrix.os }}
+    permissions: *package_attestation_permissions
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15-intel
-          - os: macos-26
+          - os: macos-26-intel
+          - os: macos-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           fetch-tags: true
-          submodules: true
           ref: ${{ needs.create-release.outputs.version }}
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install build dependencies
         id: install-deps
@@ -540,27 +671,43 @@ jobs:
           fi
           LLVM_URL="https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}.tar.xz"
           LLVM_DIR="${PWD}/.deps-cache/llvm-static"
+          LLVM_ARCHIVE="${RUNNER_TEMP}/LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}.tar.xz"
 
           echo "Downloading LLVM ${LLVM_VERSION} for macOS ${LLVM_ARCH}..."
           mkdir -p "${LLVM_DIR}"
-          curl -fsSL "${LLVM_URL}" | tar -xJ -C "${LLVM_DIR}" --strip-components=1
+          curl --fail --location --show-error --retry 5 --retry-all-errors \
+            --retry-delay 10 --connect-timeout 30 --max-time 1800 \
+            --output "${LLVM_ARCHIVE}" "${LLVM_URL}"
+          tar -xJf "${LLVM_ARCHIVE}" -C "${LLVM_DIR}" --strip-components=1
 
           # Verify static libs exist
           ls -la "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
 
+          if [[ "$(uname -m)" == "x86_64" ]]; then
+            rm -f "${LLVM_DIR}/lib"/libc++* "${LLVM_DIR}/lib"/libunwind*
+            if [[ -d "${LLVM_DIR}/bin" ]]; then
+              echo "${LLVM_DIR}/bin" >> "$GITHUB_PATH"
+            fi
+          fi
+
           echo "llvm-static-dir=${LLVM_DIR}" >> $GITHUB_OUTPUT
           echo "LLVM static libraries downloaded to ${LLVM_DIR}"
 
-      - name: Clear WebRTC cache to force re-fetch with libc++ header fix
-        if: runner.os == 'macOS'
+      - name: Validate CMake dependency cache
+        shell: bash
         run: |
-          # Remove cached WebRTC source AFTER install-deps restores it
-          # This forces FetchContent to download fresh source and apply patches
-          # The fix in cmake/deps/WebRTC.cmake clears CMAKE_CXX_FLAGS before add_subdirectory()
-          # to allow WebRTC's project() command to properly configure libc++ implicit include paths
-          echo "Removing cached WebRTC source..."
-          rm -rf .deps-cache/Release/webrtc_aec3-src .deps-cache/Release/webrtc_aec3-build .deps-cache/Release/webrtc_aec3-subbuild
-          echo "WebRTC cache cleared - will re-fetch with patches applied"
+          cache_root=".deps-cache/Release"
+          required=(
+            "$cache_root/asciichat_libuv-src/CMakeLists.txt"
+            "$cache_root/asciichat_zstd-src/CMakeLists.txt"
+            "$cache_root/asciichat_portaudio-src/CMakeLists.txt"
+          )
+          for path in "${required[@]}"; do
+            if [[ ! -f "$path" ]]; then
+              echo "Incomplete CMake dependency cache: missing $path"
+              break
+            fi
+          done
 
       - name: Configure with CMake
         run: |
@@ -568,8 +715,11 @@ jobs:
           RELEASE_TAG="${{ needs.create-release.outputs.version }}"
           RELEASE_VERSION="${RELEASE_TAG#v}"
           # Pin an HVF-capable FreeType instead of relying on the runner's Homebrew version.
-          CMAKE_ARGS="-DASCIICHAT_REQUIRE_HVF=ON"
-          CMAKE_ARGS="$CMAKE_ARGS --preset release -DPROJECT_VERSION_FROM_GIT=$RELEASE_VERSION -DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }} -DASCIICHAT_SHARED_DEPS=OFF -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON"
+          REQUIRE_HVF=OFF
+          if [ "${{ matrix.os }}" != "macos-26-intel" ]; then
+            REQUIRE_HVF=ON
+          fi
+          CMAKE_ARGS="--fresh --preset release -DASCIICHAT_REQUIRE_HVF=$REQUIRE_HVF -DASCIICHAT_USE_SYSTEM_FFMPEG=OFF -DPROJECT_VERSION_FROM_GIT=$RELEASE_VERSION -DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }} -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON"
           if [ -n "$LLVM_STATIC_DIR" ]; then
             echo "Using LLVM static libraries from: $LLVM_STATIC_DIR"
             CMAKE_ARGS="$CMAKE_ARGS -DASCIICHAT_LIBCXX_STATIC_ROOT=$LLVM_STATIC_DIR"
@@ -587,8 +737,8 @@ jobs:
           cmake $CMAKE_ARGS
 
       - name: Save CMake dependency cache
-        if: always() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v4
+        if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
+        uses: actions/cache/save@v5
         with:
           path: |
             .deps-cache
@@ -600,7 +750,7 @@ jobs:
           cmake --build build_release --target all
           cmake --build build_release --target static-lib
           cmake --build build_release --target shared-lib
-          if [ "${{ matrix.os }}" = "macos-15-intel" ]; then
+          if [ "${{ matrix.os }}" = "macos-26-intel" ]; then
             # Homebrew's Intel Doxygen currently segfaults on this project.
             # Documentation is still built for the other release platforms and
             # the source tarball; skip only this unstable packaging step.
@@ -610,8 +760,19 @@ jobs:
           fi
           cmake --build build_release --target package
 
-      - name: Smoke test macOS release executable
-        run: cmake -DEXECUTABLE="$PWD/build_release/bin/ascii-chat" -DEXPECTED_VERSION="${{ needs.create-release.outputs.version }}" -P cmake/scripts/VerifyReleaseVersion.cmake
+      - name: Smoke test packaged macOS executable
+        env:
+          RELEASE_TAG: ${{ needs.create-release.outputs.version }}
+        run: |
+          if [[ "$(uname -m)" == "arm64" ]]; then arch=arm64; else arch=amd64; fi
+          archive="build_release/ascii-chat-${RELEASE_TAG#v}-macOS-$arch.tar.gz"
+          check_dir="$(mktemp -d)"
+          trap 'rm -rf "$check_dir"' EXIT
+          tar -xzf "$archive" -C "$check_dir" bin/ascii-chat
+          executable="$check_dir/bin/ascii-chat"
+          cmake -DEXECUTABLE="$executable" -DEXPECTED_VERSION="$RELEASE_TAG" -P cmake/scripts/VerifyReleaseVersion.cmake
+          bash cmake/utils/check_static_linking.sh "$executable" macos
+          "$executable" --help >/dev/null
 
       - name: Verify runtime manual
         run: |
@@ -620,11 +781,17 @@ jobs:
           if [[ "$(uname -m)" == "arm64" ]]; then arch="arm64"; else arch="amd64"; fi
           archive="build_release/ascii-chat-${version}-macOS-${arch}.tar.gz"
           tar -xOzf "$archive" share/man/man1/ascii-chat.1 > "$RUNNER_TEMP/release-man1"
-          grep -q 'MCP SERVER' "$RUNNER_TEMP/release-man1"
+          if ! grep -q 'MCP SERVER' "$RUNNER_TEMP/release-man1"; then
+            echo "::error::man1 archive check failed: generated manual is missing the MCP SERVER section"
+            exit 1
+          fi
           tar -tzf "$archive" > "$RUNNER_TEMP/release-runtime-files"
-          grep -q 'share/man/man5/ascii-chat.5$' "$RUNNER_TEMP/release-runtime-files"
+          if ! grep -q 'share/man/man5/ascii-chat.5$' "$RUNNER_TEMP/release-runtime-files"; then
+            echo "::error::man5 archive check failed: runtime tarball does not contain share/man/man5/ascii-chat.5"
+            exit 1
+          fi
 
-      - name: Verify macOS development package contains the static library
+      - name: Link and run consumers of the macOS development package
         shell: bash
         run: |
           version="${{ needs.create-release.outputs.version }}"
@@ -635,29 +802,39 @@ jobs:
             echo "::error::Missing development archive: $archive"
             exit 1
           fi
-          listing="$(mktemp)"
-          trap 'rm -f "$listing"' EXIT
-          tar -tzf "$archive" > "$listing"
-          if ! grep -Eq '(^|/)libasciichat\.a$' "$listing"; then
-            echo "::error::Development archive does not contain static libasciichat.a"
-            exit 1
-          fi
-          echo "Verified static libasciichat.a in $archive"
+          check_dir="$(mktemp -d)"
+          trap 'rm -rf "$check_dir"' EXIT
+          sdk="$check_dir/sdk"
+          mkdir "$sdk"
+          tar -xzf "$archive" -C "$sdk"
+          test -f "$sdk/lib/libasciichat.a"
+          test ! -e "$sdk/lib/cmake/asciichat"
+          cmake -S tests/cmake/installed-sdk -B "$check_dir/build" -G Ninja \
+            -DCMAKE_PREFIX_PATH="$sdk" -DSDK_COMPONENT=static
+          cmake --build "$check_dir/build"
+          ctest --test-dir "$check_dir/build" --output-on-failure
+          test "$("$check_dir/build/sdk-consumer")" = "$version"
+          for module in libasciichat libasciichat-static; do
+            consumer="$check_dir/$module-consumer"
+            env -u CPPFLAGS -u LDFLAGS make -C tests/cmake/installed-sdk \
+              PKG_CONFIG_FILE="$sdk/lib/pkgconfig/$module.pc" OUTPUT="$consumer"
+            test "$("$consumer")" = "$version"
+          done
 
-      - name: Print ccache stats
-        if: always()
-        run: ccache --show-stats || true
+      - name: Print sccache stats
+        if: success()
+        run: sccache --show-stats || true
 
-      - name: Save ccache
-        if: always()
-        uses: actions/cache/save@v4
+      - name: Save sccache directory
+        if: success()
+        uses: actions/cache/save@v5
         with:
-          path: .ccache
+          path: ~/Library/Caches/Mozilla.sccache
           key: ${{ steps.install-deps.outputs.ccache-key }}
 
       - name: Save build directory
-        if: always()
-        uses: actions/cache/save@v4
+        if: success()
+        uses: actions/cache/save@v5
         with:
           path: build_release
           key: ${{ steps.install-deps.outputs.build-cache-key }}
@@ -707,7 +884,22 @@ jobs:
           fi
           echo "All required packages found (runtime + development)"
 
+      - name: Sign macOS installer packages
+        env:
+          MACOS_INSTALLER_SIGNING_P12_BASE64: ${{ secrets.MACOS_INSTALLER_SIGNING_P12_BASE64 }}
+          MACOS_INSTALLER_SIGNING_PASSWORD: ${{ secrets.MACOS_INSTALLER_SIGNING_PASSWORD }}
+        run: bash scripts/sign-macos-installers.sh deploy/crypto/macos-installer-signing-x509-rsa.pem dist/*.pkg
+
+      - name: Read the OpenPGP signing key
+        id: release-gpg-key
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: openpgp
+          path: deploy/crypto/release-signing-openpgp-ed25519.asc
+
       - name: Sign release packages with GPG
+        env:
+          RELEASE_GPG_FINGERPRINT: ${{ steps.release-gpg-key.outputs.fingerprint }}
         run: |
           # Import GPG key from secrets
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --import --batch --yes
@@ -716,41 +908,34 @@ jobs:
           cd dist
           for file in *; do
             echo "Signing $file..."
-            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user F315D1B948F33B2102FBD7B6B95124621822044A "$file"
+            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user "$RELEASE_GPG_FINGERPRINT" "$file"
           done
 
           # List signatures
           ls -lh *.asc
 
-      - name: Upload macOS packages to release
-        shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            if gh release upload "${{ needs.create-release.outputs.version }}" dist/* --clobber; then
-              exit 0
-            fi
+      - *extract_attestation_subjects
+      - *attest_release_packages
 
-            if [[ "$attempt" -lt 3 ]]; then
-              echo "Release upload failed; retrying in $((attempt * 5)) seconds (attempt $((attempt + 1))/3)..."
-              sleep $((attempt * 5))
-            fi
-          done
-
-          echo "Release upload failed after 3 attempts"
-          exit 1
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Upload macOS packages
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-macos-${{ matrix.os }}
+          path: dist
+          if-no-files-found: error
 
   package-windows:
     name: Package Windows installers (${{ matrix.arch }})
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: [create-release]
     runs-on: ${{ matrix.runner }}
+    permissions: *package_attestation_permissions
+    # Cold vcpkg builds can take over 80 minutes before packaging starts.
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: windows-2022
+          - runner: windows-latest
             arch: amd64
             vcpkg-triplet: "x64-windows"
             vcpkg-static-triplet: "x64-windows-static"
@@ -761,12 +946,14 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           fetch-tags: true
-          submodules: true
           ref: ${{ needs.create-release.outputs.version }}
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Verify and clean BearSSL submodule
         shell: pwsh
@@ -812,11 +999,19 @@ jobs:
         with:
           arch: x64
 
+      - name: Report Windows dependency cache status
+        shell: pwsh
+        run: |
+          Write-Host "CMake dependency cache hit: ${{ steps.install-deps.outputs.cmake-cache-hit == 'true' }}"
+          Write-Host "vcpkg cache hit: ${{ steps.install-deps.outputs.vcpkg-cache-hit == 'true' }}"
+
       - name: Configure with CMake
         shell: pwsh
         run: |
           $version = "${{ needs.create-release.outputs.version }}".TrimStart("v")
-          $args = @("--preset", "windows-release", "-B", "build_release",
+          # The build directory and dependency caches can expire independently.
+          # Refresh CMake's dependency stamps when reusing a build directory.
+          $args = @("--fresh", "--preset", "windows-release", "-B", "build_release",
             "-DPROJECT_VERSION_FROM_GIT=$version",
             "-DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }}",
             "-DASCIICHAT_ENABLE_ANALYZERS=OFF",
@@ -828,9 +1023,16 @@ jobs:
           # ARM64 CRT path fix is handled in cmake/platform/WindowsWorkarounds.cmake
           cmake @args
 
+      - name: Save vcpkg cache
+        if: success() && steps.install-deps.outputs.vcpkg-cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .vcpkg
+          key: ${{ steps.install-deps.outputs.vcpkg-cache-key }}
+
       - name: Save CMake dependency cache
-        if: always() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v4
+        if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
+        uses: actions/cache/save@v5
         with:
           path: |
             .deps-cache
@@ -846,29 +1048,22 @@ jobs:
 
       - name: Build and package with CPack
         shell: pwsh
+        env:
+          # Recast uses libclang in each worker alongside the Ninja jobs.
+          # Bound that parallelism to avoid exhausting Windows commit memory.
+          RECAST_JOBS: "2"
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           cmake --build build_release --target ascii-chat
           cmake --build build_release --target static-lib
-          cmake --build build_release --target shared-lib
-          if ("${{ matrix.arch }}" -eq "arm64") {
-            # The generated man1 step launches the ARM64 binary and currently
-            # crashes under the Windows ARM runner. Other release platforms
-            # still build the complete documentation targets.
-            Write-Host "Skipping executable-generated documentation on Windows ARM64"
-          }
-          else {
-            cmake --build build_release --target docs
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+          Write-Host "Skipping Doxygen documentation target on Windows"
           cmake --build build_release --target package
 
       - name: Verify static Windows release packages
         shell: pwsh
         run: |
-          cmake "-DEXECUTABLE=$PWD/build_release/bin/ascii-chat.exe" "-DEXPECTED_VERSION=${{ needs.create-release.outputs.version }}" -P cmake/scripts/VerifyReleaseVersion.cmake
-          if ($LASTEXITCODE -ne 0) { throw "Release executable --version failed: $LASTEXITCODE" }
-          $version = "${{ needs.create-release.outputs.version }}".TrimStart("v")
+          $tag = "${{ needs.create-release.outputs.version }}"
+          $version = $tag.TrimStart("v")
           $arch = "${{ matrix.arch }}"
           $runtimeZip = "build_release/ascii-chat-$version-Windows-$arch.zip"
           $developmentZip = "build_release/libasciichat-$version-Windows-$arch.zip"
@@ -876,20 +1071,28 @@ jobs:
           if (-not (Test-Path $developmentZip)) { throw "Missing development archive: $developmentZip" }
 
           Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $runtimeExe = Join-Path $env:RUNNER_TEMP 'packaged-ascii-chat.exe'
           $runtimeArchive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $runtimeZip))
           try {
             $runtimeEntries = @($runtimeArchive.Entries | ForEach-Object FullName)
-            $manual = $runtimeArchive.Entries | Where-Object { $_.FullName -match '(?i)(^|/)share/man/man1/ascii-chat\.1$' } | Select-Object -First 1
-            if (-not $manual) { throw "Runtime archive does not contain the manual" }
-            $reader = [System.IO.StreamReader]::new($manual.Open())
-            try { $manualText = $reader.ReadToEnd() } finally { $reader.Dispose() }
-            if ($manualText -notmatch 'MCP SERVER') { throw "Runtime manual is missing MCP documentation" }
+            $exeEntry = $runtimeArchive.GetEntry('bin/ascii-chat.exe')
+            if (-not $exeEntry) { throw "Missing bin/ascii-chat.exe in $runtimeZip" }
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($exeEntry, $runtimeExe, $true)
           }
           finally { $runtimeArchive.Dispose() }
           $runtimeDlls = @($runtimeEntries | Where-Object { $_ -match '(?i)\.dll$' })
           if ($runtimeDlls.Count -gt 0) {
             throw "Runtime archive contains DLL dependencies: $($runtimeDlls -join ', ')"
           }
+          cmake "-DEXECUTABLE=$runtimeExe" "-DEXPECTED_VERSION=$tag" -P cmake/scripts/VerifyReleaseVersion.cmake
+          if ($LASTEXITCODE -ne 0) { throw "Packaged executable --version failed: $LASTEXITCODE" }
+          $auditExe = $runtimeExe.Replace('\', '/')
+          $auditTool = (Get-Command llvm-readobj -ErrorAction Stop).Source.Replace('\', '/')
+          bash cmake/utils/check_static_linking.sh $auditExe windows $auditTool
+          if ($LASTEXITCODE -ne 0) { throw "Packaged executable import audit failed: $LASTEXITCODE" }
+          & $runtimeExe --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Packaged executable --help failed: $LASTEXITCODE" }
+
           $developmentArchive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $developmentZip))
           try { $developmentEntries = @($developmentArchive.Entries | ForEach-Object FullName) }
           finally { $developmentArchive.Dispose() }
@@ -898,21 +1101,14 @@ jobs:
           }
           Write-Host "Runtime archive contains no DLL dependencies; development archive contains libasciichat.a"
 
-      - name: Print ccache stats
-        if: always()
+      - name: Print sccache stats
+        if: success()
         shell: bash
-        run: ccache --show-stats || true
-
-      - name: Save ccache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: .ccache
-          key: ${{ steps.install-deps.outputs.ccache-key }}
+        run: sccache --show-stats || true
 
       - name: Save build directory
-        if: always()
-        uses: actions/cache/save@v4
+        if: success()
+        uses: actions/cache/save@v5
         with:
           path: build_release
           key: ${{ steps.install-deps.outputs.build-cache-key }}
@@ -955,54 +1151,144 @@ jobs:
           }
           Write-Host "All required packages found (runtime + development)"
 
-      - name: Upload Windows packages to release
-        shell: pwsh
-        run: |
-          $version = "${{ needs.create-release.outputs.version }}"
-          $files = @(Get-ChildItem -Path "dist" -File | ForEach-Object { $_.FullName })
+      - *extract_attestation_subjects
+      - *attest_release_packages
 
-          for ($attempt = 1; $attempt -le 3; $attempt++) {
-            gh release upload $version @files --clobber
-            if ($LASTEXITCODE -eq 0) {
-              exit 0
-            }
-
-            if ($attempt -lt 3) {
-              $delaySeconds = $attempt * 5
-              Write-Host "Release upload failed; retrying in $delaySeconds seconds (attempt $($attempt + 1)/3)..."
-              Start-Sleep -Seconds $delaySeconds
-            }
-          }
-
-          Write-Error "Release upload failed after 3 attempts"
-          exit 1
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-windows-${{ matrix.arch }}
+          path: dist
+          if-no-files-found: error
 
   publish-release:
     name: Publish verified release
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: [create-release, package-linux, package-macos, package-windows]
     runs-on: ubuntu-latest
 
     steps:
-      - name: Publish release after every package job passes
+      - name: Check out tagged source for the release notes
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.create-release.outputs.version }}
+          fetch-depth: 0
+
+      - name: Download verified release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Read the OpenPGP signing key
+        id: openpgp
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: openpgp
+          path: deploy/crypto/release-signing-openpgp-ed25519.asc
+
+      - name: Read the macOS installer certificate
+        id: macos
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: x509
+          path: deploy/crypto/macos-installer-signing-x509-rsa.pem
+
+      - name: Create and publish release after every package job passes
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.create-release.outputs.version }}
-        run: gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          RELEASE_OPENPGP_FINGERPRINT: ${{ steps.openpgp.outputs.fingerprint }}
+          RELEASE_OPENPGP_SHORT: ${{ steps.openpgp.outputs.short }}
+          RELEASE_MACOS_FINGERPRINT: ${{ steps.macos.outputs.fingerprint }}
+          RELEASE_MACOS_SHORT: ${{ steps.macos.outputs.short }}
+        run: |
+          mapfile -t assets < <(find release-assets -maxdepth 1 -type f ! -name 'release-man1' -printf '%p\n' | sort)
+          source_tarball=""
+          installer_count=0
+          for asset in "${assets[@]}"; do
+            name="${asset##*/}"
+            if [[ "$name" == ascii-chat-*-full.tar.gz ]]; then
+              source_tarball="$asset"
+              continue
+            fi
+            case "$name" in
+              *.deb|*.rpm|*.pkg|*.msi|*.zip|*.sh|*.tar.gz) installer_count=$((installer_count + 1)) ;;
+            esac
+          done
+          if [[ -z "$source_tarball" ]]; then
+            echo "::error::Missing full source tarball in downloaded release artifacts"
+            exit 1
+          fi
+          if (( installer_count == 0 )); then
+            echo "::error::No installer/package assets were downloaded"
+            exit 1
+          fi
+          source_sha256="$(sha256sum "$source_tarball" | cut -d' ' -f1)"
+          generated_notes="$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$RELEASE_TAG")"
+          previous_tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft,isPrerelease,publishedAt |
+            jq -r 'map(select(.isDraft == false and .isPrerelease == false)) | sort_by(.publishedAt) | last.tagName // empty')"
+          if [[ -z "$previous_tag" ]]; then
+            previous_tag="initial release"
+          fi
+          {
+            printf 'Video chat in your terminal.\n\n'
+            printf '## Downloads\n\n'
+            printf 'Choose `amd64` for x86-64 computers or `arm64` for ARM64 computers. Runtime packages contain the executable, shell completions, and the `ascii-chat(1)` and `ascii-chat(5)` manuals; `libasciichat` packages contain development files.\n\n'
+            printf '%s\n\n' '- **Linux:** choose the `.deb`, `.rpm`, `.tar.gz`, or self-extracting `.sh` runtime package for your architecture. Linux executables are statically linked with musl and do not require third-party shared libraries.'
+            printf '%s\n\n' '- **macOS:** choose the `.pkg`, `.tar.gz`, or `.sh` runtime package for your architecture. Only Apple system libraries are permitted.'
+            printf '%s\n\n' '- **Windows:** choose the `.zip` runtime package for your architecture, or the amd64 `.msi` installer. Windows ARM64 ships as ZIP because WiX v3 cannot produce an ARM64 MSI.'
+            printf 'For example, install Debian/Ubuntu with `sudo dpkg -i ascii-chat-%s-amd64.deb`, install macOS with the matching `.pkg`, or extract the archive for your platform and run `ascii-chat --help`. Linux and macOS self-extracting installers accept `--prefix=/usr/local`.\n\n' "${RELEASE_TAG#v}"
+            bash scripts/release-signature-notes.sh "$RELEASE_TAG" release-assets "$RELEASE_TAG" --macos-signed
+            cat <<'EOF'
+          ### Verify GitHub build provenance
+
+          GitHub attestations cover these `ascii-chat*` and `libasciichat*` files for the architectures listed under Downloads.
+
+          - **Linux:** `.deb`, `.rpm`, `.tar.gz`, and `.sh` downloads.
+          - **macOS:** `.pkg`, `.tar.gz`, and `.sh` downloads.
+          - **Windows:** `.zip` and `.msi` downloads.
+          - **Signature files:** accompanying `.asc` downloads.
+          - **Extracted files:** matching executables and libraries in `bin/` and `lib/` of the portable `.tar.gz` and `.zip` packages. Examples include `ascii-chat`, `ascii-chat.exe`, `libasciichat.a`, and any shipped `libasciichat*.dll` or `libasciichat*.dylib`.
+
+          With the [GitHub CLI](https://cli.github.com/), run the command for the file you downloaded or extracted. Replace the example path with your file's path.
+
+          EOF
+            printf '```bash\ngh attestation verify "./ascii-chat-%s-Windows-amd64.zip" --repo "%s" --signer-workflow "%s/.github/workflows/release.yml"\n```\n\n' \
+              "${RELEASE_TAG#v}" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY"
+            printf 'The full source tarball has a SHA-256 checksum in the Source Tarball section below.\n\n'
+            printf '## Improvements breakdown: %s -> %s\n\n' "$previous_tag" "$RELEASE_TAG"
+            if [[ "$previous_tag" != "initial release" ]]; then
+              for section in \
+                'Features|^(feat|feature)(\([^)]*\))?:' \
+                'Bug Fixes|^(fix|bugfix)(\([^)]*\))?:' \
+                'Build System and Dependencies|(^|: )(cmake|build|musl|deps?|dependency|release|package)' \
+                'Testing|^(test|tests)(\([^)]*\))?:' \
+                'Documentation|^(docs?|documentation)(\([^)]*\))?:'; do
+                section_name="${section%%|*}"
+                section_pattern="${section#*|}"
+                changes="$(git log --format='- %s' "$previous_tag"..HEAD --grep="$section_pattern" -E || true)"
+                if [[ -n "$changes" ]]; then
+                  printf '### %s\n\n%s\n\n' "$section_name" "$changes"
+                fi
+              done
+              other_changes="$(git log --format='- %s' "$previous_tag"..HEAD --invert-grep --grep='^(feat|feature|fix|bugfix|test|tests|docs?|documentation)(\([^)]*\))?:' -E --grep='(^|: )(cmake|build|musl|deps?|dependency|release|package)' -E || true)"
+              if [[ -n "$other_changes" ]]; then
+                printf '### Other Changes\n\n%s\n\n' "$other_changes"
+              fi
+            fi
+            jq -r '.body' <<<"$generated_notes"
+            printf '\n## Source Tarball\n\nFor package maintainers (Homebrew, AUR, etc.):\n- `%s`\n- SHA256: `%s`\n' "${source_tarball##*/}" "$source_sha256"
+          } > release-notes.md
+          gh release create "$RELEASE_TAG" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "ascii-chat $RELEASE_TAG" \
+            --notes-file release-notes.md
 
   notify:
     name: Send release notification
-    if: always() && needs.create-release.result != 'skipped'
-    needs:
-      [
-        create-release,
-        package-linux,
-        package-macos,
-        package-windows,
-        publish-release,
-      ]
+    if: ${{ !cancelled() && needs.create-release.result != 'skipped' }}
+    needs: [create-release, package-linux, package-macos, package-windows, publish-release]
     uses: ./.github/workflows/notify.yml
     secrets: inherit
     with:

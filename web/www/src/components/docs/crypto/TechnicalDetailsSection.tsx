@@ -17,14 +17,12 @@ export default function TechnicalDetailsSection() {
           </Heading>
           <ol className="list-decimal list-inside space-y-2 text-gray-300">
             <li>
-              Client and server exchange Ed25519 public keys (optional identity
-              verification)
+              Client and server exchange Ed25519 public keys (optional identity verification)
             </li>
             <li>Both sides generate ephemeral X25519 keypairs</li>
             <li>Diffie-Hellman key exchange computes shared secret</li>
             <li>
-              Shared secret derives session keys for XSalsa20-Poly1305
-              encryption
+              Shared secret derives session keys for XChaCha20-Poly1305 encryption
             </li>
             <li>All packets encrypted with session keys</li>
           </ol>
@@ -49,7 +47,7 @@ export default function TechnicalDetailsSection() {
             </li>
             <li>
               <code className="text-teal-400 bg-gray-950 px-2 py-1 rounded">
-                XSalsa20-Poly1305
+                XChaCha20-Poly1305
               </code>{" "}
               - AEAD cipher (encrypt + authenticate)
             </li>
@@ -79,9 +77,8 @@ export default function TechnicalDetailsSection() {
             Perfect Forward Secrecy
           </Heading>
           <p className="text-gray-300">
-            Each connection generates new ephemeral keys. Even if your long-term
-            SSH/GPG key is compromised, past sessions cannot be decrypted. Keys
-            are never stored—only used for the duration of the connection.
+            Each connection generates new ephemeral keys. Even if your long-term SSH/GPG key is compromised, past
+            sessions cannot be decrypted. Keys are never stored—only used for the duration of the connection.
           </p>
         </div>
 
@@ -90,17 +87,14 @@ export default function TechnicalDetailsSection() {
             Session Rekeying
           </Heading>
           <p className="text-gray-300 mb-3">
-            Automatic key rotation limits exposure if session keys are
-            compromised. Rekeys occur after{" "}
+            Automatic key rotation limits exposure if session keys are compromised. Rekeys occur after{" "}
             <strong className="text-pink-400">1 hour</strong> or{" "}
-            <strong className="text-pink-400">1 million packets</strong>,
-            whichever comes first.
+            <strong className="text-pink-400">1 million packets</strong>, whichever comes first.
           </p>
           <p className="text-gray-300 text-sm">
-            The rekey protocol is transparent: both sides generate new ephemeral
-            keys, perform a new DH exchange, and switch to new session keys
-            without interrupting the connection. Old keys remain active until
-            the new handshake completes successfully.
+            The rekey protocol is transparent: both sides generate new ephemeral keys, perform a new DH exchange, and
+            switch to new session keys without interrupting the connection. Old keys remain active until the new
+            handshake completes successfully.
           </p>
         </div>
 
@@ -109,25 +103,24 @@ export default function TechnicalDetailsSection() {
             Nonce Construction
           </Heading>
           <p className="text-gray-300 mb-2">
-            XSalsa20-Poly1305 uses 24-byte nonces constructed as{" "}
+            XChaCha20-Poly1305 uses 24-byte nonces constructed as{" "}
             <code className="text-purple-400 bg-gray-950 px-2 py-1 rounded">
-              session_id || counter
+              prefix || counter
             </code>
             :
           </p>
           <ul className="list-disc list-inside space-y-1 text-gray-300 text-sm">
             <li>
-              First 16 bytes: Random session ID (generated at connection start)
+              First 16 bytes: Random prefix generated at connection start and refreshed at rekey
             </li>
             <li>
-              Remaining 8 bytes: Monotonic packet counter (increments per
-              packet)
+              Remaining 8 bytes: Monotonic packet counter (increments per packet)
             </li>
           </ul>
           <p className="text-gray-300 mt-2 text-sm">
-            This prevents both within-session and cross-session replay attacks.
-            Even if an attacker captures encrypted packets, they can't be
-            replayed because the nonce is unique per packet and per session.
+            The prefix and counter prevent nonce reuse. Receivers reject replayed records using authenticated sequence
+            numbers. Reliable traffic checks for increasing sequences, and media datagrams use a 64-packet replay
+            window.
           </p>
         </div>
 
@@ -148,9 +141,8 @@ export default function TechnicalDetailsSection() {
             <li>Key comparisons (identity verification)</li>
           </ul>
           <p className="text-gray-300 mt-2 text-sm">
-            Constant-time comparison ensures the time taken is independent of
-            where the first difference occurs, preventing attackers from
-            learning partial key/MAC values through timing side-channels.
+            Constant-time comparison ensures the time taken is independent of where the first difference occurs,
+            preventing attackers from learning partial key/MAC values through timing side-channels.
           </p>
         </div>
       </div>

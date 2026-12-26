@@ -1,9 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { useInitAsciiRenderer } from "../../../packages/shared/src/components/AsciiRenderer/useInitAsciiRenderer";
+import { useInitAsciiRenderer } from "../../../packages/ascii-chat/src/react-renderer/useInitAsciiRenderer";
 
 const state = vi.hoisted(() => ({ module: null as unknown }));
-vi.mock("../../../packages/shared/src/wasm/mirror", () => ({
+vi.mock("../../../packages/ascii-chat/src/wasm/mirror", () => ({
   getMirrorModule: () => state.module,
 }));
 afterEach(() => {
@@ -30,7 +30,7 @@ it("does not publish a stale debounced grid after resize recovery", () => {
     },
   );
   state.module = {
-    TerminalRendererBinding: class {
+    AsciiRendererBinding: class {
       constructor(
         private columns: number,
         private rowsCount: number,
@@ -41,17 +41,16 @@ it("does not publish a stale debounced grid after resize recovery", () => {
       error() {
         return 0;
       }
-      cols() {
-        return this.columns;
+      dimensions() {
+        return {
+          cols: this.columns,
+          rows: this.rowsCount,
+          width: this.columns * 10,
+          height: this.rowsCount * 20,
+        };
       }
-      rows() {
-        return this.rowsCount;
-      }
-      width() {
-        return this.columns * 10;
-      }
-      height() {
-        return this.rowsCount * 20;
+      render() {
+        return new Uint8ClampedArray();
       }
       delete() {}
     },
@@ -68,7 +67,7 @@ it("does not publish a stale debounced grid after resize recovery", () => {
     useInitAsciiRenderer({
       canvasRef,
       wasmModuleReady: true,
-    }),
+    })
   );
   const update = vi.fn();
   result.current.setUpdateDimensions(update);

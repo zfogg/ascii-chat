@@ -1,0 +1,5 @@
+{% raw %}<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata><id>ascii-chat</id><version>{{ .Env.VERSION }}</version><title>{{ html .Env.DISPLAY_TITLE }}</title><authors>{% endraw %}{{ brand.maintainer_name|escape({"&": "&amp;", "<": "&lt;", ">": "&gt;"}) }}{% raw %}</authors><owners>{% endraw %}{{ brand.maintainer_name|escape({"&": "&amp;", "<": "&lt;", ">": "&gt;"}) }}{% raw %}</owners><licenseUrl>{% endraw %}{{ (brand.repository ~ "/blob/master/LICENSE.txt")|escape({"&": "&amp;", "<": "&lt;", ">": "&gt;"}) }}{% raw %}</licenseUrl><projectUrl>{% endraw %}{{ service.project_homepage|escape({"&": "&amp;", "<": "&lt;", ">": "&gt;"}) }}{% raw %}</projectUrl><requireLicenseAcceptance>false</requireLicenseAcceptance><description>{% endraw %}{{ brand.release_description|escape({"&": "&amp;", "<": "&lt;", ">": "&gt;"}) }}{% raw %}</description><tags>video chat terminal ascii webcam microphone</tags></metadata>
+</package>
+{% endraw -%}

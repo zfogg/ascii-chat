@@ -4,7 +4,18 @@
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 import argparse
@@ -54,25 +65,39 @@ def main():
         name = "prompt-" + kind
         pane = None
         try:
-            argv = [str(args.probe.resolve()), kind, str(root / name / "application.log")]
+            argv = [
+                str(args.probe.resolve()),
+                kind,
+                str(root / name / "application.log"),
+            ]
             if args.redirect_stderr:
-                argv = ["sh", "-c", 'exec "$@" 2>' + shlex.quote(str(root / name / "stderr.log")), "prompt", *argv]
+                argv = [
+                    "sh",
+                    "-c",
+                    'exec "$@" 2>' + shlex.quote(str(root / name / "stderr.log")),
+                    "prompt",
+                    *argv,
+                ]
             pane = Pane(name, argv, root, 100, 45)
             raw = pane.directory / "terminal.raw"
             tmux("pipe-pane", "-t", pane.name, "cat > " + shlex.quote(str(raw)))
             pane.expect(lambda s: label in s and len(s.strip()) > 5, "normal")
             if kind in {"text", "password", "unknown-host"}:
-                time.sleep(.2)
+                time.sleep(0.2)
                 before = raw.read_bytes().count(b"\x1b[2J")
-                time.sleep(.3)
-                assert raw.read_bytes().count(b"\x1b[2J") == before, "Idle prompt repeatedly clears the screen"
+                time.sleep(0.3)
+                assert raw.read_bytes().count(b"\x1b[2J") == before, (
+                    "Idle prompt repeatedly clears the screen"
+                )
             pane.resize(20, 6)
             pane.expect(lambda s: "Terminal too small" in s, "small")
             pane.text("ignored")
-            time.sleep(.2)
+            time.sleep(0.2)
             pane.resize(100, 45)
-            pane.expect(lambda s: "Terminal too small" not in s and label in s, "restored")
-            time.sleep(.2)
+            pane.expect(
+                lambda s: "Terminal too small" not in s and label in s, "restored"
+            )
+            time.sleep(0.2)
             if kind == "splash" or kind.startswith("signal-"):
                 pass
             elif answer is None:
@@ -84,11 +109,16 @@ def main():
                     pane.text("c")
                     pane.key("End")
                     pane.key("BSpace", "BSpace")
-                    pane.expect(lambda s: any(line.rstrip() == "> ali" for line in s.splitlines()), "deleted-tail")
+                    pane.expect(
+                        lambda s: any(
+                            line.rstrip() == "> ali" for line in s.splitlines()
+                        ),
+                        "deleted-tail",
+                    )
                     pane.text("ce")
                 else:
                     pane.text(answer)
-                time.sleep(.2)
+                time.sleep(0.2)
                 entered = pane.capture("entered")
                 assert "ignored" not in entered
                 if "password" in kind:
@@ -98,9 +128,13 @@ def main():
                 pane.key("Enter")
             pane.expect(lambda s: "PROBE PASSED" in s, "passed", timeout=20)
             deadline = time.monotonic() + 10
-            while not (pane.directory / "exit").exists() and time.monotonic() < deadline:
-                time.sleep(.1)
-            results.append({"case": name, "status": "pass", "scope": "native API fixture"})
+            while (
+                not (pane.directory / "exit").exists() and time.monotonic() < deadline
+            ):
+                time.sleep(0.1)
+            results.append(
+                {"case": name, "status": "pass", "scope": "native API fixture"}
+            )
         except Exception as error:
             results.append({"case": name, "status": "fail", "error": str(error)})
         finally:

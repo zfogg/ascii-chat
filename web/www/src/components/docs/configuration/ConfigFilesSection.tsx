@@ -9,9 +9,8 @@ export default function ConfigFilesSection() {
       </Heading>
 
       <p className="docs-paragraph">
-        ascii-chat searches for configuration files across multiple standard
-        locations. Files are loaded in order, with later files overriding
-        earlier ones.
+        ascii-chat searches for configuration files across multiple standard locations. Files are loaded in order, with
+        later files overriding earlier ones.
       </p>
 
       <div className="docs-subsection-spacing">
@@ -22,15 +21,13 @@ export default function ConfigFilesSection() {
           Searched in order (first found is used, remaining are skipped):
         </p>
         <CodeBlock language="bash">
-          {
-            "$XDG_CONFIG_HOME/ascii-chat/config.toml      (if XDG_CONFIG_HOME set)\n~/.config/ascii-chat/config.toml              (XDG Base Directory standard)\n/opt/homebrew/etc/ascii-chat/config.toml      (Homebrew - macOS)\n/usr/local/etc/ascii-chat/config.toml         (Unix local)\n/etc/ascii-chat/config.toml                   (system-wide)"
-          }
+          {"$XDG_CONFIG_HOME/ascii-chat/config.toml      (if XDG_CONFIG_HOME set)\n~/.config/ascii-chat/config.toml              (XDG Base Directory standard)\n/opt/homebrew/etc/ascii-chat/config.toml      (Homebrew - macOS)\n/usr/local/etc/ascii-chat/config.toml         (Unix local)\n/etc/ascii-chat/config.toml                   (system-wide)"}
         </CodeBlock>
         <div className="info-box-info mt-3">
           <p className="text-gray-300 text-sm">
-            <strong>Tip:</strong> If{" "}
-            <code className="text-cyan-300">XDG_CONFIG_HOME</code> isn't set, it
-            defaults to <code className="text-cyan-300">~/.config</code>
+            <strong>Tip:</strong> If <code className="text-cyan-300">XDG_CONFIG_HOME</code> isn't set, it defaults to
+            {" "}
+            <code className="text-cyan-300">~/.config</code>
           </p>
         </div>
       </div>
@@ -41,9 +38,7 @@ export default function ConfigFilesSection() {
         </Heading>
         <p className="text-gray-400 text-sm mb-3">Searched in order:</p>
         <CodeBlock language="bash">
-          {
-            "%APPDATA%\\ascii-chat\\config.toml           (user config)\n%PROGRAMDATA%\\ascii-chat\\config.toml       (system-wide)\n%USERPROFILE%\\.ascii-chat\\config.toml      (legacy fallback)"
-          }
+          {"%APPDATA%\\ascii-chat\\config.toml           (user config)\n%PROGRAMDATA%\\ascii-chat\\config.toml       (system-wide)\n%USERPROFILE%\\.ascii-chat\\config.toml      (legacy fallback)"}
         </CodeBlock>
       </div>
 
@@ -55,9 +50,7 @@ export default function ConfigFilesSection() {
           Generate a template config file with all options commented out:
         </p>
         <CodeBlock language="bash">
-          {
-            "# Creates config in standard location\nascii-chat --config-create\n\n# Or specify custom path\nascii-chat --config-create ~/.config/ascii-chat/custom.toml"
-          }
+          {"# Creates config in standard location\nascii-chat --config-create\n\n# Or specify custom path\nascii-chat --config-create ~/.config/ascii-chat/custom.toml"}
         </CodeBlock>
       </div>
     </section>

@@ -1,21 +1,34 @@
+/**
+ * @weakgroup acds_strings
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file acds/strings.h
+ * @file
+ * @ingroup acds_strings
  * @brief Session string generation and validation for discovery service
  *
- * Generates and validates memorable session strings in the format: adjective-noun-noun
- * Example: "swift-river-mountain", "quiet-forest-peak"
+ * Generates and validates memorable session strings in the format:
+ * adjective-noun-noun Example: "swift-river-mountain", "quiet-forest-peak"
  *
- * Provides both generation (acds_string_generate) and validation (is_session_string).
- * Validation is hashtable-backed for O(1) lookup against real wordlists.
+ * Provides both generation (acds_string_generate) and validation
+ * (is_session_string). Validation is hashtable-backed for O(1) lookup against
+ * real wordlists.
  */
 
-#include <stdint.h>
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
-// NOTE: Use explicit path to avoid Windows include resolution picking up options/common.h
+#include <stdint.h>
+// NOTE: Use explicit path to avoid Windows include resolution picking up
+// options/common.h
 #include "../common.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // ============================================================================
 // Session String Size Constants (Calculated from wordlists)
@@ -48,14 +61,16 @@
 /**
  * @brief Generate random session string
  * @param output Output buffer for session string
- * @param output_size Size of output buffer (should be at least SESSION_STRING_BUFFER_SIZE bytes)
+ * @param output_size Size of output buffer (should be at least
+ * SESSION_STRING_BUFFER_SIZE bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  *
  * Generates strings in format: adjective-noun-noun
  * Example: "affectionate-acquaintance-acquaintance" (38 characters max)
  *
  * Use acds_string_get_max_length() to get the maximum possible length.
- * Entropy: 2500 adjectives * 5000 nouns * 5000 nouns = 62.5 billion combinations
+ * Entropy: 2500 adjectives * 5000 nouns * 5000 nouns = 62.5 billion
+ * combinations
  */
 asciichat_error_t acds_string_generate(char *output, size_t output_size);
 
@@ -64,18 +79,19 @@ asciichat_error_t acds_string_generate(char *output, size_t output_size);
  * @return ASCIICHAT_OK on success, error code otherwise
  *
  * Initializes the random number generator and caches adjectives/nouns
- * in a hashtable for fast validation. Must be called before acds_string_generate()
- * and before any is_session_string() validation calls.
+ * in a hashtable for fast validation. Must be called before
+ * acds_string_generate() and before any is_session_string() validation calls.
  *
  * Uses libsodium's randombytes for cryptographically secure randomness.
  * Cleans up cached data on program exit via atexit() handler.
  */
-asciichat_error_t acds_string_init(void);
+ASCIICHAT_API asciichat_error_t acds_string_init(void);
 
 /**
  * @brief Check if a string is a valid session string
  * @param str String to validate
- * @return true if valid session string (adjective-noun-noun format), false otherwise
+ * @return true if valid session string (adjective-noun-noun format), false
+ * otherwise
  *
  * A valid session string must:
  * - Be in format: adjective-noun-noun
@@ -86,8 +102,9 @@ asciichat_error_t acds_string_init(void);
  * - Not start or end with hyphen
  * - Not contain consecutive hyphens
  *
- * This function validates against the cached wordlists populated by acds_string_init().
- * Non-session inputs return false without setting an error. Internal failures set errno.
+ * This function validates against the cached wordlists populated by
+ * acds_string_init(). Non-session inputs return false without setting an error.
+ * Internal failures set errno.
  */
 bool is_session_string(const char *str);
 
@@ -95,3 +112,9 @@ bool is_session_string(const char *str);
  * @brief Cleanup function for session string cache
  */
 void acds_strings_destroy(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

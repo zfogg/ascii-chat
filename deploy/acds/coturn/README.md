@@ -22,6 +22,10 @@ This directory contains the deployment configuration for the ascii-chat STUN/TUR
 
 ## Files
 
+The listener ports come from `.raplace/service.toml`. After changing them, run
+`make templates-deployment` from the repository root to refresh the coturn
+config, Compose health check, deployment script, and browser test page.
+
 - `docker-compose.yml` - Docker Compose configuration for coturn container
 - `turnserver.conf` - Coturn server configuration
 - `coturn.service` - Systemd service unit file
@@ -169,8 +173,8 @@ stunclient stun.ascii-chat.com 3478
 ```bash
 # Using turnutils_uclient (included in coturn)
 docker exec -it ascii-chat-coturn turnutils_uclient \
-  -u ascii -w changeme123 \
-  -v turn.ascii-chat.com
+	-u ascii -w changeme123 \
+	-v turn.ascii-chat.com
 ```
 
 ### Test from Web Browser
@@ -282,8 +286,8 @@ docker-compose logs
 
 ```bash
 # Test if port is reachable
-nc -zvu <server-ip> 3478
-telnet <server-ip> 3478
+nc -zvu <server-ip >3478
+telnet <server-ip >3478
 ```
 
 ### TURN not working
@@ -320,10 +324,8 @@ To use these STUN/TURN servers in ascii-chat WebRTC code:
 
 ```c
 // In your WebRTC configuration
-const char* ice_servers[] = {
-    "stun:stun.ascii-chat.com:3478",
-    "turn:ascii:changeme123@turn.ascii-chat.com:3478"
-};
+const char *ice_servers[] = {"stun:stun.ascii-chat.com:3478",
+                             "turn:ascii:changeme123@turn.ascii-chat.com:3478"};
 ```
 
 Or in JavaScript for testing:

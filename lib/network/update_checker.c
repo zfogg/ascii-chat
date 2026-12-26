@@ -1,6 +1,12 @@
 /**
- * @file network/update_checker.c
+ * @file
+ * @ingroup network
  * @brief Update checker implementation with GitHub API and cache management
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -9,29 +15,31 @@
 #define NETWORK_UPDATE_CHECKER_LINE_SHORT_BUFFER_SIZE 256
 #define NETWORK_UPDATE_CHECKER_SUGGESTION_BUFFER_SIZE 512
 
-#include <ascii-chat/network/update_checker.h>
-#include <defer.h>
-#include <ascii-chat/network/http/client/client.h>
-#include <ascii-chat/network/dns.h>
-#include <ascii-chat/version.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <libplatform/socket.h>
-#include <ascii-chat/os/network.h>
-#include <libplatform/system.h>
-#include <libplatform/filesystem.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/network/dns.h>
+#include <ascii-chat/network/http/client/client.h>
+#include <ascii-chat/network/platform.h>
+#include <ascii-chat/network/update_checker.h>
+#include <ascii-chat/options/service.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/common.h>
+#include <ascii-chat/version.h>
+#include <libplatform/atomic.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/socket.h>
+#include <libplatform/system.h>
+#include <recast/closure.h>
+#include <recast/defer.h>
 
 #include <yyjson.h>
 
+#include <errno.h>
 #include <stdio.h>
-#include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <errno.h>
 
 // Cache file is stored in ~/.config/ascii-chat/last_update_check
 #define UPDATE_CHECK_CACHE_FILENAME "last_update_check"
@@ -68,7 +76,15 @@ static char *get_cache_file_path(void) {
   if (override_dir && override_dir[0]) {
     SAFE_STRDUP(config_dir, override_dir);
   } else {
-    config_dir = get_config_dir();
+    /* libplatform returns this string from the platform allocator. Copy it
+     * into ascii-chat-owned storage before the common cleanup path, because
+     * SAFE_FREE may use mimalloc while libplatform deliberately uses the
+     * regular C allocator. */
+    char *platform_config_dir = get_config_dir();
+    if (platform_config_dir) {
+      SAFE_STRDUP(config_dir, platform_config_dir);
+      free(platform_config_dir);
+    }
   }
   if (!config_dir) {
     log_error("Failed to get config directory for update check cache");
@@ -82,11 +98,16 @@ static char *get_cache_file_path(void) {
   }
 
   // Build cache file path
-  size_t path_len = strlen(config_dir) + strlen(UPDATE_CHECK_CACHE_FILENAME) + 2;
+  size_t path_len =
+      strlen(config_dir) + strlen(UPDATE_CHECK_CACHE_FILENAME) + 2;
   char *cache_path = SAFE_MALLOC(path_len, char *);
   size_t dir_len = strlen(config_dir);
-  const char *separator = dir_len && (config_dir[dir_len - 1] == '/' || config_dir[dir_len - 1] == '\\') ? "" : "/";
-  snprintf(cache_path, path_len, "%s%s%s", config_dir, separator, UPDATE_CHECK_CACHE_FILENAME);
+  const char *separator = dir_len && (config_dir[dir_len - 1] == '/' ||
+                                      config_dir[dir_len - 1] == '\\')
+                              ? ""
+                              : "/";
+  snprintf(cache_path, path_len, "%s%s%s", config_dir, separator,
+           UPDATE_CHECK_CACHE_FILENAME);
   SAFE_FREE(config_dir);
 
   return cache_path;
@@ -101,9 +122,16 @@ asciichat_error_t update_check_load_cache(update_check_result_t *result) {
 
   char *cache_path = get_cache_file_path();
   if (!cache_path) {
-    return SET_ERRNO(ERROR_FILE_OPERATION, "Could not determine cache file path");
+    return SET_ERRNO(ERROR_FILE_OPERATION,
+                     "Could not determine cache file path");
   }
   defer(SAFE_FREE(cache_path));
+
+  /* A cache miss is expected on first launch.  Check existence through the
+   * platform layer before opening so Windows does not turn the missing file
+   * into a stale errno-stack notification. */
+  if (platform_access(cache_path, PLATFORM_ACCESS_EXISTS) != 0)
+    return ASCIICHAT_OK;
 
   FILE *f = platform_fopen("file_stream", cache_path, "r");
   if (!f) {
@@ -115,7 +143,8 @@ asciichat_error_t update_check_load_cache(update_check_result_t *result) {
   // Read line 1: timestamp
   char line[NETWORK_UPDATE_CHECKER_LINE_BUFFER_SIZE];
   if (!fgets(line, sizeof(line), f)) {
-    return SET_ERRNO(ERROR_FILE_OPERATION, "Failed to read timestamp from cache");
+    return SET_ERRNO(ERROR_FILE_OPERATION,
+                     "Failed to read timestamp from cache");
   }
 
   // Parse timestamp safely with error checking
@@ -161,21 +190,26 @@ asciichat_error_t update_check_load_cache(update_check_result_t *result) {
   SAFE_FCLOSE(f);
 
   // Fill in current version/SHA
-  SAFE_STRNCPY(result->current_version, ASCII_CHAT_VERSION_STRING, sizeof(result->current_version));
-  SAFE_STRNCPY(result->current_sha, ASCII_CHAT_GIT_COMMIT_HASH, sizeof(result->current_sha));
+  SAFE_STRNCPY(result->current_version, ASCII_CHAT_VERSION_STRING,
+               sizeof(result->current_version));
+  SAFE_STRNCPY(result->current_sha, ASCII_CHAT_GIT_COMMIT_HASH,
+               sizeof(result->current_sha));
 
-  // Determine if update is available using version comparison (if we have cached data)
+  // Determine if update is available using version comparison (if we have
+  // cached data)
   if (result->latest_version[0] != '\0') {
     semantic_version_t current_ver = version_parse(result->current_version);
     semantic_version_t latest_ver = version_parse(result->latest_version);
 
     if (current_ver.valid && latest_ver.valid) {
       int cmp = version_compare(latest_ver, current_ver);
-      result->update_available = (cmp > 0); // Update available if latest > current
+      result->update_available =
+          (cmp > 0); // Update available if latest > current
       result->check_succeeded = true;
     } else {
       // Cache contains invalid version data - delete it
-      log_warn("Update cache contains invalid version data (current:%s, latest:%s) - deleting corrupted cache",
+      log_warn("Update cache contains invalid version data (current:%s, "
+               "latest:%s) - deleting corrupted cache",
                result->current_version, result->latest_version);
       if (remove(cache_path) != 0) {
         log_warn("Failed to delete corrupted cache file: %s", cache_path);
@@ -194,7 +228,8 @@ asciichat_error_t update_check_save_cache(const update_check_result_t *result) {
 
   char *cache_path = get_cache_file_path();
   if (!cache_path) {
-    return SET_ERRNO(ERROR_FILE_OPERATION, "Could not determine cache file path");
+    return SET_ERRNO(ERROR_FILE_OPERATION,
+                     "Could not determine cache file path");
   }
   defer(SAFE_FREE(cache_path));
 
@@ -254,7 +289,8 @@ bool update_check_is_dismissed(const update_check_result_t *result) {
  * @param url_size Size of html_url buffer
  * @return true if parsing succeeded, false otherwise
  */
-static bool parse_github_release_json(const char *json, char *tag_name, size_t tag_size, char *html_url,
+static bool parse_github_release_json(const char *json, char *tag_name,
+                                      size_t tag_size, char *html_url,
                                       size_t url_size) {
   if (!json) {
     return false;
@@ -267,8 +303,11 @@ static bool parse_github_release_json(const char *json, char *tag_name, size_t t
   }
 
   yyjson_val *root = yyjson_doc_get_root(doc);
-  yyjson_val *tag = yyjson_obj_get(root, "tag_name");
-  yyjson_val *url = yyjson_obj_get(root, "html_url");
+  yyjson_obj_iter iter;
+  bool valid = yyjson_obj_iter_init(root, &iter);
+  yyjson_obj_iter url_iter = iter;
+  yyjson_val *tag = valid ? yyjson_obj_iter_get(&iter, "tag_name") : NULL;
+  yyjson_val *url = valid ? yyjson_obj_iter_get(&url_iter, "html_url") : NULL;
 
   bool ok = false;
   if (yyjson_is_str(tag) && yyjson_is_str(url)) {
@@ -288,7 +327,8 @@ static bool parse_github_release_json(const char *json, char *tag_name, size_t t
   return ok;
 }
 
-// A cache miss is resolved by a fresh check and must not cover the update dialog.
+// A cache miss is resolved by a fresh check and must not cover the update
+// dialog.
 static asciichat_error_t load_optional_cache(update_check_result_t *result) {
   asciichat_errno_scope_t scope = errno_scope_begin();
   bool previous = errno_notifications_suppress(true);
@@ -299,7 +339,59 @@ static asciichat_error_t load_optional_cache(update_check_result_t *result) {
 }
 
 bool update_check_try_fresh_cache(update_check_result_t *result) {
-  return result && load_optional_cache(result) == ASCIICHAT_OK && update_check_is_cache_fresh(result);
+  return result && load_optional_cache(result) == ASCIICHAT_OK &&
+         update_check_is_cache_fresh(result);
+}
+
+asciichat_error_t update_check_verify_release_url_with_probe(
+    const char *release_url, update_check_url_probe_fn probe, void *user_data) {
+  if (!release_url || !release_url[0] || !probe) {
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid release URL or probe callback");
+  }
+
+  const char *prefix = "https://";
+  size_t prefix_len = strlen(prefix);
+  if (strncmp(release_url, prefix, prefix_len) != 0) {
+    return SET_ERRNO(ERROR_FORMAT, "Release URL must use https://: %s",
+                     release_url);
+  }
+
+  const char *host_start = release_url + prefix_len;
+  const char *slash = strchr(host_start, '/');
+  size_t host_len = slash ? (size_t)(slash - host_start) : strlen(host_start);
+  if (host_len == 0 || host_len >= HOSTNAME_BUFFER_SIZE) {
+    return SET_ERRNO(ERROR_FORMAT, "Invalid hostname in release URL: %s",
+                     release_url);
+  }
+
+  char hostname[HOSTNAME_BUFFER_SIZE];
+  memcpy(hostname, host_start, host_len);
+  hostname[host_len] = '\0';
+
+  const char *path = slash ? slash : "/";
+  if (!probe(hostname, path, user_data)) {
+    return SET_ERRNO(ERROR_NETWORK,
+                     "Release URL returned HTTP error (404 or unreachable): %s",
+                     release_url);
+  }
+
+  return ASCIICHAT_OK;
+}
+
+asciichat_error_t update_check_verify_release_url(const char *release_url) {
+  closure(https_probe, bool,
+          (const char *hostname, const char *path, void *user_data), (), {
+            (void)user_data;
+            char *body = https_get(hostname, path);
+            if (!body) {
+              return false;
+            }
+            SAFE_FREE(body);
+            return true;
+          });
+  return update_check_verify_release_url_with_probe(release_url, https_probe,
+                                                    NULL);
 }
 
 asciichat_error_t update_check_perform(update_check_result_t *result) {
@@ -312,45 +404,49 @@ asciichat_error_t update_check_perform(update_check_result_t *result) {
   memset(result, 0, sizeof(*result));
 
   // Fill in current version and SHA
-  SAFE_STRNCPY(result->current_version, ASCII_CHAT_VERSION_STRING, sizeof(result->current_version));
-  SAFE_STRNCPY(result->current_sha, ASCII_CHAT_GIT_COMMIT_HASH, sizeof(result->current_sha));
+  SAFE_STRNCPY(result->current_version, ASCII_CHAT_VERSION_STRING,
+               sizeof(result->current_version));
+  SAFE_STRNCPY(result->current_sha, ASCII_CHAT_GIT_COMMIT_HASH,
+               sizeof(result->current_sha));
   result->last_check_time = time(NULL);
 
 #ifndef NDEBUG
   // Deterministic local seam for PTY smoke coverage. Release builds never
   // consult it, and ordinary debug runs continue through the network path.
-  const char *test_latest = SAFE_GETENV("ASCII_CHAT_TEST_UPDATE_LATEST_VERSION");
+  const char *test_latest =
+      SAFE_GETENV("ASCII_CHAT_TEST_UPDATE_LATEST_VERSION");
   if (test_latest && test_latest[0]) {
-    SAFE_STRNCPY(result->latest_version, test_latest, sizeof(result->latest_version));
+    SAFE_STRNCPY(result->latest_version, test_latest,
+                 sizeof(result->latest_version));
     const char *test_slow = SAFE_GETENV("ASCII_CHAT_TEST_UPDATE_SLOW");
     if (test_slow && strcmp(test_slow, "1") == 0)
       platform_sleep_ms(1000);
     const char *test_gate = SAFE_GETENV("ASCII_CHAT_TEST_UPDATE_GATE");
     if (test_gate && test_gate[0]) {
       uint64_t deadline = time_get_ns() + 30 * NS_PER_SEC_INT;
-      while (platform_access(test_gate, PLATFORM_ACCESS_EXISTS) != 0 && time_get_ns() < deadline)
+      while (platform_access(test_gate, PLATFORM_ACCESS_EXISTS) != 0 &&
+             time_get_ns() < deadline)
         platform_sleep_ms(10);
     }
-    SAFE_STRNCPY(result->release_url, "https://github.com/zfogg/ascii-chat/releases/latest",
+    SAFE_STRNCPY(result->release_url,
+                 "https://github.com/zfogg/ascii-chat/releases/latest",
                  sizeof(result->release_url));
     result->check_succeeded = true;
     semantic_version_t current_ver = version_parse(result->current_version);
     semantic_version_t latest_ver = version_parse(result->latest_version);
-    result->update_available = current_ver.valid && latest_ver.valid && version_compare(latest_ver, current_ver) > 0;
-    if (have_cached && strcmp(cached.latest_version, result->latest_version) == 0) {
+    result->update_available = current_ver.valid && latest_ver.valid &&
+                               version_compare(latest_ver, current_ver) > 0;
+    if (have_cached &&
+        strcmp(cached.latest_version, result->latest_version) == 0) {
       result->dismissed_until = cached.dismissed_until;
     }
-    (void)update_check_save_cache(result);
+    const char *explicit_cache_dir = SAFE_GETENV("ASCII_CHAT_UPDATE_CACHE_DIR");
+    if (explicit_cache_dir && explicit_cache_dir[0]) {
+      (void)update_check_save_cache(result);
+    }
     return ASCIICHAT_OK;
   }
 #endif
-
-  // Test DNS connectivity first
-  if (!dns_test_connectivity(GITHUB_API_HOSTNAME)) {
-    log_warn("No internet connectivity detected, skipping update check");
-    // Don't update cache - we'll retry when online
-    return SET_ERRNO(ERROR_NETWORK, "DNS connectivity test failed");
-  }
 
   // Fetch latest release from GitHub API
   log_info("Checking for updates from GitHub releases...");
@@ -368,19 +464,32 @@ asciichat_error_t update_check_perform(update_check_result_t *result) {
   char latest_tag[NETWORK_UPDATE_CHECKER_LATEST_TAG_BUFFER_SIZE] = {0};
   char release_url[NETWORK_UPDATE_CHECKER_RELEASE_URL_BUFFER_SIZE] = {0};
 
-  if (!parse_github_release_json(response, latest_tag, sizeof(latest_tag), release_url, sizeof(release_url))) {
+  if (!parse_github_release_json(response, latest_tag, sizeof(latest_tag),
+                                 release_url, sizeof(release_url))) {
     log_error("Failed to parse GitHub API response");
     // Don't save cache on parse failure — retry next startup
     result->check_succeeded = false;
     return SET_ERRNO(ERROR_FORMAT, "Failed to parse GitHub API JSON");
   }
 
+  // Verify that the release URL itself is reachable (not 404) before
+  // presenting or caching it to the user.
+  asciichat_error_t url_err = update_check_verify_release_url(release_url);
+  if (url_err != ASCIICHAT_OK) {
+    log_error("Refusing unreachable/404 release URL: %s", release_url);
+    result->check_succeeded = false;
+    result->update_available = false;
+    return url_err;
+  }
+
   // Fill in result
-  SAFE_STRNCPY(result->latest_version, latest_tag, sizeof(result->latest_version));
+  SAFE_STRNCPY(result->latest_version, latest_tag,
+               sizeof(result->latest_version));
   SAFE_STRNCPY(result->release_url, release_url, sizeof(result->release_url));
   result->latest_sha[0] = '\0';
   result->check_succeeded = true;
-  if (have_cached && strcmp(cached.latest_version, result->latest_version) == 0) {
+  if (have_cached &&
+      strcmp(cached.latest_version, result->latest_version) == 0) {
     result->dismissed_until = cached.dismissed_until;
   }
 
@@ -389,16 +498,19 @@ asciichat_error_t update_check_perform(update_check_result_t *result) {
   semantic_version_t latest_ver = version_parse(result->latest_version);
 
   if (!current_ver.valid || !latest_ver.valid) {
-    log_warn("Failed to parse version strings for comparison (current: %s, latest: %s)", result->current_version,
-             result->latest_version);
+    log_warn("Failed to parse version strings for comparison (current: %s, "
+             "latest: %s)",
+             result->current_version, result->latest_version);
     result->update_available = false;
   } else {
     int cmp = version_compare(latest_ver, current_ver);
-    result->update_available = (cmp > 0); // Update available if latest > current
+    result->update_available =
+        (cmp > 0); // Update available if latest > current
   }
 
   if (result->update_available) {
-    log_info("Update available: %s → %s", result->current_version, result->latest_version);
+    log_info("Update available: %s → %s", result->current_version,
+             result->latest_version);
   } else {
     log_info("Already on latest version: %s", result->current_version);
   }
@@ -420,7 +532,8 @@ static bool is_homebrew_install(void) {
     return false;
   }
 
-  return (strstr(exe_path, "/Cellar/ascii-chat") != NULL || strstr(exe_path, "/opt/homebrew/") != NULL ||
+  return (strstr(exe_path, "/Cellar/ascii-chat") != NULL ||
+          strstr(exe_path, "/opt/homebrew/") != NULL ||
           strstr(exe_path, "/usr/local/Cellar/") != NULL);
 }
 
@@ -470,27 +583,34 @@ install_method_t update_check_detect_install_method(void) {
     return INSTALL_METHOD_ARCH_AUR;
   }
 
-  // The published Unix installer is the default outside package-managed installs.
+  // The published Unix installer is the default outside package-managed
+  // installs.
   return INSTALL_METHOD_INSTALLER;
 #endif
 }
 
 const char *update_check_get_aur_helper(void) {
-  static _Atomic int cached_helper = -1;
-  int helper = atomic_load(&cached_helper);
-  if (helper == -1) {
+  static atomic_t cached_helper;
+  int helper = atomic_load_int(&cached_helper);
+  if (helper == 0) {
     const char *paru[] = {"paru", "--version", NULL};
     const char *yay[] = {"yay", "--version", NULL};
-    helper = platform_execute_subprocess("paru", paru, NULL, 0, NULL, NULL) == 0 ? 1
-             : platform_execute_subprocess("yay", yay, NULL, 0, NULL, NULL) == 0 ? 2
-                                                                                 : 0;
-    atomic_store(&cached_helper, helper);
+    char output[NETWORK_UPDATE_CHECKER_LINE_SHORT_BUFFER_SIZE];
+    helper = platform_execute_subprocess("paru", paru, output, sizeof(output),
+                                         NULL, NULL) == 0
+                 ? 1
+             : platform_execute_subprocess("yay", yay, output, sizeof(output),
+                                           NULL, NULL) == 0
+                 ? 2
+                 : -1;
+    atomic_store_int(&cached_helper, helper);
   }
   return helper == 1 ? "paru" : helper == 2 ? "yay" : NULL;
 }
 
-void update_check_get_upgrade_suggestion(install_method_t method, const char *latest_version, char *buffer,
-                                         size_t buffer_size) {
+void update_check_get_upgrade_suggestion(install_method_t method,
+                                         const char *latest_version,
+                                         char *buffer, size_t buffer_size) {
   if (!buffer || buffer_size == 0) {
     return;
   }
@@ -506,9 +626,11 @@ void update_check_get_upgrade_suggestion(install_method_t method, const char *la
 
   case INSTALL_METHOD_INSTALLER:
 #ifdef _WIN32
-    snprintf(buffer, buffer_size, "irm https://ascii-chat.com/install.ps1 | iex");
+    snprintf(buffer, buffer_size,
+             "irm " ASCIICHAT_PROJECT_HOMEPAGE "/install.ps1 | iex");
 #else
-    snprintf(buffer, buffer_size, "curl -fsSL https://ascii-chat.com/install.sh | bash");
+    snprintf(buffer, buffer_size,
+             "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE "/install.sh | bash");
 #endif
     break;
 
@@ -525,13 +647,15 @@ void update_check_get_upgrade_suggestion(install_method_t method, const char *la
   case INSTALL_METHOD_GITHUB:
   case INSTALL_METHOD_UNKNOWN:
   default:
-    snprintf(buffer, buffer_size, "https://github.com/zfogg/ascii-chat/releases/tag/%s",
+    snprintf(buffer, buffer_size,
+             "https://github.com/zfogg/ascii-chat/releases/tag/%s",
              latest_version ? latest_version : "latest");
     break;
   }
 }
 
-void update_check_format_notification(const update_check_result_t *result, char *buffer, size_t buffer_size) {
+void update_check_format_notification(const update_check_result_t *result,
+                                      char *buffer, size_t buffer_size) {
   if (!result || !buffer || buffer_size == 0) {
     return;
   }
@@ -539,15 +663,19 @@ void update_check_format_notification(const update_check_result_t *result, char 
   // Get upgrade suggestion
   install_method_t method = update_check_detect_install_method();
   char suggestion[NETWORK_UPDATE_CHECKER_SUGGESTION_BUFFER_SIZE];
-  update_check_get_upgrade_suggestion(method, result->latest_version, suggestion, sizeof(suggestion));
+  update_check_get_upgrade_suggestion(method, result->latest_version,
+                                      suggestion, sizeof(suggestion));
 
   // Keep the notification useful even when it is displayed in a log line:
   // identify the versions, provide an actionable command or download URL, and
   // point to the exact GitHub release that was returned by the API.
-  snprintf(buffer, buffer_size, "Update available: %s → %s. %s%s. Release notes: %s", result->current_version,
-           result->latest_version,
-           (method == INSTALL_METHOD_GITHUB || method == INSTALL_METHOD_UNKNOWN) ? "Download: " : "Run: ", suggestion,
-           result->release_url);
+  snprintf(buffer, buffer_size,
+           "Update available: %s → %s. %s%s. Release notes: %s",
+           result->current_version, result->latest_version,
+           (method == INSTALL_METHOD_GITHUB || method == INSTALL_METHOD_UNKNOWN)
+               ? "Download: "
+               : "Run: ",
+           suggestion, result->release_url);
 }
 
 asciichat_error_t update_check_startup(update_check_result_t *result) {
@@ -564,7 +692,8 @@ asciichat_error_t update_check_startup(update_check_result_t *result) {
   }
 
   // Cache is stale or missing, perform fresh check
-  log_debug("Performing automatic update check (cache %s)", cache_err == ASCIICHAT_OK ? "stale" : "missing");
+  log_debug("Performing automatic update check (cache %s)",
+            cache_err == ASCIICHAT_OK ? "stale" : "missing");
   asciichat_error_t check_err = update_check_perform(target);
   if (check_err != ASCIICHAT_OK) {
     // Check failed, but don't fail startup
@@ -574,3 +703,5 @@ asciichat_error_t update_check_startup(update_check_result_t *result) {
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

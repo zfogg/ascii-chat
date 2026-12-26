@@ -1,5 +1,11 @@
 /**
- * @file log/websocket.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup logging
  * @brief Libwebsockets logging integration
  *
  * Routes libwebsockets log output through our logging system.
@@ -30,3 +36,5 @@ void lws_log_init_client(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

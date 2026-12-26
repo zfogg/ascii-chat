@@ -1,8 +1,18 @@
-
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 
 from pathlib import Path
@@ -105,7 +115,7 @@ a.text(
 a.text(
     0,
     0.45,
-    f'Added latency 21.33 ms    |    Pre-speech window change {metrics["live_quiet_attenuation_db"]:.1f} dB    |    Callback p99 {metrics["callback_processing_p99_ms"]:.2f} ms / 10 ms',
+    f"Added latency 21.33 ms    |    Pre-speech window change {metrics['live_quiet_attenuation_db']:.1f} dB    |    Callback p99 {metrics['callback_processing_p99_ms']:.2f} ms / 10 ms",
     fontsize=12,
 )
 a.text(
@@ -146,7 +156,7 @@ a.text(0, 1, "Controlled comparison (known clean reference)", fontweight="bold")
 a.text(
     0,
     0.75,
-    f'Quiet-noise attenuation: {metrics["controlled_quiet_attenuation_db"]:.1f} dB\nSpeech-region SNR: {snr_before:.1f} → {snr_after:.1f} dB\nRound-trip error, effects off: < 6 × 10⁻⁸\nSeparate sine test: 450 Hz → 440 Hz',
+    f"Quiet-noise attenuation: {metrics['controlled_quiet_attenuation_db']:.1f} dB\nSpeech-region SNR: {snr_before:.1f} → {snr_after:.1f} dB\nRound-trip error, effects off: < 6 × 10⁻⁸\nSeparate sine test: 450 Hz → 440 Hz",
     linespacing=1.8,
     va="top",
 )

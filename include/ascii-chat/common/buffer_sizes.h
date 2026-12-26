@@ -1,20 +1,26 @@
 /**
+ * @file
+ * @ingroup buffer_sizes
+ */
+
+/**
  * @defgroup buffer_sizes Buffer Sizes
- * @ingroup module_core
+ * @ingroup common
  * @brief Standard buffer size constants
  *
- * @file buffer_sizes.h
  * @brief Common buffer size definitions
- * @ingroup buffer_sizes
- * @addtogroup buffer_sizes
  * @{
  */
 
 #pragma once
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /** Unicode scalar encoding storage; text capacity includes NUL. */
 #define UTF8_MAX_BYTES 4
-#define UTF8_BUFFER_SIZE (UTF8_MAX_BYTES + 1)
+#define ASCII_CHAT_UTF8_BUFFER_SIZE (UTF8_MAX_BYTES + 1)
 
 /**
  * @brief Small buffer size (256 bytes)
@@ -81,7 +87,8 @@
 
 /* ============================================================================
  * Image Frame Buffer Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Bytes per pixel in RGB24 format (red + green + blue)
@@ -100,7 +107,8 @@
 #define IMAGE_FRAME_HEADER_SIZE_LEGACY 8
 
 /**
- * @brief New image frame header size (width:4 + height:4 + compressed:4 + size:4)
+ * @brief New image frame header size (width:4 + height:4 + compressed:4 +
+ * size:4)
  *
  * Used for new compressed frame format with compression flag and data size.
  *
@@ -140,10 +148,15 @@
  * @brief Maximum frame buffer size including headers and compression
  *
  * Used as a practical limit to prevent memory exhaustion from oversized frames.
- * This is larger than typical compressed frames but smaller than uncompressed RGB.
+ * This is larger than typical compressed frames but smaller than uncompressed
+ * RGB.
  *
  * @ingroup buffer_sizes
  */
 #define MAX_FRAME_BUFFER_SIZE (2 * 1024 * 1024)
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

@@ -4,14 +4,17 @@ import { useClientConnection } from "../../src/hooks/useClientConnection";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 const transport = vi.hoisted(() => ({
-  state: (_state: number) => {},
+  currentState: 0,
+  state: (state: number) => {
+    transport.currentState = state;
+  },
   packet: (_packet: { type: number }, _payload: Uint8Array) => {},
   disconnect: vi.fn(),
 }));
 vi.mock("../../src/hooks/useVideoEncodings", () => ({
   useVideoEncodings: () => ({ validate: () => {} }),
 }));
-vi.mock("../../src/network", () => ({
+vi.mock("ascii-chat/network", () => ({
   buildCapabilitiesPacket: () => new Uint8Array(),
   buildStreamStartPacket: () => new Uint8Array(),
   parseAsciiFrame: () => ({
@@ -19,10 +22,14 @@ vi.mock("../../src/network", () => ({
     ansiString: "frame",
   }),
 }));
-vi.mock("../../src/network/BrowserHostSession", () => ({
+vi.mock("ascii-chat/network/BrowserHostSession", () => ({
   BrowserHostSession: class {
+    sendPacket() {}
     onStateChange(callback: typeof transport.state) {
-      transport.state = callback;
+      transport.state = (state) => {
+        transport.currentState = state;
+        callback(state);
+      };
     }
     onPacketReceived(callback: typeof transport.packet) {
       transport.packet = callback;
@@ -31,9 +38,11 @@ vi.mock("../../src/network/BrowserHostSession", () => ({
       transport.state(3);
     }
     disconnect = transport.disconnect;
-    sendUnencryptedAcipPacket() {}
     getPublicKey() {
       return null;
+    }
+    getState() {
+      return transport.currentState;
     }
   },
 }));
@@ -84,9 +93,7 @@ it("keeps a live host connected through a frame gap, but reports transport failu
     vi.advanceTimersByTime(60_000);
   });
   expect(result.current.connectionState).toBe(ConnectionState.CONNECTED);
-  act(() =>
-    transport.packet({ type: PacketType.ASCII_FRAME }, new Uint8Array()),
-  );
+  act(() => transport.packet({ type: PacketType.ASCII_FRAME }, new Uint8Array()));
   expect(options.receivedFrameCountRef.current).toBe(2);
   act(() => transport.state(ConnectionState.ERROR));
   expect(result.current.connectionState).toBe(ConnectionState.ERROR);

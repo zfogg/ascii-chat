@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>debug_util(3)</title>
   </head>
@@ -116,8 +116,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F41B; Tools to help you figure out what's going on with the code
@@ -195,8 +194,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Development:_Quick_Backtrace_on_Error">
             <a class="permalink" href="#Development:_Quick_Backtrace_on_Error"
-              >Development: Quick Backtrace on Error</a
-            >
+            >Development: Quick Backtrace on Error</a>
           </h2>
           <pre>asciichat_error_t result = some_operation();
 if (result != ASCIICHAT_OK) {
@@ -217,8 +215,7 @@ if (result != ASCIICHAT_OK) {
             <a
               class="permalink"
               href="#Production:_Memory_Leak_with_Source_Locations"
-              >Production: Memory Leak with Source Locations</a
-            >
+            >Production: Memory Leak with Source Locations</a>
           </h2>
           <pre>
 // During allocation - store backtrace for leak reporting
@@ -231,8 +228,7 @@ backtrace_print(LOG_WARN, &quot;Leaked from&quot;, &amp;alloc_trace, 0, 0, NULL)
         <section class="Ss">
           <h2 class="Ss" id="Filtering:_Skip_Framework_Frames">
             <a class="permalink" href="#Filtering:_Skip_Framework_Frames"
-              >Filtering: Skip Framework Frames</a
-            >
+            >Filtering: Skip Framework Frames</a>
           </h2>
           <pre>bool skip_internal_frames(const char *frame) {
 <br/>
@@ -249,8 +245,7 @@ backtrace_print(LOG_INFO, &quot;Application trace&quot;, &amp;bt, 0, 10, skip_in
         <section class="Ss">
           <h2 class="Ss" id="Buffer_Formatting:_Log-Safe_Output">
             <a class="permalink" href="#Buffer_Formatting:_Log-Safe_Output"
-              >Buffer Formatting: Log-Safe Output</a
-            >
+            >Buffer Formatting: Log-Safe Output</a>
           </h2>
           <pre>backtrace_t bt;
 backtrace_capture_and_symbolize(&amp;bt);
@@ -322,8 +317,7 @@ backtrace_t_free(&amp;bt);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Error_Handling_(asciichat_errno)">
             <a class="permalink" href="#Error_Handling_(asciichat_errno)"
-              >Error Handling (asciichat_errno)</a
-            >
+            >Error Handling (asciichat_errno)</a>
           </h2>
           <p class="Pp">
             The error handling system provides thread-local error tracking with
@@ -390,8 +384,7 @@ if (HAS_ERRNO()) {
         <section class="Ss">
           <h2 class="Ss" id="Lock_Debugging_(lock_debug)">
             <a class="permalink" href="#Lock_Debugging_(lock_debug)"
-              >Lock Debugging (lock_debug)</a
-            >
+            >Lock Debugging (lock_debug)</a>
           </h2>
           <p class="Pp">
             The lock debugging system tracks all mutex and rwlock acquisitions
@@ -460,8 +453,7 @@ lock_debug_print_state();
         <section class="Ss">
           <h2 class="Ss" id="Memory_Debugging_(common">
             <a class="permalink" href="#Memory_Debugging_(common"
-              >Memory Debugging (common.h)</a
-            >
+            >Memory Debugging (common.h)</a>
           </h2>
           <p class="Pp">
             The memory debugging system provides comprehensive memory leak
@@ -543,8 +535,7 @@ debug_memory_report();
         <section class="Ss">
           <h2 class="Ss" id="Build_Configuration">
             <a class="permalink" href="#Build_Configuration"
-              >Build Configuration</a
-            >
+            >Build Configuration</a>
           </h2>
           <p class="Pp"><b>Debug Build</b>:</p>
           <p class="Pp"></p>
@@ -708,8 +699,7 @@ lock_debug_start_thread();
         <section class="Ss">
           <h2 class="Ss" id="Error_Handling_Example">
             <a class="permalink" href="#Error_Handling_Example"
-              >Error Handling Example</a
-            >
+            >Error Handling Example</a>
           </h2>
           <pre>// Library code (lib/network/network.c)
 asciichat_error_t network_connect(const char *host, int port) {
@@ -775,8 +765,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Lock_Debugging_Example">
             <a class="permalink" href="#Lock_Debugging_Example"
-              >Lock Debugging Example</a
-            >
+            >Lock Debugging Example</a>
           </h2>
           <pre>// Initialize lock debugging
 int main() {
@@ -829,8 +818,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="Memory_Debugging_Example">
             <a class="permalink" href="#Memory_Debugging_Example"
-              >Memory Debugging Example</a
-            >
+            >Memory Debugging Example</a>
           </h2>
           <pre>// Enable memory debugging
 #define DEBUG_MEMORY 1
@@ -877,15 +865,13 @@ void process_data() {
         <section class="Ss">
           <h2 class="Ss" id="Stack_Trace_Symbolizers">
             <a class="permalink" href="#Stack_Trace_Symbolizers"
-              >Stack Trace Symbolizers</a
-            >
+            >Stack Trace Symbolizers</a>
           </h2>
           <p class="Pp">
             Symbolizers convert raw memory addresses into human-readable
             function names and source locations. ascii-chat's backtrace system
-            (<b>lib/platform/symbols.c</b><b>) </b
-            ><b>automatically detects and uses</b
-            ><b> these tools when available.</b>
+            (<b>lib/platform/symbols.c</b><b>) </b><b>automatically detects and
+              uses</b><b> these tools when available.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -963,8 +949,7 @@ scoop install llvm
         <section class="Ss">
           <h2 class="Ss" id="Interactive_Debuggers">
             <a class="permalink" href="#Interactive_Debuggers"
-              >Interactive Debuggers</a
-            >
+            >Interactive Debuggers</a>
           </h2>
           <p class="Pp">
             Tool Platform Description <b>lldb</b> All LLVM debugger (recommended
@@ -1005,8 +990,7 @@ gdb ./build/bin/ascii-chat
         <section class="Ss">
           <h2 class="Ss" id="Memory_Checking_Tools">
             <a class="permalink" href="#Memory_Checking_Tools"
-              >Memory Checking Tools</a
-            >
+            >Memory Checking Tools</a>
           </h2>
           <p class="Pp">
             Tool Platform Description <b>valgrind</b> Linux Memory error
@@ -1039,8 +1023,7 @@ leaks --atExit -- ./build/bin/ascii-chat server
         <section class="Ss">
           <h2 class="Ss" id="Binary_Analysis_Tools">
             <a class="permalink" href="#Binary_Analysis_Tools"
-              >Binary Analysis Tools</a
-            >
+            >Binary Analysis Tools</a>
           </h2>
           <p class="Pp">
             Tool Platform Description <b>ldd</b> Linux List dynamic dependencies
@@ -1126,15 +1109,13 @@ otool -L build/bin/ascii-chat
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_log_frames_(">
             <a class="permalink" href="#void_backtrace_log_frames_("
-              >void backtrace_log_frames (<b>log_level_t</b> level, int
-              num_frames, int skip_frames)</a
-            >
+            >void backtrace_log_frames (<b>log_level_t</b> level, int
+              num_frames, int skip_frames)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/backtrace.h</b>&gt;<b></b>
@@ -1188,10 +1169,9 @@ otool -L build/bin/ascii-chat
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_print_symbols_(">
             <a class="permalink" href="#void_backtrace_print_symbols_("
-              >void backtrace_print_symbols (<b>log_level_t</b> level, const
-              char * label, char ** symbols, int count, int skip_frames, int
-              max_frames, <b>backtrace_frame_filter_t</b> filter)</a
-            >
+            >void backtrace_print_symbols (<b>log_level_t</b> level, const char
+              * label, char ** symbols, int count, int skip_frames, int
+              max_frames, <b>backtrace_frame_filter_t</b> filter)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/debug/backtrace.h</b>&gt;<b></b>
@@ -1246,8 +1226,7 @@ otool -L build/bin/ascii-chat
             <a
               class="permalink"
               href="#void_platform_install_crash_handler_(void_)"
-              >void platform_install_crash_handler (void )</a
-            >
+            >void platform_install_crash_handler (void )</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/platform/system.h</b>&gt;<b></b>

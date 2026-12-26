@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/number.h
- * @brief 🔢 Number Formatting and Conversion Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔢 Number Formatting and Conversion Utilities
  * @addtogroup util
  * @{
  *
@@ -36,8 +39,12 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UTIL_NUMBER_TEMP_BUFFER_SIZE 10
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * Digit Counting
@@ -153,7 +160,8 @@ static inline int digits_u8(uint8_t v) {
  * @note Buffer must be large enough for the value. Use digits_u32() to
  *       calculate required size if needed.
  * @note This function does NOT null-terminate the output. Caller must do that.
- * @note Returns 0 and doesn't write anything for negative values (implementation detail).
+ * @note Returns 0 and doesn't write anything for negative values
+ * (implementation detail).
  *
  * @par Example
  * @code
@@ -318,3 +326,7 @@ static inline char *write_u32(char *p, uint32_t n) {
 }
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

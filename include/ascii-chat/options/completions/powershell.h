@@ -1,13 +1,18 @@
 /**
- * @file powershell.h
- * @brief PowerShell completion generator
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief PowerShell completion generator
  */
 
 #pragma once
 
-#include <stdio.h>
 #include "../../common.h"
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,3 +26,5 @@ asciichat_error_t completions_generate_powershell(FILE *output);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

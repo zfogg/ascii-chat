@@ -1,7 +1,7 @@
 /**
- * @file help_api.c
- * @brief Public API for retrieving option help text
+ * @file
  * @ingroup options
+ * @brief Public API for retrieving option help text
  *
  * Provides the options_get_help_text() function for external code
  * (especially web clients) to retrieve help text for CLI options.
@@ -10,8 +10,8 @@
  * @date February 2026
  */
 
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/options/registry/core.h>
+#include <options/options.h>
+#include <options/registry/core.h>
 #include <string.h>
 
 /**
@@ -24,7 +24,8 @@
  * it applies to the requested mode. If it does, returns the help text.
  * If the option doesn't exist or doesn't apply to the mode, returns NULL.
  */
-const char *options_get_help_text(asciichat_mode_t mode, const char *option_name) {
+const char *options_get_help_text(asciichat_mode_t mode,
+                                  const char *option_name) {
   if (!option_name || !option_name[0]) {
     return NULL;
   }
@@ -48,7 +49,8 @@ const char *options_get_help_text(asciichat_mode_t mode, const char *option_name
 
     // Check if this option applies to the requested mode
     // Convert mode to bitmask for comparison
-    // Validate mode is in valid range (0-4) to avoid undefined behavior in bit shift
+    // Validate mode is in valid range (0-4) to avoid undefined behavior in bit
+    // shift
     if (mode < 0 || mode >= MODE_INVALID) {
       continue; // Skip invalid mode
     }

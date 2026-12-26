@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/ip.h
- * @brief 🌍 IP Address Parsing and Formatting Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🌍 IP Address Parsing and Formatting Utilities
  * @addtogroup util
  * @{
  *
@@ -44,9 +47,17 @@
  * @date October 2025
  */
 
-#include <stdint.h>
+#include <ascii-chat/api.h>
+#include <libplatform/api.h>
+#include <libplatform/socket.h>
+
+#include <ascii-chat/common.h>
 #include <stddef.h>
-#include "../common.h"
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * IP Address Validation Functions
@@ -74,7 +85,7 @@
  *
  * @ingroup util
  */
-int is_valid_ipv4(const char *ip);
+ASCIICHAT_API int is_valid_ipv4(const char *ip);
 
 /**
  * @brief Check if a string is a valid IPv6 address
@@ -98,7 +109,7 @@ int is_valid_ipv4(const char *ip);
  *
  * @ingroup util
  */
-int is_valid_ipv6(const char *ip);
+ASCIICHAT_API int is_valid_ipv6(const char *ip);
 
 /** @} */
 
@@ -110,7 +121,8 @@ int is_valid_ipv6(const char *ip);
 /**
  * @brief Parse IPv6 address, removing brackets if present
  * @param input Input address (may have brackets, must not be NULL)
- * @param output Output buffer for parsed address (without brackets, must not be NULL)
+ * @param output Output buffer for parsed address (without brackets, must not be
+ * NULL)
  * @param output_size Size of output buffer (must be > 0)
  * @return 0 on success, -1 on error
  *
@@ -124,18 +136,22 @@ int is_valid_ipv6(const char *ip);
  * - "2001:db8::1" -> "2001:db8::1"
  * - "[2001:db8::1]" -> "2001:db8::1"
  *
- * @note Output buffer must be large enough to hold IPv6 address (at least 39 bytes).
+ * @note Output buffer must be large enough to hold IPv6 address (at least 39
+ * bytes).
  * @note Returns -1 on error (invalid address, buffer too small, etc.).
  * @note Brackets are removed from output (address is normalized).
  *
  * @ingroup util
  */
-int parse_ipv6_address(const char *input, char *output, size_t output_size);
+ASCIICHAT_API int parse_ipv6_address(const char *input, char *output,
+                                     size_t output_size);
 
 /**
  * @brief Parse IP address and port from string
- * @param input Input string with port (must not be NULL, format: "ip:port" or "[ip]:port")
- * @param ip_output Output buffer for IP address (without brackets, must not be NULL)
+ * @param input Input string with port (must not be NULL, format: "ip:port" or
+ * "[ip]:port")
+ * @param ip_output Output buffer for IP address (without brackets, must not be
+ * NULL)
  * @param ip_output_size Size of IP output buffer (must be > 0)
  * @param port_output Pointer to store port number (must not be NULL)
  * @return 0 on success, -1 on error
@@ -152,7 +168,8 @@ int parse_ipv6_address(const char *input, char *output, size_t output_size);
  * @note IPv6 addresses must use brackets in input format.
  * @note Port numbers are validated (0-65535 range).
  * @note Output IP address is normalized (brackets removed).
- * @note Returns -1 on error (invalid format, buffer too small, invalid port, etc.).
+ * @note Returns -1 on error (invalid format, buffer too small, invalid port,
+ * etc.).
  *
  * @par Example
  * @code
@@ -165,12 +182,15 @@ int parse_ipv6_address(const char *input, char *output, size_t output_size);
  *
  * @ingroup util
  */
-int parse_ip_with_port(const char *input, char *ip_output, size_t ip_output_size, uint16_t *port_output);
+ASCIICHAT_API int parse_ip_with_port(const char *input, char *ip_output,
+                                     size_t ip_output_size,
+                                     uint16_t *port_output);
 
 /**
  * @brief Parse address with optional port from string
  * @param input Input string (address or address:port, must not be NULL)
- * @param address_output Output buffer for address (without brackets, must not be NULL)
+ * @param address_output Output buffer for address (without brackets, must not
+ * be NULL)
  * @param address_output_size Size of address output buffer (must be > 0)
  * @param port_output Pointer to store port number (must not be NULL)
  * @param default_port Default port to use if not specified in input
@@ -194,7 +214,8 @@ int parse_ip_with_port(const char *input, char *ip_output, size_t ip_output_size
  * @note IPv6 addresses without port can omit brackets: "::1" or "[::1]"
  * @note Port numbers are validated (1-65535 range).
  * @note Output address is normalized (brackets removed for IPv6).
- * @note Returns -1 on error (invalid format, buffer too small, invalid port, etc.).
+ * @note Returns -1 on error (invalid format, buffer too small, invalid port,
+ * etc.).
  *
  * @par Example
  * @code
@@ -202,11 +223,13 @@ int parse_ip_with_port(const char *input, char *ip_output, size_t ip_output_size
  * uint16_t port;
  *
  * // Without port - uses default
- * parse_address_with_optional_port("localhost", addr, sizeof(addr), &port, 27224);
+ * parse_address_with_optional_port("localhost", addr, sizeof(addr), &port,
+ * 27224);
  * // addr = "localhost", port = 27224
  *
  * // With port
- * parse_address_with_optional_port("192.168.1.1:8080", addr, sizeof(addr), &port, 27224);
+ * parse_address_with_optional_port("192.168.1.1:8080", addr, sizeof(addr),
+ * &port, 27224);
  * // addr = "192.168.1.1", port = 8080
  *
  * // IPv6 without port
@@ -214,14 +237,18 @@ int parse_ip_with_port(const char *input, char *ip_output, size_t ip_output_size
  * // addr = "::1", port = 27224
  *
  * // IPv6 with port
- * parse_address_with_optional_port("[::1]:8080", addr, sizeof(addr), &port, 27224);
+ * parse_address_with_optional_port("[::1]:8080", addr, sizeof(addr), &port,
+ * 27224);
  * // addr = "::1", port = 8080
  * @endcode
  *
  * @ingroup util
  */
-int parse_address_with_optional_port(const char *input, char *address_output, size_t address_output_size,
-                                     uint16_t *port_output, uint16_t default_port);
+ASCIICHAT_API int parse_address_with_optional_port(const char *input,
+                                                   char *address_output,
+                                                   size_t address_output_size,
+                                                   uint16_t *port_output,
+                                                   uint16_t default_port);
 
 /** @} */
 
@@ -246,8 +273,10 @@ int parse_address_with_optional_port(const char *input, char *address_output, si
  * - IPv4: "192.0.2.1"
  * - IPv6: "2001:db8::1"
  *
- * @note Output buffer should be at least 64 bytes to accommodate any IPv6 address.
- * @note For IPv4: addr should point to sockaddr_in, for IPv6: should point to sockaddr_in6.
+ * @note Output buffer should be at least 64 bytes to accommodate any IPv6
+ * address.
+ * @note For IPv4: addr should point to sockaddr_in, for IPv6: should point to
+ * sockaddr_in6.
  * @note Returns error code on failure (invalid family, buffer too small, etc.).
  *
  * @par Example
@@ -255,18 +284,24 @@ int parse_address_with_optional_port(const char *input, char *address_output, si
  * char ip_str[64];
  * struct sockaddr_in addr;
  * // ... initialize addr ...
- * if (format_ip_address(AF_INET, &addr, ip_str, sizeof(ip_str)) == ASCIICHAT_OK) {
+ * if (format_ip_address(AF_INET, &addr, ip_str, sizeof(ip_str)) ==
+ * ASCIICHAT_OK) {
  *     // ip_str contains the formatted IP address
  * }
  * @endcode
  *
  * @ingroup util
  */
-asciichat_error_t format_ip_address(int family, const struct sockaddr *addr, char *output, size_t output_size);
+PLATFORM_API asciichat_error_t format_ip_address(int family,
+                                                 const struct sockaddr *addr,
+                                                 char *output,
+                                                 size_t output_size);
 
-/** Convert an unbracketed numeric IPv4 or IPv6 address and port to a socket address. */
-asciichat_error_t parse_numeric_socket_address(const char *host, uint16_t port, struct sockaddr_storage *address,
-                                               socklen_t *length);
+/** Convert an unbracketed numeric IPv4 or IPv6 address and port to a socket
+ * address. */
+ASCIICHAT_API asciichat_error_t parse_numeric_socket_address(
+    const char *host, uint16_t port, struct sockaddr_storage *address,
+    socklen_t *length);
 
 /**
  * @brief Format IP address with port number
@@ -286,19 +321,23 @@ asciichat_error_t parse_numeric_socket_address(const char *host, uint16_t port, 
  *
  * @note Output buffer must be large enough (at least 64 bytes recommended).
  * @note IPv6 addresses automatically get brackets in output.
- * @note Returns error code on failure (buffer too small, invalid address, etc.).
+ * @note Returns error code on failure (buffer too small, invalid address,
+ * etc.).
  *
  * @par Example
  * @code
  * char output[64];
- * if (format_ip_with_port("::1", 8080, output, sizeof(output)) == ASCIICHAT_OK) {
+ * if (format_ip_with_port("::1", 8080, output, sizeof(output)) == ASCIICHAT_OK)
+ * {
  *     // output = "[::1]:8080"
  * }
  * @endcode
  *
  * @ingroup util
  */
-asciichat_error_t format_ip_with_port(const char *ip, uint16_t port, char *output, size_t output_size);
+ASCIICHAT_API asciichat_error_t format_ip_with_port(const char *ip,
+                                                    uint16_t port, char *output,
+                                                    size_t output_size);
 
 /** @} */
 
@@ -327,7 +366,7 @@ asciichat_error_t format_ip_with_port(const char *ip, uint16_t port, char *outpu
  *
  * @ingroup util
  */
-int get_ip_version(const char *ip);
+ASCIICHAT_API int get_ip_version(const char *ip);
 
 /**
  * @brief Check if string is a valid IP address (IPv4 or IPv6)
@@ -352,7 +391,7 @@ int get_ip_version(const char *ip);
  *
  * @ingroup util
  */
-int is_valid_ip(const char *ip);
+ASCIICHAT_API int is_valid_ip(const char *ip);
 
 /** @} */
 
@@ -391,7 +430,7 @@ int is_valid_ip(const char *ip);
  *
  * @ingroup util
  */
-int ip_equals(const char *ip1, const char *ip2);
+ASCIICHAT_API int ip_equals(const char *ip1, const char *ip2);
 
 /**
  * @brief Compare two IP addresses for sorting
@@ -414,18 +453,19 @@ int ip_equals(const char *ip1, const char *ip2);
  * @par Example
  * @code
  * int result = ip_compare("10.0.0.1", "192.168.1.1");  // Returns -1
- * int result = ip_compare("::1", "192.168.1.1");       // Returns 1 (IPv6 > IPv4)
+ * int result = ip_compare("::1", "192.168.1.1");       // Returns 1 (IPv6 >
+ * IPv4)
  * @endcode
  *
  * @ingroup util
  */
-int ip_compare(const char *ip1, const char *ip2);
+ASCIICHAT_API int ip_compare(const char *ip1, const char *ip2);
 
 /**
  * @brief Compare two "IP:port" strings with IPv6 normalization
  *
- * Compares two formatted address strings (e.g., "192.168.1.1:8080" or "[::1]:8080")
- * with proper handling of different IPv6 representations.
+ * Compares two formatted address strings (e.g., "192.168.1.1:8080" or
+ * "[::1]:8080") with proper handling of different IPv6 representations.
  *
  * Handles IPv6 normalization so different representations are treated as equal:
  * - "[::1]:8080" equals "[0:0:0:0:0:0:0:1]:8080"
@@ -434,7 +474,8 @@ int ip_compare(const char *ip1, const char *ip2);
  * For IPv4 addresses, uses robust comparison via `ip_equals()` that handles
  * different binary representations correctly.
  *
- * @param ip_port1 First "IP:port" string (IPv4: "192.168.1.1:8080", IPv6: "[::1]:8080")
+ * @param ip_port1 First "IP:port" string (IPv4: "192.168.1.1:8080", IPv6:
+ * "[::1]:8080")
  * @param ip_port2 Second "IP:port" string to compare
  * @return 1 if addresses match (after normalization), 0 otherwise
  *
@@ -455,7 +496,8 @@ int ip_compare(const char *ip1, const char *ip2);
  *
  * @ingroup util
  */
-int compare_ip_port_strings(const char *ip_port1, const char *ip_port2);
+ASCIICHAT_API int compare_ip_port_strings(const char *ip_port1,
+                                          const char *ip_port2);
 
 /** @} */
 
@@ -480,9 +522,11 @@ int compare_ip_port_strings(const char *ip_port1, const char *ip_port2);
  * - IPv6: "2001:db8::/32" -> ip="2001:db8::", prefix=32
  * - IPv6 with brackets: "[::1]/128" -> ip="::1", prefix=128
  *
- * @note Validates that prefix length is in valid range (0-32 for IPv4, 0-128 for IPv6).
+ * @note Validates that prefix length is in valid range (0-32 for IPv4, 0-128
+ * for IPv6).
  * @note Output IP has brackets removed for IPv6.
- * @note Returns -1 on error (invalid format, out of range prefix, buffer too small).
+ * @note Returns -1 on error (invalid format, out of range prefix, buffer too
+ * small).
  *
  * @par Example
  * @code
@@ -495,7 +539,8 @@ int compare_ip_port_strings(const char *ip_port1, const char *ip_port2);
  *
  * @ingroup util
  */
-int parse_cidr(const char *cidr, char *ip_out, size_t ip_out_size, int *prefix_out);
+ASCIICHAT_API int parse_cidr(const char *cidr, char *ip_out, size_t ip_out_size,
+                             int *prefix_out);
 
 /**
  * @brief Check if IP address is within CIDR range
@@ -523,7 +568,7 @@ int parse_cidr(const char *cidr, char *ip_out, size_t ip_out_size, int *prefix_o
  *
  * @ingroup util
  */
-int ip_in_cidr(const char *ip, const char *cidr);
+ASCIICHAT_API int ip_in_cidr(const char *ip, const char *cidr);
 
 /**
  * @brief Check if IP is within CIDR range (parsed form)
@@ -548,7 +593,8 @@ int ip_in_cidr(const char *ip, const char *cidr);
  *
  * @ingroup util
  */
-int ip_in_cidr_parsed(const char *ip, const char *network, int prefix_len);
+ASCIICHAT_API int ip_in_cidr_parsed(const char *ip, const char *network,
+                                    int prefix_len);
 
 /** @} */
 
@@ -582,7 +628,9 @@ int ip_in_cidr_parsed(const char *ip, const char *network, int prefix_len);
  *
  * @ingroup util
  */
-asciichat_error_t ipv4_to_ipv6_mapped(const char *ipv4, char *ipv6_out, size_t out_size);
+ASCIICHAT_API asciichat_error_t ipv4_to_ipv6_mapped(const char *ipv4,
+                                                    char *ipv6_out,
+                                                    size_t out_size);
 
 /**
  * @brief Extract IPv4 address from IPv6-mapped format
@@ -603,14 +651,17 @@ asciichat_error_t ipv4_to_ipv6_mapped(const char *ipv4, char *ipv6_out, size_t o
  * @par Example
  * @code
  * char ipv4[16];
- * if (extract_ipv4_from_mapped_ipv6("::ffff:192.168.1.1", ipv4, sizeof(ipv4)) == ASCIICHAT_OK) {
+ * if (extract_ipv4_from_mapped_ipv6("::ffff:192.168.1.1", ipv4, sizeof(ipv4))
+ * == ASCIICHAT_OK) {
  *     // ipv4 = "192.168.1.1"
  * }
  * @endcode
  *
  * @ingroup util
  */
-asciichat_error_t extract_ipv4_from_mapped_ipv6(const char *ipv6, char *ipv4_out, size_t out_size);
+ASCIICHAT_API asciichat_error_t extract_ipv4_from_mapped_ipv6(const char *ipv6,
+                                                              char *ipv4_out,
+                                                              size_t out_size);
 
 /**
  * @brief Check if IPv6 address is IPv4-mapped
@@ -630,7 +681,7 @@ asciichat_error_t extract_ipv4_from_mapped_ipv6(const char *ipv6, char *ipv4_out
  *
  * @ingroup util
  */
-int is_ipv4_mapped_ipv6(const char *ipv6);
+ASCIICHAT_API int is_ipv4_mapped_ipv6(const char *ipv6);
 
 /** @} */
 
@@ -663,14 +714,17 @@ int is_ipv4_mapped_ipv6(const char *ipv6);
  * @par Example
  * @code
  * char canonical[64];
- * if (canonicalize_ipv6("[2001:0DB8::1]", canonical, sizeof(canonical)) == ASCIICHAT_OK) {
+ * if (canonicalize_ipv6("[2001:0DB8::1]", canonical, sizeof(canonical)) ==
+ * ASCIICHAT_OK) {
  *     // canonical = "2001:db8::1"
  * }
  * @endcode
  *
  * @ingroup util
  */
-asciichat_error_t canonicalize_ipv6(const char *ipv6, char *canonical_out, size_t out_size);
+ASCIICHAT_API asciichat_error_t canonicalize_ipv6(const char *ipv6,
+                                                  char *canonical_out,
+                                                  size_t out_size);
 
 /**
  * @brief Expand IPv6 address to full form
@@ -700,7 +754,9 @@ asciichat_error_t canonicalize_ipv6(const char *ipv6, char *canonical_out, size_
  *
  * @ingroup util
  */
-asciichat_error_t expand_ipv6(const char *ipv6, char *expanded_out, size_t out_size);
+ASCIICHAT_API asciichat_error_t expand_ipv6(const char *ipv6,
+                                            char *expanded_out,
+                                            size_t out_size);
 
 /**
  * @brief Compress IPv6 address using :: notation
@@ -724,14 +780,17 @@ asciichat_error_t expand_ipv6(const char *ipv6, char *expanded_out, size_t out_s
  * @par Example
  * @code
  * char compact[64];
- * if (compact_ipv6("2001:0db8:0000:0000:0000:0000:0000:0001", compact, sizeof(compact)) == ASCIICHAT_OK) {
+ * if (compact_ipv6("2001:0db8:0000:0000:0000:0000:0000:0001", compact,
+ * sizeof(compact)) == ASCIICHAT_OK) {
  *     // compact = "2001:db8::1"
  * }
  * @endcode
  *
  * @ingroup util
  */
-asciichat_error_t compact_ipv6(const char *ipv6, char *compact_out, size_t out_size);
+ASCIICHAT_API asciichat_error_t compact_ipv6(const char *ipv6,
+                                             char *compact_out,
+                                             size_t out_size);
 
 /** @} */
 
@@ -746,7 +805,8 @@ asciichat_error_t compact_ipv6(const char *ipv6, char *compact_out, size_t out_s
  * @return 1 if anycast, 0 otherwise
  *
  * Checks if an IPv6 address is a known anycast address. Anycast addresses
- * are typically indistinguishable from unicast, but some well-known ranges exist:
+ * are typically indistinguishable from unicast, but some well-known ranges
+ * exist:
  * - Subnet-router anycast: last address in each subnet with all host bits zero
  * - 6to4 relay anycast: 192.88.99.0/24 (mapped to 2002:c058:6301::)
  *
@@ -763,7 +823,7 @@ asciichat_error_t compact_ipv6(const char *ipv6, char *compact_out, size_t out_s
  *
  * @ingroup util
  */
-int is_anycast_ipv6(const char *ipv6);
+ASCIICHAT_API int is_anycast_ipv6(const char *ipv6);
 
 /* ============================================================================
  * IP Address Classification Functions
@@ -791,7 +851,7 @@ int is_anycast_ipv6(const char *ipv6);
  *
  * @ingroup util
  */
-int is_lan_ipv4(const char *ip);
+ASCIICHAT_API int is_lan_ipv4(const char *ip);
 
 /**
  * @brief Check if IPv6 address is a private/LAN address
@@ -812,7 +872,7 @@ int is_lan_ipv4(const char *ip);
  *
  * @ingroup util
  */
-int is_lan_ipv6(const char *ip);
+ASCIICHAT_API int is_lan_ipv6(const char *ip);
 
 /**
  * @brief Check if IPv4 address is a broadcast address
@@ -822,8 +882,8 @@ int is_lan_ipv6(const char *ip);
  * Checks if an IPv4 address is the limited broadcast address:
  * - 255.255.255.255
  *
- * @note Subnet-specific broadcast addresses (e.g., 192.168.1.255 for 192.168.1.0/24)
- *       cannot be determined without network mask information.
+ * @note Subnet-specific broadcast addresses (e.g., 192.168.1.255 for
+ * 192.168.1.0/24) cannot be determined without network mask information.
  * @note Returns 0 for invalid IPv4 addresses.
  *
  * @par Example
@@ -835,7 +895,7 @@ int is_lan_ipv6(const char *ip);
  *
  * @ingroup util
  */
-int is_broadcast_ipv4(const char *ip);
+ASCIICHAT_API int is_broadcast_ipv4(const char *ip);
 
 /**
  * @brief Check if IPv6 address is a multicast address
@@ -857,7 +917,7 @@ int is_broadcast_ipv4(const char *ip);
  *
  * @ingroup util
  */
-int is_broadcast_ipv6(const char *ip);
+ASCIICHAT_API int is_broadcast_ipv6(const char *ip);
 
 /**
  * @brief Check if IPv4 address is localhost
@@ -878,7 +938,7 @@ int is_broadcast_ipv6(const char *ip);
  *
  * @ingroup util
  */
-int is_localhost_ipv4(const char *ip);
+ASCIICHAT_API int is_localhost_ipv4(const char *ip);
 
 /**
  * @brief Check if IPv6 address is localhost
@@ -899,7 +959,7 @@ int is_localhost_ipv4(const char *ip);
  *
  * @ingroup util
  */
-int is_localhost_ipv6(const char *ip);
+ASCIICHAT_API int is_localhost_ipv6(const char *ip);
 
 /**
  * @brief Check if IPv4 address is a link-local address
@@ -922,7 +982,7 @@ int is_localhost_ipv6(const char *ip);
  *
  * @ingroup util
  */
-int is_link_local_ipv4(const char *ip);
+ASCIICHAT_API int is_link_local_ipv4(const char *ip);
 
 /**
  * @brief Check if IPv6 address is a link-local address
@@ -945,7 +1005,7 @@ int is_link_local_ipv4(const char *ip);
  *
  * @ingroup util
  */
-int is_link_local_ipv6(const char *ip);
+ASCIICHAT_API int is_link_local_ipv6(const char *ip);
 
 /**
  * @brief Check if IPv4 address is a public internet address
@@ -973,7 +1033,7 @@ int is_link_local_ipv6(const char *ip);
  *
  * @ingroup util
  */
-int is_internet_ipv4(const char *ip);
+ASCIICHAT_API int is_internet_ipv4(const char *ip);
 
 /**
  * @brief Check if IPv6 address is a public internet address
@@ -1000,13 +1060,13 @@ int is_internet_ipv4(const char *ip);
  *
  * @ingroup util
  */
-int is_internet_ipv6(const char *ip);
+ASCIICHAT_API int is_internet_ipv6(const char *ip);
 
 /**
  * @brief Extract IP address (without port) from formatted address string
  *
- * Extracts the IP address portion from a formatted address that includes a port.
- * Handles both IPv4 (e.g., "192.168.1.1:27224") and IPv6 with brackets
+ * Extracts the IP address portion from a formatted address that includes a
+ * port. Handles both IPv4 (e.g., "192.168.1.1:27224") and IPv6 with brackets
  * (e.g., "[2001:db8::1]:27224").
  *
  * @param addr_with_port Formatted address string with port
@@ -1026,7 +1086,8 @@ int is_internet_ipv6(const char *ip);
  *
  * @ingroup util
  */
-int extract_ip_from_address(const char *addr_with_port, char *ip_out, size_t ip_out_size);
+ASCIICHAT_API int extract_ip_from_address(const char *addr_with_port,
+                                          char *ip_out, size_t ip_out_size);
 
 /**
  * @brief Get human-readable string describing IP address type
@@ -1035,7 +1096,8 @@ int extract_ip_from_address(const char *addr_with_port, char *ip_out, size_t ip_
  * Possible return values:
  * - "All Interfaces" - Wildcard bind address (0.0.0.0 or ::)
  * - "Localhost" - Loopback address (127.0.0.0/8 or ::1)
- * - "LAN" - Private network address (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, or fc00::/7)
+ * - "LAN" - Private network address (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16,
+ * or fc00::/7)
  * - "Internet" - Public internet address
  * - "Unknown" - Invalid or unrecognized address
  * - "" - Empty/null input
@@ -1045,15 +1107,20 @@ int extract_ip_from_address(const char *addr_with_port, char *ip_out, size_t ip_
  *
  * @par Example
  * @code
- * const char *type1 = get_ip_type_string("0.0.0.0");       // Returns "All Interfaces"
- * const char *type2 = get_ip_type_string("127.0.0.1");     // Returns "Localhost"
- * const char *type3 = get_ip_type_string("192.168.1.1");   // Returns "LAN"
- * const char *type4 = get_ip_type_string("8.8.8.8");       // Returns "Internet"
- * const char *type5 = get_ip_type_string("::1");           // Returns "Localhost"
+ * const char *type1 = get_ip_type_string("0.0.0.0");       // Returns "All
+ * Interfaces" const char *type2 = get_ip_type_string("127.0.0.1");     //
+ * Returns "Localhost" const char *type3 = get_ip_type_string("192.168.1.1"); //
+ * Returns "LAN" const char *type4 = get_ip_type_string("8.8.8.8");       //
+ * Returns "Internet" const char *type5 = get_ip_type_string("::1"); // Returns
+ * "Localhost"
  * @endcode
  *
  * @ingroup util
  */
-const char *get_ip_type_string(const char *ip);
+ASCIICHAT_API const char *get_ip_type_string(const char *ip);
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

@@ -1,6 +1,16 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
+#include <ascii-chat/video/ascii/simd/cells.h>
 #include <stdint.h>
 #include <string.h>
-#include <ascii-chat/video/ascii/simd/cells.h>
 #define JOIN_(a, b) a##b
 #define JOIN(a, b) JOIN_(a, b)
 #define FN(name) JOIN(name, SIMD_CELL_ISA)
@@ -23,8 +33,8 @@ typedef svint32_t vec_t;
 #define SELECT(mask, a, b) svsel_s32(mask, a, b)
 #define LOAD(p) svld1_s32(pg, (const int32_t *)(p))
 #define STORE(p, v) svst1_s32(pg, (int32_t *)(p), v)
-#define BEGIN_BLOCK                                                                                                    \
-  size_t active = count - i < LANES ? count - i : LANES;                                                               \
+#define BEGIN_BLOCK                                                            \
+  size_t active = count - i < LANES ? count - i : LANES;                       \
   svbool_t pg = svwhilelt_b32((uint64_t)i, (uint64_t)count)
 #define HAS_BLOCK (i < count)
 #else
@@ -51,9 +61,7 @@ static inline vec_t load_vec(const void *p) {
   memcpy(&v, p, sizeof(v));
   return v;
 }
-static inline void store_vec(void *p, vec_t v) {
-  memcpy(p, &v, sizeof(v));
-}
+static inline void store_vec(void *p, vec_t v) { memcpy(p, &v, sizeof(v)); }
 #define SET(n) broadcast(n)
 #define ADD(a, b) ((a) + (b))
 #define SUB(a, b) ((a) - (b))
@@ -74,3 +82,5 @@ static inline void store_vec(void *p, vec_t v) {
 #endif
 #define ABS(v) SELECT(LT(v, SET(0)), SUB(SET(0), v), v)
 #define SQUARE(v) MUL(v, v)
+
+/** @} */

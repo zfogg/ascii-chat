@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>thread.h(3)</title>
   </head>
@@ -122,8 +122,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           WASM stub for thread.h - avoids including pthread.h which has
@@ -142,8 +141,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -153,8 +151,7 @@
             <a
               class="permalink"
               href="#_define_acthread_create(_thread_ptr,__attr,__start_routine,__arg)"
-              >#define acthread_create( thread_ptr, attr, start_routine, arg)</a
-            >
+            >#define acthread_create( thread_ptr, attr, start_routine, arg)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ASCIICHAT_OK</pre>
@@ -191,8 +188,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_thread_detach(_thread)">
             <a class="permalink" href="#_define_thread_detach(_thread)"
-              >#define thread_detach( thread)</a
-            >
+            >#define thread_detach( thread)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ASCIICHAT_OK</pre>
@@ -210,8 +206,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_thread_equal(_t1,__t2)">
             <a class="permalink" href="#_define_thread_equal(_t1,__t2)"
-              >#define thread_equal( t1, t2)</a
-            >
+            >#define thread_equal( t1, t2)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>(t1 == t2)</pre>
@@ -231,8 +226,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_thread_exit(_status)">
             <a class="permalink" href="#_define_thread_exit(_status)"
-              >#define thread_exit( status)</a
-            >
+            >#define thread_exit( status)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((void)0)</pre>
@@ -247,8 +241,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_thread_id_equal(_id1,__id2)">
             <a class="permalink" href="#_define_thread_id_equal(_id1,__id2)"
-              >#define thread_id_equal( id1, id2)</a
-            >
+            >#define thread_id_equal( id1, id2)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>(id1 == id2)</pre>
@@ -262,8 +255,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_thread_id_self()">
             <a class="permalink" href="#_define_thread_id_self()"
-              >#define thread_id_self()</a
-            >
+            >#define thread_id_self()</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((thread_id_t)NULL)</pre>
@@ -277,8 +269,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_thread_initialized(_thread)">
             <a class="permalink" href="#_define_thread_initialized(_thread)"
-              >#define thread_initialized( thread)</a
-            >
+            >#define thread_initialized( thread)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>false</pre>
@@ -294,8 +285,7 @@
             <a
               class="permalink"
               href="#_define_thread_join(_thread,__timeout_ms)"
-              >#define thread_join( thread, timeout_ms)</a
-            >
+            >#define thread_join( thread, timeout_ms)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ASCIICHAT_OK</pre>
@@ -329,8 +319,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_thread_self(_void)">
             <a class="permalink" href="#_define_thread_self(_void)"
-              >#define thread_self( void)</a
-            >
+            >#define thread_self( void)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((asciichat_thread_t)NULL)</pre>
@@ -352,8 +341,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_tls_getspecific(_key)">
             <a class="permalink" href="#_define_tls_getspecific(_key)"
-              >#define tls_getspecific( key)</a
-            >
+            >#define tls_getspecific( key)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((void *)NULL)</pre>
@@ -367,8 +355,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_tls_key_create(_key_ptr)">
             <a class="permalink" href="#_define_tls_key_create(_key_ptr)"
-              >#define tls_key_create( key_ptr)</a
-            >
+            >#define tls_key_create( key_ptr)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ASCIICHAT_OK</pre>
@@ -382,8 +369,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_tls_key_delete(_key)">
             <a class="permalink" href="#_define_tls_key_delete(_key)"
-              >#define tls_key_delete( key)</a
-            >
+            >#define tls_key_delete( key)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>((void)0)</pre>
@@ -397,8 +383,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_tls_setspecific(_key,__value)">
             <a class="permalink" href="#_define_tls_setspecific(_key,__value)"
-              >#define tls_setspecific( key, value)</a
-            >
+            >#define tls_setspecific( key, value)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>ASCIICHAT_OK</pre>
@@ -413,8 +398,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">typedef void* <b>asciichat_thread_t</b></h2>

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup acip
+ */
+
+/**
+ * @weakgroup acip
+ * @{
+ */
+
 #include <ascii-chat/network/acip/traffic.h>
 #include <ascii-chat/network/packet/packet.h>
 
@@ -16,3 +26,5 @@ acip_traffic_class_t acip_packet_traffic_class(uint16_t type) {
     return ACIP_TRAFFIC_CONTROL;
   }
 }
+
+/** @} */

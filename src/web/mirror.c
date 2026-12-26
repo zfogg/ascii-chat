@@ -1,44 +1,67 @@
-#include "common/font.h"
 #include "mirror.h"
+#include "common/font.h"
 /**
- * @file mirror_wasm.c
+ * @file
+ * @ingroup wasm_bindings
  * @brief WASM entry point for ascii-chat mirror mode
  */
 
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten.h>
+#include <stdckdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "session/frame_validation.h"
 #include <ascii-chat/util/utf8.h>
 
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/options/rcu.h>
-#include <ascii-chat/common/sync.h>
-#include <libplatform/terminal.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/audio/visualization.h>
+#include <ascii-chat/buffer.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/common/sync.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/aspect_ratio.h>
+#include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/anim/fft.h>
+#include <ascii-chat/video/anim/waveform.h>
 #include <ascii-chat/video/ascii/ascii.h>
-#include <ascii-chat/video/ascii/render.h>
+#include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/terminal/ansi.h>
-#include <ascii-chat/video/anim/digital_rain.h>
-#include <ascii-chat/util/aspect_ratio.h>
-#include <ascii-chat/common.h>
-#include <ascii-chat/buffer.h>
-#include <ascii-chat/audio/visualization.h>
-#include <ascii-chat/video/anim/waveform.h>
-#include <ascii-chat/video/anim/fft.h>
+#include <libplatform/terminal.h>
+#include <options/options.h>
+#include <options/rcu.h>
 
 // Global digital rain effect context
-static digital_rain_t *g_digital_rain = NULL;
-static double g_last_rain_update_time = 0.0;
-
-// Frame counter for time-based effects (emscripten_get_now is unreliable in pthreads builds)
-static uint32_t g_frame_count = 0;
-static ascii_stabilizer_t g_stabilizer;
+mirror_render_context_t *mirror_render_context_create(void) {
+  return SAFE_CALLOC(1, sizeof(mirror_render_context_t),
+                     mirror_render_context_t *);
+}
+void mirror_render_context_reset(mirror_render_context_t *context) {
+  if (!context)
+    return;
+  ascii_stabilizer_reset(&context->stabilizer);
+  if (context->digital_rain) {
+    digital_rain_destroy(context->digital_rain);
+    context->digital_rain = NULL;
+  }
+  context->last_rain_update_time = 0.0;
+  context->frame_count = 0;
+  context->has_frame = false;
+}
+void mirror_render_context_destroy(mirror_render_context_t *context) {
+  if (!context)
+    return;
+  mirror_render_context_reset(context);
+  SAFE_FREE(context);
+}
 
 // ============================================================================
 // Initialization
@@ -49,8 +72,10 @@ static ascii_stabilizer_t g_stabilizer;
  * @return 0 on success, -1 on error
  */
 int mirror_init(void) {
-  // Initialize platform layer
-  asciichat_error_t err = platform_init();
+  // The options layer expects the shared runtime (logging, timers, buffers,
+  // and platform state) to be initialized first, just like the CLI startup
+  // path.  Browser modules do not enter the CLI dispatcher, so do it here.
+  asciichat_error_t err = asciichat_shared_init(NULL, false, true);
   if (err != ASCIICHAT_OK) {
     return -1;
   }
@@ -61,6 +86,9 @@ int mirror_init(void) {
   if (err != ASCIICHAT_OK) {
     return -1;
   }
+
+  if (GET_OPTION(fft) && audio_visualization_fft_init() != ASCIICHAT_OK)
+    return -1;
 
   // Honor parsed verbosity and let INFO use stdout (console.log).
   log_init(NULL, GET_OPTION(log_level), false, false);
@@ -76,22 +104,7 @@ int mirror_init(void) {
   return 0;
 }
 
-void session_render_reset_stabilizer(void) {
-  ascii_stabilizer_reset(&g_stabilizer);
-}
-
-void session_render_cleanup(void) {
-  session_render_reset_stabilizer();
-  if (g_digital_rain) {
-    digital_rain_destroy(g_digital_rain);
-    g_digital_rain = NULL;
-  }
-  g_last_rain_update_time = 0.0;
-  g_frame_count = 0;
-}
-
 void mirror_cleanup(void) {
-  session_render_cleanup();
   errno_destroy();
   options_state_destroy();
   buffer_system_cleanup();
@@ -102,27 +115,37 @@ void mirror_cleanup(void) {
 // Frame Conversion API
 // ============================================================================
 
-char *mirror_convert_frame(uint8_t *rgba_data, int src_width, int src_height, int contain) {
+char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
+                           int src_width, int src_height, int contain) {
+  if (!context) {
+    SET_ERRNO(ERROR_INVALID_STATE, "Mirror render context is closed");
+    return NULL;
+  }
   if (!rgba_data || src_width <= 0 || src_height <= 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid browser frame pixels or dimensions");
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid browser frame pixels or dimensions");
     return NULL;
   }
 
-  g_frame_count++;
+  context->frame_count++;
   // Derive a time value from frame count using actual target FPS from options
   int target_fps = (int)GET_OPTION(fps);
   if (target_fps <= 0) {
     target_fps = 60; // Default to 60 FPS if not set
   }
-  float time_seconds = (float)g_frame_count / (float)target_fps;
+  float time_seconds = (float)context->frame_count / (float)target_fps;
 
   // Get current settings from options or terminal detection
-  int dst_width = (int)terminal_get_effective_width(GET_OPTION(width), 80);
-  int dst_height = (int)terminal_get_effective_height(GET_OPTION(height), 24);
+  int dst_width = (int)terminal_get_effective_width(
+      GET_OPTION(width), OPT_WEB_TERMINAL_WIDTH_DEFAULT);
+  int dst_height = (int)terminal_get_effective_height(
+      GET_OPTION(height), OPT_WEB_TERMINAL_HEIGHT_DEFAULT);
   color_filter_t filter = (color_filter_t)GET_OPTION(color_filter);
-  terminal_color_mode_t color_mode = (terminal_color_mode_t)GET_OPTION(color_mode);
-  if (g_frame_count <= 3 || g_frame_count % 120 == 0) {
-    log_debug("frame=%u color_filter=%d color_mode=%d", g_frame_count, (int)filter, (int)color_mode);
+  terminal_color_mode_t color_mode =
+      (terminal_color_mode_t)GET_OPTION(color_mode);
+  if (context->frame_count <= 3 || context->frame_count % 120 == 0) {
+    log_debug("frame=%u color_filter=%d color_mode=%d", context->frame_count,
+              (int)filter, (int)color_mode);
   }
   if (color_mode == TERM_COLOR_AUTO) {
     color_mode = TERM_COLOR_TRUECOLOR; // xterm.js supports truecolor
@@ -150,16 +173,56 @@ char *mirror_convert_frame(uint8_t *rgba_data, int src_width, int src_height, in
   caps.palette_type = palette_type;
   caps.desired_fps = 60;
   caps.color_filter = filter;
+  bool flip_x = GET_OPTION(flip_x);
+  bool flip_y = GET_OPTION(flip_y);
+
+  uint64_t palette_hash = UINT64_C(14695981039346656037);
+  if (palette_type == PALETTE_CUSTOM) {
+    const unsigned char *character =
+        (const unsigned char *)GET_OPTION(palette_custom);
+    while (*character) {
+      palette_hash ^= *character++;
+      (void)ckd_mul(&palette_hash, palette_hash, UINT64_C(1099511628211));
+    }
+  }
+
+  if (context->has_frame &&
+      (context->source_width != src_width ||
+       context->source_height != src_height ||
+       context->output_width != dst_width ||
+       context->output_height != dst_height ||
+       context->renderer_mode != (int)caps.text_renderer ||
+       context->render_mode != (int)caps.render_mode ||
+       context->palette_type != (int)palette_type ||
+       context->palette_hash != palette_hash ||
+       context->palette_explicit != caps.palette_explicit ||
+       context->color_filter != (int)filter || context->flip_x != flip_x ||
+       context->flip_y != flip_y || context->contain != contain)) {
+    ascii_stabilizer_reset(&context->stabilizer);
+  }
+  context->source_width = src_width;
+  context->source_height = src_height;
+  context->output_width = dst_width;
+  context->output_height = dst_height;
+  context->renderer_mode = (int)caps.text_renderer;
+  context->render_mode = (int)caps.render_mode;
+  context->palette_type = (int)palette_type;
+  context->palette_hash = palette_hash;
+  context->palette_explicit = caps.palette_explicit;
+  context->color_filter = (int)filter;
+  context->flip_x = flip_x;
+  context->flip_y = flip_y;
+  context->contain = contain;
+  context->has_frame = true;
 
   // Convert RGBA to RGB (strip alpha channel) and optionally flip horizontally
-  rgb_pixel_t *rgb_pixels = SAFE_MALLOC(src_width * src_height * sizeof(rgb_pixel_t), rgb_pixel_t *);
+  rgb_pixel_t *rgb_pixels =
+      SAFE_MALLOC(src_width * src_height * sizeof(rgb_pixel_t), rgb_pixel_t *);
   if (!rgb_pixels) {
     SET_ERRNO(ERROR_MEMORY, "Cannot allocate browser frame pixels");
     return NULL;
   }
 
-  bool flip_x = GET_OPTION(flip_x);
-  bool flip_y = GET_OPTION(flip_y);
   for (int y = 0; y < src_height; y++) {
     for (int x = 0; x < src_width; x++) {
       int src_x = flip_x ? (src_width - 1 - x) : x;
@@ -174,12 +237,14 @@ char *mirror_convert_frame(uint8_t *rgba_data, int src_width, int src_height, in
     }
   }
 
-  // Apply color filter to pixels if needed (except rainbow - handled in ANSI stage)
+  // Apply color filter to pixels if needed (except rainbow - handled in ANSI
+  // stage)
   if (filter != COLOR_FILTER_NONE && filter != COLOR_FILTER_RAINBOW) {
     // color_filter operates on packed RGB24 format
     uint8_t *rgb24 = (uint8_t *)rgb_pixels;
     int stride = src_width * 3;
-    apply_color_filter(rgb24, src_width, src_height, stride, filter, time_seconds);
+    apply_color_filter(rgb24, src_width, src_height, stride, filter,
+                       time_seconds);
   }
 
   // Create image structure
@@ -200,6 +265,9 @@ char *mirror_convert_frame(uint8_t *rgba_data, int src_width, int src_height, in
   case PALETTE_COOL:
     palette_chars = PALETTE_CHARS_COOL;
     break;
+  case PALETTE_BRAILLE:
+    palette_chars = PALETTE_CHARS_BRAILLE;
+    break;
   case PALETTE_CUSTOM:
     // Custom palette uses user-provided characters from options
     palette_chars = GET_OPTION(palette_custom);
@@ -214,11 +282,12 @@ char *mirror_convert_frame(uint8_t *rgba_data, int src_width, int src_height, in
   }
 
   // Convert to ASCII using capability-aware function
-  char *ascii_output = ascii_convert_with_buffers_stabilized(&img, dst_width, dst_height, &caps, preserve_aspect_ratio,
-                                                             stretch, palette_chars, contain != 0, NULL, NULL,
-                                                             caps.stabilize ? &g_stabilizer : NULL);
+  char *ascii_output = ascii_convert_with_buffers_stabilized(
+      &img, dst_width, dst_height, &caps, preserve_aspect_ratio, stretch,
+      palette_chars, contain != 0, NULL, NULL,
+      caps.stabilize ? &context->stabilizer : NULL);
   if (!caps.stabilize)
-    ascii_stabilizer_reset(&g_stabilizer);
+    ascii_stabilizer_reset(&context->stabilizer);
 
   // Clean up
   SAFE_FREE(rgb_pixels);
@@ -231,7 +300,8 @@ char *mirror_convert_frame(uint8_t *rgba_data, int src_width, int src_height, in
   // Apply rainbow color filter to ANSI output by replacing RGB values
   // This preserves character selection while applying rainbow colors
   if (filter == COLOR_FILTER_RAINBOW) {
-    char *rainbow_output = rainbow_replace_ansi_colors(ascii_output, time_seconds);
+    char *rainbow_output =
+        rainbow_replace_ansi_colors(ascii_output, time_seconds);
     if (rainbow_output) {
       SAFE_FREE(ascii_output);
       ascii_output = rainbow_output;
@@ -241,50 +311,62 @@ char *mirror_convert_frame(uint8_t *rgba_data, int src_width, int src_height, in
   bool matrix_rain = GET_OPTION(matrix_rain);
   if (matrix_rain) {
     // Initialize digital rain context if needed or dimensions changed
-    if (!g_digital_rain || g_digital_rain->num_columns != dst_width || g_digital_rain->num_rows != dst_height) {
-      if (g_digital_rain) {
-        digital_rain_destroy(g_digital_rain);
+    if (!context->digital_rain ||
+        context->digital_rain->num_columns != dst_width ||
+        context->digital_rain->num_rows != dst_height) {
+      if (context->digital_rain) {
+        digital_rain_destroy(context->digital_rain);
       }
-      g_digital_rain = digital_rain_init(dst_width, dst_height);
-      if (!g_digital_rain) {
+      context->digital_rain = digital_rain_init(dst_width, dst_height);
+      if (!context->digital_rain) {
         log_error("Failed to initialize digital rain effect");
         goto validate_output;
       }
-      g_last_rain_update_time = emscripten_get_now();
+      context->last_rain_update_time = emscripten_get_now();
     }
 
-    // Update color from active filter (allows filter changes after initialization)
-    digital_rain_set_color_from_filter(g_digital_rain, filter);
+    // Update color from active filter (allows filter changes after
+    // initialization)
+    digital_rain_set_color_from_filter(context->digital_rain, filter);
 
-    // Always apply rain to the newest input. Caching an entire ANSI frame freezes
-    // both the animation and webcam while the browser keeps counting presentations.
+    // Always apply rain to the newest input. Caching an entire ANSI frame
+    // freezes both the animation and webcam while the browser keeps counting
+    // presentations.
     double current_time = emscripten_get_now();
-    float delta_time = (float)((current_time - g_last_rain_update_time) / 1000.0);
-    g_last_rain_update_time = current_time;
-    char *rain_output = digital_rain_apply(g_digital_rain, ascii_output, delta_time);
+    float delta_time =
+        (float)((current_time - context->last_rain_update_time) / 1000.0);
+    context->last_rain_update_time = current_time;
+    char *rain_output =
+        digital_rain_apply(context->digital_rain, ascii_output, delta_time);
     if (rain_output) {
       SAFE_FREE(ascii_output);
       ascii_output = rain_output;
     }
   } else {
     // Clean up digital rain context if it exists but effect is disabled
-    if (g_digital_rain) {
-      digital_rain_destroy(g_digital_rain);
-      g_digital_rain = NULL;
+    if (context->digital_rain) {
+      digital_rain_destroy(context->digital_rain);
+      context->digital_rain = NULL;
     }
-    g_last_rain_update_time = 0.0;
+    context->last_rain_update_time = 0.0;
   }
 
 validate_output:
   if (ascii_output) {
-    bool glyph_match = caps.text_renderer == ASCII_RENDERER_GLYPH && caps.render_mode != RENDER_MODE_HALF_BLOCK &&
-                       dst_width > 0 && dst_height > 0 && dst_width <= IMAGE_MAX_WIDTH / 8 &&
-                       dst_height <= IMAGE_MAX_HEIGHT / 8 &&
-                       (!caps.palette_explicit || ascii_glyph_palette_supported(palette_chars));
-    if (!glyph_match && (size_t)utf8_display_width(palette_chars) != utf8_char_count(palette_chars)) {
-      ascii_frame_source_t source = {.frame_data = ascii_output, .frame_size = strlen(ascii_output)};
+    bool glyph_match =
+        caps.text_renderer == ASCII_RENDERER_GLYPH &&
+        caps.render_mode != RENDER_MODE_HALF_BLOCK && dst_width > 0 &&
+        dst_height > 0 && dst_width <= IMAGE_MAX_WIDTH / 8 &&
+        dst_height <= IMAGE_MAX_HEIGHT / 8 &&
+        (!caps.palette_explicit ||
+         ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
+    if (!glyph_match && (size_t)utf8_display_width(palette_chars) !=
+                            utf8_char_count(palette_chars)) {
+      ascii_frame_source_t source = {.frame_data = ascii_output,
+                                     .frame_size = strlen(ascii_output)};
       size_t normalized_size;
-      char *rectangular = ascii_create_grid(&source, 1, dst_width, dst_height, &normalized_size);
+      char *rectangular = ascii_create_grid(&source, 1, dst_width, dst_height,
+                                            &normalized_size);
       SAFE_FREE(ascii_output);
       ascii_output = rectangular;
     }
@@ -293,11 +375,18 @@ validate_output:
     acip_render_settings_t rendering = {.caps = caps};
     const char *contract_palette =
         glyph_match && !caps.palette_explicit
-            ? " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+            ? " !\"#$%&'()*+,-./"
+              "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+              "abcdefghijklmnopqrstuvwxyz{|}~"
             : palette_chars;
-    SAFE_STRNCPY(rendering.palette, contract_palette, sizeof(rendering.palette));
+    if (glyph_match && caps.palette_explicit)
+      contract_palette =
+          ascii_palette_for_glyphs(caps.palette_type, contract_palette);
+    SAFE_STRNCPY(rendering.palette, contract_palette,
+                 sizeof(rendering.palette));
     uint32_t effects = matrix_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;
-    if (session_frame_validate_contract(ascii_output, strlen(ascii_output), dst_width, dst_height, &rendering,
+    if (session_frame_validate_contract(ascii_output, strlen(ascii_output),
+                                        dst_width, dst_height, &rendering,
                                         effects) != ASCIICHAT_OK) {
       SAFE_FREE(ascii_output);
       return NULL;
@@ -306,30 +395,43 @@ validate_output:
   return ascii_output;
 }
 
-void mirror_submit_audio_samples(const float *samples, int count, int source) {
+void mirror_submit_audio_samples(mirror_render_context_t *context,
+                                 const float *samples, int count, int source) {
+  if (!context)
+    return;
   if (!samples || count <= 0 || count > 8192)
     return;
-  audio_visualization_submit(source == AUDIO_VISUALIZATION_SOURCE_MIC ? AUDIO_VISUALIZATION_SOURCE_MIC
-                                                                      : AUDIO_VISUALIZATION_SOURCE_MEDIA,
+  audio_visualization_submit(source == AUDIO_VISUALIZATION_SOURCE_MIC
+                                 ? AUDIO_VISUALIZATION_SOURCE_MIC
+                                 : AUDIO_VISUALIZATION_SOURCE_MEDIA,
                              samples, (size_t)count);
 }
 
-char *mirror_render_audio_visualization(unsigned int width, unsigned int height, int source) {
+char *mirror_render_audio_visualization(mirror_render_context_t *context,
+                                        unsigned int width, unsigned int height,
+                                        int source) {
+  if (!context)
+    return NULL;
+  if (GET_OPTION(fft) && audio_visualization_fft_init() != ASCIICHAT_OK)
+    return NULL;
   audio_visualization_source_t audio_source =
-      source == AUDIO_VISUALIZATION_SOURCE_MIC ? AUDIO_VISUALIZATION_SOURCE_MIC : AUDIO_VISUALIZATION_SOURCE_MEDIA;
-  char *text =
-      GET_OPTION(fft)
-          ? audio_visualization_render_fft(width, height, audio_source, true, AUDIO_VISUALIZATION_COLOR_BRIGHTER,
-                                           GET_OPTION(flip_x), GET_OPTION(flip_y))
-          : audio_visualization_render_waveform(width, height, audio_source, true, AUDIO_VISUALIZATION_COLOR_BRIGHTER,
-                                                GET_OPTION(flip_x), GET_OPTION(flip_y));
-  if (text && session_frame_validate(text, strlen(text), width, height) != ASCIICHAT_OK) {
+      source == AUDIO_VISUALIZATION_SOURCE_MIC
+          ? AUDIO_VISUALIZATION_SOURCE_MIC
+          : AUDIO_VISUALIZATION_SOURCE_MEDIA;
+  char *text = GET_OPTION(fft) ? audio_visualization_render_fft(
+                                     width, height, audio_source, true,
+                                     AUDIO_VISUALIZATION_COLOR_BRIGHTER,
+                                     GET_OPTION(flip_x), GET_OPTION(flip_y))
+                               : audio_visualization_render_waveform(
+                                     width, height, audio_source, true,
+                                     AUDIO_VISUALIZATION_COLOR_BRIGHTER,
+                                     GET_OPTION(flip_x), GET_OPTION(flip_y));
+  if (text && session_frame_validate(text, strlen(text), width, height) !=
+                  ASCIICHAT_OK) {
     SAFE_FREE(text);
     return NULL;
   }
   return text;
 }
 
-void mirror_free_string(char *ptr) {
-  SAFE_FREE(ptr);
-}
+/** @} */

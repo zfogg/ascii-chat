@@ -1,7 +1,7 @@
 /**
- * @file general.c
- * @brief General options
+ * @file
  * @ingroup options
+ * @brief General options
  *
  * General-purpose options including help, version, splash screen controls,
  * status screen controls, and keepawake settings.
@@ -10,66 +10,81 @@
  * @date January 2026
  */
 
-#include <ascii-chat/options/registry/common.h>
+/**
+ * @weakgroup options
+ * @{
+ */
+
+#include <ascii-chat/options/help.inc>
+#include <options/registry/common.h>
+#include <options/registry/metadata.h>
 
 // ============================================================================
 // GENERAL CATEGORY - General-purpose options
 // ============================================================================
-static const char *g_mcp_transport_values[] = {"http", "stdio", NULL};
 
 const registry_entry_t g_general_entries[] = {
     {.long_name = "server",
+     .default_value = OPT_FLAG_GENERAL_SERVER_DEFAULT,
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, mcp_server_restricted),
-     .help_text = "Restrict MCP capabilities for cloud deployment (no webcam or caller-selected filesystem paths).",
+     .help_text = OPTION_HELP_GENERAL_SERVER,
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_SERVER",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
     {.long_name = "downloads-dir",
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, mcp_downloads_dir),
-     .default_value = "",
+     .default_value = OPT_FLAG_GENERAL_DOWNLOADS_DIR_DEFAULT,
      .default_value_size = OPTIONS_BUFF_SIZE,
-     .help_text = "Directory for temporary hosted MCP downloads (default: application data directory).",
+     .help_text = OPTION_HELP_GENERAL_DOWNLOADS_DIR,
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_DOWNLOADS_DIR",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
     {.long_name = "downloads-url-prefix",
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, mcp_downloads_url_prefix),
-     .default_value = "",
+     .default_value = OPT_FLAG_GENERAL_DOWNLOADS_URL_PREFIX_DEFAULT,
      .default_value_size = OPTIONS_BUFF_SIZE,
-     .help_text = "Public HTTP(S) base URL for hosted download links, e.g. https://mcp.example.com.",
+     .help_text = OPTION_HELP_GENERAL_DOWNLOADS_URL_PREFIX,
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_DOWNLOADS_URL_PREFIX",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
     {.long_name = "transport",
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, mcp_transport),
-     .default_value = "stdio",
+     .default_value = OPT_FLAG_GENERAL_TRANSPORT_DEFAULT,
      .default_value_size = OPTIONS_BUFF_SIZE,
-     .help_text = "MCP transport: http or stdio (default). --server independently restricts cloud capabilities.",
-     .metadata = {.enum_values = g_mcp_transport_values, .input_type = OPTION_INPUT_ENUM},
+     .help_text = OPTION_HELP_GENERAL_TRANSPORT,
+     .metadata = {.enum_values = g_mcp_transport_values,
+                  .input_type = OPTION_INPUT_ENUM},
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_TRANSPORT",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
     {.long_name = "http-origin",
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, http_origin),
-     .default_value = "https://mcp.ascii-chat.com",
+     .default_value = OPT_FLAG_GENERAL_HTTP_ORIGIN_DEFAULT,
      .default_value_size = OPTIONS_BUFF_SIZE,
-     .help_text = "Allowed browser Origin for MCP HTTP requests.",
+     .help_text = OPTION_HELP_GENERAL_HTTP_ORIGIN,
      .group = "MCP",
      .env_var_name = "ASCII_CHAT_HTTP_ORIGIN",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
     // GENERAL GROUP (binary-level + all modes)
+    {.long_name = "seed",
+     .default_value = OPT_FLAG_GENERAL_SEED_DEFAULT,
+     .type = OPTION_TYPE_CALLBACK,
+     .help_text = OPTION_HELP_GENERAL_SEED,
+     .group = "GENERAL",
+     .arg_placeholder = "TEXT",
+     .mode_bitmask = OPTION_MODE_BINARY},
     {"help",
      'h',
      OPTION_TYPE_ACTION,
      0,
-     NULL,
+     OPT_FLAG_GENERAL_HELP_DEFAULT,
      0,
-     "Show this help message and exit.",
+     OPTION_HELP_GENERAL_HELP,
      "GENERAL",
      NULL,
      false,
@@ -78,17 +93,17 @@ const registry_entry_t g_general_entries[] = {
      NULL,
      false,
      false,
-     OPTION_MODE_BINARY | OPTION_MODE_SERVER | OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY_SVC |
-         OPTION_MODE_DISCOVERY,
+     OPTION_MODE_BINARY | OPTION_MODE_SERVER | OPTION_MODE_CLIENT |
+         OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY_SVC | OPTION_MODE_DISCOVERY,
      {0},
      NULL},
     {"version",
      'v',
      OPTION_TYPE_ACTION,
      0,
-     NULL,
+     OPT_FLAG_GENERAL_VERSION_DEFAULT,
      0,
-     "Show version information and exit.",
+     OPTION_HELP_GENERAL_VERSION,
      "GENERAL",
      NULL,
      false,
@@ -104,9 +119,9 @@ const registry_entry_t g_general_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, splash_screen),
-     &default_splash_value,
+     OPT_FLAG_GENERAL_SPLASH_SCREEN_DEFAULT,
      sizeof(bool),
-     "Enable or disable splash screen with ASCII art. Overrides CLAUDECODE environment variable.",
+     OPTION_HELP_GENERAL_SPLASH_SCREEN,
      "GENERAL",
      NULL,
      false,
@@ -114,7 +129,8 @@ const registry_entry_t g_general_entries[] = {
      NULL,
      NULL,
      false,
-     true, // optional_arg: allows --splash-screen to toggle or --splash-screen=true/false
+     true, // optional_arg: allows --splash-screen to toggle or
+           // --splash-screen=true/false
      OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
      {0},
      NULL},
@@ -122,9 +138,9 @@ const registry_entry_t g_general_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, status_screen),
-     &default_status_screen_value,
+     OPT_FLAG_GENERAL_STATUS_SCREEN_DEFAULT,
      sizeof(bool),
-     "Enable or disable live status screen display. Overrides non-interactive terminal checks.",
+     OPTION_HELP_GENERAL_STATUS_SCREEN,
      "GENERAL",
      NULL,
      false,
@@ -132,7 +148,8 @@ const registry_entry_t g_general_entries[] = {
      NULL,
      NULL,
      false,
-     true, // optional_arg: allows --status-screen to toggle or --status-screen=true/false
+     true, // optional_arg: allows --status-screen to toggle or
+           // --status-screen=true/false
      OPTION_MODE_MCP_SERVER | OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY_SVC,
      {0},
      NULL},
@@ -140,9 +157,9 @@ const registry_entry_t g_general_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, enable_keepawake),
-     &default_enable_keepawake_value,
+     OPT_FLAG_GENERAL_KEEPAWAKE_DEFAULT,
      sizeof(bool),
-     "Explicitly enable system sleep prevention (keepawake mode).",
+     OPTION_HELP_GENERAL_KEEPAWAKE,
      "GENERAL",
      NULL,
      false,
@@ -158,9 +175,9 @@ const registry_entry_t g_general_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, disable_keepawake),
-     &default_disable_keepawake_value,
+     OPT_FLAG_GENERAL_NO_KEEPAWAKE_DEFAULT,
      sizeof(bool),
-     "Disable system sleep prevention (allow OS to sleep).",
+     OPTION_HELP_GENERAL_NO_KEEPAWAKE,
      "GENERAL",
      NULL,
      false,
@@ -176,9 +193,9 @@ const registry_entry_t g_general_entries[] = {
      '\0',
      OPTION_TYPE_ACTION,
      0,
-     NULL,
+     OPT_FLAG_GENERAL_CHECK_UPDATE_DEFAULT,
      0,
-     "Check for updates from GitHub releases and exit.",
+     OPTION_HELP_GENERAL_CHECK_UPDATE,
      "GENERAL",
      NULL,
      false,
@@ -194,9 +211,9 @@ const registry_entry_t g_general_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, no_check_update),
-     &default_no_check_update_value,
+     OPT_FLAG_GENERAL_NO_CHECK_UPDATE_DEFAULT,
      sizeof(bool),
-     "Disable automatic update checks at startup.",
+     OPTION_HELP_GENERAL_NO_CHECK_UPDATE,
      "GENERAL",
      NULL,
      false,
@@ -210,3 +227,5 @@ const registry_entry_t g_general_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

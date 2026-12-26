@@ -43,19 +43,19 @@ function crc32c(bytes: Uint8Array): number {
   let crc = 0xffffffff;
   for (const byte of bytes) {
     crc ^= byte;
-    for (let bit = 0; bit < 8; bit++)
+    for (let bit = 0; bit < 8; bit++) {
       crc = (crc >>> 1) ^ (crc & 1 ? 0x82f63b78 : 0);
+    }
   }
   return (crc ^ 0xffffffff) >>> 0;
 }
 
 function errorPacket(code = 62, text?: string): Buffer {
   const message = Buffer.from(
-    text ??
-      frames
+    text
+      ?? frames
         .map(
-          ([file, fullFile, line, func, text]) =>
-            `${text} (${file}:${line} in ${func}())\tfull-path=${fullFile}`,
+          ([file, fullFile, line, func, text]) => `${text} (${file}:${line} in ${func}())\tfull-path=${fullFile}`,
         )
         .join("\n"),
   );
@@ -74,9 +74,7 @@ function errorPacket(code = 62, text?: string): Buffer {
   return packet;
 }
 
-test("renders a five-frame errno stack as paired source and message rows", async ({
-  page,
-}) => {
+test("renders a five-frame errno stack as paired source and message rows", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -97,7 +95,7 @@ test("renders a five-frame errno stack as paired source and message rows", async
 
   try {
     await page.goto(
-      `/client?serverUrl=${encodeURIComponent(`ws://127.0.0.1:${port}`)}&settings=true&connect=true`,
+      `/client?serverUrl=${encodeURIComponent(`ws://127.0.0.1:${port}`)}&connect=true`,
     );
 
     const dialog = page.getByRole("alertdialog", { name: "ascii-chat error" });
@@ -146,7 +144,7 @@ test("renders a five-frame errno stack as paired source and message rows", async
       .poll(() =>
         page.evaluate(
           () => (window as Window & { __copiedPath?: string }).__copiedPath,
-        ),
+        )
       )
       .toBe(frames[0][1]);
 
@@ -161,10 +159,7 @@ test("renders a five-frame errno stack as paired source and message rows", async
 // The server endpoint uses the same compiled security engine as browser hosts.
 // Packets still cross a real WebSocket; no crypto or WASM functions are mocked.
 for (const encryption of [false, true]) {
-  test(`remote errors continue, retry and stop over ${encryption ? "encrypted" : "plain"} signaling WebSocket`, async ({
-    page,
-    context,
-  }) => {
+  test(`remote errors continue, retry and stop over ${encryption ? "encrypted" : "plain"} signaling WebSocket`, async ({ page, context }) => {
     const endpoint = await context.newPage();
     const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
     await new Promise<void>((resolve) => server.once("listening", resolve));
@@ -174,9 +169,7 @@ for (const encryption of [false, true]) {
     let incoming = Promise.resolve();
     const received: number[][] = [];
     const failures: string[] = [];
-    await endpoint.exposeFunction("sendErrorTestPacket", (bytes: number[]) =>
-      socket?.send(Buffer.from(bytes)),
-    );
+    await endpoint.exposeFunction("sendErrorTestPacket", (bytes: number[]) => socket?.send(Buffer.from(bytes)));
     await endpoint.goto("/client");
     await endpoint.evaluate(async () => {
       const url = "/src/wasm/client.ts";
@@ -193,23 +186,24 @@ for (const encryption of [false, true]) {
       incoming = incoming.then(() =>
         endpoint.evaluate(async (encryption) => {
           const url = "/src/wasm/client.ts";
-          const { PeerCryptoSession } = await import(/* @vite-ignore */ url);
+          const { BrowserSession } = await import(/* @vite-ignore */ url);
           window.__errorPeer?.close();
-          window.__errorPeer = await PeerCryptoSession.create(
+          window.__errorPeer = await BrowserSession.create(
             {},
             encryption,
             true,
             (packet: Uint8Array) => {
               // ACDS starts crypto without the media peer's version ACK.
               if (
-                new DataView(packet.buffer, packet.byteOffset).getUint16(8) ===
-                1
-              )
+                new DataView(packet.buffer, packet.byteOffset).getUint16(8)
+                === 1
+              ) {
                 return;
+              }
               void window.sendErrorTestPacket(Array.from(packet));
             },
           );
-        }, encryption),
+        }, encryption)
       );
       next.on("message", (data) => {
         const bytes = Array.from(Buffer.from(data as Buffer));
@@ -243,15 +237,12 @@ for (const encryption of [false, true]) {
           window.addEventListener("ascii-chat:error", (event) => {
             window.__errorReports.push((event as CustomEvent).detail.title);
           });
-          connection.onStateChange((state: number) =>
-            window.__errorStates.push(state),
-          );
+          connection.onStateChange((state: number) => window.__errorStates.push(state));
           await connection.connect();
         },
         { port, encryption },
       );
-      const state = () =>
-        page.evaluate(() => window.__errorConnection!.getState());
+      const state = () => page.evaluate(() => window.__errorConnection!.getState());
       // ConnectionState.CONNECTED is 3.
       await expect.poll(state, { timeout: 15000 }).toBe(3);
       const dialog = page.getByRole("alertdialog", {
@@ -282,8 +273,8 @@ for (const encryption of [false, true]) {
           () =>
             received.filter(
               (bytes) =>
-                new DataView(new Uint8Array(bytes).buffer).getUint16(8) ===
-                2003,
+                new DataView(new Uint8Array(bytes).buffer).getUint16(8)
+                === 2003,
             ).length,
         )
         .toBe(1);
@@ -322,8 +313,8 @@ for (const encryption of [false, true]) {
 
 declare global {
   interface Window {
-    __errorPeer?: import("../../src/wasm/client").PeerCryptoSession;
-    __errorConnection?: import("../../src/network/ClientConnection").ClientConnection;
+    __errorPeer?: import("../../src/wasm/client").BrowserSession;
+    __errorConnection?: import("ascii-chat/network/ClientConnection").ClientConnection;
     __errorStates: number[];
     __errorReports: string[];
     sendErrorTestPacket(bytes: number[]): Promise<void>;
@@ -331,24 +322,39 @@ declare global {
 }
 
 for (const terminalCode of [48, 53]) {
-  test(`encrypted WebRTC errors stay visible and ${terminalCode === 48 ? "allow recovery" : "stop recovery"}`, async ({
-    page,
-  }) => {
+  test(`encrypted WebRTC errors stay visible and ${terminalCode === 48 ? "allow recovery" : "stop recovery"}`, async ({ page }) => {
     await page.goto("/client");
     await page.evaluate(async () => {
       const engineUrl = "/src/wasm/client.ts";
       const sessionUrl = "/src/network/WebRTCSession.ts";
-      const { initClientWasm, PeerCryptoSession, serializePacket, PacketType } =
-        await import(/* @vite-ignore */ engineUrl);
+      const buildersUrl = "/src/network/packetBuilders.ts";
+      const { initClientWasm, BrowserSession, processClientEvent, PacketType } = await import(
+        /* @vite-ignore */ engineUrl
+      );
       const { WebRTCSession } = await import(/* @vite-ignore */ sessionUrl);
+      const { VIDEO_CODEC_CAP_RGBA } = await import(
+        /* @vite-ignore */ buildersUrl
+      );
       await initClientWasm();
+      const serializePacket = (packetType: number, payload: Uint8Array) => {
+        const result = processClientEvent({
+          type: "send-packet",
+          packetType,
+          payload,
+          clientId: 0,
+        });
+        if (result.code || !result.bytes) {
+          throw new Error("Serialization failed");
+        }
+        return result.bytes;
+      };
       const remote = new RTCPeerConnection({ iceServers: [] });
       const channel = remote.createDataChannel("acip", {
         negotiated: true,
         id: 0,
         ordered: true,
       });
-      const crypto = await PeerCryptoSession.create(
+      const crypto = await BrowserSession.create(
         {},
         true,
         true,
@@ -358,15 +364,16 @@ for (const terminalCode of [48, 53]) {
       let acknowledged = false;
       channel.onmessage = (event) => {
         const decoded = crypto.receive(new Uint8Array(event.data));
-        if (decoded)
+        if (decoded) {
           received.push(
             new DataView(decoded.buffer, decoded.byteOffset).getUint16(8),
           );
+        }
         if (crypto.ready && !acknowledged) {
           acknowledged = true;
-          crypto.sendPacket(
-            serializePacket(PacketType.SERVER_STATE, new Uint8Array(), 0),
-          );
+          const state = new Uint8Array(32);
+          new DataView(state.buffer).setUint32(8, VIDEO_CODEC_CAP_RGBA);
+          crypto.sendPacket(serializePacket(PacketType.SERVER_STATE, state));
         }
       };
       channel.onopen = () => crypto.flush();
@@ -395,14 +402,14 @@ for (const terminalCode of [48, 53]) {
         pc.iceGatheringState === "complete"
           ? Promise.resolve()
           : new Promise<void>((resolve) => {
-              const listener = () => {
-                if (pc.iceGatheringState === "complete") {
-                  pc.removeEventListener("icegatheringstatechange", listener);
-                  resolve();
-                }
-              };
-              pc.addEventListener("icegatheringstatechange", listener);
-            });
+            const listener = () => {
+              if (pc.iceGatheringState === "complete") {
+                pc.removeEventListener("icegatheringstatechange", listener);
+                resolve();
+              }
+            };
+            pc.addEventListener("icegatheringstatechange", listener);
+          });
       await gather(peer);
       await remote.setRemoteDescription(peer.localDescription!);
       await remote.setLocalDescription(await remote.createAnswer());
@@ -431,12 +438,19 @@ for (const terminalCode of [48, 53]) {
         .toContain(2003);
       await page.evaluate(async () => {
         const url = "/src/wasm/client.ts";
-        const { serializePacket, PacketType } = await import(
+        const { processClientEvent, PacketType } = await import(
           /* @vite-ignore */ url
         );
-        window.__rtcError!.crypto.sendPacket(
-          serializePacket(PacketType.PING, new Uint8Array(8), 0),
-        );
+        const result = processClientEvent({
+          type: "send-packet",
+          packetType: PacketType.PING,
+          payload: new Uint8Array(8),
+          clientId: 0,
+        });
+        if (result.code || !result.bytes) {
+          throw new Error("Serialization failed");
+        }
+        window.__rtcError!.crypto.sendPacket(result.bytes);
       });
       await expect
         .poll(() => page.evaluate(() => window.__rtcError!.received))
@@ -466,9 +480,9 @@ for (const terminalCode of [48, 53]) {
 declare global {
   interface Window {
     __rtcError?: {
-      session: import("../../src/network/WebRTCSession").WebRTCSession;
+      session: import("ascii-chat/network/WebRTCSession").WebRTCSession;
       remote: RTCPeerConnection;
-      crypto: import("../../src/wasm/client").PeerCryptoSession;
+      crypto: import("../../src/wasm/client").BrowserSession;
       received: number[];
     };
   }

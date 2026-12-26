@@ -5,7 +5,7 @@
 # entire build process from first compilation to final linking.
 #
 # Usage:
-#   - Include this file early (before Libraries.cmake) to create build-timer-start
+# - Include this file early (before Libraries.cmake) to create build-timer-start
 #   - All library modules will depend on build-timer-start
 #   - Executables.cmake creates build-timer-end after all targets
 #
@@ -21,7 +21,7 @@
 
 # Guard against multiple inclusions (functions should only be defined once)
 if(DEFINED _ASCIICHAT_TIMER_TARGETS_INCLUDED)
-    return()
+  return()
 endif()
 set(_ASCIICHAT_TIMER_TARGETS_INCLUDED TRUE)
 
@@ -32,15 +32,15 @@ set(_ASCIICHAT_TIMER_TARGETS_INCLUDED TRUE)
 # Usage: timer_start_command("my-target" _cmd)
 #        Then use: COMMAND ${_cmd}
 function(timer_start_command name output_var)
-    set(${output_var}
-        ${CMAKE_COMMAND}
-            -DACTION=start
-            -DTARGET_NAME=${name}
-            -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-            -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-            -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
-        PARENT_SCOPE
-    )
+  set(${output_var}
+      ${CMAKE_COMMAND}
+      -DACTION=start
+      -DTARGET_NAME=${name}
+      -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+      -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
+      -P
+      ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
+      PARENT_SCOPE)
 endfunction()
 
 # =============================================================================
@@ -50,15 +50,15 @@ endfunction()
 # Usage: timer_end_command("my-target" _cmd)
 #        Then use: COMMAND ${_cmd}
 function(timer_end_command name output_var)
-    set(${output_var}
-        ${CMAKE_COMMAND}
-            -DACTION=end
-            -DTARGET_NAME=${name}
-            -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-            -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-            -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
-        PARENT_SCOPE
-    )
+  set(${output_var}
+      ${CMAKE_COMMAND}
+      -DACTION=end
+      -DTARGET_NAME=${name}
+      -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+      -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
+      -P
+      ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
+      PARENT_SCOPE)
 endfunction()
 
 # =============================================================================
@@ -78,43 +78,43 @@ endfunction()
 #   - defer-all-timer-end
 #
 function(add_timer_targets)
-    cmake_parse_arguments(_TT "" "NAME;COMMENT_START;COMMENT_END" "" ${ARGN})
+  cmake_parse_arguments(_TT "" "NAME;COMMENT_START;COMMENT_END" "" ${ARGN})
 
-    if(NOT _TT_NAME)
-        message(FATAL_ERROR "add_timer_targets: NAME is required")
-    endif()
+  if(NOT _TT_NAME)
+    message(FATAL_ERROR "add_timer_targets: NAME is required")
+  endif()
 
-    if(NOT _TT_COMMENT_START)
-        set(_TT_COMMENT_START "Starting ${_TT_NAME} timing block")
-    endif()
-    if(NOT _TT_COMMENT_END)
-        set(_TT_COMMENT_END "Finishing ${_TT_NAME} timing block")
-    endif()
+  if(NOT _TT_COMMENT_START)
+    set(_TT_COMMENT_START "Starting ${_TT_NAME} timing block")
+  endif()
+  if(NOT _TT_COMMENT_END)
+    set(_TT_COMMENT_END "Finishing ${_TT_NAME} timing block")
+  endif()
 
-    set(_start_target "${_TT_NAME}-timer-start")
-    set(_end_target "${_TT_NAME}-timer-end")
+  set(_start_target "${_TT_NAME}-timer-start")
+  set(_end_target "${_TT_NAME}-timer-end")
 
-    # Create start target if it doesn't exist
-    if(NOT TARGET ${_start_target})
-        timer_start_command(${_TT_NAME} _start_cmd)
-        add_custom_target(${_start_target}
-            COMMAND ${_start_cmd}
-            COMMENT "${_TT_COMMENT_START}"
-            VERBATIM
-        )
-    endif()
+  # Create start target if it doesn't exist
+  if(NOT TARGET ${_start_target})
+    timer_start_command(${_TT_NAME} _start_cmd)
+    add_custom_target(
+      ${_start_target}
+      COMMAND ${_start_cmd}
+      COMMENT "${_TT_COMMENT_START}"
+      VERBATIM)
+  endif()
 
-    # Create end target if it doesn't exist
-    if(NOT TARGET ${_end_target})
-        timer_end_command(${_TT_NAME} _end_cmd)
-        add_custom_target(${_end_target}
-            COMMAND ${_end_cmd}
-            COMMENT "${_TT_COMMENT_END}"
-            VERBATIM
-        )
-        # End depends on start
-        add_dependencies(${_end_target} ${_start_target})
-    endif()
+  # Create end target if it doesn't exist
+  if(NOT TARGET ${_end_target})
+    timer_end_command(${_TT_NAME} _end_cmd)
+    add_custom_target(
+      ${_end_target}
+      COMMAND ${_end_cmd}
+      COMMENT "${_TT_COMMENT_END}"
+      VERBATIM)
+    # End depends on start
+    add_dependencies(${_end_target} ${_start_target})
+  endif()
 endfunction()
 
 # =============================================================================
@@ -125,14 +125,15 @@ endfunction()
 # This prevents Ninja from always considering it out-of-date
 timer_start_command(build-total _build_timer_start_cmd)
 add_custom_command(
-    OUTPUT "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
-    COMMAND ${_build_timer_start_cmd}
-    COMMAND ${CMAKE_COMMAND} -E touch "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
-    COMMENT "Starting build timer..."
-    VERBATIM
-)
+  OUTPUT "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
+  COMMAND ${_build_timer_start_cmd}
+  COMMAND
+    ${CMAKE_COMMAND} -E touch "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
+  COMMENT "Starting build timer..."
+  VERBATIM)
 
 # Create the target that depends on the stamp file
-add_custom_target(build-timer-start ALL
-    DEPENDS "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
-)
+add_custom_target(
+  build-timer-start
+  ALL
+  DEPENDS "${CMAKE_BINARY_DIR}/.build_timer_start.stamp")

@@ -1,4 +1,4 @@
-import { ReactNode, Component, ErrorInfo } from "react";
+import { Component, ErrorInfo, ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
@@ -8,6 +8,14 @@ interface Props {
 interface State {
   hasError: boolean;
   error?: Error;
+}
+
+interface GoogleAnalyticsWindow extends Window {
+  gtag?: (
+    command: string,
+    eventName: string,
+    parameters?: Record<string, unknown>,
+  ) => void;
 }
 
 export default class ErrorBoundary extends Component<Props, State> {
@@ -24,10 +32,9 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("Error caught by boundary:", error, errorInfo);
-    // Track in analytics if available
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const w = window as any;
-    if (typeof window !== "undefined" && w.gtag) {
+    // Track in analytics if available.
+    const w = typeof window !== "undefined" ? (window as GoogleAnalyticsWindow) : undefined;
+    if (w?.gtag) {
       w.gtag("event", "exception", {
         description: `${error.name}: ${error.message}`,
         fatal: "true",
@@ -49,8 +56,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 Something went wrong
               </h1>
               <p className="text-gray-300 mb-6">
-                We encountered an unexpected error. Please try refreshing the
-                page.
+                We encountered an unexpected error. Please try refreshing the page.
               </p>
               <button
                 onClick={() => {
@@ -60,19 +66,19 @@ export default class ErrorBoundary extends Component<Props, State> {
               >
                 Go Home
               </button>
-              {typeof window !== "undefined" &&
-                (window.location.hostname === "localhost" ||
-                  window.location.hostname === "127.0.0.1") &&
-                this.state.error && (
-                  <details className="mt-6 text-left">
-                    <summary className="cursor-pointer text-gray-400 hover:text-gray-300">
-                      Debug Info (dev only)
-                    </summary>
-                    <pre className="mt-2 p-3 bg-gray-900 rounded text-xs overflow-auto max-h-40">
+              {typeof window !== "undefined"
+                && (window.location.hostname === "localhost"
+                  || window.location.hostname === "127.0.0.1")
+                && this.state.error && (
+                <details className="mt-6 text-left">
+                  <summary className="cursor-pointer text-gray-400 hover:text-gray-300">
+                    Debug Info (dev only)
+                  </summary>
+                  <pre className="mt-2 p-3 bg-gray-900 rounded text-xs overflow-auto max-h-40">
                       {this.state.error.stack ?? this.state.error.toString()}
-                    </pre>
-                  </details>
-                )}
+                  </pre>
+                </details>
+              )}
             </div>
           </main>
         </div>

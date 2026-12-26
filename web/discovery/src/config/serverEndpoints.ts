@@ -1,3 +1,5 @@
+import { service } from "@ascii-chat/shared/service";
+
 export type ServerKind = "webrtc" | "stun" | "turn";
 
 export type ServerTarget = {
@@ -15,9 +17,9 @@ export const SERVER_ENVIRONMENT_VARIABLES: Record<ServerKind, string> = {
 };
 
 const DEFAULT_SERVER_LISTS: Record<ServerKind, string> = {
-  webrtc: "wss://discovery-service.ascii-chat.com:443",
-  stun: "stun.ascii-chat.com:3478,stun.l.google.com:19302",
-  turn: "turn.ascii-chat.com:3478",
+  webrtc: `wss://${service.discoveryHost}:443`,
+  stun: `stun.ascii-chat.com:${service.stunPort},stun.l.google.com:19302`,
+  turn: `turn.ascii-chat.com:${service.stunPort}`,
 };
 
 function parsePort(value: string, entry: string) {
@@ -51,11 +53,12 @@ function parseIceTarget(kind: "stun" | "turn", entry: string): ServerTarget {
   const secure = rawValue.toLowerCase().startsWith(`${kind}s:`);
   const value = rawValue.replace(new RegExp(`^${kind}s?:`, "i"), "");
   const url = new URL(`${kind}://${value}`);
-  if (!url.hostname)
+  if (!url.hostname) {
     throw new Error(`Invalid ${kind.toUpperCase()} server target: ${entry}`);
+  }
   return {
     host: url.hostname,
-    port: parsePort(url.port || (secure ? "5349" : "3478"), entry),
+    port: parsePort(url.port || String(secure ? service.stunTlsPort : service.stunPort), entry),
     transport: secure ? "tls" : "udp",
   };
 }
@@ -70,9 +73,7 @@ export function configuredServerTargets(
     .map((entry) => entry.trim())
     .filter(Boolean);
   if (entries.length === 0) return configuredServerTargets(kind);
-  return entries.map((entry) =>
-    kind === "webrtc" ? parseWebRtcTarget(entry) : parseIceTarget(kind, entry),
-  );
+  return entries.map((entry) => kind === "webrtc" ? parseWebRtcTarget(entry) : parseIceTarget(kind, entry));
 }
 
 export function serverTargetUrl(kind: ServerKind, target: ServerTarget) {

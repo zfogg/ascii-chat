@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>backtrace.c(3)</title>
   </head>
@@ -95,15 +95,13 @@
             void <b>backtrace_capture_and_symbolize</b> (<b>backtrace_t</b> *bt)
             <br />
             Capture and symbolize in one call. void <b>backtrace_free</b> (<b
-              >backtrace_t</b
-            >
+            >backtrace_t</b>
             *bt)
             <br />
             void <b>backtrace_t_free</b> (<b>backtrace_t</b> *bt)
             <br />
             Free backtrace symbols. void <b>backtrace_symbolize</b> (<b
-              >backtrace_t</b
-            >
+            >backtrace_t</b>
             *bt)
             <br />
             Symbolize bt-&gt;ptrs into bt-&gt;symbols. void
@@ -123,8 +121,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           Backtrace stubs for WASM (not available in browser environment).
@@ -138,15 +135,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_">
             <a class="permalink" href="#typedef_"
-              >typedef <b>bool</b>(*) backtrace_frame_filter_t(const char
-              *frame)</a
-            >
+            >typedef <b>bool</b>(*) backtrace_frame_filter_t(const char
+              *frame)</a>
           </h2>
           <p class="Pp">
             Frame filter callback for selective frame inclusion. Used by
@@ -162,14 +157,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_capture_(">
             <a class="permalink" href="#void_backtrace_capture_("
-              >void backtrace_capture (<b>backtrace_t</b> * bt)</a
-            >
+            >void backtrace_capture (<b>backtrace_t</b> * bt)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>14</b> of file
@@ -192,8 +185,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_capture_and_symbolize_(">
             <a class="permalink" href="#void_backtrace_capture_and_symbolize_("
-              >void backtrace_capture_and_symbolize (<b>backtrace_t</b> * bt)</a
-            >
+            >void backtrace_capture_and_symbolize (<b>backtrace_t</b> * bt)</a>
           </h2>
           <p class="Pp">
             Capture and symbolize in one call. Convenience function combining
@@ -246,8 +238,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_free_(">
             <a class="permalink" href="#void_backtrace_free_("
-              >void backtrace_free (<b>backtrace_t</b> * bt)</a
-            >
+            >void backtrace_free (<b>backtrace_t</b> * bt)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>28</b> of file
@@ -271,10 +262,9 @@
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_print_(">
             <a class="permalink" href="#void_backtrace_print_("
-              >void backtrace_print (<b>log_level_t</b> level, const char *
-              label, const <b>backtrace_t</b> * bt, int skip_frames, int
-              max_frames, <b>backtrace_frame_filter_t</b> filter)</a
-            >
+            >void backtrace_print (<b>log_level_t</b> level, const char * label,
+              const <b>backtrace_t</b> * bt, int skip_frames, int max_frames, <b
+              >backtrace_frame_filter_t</b> filter)</a>
           </h2>
           <p class="Pp">
             Print backtrace with dual output: colored stderr + plain log file.
@@ -377,8 +367,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_symbolize_(">
             <a class="permalink" href="#void_backtrace_symbolize_("
-              >void backtrace_symbolize (<b>backtrace_t</b> * bt)</a
-            >
+            >void backtrace_symbolize (<b>backtrace_t</b> * bt)</a>
           </h2>
           <p class="Pp">
             Symbolize bt-&gt;ptrs into bt-&gt;symbols. Calls
@@ -407,8 +396,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_backtrace_t_free_(">
             <a class="permalink" href="#void_backtrace_t_free_("
-              >void backtrace_t_free (<b>backtrace_t</b> * bt)</a
-            >
+            >void backtrace_t_free (<b>backtrace_t</b> * bt)</a>
           </h2>
           <p class="Pp">
             Free backtrace symbols. Calls

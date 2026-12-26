@@ -1,12 +1,18 @@
 /**
- * @file lib/app_callbacks.c
+ * @file
+ * @ingroup platform
  * @brief Application callback registration system
+ */
+
+/**
+ * @weakgroup platform
+ * @{
  */
 
 #include <ascii-chat/app_callbacks.h>
 #include <libplatform/app_callbacks.h>
-#include <stddef.h>
 #include <stdatomic.h>
+#include <stddef.h>
 
 static _Atomic(const app_callbacks_t *) g_app_callbacks = NULL;
 
@@ -24,3 +30,5 @@ void app_callbacks_register(const app_callbacks_t *callbacks) {
 const app_callbacks_t *app_callbacks_get(void) {
   return atomic_load_explicit(&g_app_callbacks, memory_order_acquire);
 }
+
+/** @} */

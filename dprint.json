@@ -1,0 +1,96 @@
+{
+  "typescript": {
+  },
+  "json": {
+  },
+  "markdown": {
+  },
+  "toml": {
+  },
+  "dockerfile": {
+  },
+  "sql": {
+  },
+  "ruff": {
+  },
+  "markup": {
+  },
+  "malva": {
+    "associations": ["**/*#.{css,scss,sass,less}"]
+  },
+  "oxc": {
+  },
+  "shuck": {
+  },
+  "clangFormat": {
+    "associations": ["**/*.h.in"]
+  },
+  "cmakefmt": {
+  },
+  "excludes": [
+    "**/.cache/**",
+    "**/.deps-cache*/**",
+    "**/.playwright-cli/**",
+    "**/.pytest_cache/**",
+    "**/.ruff_cache/**",
+    "**/.venv/**",
+    "**/.vercel/**",
+    "**/.vite/**",
+    "**/CMakeFiles/**",
+    "**/__pycache__/**",
+    "**/_deps/**",
+    "**/coverage/**",
+    "**/coverage_html/**",
+    "**/dist-ssr/**",
+    "**/node_modules",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    "**/test_results/**",
+    "**/vcpkg_installed/**",
+    "**/*-lock.json",
+    "**/pnpm-lock.yaml",
+    "**/uv.lock",
+    "AGENTS.md",
+    "deps/**",
+    ".vite-hooks/_/**",
+    "artifacts/**",
+    "ascii_chat.egg-info/**",
+    "branches/**",
+    "build*/**",
+    "docker_out/**",
+    "docs/third-party/**",
+    "release-*/**",
+    "share/third-party/**",
+    "lib/discovery/queries_generated.h",
+    "cmake/install/template/**",
+    "template/**",
+    "web/discovery/dist/**",
+    "web/openai-sites/code-atlas/.sites-checkout*/**",
+    "web/openai-sites/code-atlas/.sites-runtime/**",
+    "web/openai-sites/code-atlas/cloudflare-dist/**",
+    "web/openai-sites/code-atlas/dist/data.json",
+    "web/packages/ascii-chat/src/wasm/generated/**",
+    "web/web/dist/**",
+    "web/web/src/wasm/dist/**",
+    "web/packages/ascii-chat/src/catalog.ts",
+    "web/www/dist/**",
+    "web/www/public/ascii-chat-man[15].html",
+    "web/www/public/man3/**",
+    "web/www/public/wasm/**"
+  ],
+  "plugins": [
+    "npm:@dprint/typescript@0.103.4",
+    "npm:@dprint/json@0.28.1",
+    "npm:@dprint/markdown@0.30.1",
+    "npm:@dprint/toml@0.11.1",
+    "npm:@dprint/dockerfile@0.10.1",
+    "npm:@dprint/sql@0.6.1",
+    "npm:@dprint/ruff@0.12.4",
+    "npm:dprint-plugin-markup@0.28.0",
+    "npm:@dprint/oxc@0.53.1",
+    "npm:dprint-plugin-malva@0.16.1",
+    "npm:@dprint/shuck@0.2.9",
+    "npm:@dprint/clang-format@0.3.3",
+    "https://plugins.dprint.dev/cmakefmt/cmakefmt-v2.4.0.wasm"
+  ]
+}

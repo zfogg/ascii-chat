@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  sourceUrlForFrame,
-  subscribeBrowserErrors,
   type BrowserErrorFrame,
   type BrowserErrorReport,
+  sourceUrlForFrame,
+  subscribeBrowserErrors,
 } from "../errors/errorBus";
 
 function FramePath({
@@ -142,9 +142,7 @@ export function ErrorOverlay({
                         </span>
                       </>
                     )}
-                    {frame.code !== undefined && (
-                      <span className="text-red-400"> [code {frame.code}]</span>
-                    )}
+                    {frame.code !== undefined && <span className="text-red-400"> [code {frame.code}]</span>}
                   </div>
                 )}
                 <div className="text-red-100">{frame.message}</div>

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>negotiate.h(3)</title>
   </head>
@@ -129,8 +129,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Host negotiation logic for discovery mode.</p>
         <p class="Pp">
@@ -143,8 +142,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -154,8 +152,7 @@
             <a
               class="permalink"
               href="#_define_DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE___64"
-              >#define DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE 64</a
-            >
+            >#define DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
             Definition at line <b>13</b> of file <b>negotiate.h</b>.
@@ -165,8 +162,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
@@ -179,51 +175,51 @@
           </p>
           <dl class="Bl-tag">
             <dt id="NEGOTIATE_STATE_INIT">
-              <a class="permalink" href="#NEGOTIATE_STATE_INIT"
-                ><b><i>NEGOTIATE_STATE_INIT </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_INIT"><b><i
+                  >NEGOTIATE_STATE_INIT
+                  </i></b></a>
             </dt>
             <dd>Initial state.</dd>
             <dt id="NEGOTIATE_STATE_DETECTING_NAT">
-              <a class="permalink" href="#NEGOTIATE_STATE_DETECTING_NAT"
-                ><b><i>NEGOTIATE_STATE_DETECTING_NAT </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_DETECTING_NAT"><b><i
+                  >NEGOTIATE_STATE_DETECTING_NAT
+                  </i></b></a>
             </dt>
             <dd>Running NAT detection.</dd>
             <dt id="NEGOTIATE_STATE_WAITING_PEER">
-              <a class="permalink" href="#NEGOTIATE_STATE_WAITING_PEER"
-                ><b><i>NEGOTIATE_STATE_WAITING_PEER </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_WAITING_PEER"><b><i
+                  >NEGOTIATE_STATE_WAITING_PEER
+                  </i></b></a>
             </dt>
             <dd>Waiting for peer's NAT quality.</dd>
             <dt id="NEGOTIATE_STATE_COMPARING">
-              <a class="permalink" href="#NEGOTIATE_STATE_COMPARING"
-                ><b><i>NEGOTIATE_STATE_COMPARING </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_COMPARING"><b><i
+                  >NEGOTIATE_STATE_COMPARING
+                  </i></b></a>
             </dt>
             <dd>Comparing qualities.</dd>
             <dt id="NEGOTIATE_STATE_WE_HOST">
-              <a class="permalink" href="#NEGOTIATE_STATE_WE_HOST"
-                ><b><i>NEGOTIATE_STATE_WE_HOST </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_WE_HOST"><b><i
+                  >NEGOTIATE_STATE_WE_HOST
+                  </i></b></a>
             </dt>
             <dd>We won, becoming host.</dd>
             <dt id="NEGOTIATE_STATE_THEY_HOST">
-              <a class="permalink" href="#NEGOTIATE_STATE_THEY_HOST"
-                ><b><i>NEGOTIATE_STATE_THEY_HOST </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_THEY_HOST"><b><i
+                  >NEGOTIATE_STATE_THEY_HOST
+                  </i></b></a>
             </dt>
             <dd>They won, connecting as client.</dd>
             <dt id="NEGOTIATE_STATE_FAILED">
-              <a class="permalink" href="#NEGOTIATE_STATE_FAILED"
-                ><b><i>NEGOTIATE_STATE_FAILED </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_FAILED"><b><i
+                  >NEGOTIATE_STATE_FAILED
+                  </i></b></a>
             </dt>
             <dd>Negotiation failed.</dd>
             <dt id="NEGOTIATE_STATE_COMPLETE">
-              <a class="permalink" href="#NEGOTIATE_STATE_COMPLETE"
-                ><b><i>NEGOTIATE_STATE_COMPLETE </i></b></a
-              >
+              <a class="permalink" href="#NEGOTIATE_STATE_COMPLETE"><b><i
+                  >NEGOTIATE_STATE_COMPLETE
+                  </i></b></a>
             </dt>
             <dd>Negotiation complete.</dd>
           </dl>
@@ -248,14 +244,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> negotiate_determine_result (<b
-              >negotiate_ctx_t</b
-            >
+            >negotiate_ctx_t</b>
             * ctx)
           </h2>
           <p class="Pp">
@@ -350,11 +344,10 @@
         <section class="Ss">
           <h2 class="Ss" id="void_negotiate_init_(">
             <a class="permalink" href="#void_negotiate_init_("
-              >void negotiate_init (<b>negotiate_ctx_t</b> * ctx, const
+            >void negotiate_init (<b>negotiate_ctx_t</b> * ctx, const
               <b>uint8_t</b> session_id[SESSION_ID_SIZE], const
               <b>uint8_t</b> participant_id[SESSION_ID_SIZE],
-              <b>bool</b> is_initiator)</a
-            >
+              <b>bool</b> is_initiator)</a>
           </h2>
           <p class="Pp">Initialize negotiation context.</p>
           <p class="Pp"><b>Parameters</b></p>

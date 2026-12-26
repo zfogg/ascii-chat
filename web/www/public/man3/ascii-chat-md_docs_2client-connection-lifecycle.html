@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>md_docs_2client-connection-lifecycle(3)</title>
   </head>
@@ -62,8 +62,7 @@
           md_docs_2client-connection-lifecycle - Shared connection ownership
         </p>
         <p class="Pp">
-          <b>src/client/connection.c</b
-          ><b>
+          <b>src/client/connection.c</b><b>
             owns one native connection attempt, including dialing, handshake
             state, transport/client handle, worker pool, outbound audio queue,
             video encoder, audio pipeline, and protocol/snapshot state. Each
@@ -73,32 +72,28 @@
             runtime context: libwebsockets 4.5 tears down process TLS when its
             last context is destroyed, so an application reference keeps TLS
             alive across retries. It is released after the final connection and
-            application media cleanup. See </b
-          >the upstream TLS destructor<b>.</b>
+            application media cleanup. See
+          </b>the upstream TLS destructor<b>.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
           Startup moves from STARTING to RUNNING. Acquisition failures, peer
           disconnects, and application shutdown all leave through
-          <b>client_connection_destroy()</b
-          ><b
-            >. Startup records initialized synchronization objects separately
-            from workers so partial queue initialization also unwinds. No
-            &quot;all workers started&quot; flag gates cleanup.</b
-          >
+          <b>client_connection_destroy()</b><b>. Startup records initialized
+            synchronization objects separately from workers so partial queue
+            initialization also unwinds. No &quot;all workers started&quot; flag
+            gates cleanup.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
           The reusable state machine lives in
-          <b>src/common/session/connection.c</b
-          ><b
-            >. It owns startup/stop state and the controlling-thread boundary,
-            and enforces interruption, joining, then release. Mode adapters
-            supply resource-specific operations. Native client attempts,
-            discovery participants, and discovery WebRTC media workers all use
-            that sequence. Discovery still coordinates signaling, host control,
-            media transport switching, and host migration.</b
-          >
+          <b>src/common/session/connection.c</b><b>. It owns startup/stop state
+            and the controlling-thread boundary, and enforces interruption,
+            joining, then release. Mode adapters supply resource-specific
+            operations. Native client attempts, discovery participants, and
+            discovery WebRTC media workers all use that sequence. Discovery
+            still coordinates signaling, host control, media transport
+            switching, and host migration.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">

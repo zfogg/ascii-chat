@@ -1,11 +1,13 @@
 import { expect, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
-export const moduleUrl = `/@fs/${fileURLToPath(
-  new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
-)
-  .replaceAll("\\", "/")
-  .replace(/^\/+/, "")}`;
+export const moduleUrl = `/@fs/${
+  fileURLToPath(
+    new URL("../../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
+  )
+    .replaceAll("\\", "/")
+    .replace(/^\/+/, "")
+}`;
 declare global {
   interface Window {
     audioProof?: {
@@ -33,7 +35,7 @@ export async function observeAudioVisualization(page: Page) {
     });
     const binding = module.MirrorFrameBinding.prototype;
     const submit = binding.submitAudio;
-    binding.submitAudio = function (
+    binding.submitAudio = function(
       this: unknown,
       samples: Float32Array,
       source: number,
@@ -48,7 +50,7 @@ export async function observeAudioVisualization(page: Page) {
       return submit.call(this, samples, source);
     };
     const render = binding.renderAudio;
-    binding.renderAudio = function (
+    binding.renderAudio = function(
       this: unknown,
       width: number,
       height: number,
@@ -57,7 +59,9 @@ export async function observeAudioVisualization(page: Page) {
       const frame = render.call(this, width, height, source);
       if (frame !== undefined) {
         proof.lastFrame = frame;
-        proof.lastMode = module.readOptions()?.values.fft ? "fft" : "waveform";
+        proof.lastMode = module.OptionsBinding.read()?.values.fft
+          ? "fft"
+          : "waveform";
         proof.renders++;
       }
       return frame;
@@ -70,7 +74,7 @@ export async function installOutputMeter(page: Page) {
   await page.addInitScript(() => {
     const proof = (window.outputProof = { rms: 0, peak: 0, graphs: 0 });
     const connect = AudioNode.prototype.connect;
-    AudioNode.prototype.connect = function (
+    AudioNode.prototype.connect = function(
       this: AudioNode,
       ...args: Parameters<AudioNode["connect"]>
     ) {
@@ -85,8 +89,8 @@ export async function installOutputMeter(page: Page) {
         setInterval(() => {
           analyser.getFloatTimeDomainData(samples);
           proof.rms = Math.sqrt(
-            samples.reduce((sum, sample) => sum + sample * sample, 0) /
-              samples.length,
+            samples.reduce((sum, sample) => sum + sample * sample, 0)
+              / samples.length,
           );
           proof.peak = Math.max(proof.peak, proof.rms);
         }, 50);
@@ -102,10 +106,10 @@ export async function selectAudioVisualization(
 ) {
   const selection = page
     .locator("select")
-    .filter({ has: page.locator('option[value="waveform"]') });
+    .filter({ has: page.locator("option[value=\"waveform\"]") });
   const settings = page.getByRole("button", { name: "Settings", exact: true });
   await settings.click();
-  const animation = page.getByRole("button", { name: /^(🟢 )?Animation$/ });
+  const animation = page.getByRole("switch", { name: "Animation", exact: true });
   await expect(animation).toBeVisible();
   if (!(await selection.count())) await animation.click();
   await expect(selection).toBeVisible();
@@ -116,7 +120,7 @@ export async function selectAudioVisualization(
   await expect
     .poll(() => new URL(page.url()).searchParams.get("animation"))
     .toBe(mode);
-  await settings.click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => window.audioProof?.inputRms ?? 0), {
       timeout: 20000,

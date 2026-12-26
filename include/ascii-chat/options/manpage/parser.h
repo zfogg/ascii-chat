@@ -1,7 +1,12 @@
 /**
- * @file parser.h
- * @brief Man page template parsing and section extraction
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief Man page template parsing and section extraction
  *
  * This module handles parsing man page templates to extract sections
  * and metadata about their types (AUTO-generated, MANUAL, or MERGE sections).
@@ -13,9 +18,13 @@
 #pragma once
 
 #include "../../options/manpage.h"
-#include <stdio.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Parse man page sections from a FILE handle
@@ -40,7 +49,9 @@
  *
  * @ingroup options_manpage
  */
-asciichat_error_t manpage_parser_parse_file(FILE *f, parsed_section_t **out_sections, size_t *out_count);
+asciichat_error_t manpage_parser_parse_file(FILE *f,
+                                            parsed_section_t **out_sections,
+                                            size_t *out_count);
 
 /**
  * @brief Parse man page sections from memory buffer
@@ -55,7 +66,8 @@ asciichat_error_t manpage_parser_parse_file(FILE *f, parsed_section_t **out_sect
  * Memory is allocated for each section. Caller must use
  * manpage_parser_free_sections() to clean up.
  *
- * @param[in] content Pointer to memory buffer containing man page (cannot be NULL)
+ * @param[in] content Pointer to memory buffer containing man page (cannot be
+ * NULL)
  * @param[in] content_len Length of buffer in bytes (must be > 0)
  * @param[out] out_sections Pointer to array of parsed_section_t (output)
  * @param[out] out_count Number of sections parsed (output)
@@ -68,7 +80,9 @@ asciichat_error_t manpage_parser_parse_file(FILE *f, parsed_section_t **out_sect
  *
  * @ingroup options_manpage
  */
-asciichat_error_t manpage_parser_parse_memory(const char *content, size_t content_len, parsed_section_t **out_sections,
+asciichat_error_t manpage_parser_parse_memory(const char *content,
+                                              size_t content_len,
+                                              parsed_section_t **out_sections,
                                               size_t *out_count);
 
 /**
@@ -97,7 +111,14 @@ void manpage_parser_free_sections(parsed_section_t *sections, size_t count);
  *
  * @ingroup options_manpage
  */
-const parsed_section_t *manpage_parser_find_section(const parsed_section_t *sections, size_t count,
-                                                    const char *section_name);
+const parsed_section_t *
+manpage_parser_find_section(const parsed_section_t *sections, size_t count,
+                            const char *section_name);
+
+/** @} */
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

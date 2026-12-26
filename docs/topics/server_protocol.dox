@@ -1,4 +1,10 @@
 /**
+ * @defgroup server_protocol Server Protocol Handler
+ * @ingroup module_server
+ * @brief Server packet dispatch and protocol handling.
+ */
+
+/**
  * @page topic_server_protocol Server ACIP Handling
  * @ingroup module_server
  * @brief How server callbacks turn validated ACIP packets into application work.

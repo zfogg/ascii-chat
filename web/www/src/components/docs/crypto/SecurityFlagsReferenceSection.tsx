@@ -11,10 +11,8 @@ export default function SecurityFlagsReferenceSection() {
       </Heading>
 
       <p className="text-gray-300 mb-6">
-        Every security-related flag, which modes it works in, its environment
-        variable, and what it does. Modes:{" "}
-        <strong className="text-cyan-300">S</strong>=server,{" "}
-        <strong className="text-purple-300">C</strong>=client,{" "}
+        Every security-related flag, which modes it works in, its environment variable, and what it does. Modes:{" "}
+        <strong className="text-cyan-300">S</strong>=server, <strong className="text-purple-300">C</strong>=client,{" "}
         <strong className="text-teal-300">D</strong>=discovery,{" "}
         <strong className="text-pink-300">DS</strong>=discovery-service.
       </p>
@@ -45,10 +43,8 @@ export default function SecurityFlagsReferenceSection() {
                 </code>
               </td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-cyan-300">S</span>{" "}
-                <span className="text-purple-300">C</span>{" "}
-                <span className="text-teal-300">D</span>{" "}
-                <span className="text-pink-300">DS</span>
+                <span className="text-cyan-300">S</span> <span className="text-purple-300">C</span>{" "}
+                <span className="text-teal-300">D</span> <span className="text-pink-300">DS</span>
               </td>
               <td className="py-2 pr-3">
                 <code className="text-gray-400 text-xs">
@@ -71,17 +67,14 @@ export default function SecurityFlagsReferenceSection() {
                 </code>
               </td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-cyan-300">S</span>{" "}
-                <span className="text-purple-300">C</span>{" "}
-                <span className="text-teal-300">D</span>{" "}
-                <span className="text-pink-300">DS</span>
+                <span className="text-cyan-300">S</span> <span className="text-purple-300">C</span>{" "}
+                <span className="text-teal-300">D</span> <span className="text-pink-300">DS</span>
               </td>
               <td className="py-2 pr-3">
                 <code className="text-gray-400 text-xs">ASCII_CHAT_KEY</code>
               </td>
               <td className="py-2 text-xs">
-                SSH Ed25519 or GPG key file, gpg:ID, github:USER, gitlab:USER,
-                or HTTPS URL
+                SSH Ed25519 or GPG key file, gpg:ID, github:USER, gitlab:USER, or HTTPS URL
               </td>
             </tr>
             <tr className="border-b border-gray-800/50">
@@ -92,10 +85,8 @@ export default function SecurityFlagsReferenceSection() {
               </td>
               <td className="py-2 pr-3 text-gray-600 text-xs">—</td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-cyan-300">S</span>{" "}
-                <span className="text-purple-300">C</span>{" "}
-                <span className="text-teal-300">D</span>{" "}
-                <span className="text-pink-300">DS</span>
+                <span className="text-cyan-300">S</span> <span className="text-purple-300">C</span>{" "}
+                <span className="text-teal-300">D</span> <span className="text-pink-300">DS</span>
               </td>
               <td className="py-2 pr-3">
                 <code className="text-gray-400 text-xs">
@@ -114,10 +105,8 @@ export default function SecurityFlagsReferenceSection() {
               </td>
               <td className="py-2 pr-3 text-gray-600 text-xs">—</td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-cyan-300">S</span>{" "}
-                <span className="text-purple-300">C</span>{" "}
-                <span className="text-teal-300">D</span>{" "}
-                <span className="text-pink-300">DS</span>
+                <span className="text-cyan-300">S</span> <span className="text-purple-300">C</span>{" "}
+                <span className="text-teal-300">D</span> <span className="text-pink-300">DS</span>
               </td>
               <td className="py-2 pr-3">
                 <code className="text-gray-400 text-xs">
@@ -136,10 +125,8 @@ export default function SecurityFlagsReferenceSection() {
               </td>
               <td className="py-2 pr-3 text-gray-600 text-xs">—</td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-cyan-300">S</span>{" "}
-                <span className="text-purple-300">C</span>{" "}
-                <span className="text-teal-300">D</span>{" "}
-                <span className="text-pink-300">DS</span>
+                <span className="text-cyan-300">S</span> <span className="text-purple-300">C</span>{" "}
+                <span className="text-teal-300">D</span> <span className="text-pink-300">DS</span>
               </td>
               <td className="py-2 pr-3">
                 <code className="text-gray-400 text-xs">
@@ -147,8 +134,7 @@ export default function SecurityFlagsReferenceSection() {
                 </code>
               </td>
               <td className="py-2 text-xs">
-                Disable authentication layer. Use with --no-encrypt to bypass
-                ACIP entirely.
+                Disable authentication layer. Use with --no-encrypt to bypass ACIP entirely.
               </td>
             </tr>
             <tr className="border-b border-gray-800/50">
@@ -159,8 +145,7 @@ export default function SecurityFlagsReferenceSection() {
               </td>
               <td className="py-2 pr-3 text-gray-600 text-xs">—</td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-purple-300">C</span>{" "}
-                <span className="text-teal-300">D</span>
+                <span className="text-purple-300">C</span> <span className="text-teal-300">D</span>
               </td>
               <td className="py-2 pr-3">
                 <code className="text-gray-400 text-xs">
@@ -168,8 +153,7 @@ export default function SecurityFlagsReferenceSection() {
                 </code>
               </td>
               <td className="py-2 text-xs">
-                Expected server public key for MITM protection. Supports files,
-                gpg:ID, github:USER, URLs.
+                Expected server public key for MITM protection. Supports files, gpg:ID, github:USER, URLs.
               </td>
             </tr>
             <tr className="border-b border-gray-800/50">
@@ -180,8 +164,7 @@ export default function SecurityFlagsReferenceSection() {
               </td>
               <td className="py-2 pr-3 text-gray-600 text-xs">—</td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-cyan-300">S</span>{" "}
-                <span className="text-teal-300">D</span>{" "}
+                <span className="text-cyan-300">S</span> <span className="text-teal-300">D</span>{" "}
                 <span className="text-pink-300">DS</span>
               </td>
               <td className="py-2 pr-3">
@@ -190,8 +173,7 @@ export default function SecurityFlagsReferenceSection() {
                 </code>
               </td>
               <td className="py-2 text-xs">
-                Comma-separated allowed client keys. Supports files, gpg:ID,
-                github:USER, URLs.
+                Comma-separated allowed client keys. Supports files, gpg:ID, github:USER, URLs.
               </td>
             </tr>
             <tr className="border-b border-gray-800/50">
@@ -202,8 +184,7 @@ export default function SecurityFlagsReferenceSection() {
               </td>
               <td className="py-2 pr-3 text-gray-600 text-xs">—</td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-purple-300">C</span>{" "}
-                <span className="text-teal-300">D</span>
+                <span className="text-purple-300">C</span> <span className="text-teal-300">D</span>
               </td>
               <td className="py-2 pr-3">
                 <code className="text-gray-400 text-xs">
@@ -222,8 +203,7 @@ export default function SecurityFlagsReferenceSection() {
               </td>
               <td className="py-2 pr-3 text-gray-600 text-xs">—</td>
               <td className="py-2 pr-3 text-xs">
-                <span className="text-cyan-300">S</span>{" "}
-                <span className="text-purple-300">C</span>{" "}
+                <span className="text-cyan-300">S</span> <span className="text-purple-300">C</span>{" "}
                 <span className="text-teal-300">D</span>
               </td>
               <td className="py-2 pr-3">
@@ -232,8 +212,7 @@ export default function SecurityFlagsReferenceSection() {
                 </code>
               </td>
               <td className="py-2 text-xs">
-                Discovery server public key for verification. Same key formats
-                as --key.
+                Discovery server public key for verification. Same key formats as --key.
               </td>
             </tr>
             <tr className="border-b border-gray-800/50">
@@ -271,8 +250,7 @@ export default function SecurityFlagsReferenceSection() {
                 </code>
               </td>
               <td className="py-2 text-xs">
-                Require clients to provide signed Ed25519 identity to discover
-                sessions.
+                Require clients to provide signed Ed25519 identity to discover sessions.
               </td>
             </tr>
           </tbody>
@@ -281,13 +259,11 @@ export default function SecurityFlagsReferenceSection() {
 
       <div className="bg-cyan-900/20 border border-cyan-700/50 rounded-lg p-4">
         <p className="text-gray-300 text-sm">
-          <strong className="text-cyan-300">Environment variables:</strong> All
-          flags map to{" "}
+          <strong className="text-cyan-300">Environment variables:</strong> All flags map to{" "}
           <code className="text-pink-400 bg-gray-950 px-1.5 py-0.5 rounded">
             ASCII_CHAT_FLAG_NAME
           </code>{" "}
-          (hyphens become underscores). Precedence: config file {"<"} env vars{" "}
-          {"<"} CLI flags.
+          (hyphens become underscores). Precedence: config file {"<"} env vars {"<"} CLI flags.
         </p>
       </div>
     </section>

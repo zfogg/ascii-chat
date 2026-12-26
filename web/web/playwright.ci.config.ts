@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import { defineConfig } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import base from "./playwright.config";
@@ -9,17 +11,20 @@ export default defineConfig({
   testMatch: [
     "error-overlay.integration.spec.ts",
     "connection-ci.spec.ts",
+    "crypto-key-lock.spec.ts",
     "settings-lifecycle.spec.ts",
     "settings-persistence.spec.ts",
     "session-ui.spec.ts",
     "mirror-file-upload.spec.ts",
     "wasm-assets.spec.ts",
+    "seed.spec.ts",
     "runtime-settings.spec.ts",
     "face-follow.spec.ts",
     "screen-sharing.spec.ts",
+    "captions.spec.ts",
   ],
   grepInvert:
-    /connected web client shows its C network logs|native host applies live browser settings/,
+    /connected web client shows its C network logs|native host applies live browser settings|@native-captions/,
   workers: 1,
   timeout: 60_000,
   retries: 0,

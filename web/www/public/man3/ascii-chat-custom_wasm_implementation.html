@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_wasm_implementation(3)</title>
   </head>
@@ -65,8 +65,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Web_Mirror_WASM_Implementation_Plan">
           <a class="permalink" href="#Web_Mirror_WASM_Implementation_Plan"
-            >Web Mirror WASM Implementation Plan</a
-          >
+          >Web Mirror WASM Implementation Plan</a>
         </h1>
         <div class="Bd-indent">
           <b>For Claude:</b> REQUIRED SUB-SKILL: Use superpowers:executing-plans
@@ -93,8 +92,7 @@
             <a
               class="permalink"
               href="#Task_1:_Platform_Layer_-_Terminal_Bridge"
-              >Task 1: Platform Layer - Terminal Bridge</a
-            >
+            >Task 1: Platform Layer - Terminal Bridge</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -214,8 +212,8 @@ int platform_set_cursor_position(int row, int col) {
           <p class="Pp"><b>Step 3: Verify file created</b></p>
           <p class="Pp"></p>
           <p class="Pp">
-            Run: ls -la <b>lib/platform/wasm/terminal.c</b
-            ><b> Expected: File exists, ~1.5KB</b>
+            Run: ls -la <b>lib/platform/wasm/terminal.c</b><b>
+              Expected: File exists, ~1.5KB</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Step 4: Commit</b></p>
@@ -234,8 +232,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_2:_Platform_Layer_-_Threading">
             <a class="permalink" href="#Task_2:_Platform_Layer_-_Threading"
-              >Task 2: Platform Layer - Threading</a
-            >
+            >Task 2: Platform Layer - Threading</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -310,8 +307,8 @@ int thread_equal(asciichat_thread_t t1, asciichat_thread_t t2) {
           <p class="Pp"><b>Step 2: Verify file created</b></p>
           <p class="Pp"></p>
           <p class="Pp">
-            Run: ls -la <b>lib/platform/wasm/thread.c</b
-            ><b> Expected: File exists, ~1.2KB</b>
+            Run: ls -la <b>lib/platform/wasm/thread.c</b><b>
+              Expected: File exists, ~1.2KB</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Step 3: Commit</b></p>
@@ -329,8 +326,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
             <a
               class="permalink"
               href="#Task_3:_Platform_Layer_-_Environment_and_Time"
-              >Task 3: Platform Layer - Environment and Time</a
-            >
+            >Task 3: Platform Layer - Environment and Time</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -441,8 +437,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_4:_Platform_Layer_-_Initialization">
             <a class="permalink" href="#Task_4:_Platform_Layer_-_Initialization"
-              >Task 4: Platform Layer - Initialization</a
-            >
+            >Task 4: Platform Layer - Initialization</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -471,8 +466,8 @@ void platform_cleanup(void) {
           <p class="Pp"><b>Step 2: Verify file created</b></p>
           <p class="Pp"></p>
           <p class="Pp">
-            Run: ls -la <b>lib/platform/wasm/init.c</b
-            ><b> Expected: File exists, ~350 bytes</b>
+            Run: ls -la <b>lib/platform/wasm/init.c</b><b>
+              Expected: File exists, ~350 bytes</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Step 3: Commit</b></p>
@@ -487,8 +482,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_5:_WASM_Entry_Point">
             <a class="permalink" href="#Task_5:_WASM_Entry_Point"
-              >Task 5: WASM Entry Point</a
-            >
+            >Task 5: WASM Entry Point</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -621,8 +615,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
             <a
               class="permalink"
               href="#Task_6:_WASM_Entry_Point_-_Render_Settings"
-              >Task 6: WASM Entry Point - Render Settings</a
-            >
+            >Task 6: WASM Entry Point - Render Settings</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -728,8 +721,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
             <a
               class="permalink"
               href="#Task_7:_WASM_Entry_Point_-_Frame_Conversion"
-              >Task 7: WASM Entry Point - Frame Conversion</a
-            >
+            >Task 7: WASM Entry Point - Frame Conversion</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -877,8 +869,7 @@ void mirror_free_string(char *ptr) {
           <p class="Pp">
             Run: grep -c &quot;<b>EMSCRIPTEN_KEEPALIVE</b>&quot;
             web/web.ascii-chat.com/wasm/mirror_wasm.c<b>
-              Expected: 12 (12 exported functions)</b
-            >
+              Expected: 12 (12 exported functions)</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Step 4: Commit</b></p>
@@ -898,8 +889,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_8:_CMake_Build_Configuration">
             <a class="permalink" href="#Task_8:_CMake_Build_Configuration"
-              >Task 8: CMake Build Configuration</a
-            >
+            >Task 8: CMake Build Configuration</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1187,8 +1177,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_9:_Build_Script">
             <a class="permalink" href="#Task_9:_Build_Script"
-              >Task 9: Build Script</a
-            >
+            >Task 9: Build Script</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1225,9 +1214,8 @@ ls -lh ../src/wasm/dist/</pre>
           <p class="Pp">Run: chmod +x web/web.ascii-chat.com/wasm/build.sh</p>
           <p class="Pp"></p>
           <p class="Pp">
-            <b
-              >Step 3: Test build (will fail - missing source files expected)</b
-            >
+            <b>Step 3: Test build (will fail - missing source files
+              expected)</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1249,8 +1237,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_10:_TypeScript_Type_Definitions">
             <a class="permalink" href="#Task_10:_TypeScript_Type_Definitions"
-              >Task 10: TypeScript Type Definitions</a
-            >
+            >Task 10: TypeScript Type Definitions</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1401,8 +1388,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
             <a
               class="permalink"
               href="#Task_11:_TypeScript_WASM_Wrapper_Class_(Part_1)"
-              >Task 11: TypeScript WASM Wrapper Class (Part 1)</a
-            >
+            >Task 11: TypeScript WASM Wrapper Class (Part 1)</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1499,8 +1485,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
             <a
               class="permalink"
               href="#Task_12:_TypeScript_WASM_Wrapper_Class_(Part_2)"
-              >Task 12: TypeScript WASM Wrapper Class (Part 2)</a
-            >
+            >Task 12: TypeScript WASM Wrapper Class (Part 2)</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1635,8 +1620,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
             <a
               class="permalink"
               href="#Task_13:_TypeScript_WASM_Wrapper_Class_(Part_3)"
-              >Task 13: TypeScript WASM Wrapper Class (Part 3)</a
-            >
+            >Task 13: TypeScript WASM Wrapper Class (Part 3)</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1754,8 +1738,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_14:_Settings_Panel_Component">
             <a class="permalink" href="#Task_14:_Settings_Panel_Component"
-              >Task 14: Settings Panel Component</a
-            >
+            >Task 14: Settings Panel Component</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1848,8 +1831,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_15:_Settings_Panel_Event_Handlers">
             <a class="permalink" href="#Task_15:_Settings_Panel_Event_Handlers"
-              >Task 15: Settings Panel Event Handlers</a
-            >
+            >Task 15: Settings Panel Event Handlers</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -1934,8 +1916,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_16:_Settings_Panel_UI_Rendering">
             <a class="permalink" href="#Task_16:_Settings_Panel_UI_Rendering"
-              >Task 16: Settings Panel UI Rendering</a
-            >
+            >Task 16: Settings Panel UI Rendering</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -2153,8 +2134,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Task_17:_Documentation">
             <a class="permalink" href="#Task_17:_Documentation"
-              >Task 17: Documentation</a
-            >
+            >Task 17: Documentation</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -2162,8 +2142,8 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
             <dt>&#x2022;</dt>
             <dd>
               Modify:
-              <b>docs/plans/2026-02-06-web-mirror-full-library-wasm.md</b
-              ><b></b>
+              <b
+              >docs/plans/2026-02-06-web-mirror-full-library-wasm.md</b><b></b>
             </dd>
           </dl>
           <p class="Pp"><b>Step 1: Update design document status</b></p>
@@ -2269,8 +2249,7 @@ Co-Authored-By: Claude Sonnet 4.5 &lt;noreply@anthropic.com&gt;&quot;</pre>
         <section class="Ss">
           <h2 class="Ss" id="Next_Steps_After_This_Plan">
             <a class="permalink" href="#Next_Steps_After_This_Plan"
-              >Next Steps After This Plan</a
-            >
+            >Next Steps After This Plan</a>
           </h2>
           <p class="Pp">
             After completing this implementation plan, you'll need to:

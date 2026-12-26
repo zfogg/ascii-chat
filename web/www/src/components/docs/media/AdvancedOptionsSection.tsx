@@ -13,13 +13,11 @@ export default function AdvancedOptionsSection() {
             Frame Rate Control
           </Heading>
           <p className="text-gray-300 text-sm mb-2">
-            <code className="code-inline">--fps N</code> Set target frame rate
-            (default: 30)
+            <code className="code-inline">--fps N</code> Set target frame rate (default: 30)
           </p>
           <p className="text-gray-400 text-xs">
-            Example: <code className="code-inline">--fps 60</code> for smooth
-            playback, <code className="code-inline">--fps 10</code> for
-            bandwidth-constrained networks
+            Example: <code className="code-inline">--fps 60</code> for smooth playback,{" "}
+            <code className="code-inline">--fps 10</code> for bandwidth-constrained networks
           </p>
         </div>
         <div className="card-standard accent-purple">
@@ -27,8 +25,7 @@ export default function AdvancedOptionsSection() {
             Audio Passthrough
           </Heading>
           <p className="text-gray-300 text-sm mb-2">
-            <code className="code-inline">--audio</code> Enable audio from media
-            file
+            <code className="code-inline">--audio</code> Enable audio from media file
           </p>
           <p className="text-gray-400 text-xs">
             Audio uses Opus codec for efficient low-bandwidth streaming
@@ -39,8 +36,7 @@ export default function AdvancedOptionsSection() {
             Loop Playback
           </Heading>
           <p className="text-gray-300 text-sm mb-2">
-            <code className="code-inline">--loop</code> Repeat media playback
-            continuously
+            <code className="code-inline">--loop</code> Repeat media playback continuously
           </p>
           <p className="text-gray-400 text-xs">
             Useful for presentations or background displays
@@ -51,12 +47,10 @@ export default function AdvancedOptionsSection() {
             Scaling
           </Heading>
           <p className="text-gray-300 text-sm mb-2">
-            <code className="code-inline">--width, --height</code> Control
-            display dimensions
+            <code className="code-inline">--width, --height</code> Control display dimensions
           </p>
           <p className="text-gray-400 text-xs">
-            Example:{" "}
-            <code className="code-inline">--width 200 --height 50</code>
+            Example: <code className="code-inline">--width 200 --height 50</code>
             for widescreen displays
           </p>
         </div>
@@ -65,8 +59,7 @@ export default function AdvancedOptionsSection() {
             Palettes
           </Heading>
           <p className="text-gray-300 text-sm mb-2">
-            <code className="code-inline">--palette blocks</code> Choose
-            character set for rendering
+            <code className="code-inline">--palette blocks</code> Choose character set for rendering
           </p>
           <p className="text-gray-400 text-xs">
             Options: <code className="code-inline">detailed</code>,
@@ -79,8 +72,7 @@ export default function AdvancedOptionsSection() {
             Seeking
           </Heading>
           <p className="text-gray-300 text-sm mb-2">
-            <code className="code-inline">--seek SECONDS</code> Jump to specific
-            timestamp
+            <code className="code-inline">--seek SECONDS</code> Jump to specific timestamp
           </p>
           <p className="text-gray-400 text-xs">
             Works with local files and HTTP progressive downloads

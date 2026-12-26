@@ -1,9 +1,39 @@
+import { HANDOFF_PACKET, HandoffProtocol } from "ascii-chat/network/HandoffProtocol";
 import { expect, it, vi } from "vite-plus/test";
-import {
-  HandoffProtocol,
-  HANDOFF_PACKET,
-} from "../../src/network/HandoffProtocol";
 const module = vi.hoisted(() => ({
+  HandoffBinding: class {
+    private sequence = 0;
+    valid() {
+      return true;
+    }
+    error() {
+      return 0;
+    }
+    close() {}
+    delete() {}
+    process(event: { type: string; packet?: Uint8Array }) {
+      if (event.type === "sample") {
+        const sequence = ++this.sequence;
+        const first = new Uint8Array(64);
+        const view = new DataView(first.buffer);
+        view.setUint32(0, 1);
+        view.setUint32(4, sequence);
+        return { code: 0, outputs: [first, new Uint8Array(65600)] };
+      }
+      if (event.type === "receive") {
+        return {
+          code: 0,
+          action: {
+            kind: 6,
+            participant: new Uint8Array(16),
+            generation: 1,
+            sequence: 1,
+          },
+        };
+      }
+      return { code: 0, bytes: new Uint8Array(64) };
+    }
+  },
   handoffDecode: () => ({
     kind: 6,
     participant: new Uint8Array(16),
@@ -27,19 +57,28 @@ const module = vi.hoisted(() => ({
     return bytes;
   },
 }));
-vi.mock("../../src/wasm/client", () => ({ getClientModule: () => module }));
+vi.mock("ascii-chat/network/client", () => ({
+  getClientModule: () => module,
+}));
 it("keeps the original probe clock and sequence through slow host startup", async () => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
   const joined = {
     sessionId: new Uint8Array(16),
     participantId: new Uint8Array(16),
-  } as any;
+  } as {
+    sessionId: Uint8Array;
+    participantId: Uint8Array;
+    hostId: Uint8Array;
+    turnUsername: string;
+    turnPassword: string;
+  };
   const probes: { sequence: number; at: number }[] = [];
   const send = (type: number, bytes: Uint8Array) => {
     expect(type).toBe(HANDOFF_PACKET);
     const view = new DataView(bytes.buffer);
-    if (bytes.length === 64 && view.getUint32(0) === 1)
+    if (bytes.length === 64 && view.getUint32(0) === 1) {
       probes.push({ sequence: view.getUint32(4), at: performance.now() });
+    }
   };
   const oldSend = vi.fn(send),
     newSend = vi.fn(send);

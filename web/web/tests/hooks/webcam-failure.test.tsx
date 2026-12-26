@@ -1,9 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
-import { useWebcamStream } from "../../src/hooks/useWebcamStream";
-import { ConnectionState, PacketType } from "../../src/wasm/client";
-import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 import { subscribeBrowserErrors } from "../../src/errors/errorBus";
+import { useWebcamStream } from "../../src/hooks/useWebcamStream";
+import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
+import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 // These host lifecycle tests isolate C transforms; browser tests execute their
 // actual C policy and pixels through the raw upload path.
@@ -19,7 +19,7 @@ const media = vi.hoisted(() => ({
   pattern: vi.fn(),
   encoder: vi.fn(),
 }));
-vi.mock("@ascii-chat/shared", async (importOriginal) => ({
+vi.mock("ascii-chat/video", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   createTestPatternVideoSource: media.pattern,
 }));
@@ -98,9 +98,7 @@ it("a failed display startup does not leave the recovered camera marked as displ
     };
   };
   const display = makeStream();
-  await act(async () =>
-    expect(await result.current.startVideoStream(display.stream)).toBe(false),
-  );
+  await act(async () => expect(await result.current.startVideoStream(display.stream)).toBe(false));
   expect(display.track.stop).toHaveBeenCalledOnce();
   const camera = makeStream();
   Object.defineProperty(navigator, "mediaDevices", {
@@ -116,14 +114,14 @@ afterEach(cleanup);
 it("shows an encoded-frame transport error once until sending recovers", async () => {
   let output:
     | ((
-        chunk: {
-          flags: number;
-          width: number;
-          height: number;
-          data: Uint8Array;
-        },
-        codec: string,
-      ) => void)
+      chunk: {
+        flags: number;
+        width: number;
+        height: number;
+        data: Uint8Array;
+      },
+      codec: string,
+    ) => void)
     | undefined;
   media.encoder.mockImplementation(async (_width, _height, _fps, callback) => {
     output = callback;
@@ -201,6 +199,38 @@ it("sends selected file pixels without acquiring a webcam and respects backpress
   expect(sendPacket).toHaveBeenCalledTimes(1);
 });
 
+it("reselects a discovery encoder for file playback without starting the webcam", async () => {
+  const { result, options, send } = setup();
+  const conn = options.clientRef.current!;
+  const firstEncoder = { codec: "hevc", destroy: vi.fn() };
+  const secondEncoder = { codec: "h264", destroy: vi.fn() };
+  media.encoder
+    .mockResolvedValueOnce(firstEncoder)
+    .mockResolvedValueOnce(secondEncoder);
+  Object.assign(conn, { videoUploadEpoch: 0, hostVideoCodecCapabilities: 5 });
+  const frame = { data: new Uint8Array(16), width: 2, height: 2 };
+  const canvas = options.canvasRef.current!;
+
+  await act(async () => result.current.sendFileFrame(frame, canvas));
+  expect(media.encoder.mock.calls[0]!.at(-1)).toBe(5);
+  Object.assign(conn, { videoUploadEpoch: 1, hostVideoCodecCapabilities: 3 });
+  await act(async () => result.current.sendFileFrame(frame, canvas));
+  expect(firstEncoder.destroy).toHaveBeenCalledOnce();
+  expect(media.encoder.mock.calls[1]!.at(-1)).toBe(3);
+
+  const chunk = { flags: 1, width: 2, height: 2, data: new Uint8Array([1]) };
+  media.encoder.mock.calls[0]![3](chunk, "hevc");
+  media.encoder.mock.calls[1]![3](chunk, "h264");
+  expect(send.mock.calls.map(([type]) => type)).toEqual([
+    PacketType.STREAM_START,
+    PacketType.CLIENT_CAPABILITIES,
+    PacketType.STREAM_START,
+    PacketType.CLIENT_CAPABILITIES,
+    PacketType.IMAGE_FRAME_H264,
+  ]);
+  expect(result.current.isWebcamRunning).toBe(false);
+});
+
 function setup() {
   const send = vi.fn();
   const options = {
@@ -208,7 +238,7 @@ function setup() {
     clientRef: {
       current: {
         getState: () => ConnectionState.CONNECTED,
-        sendUnencryptedAcipPacket: send,
+        sendPacket: send,
       },
     },
     connectionState: ConnectionState.CONNECTED,

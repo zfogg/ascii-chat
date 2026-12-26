@@ -53,7 +53,7 @@ outputs:
     value: ${{ inputs.build-directory }}
   deps-cache-key:
     description: "Fully qualified cache key for the dependency cache."
-    value: ${{ format('{0}-deps-{1}-{2}-{3}', inputs.cache-version, runner.os, runner.arch, steps.cache-config.outputs.build_suffix) }}
+    value: ${{ format('{0}-deps-{1}-{2}-{3}-{4}-{5}', inputs.cache-version, runner.os, runner.arch, github.workflow, github.job, steps.cache-config.outputs.build_suffix) }}
   deps-cache-hit:
     description: "Whether the dependency cache was restored."
     value: ${{ steps.cache-deps-dir.outputs.cache-hit }}
@@ -85,7 +85,7 @@ runs:
       env:
         BUILD_SUFFIX_INPUT: ${{ inputs.build-cache-key }}
         CCACHE_SUFFIX_INPUT: ${{ inputs.ccache-cache-key }}
-        CACHE_HASH: ${{ hashFiles('CMakeLists.txt', 'cmake/**/*.cmake') }}
+        CACHE_HASH: ${{ hashFiles('CMakeLists.txt', 'cmake/deps/*.cmake') }}
       run: |
         build_suffix="$CACHE_HASH"
         ccache_suffix="$CACHE_HASH"
@@ -115,7 +115,7 @@ runs:
 
     - name: Restore configure directory cache
       id: cache-configure-dir
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ${{ inputs.build-directory }}
         key: ${{ format('{0}-configure-{1}-{2}-{3}-{4}-{5}', inputs.cache-version, runner.os, runner.arch, github.workflow, github.job, steps.cache-config.outputs.build_suffix) }}
@@ -126,7 +126,7 @@ runs:
 
     - name: Restore build directory cache
       id: cache-build-dir
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ${{ inputs.build-directory }}
         key: ${{ format('{0}-build-{1}-{2}-{3}-{4}-{5}', inputs.cache-version, runner.os, runner.arch, github.workflow, github.job, steps.cache-config.outputs.build_suffix) }}
@@ -135,20 +135,31 @@ runs:
           ${{ format('{0}-build-{1}-{2}-{3}-', inputs.cache-version, runner.os, runner.arch, github.workflow) }}
           ${{ format('{0}-build-{1}-{2}-', inputs.cache-version, runner.os, runner.arch) }}
 
+    - name: Reindex Raplace inputs on configure
+      shell: bash
+      env:
+        BUILD_DIRECTORY: ${{ inputs.build-directory }}
+      run: |
+        # A restored index describes a different checkout and may contain
+        # matching timestamps. Keep generated files, Cargo objects, and the
+        # separately validated command cache, and rescan this checkout.
+        rm -f -- "$BUILD_DIRECTORY/raplace/index.json" "$BUILD_DIRECTORY/raplace/version/cache/index.json"
+
     - name: Restore dependency cache directory
       if: inputs.cache-deps == 'true'
       id: cache-deps-dir
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ${{ inputs.deps-cache-directory }}
-        key: ${{ format('{0}-deps-{1}-{2}-{3}', inputs.cache-version, runner.os, runner.arch, steps.cache-config.outputs.build_suffix) }}
+        key: ${{ format('{0}-deps-{1}-{2}-{3}-{4}-{5}', inputs.cache-version, runner.os, runner.arch, github.workflow, github.job, steps.cache-config.outputs.build_suffix) }}
         restore-keys: |
-          ${{ format('{0}-deps-{1}-{2}-', inputs.cache-version, runner.os, runner.arch) }}
+          ${{ format('{0}-deps-{1}-{2}-{3}-{4}-', inputs.cache-version, runner.os, runner.arch, github.workflow, github.job) }}
+          ${{ format('{0}-deps-{1}-{2}-{3}-', inputs.cache-version, runner.os, runner.arch, github.workflow) }}
 
     - name: Restore ccache directory
       if: inputs.cache-ccache == 'true'
       id: cache-ccache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ${{ inputs.ccache-directory }}
         key: ${{ format('{0}-ccache-{1}-{2}-{3}', inputs.cache-version, runner.os, runner.arch, steps.cache-config.outputs.ccache_suffix) }}

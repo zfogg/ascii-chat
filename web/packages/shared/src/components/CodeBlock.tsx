@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { useRef, useEffect } from "react";
 
 function extractText(node: ReactNode): string {
   if (typeof node === "string") return node;
@@ -15,10 +15,12 @@ function extractText(node: ReactNode): string {
   return "";
 }
 
-interface CodeBlockProps extends Omit<
-  HTMLAttributes<HTMLPreElement>,
-  "className"
-> {
+interface CodeBlockProps extends
+  Omit<
+    HTMLAttributes<HTMLPreElement>,
+    "className"
+  >
+{
   inline?: boolean;
   className?: string;
   language?: string;
@@ -137,19 +139,18 @@ export function CodeBlock({
         }}
         showLineNumbers={showLineNumbers}
         lineProps={(lineNumber) => {
-          const isHighlighted =
-            highlightLines &&
-            lineNumber >= highlightLines.start &&
-            lineNumber <= highlightLines.end;
+          const isHighlighted = highlightLines
+            && lineNumber >= highlightLines.start
+            && lineNumber <= highlightLines.end;
 
           return isHighlighted
             ? {
-                style: {
-                  backgroundColor: "#fbbf24",
-                  display: "block",
-                  padding: "0.125rem 0.5rem",
-                },
-              }
+              style: {
+                backgroundColor: "#fbbf24",
+                display: "block",
+                padding: "0.125rem 0.5rem",
+              },
+            }
             : {};
         }}
       >

@@ -1,22 +1,26 @@
-import type { ButtonHTMLAttributes, AnchorHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
-type ButtonAsButtonProps = Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  "className"
-> & {
-  variant?: "primary" | "secondary";
-  className?: string;
-  href?: never;
-};
+type ButtonAsButtonProps =
+  & Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "className"
+  >
+  & {
+    variant?: "primary" | "secondary";
+    className?: string;
+    href?: never;
+  };
 
-type ButtonAsLinkProps = Omit<
-  AnchorHTMLAttributes<HTMLAnchorElement>,
-  "className"
-> & {
-  variant?: "primary" | "secondary";
-  className?: string;
-  href: string;
-};
+type ButtonAsLinkProps =
+  & Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    "className"
+  >
+  & {
+    variant?: "primary" | "secondary";
+    className?: string;
+    href: string;
+  };
 
 type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 

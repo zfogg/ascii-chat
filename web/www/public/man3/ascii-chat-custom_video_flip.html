@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_video_flip(3)</title>
   </head>
@@ -67,8 +67,7 @@
           <a
             class="permalink"
             href="#Generic_Video_Flip_Options_Implementation_Plan"
-            >Generic Video Flip Options Implementation Plan</a
-          >
+          >Generic Video Flip Options Implementation Plan</a>
         </h1>
         <div class="Bd-indent">
           <b>For Claude:</b> REQUIRED SUB-SKILL: Use superpowers:executing-plans
@@ -96,8 +95,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Task_1:_Update_">
             <a class="permalink" href="#Task_1:_Update_"
-              >Task 1: Update <b>options_t</b> struct and defaults</a
-            >
+            >Task 1: Update <b>options_t</b> struct and defaults</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -169,20 +167,18 @@ git commit -m &quot;refactor(options): Replace webcam_flip with flip_x and flip_
             <a
               class="permalink"
               href="#Task_2:_Update_option_registry_from_webcam_to_display"
-              >Task 2: Update option registry from webcam to display</a
-            >
+            >Task 2: Update option registry from webcam to display</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
               Modify: <b>lib/options/registry/webcam.c</b>:1-50<b>
-                (remove webcam-flip entry)</b
-              >
+                (remove webcam-flip entry)</b>
             </li>
             <li>
-              Create: <b>lib/options/registry/display.c</b
-              ><b> (new file if doesn't exist, add flip options)</b>
+              Create: <b>lib/options/registry/display.c</b><b>
+                (new file if doesn't exist, add flip options)</b>
             </li>
           </ul>
           <p class="Pp"><b>Step 1: Check if display.c exists</b></p>
@@ -280,16 +276,17 @@ const registry_entry_t g_display_entries[] = {
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            Find the <b>g_display_entries</b
-            ><b> array and add the two flip entries above.</b>
+            Find the <b>g_display_entries</b><b>
+              array and add the two flip entries above.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Step 4: Remove webcam-flip from webcam.c</b></p>
           <p class="Pp"></p>
           <p class="Pp">
-            In <b>lib/options/registry/webcam.c</b
-            ><b>, find and remove the entire </b>{&quot;webcam-flip&quot;,
-            ...}<b> entry (approximately 15 lines).</b>
+            In <b>lib/options/registry/webcam.c</b><b>, find and remove the
+              entire
+            </b>{&quot;webcam-flip&quot;, ...}<b>
+              entry (approximately 15 lines).</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Step 5: Commit</b></p>
@@ -302,8 +299,7 @@ git commit -m &quot;feat(options): Move flip options from webcam to display regi
         <section class="Ss">
           <h2 class="Ss" id="Task_3:_Update_options_initialization">
             <a class="permalink" href="#Task_3:_Update_options_initialization"
-              >Task 3: Update options initialization</a
-            >
+            >Task 3: Update options initialization</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -312,8 +308,8 @@ git commit -m &quot;feat(options): Move flip options from webcam to display regi
             <dd>Modify: <b>lib/options/options.c</b>:1-100<b></b></dd>
           </dl>
           <p class="Pp">
-            <b>Step 1: Update </b><b>options_t_new()</b><b> initializer</b
-            ><b></b>
+            <b>Step 1: Update </b><b>options_t_new()</b><b>
+              initializer</b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -374,8 +370,7 @@ git commit -m &quot;refactor(options): Update initialization to use flip_x and f
             <a
               class="permalink"
               href="#Task_4:_Update_RCU_(Runtime_Configuration_Update)_handling"
-              >Task 4: Update RCU (Runtime Configuration Update) handling</a
-            >
+            >Task 4: Update RCU (Runtime Configuration Update) handling</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -434,8 +429,7 @@ git commit -m &quot;refactor(rcu): Update field names from webcam_flip to flip_x
         <section class="Ss">
           <h2 class="Ss" id="Task_5:_Update_test_helpers">
             <a class="permalink" href="#Task_5:_Update_test_helpers"
-              >Task 5: Update test helpers</a
-            >
+            >Task 5: Update test helpers</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -477,8 +471,7 @@ git commit -m &quot;refactor(tests): Add test helpers for flip_x and flip_y&quot
         <section class="Ss">
           <h2 class="Ss" id="Task_6:_Update_webcam_capture_code">
             <a class="permalink" href="#Task_6:_Update_webcam_capture_code"
-              >Task 6: Update webcam capture code</a
-            >
+            >Task 6: Update webcam capture code</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -491,8 +484,7 @@ git commit -m &quot;refactor(tests): Add test helpers for flip_x and flip_y&quot
           <p class="Pp">
             Find the two locations where if (<b>GET_OPTION(webcam_flip)</b>)<b>
               appears and remove both flip operations. These are in the webcam
-              initialization and frame capture paths.</b
-            >
+              initialization and frame capture paths.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Search for exact patterns:</p>
@@ -500,8 +492,7 @@ git commit -m &quot;refactor(tests): Add test helpers for flip_x and flip_y&quot
           <ul class="Bl-bullet">
             <li>
               if (<b>GET_OPTION(webcam_flip)</b>) {<b>
-                - remove entire if block</b
-              >
+                - remove entire if block</b>
             </li>
             <li>
               Line with if (<b>GET_OPTION(webcam_flip)</b> &amp;&amp;
@@ -513,8 +504,8 @@ git commit -m &quot;refactor(tests): Add test helpers for flip_x and flip_y&quot
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            Run: grep -n &quot;flip&quot; <b>lib/video/webcam/webcam.c</b
-            ><b></b>
+            Run: grep -n &quot;flip&quot; <b
+            >lib/video/webcam/webcam.c</b><b></b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Expected: Should return nothing or only comments.</p>
@@ -531,8 +522,7 @@ git commit -m &quot;refactor(webcam): Remove flip logic from capture stage&quot;
             <a
               class="permalink"
               href="#Task_7:_Add_flip_logic_to_frame_rendering"
-              >Task 7: Add flip logic to frame rendering</a
-            >
+            >Task 7: Add flip logic to frame rendering</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -641,8 +631,7 @@ git commit -m &quot;feat(display): Add flip_x and flip_y rendering to frame pipe
         <section class="Ss">
           <h2 class="Ss" id="Task_8:_Update_keyboard_handler">
             <a class="permalink" href="#Task_8:_Update_keyboard_handler"
-              >Task 8: Update keyboard handler</a
-            >
+            >Task 8: Update keyboard handler</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -669,10 +658,8 @@ options_set_bool(&quot;webcam_flip&quot;, !current_flip);</pre>
 bool current_flip_x = (bool)GET_OPTION(flip_x);
 options_set_bool(&quot;flip_x&quot;, !current_flip_x);</pre>
           <p class="Pp">
-            <b
-              >Step 3: Add flip_y toggle (optional, use 'shift+f' or another
-              key)</b
-            >
+            <b>Step 3: Add flip_y toggle (optional, use 'shift+f' or another
+              key)</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -690,8 +677,7 @@ git commit -m &quot;refactor(keyboard): Update flip toggle to use flip_x option&
         <section class="Ss">
           <h2 class="Ss" id="Task_9:_Update_help_screen_references">
             <a class="permalink" href="#Task_9:_Update_help_screen_references"
-              >Task 9: Update help screen references</a
-            >
+            >Task 9: Update help screen references</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -726,8 +712,7 @@ git commit -m &quot;docs(help): Update flip option descriptions in help screen&q
             <a
               class="permalink"
               href="#Task_10:_Update_config_file_documentation"
-              >Task 10: Update config file documentation</a
-            >
+            >Task 10: Update config file documentation</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -762,8 +747,7 @@ git commit -m &quot;docs(config): Update documentation for flip_x and flip_y opt
             <a
               class="permalink"
               href="#Task_11:_Update_web/WASM_mirror_bindings"
-              >Task 11: Update web/WASM mirror bindings</a
-            >
+            >Task 11: Update web/WASM mirror bindings</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -772,9 +756,8 @@ git commit -m &quot;docs(config): Update documentation for flip_x and flip_y opt
             <dd>Modify: <b>src/web/mirror.c</b>:1-50<b></b></dd>
           </dl>
           <p class="Pp">
-            <b
-              >Step 1: Find mirror_set_webcam_flip and mirror_get_webcam_flip</b
-            >
+            <b>Step 1: Find mirror_set_webcam_flip and
+              mirror_get_webcam_flip</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">These are WASM binding functions. Replace:</p>
@@ -817,8 +800,7 @@ git commit -m &quot;refactor(wasm): Update mirror bindings to use flip_x and fli
         <section class="Ss">
           <h2 class="Ss" id="Task_12:_Build_and_test">
             <a class="permalink" href="#Task_12:_Build_and_test"
-              >Task 12: Build and test</a
-            >
+            >Task 12: Build and test</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>
@@ -882,8 +864,7 @@ git commit -m &quot;test: Verify flip_x and flip_y options work correctly&quot;<
         <section class="Ss">
           <h2 class="Ss" id="Task_13:_Update_documentation">
             <a class="permalink" href="#Task_13:_Update_documentation"
-              >Task 13: Update documentation</a
-            >
+            >Task 13: Update documentation</a>
           </h2>
           <p class="Pp"><b>Files:</b></p>
           <p class="Pp"></p>

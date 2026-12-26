@@ -20,7 +20,7 @@ bun run dev
 ## Build
 
 ```bash
-bun run build
+vp run build
 ```
 
 The man page is automatically converted from the ascii-chat repository:

@@ -1,29 +1,32 @@
 /**
- * @file tests/globals.c
+ * @file
  * @ingroup testing
- * @brief 🔗 Global symbol stubs for test executables to satisfy linker dependencies
+ * @brief 🔗 Global symbol stubs for test executables to satisfy linker
+ * dependencies
+ */
+
+/**
+ * @weakgroup testing
+ * @{
  */
 
 #include <libplatform/atomic.h>
+#include <libplatform/system.h>
+#include <options/options.h>
+#include <options/rcu.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/options/rcu.h>
-#include <libplatform/system.h>
 
 /**
  * @brief Test environment initialization (runs before main)
- * Sets TESTING environment variable so libraries can detect test mode at runtime.
- * This provides a fallback for when tests are run directly (not via ctest).
- * CTest also sets TESTING=1 via set_tests_properties() in Tests.cmake.
- * Also initializes the options RCU system so tests can use options_get().
+ * Sets TESTING environment variable so libraries can detect test mode at
+ * runtime. This provides a fallback for when tests are run directly (not via
+ * ctest). CTest also sets TESTING=1 via set_tests_properties() in Tests.cmake.
+ * Options RCU access is safe before initialization and is initialized by the
+ * normal application/test startup path when options parsing is exercised.
  */
 __attribute__((constructor)) static void init_test_environment(void) {
   platform_setenv("TESTING", "1");
-
-  // Initialize options RCU system with defaults for tests
-  // This must happen before any code calls options_get()
-  options_state_init();
 }
 
 /**
@@ -37,3 +40,5 @@ atomic_t g_should_exit = {0};
  * Terminal color mode and render mode are now accessed via RCU options_get().
  * No global stubs needed - terminal.c uses options_get() directly.
  */
+
+/** @} */

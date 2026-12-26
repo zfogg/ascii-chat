@@ -1,9 +1,9 @@
-import { useEffect } from "react";
 import { Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
-import { Footer, TrackedLink, AsciiChatHead } from "../../components";
-import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
+import { useEffect } from "react";
+import { AsciiChatHead, Footer, TrackedLink } from "../../components";
 import { pageMetadata } from "../../metadata";
+import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
 export default function DocsHub() {
   useScrollToHash(100);
@@ -53,8 +53,7 @@ export default function DocsHub() {
     {
       icon: "🎨",
       title: "Display",
-      description:
-        "Render modes, palettes, color filters, animations, framerate",
+      description: "Render modes, palettes, color filters, animations, framerate",
       to: "/docs/display",
       ...colorOptions[3],
     },
@@ -85,6 +84,13 @@ export default function DocsHub() {
       description: "Encryption, authentication, SSH keys, security flags, TOFU",
       to: "/docs/crypto",
       ...colorOptions[7],
+    },
+    {
+      icon: "🔌",
+      title: "HTTP Server",
+      description: "Convert images and videos to ASCII over HTTP with curl or your own app",
+      to: "/docs/http-server",
+      ...colorOptions[1],
     },
     {
       icon: "🤖",
@@ -153,10 +159,7 @@ export default function DocsHub() {
                   label={`Docs - ${section.title}`}
                   className={`card ${section.colorClass} transition-colors`}
                 >
-                  <Heading
-                    level={2}
-                    className={`text-2xl ${section.textClass} font-semibold mb-2`}
-                  >
+                  <Heading level={2} className={`text-2xl ${section.textClass} font-semibold mb-2`}>
                     {section.icon} {section.title}
                   </Heading>
                   <p className="text-gray-400 text-sm">{section.description}</p>

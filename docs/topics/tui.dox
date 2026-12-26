@@ -1,6 +1,12 @@
 /**
- * @page topic_tui Terminal UI (TUI)
+ * @defgroup tui Terminal UI
  * @ingroup module_ui
+ * @brief Terminal screens, controller, input routing, and screen state.
+ */
+
+/**
+ * @page topic_tui Terminal UI (TUI)
+ * @ingroup tui
  * @brief The interactive terminal screens used by client, server, and tools.
  *
  * @section tui_runtime Runtime model
@@ -33,6 +39,8 @@
  * new media frame, so the controller checks geometry on its presentation tick.
  * Paused media retains its last frame and clips it after a smaller resize rather
  * than resuming capture. Redirected and non-TTY output renders synchronously.
+ * Media frames include the cursor-hide sequence before the art, keeping cursor
+ * visibility ordered with presentation after prompts, idle screens, and resize.
  *
  * @section tui_debug Diagnostics
  *
@@ -47,8 +55,8 @@
  * input, help restoration, prompts, recording, redirected snapshots, and
  * shutdown:
  * @code{.sh}
- * uv run --project tests/ascii_chat_tests --frozen python -m pytest \
- *   tests/python/integration/terminal_ui --ascii-chat-binary build/bin/ascii-chat
+ * uv run --frozen python -m pytest \
+ *   tests/python/tests/integration/terminal_ui --ascii-chat-binary build/bin/ascii-chat
  * @endcode
  *
  * @see topic_ui

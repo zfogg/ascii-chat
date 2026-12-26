@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>audio.c(3)</title>
   </head>
@@ -107,8 +107,7 @@
             <br />
             Resample audio using linear interpolation. void
             <b>audio_ring_buffer_set_jitter_target</b> (<b
-              >audio_ring_buffer_t</b
-            >
+            >audio_ring_buffer_t</b>
             *rb, <b>uint32_t</b> samples)
             <br />
             <b>audio_ring_buffer_t</b> * <b>audio_ring_buffer_create</b> (void)
@@ -129,14 +128,12 @@
             <br />
             Destroy an audio ring buffer. void
             <b>audio_ring_buffer_register_atomics</b> (<b
-              >audio_ring_buffer_t</b
-            >
+            >audio_ring_buffer_t</b>
             *rb, const char *context_name)
             <br />
             Register audio ring buffer atomic fields for debug tracking. void
             <b>audio_ring_buffer_unregister_atomics</b> (<b
-              >audio_ring_buffer_t</b
-            >
+            >audio_ring_buffer_t</b>
             *rb)
             <br />
             Unregister audio ring buffer atomic fields. void
@@ -147,8 +144,7 @@
             *rb)
             <br />
             <b>asciichat_error_t</b> <b>audio_ring_buffer_write</b> (<b
-              >audio_ring_buffer_t</b
-            >
+            >audio_ring_buffer_t</b>
             *rb, const float *data, int samples)
             <br />
             Write audio samples to ring buffer. size_t
@@ -185,14 +181,12 @@
             <br />
             Flush all audio buffers to synchronize with seek operations.
             <b>asciichat_error_t</b> <b>audio_start_duplex</b> (<b
-              >audio_context_t</b
-            >
+            >audio_context_t</b>
             *ctx)
             <br />
             Start full-duplex audio (simultaneous capture and playback).
             <b>asciichat_error_t</b> <b>audio_stop_duplex</b> (<b
-              >audio_context_t</b
-            >
+            >audio_context_t</b>
             *ctx)
             <br />
             Stop full-duplex audio. <b>asciichat_error_t</b>
@@ -201,8 +195,7 @@
             <br />
             Read captured audio samples from capture buffer.
             <b>asciichat_error_t</b> <b>audio_write_samples</b> (<b
-              >audio_context_t</b
-            >
+            >audio_context_t</b>
             *ctx, const float *buffer, int num_samples)
             <br />
             Write audio samples to playback buffer. <b>asciichat_error_t</b>
@@ -211,8 +204,7 @@
             <br />
             List available audio input devices (microphones).
             <b>asciichat_error_t</b> <b>audio_list_output_devices</b> (<b
-              >audio_device_info_t</b
-            >
+            >audio_device_info_t</b>
             **out_devices, unsigned int *out_count)
             <br />
             List available audio output devices (speakers). void
@@ -238,8 +230,7 @@
             sample_rate)
             <br />
             <b>bool</b> <b>audio_should_enable_microphone</b> (<b
-              >audio_capture_source_t</b
-            >
+            >audio_capture_source_t</b>
             source, <b>bool</b> has_media_audio)
             <br />
             Determine if microphone should be enabled based on audio source
@@ -251,8 +242,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F50A; Audio capture and playback using PortAudio with buffer
@@ -265,14 +255,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_RT_METRIC_SLOTS___1024">
             <a class="permalink" href="#_define_AUDIO_RT_METRIC_SLOTS___1024"
-              >#define AUDIO_RT_METRIC_SLOTS 1024</a
-            >
+            >#define AUDIO_RT_METRIC_SLOTS 1024</a>
           </h2>
           <p class="Pp">
             Definition at line <b>42</b> of file <b>lib/audio/audio.c</b>.
@@ -281,8 +269,7 @@
         <section class="Ss">
           <h2 class="Ss" id="_define_WORKER_TIMEOUT_MS___20">
             <a class="permalink" href="#_define_WORKER_TIMEOUT_MS___20"
-              >#define WORKER_TIMEOUT_MS 20</a
-            >
+            >#define WORKER_TIMEOUT_MS 20</a>
           </h2>
           <p class="Pp">
             Definition at line <b>160</b> of file <b>lib/audio/audio.c</b>.
@@ -292,8 +279,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -338,11 +324,8 @@
             <a
               class="permalink"
               href="#void_audio_ring_buffer_discard_pending_("
-              >void audio_ring_buffer_discard_pending (<b
-                >audio_ring_buffer_t</b
-              >
-              * rb)</a
-            >
+            >void audio_ring_buffer_discard_pending (<b>audio_ring_buffer_t</b>
+              * rb)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>988</b> of file <b>lib/audio/audio.c</b>.
@@ -378,11 +361,9 @@
             <a
               class="permalink"
               href="#void_audio_ring_buffer_set_jitter_target_("
-              >void audio_ring_buffer_set_jitter_target (<b
-                >audio_ring_buffer_t</b
-              >
-              * rb, <b>uint32_t</b> samples)</a
-            >
+            >void audio_ring_buffer_set_jitter_target (<b
+              >audio_ring_buffer_t</b>
+              * rb, <b>uint32_t</b> samples)</a>
           </h2>
           <p class="Pp">
             Set initial 20-160 ms target before starting producer/consumer

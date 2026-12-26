@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { startupBuffer, bufferedAhead } from "../../src/utils/mediaBuffer";
+import { bufferedAhead, startupBuffer } from "../../src/utils/mediaBuffer";
 test("fast conversion starts after three seconds instead of the whole movie", () => {
   expect(startupBuffer(120, 4, 1)).toBe(3);
 });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { streamMedia } from "../../src/utils/streamMedia";
 import { MAX_MEDIA_FILE_SIZE } from "../../src/utils/mediaUpload";
+import { streamMedia } from "../../src/utils/streamMedia";
 
 test("Upload file keeps an 8 GB native video out of the conversion heap", async () => {
   const file = new File(["mp4"], "large.mp4", { type: "video/mp4" });
@@ -137,8 +137,9 @@ test("starts from buffered fragments before worker completion, preserves pause i
   await flush();
   const controls = await ready;
   expect(controls).not.toBeNull();
-  if (!controls || controls instanceof File)
+  if (!controls || controls instanceof File) {
     throw new Error("Expected streaming controls");
+  }
   expect(video.paused).toBe(false);
   expect(FakeSource.current.readyState).toBe("open");
   expect(FakeWorker.current.terminate).not.toHaveBeenCalled();
@@ -194,8 +195,9 @@ test("short clips wait for EOS and hold the last frame until explicitly restarte
   FakeWorker.current.emit({ type: "done" });
   await flush();
   const controls = await ready;
-  if (!controls || controls instanceof File)
+  if (!controls || controls instanceof File) {
     throw new Error("Expected controls");
+  }
   expect(FakeSource.current.readyState).toBe("ended");
   video.dispatchEvent(new Event("ended"));
   expect(video.loop).toBe(false);

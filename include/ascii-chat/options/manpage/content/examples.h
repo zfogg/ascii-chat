@@ -1,7 +1,12 @@
 /**
- * @file examples.h
- * @brief EXAMPLES section generator for man pages
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief EXAMPLES section generator for man pages
  *
  * Generates the EXAMPLES section from example descriptors showing
  * common usage patterns.
@@ -10,8 +15,12 @@
 #pragma once
 
 #include "../../../options/builder.h"
-#include <stdio.h>
 #include <stddef.h>
+#include <stdio.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Generate EXAMPLES section content
@@ -34,3 +43,9 @@ char *manpage_content_generate_examples(const options_config_t *config);
  * @ingroup options_manpage
  */
 void manpage_content_free_examples(char *content);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>atomic.h(3)</title>
   </head>
@@ -113,8 +113,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">Debug tracking for atomic operations.</p>
         <p class="Pp"></p>
@@ -131,15 +130,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="int_debug_atomic_format_timing_(const_">
             <a class="permalink" href="#int_debug_atomic_format_timing_(const_"
-              >int debug_atomic_format_timing (const <b>atomic_t</b> * atomic,
-              char * buffer, size_t size)</a
-            >
+            >int debug_atomic_format_timing (const <b>atomic_t</b> * atomic,
+              char * buffer, size_t size)</a>
           </h2>
           <p class="Pp">
             Format timing info for an <b>atomic_t</b> to a buffer. Format timing
@@ -237,8 +234,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_init_(void_)">
             <a class="permalink" href="#void_debug_atomic_init_(void_)"
-              >void debug_atomic_init (void )</a
-            >
+            >void debug_atomic_init (void )</a>
           </h2>
           <p class="Pp">
             Lifecycle initialization for debug atomic tracking. In release
@@ -280,8 +276,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_print_state_(void_)">
             <a class="permalink" href="#void_debug_atomic_print_state_(void_)"
-              >void debug_atomic_print_state (void )</a
-            >
+            >void debug_atomic_print_state (void )</a>
           </h2>
           <p class="Pp">
             Print all named atomic operations state (integration with
@@ -316,9 +311,8 @@
             <a
               class="permalink"
               href="#int_debug_atomic_ptr_format_timing_(const_"
-              >int debug_atomic_ptr_format_timing (const <b>atomic_ptr_t</b> *
-              atomic, char * buffer, size_t size)</a
-            >
+            >int debug_atomic_ptr_format_timing (const <b>atomic_ptr_t</b> *
+              atomic, char * buffer, size_t size)</a>
           </h2>
           <p class="Pp">
             Format timing info for an <b>atomic_ptr_t</b> to a buffer. Format
@@ -421,9 +415,8 @@
             <a
               class="permalink"
               href="#void_debug_atomic_ptr_register_(_Atomic(void_*)_*_a,_const_char_*_name)"
-              >void debug_atomic_ptr_register (_Atomic(void *) * a, const char *
-              name)</a
-            >
+            >void debug_atomic_ptr_register (_Atomic(void *) * a, const char *
+              name)</a>
           </h2>
           <p class="Pp">
             Register an _Atomic(void *) in the debug named registry.
@@ -445,8 +438,7 @@
             <a
               class="permalink"
               href="#void_debug_atomic_ptr_unregister_(_Atomic(void_*)_*_a)"
-              >void debug_atomic_ptr_unregister (_Atomic(void *) * a)</a
-            >
+            >void debug_atomic_ptr_unregister (_Atomic(void *) * a)</a>
           </h2>
           <p class="Pp">
             Unregister an _Atomic(void *) from the debug named registry.
@@ -468,9 +460,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_register_(">
             <a class="permalink" href="#void_debug_atomic_register_("
-              >void debug_atomic_register (<b>atomic_t</b> * a, const char *
-              name)</a
-            >
+            >void debug_atomic_register (<b>atomic_t</b> * a, const char *
+              name)</a>
           </h2>
           <p class="Pp">
             Register an <b>atomic_t</b> in the debug named registry.
@@ -492,8 +483,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_shutdown_(void_)">
             <a class="permalink" href="#void_debug_atomic_shutdown_(void_)"
-              >void debug_atomic_shutdown (void )</a
-            >
+            >void debug_atomic_shutdown (void )</a>
           </h2>
           <p class="Pp">
             Lifecycle shutdown for debug atomic tracking. In release builds
@@ -519,8 +509,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_debug_atomic_unregister_(">
             <a class="permalink" href="#void_debug_atomic_unregister_("
-              >void debug_atomic_unregister (<b>atomic_t</b> * a)</a
-            >
+            >void debug_atomic_unregister (<b>atomic_t</b> * a)</a>
           </h2>
           <p class="Pp">
             Unregister an <b>atomic_t</b> from the debug named registry.

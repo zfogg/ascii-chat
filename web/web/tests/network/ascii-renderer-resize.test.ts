@@ -1,7 +1,7 @@
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { cleanup, renderHook } from "@testing-library/react";
-import { useAsciiRendererHandle } from "../../../packages/shared/src/components/AsciiRenderer/useAsciiRendererHandle";
-import type { AsciiRendererHandle } from "../../../packages/shared/src/components/AsciiRenderer/types";
+import type { AsciiRendererHandle, SessionReconnectView } from "../../../packages/ascii-chat/src/react-renderer/types";
+import { useAsciiRendererHandle } from "../../../packages/ascii-chat/src/react-renderer/useAsciiRendererHandle";
 
 // C presentation behavior is exercised against real WASM in session-ui.spec.ts.
 // This test isolates canvas sizing and resize debounce.
@@ -14,6 +14,7 @@ class TestSessionUi {
   loading() {}
   log() {}
   redraw() {}
+  close() {}
   delete() {}
   media(text: string) {
     this.frame = text;
@@ -27,7 +28,7 @@ class TestSessionUi {
 }
 
 vi.mock(
-  "../../../packages/shared/src/components/AsciiRenderer/RasterWorker",
+  "../../../packages/ascii-chat/src/react-renderer/RasterWorker",
   () => ({
     RasterWorker: class {
       previous = "";
@@ -69,14 +70,15 @@ it.each([false, true])(
           maybeHeight?: number,
         ) {
           void maybeHeight;
-          this.data =
-            dataOrWidth instanceof Uint8ClampedArray
-              ? dataOrWidth
-              : new Uint8ClampedArray(dataOrWidth * widthOrHeight * 4);
+          this.data = dataOrWidth instanceof Uint8ClampedArray
+            ? dataOrWidth
+            : new Uint8ClampedArray(dataOrWidth * widthOrHeight * 4);
         }
       },
     );
-    const feed = vi.fn(() => 0),
+    const render = vi.fn<() => Uint8ClampedArray | null>(
+        () => new Uint8ClampedArray(10 * 10 * 4),
+      ),
       draw = vi.fn(),
       fps = vi.fn();
     const ref = { current: null as AsciiRendererHandle | null };
@@ -91,11 +93,8 @@ it.each([false, true])(
         current: {
           valid: () => true,
           error: () => 0,
-          setZalgo: vi.fn(() => 0),
-          feed,
-          width: () => 10,
-          height: () => 10,
-          copyPixels: () => true,
+          dimensions: () => ({ cols: 1, rows: 1, width: 10, height: 10 }),
+          render,
         },
       },
       canvasRef: {
@@ -111,9 +110,7 @@ it.each([false, true])(
       onDimensionsChange: undefined,
     } as unknown as Parameters<typeof useAsciiRendererHandle>[0];
     const deleteUi = vi.spyOn(TestSessionUi.prototype, "delete");
-    const { result, unmount } = renderHook(() =>
-      useAsciiRendererHandle(params),
-    );
+    const { result, unmount } = renderHook(() => useAsciiRendererHandle(params));
     const handle = result.current;
     handle.updateDimensions(80, 24);
     expect(ref.current!.writeFrame("old", { cols: 80, rows: 24 })).toBe(true);
@@ -132,7 +129,7 @@ it.each([false, true])(
     expect(
       ref.current!.writeFrame("different rows", { cols: 60, rows: 24 }),
     ).toBe(true);
-    expect(feed).toHaveBeenCalledTimes(workerRendering ? 0 : 3);
+    expect(render).toHaveBeenCalledTimes(workerRendering ? 0 : 3);
     expect(draw).toHaveBeenCalledTimes(3);
     expect(ref.current!.writeFrame("matching", { cols: 60, rows: 20 })).toBe(
       true,
@@ -170,7 +167,7 @@ it.each([false, true])(
     expect(fps).toHaveBeenLastCalledWith(0);
     if (!workerRendering) {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
-      feed.mockReturnValueOnce(30);
+      render.mockReturnValueOnce(null);
       const painted = draw.mock.calls.length;
       expect(ref.current!.writeFrame("unsupported character")).toBe(false);
       expect(draw).toHaveBeenCalledTimes(painted);
@@ -196,6 +193,7 @@ it("releases an invalid UI binding immediately", () => {
           valid() {
             return false;
           }
+          close() {}
           delete = dispose;
         },
       },
@@ -215,4 +213,65 @@ it("releases an invalid UI binding immediately", () => {
   expect(dispose).toHaveBeenCalledOnce();
   unmount();
   expect(dispose).toHaveBeenCalledOnce();
+});
+
+it("applies and clears reconnect on the same session that ticks and paints", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("ImageData", class {});
+  const draw = vi.fn();
+  const reconnecting = vi.fn();
+  const params = {
+    ref: { current: null },
+    clientLikeKind: "client",
+    workerRendering: true,
+    moduleRef: {
+      current: {
+        SessionUiBinding: class extends TestSessionUi {
+          reconnecting(visible: boolean, ...view: SessionReconnectView) {
+            reconnecting(visible, ...view);
+            this.frame = visible ? "reconnecting" : "media";
+          }
+        },
+      },
+    },
+    setupDoneRef: { current: true },
+    rendererPtrRef: { current: null },
+    canvasRef: {
+      current: {
+        width: 10,
+        height: 10,
+        getContext: () => ({ putImageData: draw }),
+      },
+    },
+    resizeTimeoutRef: { current: null },
+    showFps: false,
+  } as unknown as Parameters<typeof useAsciiRendererHandle>[0];
+  const view: SessionReconnectView = [
+    "ws://localhost",
+    "LOST / WebSocket",
+    "CUSTOM",
+    "WAITING",
+    "WAITING",
+    "connection closed",
+    2,
+    0,
+    0,
+    true,
+    true,
+    true,
+  ];
+  const { rerender } = renderHook(
+    ({ reconnect }: { reconnect: SessionReconnectView | undefined }) =>
+      useAsciiRendererHandle({ ...params, uiReconnect: reconnect }),
+    { initialProps: { reconnect: view as SessionReconnectView | undefined } },
+  );
+
+  act(() => vi.advanceTimersByTime(48));
+  expect(reconnecting).toHaveBeenCalledExactlyOnceWith(true, ...view);
+  expect(draw).toHaveBeenCalledTimes(1);
+
+  rerender({ reconnect: undefined });
+  act(() => vi.advanceTimersByTime(48));
+  expect(reconnecting).toHaveBeenLastCalledWith(false, ...view);
+  expect(draw).toHaveBeenCalledTimes(2);
 });

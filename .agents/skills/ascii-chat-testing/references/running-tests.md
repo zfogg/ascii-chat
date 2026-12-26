@@ -2,7 +2,7 @@
 
 ## Native Criterion
 
-macOS uses Homebrew LLVM and Criterion discovered through pkg-config; Linux uses Clang and distribution dependencies. Consult `.github/actions/install-deps/action.yml` and its scripts for maintained prerequisites. Criterion supports native Intel/ARM macOS and glibc Linux. Missing Criterion is an environment/configuration problem, not grounds to silently omit requested tests.
+macOS uses Homebrew LLVM and Criterion discovered through pkg-config; Linux uses Clang and distribution dependencies. Consult `.github/actions/install-deps/action.yml` and its scripts for maintained prerequisites. Criterion supports native Intel/ARM macOS, glibc Linux, and the repository's Arch WSL environment. On Windows, WSL is the preferred fast path for Linux-native Criterion tests. Missing Criterion is an environment/configuration problem, not grounds to silently omit requested tests.
 
 CMake flattens ordinary source paths and removes a trailing `_test`: `tests/unit/crypto/crypto_handshake_test.c` becomes `test_unit_crypto_crypto_handshake`. Explicit contracts use other names. Discover with `ctest --test-dir build -N -V` rather than guessing.
 
@@ -11,7 +11,7 @@ cmake --build build --target test_unit_crypto_crypto_handshake
 ctest --test-dir build -R '^test_unit_crypto_crypto_handshake$' --no-tests=error --output-on-failure
 # Replace case_name with an actual case. Criterion filters are globs; CTest -R is regex.
 TESTING=1 CRITERION_TEST=1 BUILD_DIR="$PWD/build" \
-  build/bin/test_unit_crypto_crypto_handshake --filter '*case_name*' --jobs 1 --verbose
+	build/bin/test_unit_crypto_crypto_handshake --filter '*case_name*' --jobs 1 --verbose
 ctest --test-dir build -L '^contract$' --no-tests=error --output-on-failure
 ```
 
@@ -19,9 +19,17 @@ CTest normally supplies `TESTING`, `CRITERION_TEST`, and `BUILD_DIR`; retain the
 
 CTest uses all available cores across executables; Criterion uses one worker per executable to avoid multiplying pools. Pytest batches reserve the detected core count and use xdist logical cores. Many legacy integration/contracts use `RUN_SERIAL` for shared resources. Inspect effective commands and fixture isolation before changing serialization.
 
-## Windows Docker
+## Windows: WSL first, Docker fallback
 
-Native Windows supports selected CTest library/standalone/Python checks, but Criterion is disabled. Use Linux test containers for Criterion and native Windows harnesses for Windows-specific claims.
+Use the repository's Arch WSL environment first for ordinary Linux-native C and Criterion work. It avoids container startup and filesystem/volume overhead and is the preferred development path on Windows. Keep the source in or access it from the WSL-visible worktree, reuse the main worktree's `.deps-cache/`, and use a dedicated build directory when needed:
+
+```powershell
+wsl.exe -d Arch -- bash -lc 'cmake --preset tests -B /tmp/ascii-chat-tests -DBUILD_WEB=OFF -DBUILD_TESTS=ON'
+wsl.exe -d Arch -- bash -lc 'cmake --build /tmp/ascii-chat-tests --target tests'
+wsl.exe -d Arch -- bash -lc 'ctest --test-dir /tmp/ascii-chat-tests --no-tests=error --output-on-failure --parallel'
+```
+
+Use native Windows for Windows-specific claims. Use Docker only when WSL is unavailable, when container isolation is intentional, or when matching a CI/container architecture is the purpose of the run. Docker does not replace native Windows coverage.
 
 ```powershell
 ./tests/scripts/run-docker-tests.ps1 unit
@@ -55,10 +63,10 @@ native binary, isolated environment, managed services, and PTY/ConPTY terminals.
 `build/Testing/python-*.xml` and reserves all cores while xdist runs.
 
 ```sh
-uv sync --project tests/ascii_chat_tests --frozen
-uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/unit
-uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python --ascii-chat-binary build/bin/ascii-chat --terminal-probe build/bin/test-terminal-pty --lifecycle-probe build/bin/test-client-like-lifecycle --media-capture-probe build/bin/test-media-capture-open
-uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/integration/cli/test_options.py --ascii-chat-binary build/bin/ascii-chat -k seek -n 0
+uv sync --frozen
+uv run --frozen python -m pytest tests/python/unit
+uv run --frozen python -m pytest tests/python/tests --ascii-chat-binary build/bin/ascii-chat --terminal-probe build/bin/test-terminal-pty --lifecycle-probe build/bin/test-client-like-lifecycle --media-capture-probe build/bin/test-media-capture-open
+uv run --frozen python -m pytest tests/python/tests/integration/cli/test_options.py --ascii-chat-binary build/bin/ascii-chat -k seek -n 0
 ctest --test-dir build -L '^python$' --no-tests=error --output-on-failure --parallel
 ```
 
@@ -72,16 +80,16 @@ work. Do not collect the entire legacy tree or run a migrated case twice.
 
 ```sh
 cmake --build build --target ascii-chat
-uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/integration/network --ascii-chat-binary build/bin/ascii-chat
-uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/integration/network/test_server_client_lifecycle.py --ascii-chat-binary build/bin/ascii-chat
-uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/integration/terminal_ui --ascii-chat-binary build/bin/ascii-chat
+uv run --frozen python -m pytest tests/python/tests/integration/network --ascii-chat-binary build/bin/ascii-chat
+uv run --frozen python -m pytest tests/python/tests/integration/network/test_server_client_lifecycle.py --ascii-chat-binary build/bin/ascii-chat
+uv run --frozen python -m pytest tests/python/tests/integration/terminal_ui --ascii-chat-binary build/bin/ascii-chat
 python tests/integration/network_terminal_backpressure.py \
-  --binary build/bin/ascii-chat --output build/backpressure
+	--binary build/bin/ascii-chat --output build/backpressure
 # Harness unit tests are separate from exercising real processes:
-uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/unit/test_receive_timing.py
+uv run --frozen python -m pytest tests/python/tests/unit/test_receive_timing.py
 ```
 
-On Windows pass the actual native `.exe` path; host Python cannot run a Linux Docker executable. `terminal_ui.py` requires pyte, ffmpeg, and pywinpty on Windows / pexpect on POSIX. tmux probes require tmux and a POSIX terminal. `os.fork`/PTY probes do not prove native Windows behavior; inspect `windows_console.py`, `tests/python/integration/resize/test_terminal_resize.py`, and other native harnesses for that surface. Audio scripts under `tests/audio/` have separate dependencies and may require hardware; inspect prerequisites individually.
+On Windows pass the actual native `.exe` path; host Python cannot run a Linux Docker executable. `terminal_ui.py` requires pyte, ffmpeg, and pywinpty on Windows / pexpect on POSIX. tmux probes require tmux and a POSIX terminal. `os.fork`/PTY probes do not prove native Windows behavior; inspect `windows_console.py`, `tests/python/tests/integration/resize/test_terminal_resize.py`, and other native harnesses for that surface. Audio scripts under `tests/audio/` have separate dependencies and may require hardware; inspect prerequisites individually.
 
 Prefer registered CTest wrappers for lifecycle, backpressure, terminal-resize, media capture, dependency paths and crypto logging. They supply fixture executable paths and timeout/skip/serialization properties. Some standalone targets are `EXCLUDE_FROM_ALL`; enabling tests does not necessarily build every fixture. Look up target dependencies in `tests/CMakeLists.txt` and build the required target rather than inventing compile/link commands. Preserve intentional skip semantics (for example media capture return code 77).
 

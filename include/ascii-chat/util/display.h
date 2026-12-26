@@ -1,9 +1,14 @@
+/**
+ * @weakgroup util
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file util/display.h
- * @brief 🖥️ Display Width and Terminal Centering Utilities
+ * @file
  * @ingroup util
+ * @brief 🖥️ Display Width and Terminal Centering Utilities
  *
  * Utilities for calculating display width of text with ANSI escape codes
  * and Unicode characters, plus helpers for centering text in terminals.
@@ -14,13 +19,18 @@
  * - Unicode display width (CJK, emoji, combining marks)
  */
 
+#include <ascii-chat/api.h>
 #include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Calculate the visible display width of text with ANSI escape codes
  *
- * Strips ANSI escape sequences and calculates the actual terminal display width.
- * Properly handles UTF-8 multi-byte characters and wide characters.
+ * Strips ANSI escape sequences and calculates the actual terminal display
+ * width. Properly handles UTF-8 multi-byte characters and wide characters.
  *
  * @param text Input text which may contain ANSI escape codes (must not be NULL)
  * @return Display width in terminal columns, or -1 on error
@@ -32,7 +42,7 @@
  *
  * @ingroup util
  */
-int display_width(const char *text);
+ASCIICHAT_API int display_width(const char *text);
 
 /**
  * @brief Calculate left padding needed to center text horizontally
@@ -42,7 +52,8 @@ int display_width(const char *text);
  *
  * @param text Text to center (may contain ANSI codes, must not be NULL)
  * @param terminal_width Total width available for centering (e.g., 80)
- * @return Number of spaces to print before text, or 0 if text is wider than terminal
+ * @return Number of spaces to print before text, or 0 if text is wider than
+ * terminal
  *
  * @par Example
  * @code
@@ -53,7 +64,8 @@ int display_width(const char *text);
  *
  * @ingroup util
  */
-int display_center_horizontal(const char *text, int terminal_width);
+ASCIICHAT_API int display_center_horizontal(const char *text,
+                                            int terminal_width);
 
 /**
  * @brief Calculate top padding needed to vertically center content
@@ -74,7 +86,8 @@ int display_center_horizontal(const char *text, int terminal_width);
  *
  * @ingroup util
  */
-int display_center_vertical(int content_height, int terminal_height);
+ASCIICHAT_API int display_center_vertical(int content_height,
+                                          int terminal_height);
 
 /**
  * @brief Calculate how many display lines text will consume when wrapped
@@ -103,4 +116,10 @@ int display_center_vertical(int content_height, int terminal_height);
  *
  * @ingroup util
  */
-int display_height(const char *text, int terminal_width);
+ASCIICHAT_API int display_height(const char *text, int terminal_width);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

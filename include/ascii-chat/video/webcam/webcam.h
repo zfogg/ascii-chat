@@ -10,16 +10,22 @@
  */
 
 /**
- * @brief This is the handoff point for webcam device info. Callers fill `index` before passing it on; consumers read the values during the operation and return ownership only where the member contract explicitly says they do.
- * @file os/webcam.h
- * @brief Operating system specific functionality (webcam capture, etc.)
+ * @file
  * @ingroup webcam
+ */
+
+/**
+ * @brief This is the handoff point for webcam device info. Callers fill `index`
+ * before passing it on; consumers read the values during the operation and
+ * return ownership only where the member contract explicitly says they do.
+ * @brief Operating system specific functionality (webcam capture, etc.)
  * @addtogroup webcam
  * @{
  *
- * This header provides a cross-platform webcam capture interface for ascii-chat.
- * The system abstracts platform-specific webcam APIs (Windows Media Foundation,
- * Linux V4L2, macOS AVFoundation) behind a unified interface for video frame capture.
+ * This header provides a cross-platform webcam capture interface for
+ * ascii-chat. The system abstracts platform-specific webcam APIs (Windows Media
+ * Foundation, Linux V4L2, macOS AVFoundation) behind a unified interface for
+ * video frame capture.
  *
  * CORE FEATURES:
  * ==============
@@ -61,8 +67,13 @@
  * @date August 2025
  */
 
-#include <stdint.h>
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* ============================================================================
  * Device Information
@@ -81,18 +92,20 @@
  * Contains information about an available webcam device. Used by device
  * enumeration functions to return a list of available devices.
  *
- * @note Device index corresponds to the device_index parameter in webcam_init_context().
+ * @note Device index corresponds to the device_index parameter in
+ * webcam_init_context().
  *
  * @ingroup webcam
  */
 typedef struct {
-  unsigned int index;                ///< Device index (use with webcam_init_context)
+  unsigned int index; ///< Device index (use with webcam_init_context)
   char name[WEBCAM_DEVICE_NAME_MAX]; ///< Human-readable device name
 } webcam_device_info_t;
 
 /**
  * @brief Enumerate available webcam devices
- * @param devices Output pointer to array of device info structures (must not be NULL)
+ * @param devices Output pointer to array of device info structures (must not be
+ * NULL)
  * @param count Output pointer to number of devices found (must not be NULL)
  * @return ASCIICHAT_OK on success, error code on failure
  *
@@ -118,7 +131,8 @@ typedef struct {
  *
  * @ingroup webcam
  */
-asciichat_error_t webcam_list_devices(webcam_device_info_t **devices, unsigned int *count);
+ASCIICHAT_API asciichat_error_t
+webcam_list_devices(webcam_device_info_t **devices, unsigned int *count);
 
 /**
  * @brief Free device list returned by webcam_list_devices()
@@ -129,7 +143,7 @@ asciichat_error_t webcam_list_devices(webcam_device_info_t **devices, unsigned i
  *
  * @ingroup webcam
  */
-void webcam_free_device_list(webcam_device_info_t *devices);
+ASCIICHAT_API void webcam_free_device_list(webcam_device_info_t *devices);
 
 /** @} */
 
@@ -169,7 +183,7 @@ typedef struct webcam_context_t webcam_context_t;
  *
  * @ingroup webcam
  */
-void webcam_print_init_error_help(asciichat_error_t error_code);
+ASCIICHAT_API void webcam_print_init_error_help(asciichat_error_t error_code);
 
 /** @} */
 
@@ -198,7 +212,8 @@ void webcam_print_init_error_help(asciichat_error_t error_code);
  *
  * @ingroup webcam
  */
-asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int device_index);
+ASCIICHAT_API asciichat_error_t
+webcam_init_context(webcam_context_t **ctx, unsigned short int device_index);
 
 /**
  * @brief Clean up webcam context and release resources
@@ -212,7 +227,7 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int
  *
  * @ingroup webcam
  */
-void webcam_cleanup_context(webcam_context_t *ctx);
+ASCIICHAT_API void webcam_cleanup_context(webcam_context_t *ctx);
 
 /**
  * @brief Flush/interrupt pending read operations on webcam context
@@ -222,7 +237,7 @@ void webcam_cleanup_context(webcam_context_t *ctx);
  *
  * @ingroup webcam
  */
-void webcam_flush_context(webcam_context_t *ctx);
+ASCIICHAT_API void webcam_flush_context(webcam_context_t *ctx);
 
 /**
  * @brief Capture a frame from webcam context
@@ -234,36 +249,42 @@ void webcam_flush_context(webcam_context_t *ctx);
  * The image is automatically converted from native webcam format to RGB.
  *
  * @note Returns NULL on error (device disconnected, I/O error, etc.).
- * @note Image structure is allocated internally and must NOT be freed by caller.
- * @note Subsequent calls reuse the same buffer (frame overwrites previous frame).
+ * @note Image structure is allocated internally and must NOT be freed by
+ * caller.
+ * @note Subsequent calls reuse the same buffer (frame overwrites previous
+ * frame).
  * @note Frame rate is limited by webcam hardware and format negotiation.
  *
  * @ingroup webcam
  */
-image_t *webcam_read_context(webcam_context_t *ctx);
+ASCIICHAT_API image_t *webcam_read_context(webcam_context_t *ctx);
 
+#if defined(__linux__) || defined(__EMSCRIPTEN__)
 /**
  * @brief Get the most recent frame from async camera thread (non-blocking)
  * @param ctx Webcam context (must not be NULL)
  * @return Pointer to captured image, or NULL if no frame available yet
  *
- * Retrieves the most recent frame from the background camera thread without blocking.
- * Returns an image_t structure containing the latest frame data in RGB format,
- * or NULL if the async thread hasn't yet captured a frame.
+ * Retrieves the most recent frame from the background camera thread without
+ * blocking. Returns an image_t structure containing the latest frame data in
+ * RGB format, or NULL if the async thread hasn't yet captured a frame.
  *
- * This function is used with async camera initialization to decouple slow camera I/O
- * from the render loop. The background thread continuously captures frames at the
- * camera's native frame rate, and this function retrieves the latest available frame
- * on demand without waiting.
+ * This function is used with async camera initialization to decouple slow
+ * camera I/O from the render loop. The background thread continuously captures
+ * frames at the camera's native frame rate, and this function retrieves the
+ * latest available frame on demand without waiting.
  *
- * @note Returns NULL if no frame has been captured yet by the background thread.
+ * @note Returns NULL if no frame has been captured yet by the background
+ * thread.
  * @note The caller takes ownership of the returned frame and must NOT free it.
  * @note Subsequent calls may return NULL if no new frame is available.
- * @note Only valid after webcam_init_context() has started the background thread.
+ * @note Only valid after webcam_init_context() has started the background
+ * thread.
  *
  * @ingroup webcam
  */
-image_t *webcam_read_async(webcam_context_t *ctx);
+ASCIICHAT_API image_t *webcam_read_async(webcam_context_t *ctx);
+#endif
 
 /**
  * @brief Get webcam frame dimensions
@@ -281,9 +302,14 @@ image_t *webcam_read_async(webcam_context_t *ctx);
  *
  * @ingroup webcam
  */
-asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *height);
+ASCIICHAT_API asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx,
+                                                      int *width, int *height);
 
 /** Return the negotiated capture rate, or 0 when unavailable. */
-double webcam_get_fps(webcam_context_t *ctx);
+ASCIICHAT_API double webcam_get_fps(webcam_context_t *ctx);
 
 /** @} */
+
+#ifdef __cplusplus
+}
+#endif

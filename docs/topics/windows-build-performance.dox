@@ -90,10 +90,10 @@
  * native launchers, so their timing combines cache hits and launcher savings.
  *
  * The C/C++ PCH regression and Windows export tests can be run separately from
- * Criterion:
+ * Catch2:
  *
  * ```powershell
- * uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/cmake/test_ccache_pch.py
- * uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/cmake/test_windows_exports.py
+ * uv run --frozen python -m pytest tests/python/tests/cmake/test_ccache_pch.py
+ * uv run --frozen python -m pytest tests/python/tests/cmake/test_windows_exports.py
  * ```
  */

@@ -1,26 +1,30 @@
 /**
- * @file levenshtein.c
+ * @file
+ * @ingroup options
  * @brief Levenshtein distance algorithm for fuzzy string matching
  *
  * MIT licensed.
  * Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>
  * From: https://github.com/wooorm/levenshtein.c
  *
- * Modified for ascii-chat to use project memory macros and UTF-8 character support.
+ * Modified for ascii-chat to use project memory macros and UTF-8 character
+ * support.
  */
 
-#include <string.h>
-#include <stdlib.h>
-#include <stdint.h>
+#include <ascii-chat/common.h>
 #include <ascii-chat/options/levenshtein.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/common.h>
 #include <defer.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Returns a size_t, depicting the difference between `a` and `b`.
-// See <https://en.wikipedia.org/wiki/Levenshtein_distance> for more information.
-// Works with UTF-8 strings by comparing codepoints instead of bytes.
-size_t levenshtein_n(const char *a, const size_t length, const char *b, const size_t bLength) {
+// See <https://en.wikipedia.org/wiki/Levenshtein_distance> for more
+// information. Works with UTF-8 strings by comparing codepoints instead of
+// bytes.
+size_t asciichat_levenshtein_n(const char *a, const size_t length,
+                               const char *b, const size_t bLength) {
   // Shortcut optimizations / degenerate cases.
   if (a == b) {
     return 0;
@@ -61,7 +65,8 @@ size_t levenshtein_n(const char *a, const size_t length, const char *b, const si
       bDistance = code == a[index] ? distance : distance + 1;
       distance = cache[index];
 
-      cache[index] = result = distance > result      ? bDistance > result ? result + 1 : bDistance
+      cache[index] = result = distance > result
+                                  ? bDistance > result ? result + 1 : bDistance
                               : bDistance > distance ? distance + 1
                                                      : bDistance;
     }
@@ -72,7 +77,7 @@ size_t levenshtein_n(const char *a, const size_t length, const char *b, const si
   return result;
 }
 
-size_t levenshtein(const char *a, const char *b) {
+size_t asciichat_levenshtein(const char *a, const char *b) {
   if (!a || !b) {
     return SIZE_MAX;
   }
@@ -93,8 +98,10 @@ size_t levenshtein(const char *a, const char *b) {
     return char_count_a;
   }
 
-  SAFE_MALLOC_DEFER_FREE(codepoints_a, char_count_a * sizeof(uint32_t), uint32_t *);
-  SAFE_MALLOC_DEFER_FREE(codepoints_b, char_count_b * sizeof(uint32_t), uint32_t *);
+  size_t codepoints_a_size = char_count_a * sizeof(uint32_t);
+  size_t codepoints_b_size = char_count_b * sizeof(uint32_t);
+  SAFE_MALLOC_DEFER_FREE(codepoints_a, codepoints_a_size, uint32_t *);
+  SAFE_MALLOC_DEFER_FREE(codepoints_b, codepoints_b_size, uint32_t *);
 
   if (!codepoints_a || !codepoints_b) {
     return SIZE_MAX;
@@ -129,15 +136,18 @@ size_t levenshtein(const char *a, const char *b) {
       size_t b_distance = (a_code == b_code) ? distance : distance + 1;
       distance = cache[a_idx];
 
-      cache[a_idx] = result = (distance > result) ? ((b_distance > result) ? result + 1 : b_distance)
-                                                  : ((b_distance > distance) ? distance + 1 : b_distance);
+      cache[a_idx] = result =
+          (distance > result)
+              ? ((b_distance > result) ? result + 1 : b_distance)
+              : ((b_distance > distance) ? distance + 1 : b_distance);
     }
   }
 
   return result;
 }
 
-const char *levenshtein_find_similar(const char *unknown, const char *const *candidates) {
+const char *asciichat_levenshtein_find_similar(const char *unknown,
+                                               const char *const *candidates) {
   if (!unknown || !candidates) {
     return NULL;
   }
@@ -146,7 +156,7 @@ const char *levenshtein_find_similar(const char *unknown, const char *const *can
   size_t best_distance = SIZE_MAX;
 
   for (int i = 0; candidates[i] != NULL; i++) {
-    size_t dist = levenshtein(unknown, candidates[i]);
+    size_t dist = asciichat_levenshtein(unknown, candidates[i]);
     if (dist < best_distance) {
       best_distance = dist;
       best_match = candidates[i];

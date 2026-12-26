@@ -1,7 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file session/h265/client.h
+ * @file
+ * @ingroup session
  * @brief Client-side H.265 media capture and encoding pipeline
  *
  * The client encodes media from various sources into H.265 and sends
@@ -9,7 +15,8 @@
  *
  * - Test pattern: Procedurally generated color grids
  * - File: Local video files (MP4, MKV, AVI, etc.) via FFmpeg
- * - URL: Remote streams (HTTP, RTSP, HLS, DASH, YouTube, etc.) via FFmpeg + yt-dlp
+ * - URL: Remote streams (HTTP, RTSP, HLS, DASH, YouTube, etc.) via FFmpeg +
+ * yt-dlp
  * - Webcam: Live camera input via PortAudio/libwebsockets
  *
  * Each media source is decoded to RGBA, then:
@@ -19,8 +26,12 @@
  */
 
 #include <ascii-chat/asciichat_errno.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct h265_client_context h265_client_context_t;
 typedef struct h265_client_encoder h265_client_encoder_t;
@@ -43,7 +54,8 @@ typedef enum {
  * @param height Initial frame height (characters)
  * @return Context handle, or NULL on error
  */
-h265_client_context_t *h265_client_context_create(uint16_t width, uint16_t height);
+h265_client_context_t *h265_client_context_create(uint16_t width,
+                                                  uint16_t height);
 
 /**
  * Destroy the client context and encoder
@@ -63,11 +75,13 @@ void h265_client_context_destroy(h265_client_context_t *ctx);
  *
  * Examples:
  *   h265_client_init_media_source(ctx, H265_SOURCE_FILE, "/path/to/video.mp4")
- *   h265_client_init_media_source(ctx, H265_SOURCE_URL, "https://www.youtube.com/watch?v=...")
- *   h265_client_init_media_source(ctx, H265_SOURCE_WEBCAM, "/dev/video0")
- *   h265_client_init_media_source(ctx, H265_SOURCE_TEST_PATTERN, NULL)
+ *   h265_client_init_media_source(ctx, H265_SOURCE_URL,
+ * "https://www.youtube.com/watch?v=...") h265_client_init_media_source(ctx,
+ * H265_SOURCE_WEBCAM, "/dev/video0") h265_client_init_media_source(ctx,
+ * H265_SOURCE_TEST_PATTERN, NULL)
  */
-asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx, h265_media_source_t source_type,
+asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx,
+                                                h265_media_source_t source_type,
                                                 const char *source_location);
 
 /**
@@ -83,7 +97,9 @@ asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx, h265
  *   [flags: u8][width: u16][height: u16][x265_data...]
  * as defined in h265_encoder
  */
-asciichat_error_t h265_client_capture_and_encode(h265_client_context_t *ctx, uint8_t *output_buf, size_t *output_size);
+asciichat_error_t h265_client_capture_and_encode(h265_client_context_t *ctx,
+                                                 uint8_t *output_buf,
+                                                 size_t *output_size);
 
 /**
  * Request a keyframe on the next encode
@@ -101,5 +117,11 @@ void h265_client_request_keyframe(h265_client_context_t *ctx);
  * @param keyframes Output: total keyframes encoded
  * @param avg_bitrate Output: average bitrate in bits per second
  */
-void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames, uint64_t *keyframes,
-                           uint32_t *avg_bitrate);
+void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames,
+                           uint64_t *keyframes, uint32_t *avg_bitrate);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

@@ -13,8 +13,8 @@ export default function TroubleshootingSection() {
             Connection Refused
           </Heading>
           <p className="text-gray-300 text-sm">
-            Ensure server is running and port is accessible. Check firewall
-            settings. If behind corporate proxy, enable TURN.
+            Ensure server is running and port is accessible. Check firewall settings. If behind corporate proxy, enable
+            TURN.
           </p>
         </div>
         <div className="card-standard accent-yellow">
@@ -22,9 +22,8 @@ export default function TroubleshootingSection() {
             Authentication Failed
           </Heading>
           <p className="text-gray-300 text-sm">
-            Verify password or server key matches. For SSH key auth, ensure
-            public key is in server's authorized_keys or GitHub account is
-            correct.
+            Verify password or server key matches. For SSH key auth, ensure public key is in server's authorized_keys or
+            GitHub account is correct.
           </p>
         </div>
         <div className="card-standard accent-cyan">
@@ -32,10 +31,9 @@ export default function TroubleshootingSection() {
             Slow Connection
           </Heading>
           <p className="text-gray-300 text-sm">
-            Reduce frame rate: <code className="code-inline">--fps 20</code>.
-            Disable audio:
-            <code className="code-inline">--no-audio</code>. Enable lower color
-            mode: <code className="code-inline">--color-mode 16</code>.
+            Reduce frame rate: <code className="code-inline">--fps 20</code>. Disable audio:
+            <code className="code-inline">--no-audio</code>. Enable lower color mode:{" "}
+            <code className="code-inline">--color-mode 16</code>.
           </p>
         </div>
         <div className="card-standard accent-purple">
@@ -43,9 +41,8 @@ export default function TroubleshootingSection() {
             TURN Relay Only
           </Heading>
           <p className="text-gray-300 text-sm">
-            If connection quality is poor, you're likely on TURN relay (highest
-            latency). Typical on corporate networks. Try: enable UPnP on your
-            router, or use the same physical network.
+            If connection quality is poor, you're likely on TURN relay (highest latency). Typical on corporate networks.
+            Try: enable UPnP on your router, or use the same physical network.
           </p>
         </div>
       </div>

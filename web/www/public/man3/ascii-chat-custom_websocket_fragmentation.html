@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_websocket_fragmentation(3)</title>
   </head>
@@ -66,8 +66,7 @@
       <section class="Sh">
         <h1 class="Sh" id="WebSocket_Fragmentation_Crash_Analysis">
           <a class="permalink" href="#WebSocket_Fragmentation_Crash_Analysis"
-            >WebSocket Fragmentation Crash Analysis</a
-          >
+          >WebSocket Fragmentation Crash Analysis</a>
         </h1>
         <p class="Pp">
           <b>Issue</b>: SIGABRT crash during multi-fragment WebSocket
@@ -77,8 +76,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Reproduction_Steps">
             <a class="permalink" href="#Reproduction_Steps"
-              >Reproduction Steps</a
-            >
+            >Reproduction Steps</a>
           </h2>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -129,8 +127,7 @@ lws_write() for Fragment 2       (Fails assertion)</pre>
         <section class="Ss">
           <h2 class="Ss" id="Key_Evidence_from_Logs">
             <a class="permalink" href="#Key_Evidence_from_Logs"
-              >Key Evidence from Logs</a
-            >
+            >Key Evidence from Logs</a>
           </h2>
           <p class="Pp"><b>Fragment 1 Success</b>:</p>
           <p class="Pp"></p>
@@ -175,14 +172,13 @@ lws_write() for Fragment 2       (Fails assertion)</pre>
         <section class="Ss">
           <h2 class="Ss" id="Investigation_Notes">
             <a class="permalink" href="#Investigation_Notes"
-              >Investigation Notes</a
-            >
+            >Investigation Notes</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
               The websocket_send() function in
-              <b>lib/network/websocket/transport.c</b
-              ><b> manages fragmentation</b>
+              <b>lib/network/websocket/transport.c</b><b>
+                manages fragmentation</b>
             </li>
             <li>Each fragment is sent via lws_write() with different flags:</li>
           </ul>
@@ -210,8 +206,7 @@ lws_write() for Fragment 2       (Fails assertion)</pre>
             <dd>
               Review
               <b>lib/network/websocket/transport.c</b>:websocket_send()<b>
-                fragmentation logic</b
-              >
+                fragmentation logic</b>
             </dd>
             <dt>2.</dt>
             <dd>Check libwebsockets version and API compliance</dd>

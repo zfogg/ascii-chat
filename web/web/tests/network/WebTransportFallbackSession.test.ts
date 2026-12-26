@@ -1,21 +1,14 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const mock = vi.hoisted(() => ({
-  primaryOptions: null as any,
+  primaryOptions: null as unknown,
   primaryConnect: vi.fn(),
   primaryDisconnect: vi.fn(),
-  fallbackOptions: null as any,
+  fallbackOptions: null as unknown,
   fallbackConnect: vi.fn(),
   fallbackDisconnect: vi.fn(),
 }));
-vi.mock("../../src/network/WebTransportClientSession", () => ({
+vi.mock("ascii-chat/network/WebTransportClientSession", () => ({
   WebTransportClientSession: class {
     transportType = "webtransport";
     constructor(options: unknown) {
@@ -34,7 +27,7 @@ vi.mock("../../src/network/WebTransportClientSession", () => ({
     }
   },
 }));
-vi.mock("../../src/network/ClientConnection", () => ({
+vi.mock("ascii-chat/network/ClientConnection", () => ({
   ClientConnection: class {
     transportType = "websocket";
     constructor(options: unknown) {
@@ -53,7 +46,7 @@ vi.mock("../../src/network/ClientConnection", () => ({
     }
   },
 }));
-import { WebTransportFallbackSession } from "../../src/network/WebTransportFallbackSession";
+import { WebTransportFallbackSession } from "ascii-chat/network/WebTransportFallbackSession";
 
 const options = {
   serverUrl: "https://server.example/acip",
@@ -128,7 +121,7 @@ describe("WebTransport fallback", () => {
       100,
     );
     const connecting = session.connect();
-    mock.primaryOptions.onTransportReady();
+    (mock.primaryOptions as { onTransportReady(): void }).onTransportReady();
     await vi.advanceTimersByTimeAsync(200);
     expect(mock.fallbackConnect).not.toHaveBeenCalled();
     session.disconnect();

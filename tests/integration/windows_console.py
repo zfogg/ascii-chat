@@ -3,7 +3,18 @@
 # Apply the shared test policy before importing helpers or starting native children.
 from pathlib import Path as _TestPath
 import sys as _test_sys
-_test_sys.path.insert(0, str(next(p for p in _TestPath(__file__).resolve().parents if (p / "tests" / "_environment.py").is_file()) / "tests"))
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
 import _environment  # noqa: F401
 from ascii_chat_tests.process import hidden_console_options
 
@@ -22,11 +33,22 @@ class Coord(c.Structure):
 
 
 class Rect(c.Structure):
-    _fields_ = [("Left", c.c_short), ("Top", c.c_short), ("Right", c.c_short), ("Bottom", c.c_short)]
+    _fields_ = [
+        ("Left", c.c_short),
+        ("Top", c.c_short),
+        ("Right", c.c_short),
+        ("Bottom", c.c_short),
+    ]
 
 
 class BufferInfo(c.Structure):
-    _fields_ = [("size", Coord), ("cursor", Coord), ("attributes", w.WORD), ("window", Rect), ("maximum", Coord)]
+    _fields_ = [
+        ("size", Coord),
+        ("cursor", Coord),
+        ("attributes", w.WORD),
+        ("window", Rect),
+        ("maximum", Coord),
+    ]
 
 
 class Cell(c.Structure):
@@ -34,8 +56,14 @@ class Cell(c.Structure):
 
 
 class Key(c.Structure):
-    _fields_ = [("down", w.BOOL), ("repeat", w.WORD), ("virtual", w.WORD),
-                ("scan", w.WORD), ("character", c.c_wchar), ("controls", w.DWORD)]
+    _fields_ = [
+        ("down", w.BOOL),
+        ("repeat", w.WORD),
+        ("virtual", w.WORD),
+        ("scan", w.WORD),
+        ("character", c.c_wchar),
+        ("controls", w.DWORD),
+    ]
 
 
 class Event(c.Structure):
@@ -45,12 +73,34 @@ class Event(c.Structure):
 class WindowsConsole:
     def __init__(self, argv, rows=20, cols=60):
         self.kernel = c.windll.kernel32
-        self.kernel.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p, w.DWORD, w.DWORD, w.HANDLE]
+        self.kernel.CreateFileW.argtypes = [
+            w.LPCWSTR,
+            w.DWORD,
+            w.DWORD,
+            c.c_void_p,
+            w.DWORD,
+            w.DWORD,
+            w.HANDLE,
+        ]
         self.kernel.CreateFileW.restype = w.HANDLE
         self.kernel.CloseHandle.argtypes = [w.HANDLE]
-        self.kernel.GetConsoleScreenBufferInfo.argtypes = [w.HANDLE, c.POINTER(BufferInfo)]
-        self.kernel.ReadConsoleOutputW.argtypes = [w.HANDLE, c.POINTER(Cell), Coord, Coord, c.POINTER(Rect)]
-        self.kernel.WriteConsoleInputW.argtypes = [w.HANDLE, c.POINTER(Event), w.DWORD, c.POINTER(w.DWORD)]
+        self.kernel.GetConsoleScreenBufferInfo.argtypes = [
+            w.HANDLE,
+            c.POINTER(BufferInfo),
+        ]
+        self.kernel.ReadConsoleOutputW.argtypes = [
+            w.HANDLE,
+            c.POINTER(Cell),
+            Coord,
+            Coord,
+            c.POINTER(Rect),
+        ]
+        self.kernel.WriteConsoleInputW.argtypes = [
+            w.HANDLE,
+            c.POINTER(Event),
+            w.DWORD,
+            c.POINTER(w.DWORD),
+        ]
         self.kernel.SetConsoleScreenBufferSize.argtypes = [w.HANDLE, Coord]
         self.kernel.SetConsoleWindowInfo.argtypes = [w.HANDLE, w.BOOL, c.POINTER(Rect)]
         self.screen = CaptureScreen(cols, rows)
@@ -74,7 +124,9 @@ class WindowsConsole:
         try:
             info = BufferInfo()
             assert self.kernel.GetConsoleScreenBufferInfo(handle, c.byref(info))
-            assert self.kernel.SetConsoleScreenBufferSize(handle, Coord(max(cols, info.size.X), max(rows, info.size.Y)))
+            assert self.kernel.SetConsoleScreenBufferSize(
+                handle, Coord(max(cols, info.size.X), max(rows, info.size.Y))
+            )
             rect = Rect(0, 0, cols - 1, rows - 1)
             assert self.kernel.SetConsoleWindowInfo(handle, True, c.byref(rect))
         except BaseException:
@@ -97,20 +149,44 @@ class WindowsConsole:
         try:
             info = BufferInfo()
             assert self.kernel.GetConsoleScreenBufferInfo(handle, c.byref(info))
-            self.cursor = (info.cursor.X - info.window.Left, info.cursor.Y - info.window.Top)
+            self.cursor = (
+                info.cursor.X - info.window.Left,
+                info.cursor.Y - info.window.Top,
+            )
             cols = info.window.Right - info.window.Left + 1
             rows = info.window.Bottom - info.window.Top + 1
             cells = (Cell * (cols * rows))()
             rect = info.window
-            assert self.kernel.ReadConsoleOutputW(handle, cells, Coord(cols, rows), Coord(0, 0), c.byref(rect))
+            assert self.kernel.ReadConsoleOutputW(
+                handle, cells, Coord(cols, rows), Coord(0, 0), c.byref(rect)
+            )
             self.screen.resize(rows, cols)
-            colors = ["black", "blue", "green", "cyan", "red", "magenta", "brown", "white",
-                      "brightblack", "brightblue", "brightgreen", "brightcyan", "brightred", "brightmagenta", "brightyellow", "brightwhite"]
+            colors = [
+                "black",
+                "blue",
+                "green",
+                "cyan",
+                "red",
+                "magenta",
+                "brown",
+                "white",
+                "brightblack",
+                "brightblue",
+                "brightgreen",
+                "brightcyan",
+                "brightred",
+                "brightmagenta",
+                "brightyellow",
+                "brightwhite",
+            ]
             for y in range(rows):
                 for x in range(cols):
                     cell = cells[y * cols + x]
-                    self.screen.buffer[y][x] = Char(cell.character or " ", fg=colors[cell.attributes & 15],
-                                                     bg=colors[(cell.attributes >> 4) & 15])
+                    self.screen.buffer[y][x] = Char(
+                        cell.character or " ",
+                        fg=colors[cell.attributes & 15],
+                        bg=colors[(cell.attributes >> 4) & 15],
+                    )
             text = "\n".join(self.screen.display)
             self.raw.append(text)
             return text
@@ -119,7 +195,13 @@ class WindowsConsole:
 
     def read_text(self):
         """Read visible text without allocating a styled Python object per cell."""
-        self.kernel.ReadConsoleOutputCharacterW.argtypes = [w.HANDLE, w.LPWSTR, w.DWORD, Coord, c.POINTER(w.DWORD)]
+        self.kernel.ReadConsoleOutputCharacterW.argtypes = [
+            w.HANDLE,
+            w.LPWSTR,
+            w.DWORD,
+            Coord,
+            c.POINTER(w.DWORD),
+        ]
         handle = self._open("CONOUT$")
         try:
             info = BufferInfo()
@@ -127,8 +209,10 @@ class WindowsConsole:
             count = info.size.X * (info.window.Bottom - info.window.Top + 1)
             text = c.create_unicode_buffer(count + 1)
             read = w.DWORD()
-            assert self.kernel.ReadConsoleOutputCharacterW(handle, text, count, Coord(0, info.window.Top), c.byref(read))
-            return text[:read.value]
+            assert self.kernel.ReadConsoleOutputCharacterW(
+                handle, text, count, Coord(0, info.window.Top), c.byref(read)
+            )
+            return text[: read.value]
         finally:
             self.kernel.CloseHandle(handle)
 
@@ -146,11 +230,15 @@ class WindowsConsole:
             units = text.encode("utf-16le")
             events = (Event * (len(units) // 2))()
             for i in range(len(events)):
-                ch = int.from_bytes(units[2 * i:2 * i + 2], "little")
+                ch = int.from_bytes(units[2 * i : 2 * i + 2], "little")
                 virtual = {13: 13, 27: 27, 3: 67}.get(ch, 0)
-                events[i] = Event(1, 0, Key(True, 1, virtual, 0, chr(ch), 8 if ch == 3 else 0))
+                events[i] = Event(
+                    1, 0, Key(True, 1, virtual, 0, chr(ch), 8 if ch == 3 else 0)
+                )
             written = w.DWORD()
-            assert self.kernel.WriteConsoleInputW(handle, events, len(events), c.byref(written))
+            assert self.kernel.WriteConsoleInputW(
+                handle, events, len(events), c.byref(written)
+            )
             assert written.value == len(events)
         finally:
             self.kernel.CloseHandle(handle)

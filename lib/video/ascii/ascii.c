@@ -1,45 +1,52 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
-#include <ascii-chat/video/ascii/render.h>
+#include <ascii-chat/video/ascii/render/render.h>
 /**
- * @file video/ascii.c
+ * @file
  * @ingroup video
- * @brief 🖼️ Image-to-ASCII conversion with SIMD acceleration, color matching, and terminal optimization
+ * @brief 🖼️ Image-to-ASCII conversion with SIMD acceleration, color matching,
+ * and terminal optimization
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/too_small.h>
 
 #include <ascii-chat/ui/frame_buffer.h>
+#include <ascii-chat/util/utf8.h>
+#include <math.h>
+#include <stdckdint.h>
 #include <stdint.h>
-#include <sys/types.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <ascii-chat/util/utf8.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <time.h>
-#include <math.h>
 
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
-#include <libplatform/terminal.h>
 
-#include <ascii-chat/video/ascii/ascii.h>
+#include "resize.h"
 #include <ascii-chat/common.h>
-#include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/util/aspect_ratio.h>
 #include <ascii-chat/util/overflow.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/video/webcam/webcam.h>
-#include <ascii-chat/options/options.h>
+#include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/ascii/common.h>
-#include <ascii-chat/video/ascii/scalar/halfblock.h>
 #include <ascii-chat/video/ascii/scalar/background.h>
 #include <ascii-chat/video/ascii/scalar/foreground.h>
+#include <ascii-chat/video/ascii/scalar/halfblock.h>
+#include <ascii-chat/video/rgba/color_filter.h>
+#include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/video/webcam/webcam.h>
+#include <options/options.h>
 
 /* ============================================================================
  * ASCII Art Video Processing
@@ -56,18 +63,17 @@
 /* Nested resize calls occur during compositing; retain a small thread-local
  * pool so the render loop never enters tracked allocation. */
 #define ASCII_RESIZE_WORKSPACE_POOL_SIZE 4
-static _Thread_local int g_resize_columns_workspace[ASCII_RESIZE_WORKSPACE_POOL_SIZE][IMAGE_MAX_WIDTH];
+static _Thread_local int
+    g_resize_columns_workspace[ASCII_RESIZE_WORKSPACE_POOL_SIZE]
+                              [IMAGE_MAX_WIDTH];
 static _Thread_local unsigned g_resize_workspace_depth;
 
-static void image_resize_cover(const image_t *source, image_t *dest, ssize_t viewport_width, ssize_t viewport_height) {
-  if (!source || !dest || source->w <= 0 || source->h <= 0 || dest->w <= 0 || dest->h <= 0 || viewport_width <= 0 ||
-      viewport_height <= 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "invalid image or viewport dimensions");
-    return;
-  }
-
+static void image_resize_cover(const image_t *source, image_t *dest,
+                               ssize_t viewport_width,
+                               ssize_t viewport_height) {
   const double source_aspect = (double)source->w / (double)source->h;
-  const double viewport_aspect = (double)viewport_width / ((double)viewport_height * 2.0);
+  const double viewport_aspect =
+      (double)viewport_width / ((double)viewport_height * 2.0);
   int crop_width = source->w;
   int crop_height = source->h;
   int crop_x = 0;
@@ -86,43 +92,72 @@ static void image_resize_cover(const image_t *source, image_t *dest, ssize_t vie
   }
 
   // Horizontal source coordinates are identical for every destination row.
-  unsigned workspace_index = g_resize_workspace_depth++ % ASCII_RESIZE_WORKSPACE_POOL_SIZE;
+  unsigned workspace_index =
+      g_resize_workspace_depth++ % ASCII_RESIZE_WORKSPACE_POOL_SIZE;
   int *source_columns = g_resize_columns_workspace[workspace_index];
-  for (int x = 0; x < dest->w; ++x)
-    source_columns[x] = crop_x + (int)(((int64_t)x * crop_width) / dest->w);
-  int previous_source_y = -1;
-  for (int y = 0; y < dest->h; y++) {
-    int source_y = crop_y + (int)(((int64_t)y * crop_height) / dest->h);
-    rgb_pixel_t *dest_row = dest->pixels + ((size_t)y * (size_t)dest->w);
-    if (source_y == previous_source_y) {
-      memcpy(dest_row, dest_row - dest->w, (size_t)dest->w * sizeof(*dest_row));
-      continue;
+  for (int left = 0; left < dest->w;) {
+    int columns = dest->w - left;
+    if (columns > IMAGE_MAX_WIDTH)
+      columns = IMAGE_MAX_WIDTH;
+    for (int x = 0; x < columns; ++x)
+      source_columns[x] =
+          crop_x + (int)(((int64_t)(left + x) * crop_width) / dest->w);
+    int previous_source_y = -1;
+    for (int y = 0; y < dest->h; y++) {
+      int source_y = crop_y + (int)(((int64_t)y * crop_height) / dest->h);
+      rgb_pixel_t *dest_row = dest->pixels + (size_t)y * dest->w + left;
+      if (source_y == previous_source_y) {
+        memcpy(dest_row, dest_row - dest->w,
+               (size_t)columns * sizeof(*dest_row));
+        continue;
+      }
+      previous_source_y = source_y;
+      const rgb_pixel_t *source_row =
+          source->pixels + (size_t)source_y * source->w;
+      for (int x = 0; x < columns; x++)
+        dest_row[x] = source_row[source_columns[x]];
     }
-    previous_source_y = source_y;
-    const rgb_pixel_t *source_row = source->pixels + ((size_t)source_y * (size_t)source->w);
-    for (int x = 0; x < dest->w; x++) {
-      dest_row[x] = source_row[source_columns[x]];
-    }
+    left += columns;
   }
   --g_resize_workspace_depth;
 }
 
 // Fit the complete source into the physical viewport, leaving black bars.
 // Half-block sampling doubles the destination height without changing geometry.
-static void image_resize_contain(const image_t *source, image_t *dest, ssize_t columns, ssize_t rows) {
+static void image_resize_contain(const image_t *source, image_t *dest,
+                                 ssize_t columns, ssize_t rows) {
   ssize_t fitted_columns, fitted_rows;
-  aspect_ratio(source->w, source->h, columns, rows, false, &fitted_columns, &fitted_rows);
-  int width = (int)(fitted_columns * dest->w / columns);
-  int height = (int)(fitted_rows * dest->h / rows);
+  aspect_ratio(source->w, source->h, columns, rows, false, &fitted_columns,
+               &fitted_rows);
+  int width = (int)((int64_t)fitted_columns * dest->w / columns);
+  int height = (int)((int64_t)fitted_rows * dest->h / rows);
   int left = (dest->w - width) / 2;
   int top = (dest->h - height) / 2;
   for (int y = 0; y < height; ++y) {
     int source_y = (int)((int64_t)y * source->h / height);
+    const rgb_pixel_t *source_row =
+        source->pixels + (size_t)source_y * (size_t)source->w;
+    rgb_pixel_t *dest_row =
+        dest->pixels + (size_t)(y + top) * (size_t)dest->w + left;
     for (int x = 0; x < width; ++x) {
       int source_x = (int)((int64_t)x * source->w / width);
-      dest->pixels[(y + top) * dest->w + x + left] = source->pixels[source_y * source->w + source_x];
+      dest_row[x] = source_row[source_x];
     }
   }
+}
+
+void ascii_resize_viewport(const image_t *source, image_t *dest, ssize_t cols,
+                           ssize_t rows, bool contain) {
+  if (!source || !source->pixels || !dest || !dest->pixels || source->w <= 0 ||
+      source->h <= 0 || dest->w <= 0 || dest->h <= 0 || cols <= 0 ||
+      rows <= 0 || cols > INT_MAX || rows > INT_MAX) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "invalid image or viewport dimensions");
+    return;
+  }
+  if (contain)
+    image_resize_contain(source, dest, cols, rows);
+  else
+    image_resize_cover(source, dest, cols, rows);
 }
 
 asciichat_error_t ascii_write_init(int fd, bool reset_terminal) {
@@ -134,8 +169,10 @@ asciichat_error_t ascii_write_init(int fd, bool reset_terminal) {
 
   // Only apply terminal control sequences if:
   // 1. reset_terminal is true (caller wants terminal reset)
-  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not snapshot, not testing)
-  if (reset_terminal && terminal_should_use_control_sequences(fd, GET_OPTION(snapshot_mode))) {
+  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not
+  // snapshot, not testing)
+  if (reset_terminal &&
+      terminal_should_use_control_sequences(fd, GET_OPTION(snapshot_mode))) {
     ui_controller_redraw();
 
     // Disable echo using platform abstraction
@@ -152,8 +189,10 @@ asciichat_error_t ascii_write_init(int fd, bool reset_terminal) {
   return ASCIICHAT_OK;
 }
 
-char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height, const bool color,
-                    const bool _aspect_ratio, const bool stretch, const char *palette_chars,
+char *ascii_convert(image_t *original, const ssize_t width,
+                    const ssize_t height, const bool color,
+                    const bool _aspect_ratio, const bool stretch,
+                    const char *palette_chars,
                     const char luminance_palette[ASCII_LUMINANCE_LEVELS]) {
   if (original == NULL || !palette_chars || !luminance_palette) {
     log_error("invalid parameters");
@@ -173,11 +212,13 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
   ssize_t resized_width = width;
   ssize_t resized_height = height;
 
-  // If stretch is enabled, use full dimensions, otherwise calculate aspect ratio
+  // If stretch is enabled, use full dimensions, otherwise calculate aspect
+  // ratio
   if (_aspect_ratio) {
     // The server now provides images at width*2 x height pixels
     // The aspect_ratio function will handle terminal character aspect ratio
-    aspect_ratio(original->w, original->h, resized_width, resized_height, stretch, &resized_width, &resized_height);
+    aspect_ratio(original->w, original->h, resized_width, resized_height,
+                 stretch, &resized_width, &resized_height);
   }
 
   // Calculate padding for centering
@@ -186,22 +227,26 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
 
   if (_aspect_ratio) {
     // Only calculate padding when not stretching
-    ssize_t pad_width_ss = width > resized_width ? (width - resized_width) / 2 : 0;
+    ssize_t pad_width_ss =
+        width > resized_width ? (width - resized_width) / 2 : 0;
     pad_width = (size_t)pad_width_ss;
 
-    ssize_t pad_height_ss = height > resized_height ? (height - resized_height) / 2 : 0;
+    ssize_t pad_height_ss =
+        height > resized_height ? (height - resized_height) / 2 : 0;
     pad_height = (size_t)pad_height_ss;
   }
 
   // Resize the captured frame to the aspect-correct dimensions.
   if (resized_width <= 0 || resized_height <= 0) {
-    log_error("Invalid dimensions for resize: width=%zd, height=%zd", resized_width, resized_height);
+    log_error("Invalid dimensions for resize: width=%zd, height=%zd",
+              resized_width, resized_height);
     return NULL;
   }
 
   // Validate dimensions fit in image_t's int fields before casting
   if (resized_width > INT_MAX || resized_height > INT_MAX) {
-    log_error("Dimensions exceed INT_MAX: width=%zd, height=%zd", resized_width, resized_height);
+    log_error("Dimensions exceed INT_MAX: width=%zd, height=%zd", resized_width,
+              resized_height);
     return NULL;
   }
 
@@ -220,11 +265,13 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
     // Check for half-block mode first
     if (GET_OPTION(render_mode) == RENDER_MODE_HALF_BLOCK) {
       const uint8_t *rgb_data = (const uint8_t *)resized->pixels;
-      ascii = ascii_render_halfblocks(rgb_data, resized->w, resized->h, 0, ASCII_COLOR_TRUE, simd_cells_backend());
+      ascii = ascii_render_halfblocks(rgb_data, resized->w, resized->h, 0,
+                                      ASCII_COLOR_TRUE, simd_cells_backend());
     } else {
       // Standard color modes (foreground/background)
       bool use_background = (GET_OPTION(render_mode) == RENDER_MODE_BACKGROUND);
-      ascii = image_print_color_simd(resized, use_background, false, palette_chars);
+      ascii =
+          image_print_color_simd(resized, use_background, false, palette_chars);
     }
   } else {
     // Use grayscale/monochrome conversion with client's palette
@@ -239,7 +286,9 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
 
   size_t ascii_len = strlen(ascii);
   if (ascii_len == 0) {
-    log_error("ASCII conversion returned empty string (resized dimensions: %dx%d)", resized->w, resized->h);
+    log_error(
+        "ASCII conversion returned empty string (resized dimensions: %dx%d)",
+        resized->w, resized->h);
     SAFE_FREE(ascii);
     image_destroy(resized);
     return NULL;
@@ -258,50 +307,67 @@ char *ascii_convert(image_t *original, const ssize_t width, const ssize_t height
 }
 
 // Capability-aware ASCII conversion using terminal capabilities
-char *ascii_convert_with_capabilities(image_t *original, const ssize_t width, const ssize_t height,
-                                      const terminal_capabilities_t *caps, const bool use_aspect_ratio,
-                                      const bool stretch, const char *palette_chars) {
+char *ascii_convert_with_capabilities(image_t *original, const ssize_t width,
+                                      const ssize_t height,
+                                      const terminal_capabilities_t *caps,
+                                      const bool use_aspect_ratio,
+                                      const bool stretch,
+                                      const char *palette_chars) {
 
-  return ascii_convert_with_capabilities_fit(original, width, height, caps, use_aspect_ratio, stretch, palette_chars,
-                                             false);
+  return ascii_convert_with_capabilities_fit(original, width, height, caps,
+                                             use_aspect_ratio, stretch,
+                                             palette_chars, false);
 }
 
-char *ascii_convert_with_capabilities_fit(image_t *original, const ssize_t width, const ssize_t height,
-                                          const terminal_capabilities_t *caps, const bool use_aspect_ratio,
-                                          const bool stretch, const char *palette_chars, const bool contain) {
+char *ascii_convert_with_capabilities_fit(
+    image_t *original, const ssize_t width, const ssize_t height,
+    const terminal_capabilities_t *caps, const bool use_aspect_ratio,
+    const bool stretch, const char *palette_chars, const bool contain) {
 
-  return ascii_convert_with_capabilities_workspace(original, width, height, caps, use_aspect_ratio, stretch,
-                                                   palette_chars, contain, NULL);
+  return ascii_convert_with_capabilities_workspace(
+      original, width, height, caps, use_aspect_ratio, stretch, palette_chars,
+      contain, NULL);
 }
 
-char *ascii_convert_with_capabilities_workspace(image_t *original, const ssize_t width, const ssize_t height,
-                                                const terminal_capabilities_t *caps, const bool use_aspect_ratio,
-                                                const bool stretch, const char *palette_chars, const bool contain,
-                                                image_t **workspace) {
+char *ascii_convert_with_capabilities_workspace(
+    image_t *original, const ssize_t width, const ssize_t height,
+    const terminal_capabilities_t *caps, const bool use_aspect_ratio,
+    const bool stretch, const char *palette_chars, const bool contain,
+    image_t **workspace) {
 
-  return ascii_convert_with_buffers(original, width, height, caps, use_aspect_ratio, stretch, palette_chars, contain,
-                                    workspace, NULL);
+  return ascii_convert_with_buffers(original, width, height, caps,
+                                    use_aspect_ratio, stretch, palette_chars,
+                                    contain, workspace, NULL);
 }
 
-char *ascii_convert_with_buffers(image_t *original, const ssize_t width, const ssize_t height,
-                                 const terminal_capabilities_t *caps, const bool use_aspect_ratio, const bool stretch,
-                                 const char *palette_chars, const bool contain, image_t **workspace, outbuf_t *output) {
-  return ascii_convert_with_buffers_stabilized(original, width, height, caps, use_aspect_ratio, stretch, palette_chars,
-                                               contain, workspace, output, NULL);
+char *ascii_convert_with_buffers(const image_t *original, const ssize_t width,
+                                 const ssize_t height,
+                                 const terminal_capabilities_t *caps,
+                                 const bool use_aspect_ratio,
+                                 const bool stretch, const char *palette_chars,
+                                 const bool contain, image_t **workspace,
+                                 outbuf_t *output) {
+  return ascii_convert_with_buffers_stabilized(
+      original, width, height, caps, use_aspect_ratio, stretch, palette_chars,
+      contain, workspace, output, NULL);
 }
 
-char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t width, const ssize_t height,
-                                            const terminal_capabilities_t *caps, const bool use_aspect_ratio,
-                                            const bool stretch, const char *palette_chars, const bool contain,
-                                            image_t **workspace, outbuf_t *output, ascii_stabilizer_t *stabilizer) {
+char *ascii_convert_with_buffers_stabilized(
+    const image_t *original, const ssize_t width, const ssize_t height,
+    const terminal_capabilities_t *caps, const bool use_aspect_ratio,
+    const bool stretch, const char *palette_chars, const bool contain,
+    image_t **workspace, outbuf_t *output, ascii_stabilizer_t *stabilizer) {
   if (original == NULL || caps == NULL) {
     log_error("Invalid parameters for ascii_convert_with_capabilities");
     return NULL;
   }
 
   // Validate original image dimensions to detect corruption
-  if (original->w <= 0 || original->w > 10000 || original->h <= 0 || original->h > 10000) {
-    log_error("Invalid original image dimensions detected: w=%d, h=%d (likely corrupted)", original->w, original->h);
+  if (original->w <= 0 || original->w > 10000 || original->h <= 0 ||
+      original->h > 10000) {
+    log_error("Invalid original image dimensions detected: w=%d, h=%d (likely "
+              "corrupted)",
+              original->w, original->h);
     return NULL;
   }
 
@@ -314,48 +380,59 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
   ssize_t resized_width = width;
   ssize_t resized_height = height;
 
-  // Both contain and cover produce a complete viewport, including any black bars.
+  // Both contain and cover produce a complete viewport, including any black
+  // bars.
 
   // Preserve an 8x8 sample grid for each glyph in the experimental renderer.
   bool explicit_palette = caps->palette_explicit;
   if (caps->text_renderer == ASCII_RENDERER_GLYPH && explicit_palette &&
-      !ascii_glyph_palette_supported(palette_chars)) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Glyph palette contains characters without glyph masks");
+      !ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars)) {
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Glyph palette contains characters without glyph masks");
     return NULL;
   }
-  bool glyph_match = caps->text_renderer == ASCII_RENDERER_GLYPH && caps->render_mode != RENDER_MODE_HALF_BLOCK &&
-                     resized_width > 0 && resized_height > 0 && resized_width <= IMAGE_MAX_WIDTH / 8 &&
+  bool glyph_match = caps->text_renderer == ASCII_RENDERER_GLYPH &&
+                     caps->render_mode != RENDER_MODE_HALF_BLOCK &&
+                     resized_width > 0 && resized_height > 0 &&
+                     resized_width <= IMAGE_MAX_WIDTH / 8 &&
                      resized_height <= IMAGE_MAX_HEIGHT / 8;
   if (glyph_match) {
     resized_width *= 8;
     resized_height *= 8;
   }
 
-  // Half-block mode doubles height for 2x vertical resolution (AFTER aspect ratio)
-  if (caps->render_mode == RENDER_MODE_HALF_BLOCK) {
-    resized_height = resized_height * 2;
+  // Half-block mode doubles height for 2x vertical resolution (AFTER aspect
+  // ratio)
+  if (caps->render_mode == RENDER_MODE_HALF_BLOCK &&
+      ckd_mul(&resized_height, resized_height, 2)) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Half-block viewport height overflows");
+    return NULL;
   }
 
-  // Fitting is performed inside the pixel viewport, so ANSI padding is not needed.
+  // Fitting is performed inside the pixel viewport, so ANSI padding is not
+  // needed.
   size_t pad_width = 0;
   size_t pad_height = 0;
 
   // Resize the captured frame to the aspect-correct dimensions
   if (resized_width <= 0 || resized_height <= 0) {
-    log_error("Invalid dimensions for resize: width=%zd, height=%zd", resized_width, resized_height);
+    log_error("Invalid dimensions for resize: width=%zd, height=%zd",
+              resized_width, resized_height);
     return NULL;
   }
 
   // Validate dimensions fit in image_t's int fields before casting
   if (resized_width > INT_MAX || resized_height > INT_MAX) {
-    log_error("Dimensions exceed INT_MAX: width=%zd, height=%zd", resized_width, resized_height);
+    log_error("Dimensions exceed INT_MAX: width=%zd, height=%zd", resized_width,
+              resized_height);
     return NULL;
   }
 
   // PROFILING: Time image allocation and resize
   uint64_t prof_alloc_start_ns = time_get_ns();
 
-  if (workspace && *workspace && ((*workspace)->w != resized_width || (*workspace)->h != resized_height)) {
+  if (workspace && *workspace &&
+      ((*workspace)->w != resized_width || (*workspace)->h != resized_height)) {
     image_destroy(*workspace);
     *workspace = NULL;
   }
@@ -376,20 +453,20 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
   uint64_t prof_resize_start_ns = prof_alloc_end_ns;
 
   if (use_aspect_ratio && !stretch) {
-    // Fit using terminal cells; half-block pixel height is only the sampling resolution.
-    if (contain)
-      image_resize_contain(original, resized, width, height);
-    else
-      image_resize_cover(original, resized, width, height);
+    // Fit using terminal cells; half-block pixel height is only the sampling
+    // resolution.
+    ascii_resize_viewport(original, resized, width, height, contain);
   } else {
     image_resize(original, resized);
   }
 
   uint64_t prof_resize_end_ns = time_get_ns();
 
-  // Check original image before resize (validate dimensions to prevent integer overflow)
+  // Check original image before resize (validate dimensions to prevent integer
+  // overflow)
   int orig_black = 0, orig_total = 0;
-  if (original->w > 0 && original->w <= 10000 && original->h > 0 && original->h <= 10000) {
+  if (original->w > 0 && original->w <= 10000 && original->h > 0 &&
+      original->h <= 10000) {
     int64_t total_pixels = (int64_t)original->w * original->h;
     int sample_size = (total_pixels < 1000) ? (int)total_pixels : 1000;
     for (int i = 0; i < sample_size; i++) {
@@ -399,20 +476,26 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
         orig_black++;
     }
     log_debug_every(5 * NS_PER_SEC_INT,
-                    ">>> ORIGINAL image: %d/%d pixels are black (%.1f%%), first pixel=RGB(%d,%d,%d)\n", orig_black,
-                    orig_total, orig_total > 0 ? 100.0 * orig_black / orig_total : 0, original->pixels[0].r,
-                    original->pixels[0].g, original->pixels[0].b);
+                    ">>> ORIGINAL image: %d/%d pixels are black (%.1f%%), "
+                    "first pixel=RGB(%d,%d,%d)\n",
+                    orig_black, orig_total,
+                    orig_total > 0 ? 100.0 * orig_black / orig_total : 0,
+                    original->pixels[0].r, original->pixels[0].g,
+                    original->pixels[0].b);
   } else {
-    log_warn("Skipping debug check: corrupted image dimensions (w=%d, h=%d)", original->w, original->h);
+    log_warn("Skipping debug check: corrupted image dimensions (w=%d, h=%d)",
+             original->w, original->h);
   }
 
   // PROFILING: Time ASCII print
   uint64_t prof_print_start_ns = prof_resize_end_ns;
 
   // DEBUG: Log dimensions going to renderer
-  log_debug_every(10 * US_PER_SEC_INT, "original=%dx%d, requested=%zdx%zd, resized=%dx%d, pad=%zux%zu (mode=%d)",
-                  original->w, original->h, width, height, resized->w, resized->h, pad_width, pad_height,
-                  caps->render_mode);
+  log_debug_every(
+      10 * US_PER_SEC_INT,
+      "original=%dx%d, requested=%zdx%zd, resized=%dx%d, pad=%zux%zu (mode=%d)",
+      original->w, original->h, width, height, resized->w, resized->h,
+      pad_width, pad_height, caps->render_mode);
 
   // Check if image is all black
   int black_pixels = 0, total_pixels = 0;
@@ -423,22 +506,28 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
       black_pixels++;
   }
   log_debug_every(5 * NS_PER_SEC_INT,
-                  ">>> Resized image check: %d/%d pixels are black (%.1f%%), first pixel=RGB(%d,%d,%d)\n", black_pixels,
-                  total_pixels, total_pixels > 0 ? 100.0 * black_pixels / total_pixels : 0, resized->pixels[0].r,
-                  resized->pixels[0].g, resized->pixels[0].b);
+                  ">>> Resized image check: %d/%d pixels are black (%.1f%%), "
+                  "first pixel=RGB(%d,%d,%d)\n",
+                  black_pixels, total_pixels,
+                  total_pixels > 0 ? 100.0 * black_pixels / total_pixels : 0,
+                  resized->pixels[0].r, resized->pixels[0].g,
+                  resized->pixels[0].b);
 
   // Apply the target client's filter after resizing, so it is scoped to this
   // client and never mutates the shared source frame.
   if (caps->color_filter != COLOR_FILTER_NONE) {
     const float time_seconds = (float)time_get_ns() / (float)NS_PER_SEC_INT;
-    if (apply_color_filter((uint8_t *)resized->pixels, (uint32_t)resized->w, (uint32_t)resized->h,
-                           (uint32_t)(resized->w * sizeof(rgb_pixel_t)), caps->color_filter, time_seconds) != 0) {
+    if (apply_color_filter((uint8_t *)resized->pixels, (uint32_t)resized->w,
+                           (uint32_t)resized->h,
+                           (uint32_t)(resized->w * sizeof(rgb_pixel_t)),
+                           caps->color_filter, time_seconds) != 0) {
       log_warn("Failed to apply client color filter %d", caps->color_filter);
     }
   }
 
   // Use the capability-aware image printing function with client's palette
-  // History belongs to this stream and is scoped to the current thread's conversion.
+  // History belongs to this stream and is scoped to the current thread's
+  // conversion.
   ascii_stabilizer_t *active_stabilizer = NULL;
   if (stabilizer) {
     uint64_t configuration = 1469598103934665603ULL;
@@ -455,44 +544,62 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
     for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
       configuration ^= values[i];
       // FNV multiplication intentionally wraps modulo 2^64.
-      (void)__builtin_mul_overflow(configuration, 1099511628211ULL, &configuration);
+      (void)ckd_mul(&configuration, configuration, UINT64_C(1099511628211));
     }
     if (palette_chars) {
-      for (const unsigned char *p = (const unsigned char *)palette_chars; *p; ++p) {
+      for (const unsigned char *p = (const unsigned char *)palette_chars; *p;
+           ++p) {
         configuration ^= *p;
-        (void)__builtin_mul_overflow(configuration, 1099511628211ULL, &configuration);
+        (void)ckd_mul(&configuration, configuration, UINT64_C(1099511628211));
       }
     }
-    size_t history_height = (size_t)height * (caps->render_mode == RENDER_MODE_HALF_BLOCK ? 2u : 1u);
-    if (ascii_stabilizer_prepare(stabilizer, (size_t)width, history_height, configuration) == ASCIICHAT_OK) {
+    size_t history_height =
+        (size_t)height *
+        (caps->render_mode == RENDER_MODE_HALF_BLOCK ? 2u : 1u);
+    if (ascii_stabilizer_prepare(stabilizer, (size_t)width, history_height,
+                                 configuration) == ASCIICHAT_OK) {
       uint64_t now = time_get_ns();
-      stabilizer->elapsed_ns = stabilizer->fixed_step_ns
-                                   ? stabilizer->fixed_step_ns
-                                   : (stabilizer->last_timestamp_ns && now >= stabilizer->last_timestamp_ns
-                                          ? now - stabilizer->last_timestamp_ns
-                                          : UINT64_MAX);
+      stabilizer->elapsed_ns =
+          stabilizer->fixed_step_ns
+              ? stabilizer->fixed_step_ns
+              : (stabilizer->last_timestamp_ns &&
+                         now >= stabilizer->last_timestamp_ns
+                     ? now - stabilizer->last_timestamp_ns
+                     : UINT64_MAX);
       stabilizer->last_timestamp_ns = now;
       active_stabilizer = stabilizer;
     }
   }
-  ascii_stabilizer_t *previous_stabilizer = ascii_stabilizer_set_target(active_stabilizer);
+  ascii_stabilizer_t *previous_stabilizer =
+      ascii_stabilizer_set_target(active_stabilizer);
   outbuf_t *previous_output = ascii_render_set_output_target(output);
-  ascii_color_t glyph_color = caps->color_level == TERM_COLOR_TRUECOLOR ? ASCII_COLOR_TRUE
-                              : caps->color_level == TERM_COLOR_256     ? ASCII_COLOR_256
-                              : caps->color_level == TERM_COLOR_16      ? ASCII_COLOR_16
-                                                                        : ASCII_COLOR_NONE;
-  char *ascii = glyph_match ? ascii_render_glyph_match_mode(resized, glyph_color, simd_cells_backend(),
-                                                            explicit_palette ? palette_chars : NULL,
-                                                            caps->render_mode == RENDER_MODE_BACKGROUND)
-                            : image_print_with_capabilities(resized, caps, palette_chars);
+  ascii_color_t glyph_color =
+      caps->color_level == TERM_COLOR_TRUECOLOR ? ASCII_COLOR_TRUE
+      : caps->color_level == TERM_COLOR_256     ? ASCII_COLOR_256
+      : caps->color_level == TERM_COLOR_16      ? ASCII_COLOR_16
+                                                : ASCII_COLOR_NONE;
+  const ascii_render_options_t glyph_options = {
+      .kind = ASCII_RENDERER_GLYPH,
+      .color = glyph_color,
+      .palette = explicit_palette ? ascii_palette_for_glyphs(caps->palette_type,
+                                                             palette_chars)
+                                  : NULL,
+      .backend = simd_cells_backend(),
+      .background = caps->render_mode == RENDER_MODE_BACKGROUND};
+  char *ascii =
+      glyph_match ? ascii_render_image(resized, &glyph_options)
+                  : image_print_with_capabilities(resized, caps, palette_chars);
   ascii_render_set_output_target(previous_output);
   ascii_stabilizer_set_target(previous_stabilizer);
 
   uint64_t prof_print_end_ns = time_get_ns();
 
-  uint64_t alloc_time_us = time_ns_to_us(time_elapsed_ns(prof_alloc_start_ns, prof_alloc_end_ns));
-  uint64_t resize_time_us = time_ns_to_us(time_elapsed_ns(prof_resize_start_ns, prof_resize_end_ns));
-  uint64_t print_time_us = time_ns_to_us(time_elapsed_ns(prof_print_start_ns, prof_print_end_ns));
+  uint64_t alloc_time_us =
+      time_ns_to_us(time_elapsed_ns(prof_alloc_start_ns, prof_alloc_end_ns));
+  uint64_t resize_time_us =
+      time_ns_to_us(time_elapsed_ns(prof_resize_start_ns, prof_resize_end_ns));
+  uint64_t print_time_us =
+      time_ns_to_us(time_elapsed_ns(prof_print_start_ns, prof_print_end_ns));
 
   // PROFILING: Time padding
   uint64_t prof_pad_start_ns = time_get_ns();
@@ -506,8 +613,9 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
 
   size_t ascii_len = strlen(ascii);
   if (ascii_len == 0) {
-    log_error("Capability-aware ASCII conversion returned empty string (resized dimensions: %dx%d)", resized->w,
-              resized->h);
+    log_error("Capability-aware ASCII conversion returned empty string "
+              "(resized dimensions: %dx%d)",
+              resized->w, resized->h);
     if (!output)
       SAFE_FREE(ascii);
     if (!workspace)
@@ -522,8 +630,11 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
   uint64_t prof_pad_end_ns = time_get_ns();
 
   uint64_t pad_time_ns = time_elapsed_ns(prof_pad_start_ns, prof_pad_end_ns);
-  log_debug_every(US_PER_SEC_INT, "ASCII_STAGE: alloc_ms=%.3f resize_ms=%.3f glyph_ms=%.3f padding_ms=%.3f bytes=%zu",
-                  (double)alloc_time_us / 1000, (double)resize_time_us / 1000, (double)print_time_us / 1000,
+  log_debug_every(US_PER_SEC_INT,
+                  "ASCII_STAGE: alloc_ms=%.3f resize_ms=%.3f glyph_ms=%.3f "
+                  "padding_ms=%.3f bytes=%zu",
+                  (double)alloc_time_us / 1000, (double)resize_time_us / 1000,
+                  (double)print_time_us / 1000,
                   (double)pad_time_ns / NS_PER_MS_INT, ascii_len);
 
   if (!workspace)
@@ -532,8 +643,8 @@ char *ascii_convert_with_buffers_stabilized(image_t *original, const ssize_t wid
   return ascii_padded;
 }
 
-// NOTE: ascii_convert_with_custom_palette removed - use ascii_convert_with_capabilities() with enhanced
-// terminal_capabilities_t
+// NOTE: ascii_convert_with_custom_palette removed - use
+// ascii_convert_with_capabilities() with enhanced terminal_capabilities_t
 
 asciichat_error_t ascii_write(const char *frame) {
   if (frame == NULL) {
@@ -541,7 +652,8 @@ asciichat_error_t ascii_write(const char *frame) {
     return ERROR_INVALID_PARAM;
   }
 
-  if (!terminal_should_use_control_sequences(STDOUT_FILENO, GET_OPTION(snapshot_mode)))
+  if (!terminal_should_use_control_sequences(STDOUT_FILENO,
+                                             GET_OPTION(snapshot_mode)))
     return ui_controller_write(STDOUT_FILENO, frame, strlen(frame));
   size_t len = strlen(frame);
   char *output = SAFE_MALLOC(len + 3, char *);
@@ -549,9 +661,10 @@ asciichat_error_t ascii_write(const char *frame) {
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate ASCII presentation");
   memcpy(output, "\033[H", 3);
   memcpy(output + 3, frame, len);
-  asciichat_error_t result =
-      ui_controller_present(UI_SCREEN_MEDIA, STDOUT_FILENO,
-                            (terminal_size_t){.cols = UI_MEDIA_MIN_COLS, .rows = UI_MEDIA_MIN_ROWS}, output, len + 3);
+  asciichat_error_t result = ui_controller_present(
+      UI_SCREEN_MEDIA, STDOUT_FILENO,
+      (terminal_size_t){.cols = UI_MEDIA_MIN_COLS, .rows = UI_MEDIA_MIN_ROWS},
+      output, len + 3);
   SAFE_FREE(output);
   return result;
 }
@@ -564,8 +677,10 @@ void ascii_write_destroy(int fd, bool reset_terminal) {
   // cursor_reset(fd);
   // Only restore terminal state if:
   // 1. reset_terminal is true (caller wants terminal restore)
-  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not snapshot, not testing)
-  if (reset_terminal && terminal_should_use_control_sequences(fd, GET_OPTION(snapshot_mode))) {
+  // 2. terminal_should_use_control_sequences() confirms it's safe (TTY, not
+  // snapshot, not testing)
+  if (reset_terminal &&
+      terminal_should_use_control_sequences(fd, GET_OPTION(snapshot_mode))) {
     // Show cursor using platform abstraction
     if (ui_controller_write(fd, "\033[?25h", 6) != ASCIICHAT_OK) {
       log_warn("Failed to show cursor");
@@ -623,11 +738,16 @@ char *ascii_pad_frame_width(const char *frame, size_t pad_left) {
 
   // Total length of the source plus padding.
   const size_t frame_len = strlen(frame);
-  const size_t left_padding_len = line_count * pad_left;
-  const size_t total_len = frame_len + left_padding_len;
+  size_t padding_len, buffer_size;
+  if (ckd_mul(&padding_len, line_count, pad_left) ||
+      ckd_add(&buffer_size, frame_len, padding_len) ||
+      ckd_add(&buffer_size, buffer_size, 1)) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Padded frame width exceeds buffer limits");
+    return NULL;
+  }
 
   char *buffer;
-  buffer = SAFE_MALLOC(total_len + 1, char *);
+  buffer = SAFE_MALLOC(buffer_size, char *);
 
   // Build the padded frame.
   bool at_line_start = true;
@@ -637,7 +757,7 @@ char *ascii_pad_frame_width(const char *frame, size_t pad_left) {
   while (*src) {
     if (at_line_start) {
       // Insert the requested amount of spaces in front of every visual row.
-      size_t remaining = (size_t)((ptrdiff_t)(buffer + total_len + 1) - (ptrdiff_t)position);
+      size_t remaining = buffer_size - (size_t)(position - buffer);
       SAFE_MEMSET(position, remaining, ' ', (size_t)pad_left);
       position += pad_left;
       at_line_start = false;
@@ -656,8 +776,10 @@ char *ascii_pad_frame_width(const char *frame, size_t pad_left) {
   return buffer;
 }
 
-asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int *grid_cols, int *grid_rows) {
-  if (source_count <= 0 || width <= 0 || height <= 0 || !grid_cols || !grid_rows)
+asciichat_error_t ascii_grid_layout(int source_count, int width, int height,
+                                    int *grid_cols, int *grid_rows) {
+  if (source_count <= 0 || width <= 0 || height <= 0 || !grid_cols ||
+      !grid_rows)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid grid dimensions");
   // Multiple sources: create grid layout
   // Calculate grid dimensions that maximize the use of terminal space
@@ -668,18 +790,21 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int
   int best_cols = 1;
   int best_rows = source_count;
 
-  // Try all possible grid configurations
-  for (int test_cols = 1; test_cols <= source_count; test_cols++) {
-    int test_rows = (int)ceil((double)source_count / test_cols);
+  // A cell needs at least ten columns even before separators.
+  for (int test_cols = 1; test_cols <= source_count && test_cols <= width / 10;
+       test_cols++) {
+    int remainder = source_count % test_cols;
+    int test_rows = source_count / test_cols + (remainder != 0);
 
-    // Skip configurations with too many empty cells
-    int empty_cells = (test_cols * test_rows) - source_count;
+    // Skip configurations with too many empty cells.
+    int empty_cells = remainder ? test_cols - remainder : 0;
     if (empty_cells > source_count / 2)
       continue; // Don't waste more than 50% space
 
     // Calculate the size each cell would have
-    int cell_width = (width - (test_cols - 1)) / test_cols;   // -1 per separator
-    int cell_height = (height - (test_rows - 1)) / test_rows; // -1 per separator
+    int cell_width = (width - (test_cols - 1)) / test_cols; // -1 per separator
+    int cell_height =
+        (height - (test_rows - 1)) / test_rows; // -1 per separator
 
     // Skip if cells would be too small
     if (cell_width < 10 || cell_height < 3)
@@ -690,15 +815,18 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int
 
     // Score based on how close to square (1:1) each video cell would be
     // This naturally adapts to any terminal size
-    float aspect_score = 1.0f - fabsf(logf(cell_aspect)); // log makes it symmetric around 1
+    float aspect_score =
+        1.0f - fabsf(logf(cell_aspect)); // log makes it symmetric around 1
     if (aspect_score < 0)
       aspect_score = 0;
 
     // Bonus for better space utilization
-    float utilization = (float)source_count / (float)(test_cols * test_rows);
+    float utilization =
+        (float)source_count / (float)((int64_t)test_cols * test_rows);
 
     // For 2 clients specifically, heavily weight the aspect score
-    // This makes 2 clients naturally go horizontal on wide terminals and vertical on tall ones
+    // This makes 2 clients naturally go horizontal on wide terminals and
+    // vertical on tall ones
     float total_score;
     if (source_count == 2) {
       // For 2 clients, we want the layout that gives the most square-ish cells
@@ -726,7 +854,8 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int
 }
 
 /**
- * Creates a grid layout from multiple ASCII frame sources with | and _ separators.
+ * Creates a grid layout from multiple ASCII frame sources with | and _
+ * separators.
  *
  * Parameters:
  *   sources       Array of ASCII frame sources to combine
@@ -739,13 +868,15 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height, int
  *   A newly allocated, null-terminated string containing the grid layout,
  *   or NULL on error. Caller must free the returned buffer.
  */
-char *ascii_create_grid(ascii_frame_source_t *sources, int source_count, int width, int height, size_t *out_size) {
+char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
+                        int width, int height, size_t *out_size) {
   if (!sources || source_count <= 0 || width <= 0 || height <= 0 || !out_size) {
     return NULL;
   }
 
   int grid_cols, grid_rows;
-  if (ascii_grid_layout(source_count, width, height, &grid_cols, &grid_rows) != ASCIICHAT_OK)
+  if (ascii_grid_layout(source_count, width, height, &grid_cols, &grid_rows) !=
+      ASCIICHAT_OK)
     return NULL;
 
   // Calculate dimensions for each cell (leave 1 char for separators)
@@ -755,9 +886,15 @@ char *ascii_create_grid(ascii_frame_source_t *sources, int source_count, int wid
   if (source_count > 1 && (cell_width < 10 || cell_height < 3)) {
     // Too small for grid layout, just use first source
     char *result;
-    result = SAFE_MALLOC(sources[0].frame_size + 1, char *);
+    size_t buffer_size;
+    if (ckd_add(&buffer_size, sources[0].frame_size, 1)) {
+      SET_ERRNO(ERROR_INVALID_PARAM, "Grid source exceeds buffer limits");
+      return NULL;
+    }
+    result = SAFE_MALLOC(buffer_size, char *);
     if (sources[0].frame_data && sources[0].frame_size > 0) {
-      SAFE_MEMCPY(result, sources[0].frame_size + 1, sources[0].frame_data, sources[0].frame_size);
+      SAFE_MEMCPY(result, buffer_size, sources[0].frame_data,
+                  sources[0].frame_size);
       result[sources[0].frame_size] = '\0';
       *out_size = sources[0].frame_size;
     } else {
@@ -780,28 +917,31 @@ char *ascii_create_grid(ascii_frame_source_t *sources, int source_count, int wid
   frame_buffer_t *buf = frame_buffer_create(1, 1);
   if (!buf)
     return NULL;
-  size_t *positions = SAFE_CALLOC((size_t)source_count, sizeof(size_t), size_t *);
+  size_t *positions =
+      SAFE_CALLOC((size_t)source_count, sizeof(size_t), size_t *);
   int vertical_padding = 0;
   if (source_count == 1 && sources[0].frame_data) {
     int lines = 0;
     size_t length = strnlen(sources[0].frame_data, sources[0].frame_size);
-    for (size_t i = 0; i < length; ++i)
+    for (size_t i = 0; i < length && lines < height; ++i)
       if (sources[0].frame_data[i] == '\n')
         ++lines;
-    if (length && sources[0].frame_data[length - 1] != '\n')
+    if (lines < height && length && sources[0].frame_data[length - 1] != '\n')
       ++lines;
     vertical_padding = lines < height ? (height - lines) / 2 : 0;
   }
 
+  const unsigned row_stride = (unsigned)cell_height + 1;
   for (int row = 0; row < height; ++row) {
-    int grid_row = row / (cell_height + 1);
-    int cell_row = row % (cell_height + 1);
+    int grid_row = (int)((unsigned)row / row_stride);
+    int cell_row = (int)((unsigned)row % row_stride);
     int columns = 0;
     for (int col = 0; col < grid_cols; ++col) {
-      int src = grid_row * grid_cols + col;
+      int64_t src = (int64_t)grid_row * grid_cols + col;
       bool separator = cell_row == cell_height && grid_row < grid_rows - 1;
       int visible = 0;
-      if (!separator && src < source_count && sources[src].frame_data && row >= vertical_padding) {
+      if (!separator && src < source_count && sources[src].frame_data &&
+          row >= vertical_padding) {
         const char *data = sources[src].frame_data;
         size_t start = positions[src];
         size_t end = start;
@@ -811,10 +951,12 @@ char *ascii_create_grid(ascii_frame_source_t *sources, int source_count, int wid
         if (line_length > INT_MAX) {
           SAFE_FREE(positions);
           frame_buffer_destroy(buf);
-          SET_ERRNO(ERROR_INVALID_PARAM, "ASCII source line exceeds supported length");
+          SET_ERRNO(ERROR_INVALID_PARAM,
+                    "ASCII source line exceeds supported length");
           return NULL;
         }
-        size_t copy = utf8_prefix_bytes_for_width(data + start, line_length, cell_width);
+        size_t copy =
+            utf8_prefix_bytes_for_width(data + start, line_length, cell_width);
         visible = utf8_display_width_n(data + start, copy);
         int padding = source_count == 1 ? (cell_width - visible) / 2 : 0;
         for (int i = 0; i < padding; ++i)
@@ -823,7 +965,8 @@ char *ascii_create_grid(ascii_frame_source_t *sources, int source_count, int wid
         if (memchr(data + start, '\033', (size_t)copy))
           frame_buffer_append(buf, "\033[0m", 4);
         visible += padding;
-        positions[src] = end < sources[src].frame_size && data[end] == '\n' ? end + 1 : end;
+        positions[src] =
+            end < sources[src].frame_size && data[end] == '\n' ? end + 1 : end;
       }
       for (int i = visible; i < cell_width; ++i)
         frame_buffer_append(buf, separator ? "_" : " ", 1);
@@ -868,7 +1011,8 @@ char *ascii_pad_frame_height(const char *frame, size_t pad_top) {
   }
 
   if (pad_top == 0) {
-    // Nothing to do; return a copy because the caller knows to free() the value.
+    // Nothing to do; return a copy because the caller knows to free() the
+    // value.
     size_t orig_len = strlen(frame);
     char *copy;
     copy = SAFE_MALLOC(orig_len + 1, char *);
@@ -879,11 +1023,15 @@ char *ascii_pad_frame_height(const char *frame, size_t pad_top) {
   // Calculate buffer size needed
   // Each padding row needs: 1 newline character per padding row
   size_t frame_len = strlen(frame);
-  size_t top_padding_len = pad_top; // 1 newline per padding row
-  size_t total_len = top_padding_len + frame_len;
+  size_t buffer_size;
+  if (ckd_add(&buffer_size, frame_len, pad_top) ||
+      ckd_add(&buffer_size, buffer_size, 1)) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Padded frame height exceeds buffer limits");
+    return NULL;
+  }
 
   char *buffer;
-  buffer = SAFE_MALLOC(total_len + 1, char *);
+  buffer = SAFE_MALLOC(buffer_size, char *);
 
   char *position = buffer;
 
@@ -911,11 +1059,14 @@ char *ascii_pad_frame_height(const char *frame, size_t pad_top) {
  * @return ASCII art string, or NULL on error
  *
  * Converts an image to ASCII art using the provided terminal capabilities.
- * Automatically selects the best rendering method based on terminal capabilities.
+ * Automatically selects the best rendering method based on terminal
+ * capabilities.
  *
  * @note Returns dynamically allocated string that must be freed by caller.
  */
-char *image_print_with_capabilities(const image_t *image, const terminal_capabilities_t *caps, const char *palette) {
+char *image_print_with_capabilities(const image_t *image,
+                                    const terminal_capabilities_t *caps,
+                                    const char *palette) {
   if (!image || !caps || !palette) {
     return NULL;
   }
@@ -928,15 +1079,19 @@ char *image_print_with_capabilities(const image_t *image, const terminal_capabil
     const uint8_t *rgb_data = (const uint8_t *)image->pixels;
     switch (color_level) {
     case TERM_COLOR_TRUECOLOR:
-      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0, ASCII_COLOR_TRUE, simd_cells_backend());
+      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0,
+                                     ASCII_COLOR_TRUE, simd_cells_backend());
     case TERM_COLOR_256:
-      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0, ASCII_COLOR_256, simd_cells_backend());
+      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0,
+                                     ASCII_COLOR_256, simd_cells_backend());
     case TERM_COLOR_16:
-      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0, ASCII_COLOR_16, simd_cells_backend());
+      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0,
+                                     ASCII_COLOR_16, simd_cells_backend());
     case TERM_COLOR_NONE:
     case TERM_COLOR_AUTO:
     default:
-      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0, ASCII_COLOR_NONE, simd_cells_backend());
+      return ascii_render_halfblocks(rgb_data, image->w, image->h, 0,
+                                     ASCII_COLOR_NONE, simd_cells_backend());
     }
   }
 
@@ -944,13 +1099,16 @@ char *image_print_with_capabilities(const image_t *image, const terminal_capabil
   switch (color_level) {
   case TERM_COLOR_TRUECOLOR: {
     bool use_background = (render_mode == RENDER_MODE_BACKGROUND);
-    return image_print_color_simd((image_t *)image, use_background, false, palette);
+    return image_print_color_simd((image_t *)image, use_background, false,
+                                  palette);
   }
   case TERM_COLOR_256:
-    return ascii_render(image, palette, ASCII_COLOR_256, render_mode == RENDER_MODE_BACKGROUND, false,
+    return ascii_render(image, palette, ASCII_COLOR_256,
+                        render_mode == RENDER_MODE_BACKGROUND, false,
                         simd_cells_backend());
   case TERM_COLOR_16:
-    return ascii_render(image, palette, ASCII_COLOR_16, render_mode == RENDER_MODE_BACKGROUND, false,
+    return ascii_render(image, palette, ASCII_COLOR_16,
+                        render_mode == RENDER_MODE_BACKGROUND, false,
                         simd_cells_backend());
   case TERM_COLOR_NONE:
   case TERM_COLOR_AUTO:
@@ -958,3 +1116,5 @@ char *image_print_with_capabilities(const image_t *image, const terminal_capabil
     return image_print(image, palette);
   }
 }
+
+/** @} */

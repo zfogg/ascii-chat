@@ -1,4 +1,4 @@
-import { getMirrorModule, transformCaptureRgba } from "@ascii-chat/shared/wasm";
+import { getMirrorModule, transformCaptureRgba } from "ascii-chat/wasm";
 
 interface CapturedFrame {
   data: Uint8Array;
@@ -12,9 +12,10 @@ export function orientUpload(
   frame: CapturedFrame,
 ): CapturedFrame {
   const module = getMirrorModule();
-  if (!module)
+  if (!module) {
     throw new Error("Initialize C rendering before uploading frames");
-  if (!module.browser_capture_transform_required()) return frame;
+  }
+  if (!module.MirrorFrameBinding.transformRequired()) return frame;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("Capture canvas is unavailable");
   const image = context.getImageData(0, 0, frame.width, frame.height);

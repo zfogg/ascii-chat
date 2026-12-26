@@ -1,4 +1,10 @@
 /**
+ * @defgroup client_keepalive Client Keepalive
+ * @ingroup module_client
+ * @brief Client heartbeat and timeout handling.
+ */
+
+/**
  * @page topic_client_keepalive Connection Keepalive
  * @ingroup module_client
  * @brief Liveness probes and timeout handling for an established connection.
@@ -13,6 +19,11 @@
  * belong to the connection/backend. Keepalive observes those states and
  * requests shutdown or reconnect when the session is no longer usable; it must
  * not add an independent blocking receive loop.
+ *
+ * WebSocket connections also use transport-level PING/PONG: each side sends a
+ * ping after 30 seconds without a validity confirmation and allows another
+ * 30 seconds for a response before closing the connection. This accommodates
+ * temporarily delayed event loops while still detecting unresponsive peers.
  *
  * @section client_keepalive_shutdown Shutdown
  *

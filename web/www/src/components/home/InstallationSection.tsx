@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
+import { useState } from "react";
 import TrackedLink from "../TrackedLink";
 
 function InstallCommand({
@@ -54,12 +54,10 @@ export default function InstallationSection() {
           </Heading>
           <div className="bg-gray-900/50  rounded-lg p-4 sm:p-6">
             <p className="text-gray-300 mb-3">
-              Ready-to-run binaries for{" "}
-              <strong className="text-cyan-400">macOS</strong>,{" "}
+              Ready-to-run binaries for <strong className="text-cyan-400">macOS</strong>,{" "}
               <strong className="text-purple-400">Linux</strong>, or{" "}
-              <strong className="text-teal-400">Windows</strong>. The installer
-              detects your system and downloads the matching x64 or ARM64
-              release.
+              <strong className="text-teal-400">Windows</strong>. The installer detects your system and downloads the
+              matching x64 or ARM64 release.
             </p>
             <div className="space-y-5 mb-6">
               <div>
@@ -87,9 +85,8 @@ curl -fsSL https://ascii-chat.com/install.sh | sudo bash`}
                   command="irm https://ascii-chat.com/install.ps1 | iex"
                 />
                 <p className="text-sm text-gray-400 mt-2">
-                  Run in PowerShell 5.1 or newer. Installs for your user and
-                  adds ascii-chat to PATH. Run PowerShell as Administrator for a
-                  system-wide install in Program Files.
+                  Run in PowerShell 5.1 or newer. Installs for your user and adds ascii-chat to PATH. Run PowerShell as
+                  Administrator for a system-wide install in Program Files.
                 </p>
               </div>
               <div className="text-sm text-gray-400">
@@ -97,48 +94,45 @@ curl -fsSL https://ascii-chat.com/install.sh | sudo bash`}
                   Environment variables
                 </Heading>
                 <p className="mb-2">
-                  Both scripts support environment variables to choose a release
-                  and customize where ascii-chat is installed. Set them before
-                  running the install command.
+                  Both scripts support environment variables to choose a release and customize where ascii-chat is
+                  installed. Set them before running the install command.
                 </p>
                 <ul className="list-disc pl-5 space-y-2">
                   <li>
                     <code className="text-gray-200">ASCII_CHAT_VERSION</code>{" "}
                     (both scripts): install a specific version, such as
-                    <code className="text-gray-200"> 0.12.17</code>, instead of
-                    the latest release. A leading <code>v</code> is optional.
+                    <code className="text-gray-200"> 0.12.17</code>, instead of the latest release. A leading{" "}
+                    <code>v</code> is optional.
                   </li>
                   <li>
                     <code className="text-gray-200">
                       ASCII_CHAT_INSTALL_PREFIX
                     </code>{" "}
-                    (Bash): use an absolute installation prefix instead of
-                    ~/.local or /usr/local. The executable is linked into its
+                    (Bash): use an absolute installation prefix instead of ~/.local or /usr/local. The executable is
+                    linked into its
                     <code className="text-gray-200"> bin</code> directory.
                   </li>
                   <li>
                     <code className="text-gray-200">
                       ASCII_CHAT_INSTALL_DIR
                     </code>{" "}
-                    (PowerShell): use an absolute installation directory instead
-                    of the default user or system location. Its
-                    <code className="text-gray-200"> bin</code> directory is
-                    added to PATH.
+                    (PowerShell): use an absolute installation directory instead of the default user or system location.
+                    Its
+                    <code className="text-gray-200"> bin</code> directory is added to PATH.
                   </li>
                 </ul>
                 <p className="mt-3">
-                  For example, run{" "}
-                  <code>export ASCII_CHAT_VERSION=0.12.17</code> in Bash, or{" "}
-                  <code>$env:ASCII_CHAT_VERSION = '0.12.17'</code> in
-                  PowerShell, then run the installer above. With sudo, pass
-                  overrides to the receiving command, for example
+                  For example, run <code>export ASCII_CHAT_VERSION=0.12.17</code> in Bash, or{" "}
+                  <code>$env:ASCII_CHAT_VERSION = '0.12.17'</code>{" "}
+                  in PowerShell, then run the installer above. With sudo, pass overrides to the receiving command, for
+                  example
                   <code> sudo env ASCII_CHAT_VERSION=0.12.17 bash</code>.
                 </p>
               </div>
               <p className="text-sm text-gray-400">
-                Then run <code className="text-gray-200">ascii-chat</code>.
-                Rerun to update; old installer-managed files and temporary
-                downloads are removed. You can review the{" "}
+                Then run{" "}
+                <code className="text-gray-200">ascii-chat</code>. Rerun to update; old installer-managed files and
+                temporary downloads are removed. You can review the{" "}
                 <a className="text-cyan-400 underline" href="/install.sh">
                   Bash script
                 </a>{" "}
@@ -153,11 +147,9 @@ curl -fsSL https://ascii-chat.com/install.sh | sudo bash`}
               Download from GitHub
             </Heading>
             <p className="text-gray-300 mb-4">
-              GitHub Releases has packages for Windows, macOS, and Linux:
-              Windows MSI installers and ZIP archives, macOS PKG installers, and
-              Linux DEB packages for Debian/Ubuntu and RPM packages for
-              Fedora/RHEL. Linux and macOS tarballs (.tar.gz) are also available
-              if you prefer to unpack the binaries yourself.
+              GitHub Releases has packages for Windows, macOS, and Linux: Windows MSI installers and ZIP archives, macOS
+              PKG installers, and Linux DEB packages for Debian/Ubuntu and RPM packages for Fedora/RHEL. Linux and macOS
+              tarballs (.tar.gz) are also available if you prefer to unpack the binaries yourself.
             </p>
             <TrackedLink
               href="https://github.com/zfogg/ascii-chat/releases/latest"

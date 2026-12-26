@@ -1,6 +1,6 @@
 ---
 name: ascii-chat-wasm-development
-description: Develop, debug, review, and build ascii-chat's Emscripten/WASM browser modules, Embind APIs, shared web renderer, and browser transports. Use when work crosses src/web, lib/platform/wasm, web/packages/shared, web/web, or the CMake WASM targets.
+description: Develop, debug, review, and build ascii-chat's Emscripten browser modules, Embind APIs, web renderer npm package, and browser transports. Use for src/web, web/packages/ascii-chat, the libplatform WASM backend, web/web, and CMake WASM targets.
 metadata:
   short-description: ascii-chat browser WASM development
 ---
@@ -22,12 +22,14 @@ Before changing code, inspect the current tree and run `git status --short
 - `src/web/`: the nested Emscripten project. `CMakeLists.txt` selects the
   browser source set, WASM platform files/stubs, shared native libraries,
   generated fonts, bindings, and the `client`, `mirror`, `renderer`, and host
-  entry points. `src/web/main_wasm.c`, `mirror.c`, `client.c`, `renderer/`, and
-  `bindings/` are the first places to read for a module change.
+  entry points. `src/web/main_wasm.c`, `mirror.c`, `renderer/`, and
+  `bindings/` are the first places to read for a module change. The browser
+  client implementation is in `lib/network/browser/client.c`; the old
+  `src/web/client.c` source has been removed.
 - `src/web/bindings/`: Embind translation units. These are the deliberate
   JavaScript ABI, not a place to expose every C function. Generated TypeScript
-  declarations live separately under `web/packages/shared/src/wasm/generated/`.
-- `lib/platform/wasm/`: browser implementations of platform services and
+  declarations live separately under `web/packages/ascii-chat/src/wasm/generated/`.
+- `deps/ascii-chat-deps/libplatform/lib/wasm/`: browser implementations of platform services and
   stubs. `stubs/` supplies APIs that make sense for native CLI code but not in
   a browser. `ffmpeg_decoder.c` and `lib/video/webcam/wasm/webcam_wasm.c` are
   examples of browser-specific media/platform paths.
@@ -41,17 +43,17 @@ Before changing code, inspect the current tree and run `git status --short
 - `cmake/`: authoritative build machinery. Read `cmake/targets/Wasm.cmake`,
   `cmake/scripts/build_wasm.cmake`, `cmake/toolchains/Emscripten.cmake`,
   `cmake/init/Options.cmake`, `cmake/deps/*.cmake`, and `cmake/targets/Fonts.cmake`.
-- `web/packages/shared/`: reusable TypeScript/React-facing browser package.
-  `src/wasm/options.ts` is the shared, typed options contract; `src/wasm/`
-  contains module loaders and generated binding types; `src/components/AsciiRenderer/`
+- `web/packages/ascii-chat/`: the standalone `ascii-chat` npm package.
+  `src/options.ts` defines the typed options contract, `src/wasm/` contains
+  module loaders and generated binding types, and `src/react-renderer/`
   contains the renderer component, hooks, workers, and raster helpers.
 - `web/web/`: the `web.ascii-chat.com` application. `src/wasm/` loads the
   module artifacts; `src/network/` owns WebRTC, WebTransport/QUIC, WSS/fallback,
   ACIP packet handling, browser video encoding/decoding, discovery, handoff,
   and session security; `src/hooks/` and `src/components/` connect those APIs
   to the site.
-- `web/web/src/wasm/dist/`: canonical checked-in WASM artifacts for the web
-  package (`*.js`, `*.wasm`, and the manifest). Runtime copies under
+- `web/web/src/wasm/dist/`: local WASM artifacts for the web package
+  (`*.js`, `*.wasm`, and the manifest). Runtime copies under
   `web/web/public/wasm/` are generated/ignored; do not hand-edit them.
 - `deps/ascii-chat-deps/`: vendored dependencies, notably yyjson. WASM
   dependency build/cache configuration is in `cmake/deps/` and uses the shared
@@ -93,12 +95,19 @@ cmake --preset default -B build -DBUILD_WEB=ON
 cmake --build build --target client-web
 cmake --build build --target web
 cmake --build build --target mirror-web
-cmake --build build --target renderer-web
+cmake --build build --target renderer-web client-web crypto-web
 ```
 
 Use the current preset and `cmake --build` output as the authority if these
-examples drift. Release web artifacts are normally built from the repository's
-web deployment workflow and published by `web/web/scripts/wasm-build.mjs`.
+examples drift. Publish site WASM after relevant C or build changes with
+`bash scripts/web-release-assets.sh --update` from the main worktree. It
+uses the Release preset with `BUILD_WEB=ON` and defaults to `build_release/`.
+On Windows, activate the Emscripten SDK before running the script. With a
+standalone SDK installation, set `EM_LLVM_ROOT` to that SDK's `upstream/bin`
+so Emscripten uses its matching LLVM tools.
+Review generated declaration changes and commit those when applicable.
+Download published assets for local use with
+`node web/web/scripts/wasm-build.mjs --download-release`.
 
 ## Making CLI C work in a browser
 
@@ -109,11 +118,11 @@ abstractions:
 
 ```c
 #ifndef __EMSCRIPTEN__
-  /* native process, terminal, or OS-only behavior */
+/* native process, terminal, or OS-only behavior */
 #endif
 
 #ifdef __EMSCRIPTEN__
-  /* browser scheduling or platform behavior */
+/* browser scheduling or platform behavior */
 #endif
 ```
 
@@ -122,14 +131,13 @@ extraction, `lib/options/colorscheme.c` and `lib/options/parsing/parsers.c`
 excluding native-only behavior, `lib/network/tcp/transport.c` excluding
 native socket paths, `src/common/session/host.c` excluding blocking/native
 host work, and `lib/debug/backtrace.c`/`lib/debug/mutex.c` relying on WASM
-stubs. Prefer an existing `lib/platform/wasm/` implementation or stub to a
+stubs. Prefer an existing libplatform WASM implementation or stub to a
 new preprocessor island. If a public API must still exist, provide a safe WASM
 stub with the same signature and explicit browser semantics.
 
 The WASM CMake source list intentionally omits terminal `main.c` and blocking
 session screen loops. JavaScript owns the browser render/event loop and calls
-functions such as mirror conversion, client ticks, packet processing, and
-renderer feed operations. Never make a browser callback allocate, log heavily,
+coarse session events, frame operations, and renderer frames. Never make a browser callback allocate, log heavily,
 block, or wait for a native terminal condition.
 
 ## Why web.ascii-chat.com is possible
@@ -141,7 +149,7 @@ surfaces instead of a native file/terminal. `libvterm` is central to terminal
 cell semantics. The generated font data and the project's font/render support
 (including FreeType-backed paths where enabled) are central to converting
 pixels into stable glyph output. Read `lib/media/render/terminal.c`, the
-renderer sources, `src/web/renderer/`, and `cmake/targets/Fonts.cmake` before
+renderer sources, `web/packages/ascii-chat/native/`, and `cmake/targets/Fonts.cmake` before
 changing rendering. Preserve the allocation-free hot path, dimensions/stride,
 palette, glyph, stabilization, and ownership rules.
 
@@ -164,32 +172,42 @@ current binding families are:
 - `av_state.cpp`: `AVStateBinding` (`valid`, `generation`, `begin`,
   `complete`, `current`, `active`, `beginStop`, `finishStop`) for lifecycle
   synchronization.
-- `client_frames.cpp`: `validateFrame` for incoming frame validation.
-- `discovery.cpp`: `DiscoveryBinding` (`valid`, `callbackToken`, `enter`,
-  `receive`, `leave`, `snapshot`) plus `handoffEncode`/`handoffDecode`.
-- `face.cpp`: `faceReset`, `faceDetect`, and `faceTick`.
+- `discovery.cpp`: `DiscoveryBinding` (`valid`, `error`, `close`, `process`,
+  `processBatch`, and `drainOutputs`).
+  Handoff encoding/decoding belongs to the client session event ABI rather than
+  separate browser-visible helpers.
+- `face.cpp`: `FaceFollowBinding` (`valid`, `error`, `close`, `reset`, `detect`,
+  and `tick`).
 - `frame.cpp`: stabilizer/capture helpers plus `MirrorFrameBinding`
   (`convert`, `transform`, `submitAudio`, `renderAudio`).
-- `key_parser.cpp`: browser key/error APIs (`parseKey`, `keyParserError`,
-  `errorSnapshot`, `errorFrame`, and dismissal).
+- `key_parser.cpp`: `KeyParserBinding` and `ErrorBinding` for browser key/error
+  parsing, snapshots, frames, and dismissal.
 - `mirror_session.cpp`: `initMirror`, `sessionRenderCleanup`, and
   `mirror_cleanup`.
-- `networking.cpp`: client initialization/cleanup, keypair/public-key and
-  connection-state APIs, crypto policy/handshake, server addressing, and QUIC
-  init/tick/epoch/output/packet APIs, plus `ClientSessionBinding`.
-- `peer_crypto.cpp`: `configureCrypto` and `PeerCryptoBinding` for session
-  crypto, reliable send/receive/tick, QUIC lifecycle/output, and received data.
-- `protocol.cpp`: handshake, packet crypto, JSON packet parsing, and packet
-  serialization helpers.
-- `session_host.cpp`: browser host lifecycle/render/audio plus
-  `HostPacketBinding.receive`.
+- `networking.cpp`: client initialization/cleanup and the
+  `ClientSessionBinding.process(event)` session boundary for handshake,
+  packet, crypto-policy, addressing, and QUIC events.
+  `ClientSessionBinding.protocolInfo()` is the native source for stable
+  protocol version, connection-state, and crypto-mode metadata.
+- `browser_session.cpp`: the `BrowserSessionBinding` constructor accepts the
+  session credentials, and `BrowserSessionBinding.process(event)` drives the
+  browser transport-backed session. Client credentials use the client session's
+  `configure-crypto` event. The binding reuses the shared ACIP security,
+  handshake, packet, and QUIC code for reliable send/receive/tick, lifecycle,
+  and packet sealing/opening.
+- The old granular `protocol.cpp` binding was removed. Packet parsing,
+  serialization, handshake, and crypto are reached through the client session
+  event API and its TypeScript domain helpers.
+- `session_host.cpp`: `BrowserHostBinding` browser host lifecycle/render/audio,
+  packet receive, and owned `drainPackets` output.
 - `session_ui.cpp`: UI FPS/volume and `SessionUiBinding` for resize, loading,
   logs, media, key, tick, clear, and redraw.
-- `terminal_renderer.cpp`: `TerminalRendererBinding` (`valid`, `error`,
-  `cols`, `rows`, `width`, `height`, `setZalgo`, `feed`, `copyPixels`).
+- `terminal_renderer.cpp`: `AsciiRendererBinding` (`valid`, `error`,
+  `dimensions`, `render`). It accepts a complete text frame and reuses its
+  C++-held output buffer where possible.
 - `test_pattern.cpp`: `TestPatternBinding` (`valid`, `render`).
 
-Generated declarations in `web/packages/shared/src/wasm/generated/` are useful
+Generated declarations in `web/packages/ascii-chat/src/wasm/generated/` are useful
 for TypeScript but are not the source of truth. Change the C++ binding and
 regenerate/verify the declarations and loaders used by the relevant module.
 
@@ -235,7 +253,7 @@ as the default interchange format.
 
 ## Options and renderer package
 
-`web/packages/shared/src/wasm/options.ts` is the browser/native options
+`web/packages/ascii-chat/src/options.ts` is the browser/native options
 contract. Its enums mirror native values (`ColorMode`, `RenderMode`,
 `ColorFilter`, `TextRenderer`), it owns browser defaults/palettes, validates
 option patches and UTF-8 palette limits, and the `Options` class applies
@@ -243,22 +261,33 @@ revision-aware atomic patches through `readOptions()`/`patchOptions()`. Keep
 those numeric values synchronized with native option enums and treat revision
 conflicts as a refresh/retry, not as permission to overwrite state.
 
-The shared package's `AsciiRenderer`, hooks, raster worker, and utilities are
-the intended consumer of `renderer-web`. Extend those APIs when adding a
-renderer feature; do not make `web/web` privately reimplement the renderer.
+Import standalone rendering from `ascii-chat`, React components from
+`ascii-chat/react`, render and capture hooks from `ascii-chat/video`, and
+client or mirror bindings from `ascii-chat/wasm`. Workspace consumers resolve
+the `ascii-chat-source` export condition. Package consumers load the bundled
+entries, workers, and declarations from `dist/`. Build with
+`vp run build:web asciiChatPackage` after CMake has built `renderer-web`,
+`client-web`, and `crypto-web`. Use `ascii-chat/video` for capture and WebCodecs,
+`ascii-chat/network` for ACIP sessions and transports, `ascii-chat/crypto` for
+key operations and React helpers, and `ascii-chat/util` for WASM and worker
+loading. Reuse the native crypto parsers for browser key operations. Verify
+the npm surface using the packed consumer test and all three Playwright
+examples under `web/packages/ascii-chat/examples`.
 
-The longer-term goal is to publish `renderer-web` as the open-source
-`ascii-chat` npm package: a polished browser renderer anyone can use to render
-ASCII art. Expect that package to grow around the same core with H.264/HEVC
-support, face and frame stabilization, an FPS-controlled render loop, and a
-callback hook that lets an application supply pixels to the renderer. Keep
-those features reusable and browser-agnostic rather than coupling them to
+Do not add wrapper functions around already-bound methods. Call the generated
+Embind class or the existing coarse event boundary directly. A helper is only
+appropriate when it owns real browser lifecycle work, validation, or domain
+behavior; a function that merely forwards arguments to a WASM method is extra
+ABI-shaped indirection and should not be introduced.
+
+The published `ascii-chat` npm package bundles rendering, video capture and
+codecs, networking, and key parsing. Keep these features reusable outside
 `web.ascii-chat.com`.
 
 ## Browser video codecs
 
 Browser capture uses WebCodecs `VideoEncoder` in
-`web/web/src/network/VideoUploadEncoder.ts`. It probes the exact H.264 and
+`web/packages/ascii-chat/src/video/VideoUploadEncoder.ts`. It probes the exact H.264 and
 HEVC configurations with `VideoEncoder.isConfigSupported()`, and the selection
 logic in `videoEncoding.ts`/`useVideoEncodings.ts` prefers HEVC in `auto` only
 when the browser actually supports the tested configuration, then H.264, then
@@ -275,7 +304,7 @@ and the E2E tests in `web/web/tests/e2e/video-encoding.spec.ts` together.
 ## Crypto and browser transports
 
 `web/web/{discovery,client}` use the same application crypto/session machinery
-as the CLI through the client and peer-crypto bindings. The transport wrapper
+as the CLI through the client and browser-session bindings. The transport wrapper
 differs: browsers use WSS/WebSocket fallback, WebRTC/DTLS, and WebTransport
 HTTP/3/QUIC where available, with browser APIs handling the underlying socket,
 TLS, and ICE mechanics. Native QUIC and browser WebTransport share ACIP
@@ -309,7 +338,7 @@ crypto handshake or packet format.
 Useful checks include:
 
 ```powershell
-cmake --build build --target mirror-web client-web renderer-web
+cmake --build build/web --target mirror-web client-web renderer-web crypto-web
 pnpm --dir web/web test
 pnpm --dir web/web exec playwright test tests/e2e/video-encoding.spec.ts
 ```

@@ -1,5 +1,6 @@
 /**
- * @file main.cpp
+ * @file
+ * @ingroup query_tool
  * @brief ascii-query-server entry point
  *
  * This is the controller process for the query tool. It attaches to a target
@@ -12,23 +13,24 @@
  * @see docs/tooling/QUERY_TOOL_PLAN.md
  */
 
+/**
+ * @weakgroup query_tool
+ * @{
+ */
+
 #include "http_server.h"
 #include "json.h"
 #include "lldb_controller.h"
 #include <ascii-chat/util/parsing.h>
+#include <libplatform/process.h>
 
+#include <climits>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
-#include <climits>
-
-#ifdef _WIN32
-#include <windows.h>
-#else
-#include <unistd.h>
-#endif
+#include <vector>
 
 namespace {
 
@@ -36,6 +38,26 @@ namespace {
 ascii_query::LLDBController *g_controller = nullptr;
 ascii_query::HttpServer *g_server = nullptr;
 volatile sig_atomic_t g_shutdown_requested = 0;
+
+struct ProcessEntry {
+  pid_t pid;
+  std::string name;
+};
+
+int collectAsciiChatProcess(const platform_process_info_t *process,
+                            void *context) {
+  auto *result = static_cast<std::vector<ProcessEntry> *>(context);
+  result->push_back({process->pid, process->name});
+  return 0;
+}
+
+std::vector<ProcessEntry> listAsciiChatProcesses() {
+  std::vector<ProcessEntry> result;
+  if (platform_process_list("ascii-chat", collectAsciiChatProcess, &result) !=
+      0)
+    return {};
+  return result;
+}
 
 void signalHandler(int sig) {
   (void)sig;
@@ -50,8 +72,14 @@ void printUsage(const char *program) {
   fprintf(stderr, "Options:\n");
   fprintf(stderr, "  --attach <pid>         Attach to process by PID\n");
   fprintf(stderr, "  --attach-name <name>   Attach to process by name\n");
-  fprintf(stderr, "  --wait                 Wait for process to start (with --attach-name)\n");
-  fprintf(stderr, "  --port <port>          HTTP server port (default: 9999)\n");
+  fprintf(stderr, "  --attach-ascii-chat    Attach to the first running "
+                  "ascii-chat process\n");
+  fprintf(stderr, "  --list-processes       List running processes with "
+                  "ascii-chat in the name\n");
+  fprintf(stderr, "  --wait                 Wait for process to start (with "
+                  "--attach-name)\n");
+  fprintf(stderr,
+          "  --port <port>          HTTP server port (default: 9999)\n");
   fprintf(stderr, "  --help                 Show this help\n");
   fprintf(stderr, "\nExamples:\n");
   fprintf(stderr, "  %s --attach 12345 --port 9999\n", program);
@@ -87,7 +115,8 @@ const char *processStateToString(ascii_query::ProcessState state) {
 }
 
 // Build JSON for ThreadInfo
-ascii_query::json::JsonObject threadToJson(const ascii_query::ThreadInfo &thread) {
+ascii_query::json::JsonObject
+threadToJson(const ascii_query::ThreadInfo &thread) {
   ascii_query::json::JsonObject obj;
   obj.set("id", thread.id);
   obj.set("index", static_cast<int64_t>(thread.index));
@@ -113,7 +142,8 @@ ascii_query::json::JsonObject frameToJson(const ascii_query::FrameInfo &frame) {
 }
 
 // Build JSON for VariableInfo
-ascii_query::json::JsonObject variableToJson(const ascii_query::VariableInfo &var, int max_depth = 3) {
+ascii_query::json::JsonObject
+variableToJson(const ascii_query::VariableInfo &var, int max_depth = 3) {
   ascii_query::json::JsonObject obj;
   obj.set("name", var.name);
   obj.set("type", var.type);
@@ -139,7 +169,8 @@ ascii_query::json::JsonObject variableToJson(const ascii_query::VariableInfo &va
 }
 
 // Build JSON for BreakpointInfo
-ascii_query::json::JsonObject breakpointToJson(const ascii_query::BreakpointInfo &bp) {
+ascii_query::json::JsonObject
+breakpointToJson(const ascii_query::BreakpointInfo &bp) {
   ascii_query::json::JsonObject obj;
   obj.set("id", static_cast<int64_t>(bp.id));
   obj.set("file", bp.file);
@@ -152,7 +183,8 @@ ascii_query::json::JsonObject breakpointToJson(const ascii_query::BreakpointInfo
 }
 
 // Setup HTTP routes
-void setupRoutes(ascii_query::HttpServer &server, ascii_query::LLDBController &controller) {
+void setupRoutes(ascii_query::HttpServer &server,
+                 ascii_query::LLDBController &controller) {
   using namespace ascii_query;
   using namespace ascii_query::json;
 
@@ -182,7 +214,9 @@ void setupRoutes(ascii_query::HttpServer &server, ascii_query::LLDBController &c
     text += "Examples:\n";
     text += "  curl localhost:9999/process\n";
     text += "  curl localhost:9999/query?name=frame.width\n";
-    text += "  curl 'localhost:9999/query?file=server.c&line=100&name=client_count&break'\n";
+    text += "  curl "
+            "'localhost:9999/"
+            "query?file=server.c&line=100&name=client_count&break'\n";
     text += "  curl -X POST localhost:9999/continue\n";
 
     return HttpResponse::text(text);
@@ -252,25 +286,30 @@ void setupRoutes(ascii_query::HttpServer &server, ascii_query::LLDBController &c
         JsonObject obj;
         obj.set("status", "error");
         obj.set("error", "breakpoint_failed");
-        obj.set("message", "Failed to set breakpoint at " + file + ":" + std::to_string(line));
+        obj.set("message", "Failed to set breakpoint at " + file + ":" +
+                               std::to_string(line));
         return HttpResponse::json(obj.toString());
       }
 
-      bool hit = controller.waitForBreakpoint(static_cast<uint32_t>(timeout_ms));
+      bool hit =
+          controller.waitForBreakpoint(static_cast<uint32_t>(timeout_ms));
       if (!hit) {
         controller.removeBreakpoint(bp_id);
         JsonObject obj;
         obj.set("status", "error");
         obj.set("error", "timeout");
-        obj.set("message", "Breakpoint not hit within " + std::to_string(timeout_ms) + "ms");
+        obj.set("message", "Breakpoint not hit within " +
+                               std::to_string(timeout_ms) + "ms");
         return HttpResponse::json(obj.toString());
       }
       is_stopped = true;
     }
 
     // Read the variable
-    int actual_expand = expand_depth > 0 ? expand_depth : (req.hasParam("expand") ? 3 : 0);
-    auto var = controller.readVariable(name, static_cast<uint32_t>(frame_index), static_cast<uint32_t>(actual_expand));
+    int actual_expand =
+        expand_depth > 0 ? expand_depth : (req.hasParam("expand") ? 3 : 0);
+    auto var = controller.readVariable(name, static_cast<uint32_t>(frame_index),
+                                       static_cast<uint32_t>(actual_expand));
 
     if (!var) {
       JsonObject obj;
@@ -284,7 +323,8 @@ void setupRoutes(ascii_query::HttpServer &server, ascii_query::LLDBController &c
     JsonObject obj;
     obj.set("status", "ok");
     obj.set("stopped", is_stopped);
-    obj.set("result", variableToJson(*var, actual_expand > 0 ? actual_expand : 3));
+    obj.set("result",
+            variableToJson(*var, actual_expand > 0 ? actual_expand : 3));
     return HttpResponse::json(obj.toString());
   });
 
@@ -302,46 +342,50 @@ void setupRoutes(ascii_query::HttpServer &server, ascii_query::LLDBController &c
   });
 
   // POST /breakpoints - Set breakpoint
-  server.addRoute("POST", "/breakpoints", [&controller](const HttpRequest &req) {
-    std::string file = req.param("file");
-    int line = req.paramInt("line", 0);
-    std::string condition = req.param("condition");
+  server.addRoute("POST", "/breakpoints",
+                  [&controller](const HttpRequest &req) {
+                    std::string file = req.param("file");
+                    int line = req.paramInt("line", 0);
+                    std::string condition = req.param("condition");
 
-    if (file.empty() || line <= 0) {
-      return HttpResponse::badRequest("Missing 'file' and 'line' parameters");
-    }
+                    if (file.empty() || line <= 0) {
+                      return HttpResponse::badRequest(
+                          "Missing 'file' and 'line' parameters");
+                    }
 
-    int bp_id = controller.setBreakpoint(file, static_cast<uint32_t>(line), condition);
-    if (bp_id < 0) {
-      JsonObject obj;
-      obj.set("status", "error");
-      obj.set("message", controller.lastError());
-      return HttpResponse::json(obj.toString());
-    }
+                    int bp_id = controller.setBreakpoint(
+                        file, static_cast<uint32_t>(line), condition);
+                    if (bp_id < 0) {
+                      JsonObject obj;
+                      obj.set("status", "error");
+                      obj.set("message", controller.lastError());
+                      return HttpResponse::json(obj.toString());
+                    }
 
-    auto bp = controller.getBreakpoint(bp_id);
-    JsonObject obj;
-    obj.set("status", "ok");
-    if (bp) {
-      obj.set("breakpoint", breakpointToJson(*bp));
-    }
-    return HttpResponse::json(obj.toString());
-  });
+                    auto bp = controller.getBreakpoint(bp_id);
+                    JsonObject obj;
+                    obj.set("status", "ok");
+                    if (bp) {
+                      obj.set("breakpoint", breakpointToJson(*bp));
+                    }
+                    return HttpResponse::json(obj.toString());
+                  });
 
   // DELETE /breakpoints - Remove breakpoint
-  server.addRoute("DELETE", "/breakpoints", [&controller](const HttpRequest &req) {
-    int bp_id = req.paramInt("id", -1);
-    if (bp_id < 0) {
-      return HttpResponse::badRequest("Missing 'id' parameter");
-    }
-    bool removed = controller.removeBreakpoint(static_cast<int32_t>(bp_id));
-    JsonObject obj;
-    obj.set("status", removed ? "ok" : "error");
-    if (!removed) {
-      obj.set("message", "Breakpoint not found");
-    }
-    return HttpResponse::json(obj.toString());
-  });
+  server.addRoute(
+      "DELETE", "/breakpoints", [&controller](const HttpRequest &req) {
+        int bp_id = req.paramInt("id", -1);
+        if (bp_id < 0) {
+          return HttpResponse::badRequest("Missing 'id' parameter");
+        }
+        bool removed = controller.removeBreakpoint(static_cast<int32_t>(bp_id));
+        JsonObject obj;
+        obj.set("status", removed ? "ok" : "error");
+        if (!removed) {
+          obj.set("message", "Breakpoint not found");
+        }
+        return HttpResponse::json(obj.toString());
+      });
 
   // POST /continue - Resume execution
   server.addRoute("POST", "/continue", [&controller](const HttpRequest &) {
@@ -369,7 +413,8 @@ void setupRoutes(ascii_query::HttpServer &server, ascii_query::LLDBController &c
   server.addRoute("POST", "/step", [&controller](const HttpRequest &req) {
     bool over = req.hasParam("over");
     bool out = req.hasParam("out");
-    bool success = out ? controller.stepOut() : (over ? controller.stepOver() : controller.stepInto());
+    bool success = out ? controller.stepOut()
+                       : (over ? controller.stepOver() : controller.stepInto());
     JsonObject obj;
     obj.set("status", success ? "ok" : "error");
     if (!success) {
@@ -394,6 +439,8 @@ int main(int argc, char *argv[]) {
   pid_t attach_pid = 0;
   std::string attach_name;
   bool wait_for = false;
+  bool attach_ascii_chat = false;
+  bool list_processes = false;
   uint16_t port = 9999;
 
   for (int i = 1; i < argc; i++) {
@@ -410,6 +457,11 @@ int main(int argc, char *argv[]) {
       attach_pid = static_cast<pid_t>(pid_val);
     } else if (strcmp(argv[i], "--attach-name") == 0 && i + 1 < argc) {
       attach_name = argv[++i];
+    } else if (strcmp(argv[i], "--attach-ascii-chat") == 0) {
+      attach_ascii_chat = true;
+    } else if (strcmp(argv[i], "--list-processes") == 0 ||
+               strcmp(argv[i], "--list") == 0) {
+      list_processes = true;
     } else if (strcmp(argv[i], "--wait") == 0) {
       wait_for = true;
     } else if (strcmp(argv[i], "--port") == 0 && i + 1 < argc) {
@@ -425,9 +477,29 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  if (list_processes) {
+    for (const auto &process : listAsciiChatProcesses()) {
+      fprintf(stdout, "%llu\t%s\n",
+              static_cast<unsigned long long>(process.pid),
+              process.name.c_str());
+    }
+    return 0;
+  }
+
+  if (attach_ascii_chat) {
+    const auto processes = listAsciiChatProcesses();
+    if (processes.empty()) {
+      fprintf(stderr,
+              "Error: No running process with 'ascii-chat' in its name\n");
+      return 1;
+    }
+    attach_pid = processes.front().pid;
+  }
+
   // Validate arguments
   if (attach_pid == 0 && attach_name.empty()) {
-    fprintf(stderr, "Error: Must specify --attach <pid> or --attach-name <name>\n\n");
+    fprintf(stderr,
+            "Error: Must specify --attach <pid> or --attach-name <name>\n\n");
     printUsage(argv[0]);
     return 1;
   }
@@ -444,27 +516,33 @@ int main(int argc, char *argv[]) {
   g_controller = &controller;
 
   if (!controller.initialize()) {
-    fprintf(stderr, "Error: Failed to initialize LLDB: %s\n", controller.lastError().c_str());
+    fprintf(stderr, "Error: Failed to initialize LLDB: %s\n",
+            controller.lastError().c_str());
     return 1;
   }
 
   // Attach to target
   fprintf(stderr, "[ascii-query-server] Attaching to ");
   if (attach_pid > 0) {
-    fprintf(stderr, "PID %llu...\n", static_cast<unsigned long long>(attach_pid));
+    fprintf(stderr, "PID %llu...\n",
+            static_cast<unsigned long long>(attach_pid));
     if (!controller.attach(attach_pid)) {
-      fprintf(stderr, "Error: Failed to attach: %s\n", controller.lastError().c_str());
+      fprintf(stderr, "Error: Failed to attach: %s\n",
+              controller.lastError().c_str());
       return 1;
     }
   } else {
-    fprintf(stderr, "process '%s'%s...\n", attach_name.c_str(), wait_for ? " (waiting)" : "");
+    fprintf(stderr, "process '%s'%s...\n", attach_name.c_str(),
+            wait_for ? " (waiting)" : "");
     if (!controller.attachByName(attach_name, wait_for)) {
-      fprintf(stderr, "Error: Failed to attach: %s\n", controller.lastError().c_str());
+      fprintf(stderr, "Error: Failed to attach: %s\n",
+              controller.lastError().c_str());
       return 1;
     }
   }
 
-  fprintf(stderr, "[ascii-query-server] Attached to %s (PID %llu)\n", controller.targetName().c_str(),
+  fprintf(stderr, "[ascii-query-server] Attached to %s (PID %llu)\n",
+          controller.targetName().c_str(),
           static_cast<unsigned long long>(controller.targetPid()));
 
   // Resume the target (it's stopped after attach)
@@ -481,12 +559,15 @@ int main(int argc, char *argv[]) {
 
   // Start HTTP server
   if (!server.start(port)) {
-    fprintf(stderr, "Error: Failed to start HTTP server: %s\n", server.lastError().c_str());
+    fprintf(stderr, "Error: Failed to start HTTP server: %s\n",
+            server.lastError().c_str());
     controller.detach();
     return 1;
   }
 
-  fprintf(stderr, "[ascii-query-server] HTTP server listening on http://localhost:%d\n", port);
+  fprintf(stderr,
+          "[ascii-query-server] HTTP server listening on http://localhost:%d\n",
+          port);
   fprintf(stderr, "[ascii-query-server] Press Ctrl+C to stop\n");
 
   // Wait for shutdown
@@ -497,9 +578,11 @@ int main(int argc, char *argv[]) {
     usleep(100000);
 #endif
     ascii_query::ProcessState state = controller.state();
-    if (state == ascii_query::ProcessState::Exited || state == ascii_query::ProcessState::Crashed) {
+    if (state == ascii_query::ProcessState::Exited ||
+        state == ascii_query::ProcessState::Crashed) {
       fprintf(stderr, "[ascii-query-server] Target %s, shutting down\n",
-              state == ascii_query::ProcessState::Exited ? "exited" : "crashed");
+              state == ascii_query::ProcessState::Exited ? "exited"
+                                                         : "crashed");
       break;
     }
   }
@@ -513,3 +596,5 @@ int main(int argc, char *argv[]) {
   fprintf(stderr, "[ascii-query-server] Done\n");
   return 0;
 }
+
+/** @} */

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>media(3)</title>
   </head>
@@ -171,20 +171,17 @@
             <br />
             Set exit signal callback for graceful shutdown during I/O.
             <b>bool</b> <b>ffmpeg_decoder_is_prefetch_running</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder)
             <br />
             Check if background frame prefetching thread is running.
             <b>ffmpeg_frame_status_t</b> <b>ffmpeg_decoder_poll_video</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder, <b>image_t</b> **frame,
             <b>asciichat_error_context_t</b> *failure)
             <br />
             <b>image_t</b> * <b>ffmpeg_decoder_read_video_frame</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder)
             <br />
             <b>bool</b> <b>ffmpeg_decoder_has_video</b> (<b>ffmpeg_decoder_t</b>
@@ -195,8 +192,7 @@
             *decoder, int *width, int *height)
             <br />
             Get video dimensions. double <b>ffmpeg_decoder_get_video_fps</b> (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             *decoder)
             <br />
             Get video frame rate. size_t
@@ -231,8 +227,7 @@
             char *path)
             <br />
             Create a new media source. void <b>media_source_destroy</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Destroy media source and free resources. <b>image_t</b> *
@@ -255,13 +250,11 @@
             <b>bool</b> loop)
             <br />
             Enable or disable looping. void <b>media_source_pause</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Pause media playback. void <b>media_source_resume</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Resume media playback after pause. <b>bool</b>
@@ -278,8 +271,7 @@
             <br />
             Check if media source reached end of stream.
             <b>asciichat_error_t</b> <b>media_source_rewind</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Rewind media source to beginning. <b>asciichat_error_t</b>
@@ -290,8 +282,7 @@
             <b>media_source_get_type</b> (<b>media_source_t</b> *source)
             <br />
             Get media source type. double <b>media_source_get_duration</b> (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             *source)
             <br />
             Get media duration in seconds. double
@@ -325,8 +316,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Video_Codec_Bitmask_Constants">
             <a class="permalink" href="#Video_Codec_Bitmask_Constants"
-              >Video Codec Bitmask Constants</a
-            >
+            >Video Codec Bitmask Constants</a>
           </h2>
           <p class="Pp">Bitmasks for video codec capabilities</p>
           <p class="Pp"></p>
@@ -346,8 +336,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Audio_Codec_Bitmask_Constants">
             <a class="permalink" href="#Audio_Codec_Bitmask_Constants"
-              >Audio Codec Bitmask Constants</a
-            >
+            >Audio Codec Bitmask Constants</a>
           </h2>
           <p class="Pp">Bitmasks for audio codec capabilities</p>
           <p class="Pp"></p>
@@ -372,8 +361,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           This header provides FFmpeg integration for decoding various media
@@ -395,8 +383,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="FFMPEG_LIBRARIES_USED:">
-          <a class="permalink" href="#FFMPEG_LIBRARIES_USED:"
-            >FFMPEG LIBRARIES USED:
+          <a class="permalink" href="#FFMPEG_LIBRARIES_USED:">FFMPEG LIBRARIES
+            USED:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -441,8 +429,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SUPPORTED_SOURCES:">
-          <a class="permalink" href="#SUPPORTED_SOURCES:"
-            >SUPPORTED SOURCES:
+          <a class="permalink" href="#SUPPORTED_SOURCES:">SUPPORTED SOURCES:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -454,8 +441,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SUPPORTED_FORMATS:">
-          <a class="permalink" href="#SUPPORTED_FORMATS:"
-            >SUPPORTED FORMATS:
+          <a class="permalink" href="#SUPPORTED_FORMATS:">SUPPORTED FORMATS:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -499,14 +485,12 @@ media_source_destroy(source);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_CAP_STEREO___((">
             <a class="permalink" href="#_define_AUDIO_CAP_STEREO___(("
-              >#define AUDIO_CAP_STEREO ((<b>uint32_t</b>)(1u &lt;&lt; 8))</a
-            >
+            >#define AUDIO_CAP_STEREO ((<b>uint32_t</b>)(1u &lt;&lt; 8))</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/codecs.h</b>&gt;<b></b>
@@ -524,12 +508,11 @@ media_source_destroy(source);</pre>
             <a
               class="permalink"
               href="#_define_AUDIO_CODEC_SUPPORTED(_cap,__codec)"
-              >#define AUDIO_CODEC_SUPPORTED( cap, codec)</a
-            >
+            >#define AUDIO_CODEC_SUPPORTED( cap, codec)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/codecs.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/media/codecs.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>(((cap) &amp; (1 &lt;&lt; (codec))) != 0)</pre>
           <pre></pre>
@@ -554,10 +537,9 @@ media_source_destroy(source);</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_VIDEO_CODEC_CAP_ALL___(">
             <a class="permalink" href="#_define_VIDEO_CODEC_CAP_ALL___("
-              >#define VIDEO_CODEC_CAP_ALL (<b>VIDEO_CODEC_CAP_H264</b> |
+            >#define VIDEO_CODEC_CAP_ALL (<b>VIDEO_CODEC_CAP_H264</b> |
               <b>VIDEO_CODEC_CAP_RGBA</b> | <b>VIDEO_CODEC_CAP_H265</b> |
-              <b>VIDEO_CODEC_CAP_JPEG</b>)</a
-            >
+              <b>VIDEO_CODEC_CAP_JPEG</b>)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/codecs.h</b>&gt;<b></b>
@@ -577,12 +559,11 @@ media_source_destroy(source);</pre>
             <a
               class="permalink"
               href="#_define_VIDEO_CODEC_SUPPORTED(_cap,__codec)"
-              >#define VIDEO_CODEC_SUPPORTED( cap, codec)</a
-            >
+            >#define VIDEO_CODEC_SUPPORTED( cap, codec)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/codecs.h</b>&gt;<b></b
-            ><b>Value:</b><b></b>
+            #include &lt;<b>include/ascii-chat/media/codecs.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
           </p>
           <pre>(((cap) &amp; (1 &lt;&lt; (codec))) != 0)</pre>
           <pre></pre>
@@ -612,20 +593,18 @@ media_source_destroy(source);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_ffmpeg_decoder_t_ffmpeg_decoder_t">
             <a
               class="permalink"
               href="#typedef_struct_ffmpeg_decoder_t_ffmpeg_decoder_t"
-              >typedef struct ffmpeg_decoder_t ffmpeg_decoder_t</a
-            >
+            >typedef struct ffmpeg_decoder_t ffmpeg_decoder_t</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Opaque FFmpeg decoder handle. Forward declaration of FFmpeg decoder
@@ -642,8 +621,7 @@ media_source_destroy(source);</pre>
             <a
               class="permalink"
               href="#typedef_struct_media_source_t_media_source_t"
-              >typedef struct media_source_t media_source_t</a
-            >
+            >typedef struct media_source_t media_source_t</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -680,14 +658,13 @@ media_source_destroy(source);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">enum <b>ffmpeg_frame_status_t</b></h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Decode next video frame.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -740,27 +717,27 @@ media_source_destroy(source);</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="FFMPEG_FRAME_READY">
-              <a class="permalink" href="#FFMPEG_FRAME_READY"
-                ><b><i>FFMPEG_FRAME_READY </i></b></a
-              >
+              <a class="permalink" href="#FFMPEG_FRAME_READY"><b><i
+                  >FFMPEG_FRAME_READY
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="FFMPEG_FRAME_WAITING">
-              <a class="permalink" href="#FFMPEG_FRAME_WAITING"
-                ><b><i>FFMPEG_FRAME_WAITING </i></b></a
-              >
+              <a class="permalink" href="#FFMPEG_FRAME_WAITING"><b><i
+                  >FFMPEG_FRAME_WAITING
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="FFMPEG_FRAME_EOF">
-              <a class="permalink" href="#FFMPEG_FRAME_EOF"
-                ><b><i>FFMPEG_FRAME_EOF </i></b></a
-              >
+              <a class="permalink" href="#FFMPEG_FRAME_EOF"><b><i
+                  >FFMPEG_FRAME_EOF
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="FFMPEG_FRAME_FAILED">
-              <a class="permalink" href="#FFMPEG_FRAME_FAILED"
-                ><b><i>FFMPEG_FRAME_FAILED </i></b></a
-              >
+              <a class="permalink" href="#FFMPEG_FRAME_FAILED"><b><i
+                  >FFMPEG_FRAME_FAILED
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -787,27 +764,27 @@ media_source_destroy(source);</pre>
           </p>
           <dl class="Bl-tag">
             <dt id="MEDIA_SOURCE_WEBCAM">
-              <a class="permalink" href="#MEDIA_SOURCE_WEBCAM"
-                ><b><i>MEDIA_SOURCE_WEBCAM </i></b></a
-              >
+              <a class="permalink" href="#MEDIA_SOURCE_WEBCAM"><b><i
+                  >MEDIA_SOURCE_WEBCAM
+                  </i></b></a>
             </dt>
             <dd>Hardware webcam device.</dd>
             <dt id="MEDIA_SOURCE_FILE">
-              <a class="permalink" href="#MEDIA_SOURCE_FILE"
-                ><b><i>MEDIA_SOURCE_FILE </i></b></a
-              >
+              <a class="permalink" href="#MEDIA_SOURCE_FILE"><b><i
+                  >MEDIA_SOURCE_FILE
+                  </i></b></a>
             </dt>
             <dd>Media file (video/audio).</dd>
             <dt id="MEDIA_SOURCE_STDIN">
-              <a class="permalink" href="#MEDIA_SOURCE_STDIN"
-                ><b><i>MEDIA_SOURCE_STDIN </i></b></a
-              >
+              <a class="permalink" href="#MEDIA_SOURCE_STDIN"><b><i
+                  >MEDIA_SOURCE_STDIN
+                  </i></b></a>
             </dt>
             <dd>Piped or redirected input.</dd>
             <dt id="MEDIA_SOURCE_TEST">
-              <a class="permalink" href="#MEDIA_SOURCE_TEST"
-                ><b><i>MEDIA_SOURCE_TEST </i></b></a
-              >
+              <a class="permalink" href="#MEDIA_SOURCE_TEST"><b><i
+                  >MEDIA_SOURCE_TEST
+                  </i></b></a>
             </dt>
             <dd>Test pattern generator.</dd>
           </dl>
@@ -828,8 +805,7 @@ media_source_destroy(source);</pre>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
@@ -837,8 +813,8 @@ media_source_destroy(source);</pre>
             decoder)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if decoder reached end of stream.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -872,8 +848,8 @@ media_source_destroy(source);</pre>
             <b>ffmpeg_decoder_t</b> * ffmpeg_decoder_create (const char * path)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create FFmpeg decoder from file path.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -926,8 +902,8 @@ media_source_destroy(source);</pre>
             <b>ffmpeg_decoder_t</b> * ffmpeg_decoder_create_stdin (void )
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Create FFmpeg decoder from stdin.</p>
           <p class="Pp"><b>Returns</b></p>
@@ -1269,13 +1245,11 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_ffmpeg_decoder_destroy_(">
             <a class="permalink" href="#void_ffmpeg_decoder_destroy_("
-              >void ffmpeg_decoder_destroy (<b>ffmpeg_decoder_t</b> *
-              decoder)</a
-            >
+            >void ffmpeg_decoder_destroy (<b>ffmpeg_decoder_t</b> * decoder)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Destroy FFmpeg decoder and free resources.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1433,13 +1407,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="double_ffmpeg_decoder_get_duration_(">
             <a class="permalink" href="#double_ffmpeg_decoder_get_duration_("
-              >double ffmpeg_decoder_get_duration (<b>ffmpeg_decoder_t</b> *
-              decoder)</a
-            >
+            >double ffmpeg_decoder_get_duration (<b>ffmpeg_decoder_t</b> *
+              decoder)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get media duration in seconds.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1479,13 +1452,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="double_ffmpeg_decoder_get_position_(">
             <a class="permalink" href="#double_ffmpeg_decoder_get_position_("
-              >double ffmpeg_decoder_get_position (<b>ffmpeg_decoder_t</b> *
-              decoder)</a
-            >
+            >double ffmpeg_decoder_get_position (<b>ffmpeg_decoder_t</b> *
+              decoder)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get current playback position in seconds.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1539,13 +1511,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> ffmpeg_decoder_get_video_dimensions (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             * decoder, int * width, int * height)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get video dimensions.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1594,13 +1565,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="double_ffmpeg_decoder_get_video_fps_(">
             <a class="permalink" href="#double_ffmpeg_decoder_get_video_fps_("
-              >double ffmpeg_decoder_get_video_fps (<b>ffmpeg_decoder_t</b> *
-              decoder)</a
-            >
+            >double ffmpeg_decoder_get_video_fps (<b>ffmpeg_decoder_t</b> *
+              decoder)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Get video frame rate.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1652,8 +1622,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             decoder)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if decoder has audio stream.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1688,8 +1658,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             decoder)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Check if decoder has video stream.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -1721,13 +1691,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> ffmpeg_decoder_is_prefetch_running (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             * decoder)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Check if background frame prefetching thread is running.
@@ -1767,16 +1736,14 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>ffmpeg_frame_status_t</b> ffmpeg_decoder_poll_video (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             * decoder, <b>image_t</b> ** frame,
             <b>asciichat_error_context_t</b> * failure)
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-              >Failure is an owned snapshot; no worker stack or thread lifetime
-              dependency.</b
-            >
+            >Failure is an owned snapshot; no worker stack or thread lifetime
+              dependency.</b>
           </p>
           <p class="Pp">
             Definition at line <b>1388</b> of file
@@ -1861,13 +1828,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             <a
               class="permalink"
               href="#size_t_ffmpeg_decoder_read_audio_samples_("
-              >size_t ffmpeg_decoder_read_audio_samples (<b>ffmpeg_decoder_t</b>
-              * decoder, float * buffer, size_t num_samples)</a
-            >
+            >size_t ffmpeg_decoder_read_audio_samples (<b>ffmpeg_decoder_t</b>
+              * decoder, float * buffer, size_t num_samples)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Decode audio samples.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2072,13 +2038,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>image_t</b> * ffmpeg_decoder_read_video_frame (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             * decoder)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Definition at line <b>1435</b> of file
@@ -2109,13 +2074,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> ffmpeg_decoder_rewind (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             * decoder)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Seek to beginning of media.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2166,13 +2130,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> ffmpeg_decoder_seek_to_timestamp (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             * decoder, double timestamp_sec)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">Seek to specific timestamp in media.</p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2328,14 +2291,13 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_ffmpeg_decoder_set_exit_callback_(">
             <a class="permalink" href="#void_ffmpeg_decoder_set_exit_callback_("
-              >void ffmpeg_decoder_set_exit_callback (<b>ffmpeg_decoder_t</b> *
+            >void ffmpeg_decoder_set_exit_callback (<b>ffmpeg_decoder_t</b> *
               decoder, <b>bool</b>(* should_exit_callback )(void *), void *
-              user_data)</a
-            >
+              user_data)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Set exit signal callback for graceful shutdown during I/O.
@@ -2392,13 +2354,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> ffmpeg_decoder_start_prefetch (<b
-              >ffmpeg_decoder_t</b
-            >
+            >ffmpeg_decoder_t</b>
             * decoder)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Start background frame prefetching thread. Start the background
@@ -2499,13 +2460,12 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_ffmpeg_decoder_stop_prefetch_(">
             <a class="permalink" href="#void_ffmpeg_decoder_stop_prefetch_("
-              >void ffmpeg_decoder_stop_prefetch (<b>ffmpeg_decoder_t</b> *
-              decoder)</a
-            >
+            >void ffmpeg_decoder_stop_prefetch (<b>ffmpeg_decoder_t</b> *
+              decoder)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b
-            ></b>
+            #include &lt;<b
+            >include/ascii-chat/media/ffmpeg_decoder.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
             Stop background frame prefetching thread. Stop the background frame
@@ -2645,8 +2605,7 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>media_source_t</b> * media_source_create (<b
-              >media_source_type_t</b
-            >
+            >media_source_type_t</b>
             type, const char * path)
           </h2>
           <p class="Pp">
@@ -2705,8 +2664,7 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_media_source_destroy_(">
             <a class="permalink" href="#void_media_source_destroy_("
-              >void media_source_destroy (<b>media_source_t</b> * source)</a
-            >
+            >void media_source_destroy (<b>media_source_t</b> * source)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -2798,9 +2756,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="double_media_source_get_duration_(">
             <a class="permalink" href="#double_media_source_get_duration_("
-              >double media_source_get_duration (<b>media_source_t</b> *
-              source)</a
-            >
+            >double media_source_get_duration (<b>media_source_t</b> *
+              source)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -2877,9 +2834,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="double_media_source_get_position_(">
             <a class="permalink" href="#double_media_source_get_position_("
-              >double media_source_get_position (<b>media_source_t</b> *
-              source)</a
-            >
+            >double media_source_get_position (<b>media_source_t</b> *
+              source)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -2951,8 +2907,7 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss">
             <b>media_source_type_t</b> media_source_get_type (<b
-              >media_source_t</b
-            >
+            >media_source_t</b>
             * source)
           </h2>
           <p class="Pp">
@@ -2989,9 +2944,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="double_media_source_get_video_fps_(">
             <a class="permalink" href="#double_media_source_get_video_fps_("
-              >double media_source_get_video_fps (<b>media_source_t</b> *
-              source)</a
-            >
+            >double media_source_get_video_fps (<b>media_source_t</b> *
+              source)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -3223,8 +3177,7 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_media_source_pause_(">
             <a class="permalink" href="#void_media_source_pause_("
-              >void media_source_pause (<b>media_source_t</b> * source)</a
-            >
+            >void media_source_pause (<b>media_source_t</b> * source)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -3278,9 +3231,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="size_t_media_source_read_audio_(">
             <a class="permalink" href="#size_t_media_source_read_audio_("
-              >size_t media_source_read_audio (<b>media_source_t</b> * source,
-              float * buffer, size_t num_samples)</a
-            >
+            >size_t media_source_read_audio (<b>media_source_t</b> * source,
+              float * buffer, size_t num_samples)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -3617,8 +3569,7 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_media_source_resume_(">
             <a class="permalink" href="#void_media_source_resume_("
-              >void media_source_resume (<b>media_source_t</b> * source)</a
-            >
+            >void media_source_resume (<b>media_source_t</b> * source)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -3930,9 +3881,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_media_source_set_audio_context_(">
             <a class="permalink" href="#void_media_source_set_audio_context_("
-              >void media_source_set_audio_context (<b>media_source_t</b> *
-              source, void * audio_ctx)</a
-            >
+            >void media_source_set_audio_context (<b>media_source_t</b> *
+              source, void * audio_ctx)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -3970,10 +3920,9 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_media_source_set_exit_callback_(">
             <a class="permalink" href="#void_media_source_set_exit_callback_("
-              >void media_source_set_exit_callback (<b>media_source_t</b> *
+            >void media_source_set_exit_callback (<b>media_source_t</b> *
               source, <b>bool</b>(* should_exit_callback )(void *), void *
-              user_data)</a
-            >
+              user_data)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -4044,9 +3993,8 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_media_source_set_loop_(">
             <a class="permalink" href="#void_media_source_set_loop_("
-              >void media_source_set_loop (<b>media_source_t</b> * source,
-              <b>bool</b> loop)</a
-            >
+            >void media_source_set_loop (<b>media_source_t</b> * source,
+              <b>bool</b> loop)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>
@@ -4106,9 +4054,7 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
         <section class="Ss">
           <h2 class="Ss" id="void_media_source_toggle_pause_(">
             <a class="permalink" href="#void_media_source_toggle_pause_("
-              >void media_source_toggle_pause (<b>media_source_t</b> *
-              source)</a
-            >
+            >void media_source_toggle_pause (<b>media_source_t</b> * source)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/media/source.h</b>&gt;<b></b>

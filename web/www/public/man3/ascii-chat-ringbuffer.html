@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>ringbuffer(3)</title>
   </head>
@@ -130,8 +130,7 @@
             size_t capacity)
             <br />
             Create a new ring buffer. void <b>ringbuffer_destroy</b> (<b
-              >ringbuffer_t</b
-            >
+            >ringbuffer_t</b>
             *rb)
             <br />
             Destroy a ring buffer and free its memory. <b>bool</b>
@@ -156,8 +155,7 @@
             <b>ringbuffer_is_full</b> (const <b>ringbuffer_t</b> *rb)
             <br />
             Check if buffer is full. void <b>ringbuffer_clear</b> (<b
-              >ringbuffer_t</b
-            >
+            >ringbuffer_t</b>
             *rb)
             <br />
             Clear all elements from the buffer. <b>framebuffer_t</b> *
@@ -178,8 +176,7 @@
             <b>frame_t</b> *frame)
             <br />
             Read a frame from the buffer. void <b>framebuffer_clear</b> (<b
-              >framebuffer_t</b
-            >
+            >framebuffer_t</b>
             *fb)
             <br />
             Clear all frames from the buffer, freeing their data. <b>bool</b>
@@ -190,8 +187,7 @@
             <br />
             Write a multi-source frame to the buffer (for multi-user support).
             <b>bool</b> <b>framebuffer_read_multi_frame</b> (<b
-              >framebuffer_t</b
-            >
+            >framebuffer_t</b>
             *fb, <b>multi_source_frame_t</b> *frame)
             <br />
             Read a multi-source frame from the buffer. <b>bool</b>
@@ -205,8 +201,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Audio_Ring_Buffer_Constants">
             <a class="permalink" href="#Audio_Ring_Buffer_Constants"
-              >Audio Ring Buffer Constants</a
-            >
+            >Audio Ring Buffer Constants</a>
           </h2>
           <br />
           <p class="Pp">
@@ -222,14 +217,12 @@
             <br />
             Low water mark - warn when available drops below this. #define
             <b>AUDIO_JITTER_HIGH_WATER_MARK</b> (<b
-              >AUDIO_JITTER_BUFFER_THRESHOLD</b
-            >
+            >AUDIO_JITTER_BUFFER_THRESHOLD</b>
             * 2)
             <br />
             High water mark - drop OLD samples when buffer exceeds this. #define
             <b>AUDIO_JITTER_TARGET_LEVEL</b> (<b
-              >AUDIO_JITTER_BUFFER_THRESHOLD</b
-            >
+            >AUDIO_JITTER_BUFFER_THRESHOLD</b>
             + 480)
             <br />
             Target buffer level after dropping old samples. #define
@@ -242,8 +235,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Frame_Magic_Numbers">
             <a class="permalink" href="#Frame_Magic_Numbers"
-              >Frame Magic Numbers</a
-            >
+            >Frame Magic Numbers</a>
           </h2>
           <br />
           <p class="Pp">
@@ -262,8 +254,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">&#x1F501; Lock-free circular buffers for audio/video</p>
         <p class="Pp">
@@ -289,8 +280,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="RING_BUFFER_ARCHITECTURE:">
-          <a class="permalink" href="#RING_BUFFER_ARCHITECTURE:"
-            >RING BUFFER ARCHITECTURE:
+          <a class="permalink" href="#RING_BUFFER_ARCHITECTURE:">RING BUFFER
+            ARCHITECTURE:
           </a>
         </h1>
         <p class="Pp">The lock-free ring buffer uses atomic operations for:</p>
@@ -303,8 +294,7 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="AUDIO_RING_BUFFER:">
-          <a class="permalink" href="#AUDIO_RING_BUFFER:"
-            >AUDIO RING BUFFER:
+          <a class="permalink" href="#AUDIO_RING_BUFFER:">AUDIO RING BUFFER:
           </a>
         </h1>
         <p class="Pp">Specialized audio ring buffer with:</p>
@@ -329,8 +319,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PERFORMANCE_BENEFITS:">
-          <a class="permalink" href="#PERFORMANCE_BENEFITS:"
-            >PERFORMANCE BENEFITS:
+          <a class="permalink" href="#PERFORMANCE_BENEFITS:">PERFORMANCE
+            BENEFITS:
           </a>
         </h1>
         <ul class="Bl-bullet">
@@ -399,14 +389,15 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          You can find the implementation in <b>lib/ringbuffer.c</b
-          ><b> and </b>lib/ringbuffer.h<b>.</b>
+          You can find the implementation in <b>lib/ringbuffer.c</b><b>
+            and
+          </b>lib/ringbuffer.h<b>.</b>
         </p>
         <p class="Pp"></p>
         <section class="Ss">
           <h2 class="Ss" id="What_makes_ring_buffers_special?">
-            <a class="permalink" href="#What_makes_ring_buffers_special?"
-              >What makes ring buffers special?
+            <a class="permalink" href="#What_makes_ring_buffers_special?">What
+              makes ring buffers special?
             </a>
           </h2>
           <p class="Pp">
@@ -446,8 +437,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Ring_Buffer_Structure">
             <a class="permalink" href="#Ring_Buffer_Structure"
-              >Ring Buffer Structure</a
-            >
+            >Ring Buffer Structure</a>
           </h2>
           <p class="Pp">The core structure is pretty straightforward:</p>
           <p class="Pp"></p>
@@ -489,8 +479,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Lock-Free_Algorithm">
             <a class="permalink" href="#Lock-Free_Algorithm"
-              >Lock-Free Algorithm</a
-            >
+            >Lock-Free Algorithm</a>
           </h2>
           <p class="Pp">
             The ring buffer uses atomic operations for thread-safe access
@@ -589,8 +578,7 @@
         <section class="Ss">
           <h2 class="Ss" id="Generic_Ring_Buffer">
             <a class="permalink" href="#Generic_Ring_Buffer"
-              >Generic Ring Buffer</a
-            >
+            >Generic Ring Buffer</a>
           </h2>
           <p class="Pp">
             The generic ring buffer is your go-to choice when you need to pass
@@ -660,11 +648,9 @@ typedef struct {
           </div>
           <p class="Pp">
             The magic number serves as a sanity check. When you read a frame,
-            you can verify that frame.magic == <b>FRAME_MAGIC</b
-            ><b>
+            you can verify that frame.magic == <b>FRAME_MAGIC</b><b>
               to make sure you got a valid frame and not corrupted memory. It's
-              a simple check, but it can catch a lot of subtle bugs!</b
-            >
+              a simple check, but it can catch a lot of subtle bugs!</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Here's how you'd use it in practice:</p>
@@ -701,8 +687,7 @@ framebuffer_destroy(fb);</pre>
         <section class="Ss">
           <h2 class="Ss" id="Multi-Source_Frame_Buffer">
             <a class="permalink" href="#Multi-Source_Frame_Buffer"
-              >Multi-Source Frame Buffer</a
-            >
+            >Multi-Source Frame Buffer</a>
           </h2>
           <p class="Pp">
             When you have multiple clients sending frames, you need to track
@@ -791,8 +776,8 @@ typedef struct audio_ring_buffer {
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Why_the_jitter_buffer?">
-            <a class="permalink" href="#Why_the_jitter_buffer?"
-              >Why the jitter buffer?
+            <a class="permalink" href="#Why_the_jitter_buffer?">Why the jitter
+              buffer?
             </a>
           </h2>
           <p class="Pp">
@@ -890,8 +875,7 @@ void audio_callback(audio_ring_buffer_t *arb, float *output, int count) {
         <section class="Ss">
           <h2 class="Ss" id="Creation/Destruction">
             <a class="permalink" href="#Creation/Destruction"
-              >Creation/Destruction</a
-            >
+            >Creation/Destruction</a>
           </h2>
           <p class="Pp">
             Creating a ring buffer is simple&#x2014;just specify the element
@@ -944,12 +928,10 @@ bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *data, size_t s
 bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame);
 bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame);</pre>
           <p class="Pp">
-            All the write and read functions return <b>false</b
-            ><b>
+            All the write and read functions return <b>false</b><b>
               if the operation couldn't complete (buffer full or empty). This
               lets you decide what to do&#x2014;maybe drop the data, maybe wait
-              and retry, maybe signal an error. It's up to you!</b
-            >
+              and retry, maybe signal an error. It's up to you!</b>
           </p>
         </section>
       </section>
@@ -987,8 +969,7 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t
         <section class="Ss">
           <h2 class="Ss" id="Contention_Behavior">
             <a class="permalink" href="#Contention_Behavior"
-              >Contention Behavior</a
-            >
+            >Contention Behavior</a>
           </h2>
           <p class="Pp">
             What happens when things get more intense? We also tested with high
@@ -1020,8 +1001,7 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t
       <section class="Sh">
         <h1 class="Sh" id="Capacity_Management">
           <a class="permalink" href="#Capacity_Management"
-            >Capacity Management</a
-          >
+          >Capacity Management</a>
         </h1>
         <p class="Pp">
           Getting the capacity right is important for performance. Too small and
@@ -1031,8 +1011,7 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t
         <section class="Ss">
           <h2 class="Ss" id="Power-of-2_Optimization">
             <a class="permalink" href="#Power-of-2_Optimization"
-              >Power-of-2 Optimization</a
-            >
+            >Power-of-2 Optimization</a>
           </h2>
           <p class="Pp">
             The ring buffer always rounds capacity up to the next power of 2.
@@ -1117,8 +1096,8 @@ size_t index = head &amp; rb-&gt;capacity_mask;  // Instead of head % capacity
           This is important: ring buffers are <b>only</b> safe for the Single
           Producer, Single Consumer (SPSC) pattern. That means exactly one
           thread writing and exactly one thread reading. If you need multiple
-          producers or consumers, you'll want to use <b>packet_queue</b
-          ><b> instead, which is mutex-protected.</b>
+          producers or consumers, you'll want to use <b>packet_queue</b><b>
+            instead, which is mutex-protected.</b>
         </p>
         <section class="Ss">
           <h2 class="Ss" id="SPSC_Guarantee">
@@ -1184,11 +1163,9 @@ void* producer_thread_2(void *arg) {
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            For multiple producers or consumers, use <b>packet_queue</b
-            ><b>
+            For multiple producers or consumers, use <b>packet_queue</b><b>
               instead&#x2014;it uses mutexes and can handle multiple writers and
-              readers safely, though it won't be as fast.</b
-            >
+              readers safely, though it won't be as fast.</b>
           </p>
         </section>
       </section>
@@ -1217,13 +1194,11 @@ ringbuffer_create(sizeof(int), 100);  // Still works, but rounded to 128</pre>
         <p class="Pp"><b>Handle full/empty cases gracefully</b></p>
         <p class="Pp"></p>
         <p class="Pp">
-          When <b>ringbuffer_write()</b
-          ><b> returns false, the buffer is full. When </b
-          ><b>ringbuffer_read()</b
-          ><b>
+          When <b>ringbuffer_write()</b><b>
+            returns false, the buffer is full. When
+          </b><b>ringbuffer_read()</b><b>
             returns false, it's empty. You need to decide what to do in each
-            case:</b
-          >
+            case:</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
@@ -1311,14 +1286,12 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_CROSSFADE_SAMPLES___256">
             <a class="permalink" href="#_define_AUDIO_CROSSFADE_SAMPLES___256"
-              >#define AUDIO_CROSSFADE_SAMPLES 256</a
-            >
+            >#define AUDIO_CROSSFADE_SAMPLES 256</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1338,8 +1311,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <a
               class="permalink"
               href="#_define_AUDIO_JITTER_BUFFER_THRESHOLD___4800"
-              >#define AUDIO_JITTER_BUFFER_THRESHOLD 4800</a
-            >
+            >#define AUDIO_JITTER_BUFFER_THRESHOLD 4800</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1371,11 +1343,9 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <a
               class="permalink"
               href="#_define_AUDIO_JITTER_HIGH_WATER_MARK___("
-              >#define AUDIO_JITTER_HIGH_WATER_MARK (<b
-                >AUDIO_JITTER_BUFFER_THRESHOLD</b
-              >
-              * 2)</a
-            >
+            >#define AUDIO_JITTER_HIGH_WATER_MARK (<b
+              >AUDIO_JITTER_BUFFER_THRESHOLD</b>
+              * 2)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1403,8 +1373,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <a
               class="permalink"
               href="#_define_AUDIO_JITTER_LOW_WATER_MARK___2400"
-              >#define AUDIO_JITTER_LOW_WATER_MARK 2400</a
-            >
+            >#define AUDIO_JITTER_LOW_WATER_MARK 2400</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1430,11 +1399,9 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_JITTER_TARGET_LEVEL___(">
             <a class="permalink" href="#_define_AUDIO_JITTER_TARGET_LEVEL___("
-              >#define AUDIO_JITTER_TARGET_LEVEL (<b
-                >AUDIO_JITTER_BUFFER_THRESHOLD</b
-              >
-              + 480)</a
-            >
+            >#define AUDIO_JITTER_TARGET_LEVEL (<b
+              >AUDIO_JITTER_BUFFER_THRESHOLD</b>
+              + 480)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1455,8 +1422,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_RING_BUFFER_SIZE___192000">
             <a class="permalink" href="#_define_AUDIO_RING_BUFFER_SIZE___192000"
-              >#define AUDIO_RING_BUFFER_SIZE 192000</a
-            >
+            >#define AUDIO_RING_BUFFER_SIZE 192000</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1496,9 +1462,8 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_FRAME_FREED___">
-            <a class="permalink" href="#_define_FRAME_FREED___"
-              >#define FRAME_FREED <b>MAGIC_FRAME_FREED</b></a
-            >
+            <a class="permalink" href="#_define_FRAME_FREED___">#define
+              FRAME_FREED <b>MAGIC_FRAME_FREED</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1513,9 +1478,8 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_FRAME_MAGIC___">
-            <a class="permalink" href="#_define_FRAME_MAGIC___"
-              >#define FRAME_MAGIC <b>MAGIC_FRAME_VALID</b></a
-            >
+            <a class="permalink" href="#_define_FRAME_MAGIC___">#define
+              FRAME_MAGIC <b>MAGIC_FRAME_VALID</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1539,15 +1503,13 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>audio_ring_buffer</b>
-              <b>audio_ring_buffer_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >audio_ring_buffer</b>
+              <b>audio_ring_buffer_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1576,14 +1538,12 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="void_framebuffer_clear_(">
             <a class="permalink" href="#void_framebuffer_clear_("
-              >void framebuffer_clear (<b>framebuffer_t</b> * fb)</a
-            >
+            >void framebuffer_clear (<b>framebuffer_t</b> * fb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1807,8 +1767,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss" id="void_framebuffer_destroy_(">
             <a class="permalink" href="#void_framebuffer_destroy_("
-              >void framebuffer_destroy (<b>framebuffer_t</b> * fb)</a
-            >
+            >void framebuffer_destroy (<b>framebuffer_t</b> * fb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -1858,8 +1817,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss">
             <b>bool</b> framebuffer_peek_latest_multi_frame (<b
-              >framebuffer_t</b
-            >
+            >framebuffer_t</b>
             * fb, <b>multi_source_frame_t</b> * frame)
           </h2>
           <p class="Pp">
@@ -2361,8 +2319,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss" id="void_ringbuffer_clear_(">
             <a class="permalink" href="#void_ringbuffer_clear_("
-              >void ringbuffer_clear (<b>ringbuffer_t</b> * rb)</a
-            >
+            >void ringbuffer_clear (<b>ringbuffer_t</b> * rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -2478,8 +2435,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss" id="void_ringbuffer_destroy_(">
             <a class="permalink" href="#void_ringbuffer_destroy_("
-              >void ringbuffer_destroy (<b>ringbuffer_t</b> * rb)</a
-            >
+            >void ringbuffer_destroy (<b>ringbuffer_t</b> * rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
@@ -2739,8 +2695,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss" id="size_t_ringbuffer_size_(const_">
             <a class="permalink" href="#size_t_ringbuffer_size_(const_"
-              >size_t ringbuffer_size (const <b>ringbuffer_t</b> * rb)</a
-            >
+            >size_t ringbuffer_size (const <b>ringbuffer_t</b> * rb)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>

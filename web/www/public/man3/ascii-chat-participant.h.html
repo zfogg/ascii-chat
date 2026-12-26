@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>participant.h(3)</title>
   </head>
@@ -111,8 +111,7 @@
             <br />
             Destroy session participant and free resources.
             <b>asciichat_error_t</b> <b>session_participant_connect</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Connect to session server. void
@@ -121,14 +120,12 @@
             <br />
             Disconnect from session server. <b>bool</b>
             <b>session_participant_is_connected</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if participant is connected. <b>uint32_t</b>
             <b>session_participant_get_client_id</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Get assigned client ID. <b>asciichat_error_t</b>
@@ -142,8 +139,7 @@
             Stop and join video capture, then release its resources Also stops
             audio when it may borrow the video media source. <b>bool</b>
             <b>session_participant_is_video_active</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if video is streaming. <b>asciichat_error_t</b>
@@ -156,27 +152,23 @@
             <br />
             Stop audio capture and streaming. <b>bool</b>
             <b>session_participant_is_audio_active</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if audio is streaming. <b>asciichat_error_t</b>
             <b>session_participant_get_settings</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, <b>session_settings_t</b> *settings)
             <br />
             Get current session settings. <b>asciichat_error_t</b>
             <b>session_participant_request_settings</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, const <b>session_settings_t</b> *settings)
             <br />
             Request this participant's remote rendering update.
             <b>asciichat_error_t</b>
             <b>session_participant_set_transport</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, <b>acip_transport_t</b> *transport,
             <b>acip_transport_ownership_t</b>
             ownership)
@@ -184,28 +176,24 @@
             Select a transport and its ownership mode for the participant.
             <b>asciichat_error_t</b>
             <b>session_participant_set_connection</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, <b>network_connection_t</b> **owner)
             <br />
             Detach the selected transport and transfer its ownership
             responsibility.
             <b>asciichat_error_t</b>
             <b>session_participant_take_connection</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *, <b>network_connection_t</b> **)
             <br />
             <b>acip_transport_t</b> *
             <b>session_participant_get_transport</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Get the current transport for the participant. <b>bool</b>
             <b>session_participant_has_transport</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p)
             <br />
             Check if participant has a selected transport.
@@ -215,8 +203,7 @@
             <br />
             <b>asciichat_error_t</b>
             <b>session_participant_receive_settings</b> (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             *p, const void *payload, size_t length)
             <br />
             <br />
@@ -226,8 +213,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F464; Client-side session participation abstraction
@@ -239,14 +225,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>network_connection_t</b> * session_participant_connection (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p)
           </h2>
           <p class="Pp">
@@ -273,8 +257,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_receive_settings (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p, const void * payload, size_t length)
           </h2>
           <p class="Pp">
@@ -348,8 +331,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_set_connection (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p, <b>network_connection_t</b> ** owner)
           </h2>
           <p class="Pp">
@@ -408,8 +390,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> session_participant_take_connection (<b
-              >session_participant_t</b
-            >
+            >session_participant_t</b>
             * p, <b>network_connection_t</b> ** connection)
           </h2>
           <p class="Pp">

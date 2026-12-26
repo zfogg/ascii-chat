@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>acds_protocol.h(3)</title>
   </head>
@@ -127,52 +127,43 @@
             void <b>acds_protocol_destroy</b> (<b>acds_protocol_t</b> *protocol)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_create</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *protocol, const <b>acds_session_create_params_t</b> *params,
             <b>uint8_t</b> total_keys, <b>uint8_t</b> key_index)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_lookup</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *protocol, const char *name)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_join</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *protocol, const <b>acds_session_join_params_t</b> *params)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_enter</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *protocol, <b>bool</b> create, const char *name, const char
             *password)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_receive</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *protocol, <b>packet_type_t</b> type, const void *payload, size_t
             length)
             <br />
             <b>asciichat_error_t</b> <b>acds_protocol_leave</b> (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             *protocol)
             <br />
             <b>asciichat_error_t</b> <b>acds_handshake_begin</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>uint8_t</b> mode)
             <br />
             <b>asciichat_error_t</b> <b>acds_handshake_receive</b> (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             *context, <b>acip_transport_t</b> *transport,
             <b>packet_type_t</b> type, const void *payload, size_t length)
             <br />
             <b>asciichat_error_t</b> <b>acds_receive_packet</b> (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             *transport, <b>packet_type_t</b> *type, void **payload, size_t
             *length, void **allocation)
             <br />
@@ -183,8 +174,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2
@@ -194,8 +184,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_ACIP_ACDS_PROTOCOL_ERROR_BUFFER_SIZE___256"
-              >#define NETWORK_ACIP_ACDS_PROTOCOL_ERROR_BUFFER_SIZE 256</a
-            >
+            >#define NETWORK_ACIP_ACDS_PROTOCOL_ERROR_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
             Definition at line <b>4</b> of file <b>acds_protocol.h</b>.
@@ -209,8 +198,7 @@
             <a
               class="permalink"
               href="#_define_NETWORK_ACIP_ACDS_PROTOCOL_NAME_BUFFER_SIZE___49"
-              >#define NETWORK_ACIP_ACDS_PROTOCOL_NAME_BUFFER_SIZE 49</a
-            >
+            >#define NETWORK_ACIP_ACDS_PROTOCOL_NAME_BUFFER_SIZE 49</a>
           </h2>
           <p class="Pp">
             Definition at line <b>5</b> of file <b>acds_protocol.h</b>.
@@ -220,15 +208,13 @@
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_">
             <a class="permalink" href="#typedef_"
-              >typedef <b>asciichat_error_t</b>(*) acds_protocol_send_fn(void *,
-              <b>packet_type_t</b>, const void *, size_t)</a
-            >
+            >typedef <b>asciichat_error_t</b>(*) acds_protocol_send_fn(void *,
+              <b>packet_type_t</b>, const void *, size_t)</a>
           </h2>
           <p class="Pp">
             Event-driven discovery protocol. Callbacks consume borrowed data
@@ -244,14 +230,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
-            >Enumeration Type Documentation</a
-          >
+          >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_"
-              >enum <b>acds_protocol_state_t</b></a
-            >
+            <a class="permalink" href="#enum_">enum <b
+              >acds_protocol_state_t</b></a>
           </h2>
           <p class="Pp">
             <b>Enumerator</b>
@@ -259,57 +243,48 @@
           </p>
           <dl class="Bl-tag">
             <dt id="ACDS_IDLE">
-              <a class="permalink" href="#ACDS_IDLE"
-                ><b><i>ACDS_IDLE </i></b></a
-              >
+              <a class="permalink" href="#ACDS_IDLE"><b><i>ACDS_IDLE
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_CREATING">
-              <a class="permalink" href="#ACDS_CREATING"
-                ><b><i>ACDS_CREATING </i></b></a
-              >
+              <a class="permalink" href="#ACDS_CREATING"><b><i>ACDS_CREATING
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_LOOKING_UP">
-              <a class="permalink" href="#ACDS_LOOKING_UP"
-                ><b><i>ACDS_LOOKING_UP </i></b></a
-              >
+              <a class="permalink" href="#ACDS_LOOKING_UP"><b><i>ACDS_LOOKING_UP
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_JOINING">
-              <a class="permalink" href="#ACDS_JOINING"
-                ><b><i>ACDS_JOINING </i></b></a
-              >
+              <a class="permalink" href="#ACDS_JOINING"><b><i>ACDS_JOINING
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_CREATED">
-              <a class="permalink" href="#ACDS_CREATED"
-                ><b><i>ACDS_CREATED </i></b></a
-              >
+              <a class="permalink" href="#ACDS_CREATED"><b><i>ACDS_CREATED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_FOUND">
-              <a class="permalink" href="#ACDS_FOUND"
-                ><b><i>ACDS_FOUND </i></b></a
-              >
+              <a class="permalink" href="#ACDS_FOUND"><b><i>ACDS_FOUND
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_JOINED">
-              <a class="permalink" href="#ACDS_JOINED"
-                ><b><i>ACDS_JOINED </i></b></a
-              >
+              <a class="permalink" href="#ACDS_JOINED"><b><i>ACDS_JOINED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_ENDED">
-              <a class="permalink" href="#ACDS_ENDED"
-                ><b><i>ACDS_ENDED </i></b></a
-              >
+              <a class="permalink" href="#ACDS_ENDED"><b><i>ACDS_ENDED
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="ACDS_FAILED">
-              <a class="permalink" href="#ACDS_FAILED"
-                ><b><i>ACDS_FAILED </i></b></a
-              >
+              <a class="permalink" href="#ACDS_FAILED"><b><i>ACDS_FAILED
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
@@ -335,14 +310,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_handshake_begin (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>uint8_t</b> mode)
           </h2>
           <p class="Pp">
@@ -378,8 +351,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_handshake_receive (<b
-              >crypto_handshake_context_t</b
-            >
+            >crypto_handshake_context_t</b>
             * context, <b>acip_transport_t</b> * transport,
             <b>packet_type_t</b> type, const void * payload, size_t length)
           </h2>
@@ -439,8 +411,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_protocol_create (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * protocol, const <b>acds_session_create_params_t</b> * params,
             <b>uint8_t</b> total_keys, <b>uint8_t</b> key_index)
           </h2>
@@ -514,8 +485,7 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acds_protocol_destroy_(">
             <a class="permalink" href="#void_acds_protocol_destroy_("
-              >void acds_protocol_destroy (<b>acds_protocol_t</b> * protocol)</a
-            >
+            >void acds_protocol_destroy (<b>acds_protocol_t</b> * protocol)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>219</b> of file <b>acds_client.c</b>.
@@ -602,9 +572,8 @@
         <section class="Ss">
           <h2 class="Ss" id="void_acds_protocol_init_(">
             <a class="permalink" href="#void_acds_protocol_init_("
-              >void acds_protocol_init (<b>acds_protocol_t</b> * protocol,
-              <b>acds_protocol_send_fn</b> send, void * user_data)</a
-            >
+            >void acds_protocol_init (<b>acds_protocol_t</b> * protocol,
+              <b>acds_protocol_send_fn</b> send, void * user_data)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>214</b> of file <b>acds_client.c</b>.
@@ -715,8 +684,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_protocol_lookup (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * protocol, const char * name)
           </h2>
           <p class="Pp">
@@ -752,8 +720,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_protocol_receive (<b
-              >acds_protocol_t</b
-            >
+            >acds_protocol_t</b>
             * protocol, <b>packet_type_t</b> type, const void * payload, size_t
             length)
           </h2>
@@ -866,8 +833,7 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acds_receive_packet (<b
-              >acip_transport_t</b
-            >
+            >acip_transport_t</b>
             * transport, <b>packet_type_t</b> * type, void ** payload, size_t *
             length, void ** allocation)
           </h2>

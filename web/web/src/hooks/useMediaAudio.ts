@@ -1,14 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import {
-  AudioPipeline,
-  type AudioPipelineOptions,
-} from "../audio/AudioPipeline";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AudioPipeline, type AudioPipelineOptions } from "../audio/AudioPipeline";
 import type { AudioLevels } from "../components/MediaAudioControls";
 
 /** Own the shared controls, input graph, playback gate and late-start cleanup. */
@@ -45,10 +36,8 @@ export function useMediaAudio(options: () => AudioPipelineOptions) {
         if (mounted.current) setMicEnabled(false);
         callbacks.current().onError?.(error);
       },
-      onMicrophoneSamples: (samples) =>
-        callbacks.current().onMicrophoneSamples?.(samples),
-      onPlaybackSamples: (samples) =>
-        callbacks.current().onPlaybackSamples?.(samples),
+      onMicrophoneSamples: (samples) => callbacks.current().onMicrophoneSamples?.(samples),
+      onPlaybackSamples: (samples) => callbacks.current().onPlaybackSamples?.(samples),
       onAudioData: (payload) => callbacks.current().onAudioData?.(payload),
     }));
   }, []);
@@ -80,9 +69,9 @@ export function useMediaAudio(options: () => AudioPipelineOptions) {
         const pipeline = ensureAudio();
         await pipeline.startCapture();
         if (
-          mounted.current &&
-          audioRef.current === pipeline &&
-          pipeline.captureActive
+          mounted.current
+          && audioRef.current === pipeline
+          && pipeline.captureActive
         ) {
           micEnabledRef.current = true;
           setMicEnabled(true);
@@ -100,8 +89,9 @@ export function useMediaAudio(options: () => AudioPipelineOptions) {
       const pipeline = ensureAudio();
       if (audioEnabled) pipeline.disablePlayback();
       else await pipeline.enablePlayback();
-      if (mounted.current && audioRef.current === pipeline)
+      if (mounted.current && audioRef.current === pipeline) {
         setAudioEnabled(!audioEnabled);
+      }
     } catch (cause) {
       callbacks
         .current()

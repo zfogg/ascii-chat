@@ -1,0 +1,6 @@
+# Webcam flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+WEBCAM_WEBCAM_INDEX = { c = "OPT_STATE_WEBCAM_INDEX_DEFAULT", type = "int", help_int = true, symbol = "OPTION_HELP_WEBCAM_WEBCAM_INDEX" }
+WEBCAM_TEST_PATTERN = { c = "NULL" }
+WEBCAM_LIST_WEBCAMS = { c = "NULL" }

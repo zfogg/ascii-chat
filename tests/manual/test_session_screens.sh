@@ -22,9 +22,9 @@ echo
 
 # Check binary exists
 if [[ ! -f "$BINARY" ]]; then
-    echo -e "${RED}ERROR: Binary not found at $BINARY${NC}"
-    echo "Run: cmake --build build"
-    exit 1
+	echo -e "${RED}ERROR: Binary not found at $BINARY${NC}"
+	echo "Run: cmake --build build"
+	exit 1
 fi
 
 # ============================================================================

@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>log.h(3)</title>
   </head>
@@ -120,8 +120,7 @@
             16384
             <br />
             #define <b>LOG_TERMINAL_ENTRY_BUFFER_SIZE</b> (<b
-              >LOG_HEADER_BUFFER_SIZE</b
-            >
+            >LOG_HEADER_BUFFER_SIZE</b>
             + <b>LOG_TERMINAL_BUFFER_SIZE</b>)
             <br />
             #define <b>log_colored_msg</b>(level, colored_message,
@@ -353,14 +352,12 @@
             (void)
             <br />
             Manually truncate large log files. void <b>log_msg</b> (<b
-              >log_level_t</b
-            >
+            >log_level_t</b>
             level, const char *file, int line, const char *func, const char
             *fmt,...)
             <br />
             Log a message at a specific level. void <b>log_terminal_msg</b> (<b
-              >log_level_t</b
-            >
+            >log_level_t</b>
             level, const char *file, int line, const char *func, const char
             *fmt,...)
             <br />
@@ -499,8 +496,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
-            >Detailed Description</a
-          >
+          >Detailed Description</a>
         </h1>
         <p class="Pp">
           &#x1F4DD; Logging API with multiple log levels and terminal output
@@ -513,14 +509,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
           <a class="permalink" href="#Macro_Definition_Documentation"
-            >Macro Definition Documentation</a
-          >
+          >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_console(_level,__message)">
             <a class="permalink" href="#_define_log_console(_level,__message)"
-              >#define log_console( level, message)</a
-            >
+            >#define log_console( level, message)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>
@@ -536,8 +530,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
             <a
               class="permalink"
               href="#_define_log_debug_every(_interval_us,__fmt,__"
-              >#define log_debug_every( interval_us, fmt, ...)</a
-            >
+            >#define log_debug_every( interval_us, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_every(DEBUG, interval_us, fmt, ##__VA_ARGS__)</pre>
@@ -580,8 +573,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_debug_nth(_n,__fmt,__">
             <a class="permalink" href="#_define_log_debug_nth(_n,__fmt,__"
-              >#define log_debug_nth( n, fmt, ...)</a
-            >
+            >#define log_debug_nth( n, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_nth(DEBUG, n, fmt, ##__VA_ARGS__)</pre>
@@ -595,8 +587,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_debug_once(_fmt,__">
             <a class="permalink" href="#_define_log_debug_once(_fmt,__"
-              >#define log_debug_once( fmt, ...)</a
-            >
+            >#define log_debug_once( fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_once(DEBUG, fmt, ##__VA_ARGS__)</pre>
@@ -612,8 +603,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
             <a
               class="permalink"
               href="#_define_log_dev_every(_interval_us,__fmt,__"
-              >#define log_dev_every( interval_us, fmt, ...)</a
-            >
+            >#define log_dev_every( interval_us, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_every(DEV, interval_us, fmt, ##__VA_ARGS__)</pre>
@@ -640,8 +630,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_dev_nth(_n,__fmt,__">
             <a class="permalink" href="#_define_log_dev_nth(_n,__fmt,__"
-              >#define log_dev_nth( n, fmt, ...)</a
-            >
+            >#define log_dev_nth( n, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_nth(DEV, n, fmt, ##__VA_ARGS__)</pre>
@@ -655,8 +644,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_dev_once(_fmt,__">
             <a class="permalink" href="#_define_log_dev_once(_fmt,__"
-              >#define log_dev_once( fmt, ...)</a
-            >
+            >#define log_dev_once( fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_once(DEV, fmt, ##__VA_ARGS__)</pre>
@@ -672,8 +660,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
             <a
               class="permalink"
               href="#_define_log_error_every(_interval_us,__fmt,__"
-              >#define log_error_every( interval_us, fmt, ...)</a
-            >
+            >#define log_error_every( interval_us, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_every(ERROR, interval_us, fmt, ##__VA_ARGS__)</pre>
@@ -694,8 +681,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_error_nth(_n,__fmt,__">
             <a class="permalink" href="#_define_log_error_nth(_n,__fmt,__"
-              >#define log_error_nth( n, fmt, ...)</a
-            >
+            >#define log_error_nth( n, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_nth(ERROR, n, fmt, ##__VA_ARGS__)</pre>
@@ -709,8 +695,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_error_once(_fmt,__">
             <a class="permalink" href="#_define_log_error_once(_fmt,__"
-              >#define log_error_once( fmt, ...)</a
-            >
+            >#define log_error_once( fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_once(ERROR, fmt, ##__VA_ARGS__)</pre>
@@ -726,8 +711,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
             <a
               class="permalink"
               href="#_define_log_fatal_every(_interval_us,__fmt,__"
-              >#define log_fatal_every( interval_us, fmt, ...)</a
-            >
+            >#define log_fatal_every( interval_us, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_every(FATAL, interval_us, fmt, ##__VA_ARGS__)</pre>
@@ -741,8 +725,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_fatal_nth(_n,__fmt,__">
             <a class="permalink" href="#_define_log_fatal_nth(_n,__fmt,__"
-              >#define log_fatal_nth( n, fmt, ...)</a
-            >
+            >#define log_fatal_nth( n, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_nth(FATAL, n, fmt, ##__VA_ARGS__)</pre>
@@ -756,8 +739,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_fatal_once(_fmt,__">
             <a class="permalink" href="#_define_log_fatal_once(_fmt,__"
-              >#define log_fatal_once( fmt, ...)</a
-            >
+            >#define log_fatal_once( fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_once(FATAL, fmt, ##__VA_ARGS__)</pre>
@@ -773,8 +755,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
             <a
               class="permalink"
               href="#_define_log_info_every(_interval_us,__fmt,__"
-              >#define log_info_every( interval_us, fmt, ...)</a
-            >
+            >#define log_info_every( interval_us, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_every(INFO, interval_us, fmt, ##__VA_ARGS__)</pre>
@@ -788,8 +769,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_info_nth(_n,__fmt,__">
             <a class="permalink" href="#_define_log_info_nth(_n,__fmt,__"
-              >#define log_info_nth( n, fmt, ...)</a
-            >
+            >#define log_info_nth( n, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_nth(INFO, n, fmt, ##__VA_ARGS__)</pre>
@@ -803,8 +783,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_info_once(_fmt,__">
             <a class="permalink" href="#_define_log_info_once(_fmt,__"
-              >#define log_info_once( fmt, ...)</a
-            >
+            >#define log_info_once( fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_once(INFO, fmt, ##__VA_ARGS__)</pre>
@@ -820,8 +799,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
             <a
               class="permalink"
               href="#_define_log_warn_every(_interval_us,__fmt,__"
-              >#define log_warn_every( interval_us, fmt, ...)</a
-            >
+            >#define log_warn_every( interval_us, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_every(WARN, interval_us, fmt, ##__VA_ARGS__)</pre>
@@ -851,8 +829,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_warn_nth(_n,__fmt,__">
             <a class="permalink" href="#_define_log_warn_nth(_n,__fmt,__"
-              >#define log_warn_nth( n, fmt, ...)</a
-            >
+            >#define log_warn_nth( n, fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_nth(WARN, n, fmt, ##__VA_ARGS__)</pre>
@@ -866,8 +843,7 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="_define_log_warn_once(_fmt,__">
             <a class="permalink" href="#_define_log_warn_once(_fmt,__"
-              >#define log_warn_once( fmt, ...)</a
-            >
+            >#define log_warn_once( fmt, ...)</a>
           </h2>
           <p class="Pp"><b>Value:</b></p>
           <pre>log_once(WARN, fmt, ##__VA_ARGS__)</pre>
@@ -883,14 +859,12 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
           <a class="permalink" href="#Typedef_Documentation"
-            >Typedef Documentation</a
-          >
+          >Typedef Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
-            <a class="permalink" href="#typedef_struct_"
-              >typedef struct <b>log_mmap_config</b> <b>log_mmap_config_t</b></a
-            >
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >log_mmap_config</b> <b>log_mmap_config_t</b></a>
           </h2>
           <p class="Pp">
             Definition at line <b>898</b> of file <b>log/log.h</b>.
@@ -900,15 +874,13 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="const_char_*_get_level_string_padded_(">
             <a class="permalink" href="#const_char_*_get_level_string_padded_("
-              >const char * get_level_string_padded (<b>log_level_t</b>
-              level)</a
-            >
+            >const char * get_level_string_padded (<b>log_level_t</b>
+              level)</a>
           </h2>
           <p class="Pp">
             Get padded log level string (internal utility for formatting). Get
@@ -994,9 +966,8 @@ log_console_impl((level), __FILE__, __LINE__, __func__, (message))</pre>
         <section class="Ss">
           <h2 class="Ss" id="void_log_console_impl_(">
             <a class="permalink" href="#void_log_console_impl_("
-              >void log_console_impl (<b>log_level_t</b> level, const char *
-              file, int line, const char * func, const char * message)</a
-            >
+            >void log_console_impl (<b>log_level_t</b> level, const char * file,
+              int line, const char * func, const char * message)</a>
           </h2>
           <p class="Pp">
             Definition at line <b>2321</b> of file <b>log/log.c</b>.

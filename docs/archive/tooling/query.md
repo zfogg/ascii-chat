@@ -34,16 +34,16 @@ Add to your application code:
 #include "tooling/query/query.h"
 
 int main(void) {
-    // Auto-spawn controller attached to this process
-    int port = QUERY_INIT(9999);
-    if (port > 0) {
-        printf("Query server at http://localhost:%d\n", port);
-    }
+  // Auto-spawn controller attached to this process
+  int port = QUERY_INIT(9999);
+  if (port > 0) {
+    printf("Query server at http://localhost:%d\n", port);
+  }
 
-    // ... your application runs ...
+  // ... your application runs ...
 
-    QUERY_SHUTDOWN();
-    return 0;
+  QUERY_SHUTDOWN();
+  return 0;
 }
 ```
 
@@ -230,7 +230,7 @@ Uses CreateProcess for spawning. Ensure the controller binary is in PATH or prov
 ```bash
 # Set log level to debug
 export LOG_LEVEL=0
-./build/bin/ascii-query-server --attach <pid> --port 9999
+./build/bin/ascii-query-server --attach 9999 <pid >--port
 ```
 
 ### Check Controller Status

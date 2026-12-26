@@ -1,21 +1,27 @@
 /**
- * @file builder.h
- * @brief Options builder API for flexible command-line option configuration
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Options builder API for flexible command-line option configuration
  *
  * This module provides a builder pattern for constructing option configurations
- * that can be used by library consumers to create custom tools based on ascii-chat
- * modes or build entirely custom option sets from scratch.
+ * that can be used by library consumers to create custom tools based on
+ * ascii-chat modes or build entirely custom option sets from scratch.
  *
  * ## Integration with Registry and RCU
  *
  * The builder pattern works together with:
  * - **Registry** (`registry.h`): Centralized option definitions. Use
- *   `options_registry_add_all_to_builder()` to populate builder with registered options.
- * - **RCU Thread-Safety** (`rcu.h`): Lock-free access to parsed options. Built configs
- *   are used by `options_init()` to parse and publish to RCU.
- * - **Mode Bitmasks**: Each option includes a mode_bitmask indicating which modes it
- *   applies to (SERVER, CLIENT, MIRROR, DISCOVERY_SVC, BINARY, etc.).
+ *   `options_registry_add_all_to_builder()` to populate builder with registered
+ * options.
+ * - **RCU Thread-Safety** (`rcu.h`): Lock-free access to parsed options. Built
+ * configs are used by `options_init()` to parse and publish to RCU.
+ * - **Mode Bitmasks**: Each option includes a mode_bitmask indicating which
+ * modes it applies to (SERVER, CLIENT, MIRROR, DISCOVERY_SVC, BINARY, etc.).
  *
  * **Features**:
  * - Three-tier parsing (binary → mode → mode-specific)
@@ -59,8 +65,9 @@
  * **Pattern 2: Start from Preset**
  * ```c
  * // Start with unified preset (standard multi-mode setup)
- * options_config_t *preset = options_preset_unified("ascii-chat", "Terminal video chat");
- * options_builder_t *builder = options_builder_from_preset(preset);
+ * options_config_t *preset = options_preset_unified("ascii-chat", "Terminal
+ * video chat"); options_builder_t *builder =
+ * options_builder_from_preset(preset);
  * // Add custom options or modify
  * options_config_t *config = options_builder_build(builder);
  * ```
@@ -69,16 +76,18 @@
  * ```c
  * // Build entirely custom config
  * options_builder_t *builder = options_builder_create(sizeof(my_options_t));
- * options_builder_add_bool(builder, "verbose", 'v', offsetof(my_options_t, verbose), ...);
- * options_builder_add_int(builder, "port", 'p', offsetof(my_options_t, port), ...);
- * options_builder_set_mode_bitmask(builder, OPTION_MODE_SERVER);  // For last added option
- * options_config_t *config = options_builder_build(builder);
+ * options_builder_add_bool(builder, "verbose", 'v', offsetof(my_options_t,
+ * verbose), ...); options_builder_add_int(builder, "port", 'p',
+ * offsetof(my_options_t, port), ...); options_builder_set_mode_bitmask(builder,
+ * OPTION_MODE_SERVER);  // For last added option options_config_t *config =
+ * options_builder_build(builder);
  * ```
  *
  * ## Mode Bitmask System
  *
  * Options are filtered based on mode using bitmasks:
- * - `OPTION_MODE_BINARY`: Parsed before mode detection (--help, --version, --log-file)
+ * - `OPTION_MODE_BINARY`: Parsed before mode detection (--help, --version,
+ * --log-file)
  * - `OPTION_MODE_SERVER`: Server-only options
  * - `OPTION_MODE_CLIENT`: Client-only options
  * - `OPTION_MODE_MIRROR`: Mirror mode options
@@ -93,7 +102,8 @@
  * **Setting Mode Bitmask**:
  * ```c
  * options_builder_add_int(builder, "max-clients", 'm', ...);
- * options_builder_set_mode_bitmask(builder, OPTION_MODE_SERVER);  // Server-only option
+ * options_builder_set_mode_bitmask(builder, OPTION_MODE_SERVER);  //
+ * Server-only option
  * ```
  *
  * ## Option Types and Parsing
@@ -108,20 +118,25 @@
  * ## Option Dependencies
  *
  * Enforce relationships between options during validation:
- * - `DEPENDENCY_REQUIRES`: If A is set, B must be set (e.g., --tls requires --cert)
- * - `DEPENDENCY_CONFLICTS`: If A is set, B must NOT be set (e.g., --no-crypto conflicts with --key-file)
- * - `DEPENDENCY_IMPLIES`: If A is set, B defaults to true (e.g., --tls implies --secure)
+ * - `DEPENDENCY_REQUIRES`: If A is set, B must be set (e.g., --tls requires
+ * --cert)
+ * - `DEPENDENCY_CONFLICTS`: If A is set, B must NOT be set (e.g., --no-crypto
+ * conflicts with --key-file)
+ * - `DEPENDENCY_IMPLIES`: If A is set, B defaults to true (e.g., --tls implies
+ * --secure)
  *
  * **Adding Dependencies**:
  * ```c
- * options_builder_add_dependency_requires(builder, "tls-cert", "tls-enabled", NULL);
- * options_builder_add_dependency_conflicts(builder, "no-crypto", "key-file", NULL);
- * options_builder_add_dependency_implies(builder, "secure", "tls-enabled", NULL);
+ * options_builder_add_dependency_requires(builder, "tls-cert", "tls-enabled",
+ * NULL); options_builder_add_dependency_conflicts(builder, "no-crypto",
+ * "key-file", NULL); options_builder_add_dependency_implies(builder, "secure",
+ * "tls-enabled", NULL);
  * ```
  *
  * ## RCU Integration
  *
- * After building and parsing, options are published to RCU for thread-safe access:
+ * After building and parsing, options are published to RCU for thread-safe
+ * access:
  * ```c
  * options_config_t *config = options_builder_build(builder);
  * options_t opts = options_t_new();
@@ -147,11 +162,15 @@
 
 #pragma once
 
+#include "../common.h"
+#include "../options/options.h" // For option_mode_bitmask_t
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
-#include "../common.h"
-#include "../options/options.h" // For option_mode_bitmask_t
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Custom help section descriptor
@@ -169,7 +188,10 @@ typedef enum {
   OPTION_TYPE_STRING,   ///< String value (--name foo)
   OPTION_TYPE_DOUBLE,   ///< Floating point (--ratio 1.5)
   OPTION_TYPE_CALLBACK, ///< Custom parser function
-  OPTION_TYPE_ACTION    ///< Action that executes and may exit (--list-webcams, etc.)
+  OPTION_TYPE_ACTION,   ///< Action that executes and may exit (--list-webcams,
+                        ///< etc.)
+  OPTION_TYPE_SIZE,     ///< Byte size with optional units
+  OPTION_TYPE_UINT64    ///< Unsigned integer
 } option_type_t;
 
 /**
@@ -192,15 +214,19 @@ typedef enum {
  *
  * Stores additional information about options to enable smart shell
  * completions with value suggestions, numeric ranges, examples, etc.
- * This data is used by all shell completion generators (bash, fish, zsh, powershell).
+ * This data is used by all shell completion generators (bash, fish, zsh,
+ * powershell).
  */
 typedef struct {
   // Enum values with descriptions (null-terminated arrays)
   const char *
-      *enum_values; ///< Enum value strings (null-terminated, e.g., {"auto", "none", "16", "256", "truecolor", NULL})
-  const char *
-      *enum_descriptions; ///< Descriptions parallel to enum_values (null-terminated, e.g., "Auto-detect from terminal")
-  const int *enum_integer_values; ///< Actual enum integer values (e.g., {-1, 0, 1, 2, 3} for non-sequential enums)
+      *enum_values; ///< Enum value strings (null-terminated, e.g., {"auto",
+                    ///< "none", "16", "256", "truecolor", NULL})
+  const char **enum_descriptions; ///< Descriptions parallel to enum_values
+                                  ///< (null-terminated, e.g., "Auto-detect from
+                                  ///< terminal")
+  const int *enum_integer_values; ///< Actual enum integer values (e.g., {-1, 0,
+                                  ///< 1, 2, 3} for non-sequential enums)
 
   // Numeric range
   struct {
@@ -210,7 +236,8 @@ typedef struct {
   } numeric_range;
 
   // Examples (must be null-terminated)
-  const char **examples; ///< Example values or command invocations (null-terminated array)
+  const char **examples; ///< Example values or command invocations
+                         ///< (null-terminated array)
 
   // Default value (informational, may be duplicated from descriptor)
   const char *default_value; ///< Default value as string for display
@@ -219,12 +246,14 @@ typedef struct {
   option_input_type_t input_type; ///< What kind of input this option expects
 
   // Flags
-  bool is_list; ///< If true, option accepts multiple comma-separated or space-separated values
+  bool is_list; ///< If true, option accepts multiple comma-separated or
+                ///< space-separated values
 
   // Validation pattern (optional)
-  const char *validation_pattern; ///< Optional regex pattern for validation hints
-/**
- */
+  const char
+      *validation_pattern; ///< Optional regex pattern for validation hints
+  /**
+   */
 } option_metadata_t;
 
 /**
@@ -256,18 +285,22 @@ typedef struct {
   size_t offset;      ///< offsetof(struct, field) - where to store value
 
   // Documentation
-  const char *help_text;       ///< Description for --help
-  const char *group;           ///< Group name for help sections (e.g., "NETWORK OPTIONS")
-  const char *arg_placeholder; ///< Custom argument placeholder (e.g., "SHELL [FILE]" instead of "STR")
-  bool hide_from_mode_help;    ///< If true, don't show in mode-specific help (binary-level only)
-  bool hide_from_binary_help;  ///< If true, don't show in binary-level help (e.g., in release builds)
+  const char *help_text; ///< Description for --help
+  const char *group; ///< Group name for help sections (e.g., "NETWORK OPTIONS")
+  const char *arg_placeholder; ///< Custom argument placeholder (e.g., "SHELL
+                               ///< [FILE]" instead of "STR")
+  bool hide_from_mode_help;    ///< If true, don't show in mode-specific help
+                               ///< (binary-level only)
+  bool hide_from_binary_help;  ///< If true, don't show in binary-level help
+                               ///< (e.g., in release builds)
 
   // Default and validation
   const void *default_value; ///< Pointer to default value (or NULL if required)
   bool required;             ///< If true, option must be provided
   const char *env_var_name;  ///< Environment variable fallback (or NULL)
 
-  // Validation receives the full options struct and uses SET_ERRNO() on failure.
+  // Validation receives the full options struct and uses SET_ERRNO() on
+  // failure.
   bool (*validate)(const void *options_struct);
 
   // Custom parsing (for OPTION_TYPE_CALLBACK)
@@ -280,19 +313,22 @@ typedef struct {
   bool owns_memory; ///< If true, strings are strdup'd and freed on cleanup
 
   // Optional argument support (for OPTION_TYPE_CALLBACK)
-  bool optional_arg; ///< If true, argument is optional (for callbacks like --verbose)
+  bool optional_arg; ///< If true, argument is optional (for callbacks like
+                     ///< --verbose)
 
   // Mode applicability
   option_mode_bitmask_t mode_bitmask; ///< Which modes this option applies to
 
   // Completion metadata (NEW - for smart shell completions)
-  option_metadata_t metadata; ///< Metadata for shell completions (enums, ranges, examples, etc.)
+  option_metadata_t metadata; ///< Metadata for shell completions (enums,
+                              ///< ranges, examples, etc.)
 
   // Mode-aware default getter (for options with mode-specific defaults)
   const void *(*mode_default_getter)(
-      asciichat_mode_t mode); ///< Get mode-specific default value (NULL if not mode-aware)
-/**
- */
+      asciichat_mode_t
+          mode); ///< Get mode-specific default value (NULL if not mode-aware)
+  /**
+   */
 } option_descriptor_t;
 
 /**
@@ -305,8 +341,10 @@ typedef struct {
  * - options: yellow
  */
 typedef struct {
-  const char *mode;        ///< NULL or mode name (e.g., "server") or "<mode>" placeholder
-  const char *positional;  ///< NULL or positional args (e.g., "[bind-addr]", "<session-string>")
+  const char
+      *mode; ///< NULL or mode name (e.g., "server") or "<mode>" placeholder
+  const char *positional;  ///< NULL or positional args (e.g., "[bind-addr]",
+                           ///< "<session-string>")
   bool show_options;       ///< true = show "[options...]" suffix
   const char *description; ///< Help text for this usage pattern
 } usage_descriptor_t;
@@ -319,11 +357,14 @@ typedef struct {
  * - args: green
  */
 typedef struct {
-  uint32_t mode_bitmask; ///< Bitmask of modes (OPTION_MODE_SERVER, OPTION_MODE_CLIENT, etc.)
+  uint32_t mode_bitmask; ///< Bitmask of modes (OPTION_MODE_SERVER,
+                         ///< OPTION_MODE_CLIENT, etc.)
   const char *args;      ///< Command-line arguments part of the example
   const char *description;
-  bool owns_args_memory;   ///< True if args memory should be freed by options_config_destroy
-  bool is_utility_command; ///< True if this is a utility command (don't prepend program name)
+  bool owns_args_memory;   ///< True if args memory should be freed by
+                           ///< options_config_destroy
+  bool is_utility_command; ///< True if this is a utility command (don't prepend
+                           ///< program name)
 } example_descriptor_t;
 
 /**
@@ -331,7 +372,8 @@ typedef struct {
  */
 typedef struct {
   const char *name;        ///< Mode name (e.g., "server", "client")
-  const char *description; ///< Mode description (e.g., "Run as multi-client video chat server")
+  const char *description; ///< Mode description (e.g., "Run as multi-client
+                           ///< video chat server")
 } help_mode_descriptor_t;
 
 /**
@@ -347,21 +389,24 @@ typedef struct {
 } option_dependency_t;
 
 /**
- * @brief Describes one non-option command-line argument and how the parser consumes it.
+ * @brief Describes one non-option command-line argument and how the parser
+ * consumes it.
  *
  * Describes a positional (non-option) argument parsed after getopt processing.
  * These are arguments that don't start with '-' or '--'.
  *
  * Examples:
- * - Client: "ascii-chat client [address][:port]" - single positional arg with complex parsing
- * - Server: "ascii-chat server [addr1] [addr2]" - 0-2 positional args with validation
+ * - Client: "ascii-chat client [address][:port]" - single positional arg with
+ * complex parsing
+ * - Server: "ascii-chat server [addr1] [addr2]" - 0-2 positional args with
+ * validation
  *
  * The parse_fn receives:
  * - arg: The positional argument string
  * - config: Pointer to full options struct (can modify multiple fields)
  * - remaining: Remaining unparsed positional args (for multi-arg parsing)
  * - num_remaining: Count of remaining args
- * - error_msg: Set on failure (caller will free)
+ * - error_msg: Set on failure (caller releases with free())
  *
  * Returns true on success, false on error. The strings and examples are
  * borrowed from the configuration that owns them.
@@ -372,7 +417,8 @@ typedef struct {
   bool required;         ///< If true, this positional arg must be provided
 
   // Programmatic help examples
-  const char *section_heading; ///< Section heading for examples (e.g., "ADDRESS FORMATS")
+  const char *section_heading; ///< Section heading for examples (e.g., "ADDRESS
+                               ///< FORMATS")
   const char **examples;       ///< Array of example strings with descriptions
   size_t num_examples;         ///< Number of examples
 
@@ -383,25 +429,28 @@ typedef struct {
    * @param config Pointer to options struct (can modify any field)
    * @param remaining Remaining positional args (or NULL if last)
    * @param num_remaining Count of remaining args
-   * @param error_msg Set error message on failure (will be freed by caller)
+   * @param error_msg Set error message on failure (caller releases with free())
    * @return Number of args consumed (usually 1), or -1 on error
    */
-  int (*parse_fn)(const char *arg, void *config, char **remaining, int num_remaining, char **error_msg);
+  int (*parse_fn)(const char *arg, void *config, char **remaining,
+                  int num_remaining, char **error_msg);
 
   // Mode applicability
-  option_mode_bitmask_t mode_bitmask; ///< Which modes this positional arg applies to
+  option_mode_bitmask_t
+      mode_bitmask; ///< Which modes this positional arg applies to
 } positional_arg_descriptor_t;
 
 /**
- * @brief Describes one non-option command-line argument and how the parser consumes it
+ * @brief Describes one non-option command-line argument and how the parser
+ * consumes it
  * @brief Custom help section descriptor
  *
  * Describes a custom section to be printed in help output.
  * Sections appear after EXAMPLES but before OPTIONS.
  */
 typedef struct {
-  const char *heading;                ///< Section heading (e.g., "INTERACTIVE CONTROLS")
-  const char *content;                ///< Section content
+  const char *heading; ///< Section heading (e.g., "INTERACTIVE CONTROLS")
+  const char *content; ///< Section content
   option_mode_bitmask_t mode_bitmask; ///< Which modes show this section
 } custom_section_descriptor_t;
 
@@ -418,8 +467,9 @@ typedef struct {
   option_dependency_t *dependencies; ///< Array of dependencies
   size_t num_dependencies;           ///< Number of dependencies
 
-  positional_arg_descriptor_t *positional_args; ///< Array of positional argument descriptors
-  size_t num_positional_args;                   ///< Number of positional arguments
+  positional_arg_descriptor_t
+      *positional_args;       ///< Array of positional argument descriptors
+  size_t num_positional_args; ///< Number of positional arguments
 
   size_t struct_size;       ///< sizeof(options_t) for bounds checking
   const char *program_name; ///< For usage header
@@ -435,20 +485,22 @@ typedef struct {
   help_mode_descriptor_t *modes; ///< Array of mode descriptors
   size_t num_modes;              ///< Number of modes
 
-  custom_section_descriptor_t *custom_sections; ///< Array of custom help sections
-  size_t num_custom_sections;                   ///< Number of custom sections
+  custom_section_descriptor_t
+      *custom_sections;       ///< Array of custom help sections
+  size_t num_custom_sections; ///< Number of custom sections
 
   // Memory management (internal use)
   char **owned_strings;          ///< Strdup'd strings to free on cleanup
   size_t num_owned_strings;      ///< Number of owned strings
   size_t owned_strings_capacity; ///< Allocated capacity
-/**
- */
+  /**
+   */
 } options_config_t;
 
 /**
  * @brief Immutable parsing tables produced from an options builder
- * @brief Mutable owner used to assemble option descriptors, dependencies, help sections, and examples before building a config.
+ * @brief Mutable owner used to assemble option descriptors, dependencies, help
+ * sections, and examples before building a config.
  *
  * For incrementally constructing option configurations.
  * Use builder functions to add options and dependencies, then build
@@ -463,9 +515,10 @@ typedef struct {
   size_t num_dependencies;           ///< Current count
   size_t dependency_capacity;        ///< Allocated capacity
 
-  positional_arg_descriptor_t *positional_args; ///< Dynamic array of positional args
-  size_t num_positional_args;                   ///< Current count
-  size_t positional_arg_capacity;               ///< Allocated capacity
+  positional_arg_descriptor_t
+      *positional_args;           ///< Dynamic array of positional args
+  size_t num_positional_args;     ///< Current count
+  size_t positional_arg_capacity; ///< Allocated capacity
 
   usage_descriptor_t *usage_lines; ///< Dynamic array of usage lines
   size_t num_usage_lines;          ///< Current count
@@ -479,20 +532,22 @@ typedef struct {
   size_t num_modes;              ///< Current count
   size_t mode_capacity;          ///< Allocated capacity
 
-  custom_section_descriptor_t *custom_sections; ///< Dynamic array of custom sections
-  size_t num_custom_sections;                   ///< Current count
-  size_t custom_section_capacity;               ///< Allocated capacity
+  custom_section_descriptor_t
+      *custom_sections;           ///< Dynamic array of custom sections
+  size_t num_custom_sections;     ///< Current count
+  size_t custom_section_capacity; ///< Allocated capacity
 
   size_t struct_size;
   const char *program_name;
   const char *description;
 
-  // Track dynamically allocated strings owned by the builder, to be transferred to config
+  // Track dynamically allocated strings owned by the builder, to be transferred
+  // to config
   char **owned_strings_builder;
   size_t num_owned_strings_builder;
   size_t owned_strings_builder_capacity;
-/**
- */
+  /**
+   */
 } options_builder_t;
 
 // ============================================================================
@@ -500,13 +555,14 @@ typedef struct {
 // ============================================================================
 
 /**
- * @brief Mutable owner used to assemble option descriptors, dependencies, help sections, and examples before building a config
+ * @brief Mutable owner used to assemble option descriptors, dependencies, help
+ * sections, and examples before building a config
  * @brief Create empty options builder
  *
  * @param struct_size sizeof(your_options_t) for the target options struct
  * @return New builder (must be freed with options_builder_destroy)
  */
-options_builder_t *options_builder_create(size_t struct_size);
+ASCIICHAT_API options_builder_t *options_builder_create(size_t struct_size);
 
 /**
  * @brief Create builder from preset config
@@ -523,7 +579,7 @@ options_builder_t *options_builder_from_preset(const options_config_t *preset);
  *
  * @param builder Builder to free (can be NULL)
  */
-void options_builder_destroy(options_builder_t *builder);
+ASCIICHAT_API void options_builder_destroy(options_builder_t *builder);
 
 /**
  * @brief Build immutable options config
@@ -534,7 +590,8 @@ void options_builder_destroy(options_builder_t *builder);
  * @param builder Builder with options and dependencies
  * @return Immutable config (must be freed with options_config_destroy)
  */
-options_config_t *options_builder_build(options_builder_t *builder);
+ASCIICHAT_API options_config_t *
+options_builder_build(options_builder_t *builder);
 
 /**
  * @brief Free options config
@@ -544,7 +601,7 @@ options_config_t *options_builder_build(options_builder_t *builder);
  *
  * @param config Config to free (can be NULL)
  */
-void options_config_destroy(options_config_t *config);
+ASCIICHAT_API void options_config_destroy(options_config_t *config);
 
 // ============================================================================
 // Adding Options
@@ -563,9 +620,11 @@ void options_config_destroy(options_config_t *config);
  * @param required If true, option must be provided
  * @param env_var_name Environment variable fallback (or NULL)
  */
-void options_builder_add_bool(options_builder_t *builder, const char *long_name, char short_name, size_t offset,
-                              bool default_value, const char *help_text, const char *group, bool required,
-                              const char *env_var_name);
+ASCIICHAT_API void
+options_builder_add_bool(options_builder_t *builder, const char *long_name,
+                         char short_name, size_t offset, bool default_value,
+                         const char *help_text, const char *group,
+                         bool required, const char *env_var_name);
 
 /**
  * @brief Add integer option
@@ -581,22 +640,27 @@ void options_builder_add_bool(options_builder_t *builder, const char *long_name,
  * @param env_var_name Environment variable fallback (or NULL)
  * @param validate Validator function receiving full struct (or NULL)
  */
-void options_builder_add_int(options_builder_t *builder, const char *long_name, char short_name, size_t offset,
-                             int default_value, const char *help_text, const char *group, bool required,
-                             const char *env_var_name, bool (*validate)(const void *options_struct));
+void options_builder_add_int(options_builder_t *builder, const char *long_name,
+                             char short_name, size_t offset, int default_value,
+                             const char *help_text, const char *group,
+                             bool required, const char *env_var_name,
+                             bool (*validate)(const void *options_struct));
 
 /**
  * @brief Add integer option with metadata (for numeric ranges and examples)
  *
- * Like options_builder_add_int() but also includes metadata for numeric ranges, examples, and completions.
+ * Like options_builder_add_int() but also includes metadata for numeric ranges,
+ * examples, and completions.
  *
- * @param metadata Pointer to option_metadata_t with numeric_range, examples, etc. (can be NULL)
+ * @param metadata Pointer to option_metadata_t with numeric_range, examples,
+ * etc. (can be NULL)
  */
-void options_builder_add_int_with_metadata(options_builder_t *builder, const char *long_name, char short_name,
-                                           size_t offset, int default_value, const char *help_text, const char *group,
-                                           bool required, const char *env_var_name,
-                                           bool (*validate)(const void *options_struct),
-                                           const option_metadata_t *metadata);
+void options_builder_add_int_with_metadata(
+    options_builder_t *builder, const char *long_name, char short_name,
+    size_t offset, int default_value, const char *help_text, const char *group,
+    bool required, const char *env_var_name,
+    bool (*validate)(const void *options_struct),
+    const option_metadata_t *metadata);
 
 /**
  * @brief Add string option
@@ -614,9 +678,12 @@ void options_builder_add_int_with_metadata(options_builder_t *builder, const cha
  * @param env_var_name Environment variable fallback (or NULL)
  * @param validate Validator function receiving full struct (or NULL)
  */
-void options_builder_add_string(options_builder_t *builder, const char *long_name, char short_name, size_t offset,
-                                const char *default_value, const char *help_text, const char *group, bool required,
-                                const char *env_var_name, bool (*validate)(const void *options_struct));
+void options_builder_add_string(options_builder_t *builder,
+                                const char *long_name, char short_name,
+                                size_t offset, const char *default_value,
+                                const char *help_text, const char *group,
+                                bool required, const char *env_var_name,
+                                bool (*validate)(const void *options_struct));
 
 /**
  * @brief Add double/float option
@@ -632,16 +699,20 @@ void options_builder_add_string(options_builder_t *builder, const char *long_nam
  * @param env_var_name Environment variable fallback (or NULL)
  * @param validate Validator function receiving full struct (or NULL)
  */
-void options_builder_add_double(options_builder_t *builder, const char *long_name, char short_name, size_t offset,
-                                double default_value, const char *help_text, const char *group, bool required,
-                                const char *env_var_name, bool (*validate)(const void *options_struct),
+void options_builder_add_double(options_builder_t *builder,
+                                const char *long_name, char short_name,
+                                size_t offset, double default_value,
+                                const char *help_text, const char *group,
+                                bool required, const char *env_var_name,
+                                bool (*validate)(const void *options_struct),
                                 bool optional_arg);
 
-void options_builder_add_double_with_metadata(options_builder_t *builder, const char *long_name, char short_name,
-                                              size_t offset, double default_value, const char *help_text,
-                                              const char *group, bool required, const char *env_var_name,
-                                              bool (*validate)(const void *options_struct),
-                                              const option_metadata_t *metadata, bool optional_arg);
+void options_builder_add_double_with_metadata(
+    options_builder_t *builder, const char *long_name, char short_name,
+    size_t offset, double default_value, const char *help_text,
+    const char *group, bool required, const char *env_var_name,
+    bool (*validate)(const void *options_struct),
+    const option_metadata_t *metadata, bool optional_arg);
 
 /**
  * @brief Add option with custom callback parser
@@ -658,15 +729,19 @@ void options_builder_add_double_with_metadata(options_builder_t *builder, const 
  * @param required If true, option must be provided
  * @param env_var_name Environment variable fallback (or NULL)
  */
-void options_builder_add_callback(options_builder_t *builder, const char *long_name, char short_name, size_t offset,
-                                  const void *default_value, size_t value_size,
-                                  bool (*parse_fn)(const char *arg, void *dest, char **error_msg),
-                                  const char *help_text, const char *group, bool required, const char *env_var_name);
+void options_builder_add_callback(
+    options_builder_t *builder, const char *long_name, char short_name,
+    size_t offset, const void *default_value, size_t value_size,
+    bool (*parse_fn)(const char *arg, void *dest, char **error_msg),
+    const char *help_text, const char *group, bool required,
+    const char *env_var_name);
 
 /**
- * @brief Add option with custom callback parser that supports optional arguments
+ * @brief Add option with custom callback parser that supports optional
+ * arguments
  *
- * Allows the callback to receive NULL if no argument is provided (when next arg is a flag).
+ * Allows the callback to receive NULL if no argument is provided (when next arg
+ * is a flag).
  *
  * @param builder Builder to add to
  * @param long_name Long option name
@@ -681,14 +756,16 @@ void options_builder_add_callback(options_builder_t *builder, const char *long_n
  * @param env_var_name Environment variable fallback (or NULL)
  * @param optional_arg If true, argument is optional for this callback
  */
-void options_builder_add_callback_optional(options_builder_t *builder, const char *long_name, char short_name,
-                                           size_t offset, const void *default_value, size_t value_size,
-                                           bool (*parse_fn)(const char *arg, void *dest, char **error_msg),
-                                           const char *help_text, const char *group, bool required,
-                                           const char *env_var_name, bool optional_arg);
+void options_builder_add_callback_optional(
+    options_builder_t *builder, const char *long_name, char short_name,
+    size_t offset, const void *default_value, size_t value_size,
+    bool (*parse_fn)(const char *arg, void *dest, char **error_msg),
+    const char *help_text, const char *group, bool required,
+    const char *env_var_name, bool optional_arg);
 
 /**
- * @brief Add callback option with full metadata (for enums, ranges, examples, etc.)
+ * @brief Add callback option with full metadata (for enums, ranges, examples,
+ * etc.)
  *
  * Adds a callback-based option with complete metadata information for help
  * and shell completions.
@@ -707,12 +784,13 @@ void options_builder_add_callback_optional(options_builder_t *builder, const cha
  * @param optional_arg If true, argument is optional for this callback
  * @param metadata Completion metadata (enums, ranges, examples, etc.)
  */
-void options_builder_add_callback_with_metadata(options_builder_t *builder, const char *long_name, char short_name,
-                                                size_t offset, const void *default_value, size_t value_size,
-                                                bool (*parse_fn)(const char *arg, void *dest, char **error_msg),
-                                                const char *help_text, const char *group, bool required,
-                                                const char *env_var_name, bool optional_arg,
-                                                const option_metadata_t *metadata);
+void options_builder_add_callback_with_metadata(
+    options_builder_t *builder, const char *long_name, char short_name,
+    size_t offset, const void *default_value, size_t value_size,
+    bool (*parse_fn)(const char *arg, void *dest, char **error_msg),
+    const char *help_text, const char *group, bool required,
+    const char *env_var_name, bool optional_arg,
+    const option_metadata_t *metadata);
 
 /**
  * @brief Add action option (executes action and may exit)
@@ -727,8 +805,10 @@ void options_builder_add_callback_with_metadata(options_builder_t *builder, cons
  * @param help_text Help description
  * @param group Group name for help
  */
-void options_builder_add_action(options_builder_t *builder, const char *long_name, char short_name,
-                                void (*action_fn)(void), const char *help_text, const char *group);
+void options_builder_add_action(options_builder_t *builder,
+                                const char *long_name, char short_name,
+                                void (*action_fn)(void), const char *help_text,
+                                const char *group);
 
 /**
  * @brief Set mode bitmask on the last added option descriptor
@@ -739,18 +819,22 @@ void options_builder_add_action(options_builder_t *builder, const char *long_nam
  * @param builder Options builder
  * @param mode_bitmask Bitmask indicating which modes this option applies to
  */
-void options_builder_set_mode_bitmask(options_builder_t *builder, option_mode_bitmask_t mode_bitmask);
+void options_builder_set_mode_bitmask(options_builder_t *builder,
+                                      option_mode_bitmask_t mode_bitmask);
 
 /**
  * @brief Set custom argument placeholder on the last added option descriptor
  *
  * Sets the arg_placeholder field on the most recently added option descriptor.
- * This allows customizing the placeholder text shown in help (e.g., "SHELL [FILE]" instead of "STR").
+ * This allows customizing the placeholder text shown in help (e.g., "SHELL
+ * [FILE]" instead of "STR").
  *
  * @param builder Options builder
- * @param arg_placeholder Custom placeholder text (e.g., "SHELL [FILE]"), or NULL to use type-based placeholder
+ * @param arg_placeholder Custom placeholder text (e.g., "SHELL [FILE]"), or
+ * NULL to use type-based placeholder
  */
-void options_builder_set_arg_placeholder(options_builder_t *builder, const char *arg_placeholder);
+void options_builder_set_arg_placeholder(options_builder_t *builder,
+                                         const char *arg_placeholder);
 
 // ============================================================================
 // Completion Metadata (NEW - Phase 2)
@@ -759,12 +843,13 @@ void options_builder_set_arg_placeholder(options_builder_t *builder, const char 
 /**
  * @brief Set enum values with descriptions for an option
  *
- * Populates the metadata with enum values and descriptions for shell completion.
- * Both arrays must have the same length.
+ * Populates the metadata with enum values and descriptions for shell
+ * completion. Both arrays must have the same length.
  *
  * @param builder Options builder
  * @param option_name Long name of option to set metadata for
- * @param values Array of enum value strings (e.g., {"auto", "none", "16", "256", "truecolor"})
+ * @param values Array of enum value strings (e.g., {"auto", "none", "16",
+ * "256", "truecolor"})
  * @param descriptions Array of descriptions parallel to values
  * @param count Number of values/descriptions
  *
@@ -778,11 +863,14 @@ void options_builder_set_arg_placeholder(options_builder_t *builder, const char 
  *     "256 colors (xterm)",
  *     "24-bit truecolor (modern terminals)"
  * };
- * options_builder_set_enum_values(builder, "color-mode", color_values, color_descs, 5);
- * options_builder_set_input_type(builder, "color-mode", OPTION_INPUT_ENUM);
+ * options_builder_set_enum_values(builder, "color-mode", color_values,
+ * color_descs, 5); options_builder_set_input_type(builder, "color-mode",
+ * OPTION_INPUT_ENUM);
  * ```
  */
-void options_builder_set_enum_values(options_builder_t *builder, const char *option_name, const char **values,
+void options_builder_set_enum_values(options_builder_t *builder,
+                                     const char *option_name,
+                                     const char **values,
                                      const char **descriptions);
 
 /**
@@ -799,19 +887,24 @@ void options_builder_set_enum_values(options_builder_t *builder, const char *opt
  * Example:
  * ```c
  * options_builder_set_numeric_range(builder, "compression-level", 1, 9, 1);
- * options_builder_set_input_type(builder, "compression-level", OPTION_INPUT_NUMERIC);
+ * options_builder_set_input_type(builder, "compression-level",
+ * OPTION_INPUT_NUMERIC);
  * ```
  */
-void options_builder_set_numeric_range(options_builder_t *builder, const char *option_name, int min, int max, int step);
+void options_builder_set_numeric_range(options_builder_t *builder,
+                                       const char *option_name, int min,
+                                       int max, int step);
 
 /**
  * @brief Set example values for an option
  *
- * Provides example values or command invocations for help display and completion suggestions.
+ * Provides example values or command invocations for help display and
+ * completion suggestions.
  *
  * @param builder Options builder
  * @param option_name Long name of option to set metadata for
- * @param examples Array of example strings (must be null-terminated, may be values or full commands)
+ * @param examples Array of example strings (must be null-terminated, may be
+ * values or full commands)
  *
  * Example:
  * ```c
@@ -819,17 +912,20 @@ void options_builder_set_numeric_range(options_builder_t *builder, const char *o
  * options_builder_set_examples(builder, "fps", fps_examples);
  * ```
  */
-void options_builder_set_examples(options_builder_t *builder, const char *option_name, const char **examples);
+void options_builder_set_examples(options_builder_t *builder,
+                                  const char *option_name,
+                                  const char **examples);
 
 /**
  * @brief Set input type for an option
  *
- * Specifies what kind of input the option expects (enum, numeric, filepath, etc.)
- * for generating appropriate shell completions.
+ * Specifies what kind of input the option expects (enum, numeric, filepath,
+ * etc.) for generating appropriate shell completions.
  *
  * @param builder Options builder
  * @param option_name Long name of option to set metadata for
- * @param input_type The input type (OPTION_INPUT_ENUM, OPTION_INPUT_NUMERIC, etc.)
+ * @param input_type The input type (OPTION_INPUT_ENUM, OPTION_INPUT_NUMERIC,
+ * etc.)
  *
  * Example:
  * ```c
@@ -837,7 +933,8 @@ void options_builder_set_examples(options_builder_t *builder, const char *option
  * options_builder_set_input_type(builder, "log-file", OPTION_INPUT_FILEPATH);
  * ```
  */
-void options_builder_set_input_type(options_builder_t *builder, const char *option_name,
+void options_builder_set_input_type(options_builder_t *builder,
+                                    const char *option_name,
                                     option_input_type_t input_type);
 
 /**
@@ -850,10 +947,12 @@ void options_builder_set_input_type(options_builder_t *builder, const char *opti
  *
  * Example:
  * ```c
- * options_builder_mark_as_list(builder, "stun-servers");  // Accepts comma-separated URLs
+ * options_builder_mark_as_list(builder, "stun-servers");  // Accepts
+ * comma-separated URLs
  * ```
  */
-void options_builder_mark_as_list(options_builder_t *builder, const char *option_name);
+void options_builder_mark_as_list(options_builder_t *builder,
+                                  const char *option_name);
 
 /**
  * @brief Set default value string in metadata
@@ -865,7 +964,8 @@ void options_builder_mark_as_list(options_builder_t *builder, const char *option
  * @param option_name Long name of option to set metadata for
  * @param default_value Default value as string for display
  */
-void options_builder_set_default_value_display(options_builder_t *builder, const char *option_name,
+void options_builder_set_default_value_display(options_builder_t *builder,
+                                               const char *option_name,
                                                const char *default_value);
 
 /**
@@ -874,7 +974,8 @@ void options_builder_set_default_value_display(options_builder_t *builder, const
  * @param builder Builder to add to
  * @param descriptor Descriptor to copy
  */
-void options_builder_add_descriptor(options_builder_t *builder, const option_descriptor_t *descriptor);
+void options_builder_add_descriptor(options_builder_t *builder,
+                                    const option_descriptor_t *descriptor);
 
 // ============================================================================
 // Managing Dependencies
@@ -888,19 +989,24 @@ void options_builder_add_descriptor(options_builder_t *builder, const option_des
  * @param depends_on Option it depends on
  * @param error_message Custom error message (or NULL for default)
  */
-void options_builder_add_dependency_requires(options_builder_t *builder, const char *option_name,
-                                             const char *depends_on, const char *error_message);
+void options_builder_add_dependency_requires(options_builder_t *builder,
+                                             const char *option_name,
+                                             const char *depends_on,
+                                             const char *error_message);
 
 /**
- * @brief Add anti-dependency: if option_name is set, conflicts_with must NOT be set
+ * @brief Add anti-dependency: if option_name is set, conflicts_with must NOT be
+ * set
  *
  * @param builder Builder to add to
  * @param option_name Option that has the conflict
  * @param conflicts_with Option it conflicts with
  * @param error_message Custom error message (or NULL for default)
  */
-void options_builder_add_dependency_conflicts(options_builder_t *builder, const char *option_name,
-                                              const char *conflicts_with, const char *error_message);
+void options_builder_add_dependency_conflicts(options_builder_t *builder,
+                                              const char *option_name,
+                                              const char *conflicts_with,
+                                              const char *error_message);
 
 /**
  * @brief Add implication: if option_name is set, implies defaults to true
@@ -910,7 +1016,9 @@ void options_builder_add_dependency_conflicts(options_builder_t *builder, const 
  * @param implies Option that is implied
  * @param error_message Custom message (rarely used, can be NULL)
  */
-void options_builder_add_dependency_implies(options_builder_t *builder, const char *option_name, const char *implies,
+void options_builder_add_dependency_implies(options_builder_t *builder,
+                                            const char *option_name,
+                                            const char *implies,
                                             const char *error_message);
 
 /**
@@ -919,7 +1027,8 @@ void options_builder_add_dependency_implies(options_builder_t *builder, const ch
  * @param builder Builder to add to
  * @param dependency Dependency to copy
  */
-void options_builder_add_dependency(options_builder_t *builder, const option_dependency_t *dependency);
+void options_builder_add_dependency(options_builder_t *builder,
+                                    const option_dependency_t *dependency);
 
 /**
  * @brief Mark an option as binary-level only (hide from mode-specific help)
@@ -937,7 +1046,8 @@ void options_builder_add_dependency(options_builder_t *builder, const option_dep
  * options_builder_mark_binary_only(b, "log-file");
  * ```
  */
-void options_builder_mark_binary_only(options_builder_t *builder, const char *option_name);
+void options_builder_mark_binary_only(options_builder_t *builder,
+                                      const char *option_name);
 
 // ============================================================================
 // Positional Arguments
@@ -955,8 +1065,8 @@ void options_builder_mark_binary_only(options_builder_t *builder, const char *op
  * options_builder_add_positional(
  *     builder,
  *     "address",
- *     "[address][:port] - Server address (IPv4, IPv6, or hostname) with optional port",
- *     false,  // Not required (defaults to localhost)
+ *     "[address][:port] - Server address (IPv4, IPv6, or hostname) with
+ * optional port", false,  // Not required (defaults to localhost)
  *     parse_client_address_arg
  * );
  * ```
@@ -976,18 +1086,20 @@ void options_builder_mark_binary_only(options_builder_t *builder, const char *op
  * @param name Name for help text (e.g., "address")
  * @param help_text Description for usage message
  * @param required If true, this positional arg must be provided
- * @param section_heading Optional section heading for examples (e.g., "ADDRESS FORMATS")
+ * @param section_heading Optional section heading for examples (e.g., "ADDRESS
+ * FORMATS")
  * @param examples Optional array of example strings with descriptions
  * @param num_examples Number of examples in array
  * @param mode_bitmask Which modes this positional arg applies to
- * @param parse_fn Custom parser (receives arg, config, remaining args, error_msg)
- *                 Returns number of args consumed (usually 1), or -1 on error
+ * @param parse_fn Custom parser (receives arg, config, remaining args,
+ * error_msg) Returns number of args consumed (usually 1), or -1 on error
  */
-void options_builder_add_positional(options_builder_t *builder, const char *name, const char *help_text, bool required,
-                                    const char *section_heading, const char **examples, size_t num_examples,
-                                    option_mode_bitmask_t mode_bitmask,
-                                    int (*parse_fn)(const char *arg, void *config, char **remaining, int num_remaining,
-                                                    char **error_msg));
+void options_builder_add_positional(
+    options_builder_t *builder, const char *name, const char *help_text,
+    bool required, const char *section_heading, const char **examples,
+    size_t num_examples, option_mode_bitmask_t mode_bitmask,
+    int (*parse_fn)(const char *arg, void *config, char **remaining,
+                    int num_remaining, char **error_msg));
 
 /**
  * @brief Parse positional arguments
@@ -1004,8 +1116,10 @@ void options_builder_add_positional(options_builder_t *builder, const char *name
  * @param options_struct Options struct to fill
  * @return ASCIICHAT_OK on success, ERROR_USAGE on parse errors
  */
-asciichat_error_t options_config_parse_positional(const options_config_t *config, int remaining_argc,
-                                                  char **remaining_argv, void *options_struct);
+asciichat_error_t
+options_config_parse_positional(const options_config_t *config,
+                                int remaining_argc, char **remaining_argv,
+                                void *options_struct);
 
 // ============================================================================
 // Programmatic Help Generation
@@ -1022,7 +1136,8 @@ asciichat_error_t options_config_parse_positional(const options_config_t *config
  *
  * @param builder Builder instance
  * @param mode Mode name (NULL for binary-level, or "server", "<mode>", etc.)
- * @param positional Positional args (NULL or "[bind-addr]", "<session-string>", etc.)
+ * @param positional Positional args (NULL or "[bind-addr]", "<session-string>",
+ * etc.)
  * @param show_options True to append "[options...]" or "[mode-options...]"
  * @param description Help text for this usage pattern
  *
@@ -1038,7 +1153,8 @@ asciichat_error_t options_config_parse_positional(const options_config_t *config
  *                           "Run in a specific mode");
  * ```
  */
-void options_builder_add_usage(options_builder_t *builder, const char *mode, const char *positional, bool show_options,
+void options_builder_add_usage(options_builder_t *builder, const char *mode,
+                               const char *positional, bool show_options,
                                const char *description);
 
 /**
@@ -1070,13 +1186,14 @@ void options_builder_add_usage(options_builder_t *builder, const char *mode, con
  * @brief Add an example to the help output
  *
  * @param builder Builder instance
- * @param mode_bitmask Bitmask of modes (OPTION_MODE_SERVER | OPTION_MODE_CLIENT, etc.)
- *                     Use OPTION_MODE_BINARY for binary-level examples
+ * @param mode_bitmask Bitmask of modes (OPTION_MODE_SERVER |
+ * OPTION_MODE_CLIENT, etc.) Use OPTION_MODE_BINARY for binary-level examples
  * @param args Arguments (NULL or "example.com", etc.)
  * @param description Help text for this example
  * @param owns_args If true, duplicate and track the args string
  */
-void options_builder_add_example(options_builder_t *builder, uint32_t mode_bitmask, const char *args,
+void options_builder_add_example(options_builder_t *builder,
+                                 uint32_t mode_bitmask, const char *args,
                                  const char *description, bool owns_args);
 
 /**
@@ -1087,12 +1204,16 @@ void options_builder_add_example(options_builder_t *builder, uint32_t mode_bitma
  *
  * @param builder Builder instance
  * @param mode_bitmask Bitmask of modes (OPTION_MODE_MIRROR, etc.)
- * @param args Arguments (e.g., "pbpaste | cat -", "cat video.avi | ascii-chat mirror -f '-'")
+ * @param args Arguments (e.g., "pbpaste | cat -", "cat video.avi | ascii-chat
+ * mirror -f '-'")
  * @param description Help text for this example
  * @param is_utility_command Must be true for utility commands
  */
-void options_builder_add_example_utility(options_builder_t *builder, uint32_t mode_bitmask, const char *args,
-                                         const char *description, bool is_utility_command);
+void options_builder_add_example_utility(options_builder_t *builder,
+                                         uint32_t mode_bitmask,
+                                         const char *args,
+                                         const char *description,
+                                         bool is_utility_command);
 
 /**
  * @brief Add mode descriptor
@@ -1106,26 +1227,32 @@ void options_builder_add_example_utility(options_builder_t *builder, uint32_t mo
  *
  * Example:
  * ```c
- * options_builder_add_mode(b, "server", "Run as multi-client video chat server");
- * options_builder_add_mode(b, "client", "Run as video chat client (connect to server)");
- * options_builder_add_mode(b, "mirror", "View local webcam as ASCII art (no server)");
+ * options_builder_add_mode(b, "server", "Run as multi-client video chat
+ * server"); options_builder_add_mode(b, "client", "Run as video chat client
+ * (connect to server)"); options_builder_add_mode(b, "mirror", "View local
+ * webcam as ASCII art (no server)");
  * ```
  */
-void options_builder_add_mode(options_builder_t *builder, const char *name, const char *description);
+void options_builder_add_mode(options_builder_t *builder, const char *name,
+                              const char *description);
 
 /**
  * @brief Add a custom help section
  *
- * Adds a custom section to help output that appears after EXAMPLES but before OPTIONS.
+ * Adds a custom section to help output that appears after EXAMPLES but before
+ * OPTIONS.
  *
  * @param[in] builder Options builder
  * @param[in] heading Section heading (e.g., "INTERACTIVE CONTROLS")
  * @param[in] content Section content
- * @param[in] mode_bitmask Which modes show this section (use MODE_BITMASK_* constants)
+ * @param[in] mode_bitmask Which modes show this section (use MODE_BITMASK_*
+ * constants)
  *
- * @ingroup options_builder
+ * @ingroup options
  */
-void options_builder_add_custom_section(options_builder_t *builder, const char *heading, const char *content,
+void options_builder_add_custom_section(options_builder_t *builder,
+                                        const char *heading,
+                                        const char *content,
                                         option_mode_bitmask_t mode_bitmask);
 
 // ============================================================================
@@ -1142,7 +1269,8 @@ void options_builder_add_custom_section(options_builder_t *builder, const char *
  * @param description Optional program description
  * @return Preset config (caller must free after use)
  */
-options_config_t *options_preset_unified(const char *program_name, const char *description);
+options_config_t *options_preset_unified(const char *program_name,
+                                         const char *description);
 
 // ============================================================================
 // Parsing and Validation
@@ -1158,7 +1286,8 @@ options_config_t *options_preset_unified(const char *program_name, const char *d
  * @param options_struct Options struct to initialize
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t options_config_set_defaults(const options_config_t *config, void *options_struct);
+asciichat_error_t options_config_set_defaults(const options_config_t *config,
+                                              void *options_struct);
 
 /**
  * @brief Parse command-line arguments
@@ -1174,9 +1303,10 @@ asciichat_error_t options_config_set_defaults(const options_config_t *config, vo
  * @param remaining_argv Optional: receives array of non-option args
  * @return ASCIICHAT_OK on success, ERROR_USAGE on parse errors
  */
-asciichat_error_t options_config_parse(const options_config_t *config, int argc, char **argv, void *options_struct,
-                                       option_mode_bitmask_t detected_mode, int *remaining_argc,
-                                       char ***remaining_argv);
+ASCIICHAT_API asciichat_error_t
+options_config_parse(const options_config_t *config, int argc, char **argv,
+                     void *options_struct, option_mode_bitmask_t detected_mode,
+                     int *remaining_argc, char ***remaining_argv);
 
 /**
  * @brief Validate options struct
@@ -1191,7 +1321,8 @@ asciichat_error_t options_config_parse(const options_config_t *config, int argc,
  * @param error_message Optional: receives detailed error message (must free)
  * @return ASCIICHAT_OK if valid, error code otherwise
  */
-asciichat_error_t options_config_validate(const options_config_t *config, const void *options_struct,
+asciichat_error_t options_config_validate(const options_config_t *config,
+                                          const void *options_struct,
                                           char **error_message);
 
 /**
@@ -1218,13 +1349,14 @@ void options_config_print_usage(const options_config_t *config, FILE *stream);
 /**
  * @brief Print only the USAGE section
  *
- * Prints just the USAGE section. Useful for inserting other content (like positional
- * argument examples) between USAGE and other sections.
+ * Prints just the USAGE section. Useful for inserting other content (like
+ * positional argument examples) between USAGE and other sections.
  *
  * @param config Options configuration
  * @param stream Output stream (stdout or stderr)
  */
-void options_config_print_usage_section(const options_config_t *config, FILE *stream);
+void options_config_print_usage_section(const options_config_t *config,
+                                        FILE *stream);
 
 /**
  * @brief Print everything except the USAGE section
@@ -1232,31 +1364,38 @@ void options_config_print_usage_section(const options_config_t *config, FILE *st
  * Prints MODES, MODE-OPTIONS, EXAMPLES, and OPTIONS sections. Used with
  * options_config_print_usage_section to allow custom content in between.
  *
- * @param config Options configuration (should be unified preset with all options)
+ * @param config Options configuration (should be unified preset with all
+ * options)
  * @param stream Output stream (stdout or stderr)
- * @param max_col_width Optional pre-calculated column width (0 = auto-calculate)
- * @param mode Optional mode to filter by (if MODE_SERVER, MODE_CLIENT, etc., filters by mode_bitmask)
- *             If NULL or invalid, shows all options (for binary-level help)
+ * @param max_col_width Optional pre-calculated column width (0 =
+ * auto-calculate)
+ * @param mode Optional mode to filter by (if MODE_SERVER, MODE_CLIENT, etc.,
+ * filters by mode_bitmask) If NULL or invalid, shows all options (for
+ * binary-level help)
  */
-void options_config_print_options_sections_with_width(const options_config_t *config, FILE *stream, int max_col_width,
-                                                      asciichat_mode_t mode);
+void options_config_print_options_sections_with_width(
+    const options_config_t *config, FILE *stream, int max_col_width,
+    asciichat_mode_t mode);
 
 /**
  * @brief Print everything except the USAGE section (backward compatibility)
  *
- * Wrapper for options_config_print_options_sections_with_width with auto-calculation.
+ * Wrapper for options_config_print_options_sections_with_width with
+ * auto-calculation.
  *
  * @param config Options configuration
  * @param stream Output stream (stdout or stderr)
  * @param mode Optional mode to filter by (if provided, filters by mode_bitmask)
  */
-void options_config_print_options_sections(const options_config_t *config, FILE *stream, asciichat_mode_t mode);
+void options_config_print_options_sections(const options_config_t *config,
+                                           FILE *stream, asciichat_mode_t mode);
 
 /**
  * @brief Print help for a specific mode or binary level (unified function)
  *
- * This is the single unified function for all help output (binary level and all modes).
- * It handles all layout logic, terminal detection, and section printing.
+ * This is the single unified function for all help output (binary level and all
+ * modes). It handles all layout logic, terminal detection, and section
+ * printing.
  *
  * @param config Options config with all options
  * @param mode Mode to show help for (-1 for binary-level help)
@@ -1264,7 +1403,9 @@ void options_config_print_options_sections(const options_config_t *config, FILE 
  * @param description Brief description
  * @param desc Output file stream
  */
-void options_print_help_for_mode(const options_config_t *config, asciichat_mode_t mode, const char *program_name,
+void options_print_help_for_mode(const options_config_t *config,
+                                 asciichat_mode_t mode,
+                                 const char *program_name,
                                  const char *description, FILE *desc);
 
 /**
@@ -1276,7 +1417,8 @@ void options_print_help_for_mode(const options_config_t *config, asciichat_mode_
  * @param config Options configuration
  * @param options_struct Options struct to clean up
  */
-void options_struct_destroy(const options_config_t *config, void *options_struct);
+void options_struct_destroy(const options_config_t *config,
+                            void *options_struct);
 
 // ============================================================================
 // Option Formatting Utilities
@@ -1311,7 +1453,8 @@ const char *options_get_type_placeholder(option_type_t type);
  * @param bufsize Size of output buffer
  * @return Number of characters written, or 0 on error
  */
-int options_format_default_value(option_type_t type, const void *default_value, char *buf, size_t bufsize);
+int options_format_default_value(option_type_t type, const void *default_value,
+                                 char *buf, size_t bufsize);
 
 // ============================================================================
 // Typo Suggestions for Unknown Options
@@ -1321,8 +1464,9 @@ int options_format_default_value(option_type_t type, const void *default_value, 
  * @brief Find similar option across all modes and suggest with mode information
  *
  * Searches for options matching the unknown option using Levenshtein distance.
- * If found and available in a different mode, suggests it with mode information.
- * For discovery mode, displays it as "the default mode (ascii-chat)".
+ * If found and available in a different mode, suggests it with mode
+ * information. For discovery mode, displays it as "the default mode
+ * (ascii-chat)".
  *
  * @param unknown_opt Unknown option name (with -- prefix)
  * @param config Options configuration (has all descriptors across modes)
@@ -1331,14 +1475,25 @@ int options_format_default_value(option_type_t type, const void *default_value, 
  *
  * Example:
  * @code
- * const char *suggestion = find_similar_option_with_mode("--prot", config, current_mode);
- * if (suggestion) {
- *     log_error("%s", suggestion);  // "Did you mean '--port' (available in server mode)?"
+ * const char *suggestion = find_similar_option_with_mode("--prot", config,
+ * current_mode); if (suggestion) { log_error("%s", suggestion);  // "Did you
+ * mean '--port' (available in server mode)?"
  * }
  * @endcode
  */
-const char *find_similar_option_with_mode(const char *unknown_opt, const options_config_t *config,
-                                          option_mode_bitmask_t current_mode_bitmask);
+const char *
+find_similar_option_with_mode(const char *unknown_opt,
+                              const options_config_t *config,
+                              option_mode_bitmask_t current_mode_bitmask);
 
-/** Set the CLI parser for the last added string option; environment strings remain scalar. */
-void options_builder_set_string_parser(options_builder_t *builder, bool (*parser)(const char *, void *, char **));
+/** Set the CLI parser for the last added string option; environment strings
+ * remain scalar. */
+void options_builder_set_string_parser(options_builder_t *builder,
+                                       bool (*parser)(const char *, void *,
+                                                      char **));
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

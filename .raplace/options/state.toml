@@ -1,0 +1,184 @@
+# Initial options_t values, before runtime policy or flag parsing.
+# startup overrides preserve the fallback snapshot used before RCU initialization.
+
+[value.option.state_default]
+address = { initial = { c = "OPT_ADDRESS_DEFAULT" }, buffer = true }
+address6 = { initial = { c = "OPT_ADDRESS6_DEFAULT" }, buffer = true }
+audio_adaptive_eq = { initial = { value = false } }
+audio_analysis_enabled = { initial = { c = "OPT_AUDIO_ANALYSIS_ENABLED_DEFAULT" } }
+audio_capture_source = { initial = { c = "OPT_AUDIO_CAPTURE_SOURCE_DEFAULT" } }
+audio_enabled = { initial = { c = "OPT_AUDIO_ENABLED_DEFAULT" } }
+audio_fft_size = { initial = { value = 1024 } }
+audio_multiband = { initial = { value = false } }
+audio_no_playback = { initial = { c = "OPT_AUDIO_NO_PLAYBACK_DEFAULT" } }
+audio_pitch_correct = { initial = { value = false } }
+audio_source = { initial = { c = "OPT_AUDIO_SOURCE_DEFAULT" } }
+audio_spectral = { initial = { value = true } }
+audio_spectral_agc = { initial = { value = false } }
+audio_spectral_gate = { initial = { value = true } }
+audio_spectral_mixer = { initial = { value = false } }
+auto_height = { initial = { c = "OPT_AUTO_HEIGHT_DEFAULT" } }
+auto_width = { initial = { c = "OPT_AUTO_WIDTH_DEFAULT" } }
+client_keys = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+color = { initial = { c = "OPT_COLOR_DEFAULT" } }
+color_filter = { initial = { c = "OPT_COLOR_FILTER_DEFAULT" } }
+color_mode = { initial = { c = "OPT_COLOR_MODE_DEFAULT" } }
+color_scheme_name = { initial = { c = "OPT_COLOR_SCHEME_NAME_DEFAULT" }, buffer = true }
+compression_level = { initial = { c = "OPT_COMPRESSION_LEVEL_DEFAULT" } }
+config_file = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+debug_backtrace_time = { initial = { value = 0 } }
+debug_errno_stacks_time = { initial = { value = 0 } }
+debug_memory_report_interval = { initial = { value = 0 } }
+debug_sync_state_time = { initial = { value = 0 } }
+detected_mode = { initial = { value = 0 }, startup = { c = "MODE_INVALID" } }
+disable_keepawake = { initial = { c = "OPT_DISABLE_KEEPAWAKE_DEFAULT" } }
+discovery = { initial = { c = "OPT_ACDS_DEFAULT" } }
+discovery_database_migrate = { initial = { value = false } }
+discovery_database_password_cli = { initial = { value = false } }
+discovery_database_password_file = { initial = { string = "" }, buffer = true }
+discovery_database_path = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+discovery_expose_ip = { initial = { c = "OPT_ACDS_EXPOSE_IP_DEFAULT" } }
+discovery_insecure = { initial = { c = "OPT_ACDS_INSECURE_DEFAULT" } }
+discovery_port = { initial = { c = "OPT_ACDS_PORT_INT_DEFAULT" } }
+discovery_quic = { initial = { value = false } }
+discovery_server = { initial = { c = "OPT_ENDPOINT_DISCOVERY_SERVICE" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+discovery_service_key = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+enable_keepawake = { initial = { c = "OPT_ENABLE_KEEPAWAKE_DEFAULT" } }
+enable_upnp = { initial = { c = "OPT_ENABLE_UPNP_DEFAULT" } }
+encode_audio = { initial = { c = "OPT_ENCODE_AUDIO_DEFAULT" } }
+encrypt_enabled = { initial = { c = "OPT_ENCRYPT_ENABLED_DEFAULT" } }
+encrypt_key = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+encrypt_keyfile = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+face_follow = { initial = { value = false } }
+face_follow_debug = { initial = { value = false } }
+fft = { initial = { value = false } }
+fft_scale = { initial = { string = "-62:-6" }, buffer = true }
+flip_x = { initial = { c = "OPT_FLIP_X_DEFAULT" } }
+flip_x_explicit = { initial = { value = false } }
+flip_y = { initial = { c = "OPT_FLIP_Y_DEFAULT" } }
+force_utf8 = { initial = { c = "OPT_FORCE_UTF8_DEFAULT" } }
+fps = { initial = { c = "OPT_FPS_DEFAULT" } }
+fps_counter = { initial = { value = false } }
+fps_explicitly_set = { initial = { value = false } }
+grep_pattern = { initial = { string = "" }, startup = { c = "OPT_GREP_PATTERN_DEFAULT" }, buffer = true }
+height = { initial = { c = "OPT_HEIGHT_DEFAULT" } }
+help = { initial = { c = "OPT_HELP_DEFAULT" } }
+http_origin = { initial = { c = "OPT_MCP_HTTP_ORIGIN_DEFAULT" }, buffer = true }
+http_renderer_max_frames = { initial = { c = "HTTP_RENDERER_MAX_FRAMES_DEFAULT" } }
+http_renderer_max_output = { initial = { c = "HTTP_RENDERER_MAX_OUTPUT_DEFAULT" } }
+http_upload_limit = { initial = { value = 0 } }
+identity_keys = { initial = { c = "NULL" } }
+json = { initial = { c = "OPT_JSON_DEFAULT" } }
+lan_discovery = { initial = { c = "OPT_LAN_DISCOVERY_DEFAULT" } }
+log_file = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+log_format_console_only = { initial = { value = false }, startup = { c = "OPT_LOG_FORMAT_CONSOLE_DEFAULT" } }
+log_level = { initial = { c = "OPT_LOG_LEVEL_DEFAULT" } }
+log_template = { initial = { string = "" }, startup = { c = "OPT_LOG_TEMPLATE_DEFAULT" }, buffer = true }
+matrix_rain = { initial = { c = "OPT_MATRIX_RAIN_DEFAULT" } }
+max_clients = { initial = { c = "OPT_MAX_CLIENTS_DEFAULT" } }
+mcp_downloads_dir = { initial = { string = "" }, buffer = true }
+mcp_downloads_url_prefix = { initial = { string = "" }, buffer = true }
+mcp_server_restricted = { initial = { value = false } }
+mcp_transport = { initial = { c = "OPT_MCP_TRANSPORT_DEFAULT" }, buffer = true }
+media_file = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+media_from_stdin = { initial = { c = "OPT_MEDIA_FROM_STDIN_DEFAULT" } }
+media_input = { initial = { value = false } }
+media_loop = { initial = { c = "OPT_MEDIA_LOOP_DEFAULT" } }
+media_playlist = { initial = { c = "{0}" } }
+media_seek_timestamp = { initial = { c = "OPT_MEDIA_SEEK_TIMESTAMP_DEFAULT" } }
+media_url = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+microphone_channel = { initial = { value = 0 } }
+microphone_channels = { initial = { value = 1 }, startup = { value = 0 } }
+microphone_index = { initial = { c = "OPT_MICROPHONE_INDEX_DEFAULT" } }
+microphone_sensitivity = { initial = { c = "OPT_MICROPHONE_SENSITIVITY_DEFAULT" } }
+mode_arg_index = { initial = { value = -1 }, startup = { value = 0 } }
+no_audio_mixer = { initial = { c = "OPT_NO_AUDIO_MIXER_DEFAULT" } }
+no_auth = { initial = { c = "OPT_NO_AUTH_DEFAULT" } }
+no_check_update = { initial = { c = "OPT_NO_CHECK_UPDATE_DEFAULT" } }
+no_compress = { initial = { c = "OPT_NO_COMPRESS_DEFAULT" } }
+no_encrypt = { initial = { c = "OPT_NO_ENCRYPT_DEFAULT" } }
+no_mdns_advertise = { initial = { c = "OPT_NO_MDNS_ADVERTISE_DEFAULT" } }
+no_webrtc = { initial = { c = "OPT_NO_WEBRTC_DEFAULT" } }
+num_identity_keys = { initial = { value = 0 } }
+otel_ca_file = { initial = { string = "" }, buffer = true }
+otel_enabled_telemetry = { initial = { string = "" }, buffer = true }
+otel_endpoint = { initial = { c = "OPT_OTEL_ENDPOINT_DEFAULT" }, startup = { string = "" }, buffer = true }
+otel_log_level = { initial = { string = "info" }, startup = { string = "" }, buffer = true }
+otel_metrics_interval = { initial = { value = 10000 }, startup = { value = 0 } }
+otel_queue_capacity = { initial = { value = 4096 }, startup = { value = 0 } }
+otel_realtime_max_per_second = { initial = { value = 10 }, startup = { value = 0 } }
+otel_realtime_sample_rate = { initial = { value = 0.01 }, startup = { value = 0 } }
+otel_timeout = { initial = { value = 5000 }, startup = { value = 0 } }
+palette_custom = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+palette_custom_set = { initial = { c = "OPT_PALETTE_CUSTOM_SET_DEFAULT" } }
+palette_explicit = { initial = { value = false } }
+palette_type = { initial = { c = "OPT_PALETTE_TYPE_DEFAULT" } }
+password = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+pause = { initial = { c = "OPT_PAUSE_DEFAULT" } }
+port = { initial = { c = "OPT_PORT_INT_DEFAULT" } }
+prefer_webrtc = { initial = { c = "OPT_PREFER_WEBRTC_DEFAULT" } }
+quic_audio_datagrams = { initial = { value = false } }
+quic_bind_address = { initial = { string = "" }, buffer = true }
+quic_fallback_port = { initial = { value = 0 } }
+quic_port = { initial = { value = 0 } }
+quic_visual_datagrams = { initial = { value = false } }
+quiet = { initial = { c = "OPT_QUIET_DEFAULT" } }
+reconnect_attempts = { initial = { c = "OPT_RECONNECT_ATTEMPTS_DEFAULT" } }
+reduce_noise = { initial = { value = true } }
+render_file = { initial = { string = "" }, buffer = true }
+render_font = { initial = { string = "" }, buffer = true }
+render_font_size = { initial = { c = "OPT_RENDER_FONT_SIZE_DEFAULT" }, startup = { value = 0 } }
+render_kitty = { initial = { value = false }, native = true }
+render_mode = { initial = { c = "OPT_RENDER_MODE_DEFAULT" } }
+render_theme = { initial = { c = "OPT_RENDER_THEME_DEFAULT" }, startup = { value = 0 } }
+renderer = { initial = { c = "ASCII_RENDERER_DEFAULT" } }
+require_client_identity = { initial = { c = "OPT_REQUIRE_CLIENT_IDENTITY_DEFAULT" } }
+require_client_verify = { initial = { c = "OPT_REQUIRE_CLIENT_VERIFY_DEFAULT" } }
+require_server_identity = { initial = { c = "OPT_REQUIRE_SERVER_IDENTITY_DEFAULT" } }
+require_server_verify = { initial = { c = "OPT_REQUIRE_SERVER_VERIFY_DEFAULT" } }
+server_key = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+session_string = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+show_capabilities = { initial = { c = "OPT_SHOW_CAPABILITIES_DEFAULT" } }
+snapshot_delay = { initial = { c = "OPT_SNAPSHOT_DELAY_DEFAULT" } }
+snapshot_mode = { initial = { c = "OPT_SNAPSHOT_MODE_DEFAULT" } }
+speakers_index = { initial = { c = "OPT_SPEAKERS_INDEX_DEFAULT" } }
+speakers_volume = { initial = { c = "OPT_SPEAKERS_VOLUME_DEFAULT" } }
+splash_screen = { initial = { c = "OPT_SPLASH_DEFAULT" } }
+splash_screen_explicitly_set = { initial = { value = false } }
+stabilize = { initial = { value = true } }
+stats_interval = { initial = { value = 0 } }
+status_screen = { initial = { c = "OPT_STATUS_SCREEN_DEFAULT" } }
+status_screen_explicitly_set = { initial = { value = false } }
+stretch = { initial = { c = "OPT_STRETCH_DEFAULT" } }
+strip_ansi = { initial = { c = "OPT_STRIP_ANSI_DEFAULT" } }
+stun_servers = { initial = { c = "OPT_STUN_SERVERS_DEFAULT" }, buffer = true }
+test_audio = { initial = { value = false } }
+test_pattern = { initial = { c = "OPT_TEST_PATTERN_DEFAULT" } }
+test_pattern_index = { initial = { value = 0 } }
+tls_ca_file = { initial = { string = "" }, buffer = true }
+tls_cert = { initial = { string = "" }, buffer = true }
+tls_key = { initial = { string = "" }, buffer = true }
+tls_key_password = { initial = { string = "" }, buffer = true }
+turn_credential = { initial = { c = "OPT_TURN_CREDENTIAL_DEFAULT" }, buffer = true }
+turn_secret = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+turn_servers = { initial = { c = "OPT_TURN_SERVERS_DEFAULT" }, buffer = true }
+turn_username = { initial = { c = "OPT_TURN_USERNAME_DEFAULT" }, buffer = true }
+verbose_level = { initial = { c = "OPT_VERBOSE_LEVEL_DEFAULT" } }
+version = { initial = { c = "OPT_VERSION_DEFAULT" } }
+video_codec = { initial = { string = "" }, buffer = true }
+waveform = { initial = { value = false } }
+webcam_index = { initial = { c = "OPT_WEBCAM_INDEX_DEFAULT" } }
+webrtc_bind_address = { initial = { string = "" }, buffer = true }
+webrtc_disable_turn = { initial = { c = "OPT_WEBRTC_DISABLE_TURN_DEFAULT" } }
+webrtc_ice_timeout_ms = { initial = { c = "OPT_WEBRTC_ICE_TIMEOUT_MS_DEFAULT" } }
+webrtc_relay_only = { initial = { value = false } }
+webrtc_skip_host = { initial = { c = "OPT_WEBRTC_SKIP_HOST_DEFAULT" } }
+webrtc_skip_stun = { initial = { c = "OPT_WEBRTC_SKIP_STUN_DEFAULT" } }
+websocket_port = { initial = { c = "OPT_WEBSOCKET_PORT_SERVER_DEFAULT" } }
+webtransport_bind_address = { initial = { string = "" }, buffer = true }
+webtransport_origin = { initial = { string = "" }, buffer = true }
+webtransport_path = { initial = { string = "" }, buffer = true }
+webtransport_public_url = { initial = { string = "" }, buffer = true }
+width = { initial = { c = "OPT_WIDTH_DEFAULT" } }
+yt_dlp_options = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
+zalgo = { initial = { value = 0 } }

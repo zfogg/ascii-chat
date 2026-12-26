@@ -1,7 +1,12 @@
 /**
- * @file completions.h
- * @brief Auto-generated shell completions from options registry
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Auto-generated shell completions from options registry
  *
  * This module provides auto-generated completion scripts for various shells
  * (bash, fish, zsh, powershell) by extracting option metadata from the
@@ -28,7 +33,8 @@
  * The completion system has three layers:
  *
  * 1. **Format Enum** (`completion_format_t`): Identifies target shell
- * 2. **Format Generators**: Shell-specific implementations (bash.c, fish.c, etc.)
+ * 2. **Format Generators**: Shell-specific implementations (bash.c, fish.c,
+ * etc.)
  * 3. **Dispatcher**: Routes to appropriate generator based on format
  *
  * All generators extract metadata from the centralized options registry via:
@@ -51,10 +57,10 @@
 
 #pragma once
 
-#include <stdio.h>
 #include "../../common.h"
 #include "../../options/options.h"
 #include "../../options/registry.h"
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -81,7 +87,8 @@ typedef enum {
  * @param output FILE stream to write completion script to (e.g., stdout)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t completions_generate_for_shell(completion_format_t format, FILE *output);
+asciichat_error_t completions_generate_for_shell(completion_format_t format,
+                                                 FILE *output);
 
 /**
  * @brief Get human-readable shell name for format
@@ -105,13 +112,14 @@ completion_format_t completions_parse_shell_name(const char *shell_name);
 /**
  * @brief Collect options from all modes with deduplication
  *
- * Iterates through all completion modes (MODE_DISCOVERY, MODE_SERVER, MODE_CLIENT,
- * MODE_MIRROR, MODE_DISCOVERY_SERVICE) and collects unique options by long_name.
- * Useful for generators that need to show completions for options across multiple modes.
+ * Iterates through all completion modes (MODE_DISCOVERY, MODE_SERVER,
+ * MODE_CLIENT, MODE_MIRROR, MODE_DISCOVERY_SERVICE) and collects unique options
+ * by long_name. Useful for generators that need to show completions for options
+ * across multiple modes.
  *
  * @param[out] count Pointer to receive the count of unique options
- * @return Dynamically allocated array of option_descriptor_t, must be freed by caller.
- *         Returns NULL if no options found.
+ * @return Dynamically allocated array of option_descriptor_t, must be freed by
+ * caller. Returns NULL if no options found.
  *
  * @note The caller must free the returned pointer with SAFE_FREE()
  */
@@ -120,3 +128,5 @@ option_descriptor_t *completions_collect_all_modes_unique(size_t *count);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

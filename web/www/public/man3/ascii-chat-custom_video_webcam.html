@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_video_webcam(3)</title>
   </head>
@@ -63,8 +63,7 @@
       <section class="Sh">
         <h1 class="Sh" id="Video_Webcam_Module">
           <a class="permalink" href="#Video_Webcam_Module"
-            >Video Webcam Module</a
-          >
+          >Video Webcam Module</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="Overview">
@@ -134,16 +133,15 @@
         <section class="Ss">
           <h2 class="Ss" id="Platform_Implementations">
             <a class="permalink" href="#Platform_Implementations"
-              >Platform Implementations</a
-            >
+            >Platform Implementations</a>
           </h2>
           <p class="Pp"><b>Linux Implementation (linux/)</b></p>
           <p class="Pp"></p>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>webcam_v4l2.c</b><b></b
-              ><b>: Uses Video4Linux2 API for webcam access</b>
+              <b></b><b>webcam_v4l2.c</b><b></b><b>: Uses Video4Linux2 API for
+                webcam access</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -161,8 +159,8 @@
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>webcam_avfoundation.m</b><b></b
-              ><b>: Uses AVFoundation framework</b>
+              <b></b><b>webcam_avfoundation.m</b><b></b><b>: Uses AVFoundation
+                framework</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -180,8 +178,8 @@
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              <b></b><b>webcam_mediafoundation.c</b><b></b
-              ><b>: Uses Windows Media Foundation</b>
+              <b></b><b>webcam_mediafoundation.c</b><b></b><b>: Uses Windows
+                Media Foundation</b>
             </dd>
           </dl>
           <dl class="Bl-tag">
@@ -202,9 +200,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Webcam_Capture_(">
-            <a class="permalink" href="#Webcam_Capture_("
-              >Webcam Capture (<b>webcam.h</b><b>)</b></a
-            >
+            <a class="permalink" href="#Webcam_Capture_(">Webcam Capture (<b
+              >webcam.h</b><b>)</b></a>
           </h2>
           <p class="Pp"><b>Platform-Specific Interface:</b></p>
           <p class="Pp"></p>
@@ -219,8 +216,7 @@ asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *
         <section class="Ss">
           <h2 class="Ss" id="Platform-Specific_Features">
             <a class="permalink" href="#Platform-Specific_Features"
-              >Platform-Specific Features</a
-            >
+            >Platform-Specific Features</a>
           </h2>
         </section>
         <section class="Ss">
@@ -273,8 +269,7 @@ asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *
         <section class="Ss">
           <h2 class="Ss" id="Basic_Webcam_Capture">
             <a class="permalink" href="#Basic_Webcam_Capture"
-              >Basic Webcam Capture</a
-            >
+            >Basic Webcam Capture</a>
           </h2>
           <pre>#include &quot;video/webcam/webcam.h&quot;
 #include &quot;video/image.h&quot;
@@ -335,8 +330,7 @@ int main() {
         <section class="Ss">
           <h2 class="Ss" id="CMake_Configuration">
             <a class="permalink" href="#CMake_Configuration"
-              >CMake Configuration</a
-            >
+            >CMake Configuration</a>
           </h2>
           <pre># Platform-specific webcam sources are automatically selected
 if(APPLE)
@@ -478,8 +472,7 @@ endif()
         <section class="Ss">
           <h2 class="Ss" id="Future_Enhancements">
             <a class="permalink" href="#Future_Enhancements"
-              >Future Enhancements</a
-            >
+            >Future Enhancements</a>
           </h2>
         </section>
         <section class="Ss">
@@ -502,8 +495,7 @@ endif()
         <section class="Ss">
           <h2 class="Ss" id="Platform-Specific_Plans">
             <a class="permalink" href="#Platform-Specific_Plans"
-              >Platform-Specific Plans</a
-            >
+            >Platform-Specific Plans</a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -519,8 +511,7 @@ endif()
         <section class="Ss">
           <h2 class="Ss" id="Migration_from_Direct_Platform_Calls">
             <a class="permalink" href="#Migration_from_Direct_Platform_Calls"
-              >Migration from Direct Platform Calls</a
-            >
+            >Migration from Direct Platform Calls</a>
           </h2>
           <p class="Pp">When migrating code to use the OS abstraction:</p>
           <p class="Pp"></p>
@@ -529,8 +520,8 @@ endif()
             <dd><b>Replace OpenCV calls:</b></dd>
             <dt>&#x2022;</dt>
             <dd>
-              cv::VideoCapture &#x2192; <b>webcam_init_context()</b><b> / </b
-              ><b>webcam_read_context()</b><b></b>
+              cv::VideoCapture &#x2192; <b>webcam_init_context()</b><b> / </b><b
+              >webcam_read_context()</b><b></b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Direct V4L2 calls &#x2192; webcam_* functions</dd>
@@ -581,8 +572,7 @@ endif()
         <section class="Ss">
           <h2 class="Ss" id="Required_Libraries">
             <a class="permalink" href="#Required_Libraries"
-              >Required Libraries</a
-            >
+            >Required Libraries</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>PortAudio</b>: Cross-platform audio I/O (all platforms)</li>

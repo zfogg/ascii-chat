@@ -1,16 +1,23 @@
 /**
- * @file video/output_buffer.c
+ * @file
  * @ingroup video
- * @brief 📝 Output buffer helpers for efficient string building in ASCII rendering pipeline
+ * @brief 📝 Output buffer helpers for efficient string building in ASCII
+ * rendering pipeline
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define VIDEO_ASCII_OUTPUT_BUFFER_TMP_BUFFER_SIZE 10
 
-#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/ascii/common.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/sgr.h>
+#include <stdckdint.h>
 
 /*****************************************************************************/
 // char* output buffer helpers
@@ -26,19 +33,18 @@
 void ob_reserve(outbuf_t *ob, size_t need) {
   if (!ob)
     return;
-  if (need > SIZE_MAX - ob->len)
+  size_t required;
+  if (ckd_add(&required, ob->len, need))
     FATAL(ERROR_MEMORY, "Output buffer size overflow");
-  size_t required = ob->len + need;
   if (ob->cap && required <= ob->cap)
     return;
   size_t capacity = ob->cap ? ob->cap : 4096;
   while (capacity < required) {
     size_t increment = capacity / 2 + 1;
-    if (capacity > SIZE_MAX - increment) {
+    if (ckd_add(&capacity, capacity, increment)) {
       capacity = required;
       break;
     }
-    capacity += increment;
   }
   ob->buf = SAFE_REALLOC(ob->buf, capacity, char *);
   ob->cap = capacity;
@@ -108,12 +114,14 @@ void ob_u32(outbuf_t *ob, uint32_t v) {
 }
 
 // Reserve once per SGR sequence; no ISA-specific encoding is necessary.
-static void emit_truecolor(outbuf_t *out, bool background, uint8_t r, uint8_t g, uint8_t b) {
+static void emit_truecolor(outbuf_t *out, bool background, uint8_t r, uint8_t g,
+                           uint8_t b) {
   if (!out)
     return;
   ob_reserve(out, 19);
   char *start = out->buf + out->len;
-  char *p = background ? append_sgr_truecolor_bg(start, r, g, b) : append_sgr_truecolor_fg(start, r, g, b);
+  char *p = background ? append_sgr_truecolor_bg(start, r, g, b)
+                       : append_sgr_truecolor_fg(start, r, g, b);
   out->len += (size_t)(p - start);
 }
 
@@ -137,9 +145,9 @@ void emit_reset(outbuf_t *out) {
 bool rep_is_profitable(uint32_t runlen) {
   if (runlen <= 2)
     return false;
-  uint32_t k = runlen - 1;                           // Extra repetitions beyond the first character
+  uint32_t k = runlen - 1; // Extra repetitions beyond the first character
   uint32_t rep_cost = (uint32_t)(digits_u32(k) + 3); // ESC [ digits b
-  return k > rep_cost;                               // Manual repetition cost vs REP cost
+  return k > rep_cost; // Manual repetition cost vs REP cost
 }
 
 void emit_rep(outbuf_t *ob, uint32_t extra) {
@@ -180,7 +188,8 @@ void emit_set_bg(outbuf_t *ob, uint8_t r, uint8_t g, uint8_t b) {
   emit_set_truecolor_bg(ob, r, g, b);
 }
 
-void emit_glyph_run(outbuf_t *out, const void *glyph, size_t bytes, uint32_t count) {
+void emit_glyph_run(outbuf_t *out, const void *glyph, size_t bytes,
+                    uint32_t count) {
   if (!count || !bytes)
     return;
   ob_write(out, glyph, bytes);
@@ -201,3 +210,5 @@ void emit_row_end(outbuf_t *out, bool colored, bool newline) {
   if (newline)
     ob_putc(out, '\n');
 }
+
+/** @} */

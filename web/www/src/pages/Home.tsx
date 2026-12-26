@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
-import { useAnchorNavigation } from "../hooks";
+import { useEffect, useState } from "react";
 import { AsciiChatHead, Footer } from "../components";
 import {
-  HeroHeader,
-  MiniMirrorDemo,
-  InstallationSection,
-  FeaturesSection,
-  QuickStartSection,
   DocumentationSection,
-  UsageExamplesSection,
+  FeaturesSection,
+  HeroHeader,
+  InstallationSection,
+  MiniMirrorDemo,
   OpenSourceSection,
+  QuickStartSection,
+  UsageExamplesSection,
 } from "../components/home";
+import { useAnchorNavigation } from "../hooks";
 
 export default function Home() {
   const [sessionStrings, setSessionStrings] = useState([

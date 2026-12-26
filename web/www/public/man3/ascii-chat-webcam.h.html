@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
   <!-- This is an automatically generated file.  Do not edit.
    -*- nroff -*-
@@ -7,43 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      table.head,
-      table.foot {
-        width: 100%;
-      }
-      td.head-rtitle,
-      td.foot-os {
-        text-align: right;
-      }
-      td.head-vol {
-        text-align: center;
-      }
-      .Nd,
-      .Bf,
-      .Op {
-        display: inline;
-      }
-      .Pa,
-      .Ad {
-        font-style: italic;
-      }
-      .Ms {
-        font-weight: bold;
-      }
-      .Bl-diag > dt {
-        font-weight: bold;
-      }
-      code.Nm,
-      .Fl,
-      .Cm,
-      .Ic,
-      code.In,
-      .Fd,
-      .Fn,
-      .Cd {
-        font-weight: bold;
-        font-family: inherit;
-      }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>webcam.h(3)</title>
   </head>
@@ -107,8 +107,7 @@
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>webcam_list_devices</b> (<b
-              >webcam_device_info_t</b
-            >
+            >webcam_device_info_t</b>
             **devices, unsigned int *count)
             <br />
             Enumerate available webcam devices. void
@@ -121,8 +120,7 @@
             <br />
             Print helpful error diagnostics for webcam initialization failures.
             <b>asciichat_error_t</b> <b>webcam_init_context</b> (<b
-              >webcam_context_t</b
-            >
+            >webcam_context_t</b>
             **ctx, unsigned short int device_index)
             <br />
             Initialize webcam context for advanced operations. void
@@ -141,13 +139,11 @@
             <br />
             Get the most recent frame from async camera thread (non-blocking).
             <b>asciichat_error_t</b> <b>webcam_get_dimensions</b> (<b
-              >webcam_context_t</b
-            >
+            >webcam_context_t</b>
             *ctx, int *width, int *height)
             <br />
             Get webcam frame dimensions. double <b>webcam_get_fps</b> (<b
-              >webcam_context_t</b
-            >
+            >webcam_context_t</b>
             *ctx)
             <br />
             <br />
@@ -157,14 +153,12 @@
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
-            >Function Documentation</a
-          >
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="double_webcam_get_fps_(">
             <a class="permalink" href="#double_webcam_get_fps_("
-              >double webcam_get_fps (<b>webcam_context_t</b> * ctx)</a
-            >
+            >double webcam_get_fps (<b>webcam_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
             Return the negotiated capture rate, or 0 when unavailable.

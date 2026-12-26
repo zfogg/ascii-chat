@@ -19,11 +19,9 @@ export async function playMedia(
           "NotSupportedError",
         ),
       );
-    const aborted = () =>
-      reject(new DOMException("Playback cancelled", "AbortError"));
+    const aborted = () => reject(new DOMException("Playback cancelled", "AbortError"));
     const timer = window.setTimeout(
-      () =>
-        reject(new DOMException("Timed out loading video.", "TimeoutError")),
+      () => reject(new DOMException("Timed out loading video.", "TimeoutError")),
       timeoutMs,
     );
     cleanup = () => {
@@ -43,10 +41,11 @@ export async function playMedia(
         ready,
         video.play().catch((error: unknown) => {
           if (
-            !(error instanceof DOMException) ||
-            error.name !== "NotAllowedError"
-          )
+            !(error instanceof DOMException)
+            || error.name !== "NotAllowedError"
+          ) {
             throw error;
+          }
         }),
       ]),
     ]);

@@ -1,7 +1,12 @@
 /**
- * @file network/websocket/callback_timing.h
- * @brief WebSocket callback timing instrumentation
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup network
+ * @brief WebSocket callback timing instrumentation
  *
  * Tracks timing and frequency of libwebsockets callbacks to diagnose
  * performance issues (Issue #305: WebSocket FPS bug).
@@ -13,16 +18,22 @@
 #ifndef WEBSOCKET_CALLBACK_TIMING_H
 #define WEBSOCKET_CALLBACK_TIMING_H
 
-#include <stdint.h>
-#include <libplatform/atomic.h>
 #include <ascii-chat/util/time.h>
+#include <libplatform/atomic.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Counters and timing aggregates for one WebSocket callback kind
- * @brief Timing aggregates for protocol-init, teardown, writable, and receive callbacks
+ * @brief Timing aggregates for protocol-init, teardown, writable, and receive
+ * callbacks
  * @brief Counters and timing aggregates for one WebSocket callback kind.
  *
- * Tracks invocation counts, timestamps, and durations for a single callback type.
+ * Tracks invocation counts, timestamps, and durations for a single callback
+ * type.
  */
 typedef struct {
   atomic_t count;             // Total invocations
@@ -33,7 +44,8 @@ typedef struct {
 } websocket_callback_stats_t;
 
 /**
- * @brief Timing aggregates for protocol-init, teardown, writable, and receive callbacks.
+ * @brief Timing aggregates for protocol-init, teardown, writable, and receive
+ * callbacks.
  *
  * Aggregates statistics for PROTOCOL_INIT and PROTOCOL_DESTROY callbacks.
  */
@@ -71,7 +83,8 @@ static inline uint64_t websocket_callback_timing_start(void) {
  * @param start_ns Start timestamp from websocket_callback_timing_start()
  * @param end_ns End timestamp (typically current time)
  */
-void websocket_callback_timing_record(websocket_callback_stats_t *stats, uint64_t start_ns, uint64_t end_ns);
+void websocket_callback_timing_record(websocket_callback_stats_t *stats,
+                                      uint64_t start_ns, uint64_t end_ns);
 
 /**
  * @brief Log current callback statistics
@@ -89,3 +102,9 @@ void websocket_callback_timing_log_stats(void);
 void websocket_callback_timing_reset(void);
 
 #endif // WEBSOCKET_CALLBACK_TIMING_H
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

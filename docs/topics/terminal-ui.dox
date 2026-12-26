@@ -1,4 +1,10 @@
 /**
+ * @defgroup terminal_fd Terminal File Descriptors
+ * @ingroup module_ui
+ * @brief Terminal stream handles and file-descriptor adapters.
+ */
+
+/**
  * @page md_docs_2terminal-ui Terminal presentation
  * @ingroup module_ui
  *
@@ -53,14 +59,20 @@
  * Non-terminal output and finite snapshots use synchronous output, without the
  * interactive warning. Recording happens before terminal presentation and is not
  * suppressed by the warning. Shutdown joins the presentation thread before keyboard,
- * log, option, and named-registry teardown.
+ * log, option, and named-registry teardown. During signal shutdown the join is
+ * bounded: if a terminal stops accepting output, the presentation thread retains
+ * its snapshots and terminal handle until process exit instead of freeing memory
+ * still in use or blocking shutdown indefinitely. Diagnostic and statistics
+ * workers are stopped before their process-wide state is reclaimed.
  *
  * Interactive presentation takes ownership of the terminal's alternate screen
  * when the controller starts. The alternate screen begins at the home position
  * with the cursor hidden and has no application scrollback, so live TUI and ASCII
  * frames cannot be scrolled independently of the screen. Controller shutdown
- * restores the normal screen, cursor, and terminal attributes; redirected output
- * and snapshot mode do not enter the alternate screen.
+ * restores the normal screen, cursor, and terminal attributes when output is
+ * available. If a blocked terminal prevents the presenter from stopping, shutdown
+ * skips further terminal writes. Redirected output and snapshot mode do not enter
+ * the alternate screen.
  *
  * ## Audio visualizations
  *
@@ -113,7 +125,7 @@
  *
  * ## Verification
  *
- * `tests/python/integration/terminal_ui/test_ui.py` drives the real executable in a resizable PTY
+ * `tests/python/tests/integration/terminal_ui/test_ui.py` drives the real executable in a resizable PTY
  * (ConPTY on Windows), interprets its output using pyte, and checks startup-small,
  * resize recovery, a live WebSocket handshake while covered, ignored keyboard input,
  * help restoration, paused playback, explicit dimensions, recording while covered,
@@ -121,13 +133,13 @@
  * It requires `pyte`, `pywinpty` on Windows or `pexpect` on POSIX, and `ffmpeg`.
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/integration/terminal_ui --ascii-chat-binary build/bin/ascii-chat --debug-sync
+ * uv run --frozen python -m pytest tests/python/tests/integration/terminal_ui --ascii-chat-binary build/bin/ascii-chat --debug-sync
  * cmake --build build --target test-sync-regressions
- * uv run --project tests/ascii_chat_tests --frozen python -m pytest tests/python/integration/sync --sync-probe build/bin/test-sync-regressions
+ * uv run --frozen python -m pytest tests/python/tests/integration/sync --sync-probe build/bin/test-sync-regressions
  * ```
  *
- * The Criterion `ui_too_small` suite checks exact boundaries and the 1x1/unknown-size
- * formatting cases. Criterion runs on supported POSIX hosts; the PTY suite also runs
+ * The Catch2 `ui_too_small` suite checks exact boundaries and the 1x1/unknown-size
+ * formatting cases. Catch2 runs on supported POSIX hosts; the PTY suite also runs
  * on Windows.
  *
  * `tests/integration/terminal_prompt.py --library build/bin/asciichat.dll` drives
@@ -150,13 +162,13 @@
  *   -f lavfi -i sine=frequency=440:sample_rate=48000 -t 10 \
  *   -c:v libx264 -pix_fmt yuv420p -c:a aac /tmp/render-evidence/media.mp4
  *
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_rendering.py --binary build/bin/ascii-chat \
+ * uv run --frozen python tests/integration/tmux_rendering.py --binary build/bin/ascii-chat \
  *   --artifacts /tmp/render-evidence
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_flows.py --binary build/bin/ascii-chat \
+ * uv run --frozen python tests/integration/tmux_flows.py --binary build/bin/ascii-chat \
  *   --artifacts /tmp/render-evidence
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_auth.py --binary build/bin/ascii-chat \
+ * uv run --frozen python tests/integration/tmux_auth.py --binary build/bin/ascii-chat \
  *   --artifacts /tmp/render-evidence
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_exports.py --binary build/bin/ascii-chat \
+ * uv run --frozen python tests/integration/tmux_exports.py --binary build/bin/ascii-chat \
  *   --artifacts /tmp/render-evidence
  * ```
  *
@@ -165,7 +177,7 @@
  *
  * ```sh
  * cmake --build build --target ui-native-probe
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_prompts.py --probe build/bin/ui-native-probe \
+ * uv run --frozen python tests/integration/tmux_prompts.py --probe build/bin/ui-native-probe \
  *   --artifacts /tmp/render-evidence
  * ```
  *
@@ -214,9 +226,9 @@
  * requires both the small-terminal warning and restored frame before capture ends:
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_capture.py --probe build/bin/ui-native-probe \
+ * uv run --frozen python tests/integration/tmux_capture.py --probe build/bin/ui-native-probe \
  *   --artifacts /tmp/render-evidence
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_startup.py --binary build/bin/ascii-chat \
+ * uv run --frozen python tests/integration/tmux_startup.py --binary build/bin/ascii-chat \
  *   --artifacts /tmp/render-evidence --count 40 --color-mode 16
  * ```
  *
@@ -231,11 +243,11 @@
  * and again with an `-an -c:v copy` video-only copy to cover both decoder layouts.
  *
  * ```sh
- * uv run --project tests/ascii_chat_tests --frozen python tests/integration/tmux_animation.py --binary build/bin/ascii-chat \
+ * uv run --frozen python tests/integration/tmux_animation.py --binary build/bin/ascii-chat \
  *   --artifacts /tmp/render-evidence
  * ```
  *
- * The `halfblock_cover_uses_cell_geometry` Criterion test verifies that half-block
+ * The `halfblock_cover_uses_cell_geometry` Catch2 test verifies that half-block
  * sampling does not double the viewport height used for aspect-ratio cropping.
  * These longer animation and geometry checks supplement the 131-case interaction
  * matrix; that matrix alone does not establish continuous playback across EOF.
@@ -305,9 +317,9 @@
  * before capability detection. Widget colors go through `colored_string()`;
  * `ui_text_color_prefix()` supports incremental formatting with the same policy.
  *
- * `tests/python/integration/tui_modes/test_shortcuts.py` covers help, logs, sync, stats and error
+ * `tests/python/tests/integration/tui_modes/test_shortcuts.py` covers help, logs, sync, stats and error
  * stacks in mirror and both server modes, with status screens enabled and disabled.
- * `tests/python/integration/native_ui/test_screens.py` covers prompts, identity warnings, update buttons, LAN
+ * `tests/python/tests/integration/native_ui/test_screens.py` covers prompts, identity warnings, update buttons, LAN
  * selection, notices, recording progress and splash, including size recovery.
  * Both can export terminal-cell screenshots and original ANSI streams.
  */

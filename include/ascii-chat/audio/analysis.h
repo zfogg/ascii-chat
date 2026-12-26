@@ -1,5 +1,10 @@
 /**
- * @file audio/analysis.h
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup audio
  * @brief Audio Analysis and Debugging Interface
  *
@@ -12,9 +17,10 @@
 
 #pragma once
 
-#include <stdint.h>
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,12 +49,12 @@ typedef struct {
   uint64_t jitter_count;          // Rapid amplitude changes (jitter events)
   uint64_t discontinuity_count;   // Packet arrival gaps (sparse delivery)
   uint64_t avg_packet_spacing_ns; // Average time between packets (nanoseconds)
-  uint64_t max_gap_ns;            // Largest gap between consecutive packets (nanoseconds)
+  uint64_t max_gap_ns; // Largest gap between consecutive packets (nanoseconds)
   // Beep/tone artifact detection
   uint64_t beep_events;   // Short tonal bursts (codec artifacts, system beeps)
   uint64_t tonal_samples; // Samples in tonal/beep-like patterns
-/**
- */
+  /**
+   */
 } audio_analysis_stats_t;
 
 /**
@@ -56,31 +62,31 @@ typedef struct {
  * @brief Initialize audio analysis
  * @return 0 on success, negative on error
  */
-int audio_analysis_init(void);
+ASCIICHAT_API int audio_analysis_init(void);
 
 /**
  * @brief Track sent audio sample
  * @param sample Audio sample value
  */
-void audio_analysis_track_sent_sample(float sample);
+ASCIICHAT_API void audio_analysis_track_sent_sample(float sample);
 
 /**
  * @brief Track sent packet
  * @param size Packet size in bytes
  */
-void audio_analysis_track_sent_packet(size_t size);
+ASCIICHAT_API void audio_analysis_track_sent_packet(size_t size);
 
 /**
  * @brief Track received audio sample
  * @param sample Audio sample value
  */
-void audio_analysis_track_received_sample(float sample);
+ASCIICHAT_API void audio_analysis_track_received_sample(float sample);
 
 /**
  * @brief Track received packet
  * @param size Packet size in bytes
  */
-void audio_analysis_track_received_packet(size_t size);
+ASCIICHAT_API void audio_analysis_track_received_packet(size_t size);
 
 /**
  * @brief Get sent audio statistics
@@ -97,7 +103,7 @@ const audio_analysis_stats_t *audio_analysis_get_received_stats(void);
 /**
  * @brief Print audio analysis report
  */
-void audio_analysis_print_report(void);
+ASCIICHAT_API void audio_analysis_print_report(void);
 
 /**
  * @brief Set AEC3 echo cancellation metrics
@@ -105,13 +111,17 @@ void audio_analysis_print_report(void);
  * @param echo_return_loss_enhancement Additional echo suppression (dB)
  * @param delay_ns Estimated echo delay in nanoseconds
  */
-void audio_analysis_set_aec3_metrics(double echo_return_loss, double echo_return_loss_enhancement, uint64_t delay_ns);
+void audio_analysis_set_aec3_metrics(double echo_return_loss,
+                                     double echo_return_loss_enhancement,
+                                     uint64_t delay_ns);
 
 /**
  * @brief Cleanup audio analysis
  */
-void audio_analysis_destroy(void);
+ASCIICHAT_API void audio_analysis_destroy(void);
 
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
+
+/** @} */
