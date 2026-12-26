@@ -686,8 +686,14 @@ jobs:
           # Verify static libs exist
           ls -la "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
 
-          if [[ "$(uname -m)" == "x86_64" ]] && [[ -d "${LLVM_DIR}/bin" ]]; then
-            echo "${LLVM_DIR}/bin" >> "$GITHUB_PATH"
+          if [[ "$(uname -m)" == "x86_64" ]]; then
+            # Intel macOS uses the system libc++.tbd; remove static libc++ archives
+            # from llvm-static/lib so -L.../llvm-static/lib in host tools (recast)
+            # does not shadow libc++.tbd and miss libc++abi symbols.
+            rm -f "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
+            if [[ -d "${LLVM_DIR}/bin" ]]; then
+              echo "${LLVM_DIR}/bin" >> "$GITHUB_PATH"
+            fi
           fi
 
           echo "llvm-static-dir=${LLVM_DIR}" >> $GITHUB_OUTPUT
