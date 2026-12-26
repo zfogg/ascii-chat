@@ -174,6 +174,12 @@ TEST_CASE_METHOD(discovery_cache_fixture, "discovery_cache/invalid_parameters",
   char path[128];
   REQUIRE((discovery_keys_get_cache_path(NULL, path, sizeof(path))) ==
           (ERROR_INVALID_PARAM));
+  REQUIRE((discovery_keys_get_gpg_cache_path(NULL, path, sizeof(path))) ==
+          (ERROR_INVALID_PARAM));
+  REQUIRE((discovery_keys_get_gpg_cache_path("server", NULL, sizeof(path))) ==
+          (ERROR_INVALID_PARAM));
+  REQUIRE((discovery_keys_get_gpg_cache_path("server", path, 0)) ==
+          (ERROR_INVALID_PARAM));
   REQUIRE((discovery_keys_get_cache_path("server", NULL, sizeof(path))) ==
           (ERROR_INVALID_PARAM));
   REQUIRE((discovery_keys_get_cache_path("server", path, 0)) ==

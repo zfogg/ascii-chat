@@ -1,4 +1,7 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
+const CALL_ACDS = "wss://discovery-service.ascii-chat.com/acds";
+const CALL_RING_URL = "https://discovery-service.ascii-chat.com/ring";
+const CALL_WAIT_MS = 60 * 60 * 1000;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
 import { FramePresentationScheduler } from "ascii-chat/network/FramePresentationScheduler";
 import { AsciiChatContext, AsciiChatProvider, useAsciiChatContext } from "ascii-chat/react";
@@ -21,6 +24,7 @@ import { useUrlOption } from "../hooks/useUrlOption";
 import { useUrlState } from "../hooks/useUrlState";
 import { sessionUiMedia } from "../utils/sessionUi";
 import { readUrlValue } from "../utils/urlState";
+import "./call.css";
 
 // Extend Window interface for frame metrics
 declare global {
@@ -101,7 +105,7 @@ import {
   PacketType,
 } from "../wasm/client";
 
-export function ClientPage(props: { discoveryMode?: boolean }) {
+export function ClientPage(props: { discoveryMode?: boolean; callMode?: boolean }) {
   const context = useContext(AsciiChatContext);
   return context ? <ClientPageContent {...props} /> : (
     <AsciiChatProvider
@@ -113,15 +117,27 @@ export function ClientPage(props: { discoveryMode?: boolean }) {
   );
 }
 
-function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean }) {
+function ClientPageContent({
+  discoveryMode = false,
+  callMode = false,
+}: {
+  discoveryMode?: boolean;
+  callMode?: boolean;
+}) {
   const params = new URLSearchParams(window.location.search);
   const syntheticAudio = params.has("test");
   const [connectionRequested, setConnectionRequested] = useUrlState("connect", false);
-  const requestedConnection = (connectionRequested || (!discoveryMode && isTestMode()))
+  const requestedConnection = !callMode && (connectionRequested || (!discoveryMode && isTestMode()))
     && (!discoveryMode || !!params.get("session")?.trim());
   const [sessionName, setSessionName] = useUrlOption("session", "session_string", "");
   const [creatingSession, setCreatingSession] = useState(false);
   const [createdSession, setCreatedSession] = useState("");
+  const [callStarted, setCallStarted] = useState(0);
+  const [callElapsed, setCallElapsed] = useState(0);
+  const [callAnswered, setCallAnswered] = useState(false);
+  const [callTimedOut, setCallTimedOut] = useState(false);
+  const [callNotificationFailed, setCallNotificationFailed] = useState(false);
+  const ringRequest = useRef<AbortController | null>(null);
   const [sessionNamePlaceholder, setSessionNamePlaceholder] = useState("");
   const sessionNameRequest = useRef<Promise<string[]> | null>(null);
   useEffect(() => {
@@ -332,10 +348,25 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
             setSessionName(name);
             setCreatedSession(name);
             setCreatingSession(false);
+            if (callMode) {
+              const request = new AbortController();
+              ringRequest.current = request;
+              void fetch(CALL_RING_URL, {
+                method: "POST",
+                body: name,
+                signal: request.signal,
+              }).then((response) => {
+                if (!response.ok) throw new Error("Couldn't ring Zach. Please try again.");
+              }).catch(() => {
+                if (!request.signal.aborted) setCallNotificationFailed(true);
+              });
+            }
           },
+          ...(callMode ? { onPeerChange: setCallAnswered } : {}),
           sessionName: sessionName.trim(),
           password: sessionPassword,
-          signalingUrl,
+          signalingUrl: callMode ? CALL_ACDS : signalingUrl,
+          allowDirectWithoutRelay: callMode || signalingUrl === CALL_ACDS,
           ...(discoveryApplicationEncryption === undefined
             ? {}
             : { applicationEncryption: discoveryApplicationEncryption }),
@@ -356,6 +387,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
         : undefined,
     [
       discoveryMode,
+      callMode,
       creatingSession,
       sessionName,
       setSessionName,
@@ -842,6 +874,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       // React can reuse this button as Connect before the click's default action.
       event?.preventDefault();
       previousConnectionState.current = ConnectionState.DISCONNECTED;
+      ringRequest.current?.abort();
+      setCallStarted(0);
+      setCallAnswered(false);
       setRecoveringConnection(false);
       setCreatingSession(false);
       setConnectionRequested(false);
@@ -867,6 +902,25 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     },
     [stopWebcam, closeAudio, handleDisconnect, setConnectionRequested, fileRunning, stopFile],
   );
+  useEffect(() => () => ringRequest.current?.abort(), []);
+  useEffect(() => {
+    if (!callStarted || callAnswered || error || callNotificationFailed) return;
+    const tick = () => {
+      const elapsed = Date.now() - callStarted;
+      if (elapsed >= CALL_WAIT_MS) {
+        setCallTimedOut(true);
+        disconnectMedia();
+      } else {
+        setCallElapsed(Math.floor(elapsed / 1000));
+      }
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, [callStarted, callAnswered, error, callNotificationFailed, disconnectMedia]);
+  useEffect(() => {
+    if (callNotificationFailed && callStarted) disconnectMedia();
+  }, [callNotificationFailed, callStarted, disconnectMedia]);
   useEffect(() => {
     if (
       connectionState === ConnectionState.DISCONNECTED
@@ -1206,6 +1260,13 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   };
 
   const createSession = () => {
+    if (callMode) {
+      setCallElapsed(0);
+      setCallAnswered(false);
+      setCallTimedOut(false);
+      setCallNotificationFailed(false);
+      setCallStarted(Date.now());
+    }
     setCreatingSession(true);
     setCreatedSession("");
     setError("");
@@ -1312,6 +1373,15 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   );
   const connectionInProgress = connectionState === ConnectionState.CONNECTING
     || connectionState === ConnectionState.HANDSHAKE;
+  const callError = callTimedOut
+    ? "No answer after an hour. Try calling again."
+    : callNotificationFailed
+    ? "Couldn't ring Zach. Try calling again."
+    : error;
+  const callPhase = callError ? "error" : callAnswered ? "answered" : callStarted ? "waiting" : "idle";
+  const callClock = `${String(Math.floor(callElapsed / 60)).padStart(2, "0")}:${
+    String(callElapsed % 60).padStart(2, "0")
+  }`;
   const disabledSettingsHelp = settingsDisabled ? LOCKED_SETTINGS_HELP : undefined;
   const {
     enabled: captionsEnabled,
@@ -1421,7 +1491,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                 />
               </>
             }
-            connectionPanel={discoveryMode
+            connectionPanel={callMode
+              ? undefined
+              : discoveryMode
               ? (
                 <div className="flex flex-col">
                   <form
@@ -1774,7 +1846,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                 </div>
               )}
             controlBar={{
-              title: discoveryMode ? "Discovery mode" : "Client mode",
+              title: callMode ? "Video call" : discoveryMode ? "Discovery mode" : "Client mode",
               status: fileSelected ? `${fileMedia.status} ${fileMedia.fileName}` : status,
               onFileSelect: (file) => {
                 releaseScreen();
@@ -1796,6 +1868,27 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
               settingsOpen: showSettings,
               statusControls: (
                 <>
+                  {callMode && (
+                    <>
+                      {callStarted && !callError
+                        ? (
+                          <button type="button" onClick={disconnectMedia} className="px-3 py-1 cursor-pointer">
+                            Hang up
+                          </button>
+                        )
+                        : (
+                          <button type="button" onClick={createSession} className="px-3 py-1 cursor-pointer">
+                            Call Zach
+                          </button>
+                        )}
+                      <span role="status">
+                        {callError || (callAnswered ? "Connected" : callStarted ? "Waiting for Zach" : "")}
+                      </span>
+                      {callStarted > 0 && !callAnswered && !callError && (
+                        <time role="timer" className="tabular-nums" dateTime={`PT${callElapsed}S`}>{callClock}</time>
+                      )}
+                    </>
+                  )}
                   <RecordingControls
                     recording={recording}
                     disabled={connectionState !== ConnectionState.CONNECTED}
@@ -1814,38 +1907,40 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
         }
         renderer={rendererRequested
           ? (
-            <AsciiCanvas
-              clientLikeKind="client"
-              ref={rendererRef}
-              workerRendering
-              contentFit={contentFit}
-              uiMessage={status}
-              uiReconnect={uiReconnect}
-              connectionError={connectionState === ConnectionState.ERROR
-                ? (status.replace(/^(?:connection )?error:?\s*/i, "").trim() || error)
-                  .replace(/^(?:connection )?error:?\s*/i, "")
-                  .trim()
-                : undefined}
-              onUiAction={(event) => {
-                sessionUiMedia(event, fileSelected ? fileVideoRef.current : videoRef.current);
-                audioRef.current?.setVolume(event.module.SessionUiBinding.volume());
-                if (event.action === 3 || (uiReconnect && event.action === 11)) {
-                  disconnectMedia();
-                }
-                if (event.action === 13 && connectionState === ConnectionState.ERROR) {
-                  void connectToServer({ showErrors: false }).catch(() => {});
-                }
-              }}
-              zalgo={settings.zalgo ?? 0}
-              columns={settings.width}
-              rows={settings.height}
-              onDimensionsChange={handleDimensionsChange}
-              onFpsChange={setFps}
-              error={rendererError || (!discoveryMode && !uiReconnect ? error : "")}
-              showFps
-              connectionState={connectionState}
-              wasmModuleReady={rendererReady}
-            />
+            <div className={callMode ? "call-preview" : "contents"} data-call-state={callMode ? callPhase : undefined}>
+              <AsciiCanvas
+                clientLikeKind="client"
+                ref={rendererRef}
+                workerRendering
+                contentFit={contentFit}
+                uiMessage={status}
+                uiReconnect={uiReconnect}
+                connectionError={connectionState === ConnectionState.ERROR
+                  ? (status.replace(/^(?:connection )?error:?\s*/i, "").trim() || error)
+                    .replace(/^(?:connection )?error:?\s*/i, "")
+                    .trim()
+                  : undefined}
+                onUiAction={(event) => {
+                  sessionUiMedia(event, fileSelected ? fileVideoRef.current : videoRef.current);
+                  audioRef.current?.setVolume(event.module.SessionUiBinding.volume());
+                  if (event.action === 3 || (uiReconnect && event.action === 11)) {
+                    disconnectMedia();
+                  }
+                  if (event.action === 13 && connectionState === ConnectionState.ERROR) {
+                    void connectToServer({ showErrors: false }).catch(() => {});
+                  }
+                }}
+                zalgo={settings.zalgo ?? 0}
+                columns={settings.width}
+                rows={settings.height}
+                onDimensionsChange={handleDimensionsChange}
+                onFpsChange={setFps}
+                error={rendererError || (!discoveryMode && !uiReconnect ? error : "")}
+                showFps
+                connectionState={connectionState}
+                wasmModuleReady={rendererReady}
+              />
+            </div>
           )
           : <canvas className="h-full w-full bg-black" aria-hidden="true" />}
       />

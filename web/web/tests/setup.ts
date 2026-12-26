@@ -27,4 +27,14 @@ if (typeof WebSocket === "undefined") {
   } as typeof WebSocket;
 }
 
+// jsdom tracks the open attribute but does not implement the native dialog API.
+if (typeof HTMLDialogElement.prototype.showModal !== "function") {
+  HTMLDialogElement.prototype.showModal = function() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function() {
+    this.open = false;
+  };
+}
+
 console.log("[Test Setup] Test environment initialized");

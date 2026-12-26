@@ -23,6 +23,7 @@ services:
         /home/ascii/acds-identity/database-password,
         --key,
         "/home/ascii/acds-identity/${ACDS_IDENTITY_FILE:-ssh-key}",
+        --require-client-verify,
         --tls-cert,
         /home/ascii/acds-tls/cert.pem,
         --tls-key,

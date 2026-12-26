@@ -43,14 +43,30 @@ database. Preserve the database password together with encrypted database backup
 
 ## Endpoints
 
-- Native discovery uses `discovery.ascii-chat.com:27225`.
-- WebSocket discovery uses `wss://discovery.ascii-chat.com/acds`.
+- Native discovery uses `discovery-service.ascii-chat.com:27225`.
+- WebSocket discovery uses `wss://discovery-service.ascii-chat.com/acds`.
+- Browser call Pushover relay uses `https://discovery-service.ascii-chat.com/ring`.
 - STUN and static TURN use `discovery.ascii-chat.com:3478` with UDP relay
   ports 49160–49259. Discovery's REST TURN listener uses port 3479 and UDP
   relay ports 49300–49399.
 
-Set DNS-only A and AAAA records for `discovery.ascii-chat.com` and allow
+Set DNS-only A and AAAA records for `discovery-service.ascii-chat.com` and allow
 TCP 80, 443, 27225, 3478 and 3479, along with UDP 3478, 3479, 49160–49259
-and 49300–49399, at the
-host's network firewall. Caddy obtains the public TLS certificate and preserves
-the discovery documentation site via the Vercel origin.
+and 49300–49399, at the host's network firewall. Caddy obtains the public TLS
+certificate for `discovery-service.ascii-chat.com`. The public key website at
+`discovery.ascii-chat.com` is hosted separately on Vercel.
+
+## Identity Verification Enforcement
+
+`compose.production.yml` passes `--require-client-verify` to `discovery-service`.
+Clients must send the HMAC-SHA256 verification proof in `KEY_EXCHANGE_RESP`
+(computed after verifying the server identity key against the official SSH/GPG
+keys from `discovery.ascii-chat.com`). Note that:
+
+- **Rollout**: Rebuild and deploy updated CLI releases and browser `client.wasm`
+  artifacts before enabling `--require-client-verify` on `3pee`, or older
+  clients will be rejected during the handshake.
+- **Threat model**: Because `server_identity_key` is transmitted in
+  `KEY_EXCHANGE_INIT`, this proof rejects honest clients that skip verification
+  (e.g., `--discovery-insecure` or older builds), but cannot prevent a
+  deliberately modified client from echoing the wire key into the HMAC.

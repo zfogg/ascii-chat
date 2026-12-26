@@ -203,8 +203,8 @@ crypto_handshake_validate_packet_size(const crypto_handshake_context_t *ctx,
       size_t authenticated_min_size = ctx->crypto_ctx.public_key_size +
                                       ed25519_auth_size + ed25519_sig_size;
       size_t authenticated_max_size =
-          authenticated_min_size + 1 +
-          40; // +1 for length, +40 for max GPG key ID
+          authenticated_min_size + 1 + 40 +
+          AUTH_HMAC_SIZE; // +1 length, +40 max GPG key ID, +optional proof
 
       if (packet_size != simple_size &&
           (packet_size < authenticated_min_size ||

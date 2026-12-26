@@ -266,6 +266,7 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   config.log_level = GET_OPTION(log_level);
   config.require_server_identity = GET_OPTION(require_server_identity) != 0;
   config.require_client_identity = GET_OPTION(require_client_identity) != 0;
+  config.require_client_verify = GET_OPTION(require_client_verify) != 0;
 
   if (config.require_server_identity) {
     log_info(
@@ -274,6 +275,10 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   if (config.require_client_identity) {
     log_info(
         "Security: Requiring signed identity from clients joining sessions");
+  }
+  if (config.require_client_verify) {
+    log_info("Security: Requiring clients to prove discovery server identity "
+             "verification");
   }
 
   // Parse STUN servers from comma-separated list
