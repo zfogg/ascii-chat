@@ -750,7 +750,15 @@ runs:
       run: |
         set -e
         if [[ '${{ inputs.os }}' == 'macos' ]]; then
-          compiler="$(brew --prefix llvm)/bin/clang++"
+          llvm_cxx="$(brew --prefix llvm 2>/dev/null)/bin/clang++"
+          if [ -x "$llvm_cxx" ]; then
+            compiler="$llvm_cxx"
+          elif [ "$(uname -m)" = "x86_64" ]; then
+            echo "Skipping Homebrew LLVM dev probe on macOS Intel (uses AppleClang + downloaded LLVM static libs)"
+            exit 0
+          else
+            compiler="$llvm_cxx"
+          fi
         else
           compiler="$(command -v clang++)"
         fi
