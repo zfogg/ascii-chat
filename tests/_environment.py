@@ -30,3 +30,7 @@ for _name in (
     os.environ[_name] = str(_test_home)
 os.environ["ASCII_CHAT_TEST_HOME"] = str(_test_home)
 os.environ["ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK"] = "1"
+
+_sccache_conf = _test_home / "sccache.toml"
+_sccache_conf.touch(exist_ok=True)
+os.environ.setdefault("SCCACHE_CONF", str(_sccache_conf))
