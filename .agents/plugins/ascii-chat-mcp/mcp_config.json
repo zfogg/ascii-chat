@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "spaniel": {
+      "url": "http://127.0.0.1:28080/mcp"
+    },
+    "ascii_chat": {
+      "url": "http://127.0.0.1:27228/mcp"
+    }
+  }
+}
