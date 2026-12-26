@@ -122,18 +122,18 @@ function(configure_clang_pre_project)
       endif()
     endif()
     unset(_clang_check_path)
-  elseif(WIN32 AND ASCIICHAT_CLANG_EXECUTABLE)
-    # Windows: derive LLVM root from clang executable location
-    # Official pre-built LLVM on Windows doesn't include llvm-config
+  elseif((WIN32 OR APPLE) AND ASCIICHAT_CLANG_EXECUTABLE)
+    # Official pre-built LLVM releases on Windows/macOS may omit llvm-config
     get_filename_component(_clang_dir "${ASCIICHAT_CLANG_EXECUTABLE}" DIRECTORY)
     get_filename_component(LLVM_ROOT_PREFIX "${_clang_dir}" DIRECTORY)
     unset(_clang_dir)
 
-    if(NOT EXISTS "${LLVM_ROOT_PREFIX}/bin/clang.exe")
+    if(NOT EXISTS "${LLVM_ROOT_PREFIX}/bin/clang${CMAKE_EXECUTABLE_SUFFIX}")
       message(
         FATAL_ERROR
           "Failed to determine LLVM root directory from clang path: ${ASCIICHAT_CLANG_EXECUTABLE}\n"
-          "Expected clang at: ${LLVM_ROOT_PREFIX}/bin/clang.exe")
+          "Expected clang at: ${LLVM_ROOT_PREFIX}/bin/clang${CMAKE_EXECUTABLE_SUFFIX}"
+      )
     endif()
     message(
       STATUS
