@@ -24,6 +24,13 @@
 include(CheckCSourceCompiles)
 include(CheckCSourceRuns)
 
+if(NOT CMAKE_SYSTEM_PROCESSOR)
+  message(
+    FATAL_ERROR
+      "CPUDetection.cmake must be included after project() so CMAKE_SYSTEM_PROCESSOR is set"
+  )
+endif()
+
 # Guard against multiple inclusions
 if(DEFINED _ASCIICHAT_CPU_DETECTION_INCLUDED)
   return()

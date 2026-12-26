@@ -414,10 +414,9 @@ endfunction()
 # =============================================================================
 # x86-64-v2/v3 Autodetection
 # =============================================================================
-# The detect_x86_64_level() function is now in CPUDetection.cmake
-# Include it to get access to the function
+# detect_x86_64_level() is provided by CPUDetection.cmake (included after
+# project()).
 # =============================================================================
-include(${CMAKE_SOURCE_DIR}/cmake/compilers/CPUDetection.cmake)
 
 # Configure release build optimization flags
 # Args:

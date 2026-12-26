@@ -345,20 +345,22 @@ if(ASCIICHAT_BENCHMARK_SUBBUILD)
   endforeach()
 endif()
 
-# Configure build type after both CompilerFlags.cmake and Sanitizers.cmake are
-# included
-# (configure_build_type_post_project needs functions from both modules)
+# =============================================================================
+# Hardware Acceleration Detection (must be before build type configuration)
+# =============================================================================
+# Note: CPUDetection must come after project() (when CMAKE_SYSTEM_PROCESSOR
+# is populated) and before SIMD/CRC32/configure_build_type_post_project().
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/CPUDetection.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/SIMD.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/CRC32.cmake)
+
+# Configure build type after both CompilerFlags.cmake, Sanitizers.cmake, and
+# hardware acceleration detection are included
+# (configure_build_type_post_project needs functions and CRC32 flags from them)
 configure_build_type_post_project()
 
 # Validate optional programs based on enabled options (from FindPrograms.cmake)
 asciichat_validate_optional_programs()
-
-# =============================================================================
-# Hardware Acceleration Detection (must be before build type configuration)
-# =============================================================================
-# Note: CRC32 detection depends on SIMD detection, so SIMD must come first
-include(${CMAKE_SOURCE_DIR}/cmake/compilers/SIMD.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/compilers/CRC32.cmake)
 
 # =============================================================================
 # pkg-config Setup (must come before any pkg-config-dependent dependencies)
