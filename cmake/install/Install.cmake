@@ -413,8 +413,15 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
   # without Homebrew bottles) are merged directly into libasciichat.a by
   # MacOSStaticSDK.cmake and have no pkg-config .pc file to require.
   find_package(PkgConfig QUIET)
-  foreach(_sdk_optional_pc IN ITEMS libwebsockets fftw3 fftw3f absl_base
-                                    absl_strings)
+  foreach(
+    _sdk_optional_pc
+    IN
+    ITEMS
+    libwebsockets
+    fftw3
+    fftw3f
+    absl_base
+    absl_strings)
     if(PkgConfig_FOUND)
       string(MAKE_C_IDENTIFIER "${_sdk_optional_pc}" _sdk_pc_prefix)
       pkg_check_modules("_sdk_pc_${_sdk_pc_prefix}" QUIET "${_sdk_optional_pc}")
