@@ -128,13 +128,19 @@ function(configure_clang_pre_project)
     get_filename_component(LLVM_ROOT_PREFIX "${_clang_dir}" DIRECTORY)
     unset(_clang_dir)
 
-    if(NOT EXISTS "${LLVM_ROOT_PREFIX}/bin/clang${CMAKE_EXECUTABLE_SUFFIX}")
+    if(WIN32)
+      set(_clang_bin "${LLVM_ROOT_PREFIX}/bin/clang.exe")
+    else()
+      set(_clang_bin "${LLVM_ROOT_PREFIX}/bin/clang")
+    endif()
+    if(NOT EXISTS "${_clang_bin}")
       message(
         FATAL_ERROR
           "Failed to determine LLVM root directory from clang path: ${ASCIICHAT_CLANG_EXECUTABLE}\n"
-          "Expected clang at: ${LLVM_ROOT_PREFIX}/bin/clang${CMAKE_EXECUTABLE_SUFFIX}"
+          "Expected clang at: ${_clang_bin}"
       )
     endif()
+    unset(_clang_bin)
     message(
       STATUS
         "${BoldGreen}Detected LLVM${ColorReset} root from clang: ${BoldCyan}${LLVM_ROOT_PREFIX}${ColorReset}"
