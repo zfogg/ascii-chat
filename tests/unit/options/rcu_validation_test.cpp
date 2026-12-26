@@ -20,18 +20,8 @@
 static void setup(void) { options_state_init(); }
 
 static void teardown(void) { options_state_destroy(); }
-
-namespace {
-struct rcu_validation_fixture {
-  rcu_validation_fixture() { setup(); }
-  ~rcu_validation_fixture() { teardown(); }
-};
-} // namespace
-
-TEST_CASE_METHOD(
-    rcu_validation_fixture,
-    "rcu_validation/webrtc_bind_address_accepts_numeric_interfaces",
-    "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/webrtc_bind_address_accepts_numeric_interfaces",
+          "[rcu_validation] [unit]") {
   REQUIRE(GET_OPTION(webrtc_bind_address)[0] == '\0');
   const char *addresses[] = {"127.0.0.1", "::1", "192.0.2.1", "2001:db8::1",
                              "0.0.0.0",   "::",  ""};
@@ -43,11 +33,9 @@ TEST_CASE_METHOD(
   }
 }
 
-TEST_CASE_METHOD(
-    rcu_validation_fixture,
-    "rcu_validation/"
-    "webrtc_bind_address_rejects_invalid_values_without_publishing",
-    "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/"
+          "webrtc_bind_address_rejects_invalid_values_without_publishing",
+          "[rcu_validation] [unit]") {
   REQUIRE((options_set_string("webrtc_bind_address", "127.0.0.1")) ==
           (ASCIICHAT_OK));
   const char *invalid[] = {"localhost", "127.0.0.1:5000", "[::1]",
@@ -59,9 +47,8 @@ TEST_CASE_METHOD(
   }
 }
 
-TEST_CASE_METHOD(rcu_validation_fixture,
-                 "rcu_validation/face_follow_and_zalgo_keyboard_round_trip",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/face_follow_and_zalgo_keyboard_round_trip",
+          "[rcu_validation] [unit]") {
   double volume = 1.0;
   REQUIRE((options_set_bool("face_follow", false)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("zalgo", 0)) == (ASCIICHAT_OK));
@@ -79,9 +66,8 @@ TEST_CASE_METHOD(rcu_validation_fixture,
   REQUIRE((GET_OPTION(zalgo)) == (0));
 }
 
-TEST_CASE_METHOD(rcu_validation_fixture,
-                 "rcu_validation/zalgo_rejects_invalid_runtime_intensity",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/zalgo_rejects_invalid_runtime_intensity",
+          "[rcu_validation] [unit]") {
   REQUIRE((options_set_int("zalgo", 8)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("zalgo", -1)) != (ASCIICHAT_OK));
   REQUIRE((GET_OPTION(zalgo)) == (8));
@@ -96,8 +82,7 @@ TEST_CASE_METHOD(rcu_validation_fixture,
 /**
  * Test: FPS validation - reject value below minimum (range 0-144)
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/fps_below_minimum",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/fps_below_minimum", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("fps", -1);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -105,8 +90,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/fps_below_minimum",
 /**
  * Test: FPS validation - accept valid value (range 0-144)
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/fps_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/fps_valid", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("fps", 30);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -118,8 +102,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/fps_valid",
 /**
  * Test: FPS validation - reject value above maximum
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/fps_above_maximum",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/fps_above_maximum", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("fps", 200);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -127,8 +110,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/fps_above_maximum",
 /**
  * Test: Port validation - reject negative port
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/port_negative",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/port_negative", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("port", -1);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -136,8 +118,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/port_negative",
 /**
  * Test: Port validation - accept valid port
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/port_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/port_valid", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("port", 27224);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -149,8 +130,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/port_valid",
 /**
  * Test: Max clients validation - reject zero
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/max_clients_zero",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/max_clients_zero", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("max_clients", 0);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -158,8 +138,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/max_clients_zero",
 /**
  * Test: Max clients validation - accept valid value
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/max_clients_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/max_clients_valid", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("max_clients", 4);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -171,9 +150,8 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/max_clients_valid",
 /**
  * Test: Enum validation - color_mode below valid range
  */
-TEST_CASE_METHOD(rcu_validation_fixture,
-                 "rcu_validation/color_mode_invalid_negative",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/color_mode_invalid_negative",
+          "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("color_mode", -2);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -181,9 +159,7 @@ TEST_CASE_METHOD(rcu_validation_fixture,
 /**
  * Test: Enum validation - color_mode above valid range
  */
-TEST_CASE_METHOD(rcu_validation_fixture,
-                 "rcu_validation/color_mode_invalid_high",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/color_mode_invalid_high", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("color_mode", 9999);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -191,8 +167,7 @@ TEST_CASE_METHOD(rcu_validation_fixture,
 /**
  * Test: Enum validation - color_mode with valid value (0=auto)
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/color_mode_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/color_mode_valid", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("color_mode", 0);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -203,8 +178,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/color_mode_valid",
 /**
  * Test: Log level enum validation - valid value (2=info)
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/log_level_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/log_level_valid", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("log_level", 2);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -219,8 +193,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/log_level_valid",
 /**
  * Test: Snapshot delay - valid value
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/snapshot_delay_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/snapshot_delay_valid", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_double("snapshot_delay", 1.5);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -231,9 +204,8 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/snapshot_delay_valid",
 /**
  * Test: Microphone sensitivity - valid value
  */
-TEST_CASE_METHOD(rcu_validation_fixture,
-                 "rcu_validation/microphone_sensitivity_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/microphone_sensitivity_valid",
+          "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_double("microphone_sensitivity", 0.8);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -244,8 +216,7 @@ TEST_CASE_METHOD(rcu_validation_fixture,
 /**
  * Test: Speakers volume - valid value
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/speakers_volume_valid",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/speakers_volume_valid", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_double("speakers_volume", 1.0);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -260,8 +231,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/speakers_volume_valid",
 /**
  * Test: Boolean field - valid true
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/bool_field_true",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/bool_field_true", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_bool("no_compress", true);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -272,8 +242,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/bool_field_true",
 /**
  * Test: Boolean field - valid false
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/bool_field_false",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/bool_field_false", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_bool("no_compress", false);
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -288,8 +257,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/bool_field_false",
 /**
  * Test: String field - valid address
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/string_field_address",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/string_field_address", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_string("address", "127.0.0.1");
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -300,8 +268,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/string_field_address",
 /**
  * Test: String field - valid password
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/string_field_password",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/string_field_password", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_string("password", "secret123");
   REQUIRE((err) == (ASCIICHAT_OK));
 
@@ -316,8 +283,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/string_field_password",
 /**
  * Test: options_set_int with NULL field name
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_int_null_field",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/set_int_null_field", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int(NULL, 42);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -325,8 +291,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_int_null_field",
 /**
  * Test: options_set_int with unknown field
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_int_unknown_field",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/set_int_unknown_field", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_int("nonexistent_field", 42);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -334,8 +299,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_int_unknown_field",
 /**
  * Test: options_set_bool with NULL field name
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_bool_null_field",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/set_bool_null_field", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_bool(NULL, true);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -343,8 +307,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_bool_null_field",
 /**
  * Test: options_set_string with NULL field name
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_string_null_field",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/set_string_null_field", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_string(NULL, "test");
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -352,8 +315,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_string_null_field",
 /**
  * Test: options_set_string with NULL value
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_string_null_value",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/set_string_null_value", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_string("address", NULL);
   REQUIRE((err) != (ASCIICHAT_OK));
 }
@@ -361,8 +323,7 @@ TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_string_null_value",
 /**
  * Test: options_set_double with NULL field name
  */
-TEST_CASE_METHOD(rcu_validation_fixture, "rcu_validation/set_double_null_field",
-                 "[rcu_validation] [unit]") {
+TEST_CASE("rcu_validation/set_double_null_field", "[rcu_validation] [unit]") {
   asciichat_error_t err = options_set_double(NULL, 1.5);
   REQUIRE((err) != (ASCIICHAT_OK));
 }

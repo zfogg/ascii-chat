@@ -14,11 +14,11 @@
  * keeping only the latest pending run.
  *
  * Native compilation waits for workflow validation, patch whitespace and changed
- * dprint checks on changed source and documentation files. Browser tests wait for web type/lint and unit checks.
+ * C/C++ formatting checks. Browser tests wait for web type/lint and unit checks.
  * Web and container workflows use input-specific path filters; shared native
  * headers, dependencies and build configuration still trigger native checks.
  *
- * The **Format code on master** workflow installs the repository's pinned dprint release on
+ * The **Format code on master** workflow installs the latest dprint release on
  * each run and formats the files covered by the root `dprint.json`. It commits
  * formatting changes to `master` with `[skip ci]`. If another push advances
  * `master`, it reruns the formatter on the new tip before retrying. A manual
@@ -45,14 +45,9 @@
  * Build includes all six existing Linux/macOS/Windows architecture combinations
  * when requested. Test Suite restores its existing macOS and Windows jobs where
  * supported. Automatic Test Suite runs keep Linux Debug/Release, integration,
- * performance, memory and functional checks. The benchmark job uses an
- * uninstrumented Release build. Complete cross-platform coverage uses the
- * eight unit and integration reports from the full Test Suite matrix.
- *
- * The macOS CLI release audit allows Apple system libraries and rejects
- * Homebrew dylibs. Each macOS and Windows job also checks the executable
- * extracted from its runtime archive on the matching runner. The development
- * SDK declares its link requirements through CMake and pkg-config.
+ * performance, memory and functional checks. Complete cross-platform coverage
+ * aggregation/publication runs only with the full Test Suite matrix, because its
+ * validator requires all seven reports; automatic runs retain individual reports.
  *
  * Release and website deployment workflows retain their separate publication
  * policies. Manual full validation is a user decision; agents do not need a new

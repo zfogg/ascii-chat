@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup mcp_server
- */
-
-/**
- * @weakgroup mcp_server
- * @{
- */
-
 #include "mcp.h"
 #include "windows_service.h"
 #include <ascii-chat/app_callbacks.h>
@@ -50,11 +40,6 @@ int mcp_server_main(void) {
       .tls_key = GET_OPTION(tls_key),
       .tls_password = GET_OPTION(tls_key_password),
       .max_jobs = (unsigned)GET_OPTION(max_clients),
-      .max_frames = GET_OPTION(http_renderer_max_frames),
-      .max_output_bytes = GET_OPTION(http_renderer_max_output),
-      .upload_limit = GET_OPTION(http_upload_limit)
-                          ? GET_OPTION(http_upload_limit)
-                          : MCP_UPLOAD_LIMIT_DEFAULT,
       .downloads_url_prefix = GET_OPTION(mcp_downloads_url_prefix)};
   if (s->policy.restricted && s->policy.hosted &&
       s->policy.downloads_url_prefix && *s->policy.downloads_url_prefix) {
@@ -84,7 +69,7 @@ int mcp_server_main(void) {
       }
       SAFE_SNPRINTF(s->policy.downloads_dir, sizeof(s->policy.downloads_dir),
                     "%s/downloads", data_dir);
-      free(data_dir);
+      SAFE_FREE(data_dir);
     }
     asciichat_error_t directory_error =
         platform_mkdir_recursive(s->policy.downloads_dir, 0700);
@@ -150,5 +135,3 @@ int mcp_server_main(void) {
   SAFE_FREE(s);
   return err;
 }
-
-/** @} */

@@ -1,3 +1,4 @@
+import { CanvasRenderer } from "ascii-chat";
 import type { KeyboardEvent } from "react";
 import { useLayoutEffect } from "react";
 import {
@@ -9,16 +10,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { CanvasRenderer } from "../index.js";
-import type { ClientLikeKind } from "../util/wasm.js";
-import type { SessionUiBinding } from "../wasm/generated/mirror-bindings.js";
-import type { AsciiRendererBinding } from "../wasm/generated/mirror-bindings.js";
-import type { MirrorModule } from "../wasm/mirror.js";
-import { startGridStabilityProbe } from "./gridStabilityProbe.js";
-import { browserKeyCode } from "./keyboard.js";
-import { RasterWorker } from "./RasterWorker.js";
-import type { SessionReconnectView, SessionUiEvent } from "./types.js";
-import type { AsciiRendererHandle } from "./types.js";
+import type { ClientLikeKind } from "../../wasm/assetUrl";
+import type { SessionUiBinding } from "../../wasm/generated/mirror-bindings";
+import type { AsciiRendererBinding } from "../../wasm/generated/mirror-bindings";
+import type { MirrorModule } from "../../wasm/mirror";
+import { startGridStabilityProbe } from "./gridStabilityProbe";
+import { browserKeyCode } from "./keyboard";
+import { RasterWorker } from "./RasterWorker";
+import type { SessionReconnectView, SessionUiEvent } from "./types";
+import type { AsciiRendererHandle } from "./types";
 
 interface UseAsciiRendererHandleParams {
   ref: ForwardedRef<AsciiRendererHandle>;

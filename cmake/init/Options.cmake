@@ -212,7 +212,7 @@ option(
 #
 include(CMakeDependentOption)
 
-# BUILD_WEB is a separate Emscripten configure, so require both compiler
+# BUILD_WASM is a separate Emscripten configure, so require both compiler
 # drivers to be discoverable on PATH before exposing the option as enabled.
 find_program(ASCIICHAT_EMCC_EXECUTABLE NAMES emcc emcc.bat)
 find_program(ASCIICHAT_EMXX_EXECUTABLE NAMES em++ em++.bat)
@@ -221,7 +221,7 @@ if(ASCIICHAT_EMCC_EXECUTABLE AND ASCIICHAT_EMXX_EXECUTABLE)
   set(ASCIICHAT_EMSCRIPTEN_ON_PATH TRUE)
 endif()
 
-cmake_dependent_option(BUILD_WEB "Build web components (WASM, browser targets)"
+cmake_dependent_option(BUILD_WASM "Build web components (WASM, browser targets)"
                        OFF "ASCIICHAT_EMSCRIPTEN_ON_PATH" OFF)
 
 # =============================================================================
@@ -229,11 +229,12 @@ cmake_dependent_option(BUILD_WEB "Build web components (WASM, browser targets)"
 # =============================================================================
 # Controls whether CLI executables are built
 #
-# Default: ON (build executables on desktop)
-# iOS: OFF (library-only builds for iOS)
-#
-# Note: iOS.cmake sets BUILD_EXECUTABLES=OFF for iOS builds
-if(NOT DEFINED BUILD_EXECUTABLES)
-  option(BUILD_EXECUTABLES "Build command-line executables" ON)
+# Default: ON on desktop, OFF for iOS / WASM unless explicitly enabled.
+set(_asciichat_default_build_cli ON)
+if(BUILD_IOS OR BUILD_IOS_SIM OR PLATFORM_IOS OR EMSCRIPTEN)
+  set(_asciichat_default_build_cli OFF)
 endif()
+option(BUILD_CLI "Build command-line executables"
+       ${_asciichat_default_build_cli})
+unset(_asciichat_default_build_cli)
 

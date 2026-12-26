@@ -308,8 +308,6 @@ cases += [
             "38453",
             "--websocket-port",
             "38454",
-            "--database-password",
-            "FixtureOnly!7ChaCha",
             "--database",
             str(OUT / "acds.db"),
             "--status-screen=false",

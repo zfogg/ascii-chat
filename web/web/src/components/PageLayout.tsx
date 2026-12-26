@@ -1,6 +1,9 @@
 import { applyAudioOutputDevice } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import React from "react";
-import { getMediaDevicePreferences, MEDIA_DEVICE_PREFERENCES_CHANGED } from "../utils/mediaDevicePreferences";
+import {
+  getMediaDevicePreferences,
+  MEDIA_DEVICE_PREFERENCES_CHANGED,
+} from "../utils/mediaDevicePreferences";
 import { SessionContent } from "./SessionContent";
 
 interface PageLayoutProps {
@@ -9,7 +12,6 @@ interface PageLayoutProps {
   header: React.ReactNode;
   renderer: React.ReactNode;
   modal?: React.ReactNode;
-  captions?: React.ReactNode;
   loading?: boolean;
   loadingError?: string;
 }
@@ -21,7 +23,6 @@ export function PageLayout({
   header,
   renderer,
   modal,
-  captions,
   loading = false,
   loadingError,
 }: PageLayoutProps) {
@@ -77,8 +78,6 @@ export function PageLayout({
       <SessionContent loading={loading} error={loadingError}>
         {renderer}
       </SessionContent>
-
-      {captions}
 
       {/* Modals */}
       {modal}

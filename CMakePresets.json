@@ -30,12 +30,13 @@
       "name": "base-debug",
       "inherits": "base",
       "hidden": true,
-      "description": "Shared Debug settings: unity builds disabled, diagnostics available, and shared libraries enabled",
+      "description": "Shared Debug settings: PCH enabled, unity builds disabled, diagnostics available, and shared libraries enabled",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "USE_CPACK": "OFF",
         "ASCIICHAT_ENABLE_UNITY_BUILDS": "OFF",
         "ASCIICHAT_ENABLE_CTEST_DASHBOARD": "ON",
+        "ASCIICHAT_USE_PCH": "ON",
         "ASCIICHAT_ENABLE_ANALYZERS": "OFF",
         "ASCIICHAT_BUILD_WITH_PANIC": "OFF",
         "ASCIICHAT_RELEASE_KEEP_FRAME_POINTERS": "ON",
@@ -79,9 +80,7 @@
       "inherits": "default",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_UTILS_COMPILER": "LLVM",
-        "CMAKE_UTILS_LINKER": "AUTO"
+        "CMAKE_CXX_COMPILER": "clang++"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
@@ -92,9 +91,7 @@
       "inherits": "default",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "gcc",
-        "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_UTILS_COMPILER": "GNU",
-        "CMAKE_UTILS_LINKER": "AUTO"
+        "CMAKE_CXX_COMPILER": "g++"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
@@ -102,15 +99,20 @@
       "name": "default-msvc",
       "displayName": "Default (MSVC)",
       "description": "Debug build using MSVC and the Visual C++ tools",
-      "inherits": ["default", "base-vcpkg"],
+      "inherits": [
+        "default",
+        "base-vcpkg"
+      ],
       "generator": "Ninja Multi-Config",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "cl",
-        "CMAKE_CXX_COMPILER": "cl",
-        "CMAKE_UTILS_COMPILER": "MSVC",
-        "CMAKE_UTILS_LINKER": "AUTO"
+        "CMAKE_CXX_COMPILER": "cl"
       },
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
       "binaryDir": "${sourceDir}/build/${presetName}-ninja"
     },
     {
@@ -120,9 +122,7 @@
       "inherits": "dev",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_UTILS_COMPILER": "LLVM",
-        "CMAKE_UTILS_LINKER": "AUTO"
+        "CMAKE_CXX_COMPILER": "clang++"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
@@ -133,9 +133,7 @@
       "inherits": "dev",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "gcc",
-        "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_UTILS_COMPILER": "GNU",
-        "CMAKE_UTILS_LINKER": "AUTO"
+        "CMAKE_CXX_COMPILER": "g++"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
@@ -143,16 +141,21 @@
       "name": "dev-msvc",
       "displayName": "Dev (MSVC)",
       "description": "Fast developer build using MSVC",
-      "inherits": ["dev", "base-vcpkg"],
+      "inherits": [
+        "dev",
+        "base-vcpkg"
+      ],
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "cl",
-        "CMAKE_CXX_COMPILER": "cl",
-        "CMAKE_UTILS_COMPILER": "MSVC",
-        "CMAKE_UTILS_LINKER": "AUTO"
+        "CMAKE_CXX_COMPILER": "cl"
       },
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -163,8 +166,6 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_UTILS_COMPILER": "LLVM",
-        "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
@@ -177,29 +178,36 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_UTILS_COMPILER": "GNU",
-        "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
       },
       "binaryDir": "${sourceDir}/build/${presetName}",
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
     },
     {
       "name": "release-msvc",
       "displayName": "Release (MSVC)",
       "description": "Release build using MSVC",
-      "inherits": ["release", "base-vcpkg"],
+      "inherits": [
+        "release",
+        "base-vcpkg"
+      ],
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
-        "CMAKE_UTILS_COMPILER": "MSVC",
-        "CMAKE_UTILS_LINKER": "AUTO",
         "ASCIICHAT_ENFORCE_STATIC_RELEASE": "ON",
         "USE_MUSL": "OFF"
       },
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -295,7 +303,7 @@
     {
       "name": "tests",
       "displayName": "Tests (Debug)",
-      "description": "Debug build with native tests enabled for unit and integration checks",
+      "description": "Debug build with native tests enabled; use with the tests build preset and unit, integration, benchmark, or all test presets",
       "inherits": "base-debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -325,16 +333,6 @@
       }
     },
     {
-      "name": "github-benchmarks",
-      "inherits": "github",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "BUILD_SHARED_LIBS": "OFF",
-        "ASCIICHAT_ENABLE_COVERAGE": "OFF",
-        "ASCIICHAT_ENABLE_SANITIZERS": "OFF"
-      }
-    },
-    {
       "name": "docker",
       "displayName": "Docker",
       "description": "Container-oriented Debug configuration with tests enabled and C++20 selected for WebRTC AEC3 compatibility",
@@ -351,7 +349,10 @@
       "name": "windows-debug",
       "displayName": "Windows Debug (vcpkg)",
       "description": "Windows-only sanitized Debug build using vcpkg dependencies and a per-preset build directory",
-      "inherits": ["base-debug", "base-vcpkg"],
+      "inherits": [
+        "base-debug",
+        "base-vcpkg"
+      ],
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -377,7 +378,10 @@
       "name": "windows-release",
       "displayName": "Windows Release (vcpkg)",
       "description": "Windows-only optimized release build using static vcpkg libraries; defaults to x64-windows-static and supports triplet overrides",
-      "inherits": ["base-release", "base-vcpkg"],
+      "inherits": [
+        "base-release",
+        "base-vcpkg"
+      ],
       "cacheVariables": {
         "VCPKG_TARGET_TRIPLET": "x64-windows-static"
       },
@@ -426,6 +430,72 @@
       "cacheVariables": {
         "BUILD_SHARED_LIBS": "OFF"
       }
+    },
+    {
+      "name": "base-ios",
+      "hidden": true,
+      "description": "Shared iOS cross-compile settings (CLI and WASM disabled unless BUILD_CLI=ON / BUILD_WASM=ON)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchains/iOS.cmake",
+        "BUILD_CLI": "OFF",
+        "BUILD_WASM": "OFF",
+        "BUILD_TESTS": "OFF",
+        "BUILD_SHARED_LIBS": "OFF",
+        "CMAKE_DISABLE_PRECOMPILE_HEADERS": "ON",
+        "CMAKE_C_CLANG_TIDY": "",
+        "CMAKE_CXX_CLANG_TIDY": ""
+      }
+    },
+    {
+      "name": "ios-simulator",
+      "displayName": "iOS Simulator",
+      "description": "iOS Simulator Debug build with sanitizers (x86_64 on Intel Macs, arm64 on Apple Silicon)",
+      "inherits": "base-ios",
+      "binaryDir": "${sourceDir}/build/ios-simulator",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_IOS": "OFF",
+        "BUILD_IOS_SIM": "ON"
+      }
+    },
+    {
+      "name": "ios-debug",
+      "displayName": "iOS Debug",
+      "description": "iOS device Debug build with sanitizers (arm64)",
+      "inherits": "base-ios",
+      "binaryDir": "${sourceDir}/build/ios-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_IOS": "ON",
+        "BUILD_IOS_SIM": "OFF"
+      }
+    },
+    {
+      "name": "ios-dev",
+      "displayName": "iOS Dev",
+      "description": "iOS device Dev build with debug symbols and no sanitizers (arm64)",
+      "inherits": "base-ios",
+      "binaryDir": "${sourceDir}/build/ios-dev",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Dev",
+        "ASCIICHAT_ENABLE_SANITIZERS": "OFF",
+        "BUILD_IOS": "ON",
+        "BUILD_IOS_SIM": "OFF"
+      }
+    },
+    {
+      "name": "ios-release",
+      "displayName": "iOS Release",
+      "description": "iOS device Release build without sanitizers (arm64)",
+      "inherits": "base-ios",
+      "binaryDir": "${sourceDir}/build/ios-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ASCIICHAT_ENABLE_SANITIZERS": "OFF",
+        "BUILD_IOS": "ON",
+        "BUILD_IOS_SIM": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -434,15 +504,45 @@
       "description": "Build the recommended sanitized Debug configuration",
       "configurePreset": "default"
     },
-    { "name": "default-clang", "configurePreset": "default-clang" },
-    { "name": "default-gcc", "configurePreset": "default-gcc" },
-    { "name": "default-msvc", "configurePreset": "default-msvc", "configuration": "Debug" },
-    { "name": "dev-clang", "configurePreset": "dev-clang" },
-    { "name": "dev-gcc", "configurePreset": "dev-gcc" },
-    { "name": "dev-msvc", "configurePreset": "dev-msvc", "configuration": "Debug" },
-    { "name": "release-clang", "configurePreset": "release-clang" },
-    { "name": "release-gcc", "configurePreset": "release-gcc" },
-    { "name": "release-msvc", "configurePreset": "release-msvc", "configuration": "Release" },
+    {
+      "name": "default-clang",
+      "configurePreset": "default-clang"
+    },
+    {
+      "name": "default-gcc",
+      "configurePreset": "default-gcc"
+    },
+    {
+      "name": "default-msvc",
+      "configurePreset": "default-msvc",
+      "configuration": "Debug"
+    },
+    {
+      "name": "dev-clang",
+      "configurePreset": "dev-clang"
+    },
+    {
+      "name": "dev-gcc",
+      "configurePreset": "dev-gcc"
+    },
+    {
+      "name": "dev-msvc",
+      "configurePreset": "dev-msvc",
+      "configuration": "Debug"
+    },
+    {
+      "name": "release-clang",
+      "configurePreset": "release-clang"
+    },
+    {
+      "name": "release-gcc",
+      "configurePreset": "release-gcc"
+    },
+    {
+      "name": "release-msvc",
+      "configurePreset": "release-msvc",
+      "configuration": "Release"
+    },
     {
       "name": "debug",
       "description": "Build the sanitized Debug configuration",
@@ -477,7 +577,9 @@
       "name": "windows-unity",
       "description": "Build the Windows unity-compilation application target",
       "configurePreset": "windows-unity",
-      "targets": ["ascii-chat"]
+      "targets": [
+        "ascii-chat"
+      ]
     },
     {
       "name": "relwithdebinfo",
@@ -498,7 +600,9 @@
       "name": "tests",
       "description": "Build the Debug configuration and native test targets",
       "configurePreset": "tests",
-      "targets": ["tests"]
+      "targets": [
+        "tests"
+      ]
     },
     {
       "name": "github",
@@ -529,6 +633,38 @@
       "name": "static",
       "description": "Build the static-library release configuration",
       "configurePreset": "static"
+    },
+    {
+      "name": "ios-simulator",
+      "description": "Build the iOS Simulator app bundle (ascii-chat.app)",
+      "configurePreset": "ios-simulator",
+      "targets": [
+        "ascii-chat-ios-app"
+      ]
+    },
+    {
+      "name": "ios-debug",
+      "description": "Build the sanitized iOS device Debug app bundle (ascii-chat.app)",
+      "configurePreset": "ios-debug",
+      "targets": [
+        "ascii-chat-ios-app"
+      ]
+    },
+    {
+      "name": "ios-dev",
+      "description": "Build the unsanitized iOS device Dev app bundle (ascii-chat.app)",
+      "configurePreset": "ios-dev",
+      "targets": [
+        "ascii-chat-ios-app"
+      ]
+    },
+    {
+      "name": "ios-release",
+      "description": "Build the iOS device Release app bundle (ascii-chat.app)",
+      "configurePreset": "ios-release",
+      "targets": [
+        "ascii-chat-ios-app"
+      ]
     }
   ],
   "testPresets": [
@@ -568,6 +704,18 @@
       }
     },
     {
+      "name": "benchmarks",
+      "displayName": "Benchmark Tests",
+      "description": "Run only tests labeled benchmarks against the tests Debug configuration",
+      "configurePreset": "tests",
+      "inherits": "base-test",
+      "filter": {
+        "include": {
+          "label": "^benchmarks$"
+        }
+      }
+    },
+    {
       "name": "github-unit",
       "displayName": "Unit Tests (GitHub CI)",
       "description": "Run only unit-labeled tests using the GitHub Actions CI configuration",
@@ -588,6 +736,18 @@
       "filter": {
         "include": {
           "label": "^integration$"
+        }
+      }
+    },
+    {
+      "name": "github-benchmarks",
+      "displayName": "Benchmark Tests (GitHub CI)",
+      "description": "Run only benchmark-labeled tests using the GitHub Actions CI configuration",
+      "configurePreset": "github",
+      "inherits": "base-test",
+      "filter": {
+        "include": {
+          "label": "^benchmarks$"
         }
       }
     },

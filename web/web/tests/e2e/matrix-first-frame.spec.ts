@@ -2,15 +2,15 @@ import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { expectMeaningful60Fps } from "./server-fixture";
 
-const mirrorModuleUrl = `/@fs/${
-  fileURLToPath(
-    new URL("../../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
-  )
-    .replaceAll("\\", "/")
-    .replace(/^\/+/, "")
-}`;
+const mirrorModuleUrl = `/@fs/${fileURLToPath(
+  new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+)
+  .replaceAll("\\", "/")
+  .replace(/^\/+/, "")}`;
 
-test("Mirror loads and remains interactive across reloads", async ({ page }) => {
+test("Mirror loads and remains interactive across reloads", async ({
+  page,
+}) => {
   await page.goto("/mirror", { waitUntil: "domcontentloaded" });
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt > 0) await page.reload({ waitUntil: "domcontentloaded" });
@@ -19,7 +19,7 @@ test("Mirror loads and remains interactive across reloads", async ({ page }) => 
         page.evaluate(
           async (url) => Boolean((await import(url)).getMirrorModule()),
           mirrorModuleUrl,
-        )
+        ),
       )
       .toBe(true);
     await expect(
@@ -27,11 +27,11 @@ test("Mirror loads and remains interactive across reloads", async ({ page }) => 
     ).toBeEnabled();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(
-      page.getByRole("switch", { name: "Animation", exact: true }),
+      page.getByRole("button", { name: "Animation", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(
-      page.getByRole("switch", { name: "Animation", exact: true }),
+      page.getByRole("button", { name: "Animation", exact: true }),
     ).toBeHidden();
   }
 });
@@ -63,7 +63,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
     };
     Object.assign(window, { matrixFrameProbe: probe });
     const putImageData = CanvasRenderingContext2D.prototype.putImageData;
-    CanvasRenderingContext2D.prototype.putImageData = function(
+    CanvasRenderingContext2D.prototype.putImageData = function (
       image: ImageData,
       x: number,
       y: number,
@@ -76,8 +76,8 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
           if (image.data[i + 3]! === 0) continue;
           // Matrix permits pale heads while every shade stays green-dominant.
           if (
-            image.data[i]! > image.data[i + 1]! + 3
-            || image.data[i + 2]! > image.data[i + 1]! + 3
+            image.data[i]! > image.data[i + 1]! + 3 ||
+            image.data[i + 2]! > image.data[i + 1]! + 3
           ) {
             colored = true;
           }
@@ -94,8 +94,8 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
       "click",
       (event) => {
         if (
-          (event.target as Element).closest("button")?.getAttribute("aria-label") === "Animation"
-          && (event.target as Element).closest("button")?.getAttribute("aria-checked") === "false"
+          (event.target as Element).closest("button")?.textContent ===
+          "Animation"
         ) {
           Object.assign(probe, {
             active: true,
@@ -126,7 +126,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
     await expectMeaningful60Fps(page, "mirror", 1_000);
   };
   for (let attempt = 0; attempt < 2; attempt++) {
-    await page.getByRole("switch", { name: "Animation", exact: true }).click();
+    await page.getByRole("button", { name: "Animation", exact: true }).click();
     await assertMatrixFrames();
     for (const width of [1100, 1280]) {
       const previousWidth = await page
@@ -141,7 +141,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
         .poll(() =>
           page
             .locator("canvas.ascii-canvas")
-            .evaluate((canvas: HTMLCanvasElement) => canvas.width)
+            .evaluate((canvas: HTMLCanvasElement) => canvas.width),
         )
         .not.toBe(previousWidth);
       await assertMatrixFrames();
@@ -153,7 +153,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
       window.matrixFrameProbe.active = false;
     });
     await page
-      .getByRole("switch", { name: "Animation", exact: true })
+      .getByRole("button", { name: "🟢 Animation", exact: true })
       .click();
     // Ensure the non-Matrix converter has run before enabling again.
     await expect
@@ -168,7 +168,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
           return pixels.some(
             (value, i) => (i % 4 === 0 || i % 4 === 2) && value > 12,
           );
-        })
+        }),
       )
       .toBe(true);
   }

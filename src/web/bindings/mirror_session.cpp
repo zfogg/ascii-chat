@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include "../common/opts.h"
 #include <emscripten/bind.h>
 extern "C" {
@@ -64,5 +54,3 @@ EMSCRIPTEN_BINDINGS(ascii_chat_mirror_session) {
       .function("resetRender", &MirrorSessionBinding::resetRender)
       .function("close", &MirrorSessionBinding::close);
 }
-
-/** @} */

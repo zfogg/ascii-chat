@@ -137,8 +137,8 @@ if(PLATFORM_IOS)
         "CC=${CMAKE_C_COMPILER}"
         "CFLAGS=-isysroot ${_ios_sdk_path}${_ios_arch_flags} ${_ios_deploy_flag}"
         "LDFLAGS=-isysroot ${_ios_sdk_path}${_ios_arch_flags} ${_ios_deploy_flag}"
-      BUILD_COMMAND make -j
-      INSTALL_COMMAND make install
+      BUILD_COMMAND make -j SUBDIRS=src
+      INSTALL_COMMAND make install SUBDIRS=src
       BUILD_BYPRODUCTS "${LIBASSUAN_PREFIX}/lib/libassuan.a"
       LOG_DOWNLOAD TRUE
       LOG_CONFIGURE TRUE

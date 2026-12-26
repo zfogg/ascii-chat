@@ -41,18 +41,9 @@ static void create_pattern(bool resize) {
   REQUIRE(session_capture_is_valid(capture));
 }
 
-namespace {
-struct RestoredFixture_session_test_capture_lifecycle_cpp {
-  RestoredFixture_session_test_capture_lifecycle_cpp() { setup(); }
-  ~RestoredFixture_session_test_capture_lifecycle_cpp() { teardown(); }
-};
-} // namespace
-
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_lifecycle_cpp,
-    "session_capture_lifecycle/"
-    "acquired_frames_advance_serial_but_transmission_copies_do_not",
-    "[session_capture_lifecycle] [unit]") {
+TEST_CASE("session_capture_lifecycle/"
+          "acquired_frames_advance_serial_but_transmission_copies_do_not",
+          "[session_capture_lifecycle] [unit]") {
   create_pattern(false);
   REQUIRE((session_capture_get_target_fps(capture)) == (120));
   REQUIRE((session_capture_get_current_fps(capture)) == (0));
@@ -77,12 +68,10 @@ TEST_CASE_METHOD(
   image_destroy(copy);
 }
 
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_lifecycle_cpp,
-    "session_capture_lifecycle/"
-    "transmission_workspace_reuses_storage_accepts_alias_and_resizes_to_"
-    "network_budget",
-    "[session_capture_lifecycle] [unit]") {
+TEST_CASE("session_capture_lifecycle/"
+          "transmission_workspace_reuses_storage_accepts_alias_and_resizes_to_"
+          "network_budget",
+          "[session_capture_lifecycle] [unit]") {
   create_pattern(true);
   image_t *frame = image_new(640, 360), *output = NULL;
   REQUIRE((frame) != nullptr);
@@ -110,8 +99,7 @@ TEST_CASE_METHOD(
   image_destroy(frame);
 }
 
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_lifecycle_cpp,
+TEST_CASE(
     "session_capture_lifecycle/"
     "microphone_fallback_borrows_context_and_preserves_exact_captured_samples",
     "[session_capture_lifecycle] [unit]") {
@@ -143,8 +131,7 @@ static bool cancel(void *context) {
   ++*(unsigned *)context;
   return true;
 }
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_lifecycle_cpp,
+TEST_CASE(
     "session_capture_lifecycle/"
     "cancelled_creation_and_empty_network_capture_do_not_open_local_sources",
     "[session_capture_lifecycle] [unit]") {
@@ -167,8 +154,7 @@ TEST_CASE_METHOD(
   REQUIRE(!(session_capture_cancel_open(capture)));
 }
 
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_lifecycle_cpp,
+TEST_CASE(
     "session_capture_lifecycle/"
     "paused_file_redraw_retains_frame_without_counting_another_acquisition",
     "[session_capture_lifecycle] [unit]") {

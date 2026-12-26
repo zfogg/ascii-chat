@@ -8,14 +8,14 @@ set(ASCIICHAT_MUSL_TARGET_FLAG "--target=${MUSL_TARGET}"
 # Used by the toolchain and source dependencies after runtime/header staging.
 function(asciichat_musl_compile_flags c_flags cxx_flags)
   set(_asciichat_alpine_libcxx_include "${ALPINE_LIBCXX_INCLUDE_DIR}")
-  if(NOT _asciichat_alpine_libcxx_include AND DEPENDENCY_CACHE_SRC_DIR)
+  if(NOT _asciichat_alpine_libcxx_include AND ASCIICHAT_DEPS_CACHE_DIR)
     set(_asciichat_alpine_libcxx_include
-        "${DEPENDENCY_CACHE_SRC_DIR}/libcxx/usr/include/c++/v1")
+        "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libcxx/usr/include/c++/v1")
   endif()
   set(_asciichat_kernel_headers_dir "${KERNEL_HEADERS_DIR}")
-  if(NOT _asciichat_kernel_headers_dir AND DEPENDENCY_CACHE_SRC_DIR)
+  if(NOT _asciichat_kernel_headers_dir AND ASCIICHAT_DEPS_CACHE_DIR)
     set(_asciichat_kernel_headers_dir
-        "${DEPENDENCY_CACHE_SRC_DIR}/linux-headers")
+        "${ASCIICHAT_DEPS_CACHE_DIR}/musl/kernel-headers")
   endif()
   set(_c "-fno-lto -ftls-model=global-dynamic -fPIC")
   set(_asciichat_gcc_toolchain FALSE)
@@ -35,9 +35,9 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
   endif()
   if(_asciichat_gcc_toolchain)
     string(
-      APPEND _c " -nostdinc -isystem \"${MUSL_INCLUDE_DIR}\""
-      " -isystem \"${MUSL_GCC_BUILTIN_INCLUDE_DIR}\""
-      " -isystem \"${MUSL_GCC_FIXED_INCLUDE_DIR}\"")
+      APPEND _c " -nostdinc -isystem ${MUSL_INCLUDE_DIR}"
+      " -isystem ${MUSL_GCC_BUILTIN_INCLUDE_DIR}"
+      " -isystem ${MUSL_GCC_FIXED_INCLUDE_DIR}")
   else()
     execute_process(
       COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir
@@ -49,11 +49,11 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
     endif()
     string(
       APPEND _c
-      " -nostdlibinc -isystem \"${_asciichat_clang_resource_dir}/include\" -isystem \"${MUSL_INCLUDE_DIR}\""
+      " -nostdlibinc -isystem ${_asciichat_clang_resource_dir}/include -isystem ${MUSL_INCLUDE_DIR}"
     )
   endif()
   if(_asciichat_kernel_headers_dir)
-    string(APPEND _c " -isystem \"${_asciichat_kernel_headers_dir}\"")
+    string(APPEND _c " -isystem ${_asciichat_kernel_headers_dir}")
   endif()
   # C++ must retain the compiler's standard-library include directories. For
   # GCC, -nostdinc would hide libstdc++ headers such as <string>; only the C
@@ -66,22 +66,22 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
   if(_asciichat_gcc_toolchain)
     string(
       APPEND _cxx " -nostdinc -nostdinc++"
-      " -isystem \"${MUSL_GCC_BUILTIN_INCLUDE_DIR}\""
-      " -isystem \"${MUSL_GCC_FIXED_INCLUDE_DIR}\"")
+      " -isystem ${MUSL_GCC_BUILTIN_INCLUDE_DIR}"
+      " -isystem ${MUSL_GCC_FIXED_INCLUDE_DIR}")
     if(MUSL_LIBSTDCPP_INCLUDE_DIR AND MUSL_LIBSTDCPP_TARGET_INCLUDE_DIR)
       string(
         APPEND _cxx
-        " -isystem \"${MUSL_LIBSTDCPP_INCLUDE_DIR}\" -isystem \"${MUSL_LIBSTDCPP_TARGET_INCLUDE_DIR}\""
+        " -isystem ${MUSL_LIBSTDCPP_INCLUDE_DIR} -isystem ${MUSL_LIBSTDCPP_TARGET_INCLUDE_DIR}"
       )
     endif()
-    string(APPEND _cxx " -isystem \"${MUSL_INCLUDE_DIR}\"")
+    string(APPEND _cxx " -isystem ${MUSL_INCLUDE_DIR}")
   else()
     # Clang otherwise appends the host multiarch C headers after the
     # target triple's search path.  Keep libc++ headers enabled while
     # making musl the only C-library header provider.
   endif()
   if(_asciichat_kernel_headers_dir)
-    string(APPEND _cxx " -isystem \"${_asciichat_kernel_headers_dir}\"")
+    string(APPEND _cxx " -isystem ${_asciichat_kernel_headers_dir}")
   endif()
   # Some third-party C++ targets inherit the musl flags while selecting a
   # non-libc++ standard library; Clang then reports -stdlib as unused.
@@ -93,8 +93,7 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
   if(_asciichat_alpine_libcxx_include AND NOT _asciichat_gcc_toolchain)
     string(
       APPEND _cxx
-      " -isystem \"${_asciichat_alpine_libcxx_include}\" -D_LIBCPP_HAS_MUSL_LIBC=1"
-    )
+      " -isystem ${_asciichat_alpine_libcxx_include} -D_LIBCPP_HAS_MUSL_LIBC=1")
   else()
     # The musl platform setup supplies the Alpine libc++ headers after
     # the toolchain initializes. Never seed a musl command with the host
@@ -106,8 +105,8 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
     # Clang's resource headers include a stddef.h of their own.  Keep
     # libc++'s wrapper ahead of that directory so include_next reaches
     # the musl wrapper and defines nullptr_t correctly.
-    string(APPEND _cxx " -isystem \"${_asciichat_clang_resource_dir}/include\"")
-    string(APPEND _cxx " -isystem \"${MUSL_INCLUDE_DIR}\"")
+    string(APPEND _cxx " -isystem ${_asciichat_clang_resource_dir}/include")
+    string(APPEND _cxx " -isystem ${MUSL_INCLUDE_DIR}")
   endif()
   # Clang diagnoses precedence and duplicate-platform-macro patterns in the
   # external musl headers; keep these diagnostics out of project output.

@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup wasm_platform
+ * @file platform/wasm/filesystem.c
  * @brief Filesystem abstraction for WASM
- */
-
-/**
- * @weakgroup wasm_platform
- * @{
+ * @ingroup platform
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -115,5 +110,3 @@ int platform_get_data_dir_candidates(const char *install_prefix,
   list_out->count = 0;
   return ASCIICHAT_OK;
 }
-
-/** @} */

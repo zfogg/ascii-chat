@@ -85,8 +85,7 @@ TEST_CASE_METHOD(
   const char *names[] = {"Open (Public IP)", "Full Cone", "Restricted Cone",
                          "Port Restricted", "Symmetric"};
   for (unsigned i = 0; i < 5; ++i)
-    REQUIRE(std::strcmp((nat_type_to_string(static_cast<acip_nat_type_t>(i))),
-                        (names[i])) == 0);
+    REQUIRE(std::strcmp((nat_type_to_string(i)), (names[i])) == 0);
   REQUIRE(std::strcmp((nat_type_to_string((acip_nat_type_t)255)),
                       ("Unknown")) == 0);
 }
@@ -110,7 +109,7 @@ typedef struct {
   unsigned mode;
 } response_t;
 static void *stun_reply(void *data) {
-  response_t *response = static_cast<response_t *>(data);
+  response_t *response = data;
   uint8_t request[20], reply[40] = {1, 1};
   struct sockaddr_storage peer;
   socklen_t size = sizeof(peer);

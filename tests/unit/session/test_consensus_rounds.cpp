@@ -114,15 +114,7 @@ static void expect_hosts(const uint8_t *expected_host,
   REQUIRE(session_consensus_is_ready(consensus));
 }
 
-namespace {
-struct session_consensus_rounds_fixture {
-  session_consensus_rounds_fixture() { setup(); }
-  ~session_consensus_rounds_fixture() { teardown(); }
-};
-} // namespace
-
-TEST_CASE_METHOD(
-    session_consensus_rounds_fixture,
+TEST_CASE(
     "session_consensus_rounds/"
     "custom_election_receives_all_metrics_and_publishes_its_selected_hosts",
     "[session_consensus_rounds] [unit]") {
@@ -131,17 +123,15 @@ TEST_CASE_METHOD(
   REQUIRE((elections) == (1));
   expect_hosts(members[1], members[2]);
 }
-TEST_CASE_METHOD(session_consensus_rounds_fixture,
-                 "session_consensus_rounds/"
-                 "default_election_prefers_the_better_observed_network",
-                 "[session_consensus_rounds] [unit]") {
+TEST_CASE("session_consensus_rounds/"
+          "default_election_prefers_the_better_observed_network",
+          "[session_consensus_rounds] [unit]") {
   create(false);
   collect();
   expect_hosts(members[0], members[1]);
   REQUIRE((elections) == (0));
 }
-TEST_CASE_METHOD(
-    session_consensus_rounds_fixture,
+TEST_CASE(
     "session_consensus_rounds/invalid_custom_result_does_not_publish_a_host",
     "[session_consensus_rounds] [unit]") {
   create(true);
@@ -150,12 +140,10 @@ TEST_CASE_METHOD(
   REQUIRE((elections) == (1));
   REQUIRE(!(session_consensus_is_ready(consensus)));
 }
-TEST_CASE_METHOD(
-    session_consensus_rounds_fixture,
-    "session_consensus_rounds/"
-    "election_notification_propagates_callback_errors_and_retains_host_"
-    "identity",
-    "[session_consensus_rounds] [unit]") {
+TEST_CASE("session_consensus_rounds/"
+          "election_notification_propagates_callback_errors_and_retains_host_"
+          "identity",
+          "[session_consensus_rounds] [unit]") {
   create(false);
   reject_election = true;
   REQUIRE((session_consensus_on_election_result(
@@ -164,12 +152,10 @@ TEST_CASE_METHOD(
   REQUIRE((notifications) == (1));
   expect_hosts(members[1], members[2]);
 }
-TEST_CASE_METHOD(
-    session_consensus_rounds_fixture,
-    "session_consensus_rounds/"
-    "topology_replacement_rejects_missing_local_identity_without_losing_"
-    "the_old_ring",
-    "[session_consensus_rounds] [unit]") {
+TEST_CASE("session_consensus_rounds/"
+          "topology_replacement_rejects_missing_local_identity_without_losing_"
+          "the_old_ring",
+          "[session_consensus_rounds] [unit]") {
   create(true);
   uint8_t invalid[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE] = {{99}};
   REQUIRE((session_consensus_set_topology(consensus, invalid, 1)) !=
@@ -178,12 +164,10 @@ TEST_CASE_METHOD(
   collect();
   expect_hosts(members[1], members[2]);
 }
-TEST_CASE_METHOD(
-    session_consensus_rounds_fixture,
-    "session_consensus_rounds/"
-    "topology_change_during_collection_discards_old_metrics_and_accepts_"
-    "a_new_round",
-    "[session_consensus_rounds] [unit]") {
+TEST_CASE("session_consensus_rounds/"
+          "topology_change_during_collection_discards_old_metrics_and_accepts_"
+          "a_new_round",
+          "[session_consensus_rounds] [unit]") {
   create(true);
   REQUIRE((session_consensus_on_collection_start(
               consensus, 1, time_get_ns() + NS_PER_SEC_INT)) == (ASCIICHAT_OK));

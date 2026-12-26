@@ -72,7 +72,6 @@ PaError Pa_WriteStream(PaStream *stream, const void *buffer,
 /* These tests exercise webcam selection without requiring physical camera
  * access. */
 static int webcam_starts;
-#ifndef __APPLE__
 static rgb_pixel_t webcam_pixel = {0, 255, 0};
 static image_t webcam_frame = {.w = 1, .h = 1, .pixels = &webcam_pixel};
 
@@ -92,7 +91,6 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
 void webcam_cleanup_context(webcam_context_t *ctx) {
   REQUIRE((ctx) == ((webcam_context_t *)&webcam_frame));
 }
-#endif
 
 static audio_recording_t *recording;
 static const uint64_t epoch = 1000000000ULL;
@@ -110,19 +108,9 @@ static void teardown(void) {
   errno_clear();
   options_state_destroy();
 }
-
-namespace {
-struct recording_fixture {
-  recording_fixture() { setup(); }
-  ~recording_fixture() { teardown(); }
-};
-} // namespace
-
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/"
-    "mixes_local_media_microphone_and_remote_without_modifying_inputs",
-    "[recording] [unit]") {
+TEST_CASE("recording/"
+          "mixes_local_media_microphone_and_remote_without_modifying_inputs",
+          "[recording] [unit]") {
   const float mic[] = {0.2f, -0.2f};
   const float media[] = {0.3f, -0.3f};
   const float remote[] = {0.4f, -0.4f};
@@ -136,9 +124,8 @@ TEST_CASE_METHOD(
   REQUIRE((mic[0]) == Catch::Approx(0.2f));
 }
 
-TEST_CASE_METHOD(recording_fixture,
-                 "recording/clips_final_mix_and_rejects_nonfinite_samples",
-                 "[recording] [unit]") {
+TEST_CASE("recording/clips_final_mix_and_rejects_nonfinite_samples",
+          "[recording] [unit]") {
   const float a[] = {0.8f, -0.8f, NAN, INFINITY};
   float output[4];
   audio_recording_submit(AUDIO_RECORDING_MIC, a, 4, epoch);
@@ -150,8 +137,7 @@ TEST_CASE_METHOD(recording_fixture,
   REQUIRE((output[3]) == (0.0f));
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
+TEST_CASE(
     "recording/session_capture_does_not_encode_uninitialized_audio_when_empty",
     "[recording] [unit]") {
   session_audio_ctx_t *ctx = session_audio_create(false);
@@ -161,10 +147,8 @@ TEST_CASE_METHOD(
   session_audio_destroy(ctx);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/empty_input_is_temporary_and_partial_intervals_are_padded",
-    "[recording] [unit]") {
+TEST_CASE("recording/empty_input_is_temporary_and_partial_intervals_are_padded",
+          "[recording] [unit]") {
   float output[960];
   audio_recording_read(recording, output, 480);
   const float audio[] = {0.5f, 0.25f};
@@ -176,9 +160,8 @@ TEST_CASE_METHOD(
     REQUIRE((output[i]) == (0.0f));
 }
 
-TEST_CASE_METHOD(recording_fixture,
-                 "recording/callback_jitter_does_not_duplicate_or_skip_samples",
-                 "[recording] [unit]") {
+TEST_CASE("recording/callback_jitter_does_not_duplicate_or_skip_samples",
+          "[recording] [unit]") {
   const float audio[] = {0.5f, 0.25f};
   float output[4];
   audio_recording_submit(AUDIO_RECORDING_MEDIA, audio, 2, epoch);
@@ -190,10 +173,8 @@ TEST_CASE_METHOD(recording_fixture,
   REQUIRE((output[3]) == (0.25f));
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/subsequent_recording_has_no_old_timing_or_eof_state",
-    "[recording] [unit]") {
+TEST_CASE("recording/subsequent_recording_has_no_old_timing_or_eof_state",
+          "[recording] [unit]") {
   float output[1];
   const float audio[] = {0.5f};
   audio_recording_submit(AUDIO_RECORDING_MEDIA, audio, 1, epoch);
@@ -206,9 +187,8 @@ TEST_CASE_METHOD(
   REQUIRE((output[0]) == (0.5f));
 }
 
-TEST_CASE_METHOD(recording_fixture,
-                 "recording/playback_and_recording_are_independent_consumers",
-                 "[recording] [unit]") {
+TEST_CASE("recording/playback_and_recording_are_independent_consumers",
+          "[recording] [unit]") {
   audio_context_t ctx = {0};
   ctx.initialized = true;
   ctx.playback_buffer = audio_ring_buffer_create_for_capture();
@@ -241,10 +221,8 @@ static void create_audio_fixture(char *path, size_t size) {
   wav_writer_close(writer);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/file_source_can_be_read_destroyed_and_reopened_repeatedly",
-    "[recording] [unit]") {
+TEST_CASE("recording/file_source_can_be_read_destroyed_and_reopened_repeatedly",
+          "[recording] [unit]") {
   char path[1024];
   create_audio_fixture(path, sizeof(path));
   for (int iteration = 0; iteration < 8; iteration++) {
@@ -257,8 +235,7 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
+TEST_CASE(
     "recording/small_audio_blocks_preserve_every_decoded_sample_until_end",
     "[recording] [unit]") {
   char path[1024];
@@ -279,10 +256,8 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/small_audio_blocks_preserve_resampled_duration_and_tone",
-    "[recording] [unit]") {
+TEST_CASE("recording/small_audio_blocks_preserve_resampled_duration_and_tone",
+          "[recording] [unit]") {
   char path[1024];
   int fd = -1;
   REQUIRE((platform_create_temp_file(path, sizeof(path), "recording-resampled",
@@ -318,8 +293,7 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
+TEST_CASE(
     "recording/audio_only_file_selects_webcam_without_opening_it_during_probe",
     "[recording] [unit]") {
   webcam_starts = 0;
@@ -348,10 +322,8 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/audio_only_file_uses_test_pattern_without_opening_webcam",
-    "[recording] [unit]") {
+TEST_CASE("recording/audio_only_file_uses_test_pattern_without_opening_webcam",
+          "[recording] [unit]") {
   webcam_starts = 0;
   options_t options = *options_get();
   options.test_pattern = true;
@@ -396,8 +368,7 @@ static float recorded_energy_since(uint64_t started) {
   return energy;
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
+TEST_CASE(
     "recording/microphone_worker_copies_audio_without_draining_transmission",
     "[recording] [unit]") {
   audio_context_t ctx = {0};
@@ -429,8 +400,7 @@ TEST_CASE_METHOD(
   audio_destroy(&ctx);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
+TEST_CASE(
     "recording/file_audio_worker_feeds_transmission_playback_and_recording",
     "[recording] [unit]") {
   char path[1024];
@@ -460,10 +430,8 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/remote_audio_selection_retains_network_jitter_buffer",
-    "[recording] [unit]") {
+TEST_CASE("recording/remote_audio_selection_retains_network_jitter_buffer",
+          "[recording] [unit]") {
   char path[1024];
   create_audio_fixture(path, sizeof(path));
   media_source_t *source = media_source_create(MEDIA_SOURCE_FILE, path);
@@ -485,8 +453,7 @@ TEST_CASE_METHOD(
   REQUIRE(jitter_enabled);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
+TEST_CASE(
     "recording/media_audio_recording_runs_without_input_or_output_devices",
     "[recording] [unit]") {
   options_t options = *options_get();
@@ -520,8 +487,7 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
+TEST_CASE(
     "recording/session_audio_stops_worker_before_releasing_borrowed_media",
     "[recording] [unit]") {
   char path[1024];
@@ -546,10 +512,8 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/rendered_video_contains_mixed_audio_and_flushes_the_tail",
-    "[recording] [unit]") {
+TEST_CASE("recording/rendered_video_contains_mixed_audio_and_flushes_the_tail",
+          "[recording] [unit]") {
   char path[1024];
   int fd = -1;
   REQUIRE((platform_create_temp_file(path, sizeof(path), "recording-video",
@@ -598,11 +562,9 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/"
-    "both_source_mixes_microphone_and_file_in_the_same_outgoing_block",
-    "[recording] [unit]") {
+TEST_CASE("recording/"
+          "both_source_mixes_microphone_and_file_in_the_same_outgoing_block",
+          "[recording] [unit]") {
   options_t options = *options_get();
   options.audio_capture_source = AUDIO_CAPTURE_SOURCE_BOTH;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
@@ -632,7 +594,7 @@ TEST_CASE_METHOD(
     mean += outgoing[i];
     variation += (outgoing[i] - 0.2f) * (outgoing[i] - 0.2f);
   }
-  REQUIRE((mean / (960 * AUDIO_CHANNELS)) == Catch::Approx(0.2f).margin(0.01f));
+  REQUIRE((mean / (960 * AUDIO_CHANNELS)) == Catch::Approx(0.2f));
   REQUIRE((variation) > (10.0f));
   audio_stop_duplex(&ctx);
   audio_destroy(&ctx);
@@ -640,13 +602,14 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(recording_fixture,
-                 "recording/file_snapshot_ignores_capture_startup_delay",
-                 "[recording] [unit]") {
+TEST_CASE("recording/file_snapshot_ignores_capture_startup_delay",
+          "[recording] [unit]") {
   options_t options = *options_get();
   options.snapshot_mode = true;
   options.snapshot_delay = 3;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
+  extern uint64_t g_snapshot_actual_duration_ms;
+  extern uint64_t g_snapshot_last_capture_elapsed_ns;
   g_snapshot_actual_duration_ms = 5700;
   g_snapshot_last_capture_elapsed_ns = 2900000000ULL;
   char path[1024];
@@ -666,19 +629,16 @@ TEST_CASE_METHOD(recording_fixture,
   REQUIRE((render_file_destroy(render)) == (ASCIICHAT_OK));
   ffmpeg_decoder_t *decoder = ffmpeg_decoder_create(path);
   REQUIRE((decoder) != nullptr);
-  REQUIRE((ffmpeg_decoder_get_duration(decoder)) ==
-          Catch::Approx(3.0).margin(0.03));
+  REQUIRE((ffmpeg_decoder_get_duration(decoder)) == Catch::Approx(3.0));
   ffmpeg_decoder_destroy(decoder);
   platform_delete_temp_file(path);
   g_snapshot_actual_duration_ms = 0;
   g_snapshot_last_capture_elapsed_ns = 0;
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/"
-    "live_recording_uses_elapsed_time_instead_of_received_frame_count",
-    "[recording] [unit]") {
+TEST_CASE("recording/"
+          "live_recording_uses_elapsed_time_instead_of_received_frame_count",
+          "[recording] [unit]") {
   char path[1024];
   int fd = -1;
   REQUIRE((platform_create_temp_file(path, sizeof(path), "recording-live",
@@ -700,8 +660,7 @@ TEST_CASE_METHOD(
   REQUIRE((render_file_destroy(render)) == (ASCIICHAT_OK));
   ffmpeg_decoder_t *decoder = ffmpeg_decoder_create(path);
   REQUIRE((decoder) != nullptr);
-  REQUIRE((ffmpeg_decoder_get_duration(decoder)) ==
-          Catch::Approx(1.1).margin(0.03));
+  REQUIRE((ffmpeg_decoder_get_duration(decoder)) == Catch::Approx(1.1));
   float samples[960];
   size_t total = 0, count;
   while ((count = ffmpeg_decoder_read_audio_samples(decoder, samples, 960)) > 0)
@@ -712,10 +671,8 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(
-    recording_fixture,
-    "recording/file_pause_gap_keeps_audio_and_video_timelines_aligned",
-    "[recording] [unit]") {
+TEST_CASE("recording/file_pause_gap_keeps_audio_and_video_timelines_aligned",
+          "[recording] [unit]") {
   char path[1024];
   int fd = -1;
   REQUIRE((platform_create_temp_file(path, sizeof(path), "recording-pause",
@@ -760,8 +717,7 @@ TEST_CASE_METHOD(
   REQUIRE((decoder) != nullptr);
   REQUIRE(ffmpeg_decoder_has_video(decoder));
   REQUIRE(ffmpeg_decoder_has_audio(decoder));
-  REQUIRE((ffmpeg_decoder_get_duration(decoder)) ==
-          Catch::Approx(3.1).margin(0.05));
+  REQUIRE((ffmpeg_decoder_get_duration(decoder)) == Catch::Approx(3.1));
 
   float samples[12000];
   size_t count;

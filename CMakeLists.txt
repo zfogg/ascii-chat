@@ -536,6 +536,9 @@ ascii_build_tooling_runtime()
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/PCH.cmake)
 
 add_subdirectory(${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src)
+if(PLATFORM_IOS)
+  add_subdirectory(${CMAKE_SOURCE_DIR}/src/ios ${CMAKE_BINARY_DIR}/src/ios)
+endif()
 # Defer transformation consumes the compile database during the build. Apply
 # project include/link settings before it captures commands for native sources;
 # the deferred pass below still covers targets declared later (notably tests).
@@ -562,6 +565,7 @@ foreach(
   ITEMS
   ffmpeg-musl
   ffmpeg-release
+  ffmpeg-ios
   openssl-musl
   rnp-build
   libssh-build
@@ -585,22 +589,24 @@ set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
 recast_targets(${_defer_targets})
 unset(RECAST_SOURCE_HOOK)
 enable_testing()
-add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
-set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+if(TARGET ascii-chat)
+  add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
+  set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+endif()
 ascii_panic_finalize()
 ascii_query_finalize()
 
 # =============================================================================
 # Optional Web Components
 # =============================================================================
-if(BUILD_WEB)
+if(BUILD_WASM)
   message(
-    STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WEB=ON)")
+    STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WASM=ON)")
   set(EMSCRIPTEN_TOOLCHAIN_FILE
       "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake")
 else()
   message(
-    STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WEB=OFF)")
+    STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WASM=OFF)")
 endif()
 
 # WASM build configuration
@@ -610,7 +616,7 @@ endif()
 # --build.
 # WASM is built separately because it requires a different compiler (emcc) than
 # the native project
-if(BUILD_WEB)
+if(BUILD_WASM)
   set(WASM_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/web")
   set(WASM_BUILD_DIR "${CMAKE_BINARY_DIR}/web")
   set(WASM_CONFIG_STAMP "${CMAKE_BINARY_DIR}/.wasm_configured")

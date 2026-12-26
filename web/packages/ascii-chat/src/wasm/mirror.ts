@@ -1,11 +1,11 @@
-import { CanvasRenderer } from "../index.js";
-import { resetRuntimeOptions, runtimeOptions } from "./common/runtimeOptions.js";
-import type { MainModule } from "./generated/mirror-bindings.js";
+import { CanvasRenderer } from "ascii-chat";
+import { resetRuntimeOptions, runtimeOptions } from "./common/runtimeOptions";
+import type { MainModule } from "./generated/mirror-bindings";
 // Shared TypeScript wrapper for Mirror WASM module
 // Provides type-safe interface to libasciichat mirror mode
 // Decoupled from Emscripten factory location — callers provide the factory.
 
-import { type AsciiChatOptions, ColorFilter, ColorMode, type Palette, RenderMode } from "../options.js";
+import { ColorFilter, ColorMode, type OptionValues, type Palette, RenderMode } from "@ascii-chat/shared/wasm/options";
 export type MirrorModule = MainModule & {
   canvas?: HTMLCanvasElement;
 };
@@ -59,7 +59,7 @@ export async function initMirrorWasm(
   options?: {
     locateFile?: (path: string) => string;
     mainScriptUrlOrBlob?: string;
-    initialOptions?: AsciiChatOptions;
+    initialOptions?: OptionValues;
     pthreadPoolSize?: number;
   },
 ): Promise<void> {

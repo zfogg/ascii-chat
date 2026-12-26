@@ -1,19 +1,8 @@
-/**
- * @file
- * @ingroup client_protocol
- */
-
-/**
- * @weakgroup client_protocol
- * @{
- */
-
 #include "connection_internal.h"
 
 /* Client mode adapter: worker startup, display/snapshot effects and
  * crypto/control callbacks. Media parsing and participant state live in
  * session/protocol. */
-#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/notice.h>
@@ -72,7 +61,6 @@ static void handle_ascii_frame_packet(client_connection_t *connection,
   ascii_frame_packet_t header = *frame_header;
   if (should_exit())
     return;
-  const bool first_frame = !connection->frame_first_frame_rendered;
 
   // FPS tracking for received ASCII frames using reusable tracker utility
 
@@ -159,7 +147,7 @@ static void handle_ascii_frame_packet(client_connection_t *connection,
   // IMPORTANT: We track if this is the first frame to ensure proper
   // initialization
 
-  if (first_frame) {
+  if (!connection->frame_first_frame_rendered) {
     // Always clear display and disable logging before rendering the first frame
     // This ensures clean ASCII display regardless of packet arrival order
     log_debug("First frame - clearing display and disabling terminal logging");
@@ -199,10 +187,6 @@ static void handle_ascii_frame_packet(client_connection_t *connection,
                   "CALLING_DISPLAY_RENDER: frame_data=%p len=%zu, calling "
                   "display_render_frame()",
                   frame_data, strlen(frame_data));
-  if (first_frame)
-    log_info(
-        "Call's first frame of ASCII art received from the network (%u bytes)",
-        header.original_size);
   display_render_frame(connection, frame_data);
   log_debug_every(US_PER_SEC_INT,
                   "DISPLAY_RENDER_RETURNED: frame was rendered");
@@ -291,7 +275,6 @@ static asciichat_error_t client_play_samples(const float *samples, size_t count,
                                              void *context) {
   if (GET_OPTION(audio_enabled))
     audio_process_received_samples(context, samples, (int)count);
-  app_caption_audio(samples, count);
   return ASCIICHAT_OK;
 }
 
@@ -749,5 +732,3 @@ static void acip_on_session_joined(const acip_session_joined_t *joined,
     log_debug("Direct TCP session - using existing connection");
   }
 }
-
-/** @} */

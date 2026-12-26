@@ -1,11 +1,6 @@
-/**
- * @weakgroup client_display
- * @{
- */
-
 #include "connection.h"
 /**
- * @file
+ * @file client/display.h
  * @ingroup client_display
  * @brief ascii-chat Client Display Management Interface
  *
@@ -29,10 +24,6 @@
 
 #include <libplatform/terminal.h>
 #include <stdbool.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 /* Forward declarations */
 typedef struct session_display_ctx session_display_ctx_t;
@@ -214,9 +205,3 @@ void display_poll_keyboard(client_connection_t *connection);
 void display_cleanup();
 
 extern tty_info_t g_tty_info;
-
-#ifdef __cplusplus
-}
-#endif
-
-/** @} */

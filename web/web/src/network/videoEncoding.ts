@@ -1,5 +1,9 @@
-import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "ascii-chat/video";
 import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265 } from "./packetBuilders";
+import {
+  type CompressedVideoEncoding,
+  type VideoChunk,
+  VideoUploadEncoder,
+} from "./VideoUploadEncoder";
 export type VideoEncoding = "auto" | CompressedVideoEncoding | "raw";
 
 /** Explicit HEVC requests must never silently fall back to raw pixels. */
@@ -26,23 +30,24 @@ export async function selectVideoEncoder(
   after?: CompressedVideoEncoding,
   hostCapabilities?: number,
 ): Promise<VideoUploadEncoder | null> {
-  const candidates: CompressedVideoEncoding[] = encoding === "auto"
-    ? after === "h264"
-      ? []
-      : after === "hevc"
-      ? ["h264"]
-      : ["hevc", "h264"]
-    : encoding === "raw"
-    ? []
-    : [encoding];
+  const candidates: CompressedVideoEncoding[] =
+    encoding === "auto"
+      ? after === "h264"
+        ? []
+        : after === "hevc"
+          ? ["h264"]
+          : ["hevc", "h264"]
+      : encoding === "raw"
+        ? []
+        : [encoding];
   for (const codec of candidates) {
     const bit = codec === "hevc" ? VIDEO_CODEC_CAP_H265 : VIDEO_CODEC_CAP_H264;
     if (hostCapabilities !== undefined && !(hostCapabilities & bit)) {
       if (encoding !== "auto") {
         throw new Error(
-          "The discovery host cannot receive "
-            + (codec === "hevc" ? "HEVC" : "H.264")
-            + " video.",
+          "The discovery host cannot receive " +
+            (codec === "hevc" ? "HEVC" : "H.264") +
+            " video.",
         );
       }
       continue;
@@ -56,10 +61,7 @@ export async function selectVideoEncoder(
       return encoder;
     } catch (error) {
       encoder.destroy();
-      if (encoding !== "auto") {
-        const message = error instanceof Error ? error.message : String(error);
-        throw new Error(`${message} Use ?codec=raw.`, { cause: error });
-      }
+      if (encoding !== "auto") throw error;
       console.info(
         `[Client] ${encoder.label} unavailable; trying next encoding`,
         error,

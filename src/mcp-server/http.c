@@ -1,12 +1,3 @@
-/**
- * @file
- * @ingroup mcp_server
- */
-
-/**
- * @weakgroup mcp_server
- * @{
- */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define MCP_SERVER_HTTP_ORIGIN_BUFFER_SIZE 2048
@@ -130,36 +121,27 @@ static void shared_http_request(http_request_t *request,
     }
     uv_file file = rc;
     rc = uv_fs_fstat(NULL, &fs, file, NULL);
-    uint64_t size = rc == 0 ? fs.statbuf.st_size : 0;
+    size_t size = rc == 0 ? (size_t)fs.statbuf.st_size : 0;
     uv_fs_req_cleanup(&fs);
-    if (!size || size > s->policy.max_output_bytes || size > INT64_MAX) {
+    if (!size || size > MCP_MAX_DOWNLOAD) {
       uv_fs_close(NULL, &fs, file, NULL);
       uv_fs_req_cleanup(&fs);
-      shared_http_finish(response, size ? 413 : 404);
+      shared_http_finish(response, size > MCP_MAX_DOWNLOAD ? 413 : 404);
       return;
     }
-    const unsigned block_size = 1024u * 1024u;
-    char *contents = SAFE_MALLOC(block_size, char *);
-    uint64_t offset = 0;
-    while (offset < size) {
-      unsigned count =
-          size - offset < block_size ? (unsigned)(size - offset) : block_size;
-      uv_buf_t buffer = uv_buf_init(contents, count);
-      rc = uv_fs_read(NULL, &fs, file, &buffer, 1, (int64_t)offset, NULL);
-      uv_fs_req_cleanup(&fs);
-      if (rc <= 0 ||
-          http_response_write(response, contents, (size_t)rc) != ASCIICHAT_OK)
-        break;
-      offset += (unsigned)rc;
-    }
-    SAFE_FREE(contents);
+    char *contents = SAFE_MALLOC(size, char *);
+    uv_buf_t buffer = uv_buf_init(contents, (unsigned)size);
+    rc = contents ? uv_fs_read(NULL, &fs, file, &buffer, 1, 0, NULL) : -1;
+    uv_fs_req_cleanup(&fs);
     uv_fs_close(NULL, &fs, file, NULL);
     uv_fs_req_cleanup(&fs);
-    if (offset != size) {
-      http_response_clear_body(response);
+    if (rc != (int)size ||
+        http_response_write(response, contents, size) != ASCIICHAT_OK) {
+      SAFE_FREE(contents);
       shared_http_finish(response, 500);
       return;
     }
+    SAFE_FREE(contents);
     const char *extension = strrchr(name, '.');
     if (http_response_set_header(
             response, "Content-Type",
@@ -289,10 +271,8 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
       .tls_key_password =
           s->policy.tls_password[0] ? s->policy.tls_password : NULL,
       .max_connections = s->policy.max_jobs * 4U,
-      .max_request_body_bytes = mcp_request_body_limit(&s->policy),
-      .max_response_body_bytes = s->policy.max_output_bytes > 1024u * 1024u
-                                     ? s->policy.max_output_bytes
-                                     : 1024u * 1024u,
+      .max_request_body_bytes = MCP_MAX_INPUT,
+      .max_response_body_bytes = MCP_MAX_DOWNLOAD,
       .on_request = shared_http_request,
       .on_wakeup = shared_http_wakeup,
       .user_data = s};
@@ -334,5 +314,3 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
   mcp_jobs_reap(s, true);
   return ASCIICHAT_OK;
 }
-
-/** @} */

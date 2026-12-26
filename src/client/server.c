@@ -3,7 +3,7 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file
+ * @file client/server.c
  * @ingroup client_connection
  * @brief 🌐 Client connection manager: TCP connection, reconnection with
  * exponential backoff, and thread-safe transmission
@@ -57,11 +57,6 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
  * @version 2.0
- */
-
-/**
- * @weakgroup client_connection
- * @{
  */
 
 #include <ascii-chat/tui/notice.h>
@@ -564,11 +559,6 @@ asciichat_error_t threaded_send_image_frame(client_connection_t *connection,
     return SET_ERRNO(ERROR_NETWORK, "Transport unavailable");
   }
 
-  // A zero-size target pauses uploads, including before the first target.
-  if (!(atomic_load_u64(&transport->video_upload_target) &
-        UINT64_C(0x7fffffff)))
-    return ASCIICHAT_OK;
-
   // Submit through the connection-owned outbound scheduler.
   asciichat_error_t result =
       acip_send_image_frame(transport, pixel_data, width, height, pixel_format);
@@ -608,14 +598,6 @@ asciichat_error_t threaded_send_image_frame_encoded(
   if (!pixel_data || width > UINT16_MAX || height > UINT16_MAX) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid video frame");
   }
-  acip_transport_t *transport = server_connection_get_transport(connection);
-  if (!transport || !server_connection_is_active(connection))
-    return SET_ERRNO(ERROR_NETWORK, "Transport unavailable");
-  // A zero-size target pauses uploads, including before the first target.
-  if (!(atomic_load_u64(&transport->video_upload_target) &
-        UINT64_C(0x7fffffff)))
-    return ASCIICHAT_OK;
-
   // The capture thread creates the selected encoder only when a frame is ready.
   if (!connection->video_encoder) {
     connection->video_encoder =
@@ -625,6 +607,9 @@ asciichat_error_t threaded_send_image_frame_encoded(
       return GET_ERRNO();
     }
   }
+  acip_transport_t *transport = server_connection_get_transport(connection);
+  if (!transport || !server_connection_is_active(connection))
+    return SET_ERRNO(ERROR_NETWORK, "Transport unavailable");
   asciichat_error_t result = acip_send_image_frame_encoded(
       transport, connection->video_encoder, codec, pixel_data, width, height,
       &connection->encoded_video_workspace, encoding_failed);
@@ -763,5 +748,3 @@ threaded_send_client_join_packet(client_connection_t *connection,
   }
   return send_result;
 }
-
-/** @} */

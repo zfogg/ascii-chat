@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { expectMeaningful60Fps, getRandomPort, NativeClientFixture, ServerFixture } from "./server-fixture";
+import {
+  expectMeaningful60Fps,
+  getRandomPort,
+  NativeClientFixture,
+  ServerFixture,
+} from "./server-fixture";
 
 const WEB_CLIENT_URL = "http://localhost:3000/client";
 
@@ -22,7 +27,9 @@ test.afterAll(async () => {
   await server.stop();
 });
 
-test("?test auto-connects, renders, sends synthetic video and audio", async ({ page }) => {
+test("?test auto-connects, renders, sends synthetic video and audio", async ({
+  page,
+}) => {
   test.setTimeout(45000);
 
   await page.goto(
@@ -47,7 +54,7 @@ test("?test auto-connects, renders, sends synthetic video and audio", async ({ p
         () =>
           (window as Window & { __clientFrameMetrics?: { rendered: number } })
             .__clientFrameMetrics?.rendered ?? 0,
-      )
+      ),
     )
     .toBeGreaterThan(10);
 
@@ -72,9 +79,9 @@ test("?test auto-connects, renders, sends synthetic video and audio", async ({ p
           for (let column = 0; column < canvas.width; column++) {
             const offset = (row * canvas.width + column) * 4;
             if (
-              pixels[offset]! > 8
-              || pixels[offset + 1]! > 8
-              || pixels[offset + 2]! > 8
+              pixels[offset]! > 8 ||
+              pixels[offset + 1]! > 8 ||
+              pixels[offset + 2]! > 8
             ) {
               lastPaintedRow = row;
               break;

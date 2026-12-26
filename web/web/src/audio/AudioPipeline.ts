@@ -1,6 +1,10 @@
+import {
+  createTestPatternAudioSource,
+  isTestMode,
+  type TestPatternAudioSource,
+} from "@ascii-chat/shared";
 import { applyAudioOutputDevice } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import { getMicrophoneLayout } from "@ascii-chat/shared/devices/microphoneLayout";
-import { createTestPatternAudioSource, isTestMode, type TestPatternAudioSource } from "ascii-chat/video";
 import { getMediaDevicePreferences } from "../utils/mediaDevicePreferences";
 import { AVState } from "../wasm/AVState";
 import { getClientModule, PacketType } from "../wasm/client";
@@ -148,7 +152,6 @@ export class AudioPipeline {
     }
   }
   private codec: OpusEncoder | null = null;
-  private remoteCaptionTap: ((samples: Float32Array, channels: number, rate: number) => void) | null = null;
   private playback: AudioWorkletNode | null = null;
   private playbackInit: Promise<void> | null = null;
   private playAt = 0;
@@ -211,7 +214,7 @@ export class AudioPipeline {
     const speakerId = getMediaDevicePreferences().speakerId;
     if (speakerId && speakerId !== "default") {
       await this.setSpeakerDevice(speakerId).catch((error: unknown) =>
-        console.warn("[Audio] Unable to select the saved speaker:", error)
+        console.warn("[Audio] Unable to select the saved speaker:", error),
       );
     }
     if (this.context.audioWorklet && !this.playbackInit) {
@@ -238,30 +241,11 @@ export class AudioPipeline {
     }
     await this.playbackInit;
     if (this.context !== playbackContext) return;
-    if (!this.options.localOnly) await this.initializeCodec();
-  }
-  private async initializeCodec(): Promise<void> {
-    if (this.codec) return;
-    const module = getClientModule();
-    if (!module) throw new Error("Connect before enabling audio");
-    const codec = new OpusEncoder({ sampleRate: 48000, channelCount: 2 });
-    this.codec = codec;
-    try {
-      await codec.init(module);
-    } catch (error) {
-      if (this.codec === codec) this.codec = null;
-      throw error;
-    }
-  }
-  async setRemoteCaptionTap(tap: AudioPipeline["remoteCaptionTap"]): Promise<void> {
-    this.remoteCaptionTap = tap;
-    if (tap) {
-      try {
-        await this.initializeCodec();
-      } catch (error) {
-        if (this.remoteCaptionTap === tap) this.remoteCaptionTap = null;
-        throw error;
-      }
+    if (!this.codec && !this.options.localOnly) {
+      const module = getClientModule();
+      if (!module) throw new Error("Connect before enabling audio");
+      this.codec = new OpusEncoder({ sampleRate: 48000, channelCount: 2 });
+      await this.codec.init(module);
     }
   }
   get captureActive(): boolean {
@@ -313,51 +297,51 @@ export class AudioPipeline {
     const requestedLayout = getMicrophoneLayout();
     const stream = isTestMode()
       ? (() => {
-        this.testPatternSource = createTestPatternAudioSource(this.context!);
-        return this.testPatternSource.stream;
-      })()
+          this.testPatternSource = createTestPatternAudioSource(this.context!);
+          return this.testPatternSource.stream;
+        })()
       : await (async () => {
-        const audio: MediaTrackConstraints = {
-          channelCount: {
-            ideal: Math.max(
-              1,
-              requestedLayout.firstChannel + requestedLayout.channels,
-            ),
-          },
-          sampleRate: 48000,
-          echoCancellation: true,
-          noiseSuppression: false,
-          autoGainControl: false,
-          ...(microphoneId ? { deviceId: { exact: microphoneId } } : {}),
-        };
-        try {
-          return await navigator.mediaDevices.getUserMedia({
-            audio,
-            video: false,
-          });
-        } catch (error) {
-          if (!microphoneId) throw error;
-          console.warn(
-            "[Audio] Saved microphone is unavailable; using browser default",
-            error,
-          );
-          return navigator.mediaDevices.getUserMedia({
-            audio: {
-              channelCount: {
-                ideal: Math.max(
-                  1,
-                  requestedLayout.firstChannel + requestedLayout.channels,
-                ),
-              },
-              sampleRate: 48000,
-              echoCancellation: true,
-              noiseSuppression: false,
-              autoGainControl: false,
+          const audio: MediaTrackConstraints = {
+            channelCount: {
+              ideal: Math.max(
+                1,
+                requestedLayout.firstChannel + requestedLayout.channels,
+              ),
             },
-            video: false,
-          });
-        }
-      })();
+            sampleRate: 48000,
+            echoCancellation: true,
+            noiseSuppression: false,
+            autoGainControl: false,
+            ...(microphoneId ? { deviceId: { exact: microphoneId } } : {}),
+          };
+          try {
+            return await navigator.mediaDevices.getUserMedia({
+              audio,
+              video: false,
+            });
+          } catch (error) {
+            if (!microphoneId) throw error;
+            console.warn(
+              "[Audio] Saved microphone is unavailable; using browser default",
+              error,
+            );
+            return navigator.mediaDevices.getUserMedia({
+              audio: {
+                channelCount: {
+                  ideal: Math.max(
+                    1,
+                    requestedLayout.firstChannel + requestedLayout.channels,
+                  ),
+                },
+                sampleRate: 48000,
+                echoCancellation: true,
+                noiseSuppression: false,
+                autoGainControl: false,
+              },
+              video: false,
+            });
+          }
+        })();
     if (!this.avState.current(generation) || !this.context) {
       stream.getTracks().forEach((track) => track.stop());
       this.testPatternSource?.stop();
@@ -367,8 +351,8 @@ export class AudioPipeline {
     const layoutChanged = () => {
       const current = getMicrophoneLayout();
       return (
-        current.firstChannel !== requestedLayout.firstChannel
-        || current.channels !== requestedLayout.channels
+        current.firstChannel !== requestedLayout.firstChannel ||
+        current.channels !== requestedLayout.channels
       );
     };
     if (!this.testPatternSource && layoutChanged()) {
@@ -465,8 +449,8 @@ export class AudioPipeline {
     this.displaySource?.disconnect();
     this.displaySource = null;
     this.displayStream = stream
-        ?.getAudioTracks()
-        .some((track) => track.readyState === "live")
+      ?.getAudioTracks()
+      .some((track) => track.readyState === "live")
       ? stream
       : null;
     if (!this.displayStream) {
@@ -480,9 +464,9 @@ export class AudioPipeline {
       this.releaseCaptureGraph();
       await this.ensureCaptureGraph();
       if (
-        generation !== this.displayGeneration
-        || this.closed
-        || !this.processor
+        generation !== this.displayGeneration ||
+        this.closed ||
+        !this.processor
       ) {
         return;
       }
@@ -499,9 +483,9 @@ export class AudioPipeline {
     this.releaseCaptureGraph();
     await this.ensureCaptureGraph();
     if (
-      generation !== this.displayGeneration
-      || this.closed
-      || !this.processor
+      generation !== this.displayGeneration ||
+      this.closed ||
+      !this.processor
     ) {
       return;
     }
@@ -513,10 +497,10 @@ export class AudioPipeline {
   }
   async replaceMicrophone(deviceId: string): Promise<void> {
     if (
-      !this.stream
-      || !this.processor
-      || !this.context
-      || this.testPatternSource
+      !this.stream ||
+      !this.processor ||
+      !this.context ||
+      this.testPatternSource
     ) {
       return;
     }
@@ -553,8 +537,8 @@ export class AudioPipeline {
           channelCount: {
             ideal: Math.max(
               1,
-              getMicrophoneLayout().firstChannel
-                + getMicrophoneLayout().channels,
+              getMicrophoneLayout().firstChannel +
+                getMicrophoneLayout().channels,
             ),
           },
           sampleRate: 48000,
@@ -566,10 +550,10 @@ export class AudioPipeline {
       });
     }
     if (
-      !this.avState.current(generation)
-      || requestGeneration !== this.microphoneChangeGeneration
-      || !this.processor
-      || !this.context
+      !this.avState.current(generation) ||
+      requestGeneration !== this.microphoneChangeGeneration ||
+      !this.processor ||
+      !this.context
     ) {
       nextStream.getTracks().forEach((track) => track.stop());
       return;
@@ -587,12 +571,12 @@ export class AudioPipeline {
       throw error;
     }
     if (
-      !this.avState.current(generation)
-      || requestGeneration !== this.microphoneChangeGeneration
-      || previousGeneration !== this.processorGeneration
-      || displayGeneration !== this.displayGeneration
-      || this.processor !== previousProcessor
-      || !this.context
+      !this.avState.current(generation) ||
+      requestGeneration !== this.microphoneChangeGeneration ||
+      previousGeneration !== this.processorGeneration ||
+      displayGeneration !== this.displayGeneration ||
+      this.processor !== previousProcessor ||
+      !this.context
     ) {
       nextProcessor.close();
       nextStream.getTracks().forEach((track) => track.stop());
@@ -637,8 +621,14 @@ export class AudioPipeline {
     await operation;
   }
   playPacket(type: number, payload: Uint8Array): void {
-    const monitoring = (this.playbackEnabled || this.recording) && this.context?.state === "running";
-    if ((!monitoring && !this.remoteCaptionTap) || !this.codec) return;
+    if (
+      (!this.playbackEnabled && !this.recording) ||
+      !this.context ||
+      !this.codec ||
+      this.context.state !== "running"
+    ) {
+      return;
+    }
     const view = new DataView(
       payload.buffer,
       payload.byteOffset,
@@ -650,11 +640,11 @@ export class AudioPipeline {
         duration = view.getUint32(4, false),
         count = view.getUint32(8, false);
       if (
-        sampleRate !== 48000
-        || duration < 1
-        || duration > 120
-        || count > 1000
-        || payload.length < 16 + count * 2
+        sampleRate !== 48000 ||
+        duration < 1 ||
+        duration > 120 ||
+        count > 1000 ||
+        payload.length < 16 + count * 2
       ) {
         throw new Error("Invalid Opus batch header");
       }
@@ -684,11 +674,11 @@ export class AudioPipeline {
         sampleRate = view.getUint32(8, true),
         channels = view.getUint32(12, true);
       if (
-        ![1, 2].includes(channels)
-        || sampleRate < 8000
-        || sampleRate > 192000
-        || count % channels
-        || 16 + count * 4 !== payload.length
+        ![1, 2].includes(channels) ||
+        sampleRate < 8000 ||
+        sampleRate > 192000 ||
+        count % channels ||
+        16 + count * 4 !== payload.length
       ) {
         throw new Error("Invalid PCM audio batch");
       }
@@ -704,9 +694,7 @@ export class AudioPipeline {
     sampleRate: number,
     channels: number,
   ): void {
-    this.remoteCaptionTap?.(samples, channels, sampleRate);
-    const context = this.context;
-    if ((!this.playbackEnabled && !this.recording) || context?.state !== "running") return;
+    const context = this.context!;
     this.options.onPlaybackSamples?.(monoSamples(samples, channels));
     if (this.playback && sampleRate === context.sampleRate) {
       this.playbackLevel = Math.sqrt(
@@ -769,7 +757,6 @@ export class AudioPipeline {
     });
   }
   close(): void {
-    this.remoteCaptionTap = null;
     this.stopRecording();
     this.closed = true;
     this.playbackEnabled = false;

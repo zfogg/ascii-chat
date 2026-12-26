@@ -1,11 +1,11 @@
-import { defaultBrowserSettings } from "ascii-chat/wasm";
-import type { AsciiChatSettingsState } from "../components";
+import { defaultBrowserSettings } from "@ascii-chat/shared/wasm";
+import type { BinarySettingsConfig } from "../components";
 
 export const DEFAULT_PALETTE_CHARS = defaultBrowserSettings.paletteChars;
 
 export const PALETTE_INPUT_DEBOUNCE_MS = 750;
 
-export const DEFAULT_SETTINGS: AsciiChatSettingsState = {
+export const DEFAULT_SETTINGS: BinarySettingsConfig = {
   width: 0,
   height: 0,
   targetFps: 60,
@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS: AsciiChatSettingsState = {
   renderMode: defaultBrowserSettings.renderMode,
 };
 
-export function getDefaultSettings(): AsciiChatSettingsState {
+export function getDefaultSettings(): BinarySettingsConfig {
   return {
     ...DEFAULT_SETTINGS,
   };

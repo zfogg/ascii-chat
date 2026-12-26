@@ -6,9 +6,12 @@
  * and are covered by E2E tests with Playwright.
  */
 
-import { ASCII_FRAME_MAX_BYTES } from "ascii-chat/network/AsciiFrameParser";
 import { describe, expect, it } from "vite-plus/test";
-import { ConnectionState, PacketType, validateReceivedFrame } from "../../src/wasm/client";
+import {
+  ConnectionState,
+  PacketType,
+  validateReceivedFrame,
+} from "../../src/wasm/client";
 
 describe("Client WASM Module Types", () => {
   describe("ConnectionState enum", () => {
@@ -82,11 +85,11 @@ describe("Received frame allocation boundary", () => {
           0,
           new Uint8Array(),
           size,
-        )
+        ),
       ).toThrow("Uncompressed frame size mismatch");
     },
   );
-  it.each([-1, 0, 1.5, NaN, Infinity, ASCII_FRAME_MAX_BYTES + 1])(
+  it.each([-1, 0, 1.5, NaN, Infinity, 16 * 1024 * 1024 + 1])(
     "rejects invalid decoded size %s before allocation",
     (size) => {
       expect(() =>
@@ -98,7 +101,7 @@ describe("Received frame allocation boundary", () => {
           2,
           new Uint8Array(),
           size,
-        )
+        ),
       ).toThrow("Received frame allocation exceeds byte budget");
     },
   );

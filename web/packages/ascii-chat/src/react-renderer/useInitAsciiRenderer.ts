@@ -1,9 +1,9 @@
 import { useLayoutEffect } from "react";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
-import { getMirrorModule, type MirrorModule } from "../wasm/mirror.js";
+import { getMirrorModule, type MirrorModule } from "../../wasm/mirror";
 
-import type { AsciiRendererBinding } from "../wasm/generated/mirror-bindings.js";
-import { browserRasterFontSize } from "./rasterConfig.js";
+import type { AsciiRendererBinding } from "../../wasm/generated/mirror-bindings";
+import { browserRasterFontSize } from "./rasterConfig";
 
 const rendererFontSelection = (matrix: boolean) => (matrix ? 2 : 1);
 type RendererConfig = { cols: number; rows: number; matrix: boolean };

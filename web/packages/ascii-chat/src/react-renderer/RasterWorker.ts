@@ -1,4 +1,4 @@
-import { type ClientLikeKind, getWasmSeed } from "../util/wasm.js";
+import { type ClientLikeKind, getWasmSeed } from "../../wasm/assetUrl";
 
 export interface RasterRequest {
   text: string;

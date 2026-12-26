@@ -16,6 +16,7 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
+#include <ascii-chat/options/default.h>
 #include <options/options.h>
 #include <stdbool.h>
 #include <stddef.h>

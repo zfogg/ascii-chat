@@ -4,7 +4,6 @@
 #include "server/protocol.h"
 #include "server/render.h"
 #include <ascii-chat/audio/opus.h>
-#include <ascii-chat/discovery/nouns.h>
 #include <ascii-chat/media/codecs.h>
 #include <ascii-chat/network/acip/server.h>
 #include <ascii-chat/options/rcu.h>
@@ -13,7 +12,6 @@
 #include <ascii-chat/video/h265/encoder.h>
 #include <ascii-chat/video/rgba/video_frame.h>
 #include <math.h>
-#include <stdio.h>
 #include <string.h>
 
 atomic_t g_should_exit;
@@ -67,18 +65,6 @@ static const acip_transport_methods_t methods = {.send = capture_send,
                                                  .get_type = get_type};
 static acip_transport_t transport = {.methods = &methods};
 
-static const char *const *test_client_ids;
-static size_t test_client_id_count, test_client_id_index;
-static int contract_generate_client_id(char *buffer, size_t size) {
-  if (!test_client_ids)
-    return generate_client_id(buffer, size);
-  const char *id = test_client_ids[test_client_id_index < test_client_id_count
-                                       ? test_client_id_index++
-                                       : test_client_id_count - 1];
-  int written = snprintf(buffer, size, "%s", id);
-  return written < 0 || (size_t)written >= size ? -1 : 0;
-}
-
 static unsigned allocation_failure;
 static video_frame_buffer_t *contract_video_buffer(const char *name) {
   return allocation_failure == 1 ? NULL : video_frame_buffer_create(name);
@@ -96,12 +82,10 @@ static asciichat_error_t contract_client_mutex(mutex_t *mutex,
     return ERROR_THREAD;
   return mutex_init(mutex, name);
 }
-#define generate_client_id contract_generate_client_id
 #define video_frame_buffer_create contract_video_buffer
 #define audio_ring_buffer_create_format contract_audio_buffer
 #define mutex_init contract_client_mutex
 #include "../../../src/server/client.c"
-#undef generate_client_id
 #undef video_frame_buffer_create
 #undef audio_ring_buffer_create_format
 #undef mutex_init
@@ -114,8 +98,6 @@ void network_server_client_test_setup(void) {
   REQUIRE((rwlock_init(&g_client_manager_rwlock, "client-registry-contract")) ==
           (ASCIICHAT_OK));
   g_client_manager_rwlock_initialized = true;
-  test_client_ids = NULL;
-  test_client_id_count = test_client_id_index = 0;
   transport_type = ACIP_TRANSPORT_WEBRTC;
   send_result = ASCIICHAT_OK;
 }
@@ -171,27 +153,6 @@ void server_client_test_admission_limit_lookup_and_removal_reuse_the_slot_withou
   REQUIRE((g_client_manager.client_count) == (3));
   REQUIRE((find_client_by_id(NULL)) == NULL);
   REQUIRE((find_client_by_id("")) == NULL);
-}
-void server_client_test_id_collisions_are_retried_before_registry_insertion(
-    void) {
-  static const char *const ids[] = {"cruiser", "cruiser", "arc"};
-  test_client_ids = ids;
-  test_client_id_count = 3;
-  client_info_t *first = admit();
-  client_info_t *second = admit();
-  REQUIRE(strcmp(first->client_id, "cruiser") == 0);
-  REQUIRE(strcmp(second->client_id, "arc") == 0);
-  REQUIRE(find_client_by_id("cruiser") == first);
-  REQUIRE(find_client_by_id("arc") == second);
-  static const char *const repeated[] = {"arc"};
-  test_client_ids = repeated;
-  test_client_id_count = 1;
-  test_client_id_index = 0;
-  REQUIRE(add_transport_client(&server, &transport, "127.0.0.1") == NULL);
-  REQUIRE(g_client_manager.client_count == 2);
-  REQUIRE(find_client_by_id("arc") == second);
-  REQUIRE(remove_client(&server, "cruiser") == 0);
-  REQUIRE(find_client_by_id("arc") == second);
 }
 void server_client_test_worker_readiness_sends_state_before_start_and_counts_active_publishers(
     void) {

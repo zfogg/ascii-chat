@@ -1,7 +1,6 @@
 """Windows live TCP/WebSocket/WebRTC FPS regression using pywinpty.
 
-Build the benchmark-tests target from the tests CMake configuration, then run:
-uv run --frozen python tests/integration/network_fps_windows.py --binary build/tests/benchmarks/bin/ascii-chat.exe --output build/network-fps
+Run: uv run --frozen python tests/integration/network_fps_windows.py --binary build/bin/ascii-chat.exe --output build/network-fps
 Requires: uv sync
 Measures the application's completed-presentation FPS overlay, with normal logging.
 """
@@ -192,8 +191,6 @@ def run(options, transport):
                     str(identity),
                     "--websocket-port",
                     str(acds_ws),
-                    "--database-password",
-                    "FixtureOnly!7ChaCha",
                     "--database",
                     str(output / "acds.db"),
                     "--status-screen=false",

@@ -9,10 +9,6 @@ add_library(project-includes INTERFACE)
 function(asciichat_apply_project_settings directory)
   get_property(_targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_target IN LISTS _targets)
-    get_target_property(_host_tool "${_target}" ASCIICHAT_HOST_TOOL)
-    if(_host_tool)
-      continue()
-    endif()
     get_target_property(_type "${_target}" TYPE)
     if(
       NOT _type MATCHES
@@ -94,5 +90,39 @@ function(asciichat_apply_project_settings directory)
 endfunction()
 
 function(asciichat_finalize_project_settings)
+  if(PLATFORM_IOS AND TARGET project-options)
+    get_target_property(_proj_compile_opts project-options
+                        INTERFACE_COMPILE_OPTIONS)
+    if(_proj_compile_opts)
+      set(_filtered_compile_opts "")
+      foreach(_opt IN LISTS _proj_compile_opts)
+        if(_opt MATCHES "COMPILE_LANGUAGE:Swift")
+          list(APPEND _filtered_compile_opts "${_opt}")
+        else()
+          list(APPEND _filtered_compile_opts
+               "$<$<NOT:$<COMPILE_LANGUAGE:Swift>>:${_opt}>")
+        endif()
+      endforeach()
+      set_target_properties(
+        project-options
+        PROPERTIES INTERFACE_COMPILE_OPTIONS "${_filtered_compile_opts}")
+    endif()
+    get_target_property(_proj_link_opts project-options
+                        INTERFACE_LINK_OPTIONS)
+    if(_proj_link_opts)
+      set(_filtered_link_opts "")
+      foreach(_opt IN LISTS _proj_link_opts)
+        if(_opt MATCHES "LINK_LANGUAGE:Swift")
+          list(APPEND _filtered_link_opts "${_opt}")
+        else()
+          list(APPEND _filtered_link_opts
+               "$<$<NOT:$<LINK_LANGUAGE:Swift>>:${_opt}>")
+        endif()
+      endforeach()
+      set_target_properties(
+        project-options
+        PROPERTIES INTERFACE_LINK_OPTIONS "${_filtered_link_opts}")
+    endif()
+  endif()
   asciichat_apply_project_settings("${PROJECT_SOURCE_DIR}")
 endfunction()

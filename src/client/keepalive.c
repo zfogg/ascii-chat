@@ -1,6 +1,6 @@
 #include "connection_internal.h"
 /**
- * @file
+ * @file client/keepalive.c
  * @ingroup client_keepalive
  * @brief 💓 Client keepalive: periodic ping/pong exchange for reliable
  * connection failure detection
@@ -61,11 +61,6 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
- */
-
-/**
- * @weakgroup client_keepalive
- * @{
  */
 
 #include "../main.h" // Global exit API
@@ -287,5 +282,3 @@ void keepalive_stop_thread(client_connection_t *connection) {
 bool keepalive_thread_exited(client_connection_t *connection) {
   return atomic_load_bool(&connection->ping_thread_exited);
 }
-
-/** @} */

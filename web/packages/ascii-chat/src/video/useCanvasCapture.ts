@@ -1,11 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
-import {
-  configureFaceFollow,
-  disposeFaceFollow,
-  drawFaceFollow,
-  type FaceFollowOptions,
-} from "../capture/faceFollow.js";
+import { configureFaceFollow, disposeFaceFollow, drawFaceFollow, type FaceFollowOptions } from "../capture/faceFollow";
 
 /**
  * Hook for capturing video frames from a canvas

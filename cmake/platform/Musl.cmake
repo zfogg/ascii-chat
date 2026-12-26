@@ -73,9 +73,50 @@ function(configure_musl_post_project)
     endif()
   endif()
 
-  # The shared cache has already selected the musl platform directory.
-  set(MUSL_DEPS_DIR_STATIC "${DEPENDENCY_CACHE_BUILD_DIR}"
-      CACHE PATH "Musl dependency build directory" FORCE)
+  # Set musl dependency cache directories for ExternalProject builds
+  # ASCIICHAT_DEPS_CACHE_MUSL is NOT set in CMakeLists.txt because USE_MUSL
+  # isn't defined until Musl.cmake is included (after the cache dir setup)
+  # So we set it here to ensure it's properly configured
+
+  # First validate that ASCIICHAT_DEPS_CACHE_DIR is properly set
+  if(
+    NOT
+    ASCIICHAT_DEPS_CACHE_DIR
+    OR
+    ASCIICHAT_DEPS_CACHE_DIR
+    STREQUAL
+    ""
+    OR
+    ASCIICHAT_DEPS_CACHE_DIR
+    MATCHES
+    "^/[^/]*$")
+    message(
+      FATAL_ERROR
+        "ASCIICHAT_DEPS_CACHE_DIR is invalid for musl builds: '${ASCIICHAT_DEPS_CACHE_DIR}'\n"
+        "This would create directories at root /. Please report this bug.")
+  endif()
+
+  if(NOT ASCIICHAT_DEPS_CACHE_MUSL OR ASCIICHAT_DEPS_CACHE_MUSL STREQUAL "")
+    set(ASCIICHAT_DEPS_CACHE_MUSL "${ASCIICHAT_DEPS_CACHE_DIR}/musl"
+        CACHE PATH "Dependency cache for musl builds" FORCE)
+  endif()
+
+  # Validate musl cache dir
+  if(ASCIICHAT_DEPS_CACHE_MUSL MATCHES "^/[^/]*$"
+     OR ASCIICHAT_DEPS_CACHE_MUSL STREQUAL "/musl")
+    message(
+      FATAL_ERROR
+        "ASCIICHAT_DEPS_CACHE_MUSL is invalid: '${ASCIICHAT_DEPS_CACHE_MUSL}'\n"
+        "ASCIICHAT_DEPS_CACHE_DIR: '${ASCIICHAT_DEPS_CACHE_DIR}'\n"
+        "This would create directories at root /. Please report this bug.")
+  endif()
+
+  set(MUSL_DEPS_DIR_STATIC "${ASCIICHAT_DEPS_CACHE_MUSL}"
+      CACHE PATH "Musl-specific dependencies cache for static builds" FORCE)
+  message(
+    STATUS
+      "${BoldBlue}Musl${ColorReset} dependency cache directory: ${BoldMagenta}${MUSL_DEPS_DIR_STATIC}${ColorReset}"
+  )
 
   # Use -static-pie flag to build fully static PIE binaries with musl
   # Combines static linking with Position Independent Executable for security
@@ -131,7 +172,7 @@ function(configure_musl_post_project)
   # issues.
   #
   # Solution: Download pre-built libc++ from Alpine Linux (uses musl natively)
-  set(ALPINE_LIBCXX_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libcxx")
+  set(ALPINE_LIBCXX_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libcxx")
   set(ALPINE_VERSION "3.21") # Alpine Linux version
   set(ALPINE_MIRROR "https://dl-cdn.alpinelinux.org/alpine")
 
@@ -148,25 +189,10 @@ function(configure_musl_post_project)
         "Unsupported architecture for Alpine libc++: ${CMAKE_SYSTEM_PROCESSOR}")
   endif()
 
-  file(MAKE_DIRECTORY "${ALPINE_LIBCXX_DIR}")
-  file(LOCK "${ALPINE_LIBCXX_DIR}/.populate.lock" GUARD FUNCTION TIMEOUT 1200)
-  if(
-    NOT
-    EXISTS
-    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++.a"
-    OR
-    NOT
-    EXISTS
-    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++abi.a"
-    OR
-    NOT
-    EXISTS
-    "${ALPINE_LIBCXX_DIR}/usr/lib/libunwind.a"
-    OR
-    NOT
-    EXISTS
-    "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
+  if(NOT EXISTS "${ALPINE_LIBCXX_DIR}/libc++.a")
     message(STATUS "Downloading musl-compatible libc++ from Alpine Linux...")
+    file(MAKE_DIRECTORY "${ALPINE_LIBCXX_DIR}")
+
     # Download libc++ static package from Alpine
     set(LIBCXX_STATIC_PKG "libc++-static-19.1.4-r1.apk")
     set(LIBCXX_STATIC_URL
@@ -266,21 +292,8 @@ function(configure_musl_post_project)
     # Set include path for libc++ headers (from libc++-dev package)
     if(EXISTS "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
       set(ALPINE_LIBCXX_INCLUDE_DIR "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1"
-          CACHE PATH "Alpine libc++ headers" FORCE)
+          CACHE PATH "Alpine libc++ headers")
       message(STATUS "  Alpine libc++ headers: ${ALPINE_LIBCXX_INCLUDE_DIR}")
-      execute_process(
-        COMMAND "${CMAKE_CXX_COMPILER}" -print-resource-dir
-        OUTPUT_VARIABLE
-          _asciichat_clang_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
-      set(_asciichat_musl_cxx_runtime_flags
-          "-nostdinc -isystem \"${ALPINE_LIBCXX_INCLUDE_DIR}\" -isystem \"${_asciichat_clang_resource_dir}/include\" -isystem \"${MUSL_INCLUDE_DIR}\""
-      )
-      if(ASCIICHAT_MUSL_CXX_RUNTIME_FLAGS)
-        string(REPLACE "${ASCIICHAT_MUSL_CXX_RUNTIME_FLAGS}" "" CMAKE_CXX_FLAGS
-               "${CMAKE_CXX_FLAGS}")
-      endif()
-      string(REPLACE "${_asciichat_musl_cxx_runtime_flags}" "" CMAKE_CXX_FLAGS
-             "${CMAKE_CXX_FLAGS}")
       # The toolchain is initialized before the Alpine runtime cache is
       # staged, so its bootstrap flags may contain the host libc++ path.
       # Remove it once the target headers are available; mixing the host
@@ -302,15 +315,16 @@ function(configure_musl_post_project)
              CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
       string(REGEX REPLACE "-nostdinc\\+\\+" "" CMAKE_CXX_FLAGS
              "${CMAKE_CXX_FLAGS}")
-      string(REPLACE "-isystem \"${_asciichat_clang_resource_dir}/include\"" ""
+      execute_process(
+        COMMAND "${CMAKE_CXX_COMPILER}" -print-resource-dir
+        OUTPUT_VARIABLE
+          _asciichat_clang_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
+      string(REGEX REPLACE "[ ]*-isystem[ ]+[^ ]*/lib/clang/[0-9.]+/include" ""
              CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-      string(REPLACE "-isystem ${_asciichat_clang_resource_dir}/include" ""
-             CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-      string(APPEND CMAKE_CXX_FLAGS " ${_asciichat_musl_cxx_runtime_flags}")
-      string(STRIP "${CMAKE_CXX_FLAGS}" CMAKE_CXX_FLAGS)
-      set(ASCIICHAT_MUSL_CXX_RUNTIME_FLAGS
-          "${_asciichat_musl_cxx_runtime_flags}"
-          CACHE INTERNAL "musl libc++ include flags" FORCE)
+      string(
+        APPEND CMAKE_CXX_FLAGS
+        " -nostdinc -isystem ${ALPINE_LIBCXX_INCLUDE_DIR} -isystem ${_asciichat_clang_resource_dir}/include -isystem ${MUSL_INCLUDE_DIR}"
+      )
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}"
           CACHE STRING "C++ compiler flags" FORCE)
     endif()
@@ -432,10 +446,10 @@ function(configure_musl_post_project)
   endif()
 
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set(_alpine_libstdcxx_dir "${DEPENDENCY_CACHE_SRC_DIR}/libstdcxx")
+    set(_alpine_libstdcxx_dir "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libstdcxx")
     set(_alpine_libstdcxx_version "14.2.0-r4")
     set(_alpine_libstdcxx_base
-        "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/${ALPINE_ARCH}")
+        "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64")
     set(_alpine_libstdcxx_apk
         "${_alpine_libstdcxx_dir}/libstdc++-dev-${_alpine_libstdcxx_version}.apk"
     )
@@ -488,6 +502,8 @@ function(configure_musl_post_project)
 
   # Define helper function to link Alpine libc++ to static executables
   # Usage: link_alpine_libcxx(target_name)
+  # Always uses PRIVATE keyword signature (modern CMake best practice)
+  # Uses LINKER: syntax for proper linker directive handling
   function(link_alpine_libcxx TARGET_NAME)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
       target_link_libraries(
@@ -498,12 +514,13 @@ function(configure_musl_post_project)
       return()
     endif()
     if(ALPINE_LIBCXX_STATIC AND ALPINE_LIBCXXABI_STATIC)
-      # Keep both archives whole on CMake 3.30 as well as newer versions.
+      # Link libc++ and libc++abi using explicit linker directives
+      # The LINKER: prefix ensures CMake processes this as a linker flag
       target_link_libraries(
         ${TARGET_NAME}
         PRIVATE
-          "$<LINK_LIBRARY:WHOLE_ARCHIVE,${ALPINE_LIBCXX_STATIC},${ALPINE_LIBCXXABI_STATIC}>"
-      )
+          "LINKER:--whole-archive" "${ALPINE_LIBCXX_STATIC}"
+          "${ALPINE_LIBCXXABI_STATIC}" "LINKER:--no-whole-archive")
       if(ALPINE_LIBUNWIND_STATIC)
         target_link_libraries(
           ${TARGET_NAME}

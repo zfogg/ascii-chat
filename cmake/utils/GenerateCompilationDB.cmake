@@ -99,13 +99,13 @@ function(generate_compilation_database)
 
   # Pass dependency cache directory so temp build finds cached dependencies
   # (mimalloc, etc.)
-  if(DEPENDENCY_CACHE_DIR)
+  if(ASCIICHAT_DEPS_CACHE_DIR)
     list(APPEND _cmake_configure_args
-         "-DDEPENDENCY_CACHE_DIR=${DEPENDENCY_CACHE_DIR}")
+         "-DASCIICHAT_DEPS_CACHE_DIR=${ASCIICHAT_DEPS_CACHE_DIR}")
   endif()
-  if(DEPENDENCY_CACHE_ROOT)
+  if(ASCIICHAT_DEPS_CACHE_ROOT)
     list(APPEND _cmake_configure_args
-         "-DDEPENDENCY_CACHE_ROOT=${DEPENDENCY_CACHE_ROOT}")
+         "-DASCIICHAT_DEPS_CACHE_ROOT=${ASCIICHAT_DEPS_CACHE_ROOT}")
   endif()
 
   # On macOS, detect and pass SDK path for proper system header resolution

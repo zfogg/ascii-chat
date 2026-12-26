@@ -43,8 +43,6 @@ def test_discovery_audio(binary, tmp_path):
                 str(ap),
                 "--websocket-port",
                 str(wp),
-                "--database-password",
-                "FixtureOnly!7ChaCha",
                 "--database",
                 str(directory / "acds.db"),
                 "--status-screen=false",

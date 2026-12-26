@@ -8,7 +8,7 @@ import { validateReceivedFrame } from "../../src/wasm/client";
 
 // These tests exercise wire framing only. Actual content policy is exercised
 // against the shared C validator by the native corpus and real WASM/browser tests.
-vi.mock("ascii-chat/network/client", () => ({
+vi.mock("../../src/wasm/client", () => ({
   validateReceivedFrame: vi.fn(
     (
       bytes: Uint8Array,
@@ -27,7 +27,11 @@ vi.mock("ascii-chat/network/client", () => ({
     },
   ),
 }));
-import { ASCII_FRAME_HEADER_SIZE, FrameFlags, parseAsciiFrame } from "ascii-chat/network/AsciiFrameParser";
+import {
+  ASCII_FRAME_HEADER_SIZE,
+  FrameFlags,
+  parseAsciiFrame,
+} from "../../src/network/AsciiFrameParser";
 
 function buildFramePayload(
   width: number,
@@ -54,20 +58,6 @@ function buildFramePayload(
 }
 
 describe("AsciiFrameParser", () => {
-  it("passes large compressed text frames to the validator and bounds expanded size", () => {
-    const payload = new Uint8Array(25);
-    const view = new DataView(payload.buffer);
-    view.setUint32(0, 1);
-    view.setUint32(4, 1);
-    view.setUint32(8, 16 * 1024 * 1024 + 1);
-    view.setUint32(12, 1);
-    view.setUint32(20, FrameFlags.IS_COMPRESSED);
-    vi.mocked(validateReceivedFrame).mockReturnValueOnce(new Uint8Array([65]));
-    expect(parseAsciiFrame(payload).ansiString).toBe("A");
-    expect(vi.mocked(validateReceivedFrame).mock.lastCall?.[6]).toBe(16 * 1024 * 1024 + 1);
-    view.setUint32(8, 256 * 1024 * 1024 + 1);
-    expect(() => parseAsciiFrame(payload)).toThrow("decoded byte budget");
-  });
   it("fails closed when the shared C content validator rejects", () => {
     vi.mocked(validateReceivedFrame).mockImplementationOnce(() => {
       throw new Error("Invalid received rendered frame");
@@ -160,16 +150,7 @@ describe("AsciiFrameParser", () => {
   // Frame magic, single-segment descriptor, content size, last RLE block, value.
   function compressedPayload() {
     const compressed = new Uint8Array([
-      0x28,
-      0xb5,
-      0x2f,
-      0xfd,
-      0x20,
-      4,
-      0x23,
-      0,
-      0,
-      0x58,
+      0x28, 0xb5, 0x2f, 0xfd, 0x20, 4, 0x23, 0, 0, 0x58,
     ]);
     const payload = new Uint8Array(ASCII_FRAME_HEADER_SIZE + compressed.length);
     payload.set(
@@ -199,7 +180,9 @@ describe("AsciiFrameParser", () => {
 
   it("rejects compressed payloads with missing or mismatched lengths", () => {
     const payload = compressedPayload();
-    expect(() => parseAsciiFrame(payload.subarray(0, payload.length - 1))).toThrow("Frame payload size mismatch");
+    expect(() =>
+      parseAsciiFrame(payload.subarray(0, payload.length - 1)),
+    ).toThrow("Frame payload size mismatch");
     new DataView(payload.buffer).setUint32(12, 0, false);
     expect(() => parseAsciiFrame(payload)).toThrow(
       "Frame payload size mismatch",

@@ -110,3 +110,5 @@ __pycache__/
 
 /work/
 /artifacts/
+# SwiftPM products are local build output, never source.
+/src/ios/.build/

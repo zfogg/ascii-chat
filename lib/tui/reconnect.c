@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup tui
- */
-
-/**
- * @weakgroup tui
- * @{
- */
-
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/controller.h>
@@ -158,15 +148,21 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *out, terminal_size_t size,
   bool colors = view->use_colors && !GET_OPTION(strip_ansi) &&
                 GET_OPTION(color) != COLOR_SETTING_FALSE;
   int width = size.cols < 100 ? size.cols - 4 : 92;
+  const int header_rows = 5; // 1 cloud row + 4 logo rows
+  const int header_gap = 1;
   int height = 22;
-  int top = (size.rows - height) / 2 + 1;
   int left = (size.cols - width) / 2 + 1;
-  // The cloud row and four logo rows precede the panel.
-  if (top < 6)
-    top = 6;
+  int total_height = header_rows + header_gap + height;
+  int header_top = (size.rows - total_height) / 2 + 1;
+  if (header_top < 1)
+    header_top = 1;
+  int top = header_top + header_rows + header_gap;
+  if (top < header_rows + 1)
+    top = header_rows + 1;
 
   static const char clear[] = "\033[?25l\033[2J\033[H";
   frame_buffer_append(out, clear, sizeof(clear) - 1);
+  frame_buffer_printf(out, "\033[%d;1H", header_top);
   invitation_render_rainbow_clouds(out, size.cols - 1, (int)animation_frame,
                                    colors, unicode);
   invitation_render_logo(out, size.cols - 1, (int)animation_frame, colors,
@@ -344,5 +340,3 @@ asciichat_error_t ui_reconnect_controller_set(bool visible,
       ui_reconnect_controller_render, &snapshot, sizeof(snapshot));
 }
 #endif
-
-/** @} */

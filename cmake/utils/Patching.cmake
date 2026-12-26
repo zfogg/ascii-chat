@@ -10,14 +10,13 @@
 #       PATCH_NUM 0
 #       DESCRIPTION "Fix for Windows compatibility"
 #       [PLATFORM WIN32|UNIX|APPLE]  # Optional: only apply on specific platform
-#       [UPGRADE_FILE "/path/to/upgrade.patch"]  # Previously patched sources
 # [ASSUME_UNCHANGED "file1.c" "file2.c"] # Optional: files to mark
 # assume-unchanged
 #   )
 #
 # The function uses a marker file system to avoid re-applying patches.
 # Marker files are stored in
-# ${DEPENDENCY_CACHE_BUILD_DIR}/patches/<dep_name>/patch_<num>
+# ${ASCIICHAT_DEPS_CACHE_ROOT}/patches/<dep_name>/patch_<num>
 # =============================================================================
 
 # Apply a single patch to a dependency
@@ -28,7 +27,6 @@
 #   PATCH_NUM      - Patch number (0, 1, 2, etc.) for ordering and marker files
 #   DESCRIPTION    - Human-readable description of what the patch does
 #   PLATFORM       - (Optional) Only apply on WIN32, UNIX, or APPLE
-#   UPGRADE_FILE   - (Optional) Transform the previous patch into the new one
 # ASSUME_UNCHANGED - (Optional) List of files to mark as assume-unchanged in git
 #
 # Returns:
@@ -38,8 +36,7 @@ function(apply_patch)
   cmake_parse_arguments(
     PATCH # prefix
     "" # options (flags)
-    "TARGET_DIR;PATCH_FILE;PATCH_NUM;DESCRIPTION;PLATFORM;UPGRADE_FILE"
-    # single-value args
+    "TARGET_DIR;PATCH_FILE;PATCH_NUM;DESCRIPTION;PLATFORM" # single-value args
     "ASSUME_UNCHANGED" # multi-value args
     ${ARGN})
 
@@ -72,12 +69,7 @@ function(apply_patch)
   get_filename_component(DEP_NAME "${PATCH_TARGET_DIR}" NAME)
 
   # Create marker file path
-  if(NOT DEPENDENCY_CACHE_BUILD_DIR)
-    message(
-      FATAL_ERROR
-        "DEPENDENCY_CACHE_BUILD_DIR must be set before applying patches")
-  endif()
-  set(PATCH_MARKER_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/patches/${DEP_NAME}")
+  set(PATCH_MARKER_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/patches/${DEP_NAME}")
   file(MAKE_DIRECTORY "${PATCH_MARKER_DIR}")
   set(PATCH_MARKER "${PATCH_MARKER_DIR}/patch_${PATCH_PATCH_NUM}")
 
@@ -163,26 +155,6 @@ function(apply_patch)
       WORKING_DIRECTORY "${PATCH_TARGET_DIR}"
       RESULT_VARIABLE PATCH_CHECK_RESULT OUTPUT_QUIET
       ERROR_VARIABLE PATCH_CHECK_ERROR)
-  endif()
-
-  if(NOT PATCH_CHECK_RESULT EQUAL 0 AND PATCH_UPGRADE_FILE)
-    if(PATCH_USE_GIT)
-      execute_process(
-        COMMAND git apply --check "${PATCH_UPGRADE_FILE}"
-        WORKING_DIRECTORY "${PATCH_TARGET_DIR}"
-        RESULT_VARIABLE PATCH_UPGRADE_RESULT OUTPUT_QUIET ERROR_QUIET)
-    else()
-      execute_process(
-        COMMAND
-          "${PATCH_EXECUTABLE}" --dry-run --forward -p1 -i
-          "${PATCH_UPGRADE_FILE}"
-        WORKING_DIRECTORY "${PATCH_TARGET_DIR}"
-        RESULT_VARIABLE PATCH_UPGRADE_RESULT OUTPUT_QUIET ERROR_QUIET)
-    endif()
-    if(PATCH_UPGRADE_RESULT EQUAL 0)
-      set(PATCH_PATCH_FILE "${PATCH_UPGRADE_FILE}")
-      set(PATCH_CHECK_RESULT 0)
-    endif()
   endif()
 
   if(PATCH_CHECK_RESULT EQUAL 0)

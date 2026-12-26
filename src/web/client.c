@@ -12,19 +12,14 @@
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/errors.h>
 #include <ascii-chat/version.h>
 #include <emscripten.h>
-#include <stdckdint.h>
 #include <string.h>
 
-/** @ingroup wasm_bindings */
 static acip_render_settings_t remote_render_settings;
 
 /** Effective remote state is separate from this participant's saved
- * preferences.
- * @ingroup wasm_bindings
- */
+ * preferences. */
 asciichat_error_t client_settings_receive(const void *payload, size_t length) {
   acip_settings_header_t header;
   const char *json;
@@ -47,7 +42,6 @@ asciichat_error_t client_settings_receive(const void *payload, size_t length) {
   SAFE_FREE(candidate);
   return result;
 }
-/** @ingroup wasm_bindings */
 char *client_settings_values(void) {
   options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
   acip_render_settings_options(&remote_render_settings, values);
@@ -56,14 +50,8 @@ char *client_settings_values(void) {
   return json;
 }
 /**
- * @file
- * @ingroup wasm_bindings
+ * @file client_wasm.c
  * @brief WASM entry point for ascii-chat client mode
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
  */
 
 #include <emscripten.h>
@@ -862,10 +850,9 @@ int client_encrypt_packet(const uint8_t *plaintext, size_t plaintext_len,
   }
 
   const size_t overhead = 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE;
-  size_t required_size;
   if (!plaintext || !ciphertext || !out_len ||
-      ckd_add(&required_size, plaintext_len, overhead) ||
-      ciphertext_size < required_size) {
+      plaintext_len > SIZE_MAX - overhead ||
+      ciphertext_size < plaintext_len + overhead) {
     SET_ERRNO(ERROR_INVALID_PARAM,
               "Invalid client encryption buffers or lengths");
     return -1;
@@ -1141,8 +1128,6 @@ asciichat_error_t client_handshake_begin(void) {
 
 asciichat_error_t client_handshake_receive(uint32_t type, const void *payload,
                                            size_t length) {
-  if (type == PACKET_TYPE_ERROR_MESSAGE || type == PACKET_TYPE_ACIP_ERROR)
-    return network_error_decode(type, payload, length);
   if (!g_version_received && type != PACKET_TYPE_PROTOCOL_VERSION)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Expected server protocol version first");
@@ -1154,11 +1139,8 @@ asciichat_error_t client_handshake_receive(uint32_t type, const void *payload,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid server protocol version");
     const protocol_version_packet_t *version = payload;
-    asciichat_error_t version_result =
-        network_error_check_protocol_version(version, false);
-    if (version_result != ASCIICHAT_OK)
-      return version_result;
-    if (version->supports_encryption != g_crypto_mode)
+    if (NET_TO_HOST_U16(version->protocol_version) != PROTOCOL_VERSION_MAJOR ||
+        version->supports_encryption != g_crypto_mode)
       return SET_ERRNO(ERROR_CRYPTO,
                        "Server rejected requested security policy");
     g_version_received = true;
@@ -1171,13 +1153,13 @@ asciichat_error_t client_handshake_receive(uint32_t type, const void *payload,
     caps.supported_auth_algorithms =
         HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
     caps.supported_cipher_algorithms =
-        HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE);
+        HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE);
     caps.preferred_kex = KEX_ALGO_X25519;
     caps.preferred_auth = ACIP_CRYPTO_HAS_AUTH(g_crypto_mode)
                               ? AUTH_ALGO_ED25519
                               : AUTH_ALGO_NONE;
     caps.preferred_cipher = ACIP_CRYPTO_HAS_ENCRYPT(g_crypto_mode)
-                                ? CIPHER_ALGO_XCHACHA20_POLY1305
+                                ? CIPHER_ALGO_XSALSA20_POLY1305
                                 : CIPHER_ALGO_NONE;
     caps.requires_verification = g_has_expected_server_identity_key;
     asciichat_error_t result = packet_send_via_transport(
@@ -1207,8 +1189,7 @@ asciichat_error_t client_validate_frame(const char *text, size_t length,
                                         uint32_t checksum, uint32_t flags,
                                         const void *metadata,
                                         size_t metadata_length) {
-  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED |
-                FRAME_FLAG_ORDERED_DIMENSIONS | 1u))
+  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED | 1u))
     return SET_ERRNO(ERROR_INVALID_FRAME, "Unknown browser frame flags");
   acip_render_settings_t settings;
   uint32_t effects = 0;
@@ -1255,5 +1236,3 @@ asciichat_error_t client_decode_frame_data(const void *encoded,
 crypto_context_t *client_security_context(void) {
   return g_handshake_complete ? &g_crypto_handshake_ctx.crypto_ctx : NULL;
 }
-
-/** @} */

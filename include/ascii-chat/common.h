@@ -239,7 +239,7 @@ asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line,
  * - MI_OVERRIDE=OFF (musl): must explicitly use mi_malloc/mi_free
  */
 
-#ifdef USE_MIMALLOC
+#if defined(USE_MIMALLOC) && USE_MIMALLOC
 #include <mimalloc.h>
 #define ALLOC_MALLOC(size) mi_malloc(size)
 #define ALLOC_CALLOC(count, size) mi_calloc((count), (size))
@@ -342,7 +342,7 @@ static inline void *asciichat_safe_realloc(void *ptr, size_t size) {
 #endif
 
 /* SIMD-aligned memory allocation macros for optimal NEON/AVX performance */
-#ifdef USE_MIMALLOC
+#if defined(USE_MIMALLOC) && USE_MIMALLOC
 /* Use mimalloc's aligned allocation (works on all platforms) */
 #define SAFE_MALLOC_ALIGNED(size, alignment, cast)                             \
   ({                                                                           \

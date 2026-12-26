@@ -57,6 +57,22 @@ function(configure_clang_pre_project)
     endif()
   endif()
 
+  # Check for ccache and use it if available (from centralized
+  # FindPrograms.cmake)
+  if(NOT CMAKE_C_COMPILER_LAUNCHER AND ASCIICHAT_CCACHE_EXECUTABLE)
+    set(CMAKE_C_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}"
+        CACHE STRING "C compiler launcher" FORCE)
+  else()
+    if(DEFINED CMAKE_C_COMPILER_LAUNCHER
+       AND CMAKE_C_COMPILER_LAUNCHER MATCHES "(^|[;/])ccache(\\.exe)?($|[; ])")
+      message(
+        STATUS
+          "${BoldYellow}ccache${ColorReset} not found; clearing compiler launcher."
+      )
+      unset(CMAKE_C_COMPILER_LAUNCHER CACHE)
+    endif()
+  endif()
+
   # =============================================================================
   # SINGLE SOURCE OF TRUTH: Determine LLVM root directory via llvm-config or
   # clang path
@@ -499,8 +515,9 @@ function(configure_clang_post_project)
   # For self-contained LLVM (Homebrew, git-built), clear CMAKE_OSX_SYSROOT.
   # CMake's project() auto-sets it via xcrun, but these compilers find system
   # headers on their own. The extra -isysroot breaks include ordering.
-  if(LLVM_SOURCE_NAME MATCHES "Homebrew"
-     OR LLVM_SOURCE_NAME MATCHES "git-built")
+  if(NOT PLATFORM_IOS
+     AND (LLVM_SOURCE_NAME MATCHES "Homebrew"
+          OR LLVM_SOURCE_NAME MATCHES "git-built"))
     if(CMAKE_OSX_SYSROOT)
       message(
         STATUS
@@ -516,7 +533,10 @@ function(configure_clang_post_project)
   # Release executables must not retain a dependency on Homebrew's LLVM runtime.
   # On Linux with musl, this is handled separately in Musl.cmake.
   set(_need_llvm_libs FALSE)
-  if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
+  if(PLATFORM_IOS)
+    # Never link macOS Homebrew libc++/libunwind into iOS Simulator/Device binaries
+    set(_need_llvm_libs FALSE)
+  elseif(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     set(_need_llvm_libs TRUE)
   elseif(APPLE AND BUILD_SHARED_LIBS)
     # macOS Release with shared libraries: need LLVM library paths for dynamic

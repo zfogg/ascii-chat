@@ -322,8 +322,6 @@ def database_smoke(binary, receiver, env):
             str(free_port()),
             "--websocket-port",
             str(free_port()),
-            "--database-password",
-            "FixtureOnly!7ChaCha",
             "--database",
             str(Path(temp) / "discovery.db"),
             "--status-screen=false",

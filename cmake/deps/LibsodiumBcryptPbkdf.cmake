@@ -131,6 +131,7 @@ if(PLATFORM_IOS)
       "${LIBSODIUM_BCRYPT_PBKDF_PREFIX}/lib/libsodium-bcrypt-pbkdf.a")
   set(LIBSODIUM_BCRYPT_PBKDF_INCLUDE_DIR
       "${LIBSODIUM_BCRYPT_PBKDF_PREFIX}/include")
+  file(MAKE_DIRECTORY "${LIBSODIUM_BCRYPT_PBKDF_INCLUDE_DIR}")
 
   if(NOT EXISTS "${LIBSODIUM_BCRYPT_PBKDF_LIBRARY}")
     message(
@@ -154,6 +155,7 @@ if(PLATFORM_IOS)
     externalproject_add(
       libsodium-bcrypt-pbkdf-ios
       SOURCE_DIR "${DEP_DIR}"
+      BUILD_IN_SOURCE TRUE
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
         ${CMAKE_COMMAND}
@@ -161,10 +163,15 @@ if(PLATFORM_IOS)
         env
         "CC=clang"
         "AR=ar"
-        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch arm64 -miphoneos-version-min=16.0"
+        "OBJCOPY=/usr/local/opt/llvm/bin/llvm-objcopy"
+        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch ${IOS_ARCH} ${IOS_MIN_VERSION_FLAG}"
         HAVE_EXPLICIT_BZERO=0
         make
+        clean
         lib
+        "NO_REDEFINE_SYM=1"
+        "CC=clang -isysroot ${IOS_SDK_PATH} -arch ${IOS_ARCH} ${IOS_MIN_VERSION_FLAG}"
+        "OBJCOPY=/usr/local/opt/llvm/bin/llvm-objcopy"
       INSTALL_COMMAND
         ${CMAKE_COMMAND} -E make_directory
         "${LIBSODIUM_BCRYPT_PBKDF_PREFIX}/lib"

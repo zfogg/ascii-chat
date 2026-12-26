@@ -4,7 +4,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expectMeaningful60Fps, getRandomPort, ServerFixture, waitForPort } from "./server-fixture";
+import {
+  expectMeaningful60Fps,
+  getRandomPort,
+  ServerFixture,
+  waitForPort,
+} from "./server-fixture";
 
 async function expectKeyActive(
   page: import("@playwright/test").Page,
@@ -15,106 +20,6 @@ async function expectKeyActive(
     row.getByRole("button", { name: "Active", exact: true }),
   ).toBeVisible();
 }
-
-const protectedOpenPgpFixture = {
-  armor: new URL("../../../../tests/fixtures/openpgp/secret.asc", import.meta.url),
-  binary: new URL("../../../../tests/fixtures/openpgp/secret.pgp", import.meta.url),
-  passphrase: "ascii-chat-fixture",
-};
-
-for (const format of ["armor", "binary"] as const) {
-  test(`Crypto unlocks a protected OpenPGP ${format} key without storing its passphrase`, async ({ page }) => {
-    const { passphrase } = protectedOpenPgpFixture;
-    const rawKey = readFileSync(protectedOpenPgpFixture[format]);
-    const storedKey = format === "armor"
-      ? rawKey.toString().trim()
-      : `ascii-chat:openpgp-binary-base64:${rawKey.toString("base64")}`;
-    const crypto = page.getByRole("button", { name: "Crypto", exact: true });
-    const row = page.getByRole("row").filter({ hasText: "Protected browser key" });
-    await page.goto("/client");
-    await crypto.click({ force: true });
-    await page.getByRole("button", { name: /Add private key/ }).click();
-    const add = page.getByRole("button", { name: "Add to list" }).first();
-    if (format === "armor") {
-      await page.getByLabel("Private key text").fill(rawKey.toString());
-      await add.click();
-    } else {
-      await page.getByLabel("Private key file").setInputFiles({
-        name: "protected.pgp",
-        mimeType: "application/pgp-keys",
-        buffer: rawKey,
-      });
-    }
-    const importPassphrase = page.getByLabel("OpenPGP passphrase", { exact: true });
-    await expect(importPassphrase).toBeVisible();
-    await page.getByLabel("Private key name").fill("Protected browser key");
-    await importPassphrase.fill("wrong-passphrase");
-    await add.click();
-    await expect(page.getByRole("alert")).toContainText("Could not unlock");
-    await expect(row).toHaveCount(0);
-    await importPassphrase.fill(passphrase);
-    await add.click();
-    await expect(row).toContainText("UNLOCKED");
-    await page.getByRole("button", { name: "Save security settings" }).click();
-    const stored = await page.evaluate(() => ({
-      saved: localStorage.getItem("ascii-chat.crypto-settings.v1") ?? "",
-      draft: sessionStorage.getItem("ascii-chat.crypto-draft") ?? "",
-      url: window.location.href,
-    }));
-    expect(JSON.parse(stored.saved).privateKeys[0]).toMatchObject({ contents: storedKey, protectedOpenPgp: true });
-    for (const value of Object.values(stored)) expect(value).not.toContain(passphrase);
-    await page.reload();
-    await crypto.click({ force: true });
-    await expect(row).toContainText(/\bLOCKED\b/);
-    await row.getByRole("button", { name: "Unlock key" }).click();
-    await page.getByLabel("OpenPGP passphrase for Protected browser key").fill(passphrase);
-    await page.getByRole("button", { name: "Unlock for this session" }).click();
-    await expect(row).toContainText("UNLOCKED");
-  });
-}
-
-test("Crypto shows public key comments and the full fingerprint on hover and focus", async ({ page }) => {
-  const certificate = readFileSync(
-    new URL("../../../../tests/fixtures/openpgp/public.pgp", import.meta.url),
-  );
-  const fingerprint = "55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4";
-  const comment = "ascii-chat throwaway test <openpgp@example.invalid>";
-  await page.addInitScript((contents) => {
-    localStorage.setItem(
-      "ascii-chat.crypto-settings.v1",
-      JSON.stringify({
-        customEncryption: true,
-        verificationKeys: [{
-          id: "pgp",
-          name: "Pinned chat key",
-          contents,
-          target: "client-server",
-        }],
-        activeVerificationKeyIds: { "client-server": "pgp" },
-      }),
-    );
-  }, `ascii-chat:openpgp-binary-base64:${certificate.toString("base64")}`);
-  await page.goto("/client");
-  const key = page.getByRole("button", { name: new RegExp(`Server key ${fingerprint}`) });
-  await expect(key).toContainText("55D5…8DC4");
-  await expect(key).toContainText(comment);
-  await key.focus();
-  await expect(page.getByRole("tooltip")).toHaveText(fingerprint);
-  await key.blur();
-  await key.hover({ force: true });
-  await expect(page.getByRole("tooltip")).toHaveText(fingerprint);
-
-  for (const width of [1280, 375]) {
-    await page.setViewportSize({ width, height: 760 });
-    await page.getByRole("button", { name: "Crypto", exact: true }).click({ force: true });
-    const table = page.getByRole("table", { name: "Public verification keys" });
-    await expect(table.getByRole("columnheader", { name: "Comment" })).toBeVisible();
-    await expect(table.getByRole("cell", { name: comment })).toBeVisible();
-    await expect(table.getByRole("rowheader")).toContainText(fingerprint);
-    expect(await table.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
-    await page.getByRole("button", { name: "Close" }).click({ force: true });
-  }
-});
 
 async function unusedTcpPorts(count: number): Promise<number[]> {
   const servers = Array.from({ length: count }, () => net.createServer());
@@ -142,8 +47,8 @@ async function unusedTcpPorts(count: number): Promise<number[]> {
 
 function getAsciiChatBinaryPath(): string {
   return (
-    process.env["ASCII_CHAT_TEST_BINARY"]
-    || join(process.cwd(), "../../build/bin/ascii-chat.exe")
+    process.env["ASCII_CHAT_TEST_BINARY"] ||
+    join(process.cwd(), "../../build/bin/ascii-chat.exe")
   );
 }
 
@@ -152,7 +57,8 @@ async function expectClientRendersChangingFrames(
 ): Promise<void> {
   await expect
     .poll(
-      () => page.evaluate(() => window.__clientFrameMetrics?.uniqueRendered ?? 0),
+      () =>
+        page.evaluate(() => window.__clientFrameMetrics?.uniqueRendered ?? 0),
       {
         timeout: 15_000,
       },
@@ -202,8 +108,9 @@ async function expectClientRendersChangingFrames(
     .toBe(true);
 }
 
-test("Crypto validates SSH keys, shares settings across network modes, and exposes Client password", async ({ page }) => {
-  const comment = "Browser SSH identity";
+test("Crypto validates SSH keys, shares settings across network modes, and exposes Client password", async ({
+  page,
+}) => {
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-browser-keys-"));
   const keyPath = join(keyDir, "identity");
   try {
@@ -213,8 +120,6 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
       "ed25519",
       "-N",
       "",
-      "-C",
-      comment,
       "-f",
       keyPath,
     ]);
@@ -259,10 +164,6 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
       .click({ force: true });
     await expectKeyActive(page, "Verification key 1");
     await expect(page.getByText(/SHA256:/).first()).toBeVisible();
-    await expect(page.getByRole("table", { name: "Public verification keys" }).getByRole("cell", { name: comment }))
-      .toBeVisible();
-    await expect(page.getByRole("table", { name: "Private keys" }).getByRole("cell", { name: comment }))
-      .toBeVisible();
     await page
       .getByLabel("Custom crypto password")
       .fill("modal-shared-password");
@@ -307,7 +208,9 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
   }
 });
 
-test("Client completes a real custom-crypto handshake with client authentication and server verification", async ({ page }) => {
+test("Client completes a real custom-crypto handshake with client authentication and server verification", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-handshake-keys-"));
   const clientKeyPath = join(keyDir, "client-identity");
@@ -397,7 +300,9 @@ test("Client completes a real custom-crypto handshake with client authentication
 });
 
 for (const keyFormat of ["armored", "binary"] as const) {
-  test(`Client uses ${keyFormat} GPG Ed25519 keys for an authorized custom-crypto handshake`, async ({ page }) => {
+  test(`Client uses ${keyFormat} GPG Ed25519 keys for an authorized custom-crypto handshake`, async ({
+    page,
+  }) => {
     test.setTimeout(120_000);
     const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-gpg-handshake-"));
     const clientUid = "ASCII Chat Browser Client <client@example.test>";
@@ -585,7 +490,9 @@ for (const keyFormat of ["armored", "binary"] as const) {
   });
 }
 
-test("Client rejects a valid identity that the server did not authorize", async ({ page }) => {
+test("Client rejects a valid identity that the server did not authorize", async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   const keyDir = mkdtempSync(
     join(tmpdir(), "ascii-chat-unauthorized-identity-"),
@@ -668,7 +575,9 @@ test("Client rejects a valid identity that the server did not authorize", async 
   }
 });
 
-test("Discovery authenticates and verifies a real custom-crypto ACDS handshake", async ({ page }) => {
+test("Discovery authenticates and verifies a real custom-crypto ACDS handshake", async ({
+  page,
+}) => {
   test.setTimeout(60_000);
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-discovery-crypto-"));
   const clientKeyPath = join(keyDir, "client-identity");
@@ -701,8 +610,12 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
   let serviceLogs = "";
   const browserLogs: string[] = [];
   try {
-    page.on("console", (message) => browserLogs.push(`[${message.type()}] ${message.text()}`));
-    page.on("pageerror", (error) => browserLogs.push(`[pageerror] ${error.stack || error.message}`));
+    page.on("console", (message) =>
+      browserLogs.push(`[${message.type()}] ${message.text()}`),
+    );
+    page.on("pageerror", (error) =>
+      browserLogs.push(`[pageerror] ${error.stack || error.message}`),
+    );
     service = spawn(
       getAsciiChatBinaryPath(),
       [
@@ -715,8 +628,6 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
         String(tcpPort),
         "--websocket-port",
         String(websocketPort),
-        "--database-password",
-        "FixtureOnly!7ChaCha",
         "--database",
         databasePath,
         "--key",
@@ -782,8 +693,8 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
             if (
               serviceLogs.includes(
                 "Crypto handshake completed for WebSocket client",
-              )
-              || serviceLogs.includes("Crypto handshake completed successfully")
+              ) ||
+              serviceLogs.includes("Crypto handshake completed successfully")
             ) {
               handshakeOutcome = "completed";
               return "completed";
@@ -807,7 +718,7 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
         .filter((line) =>
           /handshake|identity|verification|auth response|CRYPTO_|signature|failed|rejected/i.test(
             line,
-          )
+          ),
         )
         .slice(-25)
         .join("\n");
@@ -827,7 +738,9 @@ test("Discovery authenticates and verifies a real custom-crypto ACDS handshake",
     }
     const handshakeDetails = serviceLogs
       .split(/\r?\n/)
-      .filter((line) => /handshake|identity|verification|auth|failed|error/i.test(line))
+      .filter((line) =>
+        /handshake|identity|verification|auth|failed|error/i.test(line),
+      )
       .slice(-40)
       .join("\n");
     expect(handshakeOutcome, handshakeDetails).toBe("completed");

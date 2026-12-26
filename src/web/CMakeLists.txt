@@ -867,7 +867,7 @@ set_target_properties(mirror-web PROPERTIES OUTPUT_NAME "mirror")
 set_target_properties(client-web PROPERTIES OUTPUT_NAME "client")
 
 # Copy outputs to web/src/wasm/dist/ (so Vite can import them)
-if(BUILD_WEB)
+if(BUILD_WASM)
   add_custom_command(
     TARGET mirror-web
     POST_BUILD

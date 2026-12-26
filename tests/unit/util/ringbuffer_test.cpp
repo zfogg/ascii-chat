@@ -2,10 +2,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <libplatform/cond.h>
-#include <libplatform/mutex.h>
-#include <libplatform/thread.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdint.h>
 #include <string.h>
 #include <unistd.h>
@@ -720,9 +718,9 @@ typedef struct {
   int thread_id;
   int num_operations;
   bool success;
-  mutex_t *mutex;
-  cond_t *not_full;
-  cond_t *not_empty;
+  pthread_mutex_t *mutex;
+  pthread_cond_t *not_full;
+  pthread_cond_t *not_empty;
   int *total_produced;
   int *total_consumed;
   int max_operations;
@@ -735,32 +733,32 @@ void *producer_thread(void *arg) {
   for (int i = 0; i < data->num_operations; i++) {
     int value = data->thread_id * 1000 + i;
 
-    mutex_lock(data->mutex);
+    pthread_mutex_lock(data->mutex);
 
     // Wait while buffer is full
     while (ringbuffer_is_full(data->rb) &&
            *data->total_consumed < data->max_operations) {
-      cond_wait(data->not_full, data->mutex);
+      pthread_cond_wait(data->not_full, data->mutex);
     }
 
     // Check if we should exit (all consumption is done)
     if (*data->total_consumed >= data->max_operations) {
-      mutex_unlock(data->mutex);
+      pthread_mutex_unlock(data->mutex);
       break;
     }
 
     // Write to buffer
     if (!ringbuffer_write(data->rb, &value)) {
       data->success = false;
-      mutex_unlock(data->mutex);
+      pthread_mutex_unlock(data->mutex);
       return NULL;
     }
 
     (*data->total_produced)++;
 
     // Signal consumers that buffer is not empty
-    cond_signal(data->not_empty);
-    mutex_unlock(data->mutex);
+    pthread_cond_signal(data->not_empty);
+    pthread_mutex_unlock(data->mutex);
 
     usleep(10); // Small delay to allow thread interleaving
   }
@@ -775,33 +773,33 @@ void *consumer_thread(void *arg) {
   for (int i = 0; i < data->num_operations; i++) {
     int value;
 
-    mutex_lock(data->mutex);
+    pthread_mutex_lock(data->mutex);
 
     // Wait while buffer is empty and not all items have been produced
     while (ringbuffer_is_empty(data->rb) &&
            *data->total_produced < data->max_operations) {
-      cond_wait(data->not_empty, data->mutex);
+      pthread_cond_wait(data->not_empty, data->mutex);
     }
 
     // Check if we're done (buffer empty and all production complete)
     if (ringbuffer_is_empty(data->rb) &&
         *data->total_produced >= data->max_operations) {
-      mutex_unlock(data->mutex);
+      pthread_mutex_unlock(data->mutex);
       break;
     }
 
     // Read from buffer
     if (!ringbuffer_read(data->rb, &value)) {
       data->success = false;
-      mutex_unlock(data->mutex);
+      pthread_mutex_unlock(data->mutex);
       return NULL;
     }
 
     (*data->total_consumed)++;
 
     // Signal producers that buffer is not full
-    cond_signal(data->not_full);
-    mutex_unlock(data->mutex);
+    pthread_cond_signal(data->not_full);
+    pthread_mutex_unlock(data->mutex);
 
     usleep(10); // Small delay to allow thread interleaving
   }
@@ -819,15 +817,13 @@ TEST_CASE("ringbuffer/thread_safety", "[ringbuffer] [unit]") {
   const int total_operations = num_threads * operations_per_thread;
 
   // Initialize synchronization primitives
-  mutex_t mutex;
-  cond_t not_full, not_empty;
-  REQUIRE(mutex_init(&mutex, "ringbuffer-test") == 0);
-  REQUIRE(cond_init(&not_full, "ringbuffer-not-full") == 0);
-  REQUIRE(cond_init(&not_empty, "ringbuffer-not-empty") == 0);
+  pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+  pthread_cond_t not_full = PTHREAD_COND_INITIALIZER;
+  pthread_cond_t not_empty = PTHREAD_COND_INITIALIZER;
   int total_produced = 0;
   int total_consumed = 0;
 
-  platform_thread_t threads[num_threads * 2];
+  pthread_t threads[num_threads * 2];
   thread_test_data_t thread_data[num_threads * 2];
 
   // Create producer threads
@@ -843,8 +839,8 @@ TEST_CASE("ringbuffer/thread_safety", "[ringbuffer] [unit]") {
     thread_data[i].total_consumed = &total_consumed;
     thread_data[i].max_operations = total_operations;
 
-    int result = platform_thread_create(&threads[i], "ringbuffer-producer",
-                                        producer_thread, &thread_data[i]);
+    int result =
+        pthread_create(&threads[i], NULL, producer_thread, &thread_data[i]);
     REQUIRE((result) == (0));
   }
 
@@ -861,15 +857,14 @@ TEST_CASE("ringbuffer/thread_safety", "[ringbuffer] [unit]") {
     thread_data[num_threads + i].total_consumed = &total_consumed;
     thread_data[num_threads + i].max_operations = total_operations;
 
-    int result =
-        platform_thread_create(&threads[num_threads + i], "ringbuffer-consumer",
-                               consumer_thread, &thread_data[num_threads + i]);
+    int result = pthread_create(&threads[num_threads + i], NULL,
+                                consumer_thread, &thread_data[num_threads + i]);
     REQUIRE((result) == (0));
   }
 
   // Wait for all threads to complete
   for (int i = 0; i < num_threads * 2; i++) {
-    thread_join(&threads[i], NULL);
+    pthread_join(threads[i], NULL);
   }
 
   // Check that all threads succeeded
@@ -885,9 +880,9 @@ TEST_CASE("ringbuffer/thread_safety", "[ringbuffer] [unit]") {
   REQUIRE(ringbuffer_is_empty(rb));
 
   // Clean up synchronization primitives
-  mutex_destroy(&mutex);
-  cond_destroy(&not_full);
-  cond_destroy(&not_empty);
+  pthread_mutex_destroy(&mutex);
+  pthread_cond_destroy(&not_full);
+  pthread_cond_destroy(&not_empty);
 
   ringbuffer_destroy(rb);
 }

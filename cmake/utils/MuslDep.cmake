@@ -25,33 +25,13 @@ message(
 
 include(FetchContent)
 
-# ExternalProject embeds logged commands in a quoted CMake string. Autoconf
-# then expands $CFLAGS and $LDFLAGS without interpreting embedded quotes.
-# Parse the toolchain's shell syntax once, before either expansion.
-function(_musl_dependency_flags output)
-  string(JOIN " " flags ${ARGN})
-  separate_arguments(words UNIX_COMMAND "${flags}")
-  foreach(word IN LISTS words)
-    if(word MATCHES "[ \t\n]")
-      message(
-        FATAL_ERROR "Autoconf requires whitespace-free musl flag paths: ${word}"
-      )
-    endif()
-  endforeach()
-  list(JOIN words " " flags)
-  set(${output} "${flags}" PARENT_SCOPE)
-endfunction()
-
-_musl_dependency_flags(MUSL_DEP_LDFLAGS "${CMAKE_EXE_LINKER_FLAGS}"
-                       "${CMAKE_C_STANDARD_LIBRARIES}")
-
 # Validate that MUSL_DEPS_DIR_STATIC is properly set
 if(NOT MUSL_DEPS_DIR_STATIC
    OR MUSL_DEPS_DIR_STATIC STREQUAL "" OR MUSL_DEPS_DIR_STATIC STREQUAL "/")
   message(
     FATAL_ERROR
       "MUSL_DEPS_DIR_STATIC is not properly set (value: '${MUSL_DEPS_DIR_STATIC}'). "
-      "This usually means CMAKE_BUILD_TYPE was empty when the dependency cache was configured. "
+      "This usually means CMAKE_BUILD_TYPE was empty when ASCIICHAT_DEPS_CACHE_* was configured. "
       "Please specify -DCMAKE_BUILD_TYPE=Release (or Debug) on the command line."
   )
 endif()
@@ -59,13 +39,13 @@ endif()
 # =============================================================================
 # Kernel headers for musl (needed for ALSA, V4L2, etc.)
 # =============================================================================
-set(KERNEL_HEADERS_DIR "${DEPENDENCY_CACHE_SRC_DIR}/linux-headers")
+set(KERNEL_HEADERS_DIR "${MUSL_DEPS_DIR_STATIC}/kernel-headers")
 # The toolchain is loaded before this module, so dependency subprojects that
 # consume the global C/C++ flags would otherwise miss the staged kernel
 # headers.  Keep the explicit path in both language flag sets after the cache
 # location is known.
-string(APPEND CMAKE_C_FLAGS " -isystem \"${KERNEL_HEADERS_DIR}\"")
-string(APPEND CMAKE_CXX_FLAGS " -isystem \"${KERNEL_HEADERS_DIR}\"")
+string(APPEND CMAKE_C_FLAGS " -isystem ${KERNEL_HEADERS_DIR}")
+string(APPEND CMAKE_CXX_FLAGS " -isystem ${KERNEL_HEADERS_DIR}")
 
 # Find and copy kernel headers if needed
 set(_asciichat_kernel_header_found FALSE)
@@ -81,10 +61,9 @@ foreach(HEADER_PATH ${KERNEL_HEADER_SEARCH_PATHS})
 endforeach()
 
 if(_asciichat_kernel_header_found)
-  file(MAKE_DIRECTORY "${KERNEL_HEADERS_DIR}")
-  file(LOCK "${KERNEL_HEADERS_DIR}/.populate.lock" GUARD FILE TIMEOUT 1200)
-  if(NOT EXISTS "${KERNEL_HEADERS_DIR}/.complete")
+  if(NOT EXISTS "${KERNEL_HEADERS_DIR}/linux")
     message(STATUS "Copying kernel headers to ${KERNEL_HEADERS_DIR}...")
+    file(MAKE_DIRECTORY "${KERNEL_HEADERS_DIR}")
 
     if(EXISTS "/usr/include/linux")
       file(COPY "/usr/include/linux" DESTINATION "${KERNEL_HEADERS_DIR}")
@@ -117,7 +96,6 @@ if(_asciichat_kernel_header_found)
       file(COPY "/usr/include/asm-generic" DESTINATION "${KERNEL_HEADERS_DIR}")
     endif()
 
-    file(WRITE "${KERNEL_HEADERS_DIR}/.complete" "kernel headers staged\n")
     message(STATUS "Kernel headers copied successfully")
   else()
     message(
@@ -134,9 +112,8 @@ if(_asciichat_kernel_header_found)
     OUTPUT_VARIABLE
       ASCIICHAT_CLANG_RESOURCE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY)
-  _musl_dependency_flags(
-    MUSL_KERNEL_CFLAGS
-    "--target=${MUSL_TARGET} -nostdinc -isystem \"${ASCIICHAT_CLANG_RESOURCE_DIR}/include\" -isystem \"${MUSL_INCLUDE_DIR}\" -isystem \"${KERNEL_HEADERS_DIR}\" -fPIC"
+  set(MUSL_KERNEL_CFLAGS
+      "--target=${MUSL_TARGET} -nostdinc -isystem ${ASCIICHAT_CLANG_RESOURCE_DIR}/include -isystem ${MUSL_INCLUDE_DIR} -isystem ${KERNEL_HEADERS_DIR} -fPIC"
   )
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
     # Debian's AArch64 libgcc outlines atomics through lse-init.o, which

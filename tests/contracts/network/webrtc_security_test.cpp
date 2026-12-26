@@ -28,7 +28,7 @@ typedef struct endpoint {
 static void description(webrtc_peer_connection_t *pc, const char *sdp,
                         const char *type, void *arg) {
   (void)pc;
-  endpoint_t *endpoint = static_cast<endpoint_t *>(arg);
+  endpoint_t *endpoint = arg;
   char message_limit[64];
   safe_snprintf(message_limit, sizeof(message_limit), "a=max-message-size:%u",
                 ACIP_OUTBOUND_SCTP_RESERVE);
@@ -50,19 +50,19 @@ static void description(webrtc_peer_connection_t *pc, const char *sdp,
 static void candidate(webrtc_peer_connection_t *pc, const char *ice,
                       const char *mid, void *arg) {
   (void)pc;
-  endpoint_t *endpoint = static_cast<endpoint_t *>(arg);
+  endpoint_t *endpoint = arg;
   REQUIRE((webrtc_add_remote_candidate(endpoint->other->pc, ice, mid)) ==
           (ASCIICHAT_OK));
 }
 
 static void ready(acip_transport_t *transport, void *arg) {
   (void)transport;
-  endpoint_t *endpoint = static_cast<endpoint_t *>(arg);
+  endpoint_t *endpoint = arg;
   atomic_store_bool(&endpoint->ready, true);
 }
 
 static void opened(webrtc_data_channel_t *dc, void *arg) {
-  endpoint_t *endpoint = static_cast<endpoint_t *>(arg);
+  endpoint_t *endpoint = arg;
   endpoint->dc = dc;
   size_t max_message_size = 0;
   REQUIRE((webrtc_datachannel_get_max_message_size(dc, &max_message_size)) ==

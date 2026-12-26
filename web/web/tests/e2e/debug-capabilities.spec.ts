@@ -1,5 +1,9 @@
 import { test } from "@playwright/test";
-import { expectMeaningful60Fps, getRandomPort, ServerFixture } from "./server-fixture";
+import {
+  expectMeaningful60Fps,
+  getRandomPort,
+  ServerFixture,
+} from "./server-fixture";
 
 const TEST_TIMEOUT = 20000; // 20 second timeout for all tests
 
@@ -23,7 +27,10 @@ test.afterAll(async () => {
   }
 });
 
-test("Debug CLIENT_CAPABILITIES and ASCII_FRAME flow", async ({ page, context }) => {
+test("Debug CLIENT_CAPABILITIES and ASCII_FRAME flow", async ({
+  page,
+  context,
+}) => {
   test.setTimeout(TEST_TIMEOUT);
   const logs: string[] = [];
   const errors: string[] = [];
@@ -179,16 +186,24 @@ test("Debug CLIENT_CAPABILITIES and ASCII_FRAME flow", async ({ page, context })
   console.log("\n\n========== ANALYSIS ==========\n");
 
   // Parse key events
-  const clientCapsSent = logs.filter((l) => l.includes("CLIENT_CAPABILITIES sent successfully"));
+  const clientCapsSent = logs.filter((l) =>
+    l.includes("CLIENT_CAPABILITIES sent successfully"),
+  );
   const imageFramesSent = logs.filter(
     (l) => l.includes("Sent") && l.includes("IMAGE_FRAME"),
   );
-  const asciiFramesReceived = logs.filter((l) => l.includes("ASCII_FRAME PACKET RECEIVED"));
-  const asciiFrameHeaders = logs.filter((l) => l.includes("AsciiFrameParser] Header parsed"));
+  const asciiFramesReceived = logs.filter((l) =>
+    l.includes("ASCII_FRAME PACKET RECEIVED"),
+  );
+  const asciiFrameHeaders = logs.filter((l) =>
+    l.includes("AsciiFrameParser] Header parsed"),
+  );
   const rendererWrites = logs.filter((l) => l.includes("WRITE FRAME"));
   const encryptedPackets = logs.filter((l) => l.includes("ENCRYPTED PACKET"));
   const innerPackets = logs.filter((l) => l.includes("Inner packet type"));
-  const connectedState = logs.filter((l) => l.includes("CONNECTED state reached"));
+  const connectedState = logs.filter((l) =>
+    l.includes("CONNECTED state reached"),
+  );
 
   console.log(`📊 CONNECTION FLOW:`);
   console.log(`  State transitions to CONNECTED: ${connectedState.length}`);
@@ -216,7 +231,9 @@ test("Debug CLIENT_CAPABILITIES and ASCII_FRAME flow", async ({ page, context })
     }
   });
   console.log(`  Packet types:`);
-  typeBreakdown.forEach((count, type) => console.log(`    - ${type}: ${count}`));
+  typeBreakdown.forEach((count, type) =>
+    console.log(`    - ${type}: ${count}`),
+  );
 
   console.log(`\n📺 ASCII_FRAME RECEPTION:`);
   console.log(`  ASCII_FRAME packets: ${asciiFramesReceived.length}`);

@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup wasm_platform
+ * @file platform/wasm/stubs/network.c
  * @brief Network function stubs for WASM
- */
-
-/**
- * @weakgroup wasm_platform
- * @{
+ * @ingroup platform
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -31,5 +26,3 @@ typedef struct app_callbacks_t app_callbacks_t;
 app_callbacks_t *app_callbacks_get(void) { return NULL; }
 typedef void app_callbacks_reg_t;
 void app_callbacks_register(app_callbacks_reg_t *callbacks) { (void)callbacks; }
-
-/** @} */

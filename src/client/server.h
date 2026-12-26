@@ -1,10 +1,5 @@
 /**
- * @weakgroup client_connection
- * @{
- */
-
-/**
- * @file
+ * @file client/server.h
  * @ingroup client_connection
  * @brief ascii-chat Client Server Connection Management Interface
  *
@@ -25,10 +20,6 @@
 #include <libplatform/socket.h>
 #include <stdbool.h>
 #include <stdint.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 /* ============================================================================
  * Connection Error Codes
@@ -395,9 +386,3 @@ int server_send_stream_start(uint32_t stream_type);
  * @ingroup client_connection
  */
 int server_send_stream_stop(uint32_t stream_type);
-
-#ifdef __cplusplus
-}
-#endif
-
-/** @} */

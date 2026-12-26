@@ -1,4 +1,3 @@
-import { brand } from "@ascii-chat/shared/brand";
 import type { MutableRefObject } from "react";
 import { useCallback } from "react";
 import { highlightMatchesInHTML } from "../utils";
@@ -306,7 +305,7 @@ export function useHtmlTransforms(
             }
           }
 
-          const link = `<a href="${brand.repository}/blob/${githubRef}/${filepath}#L${lineNum}" `
+          const link = `<a href="https://github.com/zfogg/ascii-chat/blob/${githubRef}/${filepath}#L${lineNum}" `
             + `target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 underline">`
             + `Definition at line <b>${lineNum}</b> of file <b>${filename}</b></a>`;
           return link;
@@ -319,7 +318,7 @@ export function useHtmlTransforms(
         result = result.replace(
           /<a\s+id="l(\d+)"[^>]*>(\d+)<\/a>/g,
           (_, lineNum, displayNum) =>
-            `<a id="l${lineNum}" href="${brand.repository}/blob/${githubRef}/${sourcePath}#L${lineNum}" `
+            `<a id="l${lineNum}" href="https://github.com/zfogg/ascii-chat/blob/${githubRef}/${sourcePath}#L${lineNum}" `
             + `target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300">${displayNum}</a>`,
         );
       }

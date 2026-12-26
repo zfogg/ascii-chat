@@ -7,15 +7,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head, table.foot { width: 100%; }
-    td.head-rtitle, td.foot-os { text-align: right; }
-    td.head-vol { text-align: center; }
-    .Nd, .Bf, .Op { display: inline; }
-    .Pa, .Ad { font-style: italic; }
-    .Ms { font-weight: bold; }
-    .Bl-diag > dt { font-weight: bold; }
-    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
-      font-family: inherit; }
+    table.head,
+    table.foot {
+      width: 100%;
+    }
+    td.head-rtitle,
+    td.foot-os {
+      text-align: right;
+    }
+    td.head-vol {
+      text-align: center;
+    }
+    .Nd,
+    .Bf,
+    .Op {
+      display: inline;
+    }
+    .Pa,
+    .Ad {
+      font-style: italic;
+    }
+    .Ms {
+      font-weight: bold;
+    }
+    .Bl-diag > dt {
+      font-weight: bold;
+    }
+    code.Nm,
+    .Fl,
+    .Cm,
+    .Ic,
+    code.In,
+    .Fd,
+    .Fn,
+    .Cd {
+      font-weight: bold;
+      font-family: inherit;
+    }
     </style>
     <title>custom_crypto_module(3)</title>
   </head>
@@ -38,10 +66,8 @@
           >Crypto Module - lib/crypto/</a>
         </h1>
         <p class="Pp">
-          End-to-end encrypted communication for ascii-chat uses X25519,
-          XChaCha20-Poly1305 authenticated records, and Ed25519. The low-level
-          crypto_encrypt and crypto_decrypt helpers retain their
-          XSalsa20-Poly1305 API.
+          End-to-end encrypted communication for ascii-chat using modern
+          cryptography (X25519, XSalsa20-Poly1305, Ed25519).
         </p>
         <p class="Pp"></p>
         <section class="Ss">
@@ -52,7 +78,7 @@
 <br/>
   &#x251C;&#x2500;&#x2500; X25519 key exchange (Diffie-Hellman)
 <br/>
-  &#x251C;&#x2500;&#x2500; ACIP v3 XChaCha20-Poly1305 records and raw XSalsa20-Poly1305 helpers
+  &#x251C;&#x2500;&#x2500; XSalsa20-Poly1305 encryption/decryption
 <br/>
   &#x251C;&#x2500;&#x2500; HMAC-SHA256 authentication
 <br/>
@@ -219,26 +245,26 @@ crypto_init(&amp;ctx);
 uint8_t our_pubkey[32];
 crypto_get_public_key(&amp;ctx, our_pubkey);
 // Step 2: Receive peer's ephemeral public key and compute shared secret
-uint8_t peer_pubkey[32]; // Received from peer
+uint8_t peer_pubkey[32];  // Received from peer
 crypto_set_peer_public_key(&amp;ctx, peer_pubkey);
 // Step 3: Check if ready for encryption
 if (crypto_is_ready(&amp;ctx)) {
 <br/>
-  printf(&quot;Key exchange complete, ready for encryption\n&quot;);
+    printf(&quot;Key exchange complete, ready for encryption\n&quot;);
 }
 // Encrypt data
 uint8_t plaintext[] = &quot;Hello, World!&quot;;
 uint8_t ciphertext[1024];
 size_t ciphertext_len;
-crypto_encrypt(&amp;ctx, plaintext, strlen((char *)plaintext), ciphertext,
+crypto_encrypt(&amp;ctx, plaintext, strlen((char*)plaintext),
 <br/>
-               sizeof(ciphertext), &amp;ciphertext_len);
+               ciphertext, sizeof(ciphertext), &amp;ciphertext_len);
 // Decrypt data
 uint8_t decrypted[1024];
 size_t decrypted_len;
-crypto_decrypt(&amp;ctx, ciphertext, ciphertext_len, decrypted, sizeof(decrypted),
+crypto_decrypt(&amp;ctx, ciphertext, ciphertext_len,
 <br/>
-               &amp;decrypted_len);
+               decrypted, sizeof(decrypted), &amp;decrypted_len);
 crypto_destroy(&amp;ctx);</pre>
         </section>
         <section class="Ss">
@@ -256,11 +282,11 @@ ssh_keys_parse(key_data, key_len, &amp;key);
 // Check if SSH agent is available
 if (ssh_agent_is_available()) {
 <br/>
-  // Use agent for signing (no passphrase prompt)
+    // Use agent for signing (no passphrase prompt)
 <br/>
-  uint8_t signature[64];
+    uint8_t signature[64];
 <br/>
-  ssh_agent_sign(&amp;key, data_to_sign, sizeof(data_to_sign), signature);
+    ssh_agent_sign(&amp;key, data_to_sign, sizeof(data_to_sign), signature);
 }</pre>
         </section>
         <section class="Ss">
@@ -268,7 +294,8 @@ if (ssh_agent_is_available()) {
             <a class="permalink" href="#GPG_Key_Authentication"
             >GPG Key Authentication</a>
           </h2>
-          <pre>#include &quot;ascii-chat/crypto/gpg/gpg.h&quot;
+          <pre>
+#include &quot;ascii-chat/crypto/gpg/gpg.h&quot;
 // Export public key from GPG keyring
 uint8_t pubkey[32];
 gpg_export_public_key(&quot;zfogg&quot;, pubkey);
@@ -283,24 +310,24 @@ gpg_agent_sign(&quot;zfogg&quot;, data_to_sign, sizeof(data_to_sign), signature)
           </h2>
           <pre>#include &quot;ascii-chat/crypto/known_hosts.h&quot;
 // Verify server identity key
-uint8_t server_key[32]; // Received from server during handshake
+uint8_t server_key[32];  // Received from server during handshake
 if (!known_hosts_verify(&quot;localhost:27224&quot;, server_key)) {
 <br/>
-  if (known_hosts_key_changed(&quot;localhost:27224&quot;, server_key)) {
+    if (known_hosts_key_changed(&quot;localhost:27224&quot;, server_key)) {
 <br/>
-    printf(&quot;ERROR: Server key has changed! Possible MITM attack!\n&quot;);
+        printf(&quot;ERROR: Server key has changed! Possible MITM attack!\n&quot;);
 <br/>
-    return -1;
+        return -1;
 <br/>
-  }
+    }
 <br/>
-  // New server: Ask user to trust
+    // New server: Ask user to trust
 <br/>
-  if (user_confirms_server_key(&quot;localhost:27224&quot;, server_key)) {
+    if (user_confirms_server_key(&quot;localhost:27224&quot;, server_key)) {
 <br/>
-    known_hosts_add(&quot;localhost:27224&quot;, server_key);
+        known_hosts_add(&quot;localhost:27224&quot;, server_key);
 <br/>
-  }
+    }
 }</pre>
         </section>
         <section class="Ss">
@@ -314,10 +341,10 @@ uint8_t github_keys[8192];
 size_t keys_len;
 https_keys_fetch_github(&quot;zfogg&quot;, github_keys, sizeof(github_keys), &amp;keys_len);
 // Verify server identity against GitHub key
-uint8_t server_identity_key[32]; // From handshake
+uint8_t server_identity_key[32];  // From handshake
 if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
 <br/>
-  printf(&quot;Server identity verified via GitHub!\n&quot;);
+    printf(&quot;Server identity verified via GitHub!\n&quot;);
 }</pre>
         </section>
         <section class="Ss">
@@ -341,15 +368,14 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
           </ul>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Raw_XSalsa20-Poly1305_Helpers">
-            <a class="permalink" href="#Raw_XSalsa20-Poly1305_Helpers"
-            >Raw XSalsa20-Poly1305 Helpers</a>
+          <h2 class="Ss" id="XSalsa20-Poly1305_Encryption">
+            <a class="permalink" href="#XSalsa20-Poly1305_Encryption"
+            >XSalsa20-Poly1305 Encryption</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>Authenticated encryption:</b> Detects tampering</li>
             <li>
-              <b>Nonce-based:</b> Different nonce per packet avoids reuse;
-              replay detection requires additional receive state
+              <b>Nonce-based:</b> Different nonce per packet (prevents replay)
             </li>
             <li>
               <b>MAC verification:</b> Automatic, returns error on mismatch
@@ -413,7 +439,10 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
               pipe)
             </li>
             <li>GNUPGHOME - GPG home directory (default: ~/.gnupg)</li>
-            <li>TESTING - Enable test mode (reduced rekeying thresholds)</li>
+            <li>
+              CRITERION_TEST / TESTING - Enable test mode (reduced rekeying
+              thresholds)
+            </li>
           </ul>
         </section>
         <section class="Ss">
@@ -439,8 +468,8 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
           </h2>
           <ul class="Bl-bullet">
             <li>
-              <b>libsodium</b> - Modern cryptography (X25519,
-              XChaCha20-Poly1305, XSalsa20-Poly1305, Argon2id, Ed25519)
+              <b>libsodium</b> - Modern cryptography (X25519, XSalsa20-Poly1305,
+              Argon2id, Ed25519)
             </li>
             <li>
               <b>BearSSL</b> - TLS for HTTPS key fetching (OpenSSL
@@ -453,7 +482,8 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
           <h2 class="Ss" id="Building">
             <a class="permalink" href="#Building">Building</a>
           </h2>
-          <pre># Configure and build
+          <pre>
+# Configure and build
 cmake --preset default -B build
 cmake --build build
 # Build just the crypto library
@@ -478,7 +508,8 @@ ctest --test-dir build -R crypto</pre>
           <h2 class="Ss" id="Testing">
             <a class="permalink" href="#Testing">Testing</a>
           </h2>
-          <pre># Unit tests
+          <pre>
+# Unit tests
 ctest --test-dir build -R crypto
 # Handshake tests
 ctest --test-dir build -R handshake
@@ -495,10 +526,7 @@ ctest --test-dir build -R crypto</pre>
           <p class="Pp">&#x2705; <b>Encryption:</b></p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
-            <li>
-              XChaCha20-Poly1305 authenticated packet records with visible
-              headers as associated data
-            </li>
+            <li>XSalsa20-Poly1305 (AEAD)</li>
             <li>Unique nonces per packet (session_id || counter)</li>
             <li>Automatic MAC verification</li>
             <li>Constant-time comparison</li>
@@ -539,7 +567,8 @@ ctest --test-dir build -R crypto</pre>
             <a class="permalink" href="#Enable_Verbose_Logging"
             >Enable Verbose Logging</a>
           </h2>
-          <pre>./build/bin/ascii-chat --log-level debug server --grep &quot;/crypto|handshake/i&quot;</pre>
+          <pre>
+./build/bin/ascii-chat --log-level debug server --grep &quot;/crypto|handshake/i&quot;</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Inspect_Known_Hosts">
@@ -552,20 +581,15 @@ ctest --test-dir build -R crypto</pre>
           <h2 class="Ss" id="Check_SSH_Agent">
             <a class="permalink" href="#Check_SSH_Agent">Check SSH Agent</a>
           </h2>
-          <pre>ssh-add -L # List available keys</pre>
+          <pre>ssh-add -L  # List available keys</pre>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Check_OpenPGP_keys">
-            <a class="permalink" href="#Check_OpenPGP_keys"
-            >Check OpenPGP keys</a>
+          <h2 class="Ss" id="Check_GPG_Agent">
+            <a class="permalink" href="#Check_GPG_Agent">Check GPG Agent</a>
           </h2>
-          <p class="Pp">
-            Use --key gpg:&lt;fingerprint&gt; to select an Ed25519 key from the
-            local OpenPGP keyring. For agent-backed signing, check the agent
-            socket selected by ASCII_CHAT_GPG_AGENT_SOCKET or found under
-            GNUPGHOME.
-          </p>
-          <p class="Pp"></p>
+          <pre>
+gpg --list-keys
+echo &quot;test&quot; | gpg -s  # Test agent availability</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Further_Reading">
@@ -626,7 +650,7 @@ ctest --test-dir build -R crypto</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.14.7</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

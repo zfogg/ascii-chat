@@ -1,10 +1,10 @@
-import { type AsciiChatOptions, Options, type OptionsBindings } from "./options.js";
 import type {
   AsciiRendererBinding as RasterBinding,
   MainModule as GeneratedModule,
   MirrorFrameBinding as FrameBinding,
   TestPatternBinding as PatternBinding,
-} from "./wasm/generated/mirror-bindings.js";
+} from "@ascii-chat/shared/wasm/generated/mirror-bindings";
+import { Options, type OptionsBindings, type OptionValues } from "./options.js";
 export {
   ColorFilter,
   colorFilterValues,
@@ -19,8 +19,27 @@ export {
   RenderMode,
   TextRenderer,
 } from "./options.js";
-export type { AsciiChatOptions, OptionsSnapshot, OptionValue, Palette } from "./options.js";
+export type { OptionsSnapshot, OptionValue, OptionValues, Palette } from "./options.js";
 
+/** Rendering keys supported by the shared native options registry. */
+export type RendererOptions =
+  & OptionValues
+  & Partial<{
+    width: number;
+    height: number;
+    fps: number;
+    color_mode: number;
+    color_filter: number;
+    render_mode: number;
+    renderer: number;
+    stabilize: boolean;
+    flip_x: boolean;
+    flip_y: boolean;
+    matrix_rain: boolean;
+    zalgo: number;
+    waveform: boolean;
+    fft: boolean;
+  }>;
 export type AudioSource = "media" | "microphone";
 type SessionBinding = {
   valid(): boolean;
@@ -108,7 +127,7 @@ export class CanvasRenderer {
   static fromModule(module: RendererModule): CanvasRenderer {
     return new CanvasRenderer(module);
   }
-  configure(values: AsciiChatOptions): void {
+  configure(values: RendererOptions): void {
     this.options.patch(values);
   }
   render(
@@ -271,25 +290,3 @@ export class CanvasRenderer {
   }
 }
 export const createRenderer = (init?: RendererInit) => CanvasRenderer.create(init);
-
-export interface RenderAsciiOptions {
-  options?: AsciiChatOptions;
-  init?: RendererInit;
-  contain?: boolean;
-}
-
-/** Render one tightly packed RGBA frame with any options accepted by the native renderer. */
-export async function renderAscii(
-  pixels: Uint8Array | Uint8ClampedArray,
-  width: number,
-  height: number,
-  { options, init, contain }: RenderAsciiOptions = {},
-): Promise<string> {
-  const renderer = await CanvasRenderer.create(init);
-  try {
-    if (options) renderer.configure(options);
-    return renderer.render(pixels, width, height, contain);
-  } finally {
-    renderer.dispose();
-  }
-}

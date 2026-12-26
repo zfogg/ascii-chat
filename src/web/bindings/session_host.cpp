@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include "byte_arrays.h"
 #include "protocol_bytes.h"
 #include <emscripten/bind.h>
@@ -215,5 +205,3 @@ EMSCRIPTEN_BINDINGS(ascii_chat_session_host) {
       .function("drainPackets", &BrowserHostBinding::drainPackets)
       .function("receive", &BrowserHostBinding::receive);
 }
-
-/** @} */

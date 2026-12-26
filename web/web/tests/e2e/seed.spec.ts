@@ -3,18 +3,18 @@ import { expect, type Page, test } from "./browser-fixture";
 
 function moduleUrl(path: string): string {
   return (
-    "/@fs/"
-    + fileURLToPath(new URL(path, import.meta.url))
+    "/@fs/" +
+    fileURLToPath(new URL(path, import.meta.url))
       .replaceAll("\\", "/")
       .replace(/^\/+/, "")
   );
 }
 
 const mirrorModuleUrl = moduleUrl(
-  "../../../packages/ascii-chat/src/wasm/mirror.ts",
+  "../../../packages/shared/src/wasm/mirror.ts",
 );
 const rasterWorkerUrl = moduleUrl(
-  "../../../packages/ascii-chat/src/react-renderer/RasterWorker.ts",
+  "../../../packages/shared/src/components/AsciiRenderer/RasterWorker.ts",
 );
 
 async function openMirror(page: Page, seed?: string) {
@@ -24,7 +24,7 @@ async function openMirror(page: Page, seed?: string) {
     .poll(() =>
       page.evaluate(async (url) => {
         return Boolean((await import(url)).getMirrorModule());
-      }, mirrorModuleUrl)
+      }, mirrorModuleUrl),
     )
     .toBe(true);
 }
@@ -34,8 +34,9 @@ async function renderSeededFrame(page: Page) {
     const { RasterWorker } = await import(url);
     const cols = 40;
     const rows = 16;
-    const text = "\x1b[H"
-      + Array.from(
+    const text =
+      "\x1b[H" +
+      Array.from(
         { length: rows },
         () => "\x1b[38;2;70;210;180m" + "@".repeat(cols),
       ).join("\r\n");
@@ -60,7 +61,9 @@ async function renderSeededFrame(page: Page) {
   }, rasterWorkerUrl);
 }
 
-test("UTF-8 URL seeds reproduce WASM raster output across reloads", async ({ page }) => {
+test("UTF-8 URL seeds reproduce WASM raster output across reloads", async ({
+  page,
+}) => {
   await openMirror(page, "星雨🌈 + 42");
   const original = await renderSeededFrame(page);
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -68,7 +71,7 @@ test("UTF-8 URL seeds reproduce WASM raster output across reloads", async ({ pag
     .poll(() =>
       page.evaluate(async (url) => {
         return Boolean((await import(url)).getMirrorModule());
-      }, mirrorModuleUrl)
+      }, mirrorModuleUrl),
     )
     .toBe(true);
   expect(await renderSeededFrame(page)).toEqual(original);
@@ -77,7 +80,9 @@ test("UTF-8 URL seeds reproduce WASM raster output across reloads", async ({ pag
   expect(await renderSeededFrame(page)).not.toEqual(original);
 });
 
-test("C rejects a second seed and JavaScript blocks URL changes", async ({ page }) => {
+test("C rejects a second seed and JavaScript blocks URL changes", async ({
+  page,
+}) => {
   await openMirror(page, "");
   const status = await page.evaluate(async (url) => {
     const module = (await import(url)).getMirrorModule();
@@ -96,9 +101,13 @@ test("C rejects a second seed and JavaScript blocks URL changes", async ({ page 
   await expect(
     page.evaluate(() => window.history.replaceState(null, "", "?zalgo=2")),
   ).rejects.toThrow(/WASM seed rejected/);
-  await page.evaluate(() => window.history.replaceState(null, "", "?seed=&zalgo=2"));
+  await page.evaluate(() =>
+    window.history.replaceState(null, "", "?seed=&zalgo=2"),
+  );
   expect(new URL(page.url()).searchParams.get("zalgo")).toBe("2");
-  await page.evaluate(() => window.history.pushState(null, "", "/client?zalgo=2"));
+  await page.evaluate(() =>
+    window.history.pushState(null, "", "/client?zalgo=2"),
+  );
   expect(new URL(page.url()).searchParams.get("seed")).toBe("");
 
   await openMirror(page);

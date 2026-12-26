@@ -1,24 +1,15 @@
 /**
- * @weakgroup server_protocol
- * @{
- */
-
-/**
- * @file
- * @ingroup server_protocol network
+ * @file server/protocol.h
+ * @ingroup server_protocol
+ * @ingroup network
  * @brief Server packet processing and protocol implementation
  */
 #pragma once
 
 #include "client.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 // Packet handling functions
-void handle_image_frame_packet(client_info_t *client, const void *data,
-                               size_t len);
+void handle_image_frame_packet(client_info_t *client, void *data, size_t len);
 void handle_image_frame_h264_packet(client_info_t *client, const void *data,
                                     size_t len);
 void handle_image_frame_h265_packet(client_info_t *client, const void *data,
@@ -57,9 +48,3 @@ void broadcast_clear_console_to_all_clients(void);
 
 asciichat_error_t handle_runtime_settings(client_info_t *client,
                                           const void *data, size_t length);
-
-#ifdef __cplusplus
-}
-#endif
-
-/** @} */

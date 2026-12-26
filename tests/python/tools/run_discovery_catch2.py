@@ -16,12 +16,10 @@ _test_sys.path.insert(
     ),
 )
 import _environment  # noqa: F401
-
-_test_sys.path.insert(0, str(_TestPath(__file__).resolve().parents[1]))
 from ascii_chat_tests.cli import clean_environment
-from run_catch2_isolated import run_cases
 
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 
@@ -44,8 +42,13 @@ def main():
             ASCII_CHAT_QUESTION_PROMPT_RESPONSE="y",
             ASCII_CHAT_TEST_HOME=directory,
         )
-        return run_cases(str(binary), Path(sys.argv[2]), env=env, timeout=30)
+        result = subprocess.run([str(binary), *sys.argv[2:]], env=env, timeout=90)
+        if result.returncode:
+            print(
+                f"Discovery process fixture exited with {result.returncode}", flush=True
+            )
+        raise SystemExit(result.returncode)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

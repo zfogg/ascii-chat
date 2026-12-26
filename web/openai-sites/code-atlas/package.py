@@ -1,11 +1,16 @@
 from pathlib import Path
-import re, subprocess, sys
+import re, subprocess
 
 base = Path(__file__).resolve().parent
 subprocess.run(["node", str(base / "complete-references.mjs")], cwd=base, check=True)
 subprocess.run(
     [
-        sys.executable,
+        "uv",
+        "run",
+        "--project",
+        "tests/ascii_chat_tests",
+        "--frozen",
+        "python",
         str(base / "validate_guides.py"),
     ],
     cwd=base,

@@ -1,16 +1,16 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
 const MATRIX_PLACEHOLDER_DIMENSION = 32;
 import { type MutableRefObject, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
-import { captureVisualizationAudio } from "../audio/visualizationCapture.js";
+import { captureVisualizationAudio } from "../audio/visualizationCapture";
 import {
   cameraNeedsFrameLimit,
   reportCameraFrame,
   reportCameraTrack,
   reportCameraVideoFrame,
-} from "../capture/cameraRate.js";
-import { drawFaceFollow } from "../capture/faceFollow.js";
-import type { AsciiRendererHandle } from "../react-renderer/types.js";
-import { fillTestPatternAudioSamples } from "../testPattern.js";
+} from "../capture/cameraRate";
+import { drawFaceFollow } from "../capture/faceFollow";
+import type { AsciiRendererHandle } from "../components";
+import { fillTestPatternAudioSamples } from "../testPattern";
 import {
   cleanupRenderSession,
   convertFrameToAscii,
@@ -18,9 +18,9 @@ import {
   renderAudioVisualization,
   renderAudioVisualizationFrame,
   submitAudioVisualizationSamples,
-} from "../wasm/mirror.js";
-import { useTestPattern } from "./useTestPattern.js";
-import { VideoFrameClock } from "./videoFrameClock.js";
+} from "../wasm/mirror";
+import { useTestPattern } from "./useTestPattern";
+import { VideoFrameClock } from "./videoFrameClock";
 
 interface UseMirrorRenderLoopParams {
   externalAudio?: boolean;

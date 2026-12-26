@@ -223,7 +223,7 @@ set(CPACK_WIX_CMAKE_PACKAGE_REGISTRY "${PROJECT_VERSION}")
 # Merge PATH setup and service registrations into the generated runtime
 # component.
 set(CPACK_WIX_PATCH_FILE "${CMAKE_BINARY_DIR}/wix_patch.xml")
-if(BUILD_EXECUTABLES)
+if(BUILD_CLI)
   configure_file(
     "${CMAKE_CURRENT_LIST_DIR}/wix_patch.xml.in" "${CPACK_WIX_PATCH_FILE}"
     @ONLY)

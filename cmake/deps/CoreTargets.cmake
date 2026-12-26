@@ -93,7 +93,7 @@ _asciichat_wrap_target(libwebsockets libwebsockets::libwebsockets websockets
 _asciichat_wrap_target(libdatachannel libdatachannel)
 _asciichat_wrap_target(miniupnpc)
 _asciichat_wrap_target(freetype Freetype::Freetype PkgConfig::FREETYPE freetype)
-if(NOT WIN32)
+if(NOT WIN32 AND NOT (PLATFORM_IOS AND NOT BUILD_CLI))
   _asciichat_wrap_target(fontconfig PkgConfig::FONTCONFIG
                          ${FONTCONFIG_LINK_LIBRARIES})
 endif()

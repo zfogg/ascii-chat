@@ -1,10 +1,8 @@
 #include "server/client.h"
-#include "server/main.h"
 #include "server/protocol.h"
 #include "session/h265/server.h"
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/audio/opus.h>
-#include <ascii-chat/buffer.h>
 #include <ascii-chat/media/codecs.h>
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/packet/packet.h>
@@ -16,15 +14,11 @@
 #include <ascii-chat/video/rgba/video_frame.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/generators/catch_generators.hpp>
-#include <memory>
 #include <string.h>
-#include <vector>
 
 atomic_t g_should_exit;
 client_manager_t g_client_manager;
 h265_server_context_t *volatile g_h265_server;
-mixer_t *volatile g_audio_mixer = nullptr;
 
 static client_info_t *client;
 static uint8_t last_packet[4096];
@@ -41,41 +35,37 @@ static asciichat_error_t capture(acip_transport_t *transport, const void *data,
 static const acip_transport_methods_t methods = {.send = capture};
 static acip_transport_t transport = {.methods = &methods};
 
-struct ServerProtocolFixture {
-  ServerProtocolFixture() {
-    log_init(NULL, LOG_FATAL, false, false);
-    log_set_terminal_output(false);
-    REQUIRE((options_state_init()) == (ASCIICHAT_OK));
-    memset(&g_client_manager, 0, sizeof(g_client_manager));
-    client = &g_client_manager.clients[0];
-    SAFE_STRNCPY(client->client_id, "fixture-client",
-                 sizeof(client->client_id));
-    REQUIRE((mutex_init(&client->send_mutex, "protocol-send")) ==
-            (ASCIICHAT_OK));
-    REQUIRE((mutex_init(&client->client_state_mutex, "protocol-state")) ==
-            (ASCIICHAT_OK));
-    client->transport = &transport;
-    g_client_manager.client_count = 1;
-    atomic_store_bool(&client->active, true);
-    atomic_store_bool(&g_should_exit, false);
-    sends = last_length = 0;
-  }
+static void setup(void) {
+  log_init(NULL, LOG_FATAL, false, false);
+  log_set_terminal_output(false);
+  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
+  memset(&g_client_manager, 0, sizeof(g_client_manager));
+  client = &g_client_manager.clients[0];
+  SAFE_STRNCPY(client->client_id, "fixture-client", sizeof(client->client_id));
+  REQUIRE((mutex_init(&client->send_mutex, "protocol-send")) == (ASCIICHAT_OK));
+  REQUIRE((mutex_init(&client->client_state_mutex, "protocol-state")) ==
+          (ASCIICHAT_OK));
+  client->transport = &transport;
+  g_client_manager.client_count = 1;
+  atomic_store_bool(&client->active, true);
+  atomic_store_bool(&g_should_exit, false);
+  sends = last_length = 0;
+}
 
-  ~ServerProtocolFixture() {
-    h265_server_context_destroy(g_h265_server);
-    g_h265_server = NULL;
-    if (client->opus_decoder)
-      opus_codec_destroy(static_cast<opus_codec_t *>(client->opus_decoder));
-    if (client->incoming_audio_buffer)
-      audio_ring_buffer_destroy(client->incoming_audio_buffer);
-    if (client->incoming_video_buffer)
-      video_frame_buffer_destroy(client->incoming_video_buffer);
-    mutex_destroy(&client->send_mutex);
-    mutex_destroy(&client->client_state_mutex);
-    options_state_destroy();
-    log_destroy();
-  }
-};
+static void teardown(void) {
+  h265_server_context_destroy(g_h265_server);
+  g_h265_server = NULL;
+  if (client->opus_decoder)
+    opus_codec_destroy(client->opus_decoder);
+  if (client->incoming_audio_buffer)
+    audio_ring_buffer_destroy(client->incoming_audio_buffer);
+  if (client->incoming_video_buffer)
+    video_frame_buffer_destroy(client->incoming_video_buffer);
+  mutex_destroy(&client->send_mutex);
+  mutex_destroy(&client->client_state_mutex);
+  options_state_destroy();
+  log_destroy();
+}
 static void reset_disconnect(void) {
   atomic_store_bool(&client->active, true);
   atomic_store_bool(&client->shutting_down, false);
@@ -92,8 +82,7 @@ static void expect_disconnect(void) {
   REQUIRE((NET_TO_HOST_U16(header.type)) == (PACKET_TYPE_ERROR_MESSAGE));
 }
 
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
+TEST_CASE(
     "server_protocol/join_capabilities_update_state_and_reject_invalid_flags",
     "[server_protocol] [contract]") {
   client_info_packet_t joined = {
@@ -129,10 +118,9 @@ TEST_CASE_METHOD(
   expect_disconnect();
 }
 
-TEST_CASE_METHOD(ServerProtocolFixture,
-                 "server_protocol/"
-                 "stream_controls_toggle_media_and_keep_other_stream_enabled",
-                 "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "stream_controls_toggle_media_and_keep_other_stream_enabled",
+          "[server_protocol] [contract]") {
   uint32_t both = HOST_TO_NET_U32(STREAM_TYPE_VIDEO | STREAM_TYPE_AUDIO);
   handle_stream_start_packet(client, &both, sizeof(both));
   REQUIRE(atomic_load_bool(&client->is_sending_audio));
@@ -163,8 +151,7 @@ TEST_CASE_METHOD(ServerProtocolFixture,
   }
 }
 
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
+TEST_CASE(
     "server_protocol/terminal_resize_bounds_and_disconnect_are_idempotent",
     "[server_protocol] [contract]") {
   size_packet_t size = {.width = HOST_TO_NET_U16(120),
@@ -190,11 +177,9 @@ TEST_CASE_METHOD(
   expect_disconnect();
 }
 
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
-    "server_protocol/"
-    "protocol_versions_remain_compatible_but_bad_payloads_disconnect",
-    "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "protocol_versions_remain_compatible_but_bad_payloads_disconnect",
+          "[server_protocol] [contract]") {
   protocol_version_packet_t version = {
       .protocol_version = HOST_TO_NET_U16(PROTOCOL_VERSION_MAJOR),
       .protocol_revision = HOST_TO_NET_U16(PROTOCOL_VERSION_MINOR),
@@ -218,8 +203,7 @@ TEST_CASE_METHOD(
   expect_disconnect();
 }
 
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
+TEST_CASE(
     "server_protocol/leave_notifications_deactivate_without_requiring_a_reason",
     "[server_protocol] [contract]") {
   const uint8_t printable[] = "leaving\tsoon\n";
@@ -242,10 +226,9 @@ TEST_CASE_METHOD(
   handle_client_leave_packet(NULL, NULL, 0);
 }
 
-TEST_CASE_METHOD(ServerProtocolFixture,
-                 "server_protocol/"
-                 "media_packets_require_valid_payloads_and_announced_resources",
-                 "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "media_packets_require_valid_payloads_and_announced_resources",
+          "[server_protocol] [contract]") {
   float sample = 0;
   handle_audio_packet(client, &sample, sizeof(sample));
   expect_disconnect();
@@ -277,11 +260,9 @@ TEST_CASE_METHOD(ServerProtocolFixture,
   expect_disconnect();
 }
 
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
-    "server_protocol/"
-    "legacy_rgb_frames_reach_owned_video_buffer_without_payload_changes",
-    "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "legacy_rgb_frames_reach_owned_video_buffer_without_payload_changes",
+          "[server_protocol] [contract]") {
   client->codec_capabilities_video = VIDEO_CODEC_CAP_RGBA;
   client->incoming_video_buffer = video_frame_buffer_create(client->client_id);
   REQUIRE((client->incoming_video_buffer) != nullptr);
@@ -312,11 +293,9 @@ TEST_CASE_METHOD(
   expect_disconnect();
 }
 
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
-    "server_protocol/"
-    "raw_and_quantized_audio_are_stored_and_disabled_streams_rejected",
-    "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "raw_and_quantized_audio_are_stored_and_disabled_streams_rejected",
+          "[server_protocol] [contract]") {
   client->incoming_audio_buffer =
       audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
   REQUIRE((client->incoming_audio_buffer) != nullptr);
@@ -364,10 +343,9 @@ TEST_CASE_METHOD(
   expect_disconnect();
 }
 
-TEST_CASE_METHOD(ServerProtocolFixture,
-                 "server_protocol/"
-                 "opus_single_and_large_batches_decode_into_the_capture_ring",
-                 "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "opus_single_and_large_batches_decode_into_the_capture_ring",
+          "[server_protocol] [contract]") {
   client->incoming_audio_buffer = audio_ring_buffer_create_format(2, true);
   client->opus_decoder = opus_codec_create_decoder(48000);
   opus_codec_t *encoder =
@@ -436,11 +414,9 @@ TEST_CASE_METHOD(ServerProtocolFixture,
   SAFE_FREE(output);
 }
 
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
-    "server_protocol/"
-    "h265_frames_decode_to_grayscale_rgba_and_preserve_client_isolation",
-    "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "h265_frames_decode_to_grayscale_rgba_and_preserve_client_isolation",
+          "[server_protocol] [contract]") {
   uint8_t input[32 * 16 * 3];
   for (size_t i = 0; i < sizeof(input); ++i)
     input[i] = (uint8_t)(32 + i % 96);
@@ -501,120 +477,10 @@ TEST_CASE_METHOD(
   REQUIRE((h265_server_get_client_decoder(g_h265_server, 7)) != nullptr);
 }
 
-TEST_CASE_METHOD(ServerProtocolFixture, "server_protocol/hevc_pooled_scratch",
-                 "[server_protocol] [contract] [hevc_pool]") {
-  const auto [width, height] =
-      GENERATE(Catch::Generators::table<uint16_t, uint16_t>(
-          {{1280, 720}, {1920, 1080}, {3840, 2160}}));
-  CAPTURE(width, height);
-  const size_t pixels = (size_t)width * height;
-  const std::vector<uint8_t> rgb(pixels * 3, 96);
-  std::unique_ptr<h265_encoder_t, decltype(&h265_encoder_destroy)> encoder(
-      h265_encoder_create(width, height), h265_encoder_destroy);
-  REQUIRE(encoder);
-  std::vector<uint8_t> packet(128 * 1024);
-  size_t length = packet.size();
-  REQUIRE(h265_encode(encoder.get(), width, height, rgb.data(), packet.data(),
-                      &length) == ASCIICHAT_OK);
-  REQUIRE(length > 5);
-  encoder.reset();
-
-  g_h265_server = h265_server_context_create();
-  REQUIRE(g_h265_server);
-  client->incoming_video_buffer = video_frame_buffer_create(client->client_id);
-  REQUIRE(client->incoming_video_buffer);
-  client->codec_capabilities_video = VIDEO_CODEC_CAP_H265;
-
-  buffer_domain_t *pool = buffer_default_domain();
-  buffer_stats_t before{};
-  // Exercise both frame slots, then decode once more with both already sized.
-  for (unsigned i = 0; i < 3; ++i) {
-    buffer_domain_stats(pool, &before);
-    handle_image_frame_h265_packet(client, packet.data(), length);
-    REQUIRE_FALSE(atomic_load_bool(&client->protocol_disconnect_requested));
-    const video_frame_t *frame =
-        video_frame_get_latest(client->incoming_video_buffer);
-    REQUIRE(frame);
-    CHECK(frame->width == width);
-    CHECK(frame->height == height);
-    REQUIRE(frame->size == pixels * 4);
-    CHECK(frame->is_keyframe);
-    const uint8_t *rgba = static_cast<const uint8_t *>(frame->data);
-    for (size_t index : {size_t{0}, pixels - 1}) {
-      const uint8_t *pixel = rgba + index * 4;
-      CHECK(pixel[0] >= 95);
-      CHECK(pixel[0] <= 101);
-      CHECK(pixel[0] == pixel[1]);
-      CHECK(pixel[1] == pixel[2]);
-      CHECK(pixel[3] == 255);
-    }
-
-    buffer_stats_t after{};
-    buffer_domain_stats(pool, &after);
-    CHECK(after.outstanding == before.outstanding);
-    CHECK(after.hits + after.allocations >=
-          before.hits + before.allocations + 2);
-  }
-  REQUIRE(client->frames_received == 3);
-
-  buffer_domain_stats(pool, &before);
-  client->incoming_video_buffer->active = false;
-  handle_image_frame_h265_packet(client, packet.data(), length);
-  client->incoming_video_buffer->active = true;
-  CHECK_FALSE(atomic_load_bool(&client->protocol_disconnect_requested));
-  CHECK(client->frames_received == 3);
-  buffer_stats_t after{};
-  buffer_domain_stats(pool, &after);
-  CHECK(after.outstanding == before.outstanding);
-  CHECK(after.requested_bytes == before.requested_bytes);
-}
-
-TEST_CASE_METHOD(ServerProtocolFixture,
-                 "server_protocol/hevc_releases_failed_decode_scratch",
-                 "[server_protocol] [contract] [hevc_pool]") {
-  g_h265_server = h265_server_context_create();
-  REQUIRE(g_h265_server);
-  client->incoming_video_buffer = video_frame_buffer_create(client->client_id);
-  REQUIRE(client->incoming_video_buffer);
-  client->codec_capabilities_video = VIDEO_CODEC_CAP_H265;
-
-  const struct {
-    uint16_t width;
-    uint16_t height;
-    unsigned scratch_acquisitions;
-  } cases[] = {{1280, 720, 1}, {16385, 16, 0}, {15360, 8640, 0}};
-  buffer_domain_t *pool = buffer_default_domain();
-  for (const auto &[width, height, scratch_acquisitions] : cases) {
-    CAPTURE(width, height);
-    const uint8_t packet[] = {H265_DECODER_FLAG_KEYFRAME,
-                              static_cast<uint8_t>(width >> 8),
-                              static_cast<uint8_t>(width),
-                              static_cast<uint8_t>(height >> 8),
-                              static_cast<uint8_t>(height),
-                              0xff,
-                              0xff,
-                              0xff};
-    reset_disconnect();
-    buffer_stats_t before{}, after{};
-    buffer_domain_stats(pool, &before);
-    handle_image_frame_h265_packet(client, packet, sizeof(packet));
-    expect_disconnect();
-    CHECK(client->frames_received == 0);
-    CHECK(video_frame_get_latest(client->incoming_video_buffer) == nullptr);
-    buffer_domain_stats(pool, &after);
-    CHECK(after.outstanding == before.outstanding);
-    CHECK(after.requested_bytes == before.requested_bytes);
-    CHECK(after.hits + after.allocations ==
-          before.hits + before.allocations + scratch_acquisitions);
-  }
-}
-
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
-    "server_protocol/"
-    "repeated_capabilities_update_codecs_without_overwriting_committed_"
-    "render_preferences",
-    "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "repeated_capabilities_update_codecs_without_overwriting_committed_"
+          "render_preferences",
+          "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
   terminal_capabilities_packet_t caps = {
       .width = HOST_TO_NET_U16(40),
@@ -652,10 +518,9 @@ TEST_CASE_METHOD(
           (ERROR_INVALID_STATE));
   REQUIRE((sends) == (before));
 }
-TEST_CASE_METHOD(ServerProtocolFixture,
-                 "server_protocol/"
-                 "invalid_capabilities_disconnect_before_committing_dimensions",
-                 "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "invalid_capabilities_disconnect_before_committing_dimensions",
+          "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
   handle_client_capabilities_packet(client, NULL, 0);
   expect_disconnect();
@@ -667,12 +532,10 @@ TEST_CASE_METHOD(ServerProtocolFixture,
   REQUIRE(!(client->has_terminal_caps));
   REQUIRE((client->width) == (0));
 }
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
-    "server_protocol/"
-    "hevc_rejections_preserve_frame_count_and_handle_shutdown_without_a_"
-    "decoder",
-    "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "hevc_rejections_preserve_frame_count_and_handle_shutdown_without_a_"
+          "decoder",
+          "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
   client->codec_capabilities_video = VIDEO_CODEC_CAP_H265;
   const uint8_t malformed[] = {3, 0, 8, 0, 4, 0xff, 0xff};
@@ -696,11 +559,10 @@ TEST_CASE_METHOD(
   REQUIRE((client->frames_received) == (0));
   REQUIRE((video_frame_get_latest(client->incoming_video_buffer)) == nullptr);
 }
-TEST_CASE_METHOD(ServerProtocolFixture,
-                 "server_protocol/"
-                 "malformed_opus_batches_release_both_scratch_sizes_without_"
-                 "publishing_partial_audio",
-                 "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "malformed_opus_batches_release_both_scratch_sizes_without_"
+          "publishing_partial_audio",
+          "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
   atomic_store_bool(&client->is_sending_audio, true);
   uint8_t single[18] = {0};
@@ -741,8 +603,7 @@ TEST_CASE_METHOD(ServerProtocolFixture,
             (0));
   }
 }
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
+TEST_CASE(
     "server_protocol/oversized_pcm_and_unsupported_formats_never_publish_audio",
     "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
@@ -772,12 +633,10 @@ TEST_CASE_METHOD(
           (0));
   SAFE_FREE(packet);
 }
-TEST_CASE_METHOD(
-    ServerProtocolFixture,
-    "server_protocol/"
-    "frames_without_storage_during_shutdown_and_obsolete_console_clear_"
-    "do_not_send_data",
-    "[server_protocol] [contract]") {
+TEST_CASE("server_protocol/"
+          "frames_without_storage_during_shutdown_and_obsolete_console_clear_"
+          "do_not_send_data",
+          "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);
   client->codec_capabilities_video = VIDEO_CODEC_CAP_RGBA;
   uint8_t packet[] = {0, 0, 0, 2, 0, 0, 0, 1, 255, 0, 0, 0, 255, 0};

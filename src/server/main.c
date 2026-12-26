@@ -19,7 +19,7 @@
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file
+ * @file server/main.c
  * @ingroup server_main
  * @brief 🖥️ Server main entry point: multi-client connection manager with
  * per-client rendering threads (60fps video + 172fps audio)
@@ -69,11 +69,6 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date September 2025
  * @version 2.0 (Post-Modularization)
- */
-
-/**
- * @weakgroup server_main
- * @{
  */
 
 #include <ascii-chat/crypto/key_identity/display.h>
@@ -1169,11 +1164,24 @@ static int init_server_crypto(void) {
         continue; // Skip empty entries
       }
 
-      log_debug("Loading identity key #%zu", i + 1);
+      // Validate SSH key file (skip validation for special prefixes)
+      bool is_special_key = (strncmp(key_path, "gpg:", 4) == 0 ||
+                             strncmp(key_path, "github:", 7) == 0 ||
+                             strncmp(key_path, "gitlab:", 7) == 0);
+
+      if (!is_special_key) {
+        if (validate_ssh_key_file(key_path) != 0) {
+          log_warn("Skipping invalid SSH key file: %s", key_path);
+          continue;
+        }
+      }
+
+      // Parse key (handles SSH files and gpg: prefix, rejects github:/gitlab:)
+      log_debug("Loading identity key #%zu: %s", i + 1, key_path);
       if (parse_private_key(
               key_path, &g_server_identity_keys[g_num_server_identity_keys]) ==
           ASCIICHAT_OK) {
-        log_debug("Loaded identity key #%zu", i + 1);
+        log_debug("Successfully loaded identity key #%zu: %s", i + 1, key_path);
 
         // Display key fingerprint for verification
         char hex_pubkey[HEX_STRING_SIZE_32];
@@ -1184,7 +1192,8 @@ static int init_server_crypto(void) {
 
         g_num_server_identity_keys++;
       } else {
-        log_warn("Failed to parse identity key #%zu (skipping)", i + 1);
+        log_warn("Failed to parse identity key #%zu: %s (skipping)", i + 1,
+                 key_path);
       }
     }
 
@@ -1205,9 +1214,22 @@ static int init_server_crypto(void) {
     // Single-key mode (backward compatibility): load from encrypt_key field
     const char *key_path = GET_OPTION(encrypt_key);
 
-    log_info("Loading server identity for authentication");
+    // Validate SSH key file (skip validation for special prefixes)
+    bool is_special_key = (strncmp(key_path, "gpg:", 4) == 0 ||
+                           strncmp(key_path, "github:", 7) == 0 ||
+                           strncmp(key_path, "gitlab:", 7) == 0);
+
+    if (!is_special_key) {
+      if (validate_ssh_key_file(key_path) != 0) {
+        SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid SSH key file: %s", key_path);
+        return -1;
+      }
+    }
+
+    // Parse key
+    log_info("Loading key for authentication: %s", key_path);
     if (parse_private_key(key_path, &g_server_private_key) == ASCIICHAT_OK) {
-      log_info("Loaded server identity key");
+      log_info("Successfully loaded server key: %s", key_path);
 
       // Also store in identity_keys array for consistency
       memcpy(&g_server_identity_keys[0], &g_server_private_key,
@@ -1215,15 +1237,16 @@ static int init_server_crypto(void) {
       g_num_server_identity_keys = 1;
     } else {
       log_error(
-          "Failed to parse server identity key\n"
+          "Failed to parse key: %s\n"
           "This may be due to:\n"
           "  - Wrong password for encrypted key\n"
           "  - Unsupported key type (only Ed25519 is currently supported)\n"
           "  - Corrupted key file\n"
           "\n"
           "Note: RSA and ECDSA keys are not yet supported\n"
-          "To generate an Ed25519 key: ssh-keygen -t ed25519\n");
-      SET_ERRNO(ERROR_CRYPTO_KEY, "Server identity key parsing failed");
+          "To generate an Ed25519 key: ssh-keygen -t ed25519\n",
+          key_path);
+      SET_ERRNO(ERROR_CRYPTO_KEY, "Key parsing failed: %s", key_path);
       return -1;
     }
   } else if (strlen(GET_OPTION(password)) == 0) {
@@ -2380,5 +2403,3 @@ int server_main(void) {
   set_interrupt_callback(NULL);
   return (result == ASCIICHAT_OK) ? 0 : 1;
 }
-
-/** @} */

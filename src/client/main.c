@@ -3,8 +3,7 @@
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
 /**
- * @file
- * @ingroup client_main
+ * @file main.c
  * @brief ascii-chat Client Main Entry Point
  *
  * This module serves as the main entry point for the ascii-chat client
@@ -68,11 +67,6 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date October 2025
  * @version 2.0
- */
-
-/**
- * @weakgroup client_main
- * @{
  */
 
 #include "session/protocol.h"
@@ -846,5 +840,3 @@ int client_main(void) {
   // established This is a fallback in case the connection never started
   return session_result;
 }
-
-/** @} */

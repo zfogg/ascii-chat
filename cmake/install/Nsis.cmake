@@ -71,7 +71,7 @@ set(CPACK_NSIS_CONTACT "${CPACK_PACKAGE_CONTACT}")
 set(CPACK_NSIS_MODIFY_PATH ON)
 set(CPACK_NSIS_EXECUTABLES_DIRECTORY "bin")
 
-if(BUILD_EXECUTABLES)
+if(BUILD_CLI)
   configure_file(
     "${CMAKE_CURRENT_LIST_DIR}/WindowsServices.ps1.in"
     "${CMAKE_BINARY_DIR}/WindowsServices.ps1"

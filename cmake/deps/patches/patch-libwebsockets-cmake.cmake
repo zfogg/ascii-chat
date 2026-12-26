@@ -52,3 +52,50 @@ string(REPLACE "\"$<BUILD_INTERFACE:\${inc}>\" \"$<INSTALL_INTERFACE:\${inc}>\""
 if(NOT _contents STREQUAL _original)
   file(WRITE "${_file}" "${_contents}")
 endif()
+
+# iOS does not provide libproc.h, and unix-sysinfo.c includes <ifaddrs.h>
+# unconditionally even when LWS_BUILTIN_GETIFADDRS is enabled.
+set(_file "${LWS_SOURCE_DIR}/lib/plat/unix/unix-spawn-tree.c")
+if(EXISTS "${_file}")
+  file(READ "${_file}" _contents)
+  if(NOT _contents MATCHES "asciichat iOS libproc guard")
+    string(
+      REPLACE "#elif defined(__APPLE__)"
+      "#elif defined(__APPLE__) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE)"
+      _contents "${_contents}")
+    string(
+      REPLACE "#include <fcntl.h>"
+      "/* asciichat iOS libproc guard */
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#include <fcntl.h>"
+      _contents "${_contents}")
+    file(WRITE "${_file}" "${_contents}")
+  endif()
+endif()
+
+set(_file "${LWS_SOURCE_DIR}/lib/plat/unix/unix-sysinfo.c")
+if(EXISTS "${_file}")
+  file(READ "${_file}" _contents)
+  if(NOT _contents MATCHES "asciichat LWS_BUILTIN_GETIFADDRS guard")
+    string(
+      REPLACE "#if !defined(__ANDROID__) || __ANDROID_API__ >= 24"
+      "/* asciichat LWS_BUILTIN_GETIFADDRS guard */
+#if (!defined(__ANDROID__) || __ANDROID_API__ >= 24) && !defined(LWS_BUILTIN_GETIFADDRS)"
+      _contents "${_contents}")
+    file(WRITE "${_file}" "${_contents}")
+  endif()
+endif()
+
+set(_file "${LWS_SOURCE_DIR}/lib/core-net/wol.c")
+if(EXISTS "${_file}")
+  file(READ "${_file}" _contents)
+  if(NOT _contents MATCHES "asciichat ETHER_ADDR_LEN fallback")
+    string(
+      REPLACE "#include \"private-lib-core.h\""
+      "#include \"private-lib-core.h\"\n/* asciichat ETHER_ADDR_LEN fallback */\n#ifndef ETHER_ADDR_LEN\n#define ETHER_ADDR_LEN 6\n#endif"
+      _contents "${_contents}")
+    file(WRITE "${_file}" "${_contents}")
+  endif()
+endif()

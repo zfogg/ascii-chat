@@ -179,6 +179,7 @@ elseif(USE_MUSL OR PLATFORM_IOS)
       ${_icu_cache_variables}
       <SOURCE_DIR>/source/configure
       ${_icu_options}
+      --disable-tools
       --host=${_icu_host}
       --with-cross-build=${_icu_host_build}
       --prefix=${_icu_prefix}

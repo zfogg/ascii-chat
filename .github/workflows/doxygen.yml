@@ -17,10 +17,6 @@ on:
       - "include/**/*.c"
       - "include/**/*.h"
       - "docs/**"
-      - ".raplace/**"
-      - "template/**"
-      - "deps/raplace"
-      - "deploy/crypto/discovery-ssh-ed25519.pub"
       - "cmake/install/ProtocolVersion.cmake"
       - "cmake/install/ProtocolVersion.txt"
       - ".gitmodules"
@@ -45,12 +41,12 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-          # Only the documentation theme and Raplace are needed; skip native
+          # Only the documentation theme is needed; do not initialize native
           # dependency submodules or their nested build graph.
           submodules: false
 
-      - name: Checkout documentation dependencies
-        run: git submodule update --init --depth 1 deps/doxygen-awesome-css deps/raplace
+      - name: Checkout documentation theme
+        run: git submodule update --init --depth 1 deps/doxygen-awesome-css
 
       - name: Install documentation tools
         run: |

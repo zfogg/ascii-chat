@@ -1,6 +1,5 @@
-import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
-import { OUTBOUND_BUDGET } from "ascii-chat/network/OutboundQueue";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { BrowserHostSession } from "../../src/network/BrowserHostSession";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 const harness = vi.hoisted(() => ({
@@ -34,7 +33,7 @@ const harness = vi.hoisted(() => ({
       | ((id: number, bytes: Uint8Array) => void),
   },
 }));
-vi.mock("ascii-chat/network/ClientConnection", () => ({
+vi.mock("../../src/network/ClientConnection", () => ({
   ClientConnection: class {
     onStateChange(callback: typeof harness.state) {
       harness.state = callback;
@@ -52,7 +51,7 @@ vi.mock("ascii-chat/network/ClientConnection", () => ({
     }
   },
 }));
-vi.mock("ascii-chat/network/DiscoveryProtocol", () => ({
+vi.mock("../../src/network/DiscoveryProtocol", () => ({
   DiscoveryProtocol: class {
     enter() {}
     close() {}
@@ -68,12 +67,12 @@ vi.mock("ascii-chat/network/DiscoveryProtocol", () => ({
     }
   },
 }));
-vi.mock("ascii-chat/network/client", async (original) => ({
+vi.mock("../../src/wasm/client", async (original) => ({
   ...(await original<typeof import("../../src/wasm/client")>()),
   getClientModule: () => harness.module,
 }));
 
-vi.mock("ascii-chat/network/BrowserHostRuntime", () => ({
+vi.mock("../../src/network/BrowserHostRuntime", () => ({
   BrowserHostRuntime: class {
     constructor(callback: (id: number, bytes: Uint8Array) => void) {
       harness.module.runtimePacketCallback = callback;
@@ -114,7 +113,7 @@ describe("browser host peer isolation", () => {
     const bad = makePeer(2),
       good = makePeer(3);
     const congested = message === "Reliable outbound queue is congested";
-    if (congested) bad.bridge.getBufferedAmount = () => OUTBOUND_BUDGET;
+    if (congested) bad.bridge.getBufferedAmount = () => 8 * 1024 * 1024;
     else {
       bad.crypto.sendPacket.mockImplementation(() => {
         throw new Error(message);
@@ -208,7 +207,8 @@ it("presents a reporting participant error without retiring the host", async () 
     turnServers: [],
   });
   const reports: Array<{ title: string }> = [];
-  const listener = (event: Event) => reports.push((event as CustomEvent).detail);
+  const listener = (event: Event) =>
+    reports.push((event as CustomEvent).detail);
   window.addEventListener("ascii-chat:error", listener);
   const ready = host.connect();
   harness.packet({ type: 1 }, new Uint8Array());

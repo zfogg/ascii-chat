@@ -41,7 +41,6 @@ STAGES = (
 
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
-CLIENT_ENV = {"ASCII_CHAT_NO_KEEPAWAKE": "true"}
 
 
 def wait_count(service, message, count, timeout=25):
@@ -62,6 +61,7 @@ def wait_count(service, message, count, timeout=25):
 def client_options(destination):
     return [
         destination,
+        "--no-keepawake",
         "--test-pattern",
         "--video-codec",
         "raw",
@@ -83,7 +83,6 @@ def failures(binary, directory, destination, prefix):
         name = f"{prefix}-fail-{stage}"
         env = clean_environment()
         env.update(
-            CLIENT_ENV,
             CLAUDECODE="1",
             HOME=str(directory),
             USERPROFILE=str(directory),
@@ -152,7 +151,8 @@ def failures(binary, directory, destination, prefix):
 
 
 def stop_peer(service):
-    # Simulate a dropped connection by terminating its peer.
+    # Abrupt peer loss exercises client cancellation without depending on the
+    # server's graceful shutdown of an active WebSocket session.
     if service.process.poll() is None:
         service.process.kill()
     service.process.wait(timeout=10)
@@ -179,7 +179,6 @@ def reconnect(binary, directory, websocket):
                 f"{prefix}-persistent",
                 "client",
                 client_options(destination),
-                environment=CLIENT_ENV,
             )
         finally:
             if previous_dump is None:
@@ -256,7 +255,6 @@ def stalled_handshake(binary, directory):
                 "--reconnect-attempts",
                 "0",
             ],
-            environment=CLIENT_ENV,
         )
         try:
             with listener.accept()[0] as peer:
@@ -298,63 +296,3 @@ def test_connection_failures(binary, tmp_path, transport):
 @pytest.mark.parametrize("websocket", [False, True])
 def test_reconnect(binary, tmp_path, websocket):
     reconnect(binary, tmp_path, websocket)
-
-
-def test_rendering_through_multiclient_churn(binary, tmp_path):
-    tcp, ws = free_port(), free_port()
-    clients: list[Service] = []
-    sequence = (1, 3, 6, 2, 5, 1, 4, 6, 3, 1)
-    render_marker = "DISPLAY_RENDER_RETURNED: frame was rendered"
-    serial = 0
-    with running(
-        binary, tmp_path, "render-churn-server", "server", server_options(tcp, ws)
-    ) as server:
-        server.wait_for("Server accepting connections")
-        try:
-            for active in sequence:
-                while len(clients) > active:
-                    clients.pop().stop()
-                while len(clients) < active:
-                    endpoint = (
-                        f"127.0.0.1:{tcp}"
-                        if serial % 2 == 0
-                        else f"ws://127.0.0.1:{ws}"
-                    )
-                    client = Service(
-                        binary,
-                        tmp_path,
-                        f"render-churn-{serial}",
-                        "client",
-                        [
-                            endpoint,
-                            "--test-pattern",
-                            "--video-codec",
-                            "raw",
-                            "--audio=false",
-                            "--width",
-                            "40",
-                            "--height",
-                            "12",
-                            "--fps",
-                            "10",
-                            "--splash-screen=false",
-                            "--reconnect-attempts",
-                            "0",
-                        ],
-                    )
-                    clients.append(client)
-                    serial += 1
-                before = [client.text().count(render_marker) for client in clients]
-                started = time.monotonic()
-                for client, count in zip(clients, before, strict=True):
-                    wait_count(client, render_marker, count + 1, timeout=6)
-                    assert (
-                        "ASCII frame lacks its matching render dimensions"
-                        not in client.text()
-                    )
-                # Keep each topology active long enough for the periodic
-                # renderer diagnostic and for pending media to drain.
-                time.sleep(max(0, 1.5 - (time.monotonic() - started)))
-        finally:
-            with ThreadPoolExecutor(max_workers=6) as executor:
-                list(executor.map(Service.stop, clients))

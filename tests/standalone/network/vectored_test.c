@@ -18,13 +18,14 @@ int main(int argc, char **argv) {
   }
   bool assembled_only = argc > 2 && strcmp(argv[2], "assembled") == 0;
   bool vectored_only = argc > 2 && strcmp(argv[2], "vectored") == 0;
-  size_t sizes[] = {0, 256, 4096, 65536, 2u * 1024u * 1024u};
+  size_t sizes[] = {0, 256, 4096, 65536,
+                    CRYPTO_MAX_PLAINTEXT_SIZE - sizeof(packet_header_t)};
   for (size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
     for (int encrypted = 0; encrypted < 2; ++encrypted) {
       if (!assembled_only)
-        roundtrip(sizes[i], encrypted != 0, 100, false, true);
+        roundtrip(sizes[i], encrypted != 0, 100, false);
       if (!vectored_only)
-        roundtrip(sizes[i], encrypted != 0, 100, true, true);
+        roundtrip(sizes[i], encrypted != 0, 100, true);
     }
   }
   socket_cleanup();

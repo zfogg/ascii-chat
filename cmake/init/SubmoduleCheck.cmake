@@ -17,7 +17,6 @@ include(${CMAKE_SOURCE_DIR}/cmake/utils/Colors.cmake)
 
 function(check_and_init_git_submodules)
   set(REQUIRED_SUBMODULES
-      "deps/raplace/Cargo.toml"
       "deps/ascii-chat-deps/bearssl/Makefile"
       "deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/Makefile"
       "deps/ascii-chat-deps/sokol/sokol_app.h"
@@ -57,18 +56,11 @@ function(check_and_init_git_submodules)
   if(MISSING_SUBMODULES)
     message(
       STATUS
-        "${Yellow}Git submodules not initialized. Running: git submodule update --init --recursive --depth 1${ColorReset}"
+        "${Yellow}Git submodules not initialized. Running: git submodule update --init --recursive${ColorReset}"
     )
 
     execute_process(
-      COMMAND
-        "${GIT_EXECUTABLE}"
-        submodule
-        update
-        --init
-        --recursive
-        --depth
-        1
+      COMMAND "${GIT_EXECUTABLE}" submodule update --init --recursive
       WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
       RESULT_VARIABLE SUBMODULE_RESULT
       OUTPUT_VARIABLE SUBMODULE_OUTPUT
@@ -78,7 +70,7 @@ function(check_and_init_git_submodules)
       message(
         FATAL_ERROR
           "Failed to initialize git submodules.\n"
-          "Command: git submodule update --init --recursive --depth 1\n"
+          "Command: git submodule update --init --recursive\n"
           "Error: ${SUBMODULE_ERROR}")
     endif()
 
@@ -93,8 +85,7 @@ function(check_and_init_git_submodules)
         FATAL_ERROR
           "${BoldRed}FATAL: Required git submodule file not found: ${SUBMODULE}${ColorReset}\n"
           "This indicates the submodule clone or update failed.\n"
-          "Try manually running: git submodule update --init --recursive --depth 1"
-      )
+          "Try manually running: git submodule update --init --recursive")
     endif()
   endforeach()
 endfunction()

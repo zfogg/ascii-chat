@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage() { printf 'Usage: %s RELEASE_TAG ASSET_DIRECTORY KEY_REF [--macos-signed]\n\nPrint signature verification notes for a release.\n' "$0"; }
-if [[ ${1:-} == -h || ${1:-} == --help ]]; then
-	usage
-	exit 0
-fi
-
 if (($# < 3 || $# > 4)) || [[ -n "${4:-}" && "$4" != --macos-signed ]]; then
-	usage >&2
+	echo "Usage: $0 RELEASE_TAG ASSET_DIRECTORY KEY_REF [--macos-signed]" >&2
 	exit 2
 fi
 

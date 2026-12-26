@@ -28,7 +28,7 @@ file(MAKE_DIRECTORY "${ASCIICHAT_RNNOISE_INSTALL_DIR}/include")
 # bootstrap tools (notably autoreconf). Build the vendored RNNoise sources
 # directly there and for WASM; Unix/musl keeps the upstream autotools path
 # below.
-if(WIN32 OR EMSCRIPTEN)
+if(WIN32 OR EMSCRIPTEN OR PLATFORM_IOS)
   # Keep RNNoise's independent Ninja graph in the shared cache. Parent build
   # trees invoke it under a lock; an unchanged child graph performs no work.
   set(_rnnoise_project "${CMAKE_CURRENT_LIST_DIR}/rnnoise")

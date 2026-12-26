@@ -3,21 +3,14 @@
  * `encoder`, `source_type`, `source_location`, `current_width` before passing
  * it on; consumers read the values during the operation and return ownership
  * only where the member contract explicitly says they do.
- * @file
- * @ingroup session
+ * @file session/h265/client.c
  * @brief Client-side H.265 media capture and encoding pipeline
- */
-
-/**
- * @weakgroup session
- * @{
  */
 
 #include "client.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/video/h265/encoder.h>
-#include <stdckdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -41,8 +34,7 @@ h265_client_context_t *h265_client_context_create(uint16_t width,
     SET_ERRNO(ERROR_MEDIA_INIT, "Frame dimensions must be non-zero");
     return NULL;
   }
-  size_t rgb_size;
-  if (ckd_mul(&rgb_size, width, height) || ckd_mul(&rgb_size, rgb_size, 3)) {
+  if ((size_t)width * height > SIZE_MAX / 3) {
     SET_ERRNO(ERROR_MEDIA_INIT,
               "RGB frame dimensions exceed addressable storage");
     return NULL;
@@ -170,5 +162,3 @@ void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames,
 
   h265_encoder_get_stats(ctx->encoder, total_frames, keyframes, avg_bitrate);
 }
-
-/** @} */

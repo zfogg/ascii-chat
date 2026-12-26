@@ -52,7 +52,7 @@ invalid_type_test_callback(const asciichat_mdns_discovery_t *discovery,
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 static void lifecycle_callback(const asciichat_mdns_discovery_t *service,
                                void *data) {
-  auto *found = static_cast<asciichat_mdns_discovery_t *>(data);
+  asciichat_mdns_discovery_t *found = data;
   if (strncmp(service->name, "owned-lan-fixture-", 18) == 0)
     *found = *service;
 }
@@ -122,7 +122,7 @@ TEST_CASE("mdns_integration/"
   REQUIRE((discover_session_parallel("swift-river-mountain", &config,
                                      &resolved)) == (ASCIICHAT_OK));
   REQUIRE(resolved.success);
-  REQUIRE((resolved.source) == (discovery_result_t::DISCOVERY_SOURCE_MDNS));
+  REQUIRE((resolved.source) == (DISCOVERY_SOURCE_MDNS));
   REQUIRE((resolved.server_port) == (32123));
   REQUIRE((asciichat_mdns_unadvertise(advertiser, "owned-lan-fixture")) ==
           (ASCIICHAT_OK));
