@@ -687,7 +687,7 @@ jobs:
           ls -la "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
 
           if [[ "$(uname -m)" == "x86_64" ]]; then
-            rm -f "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
+            rm -f "${LLVM_DIR}/lib"/libc++* "${LLVM_DIR}/lib"/libunwind*
             if [[ -d "${LLVM_DIR}/bin" ]]; then
               echo "${LLVM_DIR}/bin" >> "$GITHUB_PATH"
             fi
