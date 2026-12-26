@@ -233,6 +233,58 @@ static void shutdown_client(void) {
   log_destroy();
 }
 
+typedef struct {
+  int (*capture_init)(void);
+  int (*audio_client_init)(void);
+  void (*display_set_context)(session_display_ctx_t *display);
+  void (*display_full_reset)(void);
+  void (*display_poll_keyboard)(client_connection_t *connection);
+  asciichat_error_t (*connection_create)(client_connection_t **out);
+  asciichat_error_t (*connection_start)(client_connection_t *connection,
+                                        const char *address, uint16_t port,
+                                        char *password, size_t capacity);
+  asciichat_error_t (*connection_destroy)(client_connection_t **connection);
+  bool (*connection_is_active)(client_connection_t *connection);
+  bool (*connection_lost)(client_connection_t *connection);
+  asciichat_error_t (*connection_remote_error)(client_connection_t *connection);
+  bool (*(*get_render_should_exit)(void))(void *);
+  uint64_t (*time_get_ns)(void);
+  void (*sleep_ms)(uint32_t delay_ms);
+  ui_mdns_server_t *(*mdns_query)(const ui_mdns_config_t *config, int *count);
+  int (*mdns_select_live)(const ui_mdns_server_t *servers, int count,
+                          uint64_t deadline, ui_mdns_server_t *out);
+  void (*mdns_free_results)(ui_mdns_server_t *servers);
+  asciichat_error_t (*ws_runtime_create)(acip_websocket_runtime_t **out);
+  asciichat_error_t (*settings_send)(acip_transport_t *transport,
+                                     const options_t *values, uint32_t request,
+                                     uint32_t mask);
+} client_owner_ops_t;
+
+static const client_owner_ops_t g_default_client_owner_ops = {
+    .capture_init = capture_init,
+    .audio_client_init = audio_client_init,
+    .display_set_context = display_set_context,
+    .display_full_reset = display_full_reset,
+    .display_poll_keyboard = display_poll_keyboard,
+    .connection_create = client_connection_create,
+    .connection_start = client_connection_start,
+    .connection_destroy = client_connection_destroy,
+    .connection_is_active = server_connection_is_active,
+    .connection_lost = client_protocol_connection_lost,
+    .connection_remote_error = server_connection_get_remote_error,
+    .get_render_should_exit = session_client_like_get_render_should_exit,
+    .time_get_ns = time_get_ns,
+    .sleep_ms = platform_sleep_ms,
+    .mdns_query = ui_mdns_query,
+    .mdns_select_live = ui_mdns_select_live,
+    .mdns_free_results = ui_mdns_free_results,
+    .ws_runtime_create = acip_websocket_runtime_create,
+    .settings_send = acip_settings_send,
+};
+
+static const client_owner_ops_t *g_client_owner_ops =
+    &g_default_client_owner_ops;
+
 /**
  * Initialize all client subsystems
  *
@@ -258,7 +310,7 @@ static int initialize_client_systems(void) {
   // No need to call display_init() here
 
   // Initialize capture subsystems
-  int capture_result = capture_init();
+  int capture_result = g_client_owner_ops->capture_init();
   if (capture_result != 0) {
     log_fatal("Failed to initialize capture subsystem");
     return capture_result;
@@ -268,7 +320,7 @@ static int initialize_client_systems(void) {
   // frame.
   if (GET_OPTION(audio_enabled) &&
       (!GET_OPTION(snapshot_mode) || GET_OPTION(snapshot_delay) > 0)) {
-    if (audio_client_init() != 0) {
+    if (g_client_owner_ops->audio_client_init() != 0) {
       NOTICE(WARNING, "AUDIO UNAVAILABLE", "Failed to initialize audio system");
       // Continue without audio instead of crashing (e.g., ARM systems with
       // audio device incompatibility)
@@ -351,7 +403,7 @@ static bool client_should_reconnect(asciichat_error_t last_error,
  */
 static asciichat_error_t client_send_settings(const options_t *values,
                                               uint32_t request, void *context) {
-  return acip_settings_send(
+  return g_client_owner_ops->settings_send(
       server_connection_get_transport((client_connection_t *)context), values,
       request, UINT32_MAX);
 }
@@ -363,14 +415,14 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
   client_connection_t *connection = user_data;
 
   // Make the framework-created display context available to protocol threads
-  display_set_context(display);
+  g_client_owner_ops->display_set_context(display);
   connection->capture_context = capture_get_context();
   connection->display_context = display;
   connection->audio_context = audio_get_context();
 
   // Get the render loop's should_exit callback for monitoring
   bool (*render_should_exit)(void *) =
-      session_client_like_get_render_should_exit();
+      g_client_owner_ops->get_render_should_exit();
   if (!render_should_exit) {
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Render should_exit callback not initialized");
@@ -384,7 +436,7 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
   uint16_t connection_port = (uint16_t)(g_client_session.discovered_port > 0
                                             ? g_client_session.discovered_port
                                             : GET_OPTION(port));
-  asciichat_error_t connection_result = client_connection_start(
+  asciichat_error_t connection_result = g_client_owner_ops->connection_start(
       connection, connection_address, connection_port,
       g_client_session.password, sizeof(g_client_session.password));
   if (connection_result != ASCIICHAT_OK) {
@@ -410,8 +462,9 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
   uint64_t last_progress_log_ns = 0;
   uint64_t advertised_revision = OPTIONS_REVISION_ANY;
   asciichat_error_t settings_error = ASCIICHAT_OK;
-  while (!should_exit() && server_connection_is_active(connection)) {
-    display_poll_keyboard(connection);
+  while (!should_exit() &&
+         g_client_owner_ops->connection_is_active(connection)) {
+    g_client_owner_ops->display_poll_keyboard(connection);
     terminal_size_t previous = connection->advertised_dimensions;
     settings_error = session_protocol_update_settings(
         &connection->advertised_dimensions, &advertised_revision,
@@ -420,10 +473,10 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
       break;
     if (previous.cols != connection->advertised_dimensions.cols ||
         previous.rows != connection->advertised_dimensions.rows) {
-      display_full_reset();
+      g_client_owner_ops->display_full_reset();
       log_set_terminal_output(false);
     }
-    if (client_protocol_connection_lost(connection)) {
+    if (g_client_owner_ops->connection_lost(connection)) {
       log_debug("Connection lost detected");
       break;
     }
@@ -446,7 +499,7 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
 
     if (snapshot_mode_enabled &&
         atomic_load_u64(&connection->snapshot_first_frame_time_ns) > 0) {
-      uint64_t current_time_ns = time_get_ns();
+      uint64_t current_time_ns = g_client_owner_ops->time_get_ns();
       double elapsed = time_ns_to_s(time_elapsed_ns(
           atomic_load_u64(&connection->snapshot_first_frame_time_ns),
           current_time_ns));
@@ -487,7 +540,7 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
 
     if (GET_OPTION(snapshot_mode) &&
         atomic_load_u64(&connection->snapshot_first_frame_time_ns) > 0) {
-      uint64_t current_time_ns = time_get_ns();
+      uint64_t current_time_ns = g_client_owner_ops->time_get_ns();
       double elapsed = time_ns_to_s(time_elapsed_ns(
           atomic_load_u64(&connection->snapshot_first_frame_time_ns),
           current_time_ns));
@@ -539,7 +592,7 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
   // The receive worker publishes the rejection before marking the connection
   // lost.
   asciichat_error_t remote_error =
-      server_connection_get_remote_error(connection);
+      g_client_owner_ops->connection_remote_error(connection);
   if (remote_error != ASCIICHAT_OK) {
     // The receive worker already queued the peer notification. Keep the owner
     // thread's failure context without presenting the same rejection twice.
@@ -568,12 +621,12 @@ static asciichat_error_t client_run(session_capture_ctx_t *capture,
       (strncmp(address, "ws://", 5) == 0 ||
        strncmp(address, "wss://", 6) == 0)) {
     asciichat_error_t runtime_result =
-        acip_websocket_runtime_create(&g_websocket_runtime);
+        g_client_owner_ops->ws_runtime_create(&g_websocket_runtime);
     if (runtime_result != ASCIICHAT_OK)
       return runtime_result;
   }
   client_connection_t *connection = NULL;
-  asciichat_error_t result = client_connection_create(&connection);
+  asciichat_error_t result = g_client_owner_ops->connection_create(&connection);
   if (result != ASCIICHAT_OK) {
     return result;
   }
@@ -581,13 +634,14 @@ static asciichat_error_t client_run(session_capture_ctx_t *capture,
   bool previous_notifications = errno_notifications_suppress(true);
   result = client_run_attempt(capture, display, connection);
   errno_notifications_suppress(previous_notifications);
-  asciichat_error_t cleanup = client_connection_destroy(&connection);
+  asciichat_error_t cleanup =
+      g_client_owner_ops->connection_destroy(&connection);
   while (cleanup != ASCIICHAT_OK) {
     // Keep borrowed application devices and display alive until all users stop.
     LOG_ERRNO_IF_SET(
         "Waiting for connection workers before application cleanup");
-    platform_sleep_ms(100);
-    cleanup = client_connection_destroy(&connection);
+    g_client_owner_ops->sleep_ms(100);
+    cleanup = g_client_owner_ops->connection_destroy(&connection);
   }
   if (should_exit() && result == ERROR_NETWORK) {
     // Local cancellation can arrive while a remote disconnect is being cleaned
@@ -615,11 +669,12 @@ static asciichat_error_t client_select_destination(void *user_data) {
   ui_mdns_config_t config = {
       .timeout_ms = 2000, .max_servers = 20, .quiet = true};
   int count = 0;
-  ui_mdns_server_t *servers = ui_mdns_query(&config, &count);
+  ui_mdns_server_t *servers = g_client_owner_ops->mdns_query(&config, &count);
   uint64_t deadline = ui_input_deadline(30);
   ui_mdns_server_t selected;
-  int selection = ui_mdns_select_live(servers, count, deadline, &selected);
-  ui_mdns_free_results(servers);
+  int selection =
+      g_client_owner_ops->mdns_select_live(servers, count, deadline, &selected);
+  g_client_owner_ops->mdns_free_results(servers);
   if (selection < 0) {
     return SET_ERRNO(ERROR_NETWORK, "LAN server selection cancelled");
   }

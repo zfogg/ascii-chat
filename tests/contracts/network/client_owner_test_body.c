@@ -122,45 +122,29 @@ static asciichat_error_t owner_settings(acip_transport_t *transport,
   REQUIRE(values->height == 24);
   return ASCIICHAT_OK;
 }
-#define capture_init owner_capture
-#define audio_client_init owner_audio
-#define display_set_context owner_display
-#define display_full_reset owner_reset
-#define display_poll_keyboard owner_poll
-#define client_connection_create owner_create
-#define client_connection_start owner_start
-#define client_connection_destroy owner_destroy
-#define server_connection_is_active owner_active
-#define client_protocol_connection_lost owner_lost
-#define server_connection_get_remote_error owner_remote
-#define session_client_like_get_render_should_exit owner_render_callback
-#define time_get_ns owner_clock
-#define platform_sleep_ms owner_sleep
-#define ui_mdns_query owner_query
-#define ui_mdns_select_live owner_select
-#define ui_mdns_free_results owner_free
-#define acip_websocket_runtime_create owner_runtime
-#define acip_settings_send owner_settings
 #include "../../../src/client/main.c"
-#undef capture_init
-#undef audio_client_init
-#undef display_set_context
-#undef display_full_reset
-#undef display_poll_keyboard
-#undef client_connection_create
-#undef client_connection_start
-#undef client_connection_destroy
-#undef server_connection_is_active
-#undef client_protocol_connection_lost
-#undef server_connection_get_remote_error
-#undef session_client_like_get_render_should_exit
-#undef time_get_ns
-#undef platform_sleep_ms
-#undef ui_mdns_query
-#undef ui_mdns_select_live
-#undef ui_mdns_free_results
-#undef acip_websocket_runtime_create
-#undef acip_settings_send
+
+static const client_owner_ops_t fake_client_owner_ops = {
+    .capture_init = owner_capture,
+    .audio_client_init = owner_audio,
+    .display_set_context = owner_display,
+    .display_full_reset = owner_reset,
+    .display_poll_keyboard = owner_poll,
+    .connection_create = owner_create,
+    .connection_start = owner_start,
+    .connection_destroy = owner_destroy,
+    .connection_is_active = owner_active,
+    .connection_lost = owner_lost,
+    .connection_remote_error = owner_remote,
+    .get_render_should_exit = owner_render_callback,
+    .time_get_ns = owner_clock,
+    .sleep_ms = owner_sleep,
+    .mdns_query = owner_query,
+    .mdns_select_live = owner_select,
+    .mdns_free_results = owner_free,
+    .ws_runtime_create = owner_runtime,
+    .settings_send = owner_settings,
+};
 
 bool should_exit(void) { return exiting; }
 void signal_exit(void) { exiting = true; }
@@ -175,8 +159,34 @@ acip_transport_t *server_connection_get_transport(client_connection_t *c) {
   (void)c;
   return NULL;
 }
+int capture_init(void) { return owner_capture(); }
+int audio_client_init(void) { return owner_audio(); }
+void display_set_context(session_display_ctx_t *d) { owner_display(d); }
+void display_full_reset(void) { owner_reset(); }
+void display_poll_keyboard(client_connection_t *c) { owner_poll(c); }
+asciichat_error_t client_connection_create(client_connection_t **out) {
+  return owner_create(out);
+}
+asciichat_error_t client_connection_start(client_connection_t *c,
+                                          const char *addr, uint16_t port,
+                                          char *pw, size_t cap) {
+  return owner_start(c, addr, port, pw, cap);
+}
+asciichat_error_t client_connection_destroy(client_connection_t **c) {
+  return owner_destroy(c);
+}
+bool server_connection_is_active(client_connection_t *c) {
+  return owner_active(c);
+}
+bool client_protocol_connection_lost(client_connection_t *c) {
+  return owner_lost(c);
+}
+asciichat_error_t server_connection_get_remote_error(client_connection_t *c) {
+  return owner_remote(c);
+}
 
 void network_client_owner_test_setup(void) {
+  g_client_owner_ops = &fake_client_owner_ops;
   exiting = missing_render_callback = active = lost = cancel_on_destroy = false;
   starts = destroys = polls = resets = selections = queries = frees = sleeps =
       capture_calls = audio_calls = destroy_failures = 0;
@@ -200,6 +210,7 @@ void network_client_owner_test_setup(void) {
   selected_server.port = 27002;
 }
 void network_client_owner_test_teardown(void) {
+  g_client_owner_ops = &g_default_client_owner_ops;
   splash_intro_done();
   splash_wait_for_animation();
   ui_controller_shutdown();
