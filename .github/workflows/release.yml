@@ -638,7 +638,7 @@ jobs:
       matrix:
         include:
           - os: macos-15-intel
-          - os: macos-26
+          - os: macos-15
 
     steps:
       - name: Checkout code
