@@ -1,5 +1,11 @@
-# Cross builds must not accidentally link the host's FFTW installation.
-if(USE_MUSL OR IOS OR EMSCRIPTEN)
+# Cross builds (and Intel macOS without Homebrew FFTW) must not depend on a
+# host FFTW installation.
+if(USE_MUSL
+   OR IOS
+   OR EMSCRIPTEN
+   OR (APPLE
+       AND CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64"
+       AND NOT EXISTS "/usr/local/opt/fftw/lib/libfftw3.a"))
   include(FetchContent)
   function(asciichat_build_fftw)
     set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
