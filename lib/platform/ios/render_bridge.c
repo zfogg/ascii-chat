@@ -3,8 +3,8 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/media/render/renderer.h>
 #include <ascii-chat/font.h>
-#include <ascii-chat/platform/font.h>
-#include <ascii-chat/platform/mutex.h>
+#include <libplatform/font.h>
+#include <libplatform/mutex.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/log/log.h>
 #include <libplatform/frame_flush.h>
@@ -240,4 +240,26 @@ void ios_render_bridge_reset(void) {
 
 uint64_t ios_render_bridge_sequence(void) {
   return atomic_load_explicit(&g_render_sequence, memory_order_acquire);
+}
+
+int term_renderer_calculate_surface_grid(int pixel_width, int pixel_height,
+                                         double font_size_pt,
+                                         int configured_cols,
+                                         int configured_rows, int *out_cols,
+                                         int *out_rows) {
+  if (!out_cols || !out_rows || pixel_width <= 0 || pixel_height <= 0 ||
+      font_size_pt <= 0.0) {
+    return -1;
+  }
+  double cell_w = font_size_pt * 0.83;
+  double cell_h = font_size_pt * 1.67;
+  int cols = configured_cols > 0 ? configured_cols : (int)(pixel_width / cell_w);
+  int rows = configured_rows > 0 ? configured_rows : (int)(pixel_height / cell_h);
+  if (cols < 20)
+    cols = 20;
+  if (rows < 8)
+    rows = 8;
+  *out_cols = cols;
+  *out_rows = rows;
+  return 0;
 }

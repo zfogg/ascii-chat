@@ -91,5 +91,39 @@ function(asciichat_apply_project_settings directory)
 endfunction()
 
 function(asciichat_finalize_project_settings)
+  if(PLATFORM_IOS AND TARGET asciichat-project-options)
+    get_target_property(_proj_compile_opts asciichat-project-options
+                        INTERFACE_COMPILE_OPTIONS)
+    if(_proj_compile_opts)
+      set(_filtered_compile_opts "")
+      foreach(_opt IN LISTS _proj_compile_opts)
+        if(_opt MATCHES "COMPILE_LANGUAGE:Swift")
+          list(APPEND _filtered_compile_opts "${_opt}")
+        else()
+          list(APPEND _filtered_compile_opts
+               "$<$<NOT:$<COMPILE_LANGUAGE:Swift>>:${_opt}>")
+        endif()
+      endforeach()
+      set_target_properties(
+        asciichat-project-options
+        PROPERTIES INTERFACE_COMPILE_OPTIONS "${_filtered_compile_opts}")
+    endif()
+    get_target_property(_proj_link_opts asciichat-project-options
+                        INTERFACE_LINK_OPTIONS)
+    if(_proj_link_opts)
+      set(_filtered_link_opts "")
+      foreach(_opt IN LISTS _proj_link_opts)
+        if(_opt MATCHES "LINK_LANGUAGE:Swift")
+          list(APPEND _filtered_link_opts "${_opt}")
+        else()
+          list(APPEND _filtered_link_opts
+               "$<$<NOT:$<LINK_LANGUAGE:Swift>>:${_opt}>")
+        endif()
+      endforeach()
+      set_target_properties(
+        asciichat-project-options
+        PROPERTIES INTERFACE_LINK_OPTIONS "${_filtered_link_opts}")
+    endif()
+  endif()
   asciichat_apply_project_settings("${PROJECT_SOURCE_DIR}")
 endfunction()

@@ -483,12 +483,14 @@ static const mode_descriptor_t g_mode_table[] = {
         .description = "Secure P2P session signalling",
         .entry_point = acds_main,
     },
+#ifndef PLATFORM_IOS
     {.name = "mcp-server",
      .description = "MCP rendering tools",
      .entry_point = mcp_server_main},
     {.name = "api-server",
      .description = "HTTP image-to-ASCII API",
      .entry_point = api_server_main},
+#endif
     {.name = NULL, .description = NULL, .entry_point = NULL},
 };
 
@@ -706,8 +708,10 @@ static int run_application(int argc, char *argv[]) {
       mcp_mode_early && !help_requested && !windows_service_is_active();
   // Reserve stdout even in HTTP mode: configuration can select the transport
   // later.
+#ifndef PLATFORM_IOS
   if (mcp_mode_early && mcp_stdio_reserve() != ASCIICHAT_OK)
     return ERROR_FILE_OPERATION;
+#endif
   bool mcp_stdio = mcp_mode_early;
 
   // Show cursor early in case a previous session crashed with it hidden.
@@ -1353,7 +1357,11 @@ static int run_application(int argc, char *argv[]) {
   return exit_code;
 }
 
+#ifdef PLATFORM_IOS
+int asciichat_main(int argc, char *argv[]) {
+#else
 int main(int argc, char *argv[]) {
+#endif
   if (process_utf8_arguments(&argc, &argv) != ASCIICHAT_OK) {
     fprintf(stderr, "Failed to convert command-line arguments to UTF-8\n");
     return 1;

@@ -93,6 +93,43 @@ message(
 # =============================================================================
 # Initialization
 # =============================================================================
+if(NOT ASCIICHAT_FORMAT_ONLY)
+  if(NOT DEPENDENCY_CACHE_DIR AND ASCIICHAT_DEPS_CACHE_DIR)
+    set(DEPENDENCY_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}")
+  endif()
+  include("${CMAKE_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
+  set(ASCIICHAT_RAPLACE_EXECUTABLE ""
+      CACHE FILEPATH "Path to a prebuilt host Raplace executable")
+  if(ASCIICHAT_RAPLACE_EXECUTABLE)
+    set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+  endif()
+  if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+    set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+  endif()
+  include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedRaplace.cmake")
+  asciichat_prepare_cached_raplace(ASCIICHAT_RAPLACE_HOST "${CMAKE_SOURCE_DIR}")
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_HOST}")
+  set(_raplace_verify)
+  if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
+    set(_raplace_verify VERIFY_CONTENT)
+  endif()
+  raplace_configure_templates(
+    ascii-chat-template
+    SOURCE_DIR
+    "${CMAKE_SOURCE_DIR}"
+    PACKAGE_DIR
+    "${CMAKE_SOURCE_DIR}/deps/raplace"
+    OUTPUT_VARIABLE
+    ASCIICHAT_OPTION_OUTPUT
+    EXECUTABLE_VARIABLE
+    ASCIICHAT_RAPLACE_HOST
+    INCLUDE_OUTPUT_DIR
+    CONFIG_TYPES
+    project
+    ${_raplace_verify})
+  include("${ASCIICHAT_OPTION_OUTPUT}/service.cmake")
+  include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/ProjectConstants.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Init.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Options.cmake)
@@ -384,6 +421,9 @@ asciichat_enable_analyzers_for_targets()
 # Note: Using include() instead of add_subdirectory() so defer/panic tooling
 # runs in the same scope as source variable definitions
 # =============================================================================
+if(PLATFORM_IOS)
+  add_compile_definitions(PLATFORM_IOS=1)
+endif()
 include(${CMAKE_SOURCE_DIR}/lib/CMakeLists.txt)
 asciichat_sanitize_musl_include_properties()
 

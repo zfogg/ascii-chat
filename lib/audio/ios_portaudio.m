@@ -2,7 +2,7 @@
 
 #include <ascii-chat/audio/ios_portaudio.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/platform/memory.h>
+#include <libplatform/memory.h>
 #include <stdio.h>
 #include <string.h>
 

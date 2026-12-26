@@ -40,10 +40,10 @@ static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
   return true;
 }
 
-static const char *renderer_values[] = {"luminance", "glyph", NULL};
-static const int renderer_integers[] = {ASCII_RENDERER_LUMINANCE,
+const char *renderer_values[] = {"luminance", "glyph", NULL};
+const int renderer_integers[] = {ASCII_RENDERER_LUMINANCE,
                                         ASCII_RENDERER_GLYPH};
-static const char *renderer_descriptions[] = {
+const char *renderer_descriptions[] = {
     "Map brightness to the selected palette",
     "Experimental glyph shape matching", NULL};
 static const ascii_renderer_t default_renderer = ASCII_RENDERER_DEFAULT;

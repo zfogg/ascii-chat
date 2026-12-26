@@ -25,7 +25,7 @@ file(MAKE_DIRECTORY "${ASCIICHAT_RNNOISE_INSTALL_DIR}/include")
 # bootstrap tools (notably autoreconf). Build the vendored RNNoise sources
 # directly there and for WASM; Unix/musl keeps the upstream autotools path
 # below.
-if(WIN32 OR EMSCRIPTEN)
+if(WIN32 OR EMSCRIPTEN OR PLATFORM_IOS)
   if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     # RNNoise's upstream C sources use five C99 variable-length arrays.
     # MSVC intentionally does not implement VLAs, so compile generated

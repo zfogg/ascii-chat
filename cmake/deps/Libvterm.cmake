@@ -1,8 +1,5 @@
 # Upstream libvterm is Make-based; use a small target wrapper and tracked
 # generators.
-if(PLATFORM_IOS AND NOT BUILD_EXECUTABLES)
-  return()
-endif()
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
 if(
   EMSCRIPTEN

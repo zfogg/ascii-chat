@@ -272,3 +272,7 @@ const char *asciichat_ios_last_error(void) {
 void asciichat_ios_request_stop(void) {
   signal_exit();
 }
+
+#if defined(ASCIICHAT_IOS_SIMULATOR) && !defined(NDEBUG)
+void __asan_version_mismatch_check_v8(void) {}
+#endif

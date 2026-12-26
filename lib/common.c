@@ -159,7 +159,7 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
       return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize named.");
     }
     debug_memory_ensure_init();
-    if (symbol_cache_init() != 0) {
+    if (symbol_cache_init_default() != 0) {
       return SET_ERRNO(ERROR_PLATFORM_INIT,
                        "Failed to initialize symbol cache.");
     }
@@ -179,7 +179,6 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
     }
 
     // Use LOG_DEBUG by default; will be reconfigured after options_init()
-    sanitizer_log_init(log_file);
     log_init(log_file, LOG_DEBUG, force_stderr, false /* don't use_mmap */);
 
 #ifndef __EMSCRIPTEN__
@@ -328,7 +327,6 @@ void asciichat_shared_destroy(void) {
 
   // 12. Logging cleanup - free log format buffers and system state
   log_destroy();
-  sanitizer_log_destroy();
   log_system_destroy();
 
   // 13. Mutex stack cleanup - must be before memory report so stacks are freed

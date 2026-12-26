@@ -50,13 +50,19 @@ endif()
 set(IOS_CA_CERTIFICATE_RESOURCE "${CMAKE_CURRENT_BINARY_DIR}/ca-certificates.pem")
 configure_file("${IOS_CA_CERTIFICATE_BUNDLE}" "${IOS_CA_CERTIFICATE_RESOURCE}" COPYONLY)
 
+set(IOS_APP_SRCS ${APP_SRCS})
+list(FILTER IOS_APP_SRCS EXCLUDE REGEX "/(mcp-server|api-server|http_renderer_process)")
+
 add_executable(ascii-chat-ios-app
     AsciiChatApp.swift
     IOSKeyboardHandler.swift
     IOSKeyboardInput.swift
     IOSSessionModel.swift
     test_frame.c
-    ${APP_SRCS}
+    ${CMAKE_SOURCE_DIR}/lib/audio/ios_portaudio.m
+    ${CMAKE_SOURCE_DIR}/lib/platform/ios/render_bridge.c
+    ${CMAKE_SOURCE_DIR}/lib/platform/ios/stdin_bridge.c
+    ${IOS_APP_SRCS}
     main.c
     "${IOS_CA_CERTIFICATE_RESOURCE}"
     AppIcon.png
@@ -90,6 +96,15 @@ target_link_libraries(ascii-chat-ios-app PRIVATE
     OpenSSL::SSL
     OpenSSL::Crypto
 )
+if(BUILD_IOS_SIM AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+    file(GLOB _ios_san_libs
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/*/lib/darwin/libclang_rt.asan_iossim_dynamic.dylib"
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/*/lib/darwin/libclang_rt.ubsan_iossim_dynamic.dylib")
+    foreach(_san_lib IN LISTS _ios_san_libs)
+        target_link_options(ascii-chat-ios-app PRIVATE "LINKER:${_san_lib}")
+    endforeach()
+endif()
+
 target_link_options(ascii-chat-ios-app PRIVATE
     "LINKER:-lc++"
     "LINKER:-framework,AVFoundation"

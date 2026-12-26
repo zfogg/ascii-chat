@@ -20,7 +20,9 @@ if ! command -v magick >/dev/null 2>&1; then
 fi
 
 bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_path/Info.plist")"
+mkdir -p "$(dirname "$screenshot_path")"
 xcrun simctl install "$device_id" "$app_path"
+trap 'xcrun simctl terminate "$device_id" "$bundle_id" >/dev/null 2>&1 || true' EXIT
 xcrun simctl terminate "$device_id" "$bundle_id" >/dev/null 2>&1 || true
 xcrun simctl launch "$device_id" "$bundle_id" --auto-start-client \
 	"--ios-address=$server_address" "--ios-port=$server_port" >/dev/null
