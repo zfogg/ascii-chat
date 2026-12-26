@@ -64,7 +64,7 @@ runs:
     - name: Enable sccache compiler cache
       uses: mozilla-actions/sccache-action@v0.0.11
       with:
-        version: "v0.19.0"
+        version: "v0.23.0"
 
     - name: Export sccache build environment
       shell: bash
@@ -775,8 +775,16 @@ runs:
         fi
         # Keep mozilla-actions/sccache-action's sccache ahead of Homebrew's sccache
         # so post-job cleanup stats never hit a client/server version mismatch.
-        if [ -n "${SCCACHE_PATH:-}" ] && [ -d "${SCCACHE_PATH}" ]; then
-          export PATH="${SCCACHE_PATH}:$PATH"
+        if [ -n "${SCCACHE_PATH:-}" ] && [ -x "${SCCACHE_PATH}" ]; then
+          SCCACHE_DIR="$(dirname "${SCCACHE_PATH}")"
+          export PATH="${SCCACHE_DIR}:$PATH"
+          echo "${SCCACHE_DIR}" >> "$GITHUB_PATH"
+          resolved_sccache="$(command -v sccache)"
+          if [ "$resolved_sccache" != "${SCCACHE_PATH}" ]; then
+            echo "Error: sccache on PATH ($resolved_sccache) != SCCACHE_PATH (${SCCACHE_PATH})" >&2
+            exit 1
+          fi
+          echo "Verified sccache binary: ${resolved_sccache} ($("$resolved_sccache" --version))"
         fi
 
         export PKG_CONFIG_LIBS="portaudio-2.0 libzstd libsodium"
