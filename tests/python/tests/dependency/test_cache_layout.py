@@ -1945,3 +1945,306 @@ file(WRITE "{(tmp_path / "args.txt").as_posix()}" "NAMES=${{_names}}\nDEFS=${{_d
         "-DKERNEL_HEADERS_DIR:STRING=/tmp/linux-headers",
     ):
         assert expected in text_musl, f"Missing {expected} in {text_musl}"
+
+
+def test_external_prepare_env_native_and_pkgconfig(tmp_path):
+    """Verify asciichat_external_prepare_env on native builds, pkg-config isolation, and cache key sensitivity."""
+    script = tmp_path / "external_prepare_env.cmake"
+    out_file = tmp_path / "out.txt"
+    script.write_text(
+        f'''set(USE_MUSL OFF)
+set(PLATFORM_IOS OFF)
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_BUILD_TYPE "${{TEST_BUILD_TYPE}}")
+set(CMAKE_C_COMPILER /usr/bin/fake-cc)
+set(CMAKE_CXX_COMPILER /usr/bin/fake-cxx)
+set(CMAKE_C_COMPILER_VERSION 19.1.0)
+set(CMAKE_AR /usr/bin/fake-ar)
+set(CMAKE_RANLIB /usr/bin/fake-ranlib)
+include("{ROOT.as_posix()}/cmake/utils/ExternalDep.cmake")
+set(_isolate_opt)
+if(TEST_ISOLATE_PC)
+  set(_isolate_opt ISOLATE_PKG_CONFIG)
+endif()
+asciichat_external_prepare_env(
+  _dep
+  ${{_isolate_opt}}
+  INCLUDE_DIRS /opt/dep1/include /opt/dep2/include
+  LIB_DIRS /opt/dep1/lib
+  EXTRA_CFLAGS "${{TEST_EXTRA_CFLAG}}" -O2
+  EXTRA_LDFLAGS -Wl,--as-needed
+  EXTRA_LIBS -lfoo
+  PKG_CONFIG_DIRS /opt/dep1/lib/pkgconfig /opt/dep2/lib/pkgconfig
+  EXTRA_ENV "CUSTOM_TOOL=/usr/bin/tool"
+  CACHE_INPUTS "${{TEST_CACHE_INPUT}}")
+file(WRITE "{out_file.as_posix()}"
+  "CC=${{_dep_CC}}\n"
+  "CFLAGS=${{_dep_CFLAGS}}\n"
+  "CPPFLAGS=${{_dep_CPPFLAGS}}\n"
+  "LDFLAGS=${{_dep_LDFLAGS}}\n"
+  "LIBS=${{_dep_LIBS}}\n"
+  "HOST=${{_dep_HOST}}\n"
+  "CACHE_KEY=${{_dep_CACHE_KEY}}\n"
+  "ENV=${{_dep_ENV_CMD}}\n")
+''',
+        encoding="utf-8",
+    )
+
+    env = os.environ.copy()
+    env["PKG_CONFIG_PATH"] = "/sys/existing/pkgconfig"
+
+    def run_case(
+        *,
+        isolate_pc: bool,
+        extra_cflag: str = "-DFOO=1",
+        build_type: str = "Release",
+        cache_input: str = "v1",
+    ) -> dict[str, str]:
+        subprocess.run(
+            [
+                "cmake",
+                f"-DTEST_ISOLATE_PC={'ON' if isolate_pc else 'OFF'}",
+                f"-DTEST_EXTRA_CFLAG={extra_cflag}",
+                f"-DTEST_BUILD_TYPE={build_type}",
+                f"-DTEST_CACHE_INPUT={cache_input}",
+                "-P",
+                str(script),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        return dict(
+            line.split("=", 1)
+            for line in out_file.read_text(encoding="utf-8").splitlines()
+            if "=" in line
+        )
+
+    native = run_case(isolate_pc=False)
+    native_repeat = run_case(isolate_pc=False)
+    isolated = run_case(isolate_pc=True)
+    flag_changed = run_case(isolate_pc=False, extra_cflag="-DFOO=2")
+    input_changed = run_case(isolate_pc=False, cache_input="v2")
+
+    assert native["CC"] == "/usr/bin/fake-cc"
+    assert "-I/opt/dep1/include" in native["CFLAGS"]
+    assert "-I/opt/dep2/include" in native["CFLAGS"]
+    assert "-DFOO=1" in native["CFLAGS"]
+    assert "-O2" in native["CFLAGS"]
+    assert "-L/opt/dep1/lib" in native["LDFLAGS"]
+    assert "-Wl,--as-needed" in native["LDFLAGS"]
+    assert native["LIBS"] == "-lfoo"
+    assert native["HOST"] == ""
+    assert "CUSTOM_TOOL=/usr/bin/tool" in native["ENV"]
+
+    # Non-isolated mode prepends PKG_CONFIG_DIRS onto existing PKG_CONFIG_PATH.
+    assert (
+        "PKG_CONFIG_PATH=/opt/dep1/lib/pkgconfig:/opt/dep2/lib/pkgconfig:/sys/existing/pkgconfig"
+        in native["ENV"]
+    )
+    assert "PKG_CONFIG_LIBDIR=" not in native["ENV"]
+
+    # ISOLATE_PKG_CONFIG clears PKG_CONFIG_PATH and sets PKG_CONFIG_LIBDIR exclusively.
+    assert "PKG_CONFIG_PATH=;" in isolated["ENV"]
+    assert (
+        "PKG_CONFIG_LIBDIR=/opt/dep1/lib/pkgconfig:/opt/dep2/lib/pkgconfig"
+        in isolated["ENV"]
+    )
+    assert "/sys/existing/pkgconfig" not in isolated["ENV"]
+
+    # CACHE_KEY is deterministic for identical inputs and sensitive to changes.
+    assert len(native["CACHE_KEY"]) == 16
+    assert native["CACHE_KEY"] == native_repeat["CACHE_KEY"]
+    assert (
+        len(
+            {
+                native["CACHE_KEY"],
+                isolated["CACHE_KEY"],
+                flag_changed["CACHE_KEY"],
+                input_changed["CACHE_KEY"],
+            }
+        )
+        == 4
+    )
+
+
+@pytest.mark.skipif(
+    platform.system() == "Windows"
+    or not shutil.which("make")
+    or not shutil.which("ninja"),
+    reason="requires POSIX shell, make, and ninja",
+)
+def test_external_autotools_project_canonical_target_and_cache_hit(tmp_path):
+    """Verify asciichat_external_autotools_project creates canonical <name>-build, substitutes placeholders, wires IMPORTED_TARGET, and hits warm cache."""
+    compiler = shutil.which("clang") or shutil.which("cc") or "/usr/bin/cc"
+    configure_log = tmp_path / "configure_calls.log"
+    build_log = tmp_path / "build_calls.log"
+    captured_args = tmp_path / "captured_args.txt"
+
+    fake_src = tmp_path / "fake-dep"
+    fake_src.mkdir()
+    (fake_src / "configure").write_text(
+        f"""#!/bin/sh
+set -eu
+echo call >> "{configure_log.as_posix()}"
+prefix=""
+custom_prefix=""
+custom_cc=""
+custom_cflags=""
+for arg in "$@"; do
+  case "$arg" in
+    --prefix=*) prefix="${{arg#--prefix=}}" ;;
+    --custom-prefix=*) custom_prefix="${{arg#--custom-prefix=}}" ;;
+    --custom-cc=*) custom_cc="${{arg#--custom-cc=}}" ;;
+    --custom-cflags=*) custom_cflags="${{arg#--custom-cflags=}}" ;;
+  esac
+done
+test -n "$prefix"
+test "$custom_prefix" = "$prefix"
+test "$custom_cc" = "$CC"
+test "$custom_cflags" = "$CFLAGS"
+cat > "{captured_args.as_posix()}" <<EOF
+PREFIX=$prefix
+CUSTOM_PREFIX=$custom_prefix
+CUSTOM_CC=$custom_cc
+CUSTOM_CFLAGS=$custom_cflags
+EOF
+cat > Makefile <<EOF
+all:
+\techo build >> "{build_log.as_posix()}"
+\tprintf '!<arch>\\n' > libfake.a
+install:
+\tmkdir -p "$prefix/lib" "$prefix/include"
+\tcp libfake.a "$prefix/lib/libfake.a"
+\tprintf 'int fake_dep_fn(void);\\n' > "$prefix/include/fake.h"
+EOF
+""",
+        encoding="utf-8",
+    )
+    os.chmod(fake_src / "configure", 0o755)
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(external_autotools_fixture NONE)
+set(USE_MUSL OFF)
+set(PLATFORM_IOS OFF)
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_BUILD_TYPE Release)
+set(CMAKE_C_COMPILER "{compiler}")
+set(CMAKE_CXX_COMPILER "{compiler}")
+set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "cache/src").as_posix()}")
+set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "cache/build").as_posix()}")
+include("{ROOT.as_posix()}/cmake/utils/ExternalDep.cmake")
+asciichat_external_autotools_project(
+  fakedep
+  SOURCE_DIR "{fake_src.as_posix()}"
+  PREFIX_VAR FAKEDEP_PREFIX
+  EXTRA_CFLAGS -DTEST_PLACEHOLDER=1 -O2
+  CONFIGURE_ARGS
+    --custom-prefix=<PREFIX>
+    --custom-cc=<CC>
+    --custom-cflags=<CFLAGS>
+  ARCHIVES libfake.a
+  READY_FILES include/fake.h
+  IMPORTED_TARGET fakedep)
+set(_has_build 0)
+set(_has_musl 0)
+set(_has_linux 0)
+set(_has_imported 0)
+if(TARGET fakedep-build)
+  set(_has_build 1)
+endif()
+if(TARGET fakedep-musl)
+  set(_has_musl 1)
+endif()
+if(TARGET fakedep-linux)
+  set(_has_linux 1)
+endif()
+if(TARGET fakedep)
+  set(_has_imported 1)
+  get_target_property(_imp_loc fakedep IMPORTED_LOCATION)
+  get_target_property(_imp_inc fakedep INTERFACE_INCLUDE_DIRECTORIES)
+endif()
+file(WRITE "${{CMAKE_BINARY_DIR}}/info.txt"
+  "PREFIX=${{FAKEDEP_PREFIX}}\n"
+  "HAS_BUILD=${{_has_build}}\n"
+  "HAS_MUSL=${{_has_musl}}\n"
+  "HAS_LINUX=${{_has_linux}}\n"
+  "HAS_IMPORTED=${{_has_imported}}\n"
+  "IMPORTED_LOCATION=${{_imp_loc}}\n"
+  "INTERFACE_INCLUDE_DIRECTORIES=${{_imp_inc}}\n")
+''',
+        encoding="utf-8",
+    )
+
+    def read_info(build_dir: Path) -> dict[str, str]:
+        return dict(
+            line.split("=", 1)
+            for line in (build_dir / "info.txt")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if "=" in line
+        )
+
+    build1 = tmp_path / "b1"
+    subprocess.run(
+        ["cmake", "-S", str(proj), "-B", str(build1), "-G", "Ninja"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info1 = read_info(build1)
+    prefix = Path(info1["PREFIX"])
+    assert info1["HAS_BUILD"] == "1"
+    assert info1["HAS_MUSL"] == "0"
+    assert info1["HAS_LINUX"] == "0"
+    assert info1["HAS_IMPORTED"] == "1"
+    assert info1["IMPORTED_LOCATION"] == (prefix / "lib/libfake.a").as_posix()
+    assert info1["INTERFACE_INCLUDE_DIRECTORIES"] == (prefix / "include").as_posix()
+
+    subprocess.run(
+        ["cmake", "--build", str(build1), "--target", "fakedep-build"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert (prefix / "lib/libfake.a").is_file()
+    assert (prefix / "include/fake.h").is_file()
+    assert len(configure_log.read_text(encoding="utf-8").splitlines()) == 1
+    assert len(build_log.read_text(encoding="utf-8").splitlines()) == 1
+
+    captured = dict(
+        line.split("=", 1)
+        for line in captured_args.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert captured["CUSTOM_PREFIX"] == prefix.as_posix()
+    assert captured["CUSTOM_CC"] == compiler
+    assert "-DTEST_PLACEHOLDER=1" in captured["CUSTOM_CFLAGS"]
+    assert "-O2" in captured["CUSTOM_CFLAGS"]
+
+    # Second independent build directory must hit the warm cache and skip configure/build.
+    build2 = tmp_path / "b2"
+    res2 = subprocess.run(
+        ["cmake", "-S", str(proj), "-B", str(build2), "-G", "Ninja"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "fakedep" in res2.stdout and "found in cache" in res2.stdout
+    info2 = read_info(build2)
+    assert info2 == info1
+
+    subprocess.run(
+        ["cmake", "--build", str(build2), "--target", "fakedep-build"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert len(configure_log.read_text(encoding="utf-8").splitlines()) == 1
+    assert len(build_log.read_text(encoding="utf-8").splitlines()) == 1

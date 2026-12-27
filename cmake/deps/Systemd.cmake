@@ -19,6 +19,7 @@ if(USE_MUSL AND NOT EXISTS "${MUSL_INCLUDE_DIR}/sys/capability.h")
 endif()
 
 include(ExternalProject)
+include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
 find_program(ASCIICHAT_MESON_EXECUTABLE meson REQUIRED)
 find_program(ASCIICHAT_MAKE_EXECUTABLE make REQUIRED)
 
@@ -37,10 +38,8 @@ file(MAKE_DIRECTORY "${SYSTEMD_PREFIX}/include")
 # libraries from util-linux with the musl toolchain; using Ubuntu's glibc
 # archives here would invalidate the fully-static musl artifact.
 set(UTIL_LINUX_VERSION 2.40.4)
-asciichat_musl_autotools_project(
+asciichat_external_autotools_project(
   util-linux
-  TARGET_NAME
-  util-linux-musl
   USE_WRAPPER
   URL
   "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-${UTIL_LINUX_VERSION}.tar.xz"
@@ -90,7 +89,7 @@ if(NOT EXISTS "${SYSTEMD_SOURCE}/meson.build")
        "${SYSTEMD_SOURCE}")
 endif()
 
-asciichat_musl_prepare_env(
+asciichat_external_prepare_env(
   _systemd_env
   LANGUAGE
   CXX
@@ -106,7 +105,7 @@ externalproject_add(
   systemd-build
   SOURCE_DIR "${SYSTEMD_SOURCE}"
   BINARY_DIR "${SYSTEMD_BUILD}"
-  DEPENDS util-linux-musl
+  DEPENDS util-linux-build
   CONFIGURE_COMMAND
     ${_systemd_env_ENV_CMD}
     ${ASCIICHAT_MESON_EXECUTABLE}

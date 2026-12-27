@@ -1,72 +1,73 @@
+function(_asciichat_build_fftw_cached out_include_var)
+  include(FetchContent)
+  set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+  set(BUILD_TESTS OFF)
+  set(ENABLE_THREADS OFF)
+  set(ENABLE_OPENMP OFF)
+  set(ENABLE_FLOAT ON
+      CACHE BOOL "Build the FFTW single-precision library" FORCE)
+  set(ENABLE_LONG_DOUBLE OFF)
+  set(DISABLE_FORTRAN ON)
+  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+  dependency_cache_declare(
+    fftw
+    SOURCE_DIR
+    "${DEPENDENCY_CACHE_SRC_DIR}/fftw"
+    BINARY_DIR
+    "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
+    EXCLUDE_FROM_ALL
+    URL
+    https://www.fftw.org/fftw-3.3.10.tar.gz
+    URL_HASH
+    SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
+  # FFTW has hundreds of translation units. Build it in a persistent child
+  # graph so a new parent Ninja graph does not recompile the cached objects.
+  fetchcontent_getproperties(fftw)
+  if(NOT fftw_POPULATED)
+    cmake_policy(PUSH)
+    if(POLICY CMP0169)
+      cmake_policy(SET CMP0169 OLD)
+    endif()
+    dependency_cache_populate(fftw)
+    cmake_policy(POP)
+  endif()
+  include(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  asciichat_cached_child_library(
+    fftw
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw"
+    "${fftw_SOURCE_DIR}"
+    FFTW_SOURCE_DIR
+    fftw3f
+    fftw3f
+    fftw3f
+    _fftw_child_binary)
+  set(${out_include_var} "${fftw_SOURCE_DIR}/api" PARENT_SCOPE)
+endfunction()
+
 # Cross builds (and Intel macOS without Homebrew FFTW) must not depend on a
 # host FFTW installation.
 if(
   USE_MUSL
   OR
-  IOS
+  PLATFORM_IOS
   OR
   EMSCRIPTEN
   OR
   (APPLE
        AND CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64"
        AND NOT EXISTS "/usr/local/opt/fftw/lib/libfftw3.a"))
-  include(FetchContent)
-  function(asciichat_build_fftw)
-    set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
-    set(BUILD_TESTS OFF)
-    set(ENABLE_THREADS OFF)
-    set(ENABLE_OPENMP OFF)
-    set(ENABLE_FLOAT ON
-        CACHE BOOL "Build the FFTW single-precision library" FORCE)
-    set(ENABLE_LONG_DOUBLE OFF)
-    set(DISABLE_FORTRAN ON)
-    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-    dependency_cache_declare(
-      fftw
-      SOURCE_DIR
-      "${DEPENDENCY_CACHE_SRC_DIR}/fftw"
-      BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
-      EXCLUDE_FROM_ALL
-      URL
-      https://www.fftw.org/fftw-3.3.10.tar.gz
-      URL_HASH
-      SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
-    # FFTW has hundreds of translation units. Build it in a persistent child
-    # graph so a new parent Ninja graph does not recompile the cached objects.
-    fetchcontent_getproperties(fftw)
-    if(NOT fftw_POPULATED)
-      cmake_policy(PUSH)
-      if(POLICY CMP0169)
-        cmake_policy(SET CMP0169 OLD)
-      endif()
-      dependency_cache_populate(fftw)
-      cmake_policy(POP)
+  _asciichat_build_fftw_cached(_asciichat_fftw_include)
+  foreach(_fftw_target IN ITEMS fftw fftw-float)
+    if(NOT TARGET ${_fftw_target})
+      add_library(${_fftw_target} INTERFACE)
+      target_link_libraries(${_fftw_target} INTERFACE fftw3f)
+      target_include_directories(
+        ${_fftw_target}
+        INTERFACE "${_asciichat_fftw_include}")
     endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    asciichat_cached_child_library(
-      fftw
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw"
-      "${fftw_SOURCE_DIR}"
-      FFTW_SOURCE_DIR
-      fftw3f
-      fftw3f
-      fftw3f
-      _fftw_child_binary)
-    if(NOT TARGET fftw)
-      add_library(fftw INTERFACE)
-      target_link_libraries(fftw INTERFACE fftw3f)
-      target_include_directories(fftw INTERFACE "${fftw_SOURCE_DIR}/api")
-    endif()
-    if(NOT TARGET fftw-float)
-      add_library(fftw-float INTERFACE)
-      target_link_libraries(fftw-float INTERFACE fftw3f)
-      target_include_directories(fftw-float INTERFACE "${fftw_SOURCE_DIR}/api")
-    endif()
-  endfunction()
-  asciichat_build_fftw()
+  endforeach()
   return()
 endif()
 
@@ -128,48 +129,8 @@ else()
   find_library(_asciichat_fftw_float_library NAMES fftw3f)
 endif()
 if(NOT _asciichat_fftw_float_library)
-  include(FetchContent)
-  function(asciichat_build_fftw_float)
-    set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
-    set(BUILD_TESTS OFF)
-    set(ENABLE_THREADS OFF)
-    set(ENABLE_OPENMP OFF)
-    set(ENABLE_FLOAT ON
-        CACHE BOOL "Build the FFTW single-precision library" FORCE)
-    set(ENABLE_LONG_DOUBLE OFF)
-    set(DISABLE_FORTRAN ON)
-    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-    dependency_cache_declare(
-      fftw
-      SOURCE_DIR
-      "${DEPENDENCY_CACHE_SRC_DIR}/fftw"
-      BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
-      EXCLUDE_FROM_ALL
-      URL
-      https://www.fftw.org/fftw-3.3.10.tar.gz
-      URL_HASH
-      SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
-    fetchcontent_getproperties(fftw)
-    if(NOT fftw_POPULATED)
-      dependency_cache_populate(fftw)
-    endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    asciichat_cached_child_library(
-      fftw
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw"
-      "${fftw_SOURCE_DIR}"
-      FFTW_SOURCE_DIR
-      fftw3f
-      fftw3f
-      fftw3f
-      _fftw_child_binary)
-    set(_asciichat_fftw_float_library fftw3f PARENT_SCOPE)
-    set(_asciichat_fftw_include "${fftw_SOURCE_DIR}/api" PARENT_SCOPE)
-  endfunction()
-  asciichat_build_fftw_float()
+  _asciichat_build_fftw_cached(_asciichat_fftw_include)
+  set(_asciichat_fftw_float_library fftw3f)
 endif()
 
 # The pkg-config result can include the float library as a bare `fftw3f` item.

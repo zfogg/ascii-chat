@@ -16,6 +16,13 @@ target_compile_options(
     $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>)
 include("${CTOON_SOURCE_DIR}/cmake/Optimize.cmake")
 apply_optimization_flags(ctoon)
+if(USE_MUSL OR CMAKE_LINKER_TYPE STREQUAL "WILD")
+  set_target_properties(
+    ctoon
+    PROPERTIES
+      INTERPROCEDURAL_OPTIMIZATION OFF INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
+      INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
+endif()
 set_target_properties(
   ctoon
   PROPERTIES

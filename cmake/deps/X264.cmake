@@ -12,6 +12,8 @@
 # install metadata for FFmpeg's autotools configure step.
 # =============================================================================
 
+include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
+
 # Stable snapshot from code.videolan.org (x264 doesn't do versioned releases)
 set(X264_COMMIT "4613ac3c15fd75cebc4b9f65b7fb95e70a3acce1")
 set(X264_HASH "44ce79258656d7dbe06165321cb989cc242a66effa308e25d2f0a197b50f8398"
@@ -41,10 +43,8 @@ if(USE_MUSL)
   message(
     STATUS "Configuring ${BoldBlue}x264${ColorReset} from source (musl)...")
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _x264_script_id)
-  asciichat_musl_autotools_project(
+  asciichat_external_autotools_project(
     x264
-    TARGET_NAME
-    x264-musl
     USE_WRAPPER
     NO_DEFAULT_AUTOTOOLS_ARGS
     PASS_ENV_TO_BUILD
@@ -54,8 +54,6 @@ if(USE_MUSL)
     "SHA256=${X264_HASH}"
     PREFIX_VAR
     X264_PREFIX
-    BUILD_DIR_VAR
-    X264_BUILD_DIR
     CACHE_INPUTS
     "${_x264_script_id}"
     CONFIGURE_ARGS
@@ -73,19 +71,9 @@ if(USE_MUSL)
     --disable-gpac
     --disable-lsmash
     ARCHIVES
-    libx264.a)
-
-  if(NOT TARGET x264::x264)
-    add_library(x264::x264 STATIC IMPORTED GLOBAL)
-    set_target_properties(
-      x264::x264
-      PROPERTIES
-        IMPORTED_LOCATION "${X264_PREFIX}/lib/libx264.a"
-        INTERFACE_INCLUDE_DIRECTORIES "${X264_PREFIX}/include")
-  endif()
-  if(TARGET x264-musl)
-    add_dependencies(x264::x264 x264-musl)
-  endif()
+    libx264.a
+    IMPORTED_TARGET
+    x264::x264)
 
   if(NOT TARGET x264)
     add_library(x264 INTERFACE)

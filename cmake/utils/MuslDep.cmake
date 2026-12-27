@@ -47,24 +47,13 @@ if(NOT CMAKE_SCRIPT_MODE_FILE)
   include(ExternalProject)
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../platform/Musl.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/ExternalDep.cmake")
 
 # =============================================================================
-# Flag Normalization Helper
+# Flag Normalization Helper (delegates to ExternalDep.cmake)
 # =============================================================================
-# ExternalProject embeds logged commands in a quoted CMake string. Autoconf
-# then expands $CFLAGS and $LDFLAGS without interpreting embedded quotes.
-# Parse the toolchain's shell syntax once, before either expansion.
 function(asciichat_musl_normalize_flags output)
-  string(JOIN " " _flags ${ARGN})
-  separate_arguments(_words UNIX_COMMAND "${_flags}")
-  foreach(_word IN LISTS _words)
-    if(_word MATCHES "[ \t\n]")
-      message(
-        FATAL_ERROR
-          "Autoconf requires whitespace-free musl flag paths: ${_word}")
-    endif()
-  endforeach()
-  list(JOIN _words " " _normalized)
+  asciichat_external_normalize_flags(_normalized ${ARGN})
   set(${output} "${_normalized}" PARENT_SCOPE)
 endfunction()
 
@@ -290,257 +279,24 @@ endfunction()
 # =============================================================================
 # Level 2: asciichat_musl_autotools_project(<NAME> ...)
 # =============================================================================
+# Thin backwards-compatible wrapper delegating to
+# asciichat_external_autotools_project() with legacy default target
+# `<name>-musl`.
 function(asciichat_musl_autotools_project name)
-  set(_options USE_WRAPPER STATIC_LINK OMIT_STD_LIBS_FROM_LDFLAGS
-      NO_DEFAULT_AUTOTOOLS_ARGS PASS_ENV_TO_BUILD)
-  set(_one_value
-      TARGET_NAME
-      CACHE_NAME
-      LANGUAGE
-      URL
-      URL_HASH
-      SOURCE_DIR
-      PREFIX
-      PREFIX_VAR
-      BUILD_DIR_VAR
-      CONFIGURE_SCRIPT
-      MAKE_PROGRAM)
-  set(_multi_value
-      INCLUDE_DIRS
-      LIB_DIRS
-      EXTRA_CFLAGS
-      EXTRA_CXXFLAGS
-      EXTRA_CPPFLAGS
-      EXTRA_LDFLAGS
-      EXTRA_LIBS
-      PKG_CONFIG_DIRS
-      EXTRA_ENV
-      CACHE_INPUTS
-      CONFIGURE_ARGS
-      BUILD_COMMAND
-      BUILD_ARGS
-      INSTALL_COMMAND
-      INSTALL_ARGS
-      DEPENDS
-      ARCHIVES
-      READY_FILES)
-  cmake_parse_arguments(PARSE_ARGV 1 _ap "${_options}" "${_one_value}"
-                        "${_multi_value}")
-
-  if(NOT _ap_TARGET_NAME)
-    set(_ap_TARGET_NAME "${name}-musl")
+  cmake_parse_arguments(PARSE_ARGV 1 _asciichat_mp ""
+                        "TARGET_NAME;PREFIX_VAR;BUILD_DIR_VAR" "")
+  set(_extra_args)
+  if(NOT _asciichat_mp_TARGET_NAME)
+    list(APPEND _extra_args TARGET_NAME "${name}-musl")
   endif()
-  if(NOT _ap_CACHE_NAME)
-    set(_ap_CACHE_NAME "${name}")
+  asciichat_external_autotools_project("${name}" ${_extra_args} ${ARGN})
+  if(_asciichat_mp_PREFIX_VAR)
+    set(${_asciichat_mp_PREFIX_VAR} "${${_asciichat_mp_PREFIX_VAR}}"
+        PARENT_SCOPE)
   endif()
-  if(NOT _ap_SOURCE_DIR)
-    set(_ap_SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/${name}")
-  endif()
-  if(NOT _ap_CONFIGURE_SCRIPT)
-    set(_ap_CONFIGURE_SCRIPT "<SOURCE_DIR>/configure")
-  endif()
-  if(NOT _ap_MAKE_PROGRAM)
-    set(_ap_MAKE_PROGRAM "make")
-  endif()
-
-  # Prepare environment and cache key (including configure/build/install args).
-  set(_env_args)
-  if(_ap_LANGUAGE)
-    list(APPEND _env_args LANGUAGE "${_ap_LANGUAGE}")
-  endif()
-  if(_ap_USE_WRAPPER)
-    list(APPEND _env_args USE_WRAPPER)
-  endif()
-  if(_ap_STATIC_LINK)
-    list(APPEND _env_args STATIC_LINK)
-  endif()
-  if(_ap_OMIT_STD_LIBS_FROM_LDFLAGS)
-    list(APPEND _env_args OMIT_STD_LIBS_FROM_LDFLAGS)
-  endif()
-  foreach(
-    _mv
-    IN
-    ITEMS
-    INCLUDE_DIRS
-    LIB_DIRS
-    EXTRA_CFLAGS
-    EXTRA_CXXFLAGS
-    EXTRA_CPPFLAGS
-    EXTRA_LDFLAGS
-    EXTRA_LIBS
-    PKG_CONFIG_DIRS
-    EXTRA_ENV)
-    if(_ap_${_mv})
-      list(APPEND _env_args ${_mv} ${_ap_${_mv}})
-    endif()
-  endforeach()
-  list(
-    APPEND
-    _env_args
-    CACHE_INPUTS
-    "${_ap_URL}"
-    "${_ap_URL_HASH}"
-    "${_ap_CONFIGURE_SCRIPT}"
-    "${_ap_NO_DEFAULT_AUTOTOOLS_ARGS}"
-    "${_ap_CONFIGURE_ARGS}"
-    "${_ap_BUILD_COMMAND}"
-    "${_ap_BUILD_ARGS}"
-    "${_ap_INSTALL_COMMAND}"
-    "${_ap_INSTALL_ARGS}"
-    ${_ap_CACHE_INPUTS})
-
-  asciichat_musl_prepare_env(_ap_env ${_env_args})
-
-  if(_ap_PREFIX)
-    set(_prefix "${_ap_PREFIX}")
-  else()
-    set(_prefix
-        "${DEPENDENCY_CACHE_BUILD_DIR}/${_ap_CACHE_NAME}/${_ap_env_CACHE_KEY}/install"
-    )
-  endif()
-  set(_build_dir
-      "${DEPENDENCY_CACHE_BUILD_DIR}/${_ap_CACHE_NAME}/${_ap_env_CACHE_KEY}/build"
-  )
-
-  file(MAKE_DIRECTORY "${_prefix}/include" "${_prefix}/lib")
-
-  # Resolve archive paths (relative paths are placed under ${_prefix}/lib).
-  set(_byproducts)
-  foreach(_arch IN LISTS _ap_ARCHIVES)
-    if(IS_ABSOLUTE "${_arch}")
-      list(APPEND _byproducts "${_arch}")
-    else()
-      list(APPEND _byproducts "${_prefix}/lib/${_arch}")
-    endif()
-  endforeach()
-
-  set(_ready_checks)
-  foreach(_rf IN LISTS _ap_READY_FILES)
-    if(IS_ABSOLUTE "${_rf}")
-      list(APPEND _ready_checks "${_rf}")
-    else()
-      list(APPEND _ready_checks "${_prefix}/${_rf}")
-    endif()
-  endforeach()
-
-  set(_ready_stamp "${_prefix}/.ready-${_ap_TARGET_NAME}")
-  set(_cached TRUE)
-  if(NOT _byproducts AND NOT _ready_checks)
-    set(_cached FALSE)
-  else()
-    foreach(_check IN LISTS _byproducts _ready_checks)
-      if(NOT EXISTS "${_check}")
-        set(_cached FALSE)
-        break()
-      endif()
-    endforeach()
-    if(_cached AND NOT EXISTS "${_ready_stamp}")
-      set(_cached FALSE)
-    endif()
-  endif()
-
-  if(_cached)
-    add_custom_target(${_ap_TARGET_NAME})
-    if(_ap_DEPENDS)
-      add_dependencies(${_ap_TARGET_NAME} ${_ap_DEPENDS})
-    endif()
-    message(
-      STATUS
-        "  ${BoldGreen}${name}${ColorReset} (musl) found in cache: ${BoldMagenta}${_prefix}${ColorReset}"
-    )
-  else()
-    set(_download_args)
-    if(_ap_URL)
-      list(APPEND _download_args URL "${_ap_URL}")
-      if(_ap_URL_HASH)
-        list(APPEND _download_args URL_HASH "${_ap_URL_HASH}")
-      endif()
-      list(APPEND _download_args DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
-    else()
-      # CMake strips empty strings when expanding list variables, so use a
-      # non-empty no-op command instead of DOWNLOAD_COMMAND "".
-      list(
-        APPEND
-        _download_args
-        DOWNLOAD_COMMAND
-        "${CMAKE_COMMAND}"
-        -E
-        true
-        UPDATE_COMMAND
-        "${CMAKE_COMMAND}"
-        -E
-        true)
-    endif()
-
-    set(_default_cfg_args)
-    if(NOT _ap_NO_DEFAULT_AUTOTOOLS_ARGS)
-      set(_default_cfg_args "--host=${MUSL_TARGET}" "--prefix=${_prefix}"
-          "--libdir=${_prefix}/lib" --enable-static --disable-shared)
-    endif()
-
-    if(_ap_BUILD_COMMAND)
-      set(_build_cmd ${_ap_BUILD_COMMAND})
-    else()
-      set(_build_cmd "${_ap_MAKE_PROGRAM}" -j ${_ap_BUILD_ARGS})
-    endif()
-    if(_ap_PASS_ENV_TO_BUILD)
-      set(_build_cmd ${_ap_env_ENV_CMD} ${_build_cmd})
-    endif()
-
-    if(_ap_INSTALL_COMMAND)
-      set(_install_cmd ${_ap_INSTALL_COMMAND})
-    elseif(_ap_INSTALL_ARGS)
-      set(_install_cmd "${_ap_MAKE_PROGRAM}" ${_ap_INSTALL_ARGS})
-    else()
-      set(_install_cmd "${_ap_MAKE_PROGRAM}" install)
-    endif()
-    if(_ap_PASS_ENV_TO_BUILD)
-      set(_install_cmd ${_ap_env_ENV_CMD} ${_install_cmd})
-    endif()
-
-    set(_depends_args)
-    if(_ap_DEPENDS)
-      set(_depends_args DEPENDS ${_ap_DEPENDS})
-    endif()
-
-    set(_byproduct_args)
-    if(_byproducts)
-      set(_byproduct_args INSTALL_BYPRODUCTS ${_byproducts})
-    endif()
-
-    set(_resolved_cfg_args)
-    foreach(_arg IN LISTS _ap_CONFIGURE_ARGS)
-      string(REPLACE "<PREFIX>" "${_prefix}" _arg "${_arg}")
-      list(APPEND _resolved_cfg_args "${_arg}")
-    endforeach()
-
-    externalproject_add(
-      ${_ap_TARGET_NAME} ${_download_args}
-      SOURCE_DIR "${_ap_SOURCE_DIR}"
-      PREFIX "${_build_dir}"
-      STAMP_DIR "${_build_dir}/stamps"
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND
-        ${_ap_env_ENV_CMD} ${_ap_CONFIGURE_SCRIPT} ${_default_cfg_args}
-        ${_resolved_cfg_args}
-      BUILD_COMMAND ${_build_cmd}
-      INSTALL_COMMAND ${_install_cmd}
-      COMMAND
-        "${CMAKE_COMMAND}" -E touch "${_ready_stamp}" ${_byproduct_args}
-        ${_depends_args}
-      LOG_DOWNLOAD TRUE
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  endif()
-
-  if(_ap_PREFIX_VAR)
-    set(${_ap_PREFIX_VAR} "${_prefix}" PARENT_SCOPE)
-  endif()
-  if(_ap_BUILD_DIR_VAR)
-    set(${_ap_BUILD_DIR_VAR} "${_build_dir}" PARENT_SCOPE)
+  if(_asciichat_mp_BUILD_DIR_VAR)
+    set(${_asciichat_mp_BUILD_DIR_VAR} "${${_asciichat_mp_BUILD_DIR_VAR}}"
+        PARENT_SCOPE)
   endif()
 endfunction()
 

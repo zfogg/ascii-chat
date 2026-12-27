@@ -120,15 +120,15 @@
  * `cmake/toolchains/Musl.cmake`, `cmake/toolchains/MuslFlags.cmake`, and
  * `cmake/platform/Musl.cmake` (supporting Clang with Alpine `libc++`/compiler-rt
  * as well as Alpine GCC, using the unified `wild -> mold -> lld -> bfd` linker
- * selection). Source-built musl dependencies share the composable helper API in
+ * selection). Musl-specific environment setup lives in
  * `cmake/utils/MuslDep.cmake` (`asciichat_musl_prepare_env()`,
- * `asciichat_musl_autotools_project()`, and `asciichat_musl_cmake_args()`) plus
- * shared link-aware compiler wrappers (`musl-cc.sh`/`musl-cxx.sh`) and a single
- * toolchain cache identity (`ASCIICHAT_MUSL_TOOLCHAIN_ID`), so each dependency
- * only supplies its custom configure, compile, or build flags. macOS uses Clang,
- * Apple frameworks, and the configured Homebrew/system dependencies. Windows
- * release builds use the vcpkg configuration and static triplet selected by the
- * preset.
+ * `asciichat_musl_cmake_args()`, shared link-aware compiler wrappers
+ * `musl-cc.sh`/`musl-cxx.sh`, and `ASCIICHAT_MUSL_TOOLCHAIN_ID`), while
+ * source-built dependencies across platforms share the unified helper API in
+ * `cmake/utils/ExternalDep.cmake` (see @ref build_external_dep_helpers). macOS
+ * uses Clang, Apple frameworks, and the configured Homebrew/system dependencies.
+ * Windows release builds use the vcpkg configuration and static triplet
+ * selected by the preset.
  *
  * @section build_dependencies Dependencies and cache
  *
@@ -138,6 +138,30 @@
  * derived `FETCHCONTENT_BASE_DIR`. Keep caches outside disposable build trees.
  * Do not reuse dependency artifacts across incompatible SDKs, architectures,
  * compilers, or musl/glibc configurations.
+ *
+ * @subsection build_external_dep_helpers Unified external dependency helpers
+ *
+ * Source-built dependencies in `cmake/deps/` share the platform-agnostic helper
+ * layer in `cmake/utils/ExternalDep.cmake` so `USE_MUSL=ON`, `PLATFORM_IOS`,
+ * `EMSCRIPTEN`, and native Linux/macOS builds all go through one invocation and
+ * one canonical `<name>-build` target per dependency (rather than per-platform
+ * `<name>-musl` or `<name>-ios` duplicates):
+ *
+ * - `asciichat_ios_prepare_env()` resolves and caches the `xcrun` SDK path,
+ *   deployment target, architecture flags, and Autoconf `--host` triple for iOS
+ *   device and simulator builds.
+ * - `asciichat_external_prepare_env()` normalizes compiler and linker flags,
+ *   configures `PKG_CONFIG_DIRS` (appending or isolating via
+ *   `ISOLATE_PKG_CONFIG`), builds a `cmake -E env` prefix, and hashes all
+ *   toolchain and dependency inputs into a deterministic `CACHE_KEY`
+ *   (delegating to `cmake/utils/MuslDep.cmake` when `USE_MUSL=ON`).
+ * - `asciichat_external_autotools_project()` wraps a cache-checked
+ *   `ExternalProject_Add` with `<PREFIX>`, `<CC>`, `<CFLAGS>`, `<LDFLAGS>`,
+ *   `<LIBS>`, and `<HOST>` placeholder substitution, ready-stamp cache hits,
+ *   canonical `<name>-build` target creation, and optional `IMPORTED_TARGET`
+ *   registration. `asciichat_musl_autotools_project()` in
+ *   `cmake/utils/MuslDep.cmake` remains as a backwards-compatible wrapper
+ *   defaulting to `<name>-musl`.
  *
  * Gotel uses Sequel's C library. Native builds set `SEQUEL_BUILD_CXX=OFF`
  * so Sequel's optional C++ facade adds no C++2d requirement.

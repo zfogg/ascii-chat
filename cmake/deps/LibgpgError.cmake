@@ -68,103 +68,19 @@ if(WIN32)
   return()
 endif()
 
-if(PLATFORM_IOS)
-  include(ExternalProject)
-
+if(
+  PLATFORM_IOS OR USE_MUSL OR
+  (CMAKE_BUILD_TYPE STREQUAL "Release"
+       AND UNIX
+       AND NOT APPLE
+       AND NOT BUILD_SHARED_LIBS))
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libgpg_error_script_id)
-  string(
-    SHA256 _libgpg_error_ios_id
-    "${_libgpg_error_script_id}|${CMAKE_C_COMPILER}|${CMAKE_OSX_SYSROOT}|${CMAKE_OSX_ARCHITECTURES}|${CMAKE_BUILD_TYPE}"
-  )
-  string(SUBSTRING "${_libgpg_error_ios_id}" 0 16 _libgpg_error_ios_id)
-  set(LIBGPG_ERROR_PREFIX
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_ios_id}/install"
-  )
-  set(LIBGPG_ERROR_BUILD_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_ios_id}/build"
-  )
 
-  string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ios_sysroot_lower)
-  if(BUILD_IOS_SIM OR _ios_sysroot_lower MATCHES "iphonesimulator")
-    set(_ios_sdk_name "iphonesimulator")
-    set(_ios_deploy_flag "-mios-simulator-version-min=16.0")
-  else()
-    set(_ios_sdk_name "iphoneos")
-    set(_ios_deploy_flag "-miphoneos-version-min=16.0")
-  endif()
-  execute_process(
-    COMMAND xcrun --sdk "${_ios_sdk_name}" --show-sdk-path
-    OUTPUT_VARIABLE _ios_sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
-    COMMAND_ERROR_IS_FATAL ANY)
-  set(_ios_architectures "${CMAKE_OSX_ARCHITECTURES}")
-  if(NOT _ios_architectures)
-    set(_ios_architectures arm64)
-  endif()
-  set(_ios_arch_flags "")
-  foreach(_ios_arch IN LISTS _ios_architectures)
-    string(APPEND _ios_arch_flags " -arch ${_ios_arch}")
-  endforeach()
-  list(GET _ios_architectures 0 _ios_host_arch)
-  if(_ios_host_arch STREQUAL "x86_64")
-    set(_ios_autoconf_host x86_64-apple-darwin)
-  else()
-    set(_ios_autoconf_host aarch64-apple-darwin)
-  endif()
-
-  if(NOT EXISTS "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a")
-    externalproject_add(
-      libgpg-error-ios
-      URL "${_libgpg_error_url}"
-      URL_HASH "${_libgpg_error_hash}"
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libgpg-error"
-      PREFIX "${LIBGPG_ERROR_BUILD_DIR}"
-      STAMP_DIR "${LIBGPG_ERROR_BUILD_DIR}/stamps"
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND
-        <SOURCE_DIR>/configure
-        --prefix=${LIBGPG_ERROR_PREFIX}
-        --enable-static
-        --disable-shared
-        --with-pic
-        --disable-nls
-        --disable-doc
-        --disable-tests
-        "--host=${_ios_autoconf_host}"
-        "CC=${CMAKE_C_COMPILER}"
-        "CFLAGS=-isysroot ${_ios_sdk_path}${_ios_arch_flags} ${_ios_deploy_flag}"
-        "LDFLAGS=-isysroot ${_ios_sdk_path}${_ios_arch_flags} ${_ios_deploy_flag}"
-      BUILD_COMMAND make -j
-      INSTALL_COMMAND make install
-      BUILD_BYPRODUCTS "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a"
-      LOG_DOWNLOAD TRUE
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    add_custom_target(libgpg-error-ios)
-  endif()
-
-  set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-ios)
-  file(MAKE_DIRECTORY "${LIBGPG_ERROR_PREFIX}/include")
-  add_library(libgpg-error STATIC IMPORTED GLOBAL)
-  set_target_properties(
+  asciichat_external_autotools_project(
     libgpg-error
-    PROPERTIES
-      IMPORTED_LOCATION "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a"
-      INTERFACE_INCLUDE_DIRECTORIES "${LIBGPG_ERROR_PREFIX}/include")
-  add_dependencies(libgpg-error libgpg-error-ios)
-  return()
-endif()
-
-if(USE_MUSL)
-  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libgpg_error_script_id)
-  asciichat_musl_autotools_project(
+    IMPORTED_TARGET
     libgpg-error
-    TARGET_NAME
-    libgpg-error-musl
     USE_WRAPPER
     PASS_ENV_TO_BUILD
     URL
@@ -183,77 +99,11 @@ if(USE_MUSL)
     --disable-doc
     --disable-tests
     ARCHIVES
-    libgpg-error.a)
+    libgpg-error.a
+    READY_FILES
+    include/gpg-error.h)
 
-  set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-musl)
-  add_library(libgpg-error STATIC IMPORTED GLOBAL)
-  set_target_properties(
-    libgpg-error
-    PROPERTIES
-      IMPORTED_LOCATION "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a"
-      INTERFACE_INCLUDE_DIRECTORIES "${LIBGPG_ERROR_PREFIX}/include")
-  add_dependencies(libgpg-error libgpg-error-musl)
-  return()
-endif()
-
-if(CMAKE_BUILD_TYPE STREQUAL "Release"
-   AND UNIX AND NOT APPLE AND NOT USE_MUSL AND NOT BUILD_SHARED_LIBS)
-  include(ExternalProject)
-
-  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libgpg_error_script_id)
-  string(
-    SHA256 _libgpg_error_linux_id
-    "${_libgpg_error_script_id}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_SYSTEM_PROCESSOR}|${CMAKE_BUILD_TYPE}"
-  )
-  string(SUBSTRING "${_libgpg_error_linux_id}" 0 16 _libgpg_error_linux_id)
-  set(LIBGPG_ERROR_PREFIX
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_linux_id}/install"
-  )
-  set(LIBGPG_ERROR_BUILD_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_linux_id}/build"
-  )
-
-  if(NOT EXISTS "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a")
-    externalproject_add(
-      libgpg-error-linux
-      URL "${_libgpg_error_url}"
-      URL_HASH "${_libgpg_error_hash}"
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libgpg-error"
-      PREFIX "${LIBGPG_ERROR_BUILD_DIR}"
-      STAMP_DIR "${LIBGPG_ERROR_BUILD_DIR}/stamps"
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND
-        <SOURCE_DIR>/configure
-        --prefix=${LIBGPG_ERROR_PREFIX}
-        --enable-static
-        --disable-shared
-        --with-pic
-        --disable-nls
-        --disable-doc
-        --disable-tests
-      BUILD_COMMAND make -j
-      INSTALL_COMMAND make install
-      BUILD_BYPRODUCTS "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a"
-      LOG_DOWNLOAD TRUE
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    add_custom_target(libgpg-error-linux)
-  endif()
-
-  set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-linux)
-  file(MAKE_DIRECTORY "${LIBGPG_ERROR_PREFIX}/include")
-  add_library(libgpg-error STATIC IMPORTED GLOBAL)
-  set_target_properties(
-    libgpg-error
-    PROPERTIES
-      IMPORTED_LOCATION "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a"
-      INTERFACE_INCLUDE_DIRECTORIES "${LIBGPG_ERROR_PREFIX}/include")
-  add_dependencies(libgpg-error libgpg-error-linux)
+  set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-build)
   return()
 endif()
 

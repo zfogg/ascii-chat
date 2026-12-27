@@ -11,7 +11,7 @@ set(_env
     "PKG_CONFIG_LIBDIR=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig"
     --)
 set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf")
-if(FONTCACHE_MUSL)
+if(USE_MUSL)
   # Fontconfig 2.14.2 generates the case and language tables with host Python.
   # Keep executable targets disabled during build so only libfontconfig.a is
   # built.

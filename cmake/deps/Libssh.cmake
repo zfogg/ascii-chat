@@ -60,8 +60,8 @@ if(
       libssh
       ssh
       _libssh_child_binary)
-    if(TARGET openssl-musl)
-      add_dependencies(libssh-build openssl-musl)
+    if(TARGET openssl-build)
+      add_dependencies(libssh-build openssl-build)
     endif()
     file(MAKE_DIRECTORY "${_libssh_child_binary}/interface")
     target_include_directories(

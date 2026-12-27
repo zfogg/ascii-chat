@@ -87,16 +87,19 @@ else()
     endif()
 
     # Linux library search paths (Debian/Ubuntu multiarch and Arch/Fedora
-    # standard paths)
+    # standard paths). Skip on musl builds so host glibc libraries are never
+    # added to the linker search path.
     # Use CMAKE_LIBRARY_ARCHITECTURE for correct multiarch path on ARM/x86_64
-    if(CMAKE_LIBRARY_ARCHITECTURE)
-      target_link_directories(
-        project-options
-        INTERFACE
-          /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
-          /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
-    else()
-      target_link_directories(project-options INTERFACE /usr/lib /lib)
+    if(NOT USE_MUSL)
+      if(CMAKE_LIBRARY_ARCHITECTURE)
+        target_link_directories(
+          project-options
+          INTERFACE
+            /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
+            /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
+      else()
+        target_link_directories(project-options INTERFACE /usr/lib /lib)
+      endif()
     endif()
   endif()
 endif()

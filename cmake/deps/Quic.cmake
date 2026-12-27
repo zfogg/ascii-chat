@@ -396,7 +396,7 @@ function(asciichat_configure_quic)
   # across Ninja and Visual Studio generators.
   set(_quic_build_tail)
 
-  if(USE_MUSL AND ASCIICHAT_OPENSSL_MUSL_BUILD_REQUIRED)
+  if(USE_MUSL AND ASCIICHAT_OPENSSL_BUILD_REQUIRED)
     # OpenSSL is an ExternalProject on a cold musl cache.  Run the real
     # header-and-link probe in a child configure after that target installs,
     # but before ngtcp2 configures against the staged prefix.
@@ -455,7 +455,7 @@ endif()
         "-DOPENSSL_INCLUDE_DIR:PATH=${OPENSSL_INCLUDE_DIR}"
         "-DOPENSSL_SSL_LIBRARY:FILEPATH=${OPENSSL_SSL_LIBRARY}"
         "-DOPENSSL_CRYPTO_LIBRARY:FILEPATH=${OPENSSL_CRYPTO_LIBRARY}")
-    add_dependencies(quic-tls-check openssl-musl)
+    add_dependencies(quic-tls-check openssl-build)
   else()
     # Cached OpenSSL is already installed, so retain the immediate probe.
     asciichat_check_quic_tls()
@@ -467,6 +467,11 @@ endif()
   if(UNIX AND _quic_shared AND ASCIICHAT_OPENSSL_RUNTIME_DIR)
     list(APPEND _quic_openssl_runtime_args
          "-DCMAKE_BUILD_RPATH:STRING=${ASCIICHAT_OPENSSL_RUNTIME_DIR}")
+  endif()
+  set(_quic_openssl_root_args)
+  if(WIN32 AND _quic_vcpkg_root)
+    list(APPEND _quic_openssl_root_args
+         "-DOPENSSL_ROOT_DIR:PATH=${_quic_vcpkg_root}/${VCPKG_TARGET_TRIPLET}")
   endif()
   externalproject_add(
     ngtcp2-build
@@ -480,7 +485,7 @@ endif()
       "-DENABLE_OPENSSL:BOOL=ON"
       "-DOPENSSL_INCLUDE_DIR:PATH=${OPENSSL_INCLUDE_DIR}"
       "-DOPENSSL_INCLUDE_DIRS:PATH=${OPENSSL_INCLUDE_DIR}"
-      "-DOPENSSL_ROOT_DIR:PATH=${_quic_vcpkg_root}/${VCPKG_TARGET_TRIPLET}"
+      ${_quic_openssl_root_args}
       "-D_OPENSSL_INCLUDE_DIRS:INTERNAL=${OPENSSL_INCLUDE_DIR}"
       "-D_OPENSSL_INCLUDEDIR:INTERNAL=${OPENSSL_INCLUDE_DIR}"
       "-DOPENSSL_SSL_LIBRARY:FILEPATH=${_quic_ssl_file}"
@@ -502,6 +507,9 @@ endif()
   asciichat_check_quic_configure_stamp(ngtcp2-build)
   if(TARGET quic-tls-check)
     add_dependencies(ngtcp2-build quic-tls-check)
+  endif()
+  if(TARGET openssl-build)
+    add_dependencies(ngtcp2-build openssl-build)
   endif()
 
   externalproject_add(

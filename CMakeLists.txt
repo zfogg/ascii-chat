@@ -599,15 +599,12 @@ foreach(
   _dependency
   IN
   ITEMS
-  ffmpeg-musl
-  ffmpeg-release
-  openssl-musl
+  ffmpeg-build
+  openssl-build
   rnp-build
   libssh-build
   libassuan-build
-  libgpg-error-build
-  libassuan-musl
-  libgpg-error-musl)
+  libgpg-error-build)
   if(TARGET "${_dependency}")
     foreach(_target IN LISTS _defer_targets)
       add_dependencies("${_target}" "${_dependency}")

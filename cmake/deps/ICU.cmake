@@ -61,8 +61,8 @@ if(EMSCRIPTEN)
   target_link_options(icu INTERFACE -sUSE_ICU=1)
 elseif(USE_MUSL OR PLATFORM_IOS)
   include(ExternalProject)
-  include(${CMAKE_CURRENT_LIST_DIR}/../toolchains/MuslFlags.cmake)
   include(${CMAKE_CURRENT_LIST_DIR}/../utils/HostTools.cmake)
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
   find_program(_icu_make NAMES gmake make REQUIRED)
   asciichat_host_toolchain(_icu_host_cc _icu_host_cxx _icu_host_cache)
   set(_icu_cache "${DEPENDENCY_CACHE_BUILD_DIR}/icu")
@@ -104,87 +104,46 @@ elseif(USE_MUSL OR PLATFORM_IOS)
     LOG_CONFIGURE TRUE
     LOG_BUILD TRUE
     LOG_OUTPUT_ON_FAILURE TRUE)
+  set(_icu_extra_env)
   if(USE_MUSL)
     # Cross compilation cannot execute ICU's wchar_t probe on the target;
     # musl defines wchar_t as a four-byte type.
-    asciichat_musl_autotools_project(
-      icu
-      TARGET_NAME
-      icu-cross
-      LANGUAGE
-      CXX
-      USE_WRAPPER
-      NO_DEFAULT_AUTOTOOLS_ARGS
-      SOURCE_DIR
-      "${_icu_source}"
-      PREFIX
-      "${_icu_prefix}"
-      CONFIGURE_SCRIPT
-      "<SOURCE_DIR>/source/configure"
-      MAKE_PROGRAM
-      "${_icu_make}"
-      EXTRA_ENV
-      ac_cv_sizeof_wchar_t=4
-      ac_cv_type_wchar_t=yes
-      CONFIGURE_ARGS
-      ${_icu_options}
-      "--host=${MUSL_TARGET}"
-      "--with-cross-build=${_icu_host_build}"
-      "--prefix=${_icu_prefix}"
-      BUILD_COMMAND
-      "${_icu_make}"
-      -j8
-      INSTALL_COMMAND
-      "${_icu_make}"
-      install
-      DEPENDS
-      icu-host
-      ARCHIVES
-      libicuuc.a
-      libicudata.a)
-  else()
-    set(_icu_cc "${CMAKE_C_COMPILER}")
-    set(_icu_cxx "${CMAKE_CXX_COMPILER}")
-    set(_icu_host "aarch64-apple-darwin")
-    set(_icu_cflags
-        "${CMAKE_C_FLAGS} -isysroot ${CMAKE_OSX_SYSROOT} -arch ${CMAKE_OSX_ARCHITECTURES}"
-    )
-    set(_icu_cxxflags
-        "${CMAKE_CXX_FLAGS} -isysroot ${CMAKE_OSX_SYSROOT} -arch ${CMAKE_OSX_ARCHITECTURES}"
-    )
-    file(MAKE_DIRECTORY "${_icu_prefix}/include")
-    externalproject_add(
-      icu-cross
-      SOURCE_DIR "${_icu_source}"
-      DOWNLOAD_COMMAND ""
-      BINARY_DIR "${_icu_cache}/build"
-      PREFIX "${_icu_cache}/cross"
-      CONFIGURE_COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "CC=${_icu_cc}"
-        "CXX=${_icu_cxx}"
-        "CFLAGS=${_icu_cflags}"
-        "CXXFLAGS=${_icu_cxxflags}"
-        "LDFLAGS=${_icu_ldflags}"
-        "LIBS=${_icu_libs}"
-        <SOURCE_DIR>/source/configure
-        ${_icu_options}
-        --host=${_icu_host}
-        --with-cross-build=${_icu_host_build}
-        --prefix=${_icu_prefix}
-      BUILD_COMMAND ${_icu_make} -j8
-      INSTALL_COMMAND ${_icu_make} install
-      INSTALL_BYPRODUCTS
-        "${_icu_prefix}/lib/libicuuc.a" "${_icu_prefix}/lib/libicudata.a"
-      DEPENDS icu-host
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
+    set(_icu_extra_env EXTRA_ENV ac_cv_sizeof_wchar_t=4 ac_cv_type_wchar_t=yes)
   endif()
-  add_dependencies(icu icu-cross)
+  asciichat_external_autotools_project(
+    icu
+    LANGUAGE
+    CXX
+    USE_WRAPPER
+    NO_DEFAULT_AUTOTOOLS_ARGS
+    SOURCE_DIR
+    "${_icu_source}"
+    PREFIX
+    "${_icu_prefix}"
+    CONFIGURE_SCRIPT
+    "<SOURCE_DIR>/source/configure"
+    MAKE_PROGRAM
+    "${_icu_make}"
+    ${_icu_extra_env}
+    CONFIGURE_ARGS
+    ${_icu_options}
+    "<HOST>"
+    "--with-cross-build=${_icu_host_build}"
+    "--prefix=<PREFIX>"
+    BUILD_COMMAND
+    "${_icu_make}"
+    -j8
+    INSTALL_COMMAND
+    "${_icu_make}"
+    install
+    DEPENDS
+    icu-host
+    ARCHIVES
+    libicuuc.a
+    libicudata.a
+    READY_FILES
+    include/unicode/utypes.h)
+  add_dependencies(icu icu-build)
   target_include_directories(icu INTERFACE "${_icu_prefix}/include")
   target_compile_definitions(icu INTERFACE U_STATIC_IMPLEMENTATION)
   target_link_libraries(

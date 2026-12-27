@@ -72,101 +72,28 @@ if(WIN32)
   return()
 endif()
 
-if(PLATFORM_IOS)
-  include(ExternalProject)
-
+if(
+  PLATFORM_IOS OR USE_MUSL OR
+  (CMAKE_BUILD_TYPE STREQUAL "Release"
+       AND UNIX
+       AND NOT APPLE
+       AND NOT BUILD_SHARED_LIBS))
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
-  string(
-    SHA256 _libassuan_ios_id
-    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${CMAKE_C_COMPILER}|${CMAKE_OSX_SYSROOT}|${CMAKE_OSX_ARCHITECTURES}|${CMAKE_BUILD_TYPE}"
-  )
-  string(SUBSTRING "${_libassuan_ios_id}" 0 16 _libassuan_ios_id)
-  set(LIBASSUAN_PREFIX
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_ios_id}/install")
-  set(LIBASSUAN_BUILD_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_ios_id}/build")
 
-  string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ios_sysroot_lower)
-  if(BUILD_IOS_SIM OR _ios_sysroot_lower MATCHES "iphonesimulator")
-    set(_ios_sdk_name "iphonesimulator")
-    set(_ios_deploy_flag "-mios-simulator-version-min=16.0")
-  else()
-    set(_ios_sdk_name "iphoneos")
-    set(_ios_deploy_flag "-miphoneos-version-min=16.0")
-  endif()
-  execute_process(
-    COMMAND xcrun --sdk "${_ios_sdk_name}" --show-sdk-path
-    OUTPUT_VARIABLE _ios_sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
-    COMMAND_ERROR_IS_FATAL ANY)
-  set(_ios_architectures "${CMAKE_OSX_ARCHITECTURES}")
-  if(NOT _ios_architectures)
-    set(_ios_architectures arm64)
-  endif()
-  set(_ios_arch_flags "")
-  foreach(_ios_arch IN LISTS _ios_architectures)
-    string(APPEND _ios_arch_flags " -arch ${_ios_arch}")
-  endforeach()
-  list(GET _ios_architectures 0 _ios_host_arch)
-  if(_ios_host_arch STREQUAL "x86_64")
-    set(_ios_autoconf_host x86_64-apple-darwin)
-  else()
-    set(_ios_autoconf_host aarch64-apple-darwin)
+  set(_libassuan_depends)
+  if(LIBGPG_ERROR_BUILD_TARGET)
+    set(_libassuan_depends DEPENDS ${LIBGPG_ERROR_BUILD_TARGET})
+  elseif(TARGET libgpg-error-build)
+    set(_libassuan_depends DEPENDS libgpg-error-build)
   endif()
 
-  if(NOT EXISTS "${LIBASSUAN_PREFIX}/lib/libassuan.a")
-    externalproject_add(
-      libassuan-ios
-      DEPENDS ${LIBGPG_ERROR_BUILD_TARGET}
-      URL "${_libassuan_url}"
-      URL_HASH "${_libassuan_hash}"
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libassuan"
-      PREFIX "${LIBASSUAN_BUILD_DIR}"
-      STAMP_DIR "${LIBASSUAN_BUILD_DIR}/stamps"
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND
-        <SOURCE_DIR>/configure
-        --prefix=${LIBASSUAN_PREFIX}
-        --enable-static
-        --disable-shared
-        --with-pic
-        --disable-doc
-        --with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}
-        "--host=${_ios_autoconf_host}"
-        "CC=${CMAKE_C_COMPILER}"
-        "CFLAGS=-isysroot ${_ios_sdk_path}${_ios_arch_flags} ${_ios_deploy_flag}"
-        "LDFLAGS=-isysroot ${_ios_sdk_path}${_ios_arch_flags} ${_ios_deploy_flag}"
-      BUILD_COMMAND make -j
-      INSTALL_COMMAND make install
-      BUILD_BYPRODUCTS "${LIBASSUAN_PREFIX}/lib/libassuan.a"
-      LOG_DOWNLOAD TRUE
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    add_custom_target(libassuan-ios)
-  endif()
-
-  file(MAKE_DIRECTORY "${LIBASSUAN_PREFIX}/include")
-  add_library(libassuan STATIC IMPORTED GLOBAL)
-  set_target_properties(
+  asciichat_external_autotools_project(
     libassuan
-    PROPERTIES
-      IMPORTED_LOCATION "${LIBASSUAN_PREFIX}/lib/libassuan.a"
-      INTERFACE_INCLUDE_DIRECTORIES "${LIBASSUAN_PREFIX}/include")
-  target_link_libraries(libassuan INTERFACE libgpg-error)
-  add_dependencies(libassuan libassuan-ios)
-  return()
-endif()
-
-if(USE_MUSL)
-  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
-  asciichat_musl_autotools_project(
+    IMPORTED_TARGET
     libassuan
-    TARGET_NAME
-    libassuan-musl
+    IMPORTED_LINK_LIBRARIES
+    libgpg-error
     USE_WRAPPER
     PASS_ENV_TO_BUILD
     URL
@@ -183,8 +110,7 @@ if(USE_MUSL)
     "${LIBGPG_ERROR_PREFIX}/lib"
     PKG_CONFIG_DIRS
     "${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
-    DEPENDS
-    ${LIBGPG_ERROR_BUILD_TARGET}
+    ${_libassuan_depends}
     CACHE_INPUTS
     "${_libassuan_script_id}"
     "${LIBGPG_ERROR_PREFIX}"
@@ -193,79 +119,9 @@ if(USE_MUSL)
     --disable-doc
     "--with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}"
     ARCHIVES
-    libassuan.a)
-
-  add_library(libassuan STATIC IMPORTED GLOBAL)
-  set_target_properties(
-    libassuan
-    PROPERTIES
-      IMPORTED_LOCATION "${LIBASSUAN_PREFIX}/lib/libassuan.a"
-      INTERFACE_INCLUDE_DIRECTORIES "${LIBASSUAN_PREFIX}/include")
-  target_link_libraries(libassuan INTERFACE libgpg-error)
-  add_dependencies(libassuan libassuan-musl)
-  return()
-endif()
-
-if(CMAKE_BUILD_TYPE STREQUAL "Release"
-   AND UNIX AND NOT APPLE AND NOT USE_MUSL AND NOT BUILD_SHARED_LIBS)
-  include(ExternalProject)
-
-  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
-  string(
-    SHA256 _libassuan_linux_id
-    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_SYSTEM_PROCESSOR}|${CMAKE_BUILD_TYPE}"
-  )
-  string(SUBSTRING "${_libassuan_linux_id}" 0 16 _libassuan_linux_id)
-  set(LIBASSUAN_PREFIX
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_linux_id}/install")
-  set(LIBASSUAN_BUILD_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_linux_id}/build")
-
-  if(NOT EXISTS "${LIBASSUAN_PREFIX}/lib/libassuan.a")
-    externalproject_add(
-      libassuan-linux
-      DEPENDS ${LIBGPG_ERROR_BUILD_TARGET}
-      URL "${_libassuan_url}"
-      URL_HASH "${_libassuan_hash}"
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libassuan"
-      PREFIX "${LIBASSUAN_BUILD_DIR}"
-      STAMP_DIR "${LIBASSUAN_BUILD_DIR}/stamps"
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "PKG_CONFIG_PATH=${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
-        <SOURCE_DIR>/configure
-        --prefix=${LIBASSUAN_PREFIX}
-        --enable-static
-        --disable-shared
-        --with-pic
-        --disable-doc
-        --with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}
-      BUILD_COMMAND make -j
-      INSTALL_COMMAND make install
-      BUILD_BYPRODUCTS "${LIBASSUAN_PREFIX}/lib/libassuan.a"
-      LOG_DOWNLOAD TRUE
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    add_custom_target(libassuan-linux)
-  endif()
-
-  file(MAKE_DIRECTORY "${LIBASSUAN_PREFIX}/include")
-  add_library(libassuan STATIC IMPORTED GLOBAL)
-  set_target_properties(
-    libassuan
-    PROPERTIES
-      IMPORTED_LOCATION "${LIBASSUAN_PREFIX}/lib/libassuan.a"
-      INTERFACE_INCLUDE_DIRECTORIES "${LIBASSUAN_PREFIX}/include")
-  target_link_libraries(libassuan INTERFACE libgpg-error)
-  add_dependencies(libassuan libassuan-linux)
+    libassuan.a
+    READY_FILES
+    include/assuan.h)
   return()
 endif()
 

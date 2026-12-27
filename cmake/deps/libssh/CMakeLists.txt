@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_libssh LANGUAGES C)
 
+if(USE_MUSL OR PLATFORM_IOS)
+  # Host pkg-config metadata does not describe the target's OpenSSL.
+  set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig TRUE)
+endif()
+
 if(NOT DEFINED LIBSSH_SOURCE_DIR OR NOT EXISTS "${LIBSSH_SOURCE_DIR}")
   message(FATAL_ERROR "LIBSSH_SOURCE_DIR must point to extracted libssh source")
 endif()

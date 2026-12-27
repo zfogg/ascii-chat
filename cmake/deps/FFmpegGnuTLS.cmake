@@ -1,5 +1,7 @@
 # GnuTLS supplies HTTPS to the portable Linux FFmpeg build. Keep the
 # dependency chain in the musl cache so it cannot pick up host glibc libs.
+include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
+
 set(_ffmpeg_gnutls_version 3.8.14)
 file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _ffmpeg_gnutls_script_id)
 string(SHA256 _ffmpeg_gnutls_identity
@@ -44,7 +46,7 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
   if(_tls_INSTALL_TARGETS)
     set(_extra_install INSTALL_ARGS ${_tls_INSTALL_TARGETS})
   endif()
-  asciichat_musl_autotools_project(
+  asciichat_external_autotools_project(
     "${name}"
     TARGET_NAME
     "ffmpeg-${name}"

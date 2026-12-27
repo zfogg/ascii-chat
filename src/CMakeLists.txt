@@ -451,16 +451,6 @@ if(BUILD_EXECUTABLES)
           FALSE
           SKIP_RPATH
           FALSE)
-      # Use explicit linker flags to enforce EXACTLY our RPATH paths
-      target_link_options(
-        ascii-chat
-        PRIVATE "LINKER:-rpath,@loader_path/../lib")
-      if(BUILD_SHARED_LIBS
-         AND EXISTS "${HOMEBREW_PREFIX}/opt/llvm/lib/c++/libc++.1.dylib")
-        target_link_options(
-          ascii-chat
-          PRIVATE "LINKER:-rpath,${HOMEBREW_PREFIX}/opt/llvm/lib/c++")
-      endif()
       # Post-build: Remove any build-directory RPATH entries that CMake added
       # automatically
       # This handles the case where CMAKE_LIBRARY_OUTPUT_DIRECTORY gets added to
@@ -543,13 +533,12 @@ if(BUILD_EXECUTABLES)
     # Add dependencies on all musl libraries (they'll build automatically)
     # Note: Do NOT add ascii-chat-shared as a dependency - we'll link OBJECT
     # libraries directly
-    add_dependencies(ascii-chat alsa-musl libsodium-musl libexecinfo-build)
+    foreach(_dep IN ITEMS alsa-lib-build libsodium-build libexecinfo-build)
+      if(TARGET ${_dep})
+        add_dependencies(ascii-chat ${_dep})
+      endif()
+    endforeach()
 
-    # Link against musl-built static libraries from individual dependency
-    # directories
-    target_link_directories(
-      ascii-chat
-      PRIVATE ${ALSA_PREFIX}/lib ${LIBSODIUM_PREFIX}/lib)
     # Note: -rdynamic is incompatible with -static and not needed for musl +
     # libexecinfo. Linker selection is controlled by CMAKE_LINKER_TYPE /
     # Linker.cmake.
@@ -567,8 +556,8 @@ if(BUILD_EXECUTABLES)
       ascii-chat
       PRIVATE
         portaudio
-        ${ALSA_PREFIX}/lib/libasound.a
-        ${LIBSODIUM_PREFIX}/lib/libsodium.a
+        alsa
+        libsodium
         libexecinfo
         pcre2
         zlib
