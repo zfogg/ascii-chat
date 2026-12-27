@@ -188,11 +188,31 @@ def main():
                 )
                 decoded_count = len(decoded.stdout) // 4
                 padded_count = math.ceil(count / frame_size) * frame_size
+                if audio.get("duration_ts") is not None:
+                    assert abs(int(audio["duration_ts"]) - padded_count) <= 48, (
+                        extension,
+                        count,
+                        audio["duration_ts"],
+                        padded_count,
+                    )
+                expected_decoded = [padded_count]
+                if extension == "mp4" and codec == "opus":
+                    # Older FFmpeg demuxers (e.g. 6.x) strip Opus initial_padding
+                    # from MP4 but do not apply the edit list's trailing trim on
+                    # the final flush packet.
+                    initial_padding = int(audio.get("initial_padding", 0))
+                    if 0 < initial_padding < frame_size:
+                        expected_decoded.append(
+                            padded_count + frame_size - initial_padding
+                        )
                 # MP4/3GP millisecond duration rounding can trim up to 48 samples.
-                assert abs(decoded_count - padded_count) <= 48, (
+                assert any(
+                    abs(decoded_count - expected) <= 48 for expected in expected_decoded
+                ), (
                     extension,
                     count,
                     decoded_count,
+                    expected_decoded,
                 )
                 print(
                     f"PASS {codec}: {count} input samples, {decoded_count} decoded samples",

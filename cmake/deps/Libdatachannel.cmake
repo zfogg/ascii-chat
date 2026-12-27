@@ -129,14 +129,17 @@ function(asciichat_build_libdatachannel)
     get_target_property(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY zlib
                         ASCIICHAT_PROVIDER_LIBRARY)
     get_target_property(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE zlib
-                        INTERFACE_INCLUDE_DIRECTORIES)
+                        ASCIICHAT_PROVIDER_INCLUDE)
+    if(NOT LIBDATACHANNEL_CACHE_ZLIB_INCLUDE)
+      get_target_property(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE zlib
+                          INTERFACE_INCLUDE_DIRECTORIES)
+    endif()
     if(NOT LIBDATACHANNEL_CACHE_ZLIB_LIBRARY
        OR NOT LIBDATACHANNEL_CACHE_ZLIB_INCLUDE)
       if(NOT LIBDATACHANNEL_CACHE_CROSS)
-        # System providers do not publish source-built provider metadata.
-        # Resolve concrete target paths for the independent child.
+        # System providers without provider metadata fall back to FindZLIB.
         find_package(ZLIB QUIET)
-        if(ZLIB_FOUND)
+        if(ZLIB_FOUND AND ZLIB_INCLUDE_DIRS)
           set(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE "${ZLIB_INCLUDE_DIRS}")
           if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND ZLIB_LIBRARY_DEBUG)
             set(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY "${ZLIB_LIBRARY_DEBUG}")
@@ -147,6 +150,25 @@ function(asciichat_build_libdatachannel)
           endif()
         endif()
       endif()
+    endif()
+    # Child initial.cmake cannot evaluate generator expressions or pair an
+    # explicit library with a missing header directory.
+    if(
+      NOT
+      LIBDATACHANNEL_CACHE_ZLIB_LIBRARY
+      OR
+      NOT
+      LIBDATACHANNEL_CACHE_ZLIB_INCLUDE
+      OR
+      LIBDATACHANNEL_CACHE_ZLIB_LIBRARY
+      MATCHES
+      "\\$<[^>]+>"
+      OR
+      LIBDATACHANNEL_CACHE_ZLIB_INCLUDE
+      MATCHES
+      "\\$<[^>]+>")
+      set(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY "")
+      set(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE "")
     endif()
   endif()
   include(
