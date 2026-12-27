@@ -643,8 +643,7 @@ static void acip_on_remote_log(const remote_log_packet_t *header,
   }
 
   memcpy(packet, header, sizeof(*header));
-  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data,
-  // not string
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data
   memcpy(packet + sizeof(*header), message, msg_len);
 
   handle_remote_log_packet(packet, total_len);

@@ -182,7 +182,7 @@ render_progress_t *render_progress_create(bool enabled,
                   progress_snapshot_t *);
   progress->snapshot->destination_length = destination_length;
   char *name = progress->snapshot->frame + 1;
-  memcpy(name, destination, destination_length);
+  memcpy(name, destination, destination_length + 1);
   // A path must not inject terminal control sequences into the overlay.
   for (size_t i = 0; i < destination_length; ++i) {
     if ((unsigned char)name[i] < 0x20 || name[i] == 0x7f)

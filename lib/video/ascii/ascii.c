@@ -659,7 +659,11 @@ asciichat_error_t ascii_write(const char *frame) {
   char *output = SAFE_MALLOC(len + 3, char *);
   if (!output)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate ASCII presentation");
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - length-delimited
+  // output
   memcpy(output, "\033[H", 3);
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - length-delimited
+  // output
   memcpy(output + 3, frame, len);
   asciichat_error_t result = ui_controller_present(
       UI_SCREEN_MEDIA, STDOUT_FILENO,

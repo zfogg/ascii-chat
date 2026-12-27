@@ -302,11 +302,15 @@ static int http_select_alpn(SSL *ssl, const unsigned char **out,
   unsigned int length = 0;
   if (server->config.enable_http2) {
     protocols[length++] = 2;
+    // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - ALPN wire format is
+    // length-prefixed
     memcpy(protocols + length, "h2", 2);
     length += 2;
   }
   if (server->config.enable_http1) {
     protocols[length++] = 8;
+    // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - ALPN wire format is
+    // length-prefixed
     memcpy(protocols + length, "http/1.1", 8);
     length += 8;
   }

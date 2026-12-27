@@ -122,6 +122,8 @@ asciichat_error_t ui_input_insert(char *buffer, size_t capacity, size_t *length,
     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
                      "Input insertion exceeds field capacity");
   memmove(buffer + *cursor + bytes, buffer + *cursor, *length - *cursor + 1);
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) -- tail and NUL already
+  // shifted by memmove
   memcpy(buffer + *cursor, text, bytes);
   *cursor += bytes;
   *length += bytes;

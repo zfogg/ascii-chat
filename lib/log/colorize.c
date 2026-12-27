@@ -553,13 +553,20 @@ static void append_colored_token(char *output, size_t capacity,
       start_len + text_len + reset_len >= capacity - *position)
     return;
   if (start_len)
+    // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - token fragment;
+    // NUL-terminated below
     memcpy(output + *position, start, start_len);
   *position += start_len;
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - token fragment;
+  // NUL-terminated below
   memcpy(output + *position, text, text_len);
   *position += text_len;
   if (reset_len)
+    // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - token fragment;
+    // NUL-terminated below
     memcpy(output + *position, reset, reset_len);
   *position += reset_len;
+  output[*position] = '\0';
 }
 
 const char *colorize_log_message(const char *message) {

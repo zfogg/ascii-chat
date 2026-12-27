@@ -461,7 +461,8 @@ void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
           // outward avoids scanning the entire 64-entry palette for every cell.
           unsigned bin = luma >> 2;
           int best_delta = (int)luma - ((int)bin * 4 + 2);
-          uint64_t best_error = (uint64_t)(best_delta * best_delta);
+          uint64_t best_error =
+              (uint64_t)((int64_t)best_delta * (int64_t)best_delta);
           uint64_t margin = best_error / 8 + 128;
           for (unsigned distance = 1; distance < 64; ++distance) {
             bool found = false;
@@ -471,7 +472,7 @@ void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
                   frame->table[index] != cell->glyph)
                 continue;
               int delta = (int)luma - (index * 4 + 2);
-              uint64_t error = (uint64_t)(delta * delta);
+              uint64_t error = (uint64_t)((int64_t)delta * (int64_t)delta);
               if (error <= best_error || error - best_error <= margin)
                 glyph = cell->glyph;
               found = true;
@@ -479,7 +480,8 @@ void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
             // Bins farther than this cannot fall within the error margin.
             int nearest_delta = (int)distance * 4 - 3;
             if (found ||
-                (uint64_t)(nearest_delta * nearest_delta) > best_error + margin)
+                (uint64_t)((int64_t)nearest_delta * (int64_t)nearest_delta) >
+                    best_error + margin)
               break;
           }
         }

@@ -101,11 +101,13 @@ static acip_acds_handler_func_t discovery_packet_handler(packet_type_t type) {
 #define DISCOVERY_ROUTE(packet, value, legacy, client, server, discovery)      \
   case packet:                                                                 \
     return discovery;
+  // NOLINTBEGIN(bugprone-branch-clone) - macro-generated packet route table
   switch (type) {
     ASCIICHAT_PACKET_ROUTES(DISCOVERY_ROUTE)
   default:
     return NULL;
   }
+  // NOLINTEND(bugprone-branch-clone)
 #undef DISCOVERY_ROUTE
 }
 

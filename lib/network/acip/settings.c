@@ -210,6 +210,8 @@ asciichat_error_t acip_settings_encode(const acip_settings_header_t *header,
       HOST_TO_NET_U32(header->expected_revision),
       HOST_TO_NET_U32(header->revision), HOST_TO_NET_U32(header->status)};
   memcpy(buffer, fields, sizeof(fields));
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - wire packet JSON
+  // payload is length-delimited
   memcpy(buffer + sizeof(fields), json, size);
   *length = sizeof(fields) + size;
   return ASCIICHAT_OK;

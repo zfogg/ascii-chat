@@ -124,6 +124,8 @@ char *get_sgr256_fg_bg_string(uint8_t fg, uint8_t bg, uint8_t *len_out) {
 }
 
 char *append_sgr_reset(char *dst) {
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - escape sequence
+  // fragment
   memcpy(dst, "\033[0m", 4);
   return dst + 4;
 }
@@ -138,6 +140,8 @@ static char *append_rgb_components(char *dst, uint8_t r, uint8_t g, uint8_t b) {
 
 static char *append_rgb_sgr(char *dst, bool background, uint8_t r, uint8_t g,
                             uint8_t b) {
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - escape sequence
+  // fragment
   memcpy(dst, background ? "\033[48;2;" : "\033[38;2;", 7);
   dst = append_rgb_components(dst + 7, r, g, b);
   *dst++ = 'm';
@@ -154,8 +158,12 @@ char *append_sgr_truecolor_bg(char *dst, uint8_t r, uint8_t g, uint8_t b) {
 
 char *append_sgr_truecolor_fg_bg(char *dst, uint8_t fr, uint8_t fg, uint8_t fb,
                                  uint8_t br, uint8_t bg, uint8_t bb) {
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - escape sequence
+  // fragment
   memcpy(dst, "\033[38;2;", 7);
   dst = append_rgb_components(dst + 7, fr, fg, fb);
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - escape sequence
+  // fragment
   memcpy(dst, ";48;2;", 6);
   dst = append_rgb_components(dst + 6, br, bg, bb);
   *dst++ = 'm';

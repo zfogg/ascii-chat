@@ -807,7 +807,8 @@ void *client_audio_render_thread(void *arg) {
             peak = abs_val;
           rms += opus_frame_buffer[i] * opus_frame_buffer[i];
         }
-        rms = sqrtf(rms / (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS));
+        const int opus_total_samples = OPUS_FRAME_SAMPLES * AUDIO_CHANNELS;
+        rms = sqrtf(rms / (float)opus_total_samples);
         // NOTE: server_audio_frame_count is now per-thread (not static), so
         // each client thread has its own counter
         server_audio_frame_count++;

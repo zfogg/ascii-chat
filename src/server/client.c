@@ -1597,8 +1597,7 @@ static void acip_server_on_error(const error_packet_t *header,
   }
 
   memcpy(full_packet, header, sizeof(*header));
-  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data,
-  // not string
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data
   memcpy(full_packet + sizeof(*header), message, msg_len);
 
   handle_client_error_packet(client, full_packet, total_len);
@@ -1621,8 +1620,7 @@ static void acip_server_on_remote_log(const remote_log_packet_t *header,
   }
 
   memcpy(full_packet, header, sizeof(*header));
-  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data,
-  // not string
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data
   memcpy(full_packet + sizeof(*header), message, msg_len);
 
   handle_remote_log_packet_from_client(client, full_packet, total_len);

@@ -211,14 +211,16 @@ void frame_buffer_flush(frame_buffer_t *buf) {
     return;
   }
 
+  static const char home_seq[3] = {'\033', '[', 'H'};
+  static const char clear_line_seq[4] = {'\033', '[', '2', 'K'};
   size_t output_len = 0;
-  memcpy(output + output_len, "\033[H", 3);
-  output_len += 3;
+  memcpy(output + output_len, home_seq, sizeof(home_seq));
+  output_len += sizeof(home_seq);
   bool at_line_start = true;
   for (size_t i = 0; i < buf->len; i++) {
     if (at_line_start) {
-      memcpy(output + output_len, "\033[2K", 4);
-      output_len += 4;
+      memcpy(output + output_len, clear_line_seq, sizeof(clear_line_seq));
+      output_len += sizeof(clear_line_seq);
       at_line_start = false;
     }
     output[output_len++] = buf->data[i];

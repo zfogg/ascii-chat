@@ -40,7 +40,7 @@ static int tls_password_callback(char *buffer, int capacity, int writing,
   const size_t length = strlen(password);
   if (length >= (size_t)capacity)
     return 0;
-  memcpy(buffer, password, length);
+  memcpy(buffer, password, length + 1);
   return (int)length;
 }
 

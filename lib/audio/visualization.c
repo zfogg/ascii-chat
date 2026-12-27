@@ -269,9 +269,7 @@ char *visualization_encode(const char *cells, const unsigned char *colors,
                                     color_mode);
         if (mode == RENDER_MODE_BACKGROUND && use_color) {
           *out++ = ' ';
-        } else if (use_visualization_glyphs) {
-          *out++ = ch;
-        } else if (count) {
+        } else if (!use_visualization_glyphs && count) {
           unsigned int luminance =
               2126u * color[0] + 7152u * color[1] + 722u * color[2];
           size_t index = (luminance * (count - 1) + 1275000u) / 2550000u;
@@ -281,6 +279,8 @@ char *visualization_encode(const char *cells, const unsigned char *colors,
           *out++ = ch;
         }
         if (use_color) {
+          // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - escape
+          // sequence fragment
           memcpy(out, "\033[0m", 4);
           out += 4;
         }

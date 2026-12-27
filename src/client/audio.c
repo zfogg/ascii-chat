@@ -796,12 +796,13 @@ static void *audio_capture_thread_func(void *arg) {
 
           if (opus_len > 0) {
 
+            const size_t opus_frame_bytes =
+                (size_t)(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) * sizeof(float);
             log_debug_every(
                 LOG_RATE_VERY_FAST,
                 "Pipeline encoded: %d samples -> %d bytes (compression: %.1fx)",
                 (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS), opus_len,
-                (float)((OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) * sizeof(float)) /
-                    (float)opus_len);
+                (float)opus_frame_bytes / (float)opus_len);
 
             // Full batches are queued below before processing the next frame.
             if (batch_total_size + (size_t)opus_len <= sizeof(batch_buffer)) {

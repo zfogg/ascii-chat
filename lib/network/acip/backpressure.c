@@ -258,9 +258,8 @@ backend_failure_detail(asciichat_errno_scope_t scope,
       continue;
     if (frames[i].error_id != next)
       continue;
-    if (!detail.has_system_error && !detail.has_wsa_error)
-      detail = frames[i];
-    else if (frames[i].has_system_error || frames[i].has_wsa_error)
+    if ((!detail.has_system_error && !detail.has_wsa_error) ||
+        frames[i].has_system_error || frames[i].has_wsa_error)
       detail = frames[i];
     next = frames[i].cause_id;
   }

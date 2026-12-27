@@ -216,9 +216,9 @@ bool terminal_screen_logs_handle_key_sized(int key, terminal_size_t size) {
     direction = 1;
   else if (key == KEY_DOWN || key == 'j')
     direction = -1;
-  else if (key == KEY_PAGEUP)
+  else if (key == KEY_PAGEUP || key == KEY_LEFT || key == 21)
     direction = 1000000;
-  else if (key == KEY_PAGEDOWN)
+  else if (key == KEY_PAGEDOWN || key == KEY_RIGHT || key == 4)
     direction = -1000000;
   else if (key == KEY_HOME) {
     g_log_scroll_rows = SIZE_MAX;
@@ -232,11 +232,7 @@ bool terminal_screen_logs_handle_key_sized(int key, terminal_size_t size) {
     mutex_unlock(&g_log_viewer_mutex);
     ui_controller_redraw();
     return true;
-  } else if (key == KEY_LEFT || key == 21)
-    direction = 1000000;
-  else if (key == KEY_RIGHT || key == 4)
-    direction = -1000000;
-  else {
+  } else {
     g_log_help_too_small = false;
     mutex_unlock(&g_log_viewer_mutex);
     return false;

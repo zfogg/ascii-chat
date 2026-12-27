@@ -144,11 +144,13 @@ acip_handle_client_packet(acip_transport_t *transport, packet_type_t type,
 #define CLIENT_ROUTE(packet, value, legacy, client, server, discovery)         \
   case packet:                                                                 \
     client;
+  // NOLINTBEGIN(bugprone-branch-clone) - macro-generated packet route table
   switch (type) {
     ASCIICHAT_PACKET_ROUTES(CLIENT_ROUTE)
   default:
     break;
   }
+  // NOLINTEND(bugprone-branch-clone)
 #undef CLIENT_ROUTE
 #undef CLIENT_UNHANDLED
 #undef CLIENT_IGNORE
@@ -636,11 +638,13 @@ static acip_server_handler_func_t server_packet_handler(packet_type_t type) {
 #define SERVER_ROUTE(packet, value, legacy, client, server, discovery)         \
   case packet:                                                                 \
     return server;
+  // NOLINTBEGIN(bugprone-branch-clone) - macro-generated packet route table
   switch (type) {
     ASCIICHAT_PACKET_ROUTES(SERVER_ROUTE)
   default:
     return NULL;
   }
+  // NOLINTEND(bugprone-branch-clone)
 #undef SERVER_ROUTE
 }
 
