@@ -85,13 +85,16 @@ static bool equal_bytes(nghttp3_vec bytes, const char *value) {
 }
 
 static uint8_t *put_varint(uint8_t *p, uint64_t value) {
-  size_t length = value < (1ULL << 6)    ? 1
-                  : value < (1ULL << 14) ? 2
-                  : value < (1ULL << 30) ? 4
-                                         : 8;
+  size_t length = value < (1ULL << 6U)    ? 1
+                  : value < (1ULL << 14U) ? 2
+                  : value < (1ULL << 30U) ? 4
+                                          : 8;
   for (size_t i = 0; i < length; ++i)
-    p[length - i - 1] = (uint8_t)(value >> (8 * i));
-  p[0] |= length == 1 ? 0 : length == 2 ? 0x40 : length == 4 ? 0x80 : 0xc0;
+    p[length - i - 1] = (uint8_t)(value >> (8U * i));
+  p[0] = (uint8_t)((unsigned int)p[0] | (length == 1   ? 0U
+                                         : length == 2 ? 0x40U
+                                         : length == 4 ? 0x80U
+                                                       : 0xc0U));
   return p + length;
 }
 
@@ -306,7 +309,7 @@ static int begin_headers(nghttp3_conn *conn, int64_t stream_id, void *context,
   (void)conn;
   (void)stream_context;
   http_server_http3_t *server = context;
-  if (stream_id < 0 || (stream_id & 3) != 0)
+  if (stream_id < 0 || ((uint64_t)stream_id & 3ULL) != 0)
     return NGHTTP3_ERR_CALLBACK_FAILURE;
   if (!server->http_server)
     if (server->request != -1)
@@ -433,7 +436,7 @@ static int end_headers(nghttp3_conn *conn, int64_t stream_id, int fin,
   *H3_PTR(server, state, headers_done) = true;
   if (server->http_server && state)
     return 0;
-  server->malformed |= fin != 0;
+  server->malformed = server->malformed || (fin != 0);
   return maybe_respond(server);
 }
 
@@ -488,8 +491,9 @@ asciichat_error_t http_server_http3_create(const char *origin, const char *path,
       (!http_server && (strncmp(origin, "https://", sizeof("https://") - 1) ||
                         path[0] != '/')) ||
       control < 0 || encoder < 0 || decoder < 0 || control == encoder ||
-      control == decoder || encoder == decoder || (control & 3) != 3 ||
-      (encoder & 3) != 3 || (decoder & 3) != 3)
+      control == decoder || encoder == decoder ||
+      ((uint64_t)control & 3ULL) != 3ULL ||
+      ((uint64_t)encoder & 3ULL) != 3ULL || ((uint64_t)decoder & 3ULL) != 3ULL)
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid HTTP/3 WebTransport configuration");
   http_server_http3_t *server =

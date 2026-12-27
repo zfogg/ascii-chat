@@ -268,8 +268,9 @@ void action_show_capabilities_immediate(void) {
   if (!use_colors) {
     caps.color_level = TERM_COLOR_NONE;
     caps.color_count = 0;
-    caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 |
-                                      TERM_CAP_COLOR_16));
+    caps.capabilities &=
+        ~((uint32_t)TERM_CAP_COLOR_TRUE | (uint32_t)TERM_CAP_COLOR_256 |
+          (uint32_t)TERM_CAP_COLOR_16);
   }
 
   // Use detected terminal size (immediate execution doesn't have parsed options
@@ -401,8 +402,9 @@ static void execute_show_capabilities(void) {
     // User requested no colors or output is piped or CLAUDECODE is set
     caps.color_level = TERM_COLOR_NONE;
     caps.color_count = 0;
-    caps.capabilities &= ~((uint32_t)(TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 |
-                                      TERM_CAP_COLOR_16));
+    caps.capabilities &=
+        ~((uint32_t)TERM_CAP_COLOR_TRUE | (uint32_t)TERM_CAP_COLOR_256 |
+          (uint32_t)TERM_CAP_COLOR_16);
   }
 
   // Get width and height from parsed options (respects --width and --height

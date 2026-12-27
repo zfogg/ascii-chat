@@ -463,7 +463,9 @@ bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,
     AVStream *stream = decoder->format_ctx->streams[i];
     const AVCodecDescriptor *descriptor =
         avcodec_descriptor_get(stream->codecpar->codec_id);
-    if (!descriptor || !(descriptor->props & AV_CODEC_PROP_TEXT_SUB) ||
+    if (!descriptor ||
+        !((unsigned int)descriptor->props &
+          (unsigned int)AV_CODEC_PROP_TEXT_SUB) ||
         !avcodec_find_decoder(stream->codecpar->codec_id))
       continue;
     const AVDictionaryEntry *tag =
@@ -471,8 +473,14 @@ bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,
     if (!automatic &&
         (!tag || !subtitle_language_matches(tag->value, language)))
       continue;
-    const int score = (stream->disposition & AV_DISPOSITION_FORCED ? 1 : 3) +
-                      (stream->disposition & AV_DISPOSITION_DEFAULT ? 1 : 0);
+    const int score = (((unsigned int)stream->disposition &
+                        (unsigned int)AV_DISPOSITION_FORCED)
+                           ? 1
+                           : 3) +
+                      (((unsigned int)stream->disposition &
+                        (unsigned int)AV_DISPOSITION_DEFAULT)
+                           ? 1
+                           : 0);
     if (score > best_score) {
       selected = stream;
       best_score = score;
@@ -630,7 +638,7 @@ static int64_t subtitle_file_seek(void *opaque, int64_t displacement,
   if (whence == AVSEEK_SIZE)
     return (int64_t)state->file_size;
   int64_t base;
-  switch (whence & ~AVSEEK_FORCE) {
+  switch ((int)((unsigned int)whence & ~(unsigned int)AVSEEK_FORCE)) {
   case SEEK_SET:
     base = 0;
     break;
@@ -724,7 +732,8 @@ bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder,
     goto failed;
   }
   state->external->pb = state->external_io;
-  state->external->flags |= AVFMT_FLAG_CUSTOM_IO;
+  state->external->flags = (int)((unsigned int)state->external->flags |
+                                 (unsigned int)AVFMT_FLAG_CUSTOM_IO);
   if (avformat_open_input(&state->external, NULL, input, NULL) < 0 ||
       state->external->nb_streams != 1)
     goto failed;
@@ -1056,8 +1065,9 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
           // brightness, contrast, saturation)
           const int *inv_table = sws_getCoefficients(SWS_CS_ITU709);
           const int *table = sws_getCoefficients(SWS_CS_ITU709);
-          int ret_cs = sws_setColorspaceDetails(decoder->sws_ctx, inv_table, 0,
-                                                table, 0, 0, 1 << 16, 1 << 16);
+          int ret_cs =
+              sws_setColorspaceDetails(decoder->sws_ctx, inv_table, 0, table, 0,
+                                       0, (int)(1U << 16U), (int)(1U << 16U));
           if (ret_cs < 0) {
             log_warn("Failed to set BT.709 colorspace details (code=%d), "
                      "continuing with defaults",
@@ -1660,8 +1670,10 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_stdin(void) {
   }
 
   decoder->format_ctx->pb = decoder->avio_ctx;
-  decoder->format_ctx->flags |=
-      AVFMT_FLAG_CUSTOM_IO; // Tell FFmpeg to use our custom AVIO context
+  decoder->format_ctx->flags =
+      (int)((unsigned int)decoder->format_ctx->flags |
+            (unsigned int)AVFMT_FLAG_CUSTOM_IO); // Tell FFmpeg to use our
+                                                 // custom AVIO context
 
   // Capture FFmpeg's probing output
   int ret = 0;

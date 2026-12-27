@@ -99,7 +99,7 @@ asciichat_error_t session_connection_establish(
              attempt.endpoint.port);
     result = ui_input_password(target, password, capacity,
                                attempt.password_failure &
-                                   AUTH_FAIL_PASSWORD_INCORRECT);
+                                   (uint32_t)AUTH_FAIL_PASSWORD_INCORRECT);
     if (result != ASCIICHAT_OK)
       return result;
   }

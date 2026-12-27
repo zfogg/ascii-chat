@@ -1005,7 +1005,7 @@ static PaError audio_open_device(PaStream **stream, PaStreamParameters *input,
       continue;
     bool duplicate = false;
     for (size_t j = 0; j < i; j++)
-      duplicate |= candidates[j] == channels;
+      duplicate = duplicate || candidates[j] == channels;
     if (duplicate)
       continue;
     params->channelCount = channels;

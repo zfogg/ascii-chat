@@ -502,8 +502,10 @@ static asciichat_error_t encoder_init_video_stream(ffmpeg_encoder_t *enc,
   enc->codec_ctx->framerate = (AVRational){fps, 1};
   enc->stream->time_base = enc->codec_ctx->time_base;
   enc->stream->avg_frame_rate = enc->codec_ctx->framerate;
-  if (enc->fmt_ctx->oformat->flags & AVFMT_GLOBALHEADER)
-    enc->codec_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+  if ((unsigned int)enc->fmt_ctx->oformat->flags &
+      (unsigned int)AVFMT_GLOBALHEADER)
+    enc->codec_ctx->flags = (int)((unsigned int)enc->codec_ctx->flags |
+                                  (unsigned int)AV_CODEC_FLAG_GLOBAL_HEADER);
 
   // Set bitrate for high quality (music-level quality)
   // Use ~5-10 Mbps per megapixel for visually lossless quality
@@ -630,14 +632,20 @@ static asciichat_error_t encoder_init_video_frames(ffmpeg_encoder_t *enc) {
       struct SwsContext *context = sws_alloc_context();
       if (context) {
         int configured =
-            av_opt_set_int(context, "srcw", enc->source_width, 0) |
-            av_opt_set_int(context, "srch", enc->source_height, 0) |
-            av_opt_set_int(context, "dstw", width_px, 0) |
-            av_opt_set_int(context, "dsth", height_px, 0) |
-            av_opt_set_int(context, "src_format", AV_PIX_FMT_RGBA, 0) |
-            av_opt_set_int(context, "dst_format", enc->target_pix_fmt, 0) |
-            av_opt_set_int(context, "sws_flags", SWS_BICUBIC, 0) |
-            av_opt_set_int(context, "threads", conversion_threads, 0);
+            (int)((unsigned int)av_opt_set_int(context, "srcw",
+                                               enc->source_width, 0) |
+                  (unsigned int)av_opt_set_int(context, "srch",
+                                               enc->source_height, 0) |
+                  (unsigned int)av_opt_set_int(context, "dstw", width_px, 0) |
+                  (unsigned int)av_opt_set_int(context, "dsth", height_px, 0) |
+                  (unsigned int)av_opt_set_int(context, "src_format",
+                                               AV_PIX_FMT_RGBA, 0) |
+                  (unsigned int)av_opt_set_int(context, "dst_format",
+                                               enc->target_pix_fmt, 0) |
+                  (unsigned int)av_opt_set_int(context, "sws_flags",
+                                               SWS_BICUBIC, 0) |
+                  (unsigned int)av_opt_set_int(context, "threads",
+                                               conversion_threads, 0));
         if (configured >= 0 && sws_init_context(context, NULL, NULL) >= 0)
           enc->sws_ctx = context;
         else
@@ -720,7 +728,8 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
                                              AVDictionary *opts) {
   int ret;
   // Open output file or stdout
-  if (!(enc->fmt_ctx->oformat->flags & AVFMT_NOFILE)) {
+  if (!((unsigned int)enc->fmt_ctx->oformat->flags &
+        (unsigned int)AVFMT_NOFILE)) {
     const char *open_path = output_path;
     if (enc->is_stdout_pipe) {
       enc->stdout_copy = atomic_ptr_load(&stdout_copy);
@@ -743,7 +752,8 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
         }
       }
       ret = enc->fmt_ctx->pb ? 0 : AVERROR(ENOMEM);
-      enc->fmt_ctx->flags |= AVFMT_FLAG_CUSTOM_IO;
+      enc->fmt_ctx->flags = (int)((unsigned int)enc->fmt_ctx->flags |
+                                  (unsigned int)AVFMT_FLAG_CUSTOM_IO);
     } else {
       ret = avio_open(&enc->fmt_ctx->pb, open_path, AVIO_FLAG_WRITE);
     }
@@ -1497,7 +1507,8 @@ static asciichat_error_t encoder_finalize_output(ffmpeg_encoder_t *enc) {
   }
 
   // Close output file
-  if (enc->fmt_ctx && !(enc->fmt_ctx->oformat->flags & AVFMT_NOFILE)) {
+  if (enc->fmt_ctx && !((unsigned int)enc->fmt_ctx->oformat->flags &
+                        (unsigned int)AVFMT_NOFILE)) {
     if (enc->is_stdout_pipe) {
       encoder_close_io(enc);
     } else {

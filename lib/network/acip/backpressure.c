@@ -694,7 +694,7 @@ static asciichat_error_t outbound_submitv(acip_transport_t *transport,
       flags = buffers[1].data;
     if (!flags)
       return SET_ERRNO(ERROR_INVALID_FRAME, "Missing encoded frame flags");
-    info.keyframe = (*flags & 1) != 0;
+    info.keyframe = (*flags & 1U) != 0;
   }
   acip_outbound_t *out = transport->outbound;
   mutex_lock(&out->mutex);

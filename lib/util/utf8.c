@@ -251,7 +251,7 @@ bool utf8_is_ascii_only(const char *str) {
   // pattern) So if all bytes have high bit clear, it's guaranteed ASCII-only
   const unsigned char *p = (const unsigned char *)str;
   while (*p) {
-    if ((*p & ~0x7F) != 0) {
+    if (((unsigned int)*p & ~0x7FU) != 0) {
       return false; // Non-ASCII byte found (high bit set)
     }
     p++;
@@ -334,7 +334,9 @@ const char *utf8_strcasestr(const char *haystack, const char *needle) {
   // UTF8PROC_STABLE ensures stable output
   // UTF8PROC_COMPOSE normalizes composed characters
   utf8proc_option_t options =
-      UTF8PROC_CASEFOLD | UTF8PROC_STABLE | UTF8PROC_COMPOSE;
+      (utf8proc_option_t)((unsigned int)UTF8PROC_CASEFOLD |
+                          (unsigned int)UTF8PROC_STABLE |
+                          (unsigned int)UTF8PROC_COMPOSE);
 
   // Case-fold the needle (pattern to search for)
   utf8proc_uint8_t *needle_folded = NULL;

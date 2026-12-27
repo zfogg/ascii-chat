@@ -840,7 +840,7 @@ static image_t *create_multi_source_composite(
 
 static void send_video_upload_target(client_info_t *client, uint32_t width,
                                      uint32_t height, bool cover) {
-  uint64_t key = ((uint64_t)cover << 32) | ((uint64_t)width << 16) | height;
+  uint64_t key = ((uint64_t)cover << 32U) | ((uint64_t)width << 16U) | height;
   mutex_lock(&client->send_mutex);
   if (client->transport && !atomic_load_bool(&client->shutting_down) &&
       atomic_load_bool(&client->event_ready) &&
@@ -1077,7 +1077,7 @@ static char *convert_composite_to_ascii(
   }
 
   const bool matrix_rain =
-      (caps_snapshot.capabilities & TERM_CAP_MATRIX_RAIN) != 0;
+      (caps_snapshot.capabilities & (uint32_t)TERM_CAP_MATRIX_RAIN) != 0;
   if (matrix_rain && ascii_frame) {
     if (!render_client->digital_rain ||
         render_client->digital_rain->num_columns != width ||

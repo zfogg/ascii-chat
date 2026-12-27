@@ -504,7 +504,7 @@ int mixer_add_source(mixer_t *mixer, const char *client_id,
 
   // OPTIMIZATION 1: Update bitset optimization structures
   mixer->active_sources_mask[slot / 64] |=
-      (1ULL << (slot % 64)); // Set bit for this slot
+      (1ULL << ((unsigned int)slot % 64U)); // Set bit for this slot
   // Hash table optimization disabled for string-based client_ids (linear search
   // is acceptable for small mixer sizes)
 
@@ -541,7 +541,7 @@ void mixer_remove_source(mixer_t *mixer, const char *client_id) {
 
       // OPTIMIZATION 1: Update bitset optimization structures
       mixer->active_sources_mask[i / 64] &=
-          ~(1ULL << (i % 64)); // Clear bit for this slot
+          ~(1ULL << ((unsigned int)i % 64U)); // Clear bit for this slot
       // Hash table optimization disabled for string-based client_ids
 
       // Reset ducking state for this source
@@ -578,9 +578,11 @@ void mixer_set_source_active(mixer_t *mixer, const char *client_id,
 
       // OPTIMIZATION 1: Update bitset for active state change
       if (active) {
-        mixer->active_sources_mask[i / 64] |= (1ULL << (i % 64)); // Set bit
+        mixer->active_sources_mask[i / 64] |=
+            (1ULL << ((unsigned int)i % 64U)); // Set bit
       } else {
-        mixer->active_sources_mask[i / 64] &= ~(1ULL << (i % 64)); // Clear bit
+        mixer->active_sources_mask[i / 64] &=
+            ~(1ULL << ((unsigned int)i % 64U)); // Clear bit
       }
 
       rwlock_wrunlock(&mixer->source_lock);
@@ -793,10 +795,11 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output,
   bool valid_exclude =
       exclude_index < mixer->max_sources && exclude_index != MIXER_HASH_INVALID;
   if (valid_exclude)
-    active_mask[exclude_index / 64] &= ~(1ULL << (exclude_index % 64));
+    active_mask[exclude_index / 64] &=
+        ~(1ULL << ((unsigned int)exclude_index % 64U));
   bool any_active = false;
   for (size_t word = 0; word < MIXER_MASK_WORDS; ++word)
-    any_active |= active_mask[word] != 0;
+    any_active = any_active || (active_mask[word] != 0);
 
   // Fast check: any sources to mix?
   int spectral_slot = valid_exclude ? exclude_index : mixer->max_sources;

@@ -92,7 +92,7 @@ static bool api_decode_query_component(const char *src, size_t length,
                                                      : -1;
       if (hi < 0 || lo < 0)
         return false;
-      c = (unsigned char)((hi << 4) | lo);
+      c = (unsigned char)(((unsigned)hi << 4U) | (unsigned)lo);
       i += 2;
     } else if (c == '+')
       c = ' ';

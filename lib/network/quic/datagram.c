@@ -200,7 +200,7 @@ asciichat_error_t quic_datagram_read(quic_datagram_reader_t *reader,
     reader->bytes += cost;
     slot = empty;
   }
-  uint8_t mask = (uint8_t)(1U << (index % 8));
+  uint8_t mask = (uint8_t)(1U << ((unsigned int)index % 8U));
   if (slot->received[index / 8] & mask) {
     if (memcmp(slot->data + offset, wire + QUIC_DATAGRAM_HEADER_SIZE, part))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,

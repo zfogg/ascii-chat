@@ -848,7 +848,7 @@ static uint32_t calculate_backoff_delay_ms(int attempt) {
   }
   // Saturate before shifting: a large attempt can wrap a 32-bit delay to zero.
   uint32_t base_delay_ms =
-      attempt >= 5 ? 30 * MS_PER_SEC_INT : 1000U << attempt;
+      attempt >= 5 ? 30 * MS_PER_SEC_INT : 1000U << (unsigned)attempt;
 
   // Cap at 30 seconds
   if (base_delay_ms > 30 * MS_PER_SEC_INT) {
@@ -1472,7 +1472,7 @@ discovery_handoff_sample(discovery_session_t *session) {
         GET_OPTION(webtransport_origin)[0])) &&
       GET_OPTION(tls_cert)[0] && GET_OPTION(tls_key)[0])
     message.capabilities |=
-        1; // A configured native listener can prepare a direct successor.
+        1U; // A configured native listener can prepare a direct successor.
   memcpy(message.session, session->session_id, SESSION_ID_SIZE);
   memcpy(message.participant, session->participant_id, SESSION_ID_SIZE);
   asciichat_error_t result = discovery_handoff_send(session, &message, false);

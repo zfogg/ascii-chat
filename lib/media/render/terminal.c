@@ -206,13 +206,16 @@ static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
         destination[col] = (source[col / 8] & (0x80U >> (col % 8))) ? 255 : 0;
         break;
       case FT_PIXEL_MODE_GRAY2:
-        destination[col] =
-            (uint8_t)(((source[col / 4] >> (6 - (col % 4) * 2)) & 0x03U) * 85U);
+        destination[col] = (uint8_t)((((unsigned int)source[col / 4] >>
+                                       (6U - (col % 4U) * 2U)) &
+                                      0x03U) *
+                                     85U);
         break;
       case FT_PIXEL_MODE_GRAY4:
-        destination[col] =
-            (uint8_t)(((source[col / 2] >> (col % 2 == 0 ? 4 : 0)) & 0x0fU) *
-                      17U);
+        destination[col] = (uint8_t)((((unsigned int)source[col / 2] >>
+                                       (col % 2 == 0 ? 4U : 0U)) &
+                                      0x0fU) *
+                                     17U);
         break;
       case FT_PIXEL_MODE_GRAY:
         destination[col] =
@@ -516,7 +519,10 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
   // Stretch adds one pixel of spacing. Keep the cell width small enough
   // that its RGBA pitch and the height correction can be represented.
   bool stretch_mode = GET_OPTION(stretch);
-  FT_Pos advance_px = advance_x_26_6 >> 6;
+  FT_Pos advance_px =
+      advance_x_26_6 >= 0
+          ? (FT_Pos)((uint64_t)advance_x_26_6 >> 6U)
+          : -1 - (FT_Pos)((uint64_t)(-(advance_x_26_6 + 1)) >> 6U);
   if (advance_px > INT_MAX / 4 - (int)stretch_mode ||
       r->ft_face->glyph->bitmap.rows > INT_MAX) {
     FT_Done_Face(r->ft_face);
@@ -835,13 +841,13 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
         if (!indexed_rgb_valid[index]) {
           VTermColor foreground = cell.fg;
           vterm_screen_convert_color_to_rgb(r->vts, &foreground);
-          indexed_rgb[index] = ((uint32_t)foreground.rgb.red << 16) |
-                               ((uint32_t)foreground.rgb.green << 8) |
-                               foreground.rgb.blue;
+          indexed_rgb[index] = ((uint32_t)foreground.rgb.red << 16U) |
+                               ((uint32_t)foreground.rgb.green << 8U) |
+                               (uint32_t)foreground.rgb.blue;
           indexed_rgb_valid[index] = true;
         }
-        fr = (uint8_t)(indexed_rgb[index] >> 16);
-        fg = (uint8_t)(indexed_rgb[index] >> 8);
+        fr = (uint8_t)(indexed_rgb[index] >> 16U);
+        fg = (uint8_t)(indexed_rgb[index] >> 8U);
         fb = (uint8_t)indexed_rgb[index];
       } else {
         fr = def_fg_r;
@@ -858,13 +864,13 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
         if (!indexed_rgb_valid[index]) {
           VTermColor background = cell.bg;
           vterm_screen_convert_color_to_rgb(r->vts, &background);
-          indexed_rgb[index] = ((uint32_t)background.rgb.red << 16) |
-                               ((uint32_t)background.rgb.green << 8) |
-                               background.rgb.blue;
+          indexed_rgb[index] = ((uint32_t)background.rgb.red << 16U) |
+                               ((uint32_t)background.rgb.green << 8U) |
+                               (uint32_t)background.rgb.blue;
           indexed_rgb_valid[index] = true;
         }
-        br = (uint8_t)(indexed_rgb[index] >> 16);
-        bg = (uint8_t)(indexed_rgb[index] >> 8);
+        br = (uint8_t)(indexed_rgb[index] >> 16U);
+        bg = (uint8_t)(indexed_rgb[index] >> 8U);
         bb = (uint8_t)indexed_rgb[index];
       } else {
         br = def_bg_r;
@@ -873,13 +879,15 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
       }
 
       int px = offset_x + col * r->cell_w, py = offset_y + row * r->cell_h;
-      uint32_t foreground = ((uint32_t)fr << 16) | ((uint32_t)fg << 8) | fb;
-      uint32_t background = ((uint32_t)br << 16) | ((uint32_t)bg << 8) | bb;
+      uint32_t foreground =
+          ((uint32_t)fr << 16U) | ((uint32_t)fg << 8U) | (uint32_t)fb;
+      uint32_t background =
+          ((uint32_t)br << 16U) | ((uint32_t)bg << 8U) | (uint32_t)bb;
       // Retain the low 32 bits without overflowing the intermediate products.
       uint32_t cell_hash =
           (uint32_t)((uint64_t)cell.chars[0] * UINT64_C(2654435761) ^
                      (uint64_t)foreground * UINT64_C(2246822519) ^ background);
-      cell_hash ^= cell_hash >> 16;
+      cell_hash ^= cell_hash >> 16U;
       rendered_cell_t *cached_cell = &r->cells[cell_hash % CELL_CACHE_SIZE];
       bool contained = px >= 0 && py >= 0 && px + r->cell_w <= r->width_px &&
                        py + r->cell_h <= r->height_px;

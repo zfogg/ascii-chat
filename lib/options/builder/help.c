@@ -344,7 +344,7 @@ static int calculate_section_max_col_width(const options_config_t *config,
         if (!(example->mode_bitmask & OPTION_MODE_BINARY))
           continue;
       } else {
-        uint32_t mode_bitmask = (1 << mode);
+        uint32_t mode_bitmask = (1U << (unsigned int)mode);
         if (!(example->mode_bitmask & mode_bitmask))
           continue;
       }
@@ -447,7 +447,7 @@ static int calculate_section_max_col_width(const options_config_t *config,
     if (config->num_positional_args == 0)
       return 20;
 
-    option_mode_bitmask_t current_mode_bitmask = 1U << mode;
+    option_mode_bitmask_t current_mode_bitmask = 1U << (unsigned int)mode;
 
     for (size_t pa_idx = 0; pa_idx < config->num_positional_args; pa_idx++) {
       const positional_arg_descriptor_t *pos_arg =
@@ -578,7 +578,7 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
     } else {
       // For mode-specific help, show examples with matching mode
       // Convert mode enum to bitmask
-      uint32_t mode_bitmask = (1 << mode);
+      uint32_t mode_bitmask = (1U << (unsigned int)mode);
       if (!(example->mode_bitmask & mode_bitmask)) {
         continue;
       }
@@ -596,7 +596,7 @@ static void print_examples_section(const options_config_t *config, FILE *stream,
       // When example applies to multiple modes (via OR'd bitmask), we show the
       // current mode's name, not the first mode in the bitmask
       uint32_t current_mode_bitmask =
-          for_binary_help ? OPTION_MODE_BINARY : (1 << mode);
+          for_binary_help ? OPTION_MODE_BINARY : (1U << (unsigned int)mode);
       const char *mode_name = get_mode_name_from_bitmask(current_mode_bitmask);
       if (mode_name) {
         len += safe_snprintf(cmd_buf + len, sizeof(cmd_buf) - len, " %s",
@@ -1379,7 +1379,7 @@ void options_print_help_for_mode(const options_config_t *config,
   if (config->num_positional_args > 0) {
     // First, check if any positional args apply to this mode
     option_mode_bitmask_t current_mode_bitmask =
-        (mode >= 0 && mode < 32) ? (1U << mode) : 0;
+        (mode >= 0 && mode < 32) ? (1U << (unsigned int)mode) : 0;
     bool has_applicable_positional_args = false;
 
     for (size_t pa_idx = 0; pa_idx < config->num_positional_args; pa_idx++) {
@@ -1465,7 +1465,7 @@ void options_print_help_for_mode(const options_config_t *config,
   // Print custom sections (after EXAMPLES, before OPTIONS)
   if (config->num_custom_sections > 0) {
     option_mode_bitmask_t current_mode_bitmask =
-        (mode >= 0 && mode < 32) ? (1U << mode) : 0;
+        (mode >= 0 && mode < 32) ? (1U << (unsigned int)mode) : 0;
     for (size_t i = 0; i < config->num_custom_sections; i++) {
       const custom_section_descriptor_t *section = &config->custom_sections[i];
 

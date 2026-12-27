@@ -29,7 +29,7 @@ int generate_client_name(char *buffer, size_t buffer_size,
   }
 
   const uint64_t stream = ascii_random_stream(UINT64_C(0x434c49454e544e));
-  const uint64_t endpoint = ((uint64_t)(uint32_t)port << 1) | (uint64_t)is_tcp;
+  const uint64_t endpoint = ((uint64_t)(uint32_t)port << 1U) | (uint64_t)is_tcp;
   uint32_t noun_idx = ascii_random_at(stream, endpoint) % (uint32_t)nouns_count;
   const char *noun = nouns[noun_idx];
 

@@ -218,7 +218,7 @@ handle_acds_session_create(const void *payload, size_t payload_len,
         extension[5])
       return SET_ERRNO(ERROR_INVALID_PARAM,
                        "Invalid discovery transport extension");
-    size_t url_length = ((size_t)extension[8] << 8) | extension[9];
+    size_t url_length = ((size_t)extension[8] << 8U) | (size_t)extension[9];
     if (url_length >= 512 || extension_length != 10 + url_length ||
         (url_length &&
          (url_length < 9 ||

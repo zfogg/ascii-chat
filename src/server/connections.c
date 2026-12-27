@@ -153,7 +153,7 @@ void server_send_video(client_info_t *client, acip_frame_workspace_t *workspace,
     }
     if (acip_send_ascii_frame_contract(
             transport, workspace, data, length, width, height, rendering,
-            (rendering->caps.capabilities & TERM_CAP_MATRIX_RAIN)
+            (rendering->caps.capabilities & (uint32_t)TERM_CAP_MATRIX_RAIN)
                 ? FRAME_RENDER_CONTRACT_RAIN
                 : 0,
             client->client_id) == ASCIICHAT_OK)

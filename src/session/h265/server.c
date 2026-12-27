@@ -132,8 +132,10 @@ h265_server_decode_and_convert(h265_server_client_t *client,
                      packet_size);
   }
 
-  const uint16_t width = ((uint16_t)h265_packet[1] << 8) | h265_packet[2];
-  const uint16_t height = ((uint16_t)h265_packet[3] << 8) | h265_packet[4];
+  const uint16_t width =
+      (uint16_t)(((uint32_t)h265_packet[1] << 8U) | (uint32_t)h265_packet[2]);
+  const uint16_t height =
+      (uint16_t)(((uint32_t)h265_packet[3] << 8U) | (uint32_t)h265_packet[4]);
   if (!width || !height || width > H265_SERVER_MAX_DIMENSION ||
       height > H265_SERVER_MAX_DIMENSION ||
       width >

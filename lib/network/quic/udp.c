@@ -371,7 +371,8 @@ asciichat_error_t quic_udp_wait(quic_udp_endpoint_t *endpoint, uint64_t wait_ns,
   int result = socket_poll(&fd, 1, timeout);
   if (result < 0)
     return SET_ERRNO(ERROR_NETWORK, "QUIC UDP poll failed");
-  if (result > 0 && (fd.revents & (POLLERR | POLLNVAL)))
+  if (result > 0 && ((unsigned int)(unsigned short)fd.revents &
+                     ((unsigned int)POLLERR | (unsigned int)POLLNVAL)))
     return SET_ERRNO(ERROR_NETWORK, "QUIC UDP socket poll reported an error");
   *ready = result > 0;
   return ASCIICHAT_OK;

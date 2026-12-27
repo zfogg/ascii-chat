@@ -279,8 +279,8 @@ char *visualization_encode(const char *cells, const unsigned char *colors,
           *out++ = ch;
         }
         if (use_color) {
-          // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - escape
-          // sequence fragment
+          // Escape sequence fragment.
+          // NOLINTNEXTLINE(bugprone-not-null-terminated-result)
           memcpy(out, "\033[0m", 4);
           out += 4;
         }

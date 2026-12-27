@@ -722,7 +722,7 @@ static void server_client_reset_slot_locked(const char *client_id,
          (thread_is_initialized(&removal->client->video_render_thread) ||
           thread_is_initialized(&removal->client->audio_render_thread))) {
     // Exponential backoff: 10ms, 20ms, 40ms, 80ms, 160ms
-    uint32_t delay_ms = 10 * (1 << retry_count);
+    uint32_t delay_ms = 10U * (1U << (unsigned int)retry_count);
     log_warn("Client %s: Some threads still appear initialized (attempt "
              "%d/%d), waiting %ums",
              client_id, retry_count + 1, max_retries, delay_ms);
@@ -1222,8 +1222,8 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
   // Inspect first few pixels of incoming frame
   uint32_t first_pixel_rgb = 0;
   if (data_len >= 3) {
-    first_pixel_rgb = ((uint32_t)((unsigned char *)pixel_data)[0] << 16) |
-                      ((uint32_t)((unsigned char *)pixel_data)[1] << 8) |
+    first_pixel_rgb = ((uint32_t)((unsigned char *)pixel_data)[0] << 16U) |
+                      ((uint32_t)((unsigned char *)pixel_data)[1] << 8U) |
                       (uint32_t)((unsigned char *)pixel_data)[2];
   }
   if (is_new_frame) {
@@ -1362,7 +1362,7 @@ static void acip_server_on_encoded_frame(uint32_t width, uint32_t height,
     return;
   }
   server_video_output_t output = {.client = client,
-                                  .keyframe = (flags & 1) != 0};
+                                  .keyframe = ((unsigned int)flags & 1U) != 0};
   asciichat_error_t result = video_rgb_decode(
       &client->video_decoder, codec, width, height, flags, data, data_len,
       server_admit_decoded_video, server_store_decoded_video, &output);

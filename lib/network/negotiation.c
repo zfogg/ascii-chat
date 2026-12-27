@@ -209,12 +209,13 @@ static asciichat_error_t media_receive(network_negotiation_t *n,
                          "Expected a bounded pinned server identity set");
       bool found = false;
       for (size_t i = 0; i < n->identity_key_count; ++i) {
-        bool requested = false;
+        unsigned int requested = 0;
         for (size_t offset = 0; offset < length;
              offset += ED25519_PUBLIC_KEY_SIZE)
-          requested |= sodium_memcmp((const uint8_t *)payload + offset,
-                                     n->identity_keys[i].public_key,
-                                     ED25519_PUBLIC_KEY_SIZE) == 0;
+          requested |=
+              (unsigned int)(sodium_memcmp((const uint8_t *)payload + offset,
+                                           n->identity_keys[i].public_key,
+                                           ED25519_PUBLIC_KEY_SIZE) == 0);
         if (requested) {
           ctx->server_private_key = n->identity_keys[i];
           ctx->server_public_key.type = KEY_TYPE_ED25519;

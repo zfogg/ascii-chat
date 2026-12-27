@@ -49,13 +49,13 @@ typedef enum {
  * to be advertised simultaneously in the codec_capabilities_video field.
  */
 #define VIDEO_CODEC_CAP_RGBA                                                   \
-  ((uint32_t)(1 << VIDEO_CODEC_RGBA)) ///< Bit 0: RGBA support
+  ((uint32_t)(1U << (unsigned int)VIDEO_CODEC_RGBA)) ///< Bit 0: RGBA support
 #define VIDEO_CODEC_CAP_H265                                                   \
-  ((uint32_t)(1 << VIDEO_CODEC_H265)) ///< Bit 1: H.265 support
+  ((uint32_t)(1U << (unsigned int)VIDEO_CODEC_H265)) ///< Bit 1: H.265 support
 #define VIDEO_CODEC_CAP_JPEG                                                   \
-  ((uint32_t)(1 << VIDEO_CODEC_JPEG)) ///< Bit 2: JPEG support
+  ((uint32_t)(1U << (unsigned int)VIDEO_CODEC_JPEG)) ///< Bit 2: JPEG support
 #define VIDEO_CODEC_CAP_H264                                                   \
-  ((uint32_t)(1 << VIDEO_CODEC_H264)) ///< Bit 3: H.264 support
+  ((uint32_t)(1U << (unsigned int)VIDEO_CODEC_H264)) ///< Bit 3: H.264 support
 
 /**
  * @brief Default video codec capabilities (all codecs supported)
@@ -85,9 +85,9 @@ typedef enum {
  * to be advertised simultaneously in the codec_capabilities_audio field.
  */
 #define AUDIO_CODEC_CAP_RAW                                                    \
-  ((uint32_t)(1 << AUDIO_CODEC_RAW)) ///< Bit 0: Raw PCM support
+  ((uint32_t)(1U << (unsigned int)AUDIO_CODEC_RAW)) ///< Bit 0: Raw PCM support
 #define AUDIO_CODEC_CAP_OPUS                                                   \
-  ((uint32_t)(1 << AUDIO_CODEC_OPUS)) ///< Bit 1: Opus support
+  ((uint32_t)(1U << (unsigned int)AUDIO_CODEC_OPUS)) ///< Bit 1: Opus support
 
 /**
  * @brief Default audio codec capabilities (all codecs supported)
@@ -106,7 +106,8 @@ typedef enum {
  * @return true if codec is supported, false otherwise
  * @ingroup media
  */
-#define VIDEO_CODEC_SUPPORTED(cap, codec) (((cap) & (1 << (codec))) != 0)
+#define VIDEO_CODEC_SUPPORTED(cap, codec)                                      \
+  ((((unsigned int)(cap)) & (1U << (unsigned int)(codec))) != 0U)
 
 /**
  * @brief Check if an audio codec is supported in capabilities bitmask

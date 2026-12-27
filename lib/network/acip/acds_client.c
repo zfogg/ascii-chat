@@ -331,9 +331,9 @@ acds_protocol_create(acds_protocol_t *p,
     memcpy(extension, "ACQT", sizeof("ACQT") - 1);
     extension[4] = 1;
     extension[5] = 0;
-    extension[6] = (uint8_t)(params->quic_port >> 8);
+    extension[6] = (uint8_t)((unsigned int)params->quic_port >> 8U);
     extension[7] = (uint8_t)params->quic_port;
-    extension[8] = (uint8_t)(endpoint_length >> 8);
+    extension[8] = (uint8_t)(endpoint_length >> 8U);
     extension[9] = (uint8_t)endpoint_length;
     memcpy(extension + 10, params->webtransport_url, endpoint_length);
     result = protocol_send(p, PACKET_TYPE_ACIP_SESSION_CREATE, payload,
@@ -478,7 +478,7 @@ asciichat_error_t acds_protocol_receive(acds_protocol_t *p, packet_type_t type,
           extension[4] != 1 || extension[5])
         return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
                              "Invalid discovery transport extension", true);
-      size_t url_length = ((size_t)extension[8] << 8) | extension[9];
+      size_t url_length = ((size_t)extension[8] << 8U) | (size_t)extension[9];
       if (url_length >= sizeof(p->webtransport_url) ||
           extra != 10 + url_length ||
           (url_length &&
@@ -487,7 +487,8 @@ asciichat_error_t acds_protocol_receive(acds_protocol_t *p, packet_type_t type,
             memchr(extension + 10, 0, url_length))))
         return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
                              "Invalid discovery WebTransport endpoint", true);
-      p->quic_port = (uint16_t)((uint16_t)extension[6] << 8 | extension[7]);
+      p->quic_port = (uint16_t)(((unsigned int)extension[6] << 8U) |
+                                (unsigned int)extension[7]);
       memcpy(p->webtransport_url, extension + 10, url_length);
       p->webtransport_url[url_length] = 0;
     }
@@ -602,9 +603,9 @@ asciichat_error_t acds_transport_metadata_encode(uint16_t port, const char *url,
   memcpy(bytes, "ACQT", sizeof("ACQT") - 1);
   bytes[4] = 1;
   bytes[5] = 0;
-  bytes[6] = (uint8_t)(port >> 8);
+  bytes[6] = (uint8_t)((unsigned int)port >> 8U);
   bytes[7] = (uint8_t)port;
-  bytes[8] = (uint8_t)(size >> 8);
+  bytes[8] = (uint8_t)(size >> 8U);
   bytes[9] = (uint8_t)size;
   memcpy(bytes + 10, url, size);
   *length = 10 + size;
@@ -626,14 +627,14 @@ asciichat_error_t acds_transport_metadata_decode(const void *data,
       bytes[4] != 1 || bytes[5])
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Invalid discovery transport extension");
-  size_t size = ((size_t)bytes[8] << 8) | bytes[9];
+  size_t size = ((size_t)bytes[8] << 8U) | (size_t)bytes[9];
   if (size >= 512 || size >= capacity || length != 10 + size ||
       (size &&
        (size < 9 || memcmp(bytes + 10, "https://", sizeof("https://") - 1) ||
         memchr(bytes + 10, 0, size))))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Invalid discovery WebTransport endpoint");
-  *port = (uint16_t)((uint16_t)bytes[6] << 8 | bytes[7]);
+  *port = (uint16_t)(((unsigned int)bytes[6] << 8U) | (unsigned int)bytes[7]);
   memcpy(url, bytes + 10, size);
   url[size] = 0;
   return ASCIICHAT_OK;

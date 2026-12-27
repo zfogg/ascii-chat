@@ -15,13 +15,13 @@
 #include <string.h>
 
 static uint32_t read32(const uint8_t *p) {
-  return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
-         ((uint32_t)p[2] << 8) | p[3];
+  return ((uint32_t)p[0] << 24U) | ((uint32_t)p[1] << 16U) |
+         ((uint32_t)p[2] << 8U) | (uint32_t)p[3];
 }
 static void write32(uint8_t *p, uint32_t n) {
-  p[0] = (uint8_t)(n >> 24);
-  p[1] = (uint8_t)(n >> 16);
-  p[2] = (uint8_t)(n >> 8);
+  p[0] = (uint8_t)(n >> 24U);
+  p[1] = (uint8_t)(n >> 16U);
+  p[2] = (uint8_t)(n >> 8U);
   p[3] = (uint8_t)n;
 }
 asciichat_error_t consensus_handoff_decode(const void *data, size_t length,
@@ -46,7 +46,7 @@ asciichat_error_t consensus_handoff_decode(const void *data, size_t length,
   m->rtt_ms = read32(p + 48);
   m->capabilities = p[52];
   m->nat_tier = p[53];
-  m->port = (uint16_t)((p[54] << 8) | p[55]);
+  m->port = (uint16_t)(((unsigned int)p[54] << 8U) | (unsigned int)p[55]);
   return ASCIICHAT_OK;
 }
 void consensus_handoff_encode(const consensus_handoff_message_t *m,
@@ -62,7 +62,7 @@ void consensus_handoff_encode(const consensus_handoff_message_t *m,
   write32(out + 48, m->rtt_ms);
   out[52] = m->capabilities;
   out[53] = m->nat_tier;
-  out[54] = (uint8_t)(m->port >> 8);
+  out[54] = (uint8_t)((unsigned int)m->port >> 8U);
   out[55] = (uint8_t)m->port;
 }
 void consensus_handoff_init(consensus_handoff_t *s,
@@ -155,7 +155,7 @@ consensus_handoff_receive(consensus_handoff_t *s,
     p->sequence = m->sequence;
     p->probe_started_ms = now;
     p->measuring = true;
-    p->pending_capabilities = m->capabilities & 3;
+    p->pending_capabilities = (uint8_t)((unsigned int)m->capabilities & 3U);
     p->pending_nat_tier = m->nat_tier <= 4 ? m->nat_tier : 255;
     p->pending_port = m->port;
   } else if (m->kind == HANDOFF_SAMPLE_DATA) {

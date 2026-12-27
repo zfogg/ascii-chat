@@ -478,25 +478,28 @@ static bool read_quic_varint(const uint8_t *data, size_t length,
                              uint64_t *value, size_t *used) {
   if (!length)
     return false;
-  size_t width = (size_t)1 << (data[0] >> 6);
+  size_t width = (size_t)1U << ((unsigned int)data[0] >> 6U);
   if (length < width)
     return false;
-  uint64_t result = data[0] & 0x3f;
+  uint64_t result = (uint64_t)((unsigned int)data[0] & 0x3fU);
   for (size_t i = 1; i < width; ++i)
-    result = (result << 8) | data[i];
+    result = (result << 8U) | (uint64_t)data[i];
   *value = result;
   *used = width;
   return true;
 }
 
 static size_t write_quic_varint(uint8_t *out, uint64_t value) {
-  size_t width = value < (1ULL << 6)    ? 1
-                 : value < (1ULL << 14) ? 2
-                 : value < (1ULL << 30) ? 4
-                                        : 8;
+  size_t width = value < (1ULL << 6U)    ? 1
+                 : value < (1ULL << 14U) ? 2
+                 : value < (1ULL << 30U) ? 4
+                                         : 8;
   for (size_t i = 0; i < width; ++i)
-    out[width - i - 1] = (uint8_t)(value >> (8 * i));
-  out[0] |= width == 1 ? 0 : width == 2 ? 0x40 : width == 4 ? 0x80 : 0xc0;
+    out[width - i - 1] = (uint8_t)(value >> (8U * i));
+  out[0] = (uint8_t)((unsigned int)out[0] | (width == 1   ? 0U
+                                             : width == 2 ? 0x40U
+                                             : width == 4 ? 0x80U
+                                                          : 0xc0U));
   return width;
 }
 
@@ -713,8 +716,8 @@ static int receive_datagram(ngtcp2_conn *conn, uint32_t flags,
     bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 ||
                    type == PACKET_TYPE_IMAGE_FRAME_H265;
     if (encoded) {
-      bool keyframe =
-          plain_length > sizeof(header) && (plain[sizeof(header)] & 1) != 0;
+      bool keyframe = plain_length > sizeof(header) &&
+                      ((unsigned int)plain[sizeof(header)] & 1U) != 0;
       if (gap || connection->visual_codec != type)
         connection->visual_waiting_keyframe = true;
       connection->visual_codec = type;
@@ -1374,7 +1377,9 @@ queue_wire_packet_internal(quic_connection_t *connection,
       return preamble_result;
     prefix_length += ACIP_QUIC_STREAM_PREAMBLE_SIZE;
   }
-  if (stream->queued_offset > NGTCP2_MAX_VARINT - length - prefix_length)
+  /* NGTCP2_MAX_VARINT expanded from third-party header uses signed shift count
+   */
+  if (stream->queued_offset > ((1ULL << 62U) - 1ULL) - length - prefix_length)
     return SET_ERRNO(ERROR_NETWORK_SIZE, "QUIC stream offset exhausted");
   size_t reserve =
       traffic_class == ACIP_TRAFFIC_VISUAL

@@ -145,19 +145,19 @@ static _Thread_local int g_render_fd = -1;
 static _Thread_local screen_snapshot_t *g_render_snapshot;
 static _Thread_local terminal_size_t g_render_size;
 // Input readers need geometry and minimums, never a borrowed screen snapshot.
-static _Atomic uint64_t g_size = UINT64_C(80) | (UINT64_C(24) << 32);
+static _Atomic uint64_t g_size = UINT64_C(80) | (UINT64_C(24) << 32U);
 // Lower bits identify published slots; upper bits identify covered slots.
 static _Atomic uint64_t g_input_state;
 _Static_assert(UI_SCREEN_COUNT <= 32,
                "Input publication reserves 32 bits per screen mask");
 
 static uint64_t pack_size(terminal_size_t size) {
-  return (uint32_t)size.cols | ((uint64_t)(uint32_t)size.rows << 32);
+  return (uint32_t)size.cols | ((uint64_t)(uint32_t)size.rows << 32U);
 }
 
 static terminal_size_t unpack_size(uint64_t packed) {
   return (terminal_size_t){.cols = (int)(uint32_t)packed,
-                           .rows = (int)(uint32_t)(packed >> 32)};
+                           .rows = (int)(uint32_t)(packed >> 32U)};
 }
 
 static void publish_input_state_locked(void) {
@@ -169,9 +169,9 @@ static void publish_input_state_locked(void) {
     terminal_size_t minimum = g_screens[i].minimum;
     if (i == UI_SCREEN_PROMPT)
       minimum.rows = ui_prompt_required_rows(g_screens[i].snapshot, size.cols);
-    state |= UINT64_C(1) << i;
+    state |= UINT64_C(1) << (unsigned int)i;
     if (size.cols <= 0 || size.rows <= 0 || ui_too_small(size, minimum))
-      state |= UINT64_C(1) << (i + 32);
+      state |= UINT64_C(1) << (unsigned int)(i + 32);
   }
   if (atomic_load(&g_input_state) != state)
     atomic_store(&g_input_state, state);
@@ -297,7 +297,7 @@ int ui_controller_current_screen(void) {
   int background = atomic_load(&g_background_screen);
   int interactive = atomic_load(&g_interactive_screen);
   if (interactive == UI_SCREEN_HELP &&
-      (atomic_load(&g_screen_mask) & (1u << UI_SCREEN_HELP)) &&
+      (atomic_load(&g_screen_mask) & (1u << (unsigned int)UI_SCREEN_HELP)) &&
       (background != UI_SCREEN_UPDATE ||
        keyboard_help_parent_screen() == UI_SCREEN_UPDATE ||
        keyboard_help_parent_screen() == UI_SCREEN_ERROR))
@@ -305,7 +305,7 @@ int ui_controller_current_screen(void) {
   if ((background >= 0 || interactive >= 0) && ui_error_popup_visible())
     return UI_SCREEN_ERROR;
   if (interactive < 0 && background < UI_SCREEN_MDNS &&
-      (atomic_load(&g_screen_mask) & (1u << UI_SCREEN_MDNS)))
+      (atomic_load(&g_screen_mask) & (1u << (unsigned int)UI_SCREEN_MDNS)))
     return UI_SCREEN_MDNS;
   return background > interactive ? background : interactive;
 }
@@ -347,7 +347,7 @@ static int selected_screen_excluding_locked(int excluded) {
     if (i != excluded && g_screens[i].render &&
         (!interactive_screen(i) || i == interactive ||
          (interactive < 0 && i == UI_SCREEN_MDNS)))
-      visible |= 1u << i;
+      visible |= 1u << (unsigned int)i;
   if (excluded != UI_SCREEN_HELP &&
       ui_controller_interactive_screen() == UI_SCREEN_HELP &&
       g_screens[UI_SCREEN_HELP].render) {
@@ -375,9 +375,9 @@ static void publish_screen_locked(void) {
   uint32_t background = 0, live = 0;
   for (int i = 0; i < UI_SCREEN_COUNT; ++i) {
     if (g_screens[i].render) {
-      live |= 1u << i;
+      live |= 1u << (unsigned int)i;
       if (!interactive_screen(i))
-        background |= 1u << i;
+        background |= 1u << (unsigned int)i;
     }
   }
   atomic_store(&g_screen_mask, live);
@@ -581,7 +581,8 @@ static size_t media_chunk_boundary(const char *data, size_t length) {
 }
 
 size_t ui_controller_trim_utf8_chunk(const char *data, size_t length) {
-  while (data && length && ((unsigned char)data[length - 1] & 0xc0) == 0x80)
+  while (data && length &&
+         ((unsigned int)(unsigned char)data[length - 1] & 0xc0U) == 0x80U)
     --length;
   return length;
 }
@@ -707,7 +708,7 @@ asciichat_error_t ui_controller_write(int fd, const char *data, size_t len) {
   if (g_stats_media) {
     g_stats_write_ns += time_get_ns() - stats_start;
     g_stats_writes++;
-    g_stats_failed |= !complete;
+    g_stats_failed = g_stats_failed || !complete;
   }
   if (measure_media_write)
     fps_counter_write_end(g_fps, complete);
@@ -1493,11 +1494,11 @@ static void *presentation_main(void *unused) {
       for (size_t i = 0; i < layer_count; ++i) {
         atomic_fetch_add(&layers[i].owned->references, 1);
       }
-      g_rendering_layers = 1u << active;
+      g_rendering_layers = 1u << (unsigned int)active;
       for (int i = 0; i < UI_SCREEN_COUNT; ++i)
         for (size_t j = 0; j < layer_count; ++j)
           if (g_screens[i].owned == layers[j].owned)
-            g_rendering_layers |= 1u << i;
+            g_rendering_layers |= 1u << (unsigned int)i;
       mutex_unlock(&g_mutex);
       layers[layer_count++] = frame;
       if ((resized || changed) && (active == UI_SCREEN_MEDIA || overlay)) {
@@ -1695,7 +1696,7 @@ static void *presentation_main(void *unused) {
       g_render_completed = g_render_started;
       bool live = false;
       for (int i = 0; i < UI_SCREEN_COUNT; ++i)
-        live |= g_screens[i].render != NULL;
+        live = live || g_screens[i].render != NULL;
       atomic_store_bool(&g_live, live);
       if (!live) {
         if (shutdown_is_requested())
@@ -1883,7 +1884,7 @@ asciichat_error_t ui_controller_title_start(const char *mode, int fd) {
 
 bool ui_controller_screen_live(ui_screen_t screen) {
   return screen >= 0 && screen < UI_SCREEN_COUNT &&
-         (atomic_load(&g_screen_mask) & (1u << screen));
+         (atomic_load(&g_screen_mask) & (1u << (unsigned int)screen));
 }
 
 static asciichat_error_t
@@ -1901,7 +1902,7 @@ submit_screen(ui_screen_t screen, int fd, terminal_size_t minimum,
     ui_errno_stacks_hide();
   // A live slot retains its terminal even while LOG_IO redirects process stdio.
   bool live = lifecycle_is_initialized(&g_lifecycle) &&
-              (atomic_load(&g_screen_mask) & (1u << screen));
+              (atomic_load(&g_screen_mask) & (1u << (unsigned int)screen));
   // New modal slots inherit the live terminal instead of process stdio, which
   // an audio/decoder worker can temporarily redirect through LOG_IO.
   if (!live && !retained_terminal && lifecycle_is_initialized(&g_lifecycle) &&
@@ -2118,8 +2119,9 @@ static void remove_screen(ui_screen_t screen, int previous,
     previous = -1;
   int expected = screen;
   atomic_compare_exchange_strong(&g_interactive_screen, &expected, previous);
-  uint64_t pending =
-      (g_rendering_layers & (1u << screen)) ? g_render_started : 0;
+  uint64_t pending = (g_rendering_layers & (1u << (unsigned int)screen))
+                         ? g_render_started
+                         : 0;
   screen_t *next = g_screens[screen].next;
   if (next) {
     g_screens[screen] = *next;
@@ -2131,7 +2133,7 @@ static void remove_screen(ui_screen_t screen, int previous,
   publish_screen_locked();
   bool live = g_rendering_screen >= 0;
   for (int i = 0; i < UI_SCREEN_COUNT; ++i)
-    live |= g_screens[i].render != NULL;
+    live = live || g_screens[i].render != NULL;
   atomic_store_bool(&g_live, live);
   // Borrowed pointers inside snapshots may be freed as soon as remove returns.
   // A callback removing itself retains its owned bytes until the frame ends.
@@ -2140,7 +2142,7 @@ static void remove_screen(ui_screen_t screen, int previous,
     cond_wait(&g_render_done, &g_mutex);
   live = g_rendering_screen >= 0;
   for (int i = 0; i < UI_SCREEN_COUNT; ++i)
-    live |= g_screens[i].render != NULL;
+    live = live || g_screens[i].render != NULL;
   if (!live) {
     if (!g_render_snapshot && shutdown_is_requested())
       ui_error_popup_preserve(atomic_load(&g_default_fd),
@@ -2197,10 +2199,11 @@ ui_presentation_state_t ui_controller_state(void) {
     uint64_t published = atomic_load(&g_input_state);
     // Sync has an independent mailbox instead of a controller slot. Treat an
     // unpublished slot as absent so the session can dispatch queued switches.
-    if (!(published & (UINT64_C(1) << state.screen)))
+    if (!(published & (UINT64_C(1) << (unsigned int)state.screen)))
       state.screen = -1;
     else
-      state.covered = (published & (UINT64_C(1) << (state.screen + 32))) != 0;
+      state.covered =
+          (published & (UINT64_C(1) << (unsigned int)(state.screen + 32))) != 0;
   }
   return state;
 }

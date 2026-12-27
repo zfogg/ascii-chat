@@ -62,8 +62,8 @@ uint32_t ascii_stabilizer_blend_color(uint32_t previous, uint32_t current,
                                       unsigned weight) {
   uint32_t result = 0;
   for (unsigned shift = 0; shift <= 16; shift += 8) {
-    unsigned old_channel = (previous >> shift) & 255;
-    unsigned new_channel = (current >> shift) & 255;
+    unsigned old_channel = (previous >> shift) & 255U;
+    unsigned new_channel = (current >> shift) & 255U;
     result |=
         (uint32_t)((old_channel * (256 - weight) + new_channel * weight + 128) /
                    256)
@@ -75,8 +75,8 @@ uint32_t ascii_stabilizer_blend_color(uint32_t previous, uint32_t current,
 static unsigned source_color_motion(uint32_t previous, uint32_t current) {
   unsigned difference = 0;
   for (unsigned shift = 0; shift <= 16; shift += 8)
-    difference += (unsigned)abs((int)((previous >> shift) & 255) -
-                                (int)((current >> shift) & 255));
+    difference += (unsigned)abs((int)((previous >> shift) & 255U) -
+                                (int)((current >> shift) & 255U));
   return difference / 3;
 }
 
@@ -184,7 +184,7 @@ void ascii_stabilizer_frame_row(ascii_frame_t *frame, ascii_color_t mode,
         if (cell->glyph != glyph) {
           // Only nearby brightness bins can win the hysteresis test. Searching
           // outward avoids scanning the entire 64-entry palette for every cell.
-          unsigned bin = luma >> 2;
+          unsigned bin = (unsigned int)luma >> 2U;
           int best_delta = (int)luma - ((int)bin * 4 + 2);
           uint64_t best_error =
               (uint64_t)((int64_t)best_delta * (int64_t)best_delta);
@@ -222,9 +222,9 @@ void ascii_stabilizer_frame_row(ascii_frame_t *frame, ascii_color_t mode,
       cell->valid = true;
       if (background)
         frame->luma[x] =
-            (uint8_t)((77u * (color >> 16) + 150u * ((color >> 8) & 255) +
-                       29u * (color & 255) + 128u) >>
-                      8);
+            (uint8_t)((77u * (color >> 16U) + 150u * ((color >> 8U) & 255U) +
+                       29u * (color & 255U) + 128u) >>
+                      8U);
     }
     if (!frame->dithered && (mode == ASCII_COLOR_16 || mode == ASCII_COLOR_256))
       ops->quantize(frame->packed, frame->index, frame->width,
@@ -242,9 +242,9 @@ void ascii_stabilizer_halfrow(ascii_frame_t *frame, ascii_color_t mode,
       for (size_t half = 0; half < (has_bottom ? 2u : 1u); ++half) {
         uint32_t color = *pixels[half];
         uint8_t luma =
-            (uint8_t)((76u * (color >> 16) + 150u * ((color >> 8) & 255) +
-                       29u * (color & 255)) >>
-                      8);
+            (uint8_t)((76u * (color >> 16U) + 150u * ((color >> 8U) & 255U) +
+                       29u * (color & 255U)) >>
+                      8U);
         uint8_t samples[16];
         memset(samples, luma, sizeof(samples));
         ascii_temporal_cell_t *cell =

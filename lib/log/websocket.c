@@ -40,15 +40,16 @@ static void websocket_server_lws_log_callback(int level, const char *line) {
     len--;
   }
 
-  if (level & LLL_ERR) {
+  unsigned int ulevel = (unsigned int)level;
+  if (ulevel & (unsigned int)LLL_ERR) {
     log_error("[LWS:server] %.*s", (int)len, msg);
-  } else if (level & LLL_WARN) {
+  } else if (ulevel & (unsigned int)LLL_WARN) {
     log_warn("[LWS:server] %.*s", (int)len, msg);
-  } else if (level & LLL_NOTICE) {
+  } else if (ulevel & (unsigned int)LLL_NOTICE) {
     log_info("[LWS:server] %.*s", (int)len, msg);
-  } else if (level & LLL_INFO) {
+  } else if (ulevel & (unsigned int)LLL_INFO) {
     log_dev("[LWS:server] %.*s", (int)len, msg);
-  } else if (level & LLL_DEBUG) {
+  } else if (ulevel & (unsigned int)LLL_DEBUG) {
     log_debug("[LWS:server] %.*s", (int)len, msg);
   }
 }
@@ -77,15 +78,16 @@ static void websocket_client_lws_log_callback(int level, const char *line) {
     len--;
   }
 
-  if (level & LLL_ERR) {
+  unsigned int ulevel = (unsigned int)level;
+  if (ulevel & (unsigned int)LLL_ERR) {
     log_error("[LWS:client] %.*s", (int)len, msg);
-  } else if (level & LLL_WARN) {
+  } else if (ulevel & (unsigned int)LLL_WARN) {
     log_warn("[LWS:client] %.*s", (int)len, msg);
-  } else if (level & LLL_NOTICE) {
+  } else if (ulevel & (unsigned int)LLL_NOTICE) {
     log_info("[LWS:client] %.*s", (int)len, msg);
-  } else if (level & LLL_INFO) {
+  } else if (ulevel & (unsigned int)LLL_INFO) {
     log_dev("[LWS:client] %.*s", (int)len, msg);
-  } else if (level & LLL_DEBUG) {
+  } else if (ulevel & (unsigned int)LLL_DEBUG) {
     log_debug("[LWS:client] %.*s", (int)len, msg);
   }
 }

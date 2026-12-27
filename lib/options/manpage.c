@@ -56,9 +56,11 @@ const char *format_mode_names(option_mode_bitmask_t mode_bitmask) {
   }
 
   option_mode_bitmask_t user_modes_mask =
-      (1 << MODE_SERVER) | (1 << MODE_CLIENT) | (1 << MODE_MIRROR) |
-      (1 << MODE_DISCOVERY_SERVICE) | (1 << MODE_DISCOVERY) |
-      (1 << MODE_MCP_SERVER);
+      (1U << (unsigned int)MODE_SERVER) | (1U << (unsigned int)MODE_CLIENT) |
+      (1U << (unsigned int)MODE_MIRROR) |
+      (1U << (unsigned int)MODE_DISCOVERY_SERVICE) |
+      (1U << (unsigned int)MODE_DISCOVERY) |
+      (1U << (unsigned int)MODE_MCP_SERVER);
   if ((mode_bitmask & OPTION_MODE_BINARY) &&
       !(mode_bitmask & user_modes_mask)) {
     return "global";
@@ -81,28 +83,28 @@ const char *format_mode_names(option_mode_bitmask_t mode_bitmask) {
   }
 
   // List modes in order: default, client, server, mirror, discovery-service
-  if (mode_bitmask & (1 << MODE_DISCOVERY)) {
+  if (mode_bitmask & (1U << (unsigned int)MODE_DISCOVERY)) {
     pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sdefault",
                          pos > 0 ? ", " : "");
   }
-  if (mode_bitmask & (1 << MODE_CLIENT)) {
+  if (mode_bitmask & (1U << (unsigned int)MODE_CLIENT)) {
     pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sclient",
                          pos > 0 ? ", " : "");
   }
-  if (mode_bitmask & (1 << MODE_SERVER)) {
+  if (mode_bitmask & (1U << (unsigned int)MODE_SERVER)) {
     pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%sserver",
                          pos > 0 ? ", " : "");
   }
-  if (mode_bitmask & (1 << MODE_MIRROR)) {
+  if (mode_bitmask & (1U << (unsigned int)MODE_MIRROR)) {
     pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%smirror",
                          pos > 0 ? ", " : "");
   }
-  if (mode_bitmask & (1 << MODE_DISCOVERY_SERVICE)) {
+  if (mode_bitmask & (1U << (unsigned int)MODE_DISCOVERY_SERVICE)) {
     pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos,
                          "%sdiscovery-service", pos > 0 ? ", " : "");
   }
 
-  if (mode_bitmask & (1 << MODE_MCP_SERVER)) {
+  if (mode_bitmask & (1U << (unsigned int)MODE_MCP_SERVER)) {
     pos += safe_snprintf(mode_str + pos, sizeof(mode_str) - pos, "%smcp-server",
                          pos > 0 ? ", " : "");
   }

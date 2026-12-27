@@ -1028,7 +1028,7 @@ static void write_log_file(bool json, log_file_writer_t write_record,
       bool written = write_record(fd, record);
       if (log_file_at_path()) {
         persisted = written;
-        outage |= !written;
+        outage = outage || !written;
         if (written && !json) {
           rotate_log_locked();
         }
@@ -1422,7 +1422,8 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
       size_t bytes = strlen(cursor);
       if (bytes > 3000) {
         bytes = 3000;
-        while (bytes && ((unsigned char)cursor[bytes] & 0xc0) == 0x80)
+        while (bytes &&
+               ((unsigned int)(unsigned char)cursor[bytes] & 0xc0U) == 0x80U)
           --bytes;
         if (!bytes)
           bytes = 3000; // Malformed UTF-8 must still make progress.

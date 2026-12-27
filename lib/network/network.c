@@ -162,7 +162,7 @@ ssize_t send_with_timeout(socket_t sockfd, const void *data, size_t len,
     }
 
     // Check if socket is ready for writing
-    if (!(pfd.revents & POLLOUT)) {
+    if (!((unsigned int)pfd.revents & (unsigned int)POLLOUT)) {
       SET_ERRNO_SYS(ERROR_NETWORK_TIMEOUT,
                     "socket not ready for writing after poll");
       return -1;
@@ -246,30 +246,35 @@ ssize_t recv_with_timeout(socket_t sockfd, void *buf, size_t len,
     // connection instead of retrying it as an idle timeout in a tight loop.
     // Linux zerocopy completions also raise POLLERR with SO_ERROR == 0.
     // The serialized sender owns the error queue and will consume those events.
-    if ((pfd.revents & POLLERR) && !(pfd.revents & (POLLHUP | POLLNVAL))) {
+    if (((unsigned int)pfd.revents & (unsigned int)POLLERR) &&
+        !((unsigned int)pfd.revents &
+          ((unsigned int)POLLHUP | (unsigned int)POLLNVAL))) {
       int socket_error = 0;
       socklen_t error_len = sizeof(socket_error);
       if (socket_getsockopt(sockfd, SOL_SOCKET, SO_ERROR, &socket_error,
                             &error_len) == 0 &&
           !socket_error) {
-        pfd.revents &= (short)~POLLERR;
-        if (!(pfd.revents & POLLIN)) {
+        pfd.revents =
+            (short)((unsigned int)pfd.revents & ~(unsigned int)POLLERR);
+        if (!((unsigned int)pfd.revents & (unsigned int)POLLIN)) {
           platform_sleep_ns(NS_PER_MS_INT);
           continue;
         }
       }
     }
-    if (pfd.revents & (POLLERR | POLLNVAL)) {
+    if ((unsigned int)pfd.revents &
+        ((unsigned int)POLLERR | (unsigned int)POLLNVAL)) {
       SET_ERRNO(ERROR_NETWORK, "poll reported socket flags 0x%x", pfd.revents);
       return -1;
     }
     // A drained asynchronous writer may close while readable bytes remain.
     // Consume POLLIN before treating POLLHUP as EOF (notably WSAPoll).
-    if ((pfd.revents & POLLHUP) && !(pfd.revents & POLLIN))
+    if (((unsigned int)pfd.revents & (unsigned int)POLLHUP) &&
+        !((unsigned int)pfd.revents & (unsigned int)POLLIN))
       return total_received;
 
     // Other readiness flags without POLLIN are an ordinary no-data result.
-    if (!(pfd.revents & POLLIN)) {
+    if (!((unsigned int)pfd.revents & (unsigned int)POLLIN)) {
       errno_set_with_system_error(ERROR_NETWORK_TIMEOUT, __FILE__, __LINE__,
                                   __func__, ETIMEDOUT);
       if (total_received > 0)
@@ -337,7 +342,7 @@ int accept_with_timeout(socket_t listenfd, struct sockaddr *addr,
   }
 
   // Check if socket is ready
-  if (!(pfd.revents & POLLIN)) {
+  if (!((unsigned int)pfd.revents & (unsigned int)POLLIN)) {
     errno_set_with_system_error(ERROR_NETWORK_TIMEOUT, __FILE__, __LINE__,
                                 __func__, ETIMEDOUT);
     return -1;

@@ -1044,8 +1044,8 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data,
   }
 
   uint8_t flags = *(const uint8_t *)data;
-  bool is_keyframe = (flags & 0x01) != 0;
-  bool size_changed = (flags & 0x02) != 0;
+  bool is_keyframe = ((unsigned int)flags & 0x01U) != 0;
+  bool size_changed = ((unsigned int)flags & 0x02U) != 0;
 
   log_debug_every(
       US_PER_SEC_INT,
@@ -1535,14 +1535,18 @@ void handle_audio_opus_batch_packet(client_info_t *client, const void *data,
 
     // DEBUG: Log the actual bytes of each Opus frame
     if (frame_size > 0) {
-      log_debug_every(LOG_RATE_DEFAULT,
-                      "Client %s: Opus frame %d: size=%zu, "
-                      "first_bytes=[0x%02x,0x%02x,0x%02x,0x%02x]",
-                      client->client_id, i, frame_size,
-                      opus_data[opus_offset] & 0xFF,
-                      frame_size > 1 ? (opus_data[opus_offset + 1] & 0xFF) : 0,
-                      frame_size > 2 ? (opus_data[opus_offset + 2] & 0xFF) : 0,
-                      frame_size > 3 ? (opus_data[opus_offset + 3] & 0xFF) : 0);
+      log_debug_every(
+          LOG_RATE_DEFAULT,
+          "Client %s: Opus frame %d: size=%zu, "
+          "first_bytes=[0x%02x,0x%02x,0x%02x,0x%02x]",
+          client->client_id, i, frame_size,
+          (unsigned int)opus_data[opus_offset] & 0xFFU,
+          frame_size > 1 ? ((unsigned int)opus_data[opus_offset + 1] & 0xFFU)
+                         : 0U,
+          frame_size > 2 ? ((unsigned int)opus_data[opus_offset + 2] & 0xFFU)
+                         : 0U,
+          frame_size > 3 ? ((unsigned int)opus_data[opus_offset + 3] & 0xFFU)
+                         : 0U);
     }
 
     if (opus_offset + frame_size > opus_size) {
@@ -1759,14 +1763,15 @@ static void publish_render_settings(client_info_t *client) {
   client->client_palette_type = state->caps.palette_type;
   client->client_palette_initialized = true;
   client->has_terminal_caps = true;
-  log_info(
-      "Client %s render settings: width=%u height=%u color=%u filter=%u "
-      "palette=%u mode=%u fps=%u matrix=%u "
-      "revision=%u",
-      client->client_id, state->width, state->height, state->caps.color_level,
-      state->caps.color_filter, state->caps.palette_type,
-      state->caps.render_mode, state->caps.desired_fps,
-      (state->caps.capabilities & TERM_CAP_MATRIX_RAIN) != 0, state->revision);
+  log_info("Client %s render settings: width=%u height=%u color=%u filter=%u "
+           "palette=%u mode=%u fps=%u matrix=%u "
+           "revision=%u",
+           client->client_id, state->width, state->height,
+           state->caps.color_level, state->caps.color_filter,
+           state->caps.palette_type, state->caps.render_mode,
+           state->caps.desired_fps,
+           (state->caps.capabilities & (uint32_t)TERM_CAP_MATRIX_RAIN) != 0,
+           state->revision);
 }
 
 /**

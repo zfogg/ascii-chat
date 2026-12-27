@@ -118,9 +118,9 @@ handle_client_video_upload_target(acip_transport_t *transport,
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Invalid video upload target dimensions or fit");
   uint64_t current = atomic_load_u64(&transport->video_upload_target);
-  uint64_t next = ((uint64_t)generation << 32) | ((uint64_t)fit << 31) |
-                  ((uint64_t)width << 16) | height;
-  while (generation > (uint32_t)(current >> 32) &&
+  uint64_t next = ((uint64_t)generation << 32U) | ((uint64_t)fit << 31U) |
+                  ((uint64_t)width << 16U) | (uint64_t)height;
+  while (generation > (uint32_t)(current >> 32U) &&
          !atomic_cas_u64(&transport->video_upload_target, &current, next)) {
   }
   return ASCIICHAT_OK;
@@ -859,8 +859,8 @@ static asciichat_error_t handle_server_encoded_frame(
                                           "a five-byte header and access unit");
   const uint8_t *bytes = payload;
   uint8_t flags = bytes[0];
-  uint16_t width = ((uint16_t)bytes[1] << 8) | bytes[2];
-  uint16_t height = ((uint16_t)bytes[3] << 8) | bytes[4];
+  uint16_t width = (uint16_t)(((uint32_t)bytes[1] << 8U) | (uint32_t)bytes[2]);
+  uint16_t height = (uint16_t)(((uint32_t)bytes[3] << 8U) | (uint32_t)bytes[4]);
   if (flags & VIDEO_UPLOAD_GENERATION_FLAG) {
     if (payload_len <= 5 + sizeof(uint32_t))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
@@ -871,7 +871,7 @@ static asciichat_error_t handle_server_encoded_frame(
   if (!width || !height || width > IMAGE_MAX_WIDTH ||
       height > IMAGE_MAX_HEIGHT ||
       payload_len > (h264 ? MAX_H264_VIDEO_PAYLOAD : MAX_H265_VIDEO_PAYLOAD) ||
-      (flags & ~3))
+      ((unsigned int)flags & ~3U))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid encoded video dimensions or flags");
   if (h264) {

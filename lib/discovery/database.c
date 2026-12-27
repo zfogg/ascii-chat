@@ -38,8 +38,10 @@
 /** Generate a random RFC 4122 version 4 UUID. */
 static void generate_uuid(uint8_t uuid_out[SESSION_ID_SIZE]) {
   randombytes_buf(uuid_out, 16);
-  uuid_out[6] = (uuid_out[6] & 0x0F) | 0x40; // Version 4
-  uuid_out[8] = (uuid_out[8] & 0x3F) | 0x80; // RFC4122 variant
+  uuid_out[6] =
+      (uint8_t)(((unsigned int)uuid_out[6] & 0x0FU) | 0x40U); // Version 4
+  uuid_out[8] =
+      (uint8_t)(((unsigned int)uuid_out[8] & 0x3FU) | 0x80U); // RFC4122 variant
 }
 
 /**
