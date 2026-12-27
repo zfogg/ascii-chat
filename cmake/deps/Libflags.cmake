@@ -14,10 +14,14 @@ if(_libplatform_imported AND TARGET libplatform::libplatform)
   get_target_property(_asciichat_platform_includes libplatform::libplatform
                       INTERFACE_INCLUDE_DIRECTORIES)
   if(_asciichat_platform_includes)
-    list(GET _asciichat_platform_includes 0 _asciichat_platform_include)
-    get_filename_component(
-      _asciichat_libflags_platform_source "${_asciichat_platform_include}"
-      DIRECTORY)
+    foreach(_asciichat_platform_include IN LISTS _asciichat_platform_includes)
+      if(EXISTS "${_asciichat_platform_include}/libplatform/mutex.h")
+        get_filename_component(
+          _asciichat_libflags_platform_source "${_asciichat_platform_include}"
+          DIRECTORY)
+        break()
+      endif()
+    endforeach()
   endif()
 endif()
 set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${_asciichat_libflags_platform_source}"

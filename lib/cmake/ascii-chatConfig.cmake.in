@@ -52,6 +52,12 @@ if("shared" IN_LIST _asciichat_components AND ascii-chat_shared_FOUND AND NOT TA
     if(WIN32)
         set_property(TARGET ascii-chat::shared PROPERTY IMPORTED_IMPLIB "${_asciichat_implib}")
     endif()
+    find_library(_asciichat_platform_shared NAMES platform
+        PATHS "${_asciichat_prefix}/lib" NO_DEFAULT_PATH NO_CACHE)
+    if(_asciichat_platform_shared)
+        set_property(TARGET ascii-chat::shared APPEND PROPERTY
+            INTERFACE_LINK_LIBRARIES "${_asciichat_platform_shared}")
+    endif()
 endif()
 
 if("static" IN_LIST _asciichat_components AND ascii-chat_static_FOUND AND NOT TARGET ascii-chat::static)
@@ -138,6 +144,11 @@ if("static" IN_LIST _asciichat_components AND ascii-chat_static_FOUND AND NOT TA
                     message(FATAL_ERROR "ascii-chat requires the mimalloc target")
                 endif()
             endif()
+        endif()
+        find_library(_asciichat_platform_static NAMES platform
+            PATHS "${_asciichat_prefix}/lib" NO_DEFAULT_PATH NO_CACHE)
+        if(_asciichat_platform_static)
+            list(APPEND _asciichat_deps "${_asciichat_platform_static}")
         endif()
         find_dependency(Threads)
         list(APPEND _asciichat_deps Threads::Threads)

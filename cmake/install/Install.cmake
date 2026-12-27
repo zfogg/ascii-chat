@@ -295,6 +295,13 @@ install(
   COMPONENT Development
   FILES_MATCHING
   PATTERN "*.h")
+if(DEFINED ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H
+   AND EXISTS "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}")
+  install(
+    FILES "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}"
+    DESTINATION include/libplatform
+    COMPONENT Development)
+endif()
 
 # The public crypto headers include sodium.h. Self-contained static SDK
 # archives (Windows, macOS static Release, and Linux musl) ship the development
@@ -526,6 +533,14 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       COMPONENT Development)
   endforeach()
 elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  set(ASCIICHAT_SHARED_EXTRA_LIBS "")
+  if(TARGET libplatform)
+    get_target_property(_libplatform_pc_type libplatform TYPE)
+    if(_libplatform_pc_type STREQUAL "SHARED_LIBRARY")
+      set(ASCIICHAT_SHARED_EXTRA_LIBS " -lplatform")
+    endif()
+    unset(_libplatform_pc_type)
+  endif()
   # Configure shared library .pc file (simple - no transitive deps needed)
   configure_file(
     "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat.pc.in"

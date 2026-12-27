@@ -100,13 +100,37 @@ if(NOT TARGET libplatform::libplatform)
     endif()
     target_include_directories(
       libplatform
-      INTERFACE "${_ascii_chat_libplatform_source}/include")
+      INTERFACE
+        "${_ascii_chat_libplatform_source}/include"
+        "${CMAKE_BINARY_DIR}/generated/include")
     if(NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
       target_compile_definitions(libplatform INTERFACE PLATFORM_STATIC)
     endif()
-    if(NDEBUG)
-      target_compile_definitions(libplatform INTERFACE NDEBUG)
+    set(_libplatform_effective_c_flags "${CMAKE_C_FLAGS}")
+    if(CMAKE_BUILD_TYPE)
+      string(TOUPPER "${CMAKE_BUILD_TYPE}" _libplatform_build_type_upper)
+      if(DEFINED CMAKE_C_FLAGS_${_libplatform_build_type_upper})
+        string(APPEND _libplatform_effective_c_flags
+               " ${CMAKE_C_FLAGS_${_libplatform_build_type_upper}}")
+      endif()
     endif()
+    if(
+      NDEBUG OR _libplatform_effective_c_flags MATCHES
+      "(^|[ \t])[-/]DNDEBUG([= \t]|$)")
+      set(LIBPLATFORM_DEBUG_SYNC 0)
+    else()
+      set(LIBPLATFORM_DEBUG_SYNC 1)
+    endif()
+    configure_file(
+      "${_ascii_chat_libplatform_source}/include/libplatform/abi_config.h.in"
+      "${CMAKE_BINARY_DIR}/generated/include/libplatform/abi_config.h"
+      @ONLY)
+    set(ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H
+        "${CMAKE_BINARY_DIR}/generated/include/libplatform/abi_config.h"
+        CACHE INTERNAL "Generated libplatform ABI configuration header" FORCE)
+    unset(_libplatform_effective_c_flags)
+    unset(_libplatform_build_type_upper)
+    unset(LIBPLATFORM_DEBUG_SYNC)
     target_link_libraries(libplatform INTERFACE utf8proc)
     if(APPLE)
       target_link_libraries(libplatform INTERFACE "-framework Foundation")
@@ -159,9 +183,24 @@ if(NOT TARGET libplatform::libplatform)
     unset(_libplatform_project)
     unset(_platform_definitions)
   else()
+    set(_libplatform_sub_ndebug OFF)
+    if(NOT EMSCRIPTEN AND TARGET project-options)
+      get_target_property(_platform_definitions project-options
+                          INTERFACE_COMPILE_DEFINITIONS)
+      if("NDEBUG" IN_LIST _platform_definitions)
+        set(_libplatform_sub_ndebug ON)
+      endif()
+      unset(_platform_definitions)
+    endif()
+    set(NDEBUG "${_libplatform_sub_ndebug}")
     add_subdirectory(
       "${_ascii_chat_libplatform_source}" "${_ascii_chat_libplatform_build}"
       EXCLUDE_FROM_ALL)
+    unset(NDEBUG)
+    unset(_libplatform_sub_ndebug)
+    set(ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H
+        "${_ascii_chat_libplatform_build}/generated/include/libplatform/abi_config.h"
+        CACHE INTERNAL "Generated libplatform ABI configuration header" FORCE)
   endif()
 endif()
 
@@ -174,9 +213,6 @@ if(NOT EMSCRIPTEN AND TARGET project-options AND TARGET libplatform-objects)
   endif()
   if("NDEBUG" IN_LIST _asciichat_compile_definitions)
     target_compile_definitions(libplatform-objects PRIVATE NDEBUG)
-    if(TARGET libplatform)
-      target_compile_definitions(libplatform INTERFACE NDEBUG)
-    endif()
   endif()
   unset(_asciichat_compile_definitions)
 endif()
