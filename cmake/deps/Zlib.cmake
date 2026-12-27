@@ -99,10 +99,23 @@ function(asciichat_configure_zlib)
     set_property(
       TARGET zlib
       PROPERTY ASCIICHAT_PROVIDER_LIBRARY "${_provider_library}")
+    set_property(
+      TARGET zlib
+      PROPERTY ASCIICHAT_PROVIDER_INCLUDE "${_zlib_public}")
   else()
+    set(_provider_library "")
+    set(_provider_include "")
     find_package(ZLIB QUIET PATHS "${VCPKG_LIB_PATH}/.." NO_DEFAULT_PATH)
     if(TARGET ZLIB::ZLIB)
       set(_provider ZLIB::ZLIB)
+      set(_provider_include "${ZLIB_INCLUDE_DIRS}")
+      if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND ZLIB_LIBRARY_DEBUG)
+        set(_provider_library "${ZLIB_LIBRARY_DEBUG}")
+      elseif(ZLIB_LIBRARY_RELEASE)
+        set(_provider_library "${ZLIB_LIBRARY_RELEASE}")
+      elseif(ZLIB_LIBRARIES)
+        set(_provider_library "${ZLIB_LIBRARIES}")
+      endif()
     endif()
 
     if(NOT _provider)
@@ -113,6 +126,19 @@ function(asciichat_configure_zlib)
         PATHS "${VCPKG_LIB_PATH}/.." NO_DEFAULT_PATH)
       if(TARGET ZLIB::ZLIB)
         set(_provider ZLIB::ZLIB)
+        get_target_property(_provider_include ZLIB::ZLIB
+                            INTERFACE_INCLUDE_DIRECTORIES)
+        if(NOT _provider_include)
+          set(_provider_include "")
+        endif()
+        get_target_property(_provider_library ZLIB::ZLIB IMPORTED_LOCATION)
+        if(NOT _provider_library)
+          get_target_property(_provider_library ZLIB::ZLIB
+                              IMPORTED_LOCATION_RELEASE)
+        endif()
+        if(NOT _provider_library)
+          set(_provider_library "")
+        endif()
       endif()
     endif()
 
@@ -121,6 +147,15 @@ function(asciichat_configure_zlib)
       if(PKG_CONFIG_FOUND)
         pkg_check_modules(_asciichat_zlib IMPORTED_TARGET REQUIRED zlib)
         set(_provider PkgConfig::_asciichat_zlib)
+        if(_asciichat_zlib_LINK_LIBRARIES)
+          list(GET _asciichat_zlib_LINK_LIBRARIES 0 _provider_library)
+        endif()
+        if(_asciichat_zlib_INCLUDE_DIRS)
+          set(_provider_include "${_asciichat_zlib_INCLUDE_DIRS}")
+        elseif(_asciichat_zlib_INCLUDEDIR
+               AND EXISTS "${_asciichat_zlib_INCLUDEDIR}/zlib.h")
+          set(_provider_include "${_asciichat_zlib_INCLUDEDIR}")
+        endif()
       endif()
     endif()
 
@@ -143,6 +178,8 @@ function(asciichat_configure_zlib)
           IMPORTED_LOCATION "${_zlib_library}" INTERFACE_INCLUDE_DIRECTORIES
           "${_zlib_include}")
       set(_provider zlib-provider)
+      set(_provider_library "${_zlib_library}")
+      set(_provider_include "${_zlib_include}")
     endif()
 
     if(NOT _provider)
@@ -151,6 +188,16 @@ function(asciichat_configure_zlib)
 
     add_library(zlib INTERFACE)
     target_link_libraries(zlib INTERFACE "${_provider}")
+    if(_provider_library)
+      set_property(
+        TARGET zlib
+        PROPERTY ASCIICHAT_PROVIDER_LIBRARY "${_provider_library}")
+    endif()
+    if(_provider_include)
+      set_property(
+        TARGET zlib
+        PROPERTY ASCIICHAT_PROVIDER_INCLUDE "${_provider_include}")
+    endif()
   endif()
 
   if(NOT TARGET ZLIB::ZLIB)

@@ -2248,3 +2248,151 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/info.txt"
     )
     assert len(configure_log.read_text(encoding="utf-8").splitlines()) == 1
     assert len(build_log.read_text(encoding="utf-8").splitlines()) == 1
+
+
+@pytest.mark.parametrize("cross", [False, True])
+def test_libdatachannel_child_resolves_target_zlib_before_upstream(tmp_path, cross):
+    """libdatachannel's cached child must expose ZLIB::ZLIB for OpenSSL without host pkg-config on cross builds."""
+    zlib_dir = tmp_path / "target-zlib"
+    (zlib_dir / "include").mkdir(parents=True)
+    (zlib_dir / "lib").mkdir(parents=True)
+    zlib_header = zlib_dir / "include/zlib.h"
+    zlib_header.write_text('#define ZLIB_VERSION "1.3.1"\n', encoding="utf-8")
+    zlib_lib = zlib_dir / "lib/libz.a"
+    zlib_lib.write_bytes(b"!<arch>\n")
+
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    (upstream / "stub.c").write_text("int stub(void) { return 0; }\n", encoding="utf-8")
+    report = tmp_path / f"report-{int(cross)}.txt"
+    (upstream / "CMakeLists.txt").write_text(
+        f'''if(NOT TARGET ZLIB::ZLIB)
+  message(FATAL_ERROR "ZLIB::ZLIB must be resolved before upstream OpenSSL discovery")
+endif()
+get_target_property(_zlib_loc ZLIB::ZLIB IMPORTED_LOCATION)
+if(NOT _zlib_loc)
+  get_target_property(_zlib_loc ZLIB::ZLIB IMPORTED_LOCATION_RELEASE)
+endif()
+get_target_property(_zlib_inc ZLIB::ZLIB INTERFACE_INCLUDE_DIRECTORIES)
+file(WRITE "{report.as_posix()}"
+  "ZLIB_LOC=${{_zlib_loc}}\\n"
+  "ZLIB_INC=${{_zlib_inc}}\\n"
+  "DISABLE_PKGCONFIG=${{CMAKE_DISABLE_FIND_PACKAGE_PkgConfig}}\\n")
+add_library(datachannel STATIC stub.c)
+add_library(juice STATIC stub.c)
+add_library(usrsctp STATIC stub.c)
+''',
+        encoding="utf-8",
+    )
+
+    build_dir = tmp_path / f"build-{int(cross)}"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(ROOT / "cmake/deps/libdatachannel"),
+            "-B",
+            str(build_dir),
+            f"-DLIBDATACHANNEL_SOURCE_DIR={upstream.as_posix()}",
+            "-DLIBDATACHANNEL_CACHE_SHARED=OFF",
+            f"-DLIBDATACHANNEL_CACHE_CROSS={'ON' if cross else 'OFF'}",
+            f"-DLIBDATACHANNEL_CACHE_ZLIB_LIBRARY={zlib_lib.as_posix()}",
+            f"-DLIBDATACHANNEL_CACHE_ZLIB_INCLUDE={(zlib_dir / 'include').as_posix()}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info = dict(
+        line.split("=", 1)
+        for line in report.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert Path(info["ZLIB_LOC"]).resolve() == zlib_lib.resolve()
+    assert Path(info["ZLIB_INC"]).resolve() == (zlib_dir / "include").resolve()
+    assert info["DISABLE_PKGCONFIG"] == ("TRUE" if cross else "")
+
+
+def test_find_zlib_shim_resolves_provider_include_dirs(tmp_path):
+    """FindZLIB shim must resolve provider INTERFACE_INCLUDE_DIRECTORIES and not set ZLIB_FOUND when empty."""
+    custom_inc = tmp_path / "custom-zlib/include"
+    custom_inc.mkdir(parents=True)
+    (custom_inc / "zlib.h").write_text(
+        '#define ZLIB_VERSION "1.3.1"\n', encoding="utf-8"
+    )
+    custom_lib = tmp_path / "custom-zlib/lib/libz.so"
+    custom_lib.parent.mkdir(parents=True)
+    custom_lib.write_bytes(b"stub")
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    report = tmp_path / "find_zlib.txt"
+    (proj / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(test_find_zlib NONE)
+list(PREPEND CMAKE_MODULE_PATH "{(ROOT / "cmake/find").as_posix()}")
+add_library(PkgConfig::_test_zlib INTERFACE IMPORTED)
+set_target_properties(PkgConfig::_test_zlib PROPERTIES
+  INTERFACE_LINK_LIBRARIES "{custom_lib.as_posix()}"
+  INTERFACE_INCLUDE_DIRECTORIES "{custom_inc.as_posix()}")
+add_library(zlib INTERFACE)
+target_link_libraries(zlib INTERFACE PkgConfig::_test_zlib)
+find_package(ZLIB QUIET)
+file(WRITE "{report.as_posix()}"
+  "FOUND=${{ZLIB_FOUND}}\\n"
+  "LIB=${{ZLIB_LIBRARIES}}\\n"
+  "INC=${{ZLIB_INCLUDE_DIRS}}\\n")
+''',
+        encoding="utf-8",
+    )
+    subprocess.run(
+        ["cmake", "-G", "Ninja", "-S", str(proj), "-B", str(tmp_path / "b1")],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info = dict(
+        line.split("=", 1)
+        for line in report.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert info["FOUND"] == "TRUE"
+    assert Path(info["LIB"]).resolve() == custom_lib.resolve()
+    assert Path(info["INC"]).resolve() == custom_inc.resolve()
+
+    # In cross-builds, if neither zlib nor its provider exposes headers, ZLIB_FOUND must remain FALSE.
+    proj_empty = tmp_path / "proj_empty"
+    proj_empty.mkdir()
+    report_empty = tmp_path / "find_zlib_empty.txt"
+    (proj_empty / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(test_find_zlib_empty NONE)
+set(USE_MUSL ON)
+list(PREPEND CMAKE_MODULE_PATH "{(ROOT / "cmake/find").as_posix()}")
+add_library(PkgConfig::_test_zlib_empty INTERFACE IMPORTED)
+set_target_properties(PkgConfig::_test_zlib_empty PROPERTIES
+  INTERFACE_LINK_LIBRARIES "{custom_lib.as_posix()}")
+add_library(zlib INTERFACE)
+target_link_libraries(zlib INTERFACE PkgConfig::_test_zlib_empty)
+find_package(ZLIB QUIET)
+file(WRITE "{report_empty.as_posix()}"
+  "FOUND=${{ZLIB_FOUND}}\\n"
+  "INC=${{ZLIB_INCLUDE_DIRS}}\\n")
+''',
+        encoding="utf-8",
+    )
+    subprocess.run(
+        ["cmake", "-G", "Ninja", "-S", str(proj_empty), "-B", str(tmp_path / "b2")],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info_empty = dict(
+        line.split("=", 1)
+        for line in report_empty.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert info_empty["FOUND"] == "FALSE"
+    assert info_empty["INC"] == ""

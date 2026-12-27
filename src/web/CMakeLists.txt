@@ -1074,8 +1074,16 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   # must exist before any scan or transformation can run on a clean build.
   get_property(_wasm_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_wasm_target IN LISTS _wasm_targets)
-    if(TARGET libsodium-wasm AND _wasm_target MATCHES "^(defer-|recast-)")
-      add_dependencies(${_wasm_target} libsodium-wasm)
+    if(
+      LIBSODIUM_BUILD_TARGET
+      AND
+      TARGET
+      "${LIBSODIUM_BUILD_TARGET}"
+      AND
+      _wasm_target
+      MATCHES
+      "^(defer-|recast-)")
+      add_dependencies(${_wasm_target} "${LIBSODIUM_BUILD_TARGET}")
     endif()
   endforeach()
 endif()

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_libdatachannel LANGUAGES C CXX)
 if(LIBDATACHANNEL_CACHE_CROSS)
-  # Host pkg-config metadata does not describe the target's OpenSSL.
+  # Host pkg-config metadata does not describe the target's OpenSSL or zlib.
   set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig TRUE)
 endif()
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
@@ -18,6 +18,15 @@ set(USE_MBEDTLS OFF)
 set(PREFER_SYSTEM_LIB OFF)
 set(WARNINGS_AS_ERRORS OFF)
 set(sctp_werror OFF)
+if(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY AND LIBDATACHANNEL_CACHE_ZLIB_INCLUDE)
+  set(ZLIB_LIBRARY "${LIBDATACHANNEL_CACHE_ZLIB_LIBRARY}"
+      CACHE FILEPATH "" FORCE)
+  set(ZLIB_INCLUDE_DIR "${LIBDATACHANNEL_CACHE_ZLIB_INCLUDE}"
+      CACHE PATH "" FORCE)
+  find_package(ZLIB REQUIRED)
+elseif(NOT LIBDATACHANNEL_CACHE_CROSS)
+  find_package(ZLIB QUIET)
+endif()
 add_subdirectory("${LIBDATACHANNEL_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
 if(WIN32)
   target_compile_definitions(datachannel PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
