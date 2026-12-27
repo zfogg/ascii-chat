@@ -9,6 +9,8 @@ function(asciichat_prepare_packet_dispatch)
     if(CMAKE_CROSSCOMPILING)
       include(ExternalProject)
       include("${_repo}/cmake/utils/HostTools.cmake")
+      asciichat_host_toolchain(_dispatch_host_cc _dispatch_host_cxx
+                               _dispatch_host_cache)
       asciichat_host_linker_cmake_args(_dispatch_host_linker_args)
       set(_exe_suffix "")
       if(CMAKE_HOST_WIN32)
@@ -35,6 +37,8 @@ function(asciichat_prepare_packet_dispatch)
           "<SOURCE_DIR>"
           -B
           "<BINARY_DIR>"
+          "-DCMAKE_C_COMPILER=${_dispatch_host_cc}"
+          "-DCMAKE_CXX_COMPILER=${_dispatch_host_cxx}"
           -DCMAKE_BUILD_TYPE=Release
           ${_dispatch_host_linker_args}
         BUILD_COMMAND "${CMAKE_COMMAND}" --build "<BINARY_DIR>"
