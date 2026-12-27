@@ -340,12 +340,15 @@ char *format_message(const char *format, va_list args) {
  */
 static int truncate_at_whole_line(char *buffer, int current_len,
                                   size_t max_len) {
+  if (max_len == 0) {
+    return 0;
+  }
   if (current_len < 0 || (size_t)current_len <= max_len) {
     return current_len; // No truncation needed
   }
 
-  // Search backwards from max_len position for last newline
-  int truncate_pos = (int)max_len - 1;
+  // Search backwards for last newline leaving room for the trailing NUL
+  int truncate_pos = (int)max_len - 2;
   while (truncate_pos > 0 && buffer[truncate_pos] != '\n') {
     truncate_pos--;
   }
@@ -353,13 +356,11 @@ static int truncate_at_whole_line(char *buffer, int current_len,
   // If we found a newline, truncate after it
   if (truncate_pos > 0 && buffer[truncate_pos] == '\n') {
     truncate_pos++; // Include the newline
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - truncate_pos
-    // validated by max_len
     buffer[truncate_pos] = '\0';
     return truncate_pos;
   }
 
-  // No newline found, truncate at max_len to be safe
+  // No newline found, truncate at max_len - 1 to be safe
   truncate_pos = (int)max_len - 1;
   buffer[truncate_pos] = '\0';
   return truncate_pos;
@@ -1646,9 +1647,9 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
     // msg_len - 1 If msg_len >= header_len + 2, then msg_len - 2 would be the
     // char before the newline
     int msg_content_len = msg_len - header_len;
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - msg_content_len > 1
-    // bounds check above
-    if (msg_content_len > 1 && log_buffer[msg_len - 2] != '\n') {
+    if (msg_content_len > 1 && msg_len >= 2 &&
+        (size_t)(msg_len - 2) < sizeof(log_buffer) &&
+        log_buffer[msg_len - 2] != '\n') {
       // Newline was added automatically - strip it for JSON
       if (user_msg_len - 1 < sizeof(json_message_buf)) {
         memcpy(json_message_buf, user_message, user_msg_len - 1);
@@ -1805,6 +1806,10 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
                                     match_len);
   }
   size_t output_len = strlen(output);
+  if ((output == colored_entry || output == plain_entry) &&
+      output_len >= sizeof(colored_entry)) {
+    output_len = sizeof(colored_entry) - 1;
+  }
   ui_controller_write(fd, output, output_len);
   if (output_len == 0 || output[output_len - 1] != '\n') {
     ui_controller_write(fd, "\n", 1);

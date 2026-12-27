@@ -1378,7 +1378,8 @@ void options_print_help_for_mode(const options_config_t *config,
   // section-specific column width)
   if (config->num_positional_args > 0) {
     // First, check if any positional args apply to this mode
-    option_mode_bitmask_t current_mode_bitmask = 1U << mode;
+    option_mode_bitmask_t current_mode_bitmask =
+        (mode >= 0 && mode < 32) ? (1U << mode) : 0;
     bool has_applicable_positional_args = false;
 
     for (size_t pa_idx = 0; pa_idx < config->num_positional_args; pa_idx++) {
@@ -1463,7 +1464,8 @@ void options_print_help_for_mode(const options_config_t *config,
 
   // Print custom sections (after EXAMPLES, before OPTIONS)
   if (config->num_custom_sections > 0) {
-    option_mode_bitmask_t current_mode_bitmask = 1U << mode;
+    option_mode_bitmask_t current_mode_bitmask =
+        (mode >= 0 && mode < 32) ? (1U << mode) : 0;
     for (size_t i = 0; i < config->num_custom_sections; i++) {
       const custom_section_descriptor_t *section = &config->custom_sections[i];
 

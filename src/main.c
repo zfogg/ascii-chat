@@ -276,6 +276,8 @@ void signal_exit(void) {
   // arrive through both the console-control handler and the terminal input
   // path.  Only the first request may run the shutdown callback; running it
   // twice races teardown and can leave the process stuck.
+  // NOLINTBEGIN(bugprone-signal-handler) - guarded by atomic_exchange_bool so
+  // shutdown runs once and cancels blocking telemetry/network I/O immediately.
   if (atomic_exchange_bool(&g_should_exit, true))
     return;
   log_info("Shutdown signal received");
@@ -286,6 +288,7 @@ void signal_exit(void) {
   if (cb) {
     cb();
   }
+  // NOLINTEND(bugprone-signal-handler)
 }
 
 void set_interrupt_callback(void (*cb)(void)) { g_interrupt_callback = cb; }

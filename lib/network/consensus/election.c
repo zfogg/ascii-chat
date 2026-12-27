@@ -150,7 +150,7 @@ consensus_election_verify(const participant_metrics_t *metrics, int num_metrics,
   }
 
   // Run our own election
-  int computed_host, computed_backup;
+  int computed_host = -1, computed_backup = -1;
   asciichat_error_t err = consensus_election_choose_hosts(
       metrics, num_metrics, &computed_host, &computed_backup);
 

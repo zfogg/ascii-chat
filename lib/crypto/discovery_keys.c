@@ -375,7 +375,7 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
   // Step 2: Check cache and handle key changes
   // ===========================================================================
 
-  uint8_t cached_pubkey[ED25519_PUBLIC_KEY_SIZE];
+  uint8_t cached_pubkey[ED25519_PUBLIC_KEY_SIZE] = {0};
   result = discovery_keys_load_cached(acds_server, cached_pubkey);
 
   if (result == ASCIICHAT_OK) {

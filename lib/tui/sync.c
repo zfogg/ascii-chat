@@ -296,7 +296,8 @@ static void *sync_collect_main(void *unused) {
                 r->cycle |= waits[j].cycle;
               }
             }
-            if (previous >= 0) {
+            if (previous >= 0 && previous < (int)(sizeof(g_sync_samples) /
+                                                  sizeof(g_sync_samples[0]))) {
               const sync_sample_t *old = &g_sync_samples[previous];
               double seconds = (double)(now - old->sampled_ns) / NS_PER_SEC_INT;
               for (size_t j = 0; j < old->count; ++j) {

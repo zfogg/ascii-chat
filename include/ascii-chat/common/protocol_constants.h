@@ -24,10 +24,10 @@ extern "C" {
  */
 
 /** @brief Run-length encoding support flag */
-#define FEATURE_RLE_ENCODING 0x01
+#define FEATURE_RLE_ENCODING 0x01U
 
 /** @brief Delta frame encoding support flag */
-#define FEATURE_DELTA_FRAMES 0x02
+#define FEATURE_DELTA_FRAMES 0x02U
 
 /* ============================================================================
  * Compression Constants
@@ -52,20 +52,20 @@ extern "C" {
  */
 
 /** @brief Frame includes ANSI color codes */
-#define FRAME_FLAG_HAS_COLOR 0x01
+#define FRAME_FLAG_HAS_COLOR 0x01U
 
 /** @brief Frame data is compressed */
-#define FRAME_FLAG_IS_COMPRESSED 0x02
+#define FRAME_FLAG_IS_COMPRESSED 0x02U
 
 /** @brief Frame data is RLE compressed */
-#define FRAME_FLAG_RLE_COMPRESSED 0x04
+#define FRAME_FLAG_RLE_COMPRESSED 0x04U
 
 /** @brief Frame was stretched (aspect adjusted) */
-#define FRAME_FLAG_IS_STRETCHED 0x08
+#define FRAME_FLAG_IS_STRETCHED 0x08U
 
 /** @brief Explicit versioned render contract precedes encoded ASCII text. */
-#define FRAME_FLAG_RENDER_CONTRACT 0x10
-#define FRAME_FLAG_ORDERED_DIMENSIONS 0x20
+#define FRAME_FLAG_RENDER_CONTRACT 0x10U
+#define FRAME_FLAG_ORDERED_DIMENSIONS 0x20U
 
 /* ============================================================================
  * Pixel Format Constants

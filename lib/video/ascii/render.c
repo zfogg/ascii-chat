@@ -765,6 +765,11 @@ char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t mode,
     for (const uint8_t *p = (const uint8_t *)palette; *p;) {
       size_t length = 1;
       int index = glyph_palette_index(p, &length);
+      if (index < 0 || index >= GLYPH_COUNT) {
+        SET_ERRNO(ERROR_INVALID_PARAM,
+                  "Glyph palette contains an unsupported character");
+        return NULL;
+      }
       if (!allowed[index]) {
         allowed[index] = true;
         candidates[candidate_count++] = index;

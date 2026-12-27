@@ -502,7 +502,7 @@ discovery_client_negotiate(acip_transport_t *transport,
   // also receives an auth request and acknowledgment before reaching readiness.
   for (unsigned step = 0; step < 4 && ctx->state != CRYPTO_HANDSHAKE_READY;
        ++step) {
-    packet_type_t type;
+    packet_type_t type = 0;
     void *payload = NULL, *allocation = NULL;
     size_t length = 0;
     result = negotiation_read(transport, deadline, &type, &payload, &length,

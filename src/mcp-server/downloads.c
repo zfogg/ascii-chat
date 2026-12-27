@@ -38,9 +38,10 @@ bool mcp_download_name(const char *name, int64_t *expires) {
   const char *p = name;
   while (isdigit((unsigned char)*p))
     ++p;
-  if (p == name || p - name > 12 || *p++ != '-')
+  if (p == name || p - name > 12 || *p != '-')
     return false;
-  const char *digits_end = p - 1;
+  const char *digits_end = p;
+  ++p;
   for (int i = 0; i < 32; ++i)
     if (!((*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'f')))
       return false;

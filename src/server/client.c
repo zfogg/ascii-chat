@@ -109,7 +109,7 @@ static client_packet_handler_t legacy_packet_handler(packet_type_t type) {
 }
 #else
 typedef struct {
-  packet_type_t key;
+  uint32_t key;
   uint8_t handler_idx;
 } client_dispatch_entry_t;
 
@@ -126,7 +126,7 @@ static const client_packet_handler_t
 #undef CLIENT_DISPATCH_HANDLER
 
 #define CLIENT_DISPATCH_SLOT(packet, number, handler, index, slot)             \
-  [slot] = {packet, index},
+  [slot] = {(uint32_t)(packet), index},
 static const client_dispatch_entry_t
     g_client_dispatch_hash[CLIENT_DISPATCH_HASH_SIZE] = {
         CLIENT_DISPATCH_ENTRIES(CLIENT_DISPATCH_SLOT)};
@@ -138,7 +138,7 @@ static client_packet_handler_t legacy_packet_handler(packet_type_t type) {
   for (uint32_t i = 0; i < CLIENT_DISPATCH_HASH_SIZE; ++i) {
     if (table[slot].key == 0)
       return NULL;
-    if (table[slot].key == type)
+    if (table[slot].key == (uint32_t)type)
       return g_client_dispatch_handlers[table[slot].handler_idx];
     slot = (slot + 1) % CLIENT_DISPATCH_HASH_SIZE;
   }

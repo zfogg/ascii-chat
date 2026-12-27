@@ -244,7 +244,8 @@ asciichat_error_t caption_burn_recording(const char *output,
                          "Could not stage captioned video");
   }
   fclose(reserved);
-  asciichat_error_t error = burn_frames(output, temporary, cues);
+  const char *source = output;
+  asciichat_error_t error = burn_frames(source, temporary, cues);
   fclose(cues);
   if (error == ASCIICHAT_OK && platform_replace_file(temporary, output) != 0)
     error = SET_ERRNO_SYS(ERROR_FILE_OPERATION,

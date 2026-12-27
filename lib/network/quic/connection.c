@@ -1028,7 +1028,7 @@ static asciichat_error_t update_readiness(quic_connection_t *connection) {
                        ngtcp2_strerror(rc));
     }
     char peer_address[64] = "unknown";
-    struct sockaddr_storage peer;
+    struct sockaddr_storage peer = {0};
     socklen_t peer_length = sizeof(peer);
     if (quic_connection_peer_address(connection, &peer, &peer_length) ==
         ASCIICHAT_OK)

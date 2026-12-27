@@ -10,11 +10,11 @@ typedef enum {
 } asciichat_mode_t;
 
 /** Modes in which an option is available. */
-typedef enum {
-  OPTION_MODE_NONE = 0,
+typedef enum : unsigned int {
+  OPTION_MODE_NONE = 0U,
 {% for name, entry in mode.entries|items -%}
-{{ "  " }}OPTION_MODE_{{ entry.mask }} = (1 << MODE_{{ entry.symbol }}),
+{{ "  " }}OPTION_MODE_{{ entry.mask }} = (1U << (unsigned)MODE_{{ entry.symbol }}),
 {% endfor -%}
-{{ "  " }}OPTION_MODE_BINARY = (1 << {{ mode.binary_bit }}),
+{{ "  " }}OPTION_MODE_BINARY = (1U << {{ mode.binary_bit }}U),
   OPTION_MODE_ALL = OPTION_MODE_BINARY{% for name, entry in mode.entries|items %} | OPTION_MODE_{{ entry.mask }}{% endfor %}
 } option_mode_bitmask_t;

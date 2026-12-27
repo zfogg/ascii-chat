@@ -670,12 +670,14 @@ PACKED_ATTR /** @endcond */ auth_failure_packet_t;
  * Bitmask values for optional protocol features.
  * Used in protocol negotiation to enable advanced capabilities.
  */
-#define FEATURE_RLE_ENCODING 0x01 /**< @brief Run-length encoding support */
-#define FEATURE_DELTA_FRAMES 0x02 /**< @brief Delta frame encoding (future) */
+#define FEATURE_RLE_ENCODING 0x01U /**< @brief Run-length encoding support */
+#define FEATURE_DELTA_FRAMES                                                   \
+  0x02U /**< @brief Delta frame encoding (future)                              \
+         */
 #define PROTOCOL_FEATURE_RECOVERABLE_ERRORS                                    \
-  0x04 /**< Peer accepts nonfatal audio error notifications */
+  0x04U /**< Peer accepts nonfatal audio error notifications */
 #define PROTOCOL_FEATURE_IDENTITY_SET                                          \
-  0x08 /**< CLIENT_HELLO accepts a bounded set of pinned Ed25519 keys */
+  0x08U /**< CLIENT_HELLO accepts a bounded set of pinned Ed25519 keys */
 
 /** @} */
 
@@ -855,13 +857,13 @@ typedef struct {
 } video_upload_target_packet_t;
 
 /** An encoded upload ends with a big-endian uint32_t target generation. */
-#define VIDEO_UPLOAD_GENERATION_FLAG 0x04
+#define VIDEO_UPLOAD_GENERATION_FLAG 0x04U
 
-#define CLIENT_CAP_VIDEO 0x01 /**< @brief Client can send/receive video */
-#define CLIENT_CAP_AUDIO 0x02 /**< @brief Client can send/receive audio */
-#define CLIENT_CAP_COLOR 0x04 /**< @brief Client supports color rendering */
+#define CLIENT_CAP_VIDEO 0x01U /**< @brief Client can send/receive video */
+#define CLIENT_CAP_AUDIO 0x02U /**< @brief Client can send/receive audio */
+#define CLIENT_CAP_COLOR 0x04U /**< @brief Client supports color rendering */
 #define CLIENT_CAP_STRETCH                                                     \
-  0x08 /**< @brief Client can stretch frames to fill terminal */
+  0x08U /**< @brief Client can stretch frames to fill terminal */
 
 /** @} */
 
@@ -872,8 +874,8 @@ typedef struct {
  *
  * Bitmask flags for stream types in multi-user protocol.
  */
-#define STREAM_TYPE_VIDEO 0x01 /**< @brief Video stream */
-#define STREAM_TYPE_AUDIO 0x02 /**< @brief Audio stream */
+#define STREAM_TYPE_VIDEO 0x01U /**< @brief Video stream */
+#define STREAM_TYPE_AUDIO 0x02U /**< @brief Audio stream */
 
 /** @} */
 
@@ -1005,13 +1007,14 @@ PACKED_ATTR /** @endcond */ terminal_capabilities_packet_t;
  */
 #define KEX_ALGO_X25519 0x01 /**< @brief X25519 key exchange (Curve25519) */
 #define AUTH_ALGO_ED25519                                                      \
-  0x01 /**< @brief Ed25519 authentication (Edwards-curve signatures) */
-#define AUTH_ALGO_NONE 0x00 /**< @brief No authentication (plaintext mode) */
+  0x01U /**< @brief Ed25519 authentication (Edwards-curve signatures) */
+#define AUTH_ALGO_NONE 0x00U /**< @brief No authentication (plaintext mode) */
 #define CIPHER_ALGO_XSALSA20_POLY1305                                          \
-  0x01 /**< @brief ACIP 2 cipher identifier, unsupported for ACIP 3 records */
+  0x01U /**< @brief ACIP 2 cipher identifier, unsupported for ACIP 3 records   \
+         */
 #define CIPHER_ALGO_XCHACHA20_POLY1305                                         \
-  0x02 /**< @brief XChaCha20-Poly1305 authenticated ACIP v3 records */
-#define CIPHER_ALGO_NONE 0x00 /**< @brief No encryption (plaintext mode) */
+  0x02U /**< @brief XChaCha20-Poly1305 authenticated ACIP v3 records */
+#define CIPHER_ALGO_NONE 0x00U /**< @brief No encryption (plaintext mode) */
 
 /**
  * @name Crypto Mode Bitmasks
@@ -1026,27 +1029,29 @@ PACKED_ATTR /** @endcond */ terminal_capabilities_packet_t;
  * - Bit 1 (0x02): ACIP_CRYPTO_AUTH - identity authentication enabled
  */
 #define ACIP_CRYPTO_NONE                                                       \
-  0x00 /**< @brief No encryption, no authentication (plaintext only) */
+  0x00U /**< @brief No encryption, no authentication (plaintext only) */
 #define ACIP_CRYPTO_ENCRYPT                                                    \
-  0x01 /**< @brief Encryption only (no identity verification) */
+  0x01U /**< @brief Encryption only (no identity verification) */
 #define ACIP_CRYPTO_AUTH                                                       \
-  0x02 /**< @brief Authentication only (no payload encryption) */
+  0x02U /**< @brief Authentication only (no payload encryption) */
 #define ACIP_CRYPTO_FULL                                                       \
-  0x03 /**< @brief Full crypto: encryption + authentication */
+  0x03U /**< @brief Full crypto: encryption + authentication */
 
 /**
  * @brief Check if crypto mode includes payload encryption
  * @param mode Crypto mode bitmask (ACIP_CRYPTO_*)
  * @return true if payload encryption is enabled, false otherwise
  */
-#define ACIP_CRYPTO_HAS_ENCRYPT(mode) (((mode) & ACIP_CRYPTO_ENCRYPT) != 0)
+#define ACIP_CRYPTO_HAS_ENCRYPT(mode)                                          \
+  ((((unsigned)(mode)) & ACIP_CRYPTO_ENCRYPT) != 0U)
 
 /**
  * @brief Check if crypto mode includes authentication
  * @param mode Crypto mode bitmask (ACIP_CRYPTO_*)
  * @return true if authentication is enabled, false otherwise
  */
-#define ACIP_CRYPTO_HAS_AUTH(mode) (((mode) & ACIP_CRYPTO_AUTH) != 0)
+#define ACIP_CRYPTO_HAS_AUTH(mode)                                             \
+  ((((unsigned)(mode)) & ACIP_CRYPTO_AUTH) != 0U)
 
 /** @} */
 

@@ -499,16 +499,19 @@ bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,
 
 static void append_subtitle_text(char *text, size_t capacity, const char *input,
                                  bool ass) {
+  if (!capacity)
+    return;
   size_t length = strlen(text);
-  while (*input && length + 1 < capacity) {
+  const char *end = input + strlen(input);
+  while (input < end && *input && length + 1 < capacity) {
     if (ass && *input == '{') {
       const char *close = strchr(input + 1, '}');
-      if (close) {
+      if (close && close < end) {
         input = close + 1;
         continue;
       }
     }
-    if (ass && input[0] == '\\' &&
+    if (ass && end - input >= 2 && input[0] == '\\' &&
         (input[1] == 'N' || input[1] == 'n' || input[1] == 'h')) {
       input += 2;
       if (length && text[length - 1] != ' ')
@@ -516,9 +519,9 @@ static void append_subtitle_text(char *text, size_t capacity, const char *input,
       continue;
     }
     int32_t codepoint;
-    const utf8proc_ssize_t bytes =
-        utf8proc_iterate((const uint8_t *)input, -1, &codepoint);
-    if (bytes <= 0) {
+    const utf8proc_ssize_t bytes = utf8proc_iterate(
+        (const uint8_t *)input, (utf8proc_ssize_t)(end - input), &codepoint);
+    if (bytes <= 0 || bytes > end - input) {
       ++input;
       continue;
     }
@@ -534,7 +537,8 @@ static void append_subtitle_text(char *text, size_t capacity, const char *input,
     }
     input += bytes;
   }
-  text[length] = '\0';
+  if (length < capacity)
+    text[length] = '\0';
 }
 
 static void decode_subtitle_packet(media_subtitles_t *state, AVPacket *packet,

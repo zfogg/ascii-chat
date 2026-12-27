@@ -746,6 +746,9 @@ static image_t *create_multi_source_composite(
     return NULL;
   image_clear(composite);
 
+  if (grid_cols <= 0 || grid_rows <= 0)
+    return composite;
+
   int cell_width_px = composite->w / grid_cols;
   int cell_height_px = composite->h / grid_rows;
   if (cell_width_px == 0 || cell_height_px == 0)

@@ -778,6 +778,9 @@ asciichat_error_t options_config_generate_manpage_merged(
   if (err != ASCIICHAT_OK) {
     return err;
   }
+  if (!f) {
+    return SET_ERRNO(ERROR_CONFIG, "Failed to open man page output stream");
+  }
 
   // Load template resources
   manpage_resources_t resources;

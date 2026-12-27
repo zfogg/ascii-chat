@@ -141,11 +141,20 @@ asciichat_error_t quic_tls_client_configure(quic_tls_t *tls, SSL *ssl,
   ERR_clear_error();
   X509_VERIFY_PARAM *verify = SSL_get0_param(ssl);
   X509_VERIFY_PARAM_set_hostflags(verify, X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS);
-  if (SSL_set_alpn_protos(ssl, tls->alpn, tls->alpn_length) != 0 ||
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
+  const bool configured =
+      SSL_set_alpn_protos(ssl, tls->alpn, tls->alpn_length) == 0 &&
       (is_valid_ip(server_name)
-           ? X509_VERIFY_PARAM_set1_ip_asc(verify, server_name) != 1
-           : (SSL_set_tlsext_host_name(ssl, server_name) != 1 ||
-              SSL_set1_host(ssl, server_name) != 1)))
+           ? X509_VERIFY_PARAM_set1_ip_asc(verify, server_name) == 1
+           : (SSL_set_tlsext_host_name(ssl, server_name) == 1 &&
+              SSL_set1_host(ssl, server_name) == 1));
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
+  if (!configured)
     return tls_error("Cannot configure QUIC server identity");
   return ASCIICHAT_OK;
 }
@@ -215,12 +224,19 @@ asciichat_error_t quic_tls_verify_ready(quic_tls_t *tls, SSL *ssl) {
     const char *host = X509_VERIFY_PARAM_get0_host(verify, 0);
     char *ip = X509_VERIFY_PARAM_get1_ip_asc(verify);
     X509 *peer = SSL_get0_peer_certificate(ssl);
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
     bool identity_matches =
         peer && (host || ip) &&
         (!host ||
          X509_check_host(peer, host, 0, X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS,
                          NULL) == 1) &&
         (!ip || X509_check_ip_asc(peer, ip, 0) == 1);
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
     OPENSSL_free(ip);
     if (!identity_matches || !(SSL_get_verify_mode(ssl) & SSL_VERIFY_PEER) ||
         SSL_get_verify_result(ssl) != X509_V_OK)

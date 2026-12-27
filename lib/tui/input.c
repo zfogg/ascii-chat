@@ -117,7 +117,7 @@ keyboard_key_t tui_input_events_read(tui_input_events_t *s,
       s->ready = true;
       return KEY_PASTE;
     }
-    char text[8];
+    char text[8] = {0};
     size_t bytes = keyboard_text_encode(key, text);
     if (s->pasting) {
       // Paste payloads remain raw UTF-8 bytes until whole-paste validation.
@@ -152,7 +152,7 @@ keyboard_key_t tui_input_events_read(tui_input_events_t *s,
     while (text_count &&
            (s->keys[text_count - 1] == '\r' || s->keys[text_count - 1] == '\n'))
       --text_count;
-    char burst[TUI_INPUT_BURST_BUFFER_SIZE];
+    char burst[TUI_INPUT_BURST_BUFFER_SIZE] = {0};
     size_t length = 0;
     bool valid = true;
     for (size_t n = 0; n < text_count; ++n) {

@@ -301,6 +301,22 @@ static void splash_help(terminal_size_t size, const void *snapshot) {
   }
 }
 
+static bool splash_header_ctx_equal(const splash_header_ctx_t *a,
+                                    const splash_header_ctx_t *b) {
+  return a->discovery.enabled == b->discovery.enabled &&
+         a->discovery.joining == b->discovery.joining &&
+         strcmp(a->discovery.session_string, b->discovery.session_string) ==
+             0 &&
+         a->animation.type == b->animation.type &&
+         a->animation.seconds == b->animation.seconds &&
+         a->animation.frame == b->animation.frame &&
+         a->animation.changed == b->animation.changed &&
+         a->animation.next_frame_ns == b->animation.next_frame_ns &&
+         a->use_colors == b->use_colors &&
+         strcmp(a->update_notification, b->update_notification) == 0 &&
+         strcmp(a->connection_target, b->connection_target) == 0;
+}
+
 static void *splash_monitor_thread(void *arg) {
   (void)arg;
   bool keyboard_enabled = terminal_is_interactive();
@@ -370,7 +386,7 @@ static void *splash_monitor_thread(void *arg) {
     // Only publish model changes. The presentation runtime owns the animation
     // clock while this monitor handles startup and input.
     if (should_render &&
-        (!published || memcmp(&view, &previous, sizeof(view)))) {
+        (!published || !splash_header_ctx_equal(&view, &previous))) {
       terminal_screen_config_t config = {
           .screen = UI_SCREEN_SPLASH,
           .output_fd =

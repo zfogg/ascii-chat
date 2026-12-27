@@ -123,7 +123,10 @@ static void get_audio_codec_from_extension(const char *path,
 
   const char *ext = dot + 1;
   // Video formats with audio support
-  if (strcmp(ext, "webm") == 0) {
+  if (strcmp(ext, "webm") == 0 || strcmp(ext, "mkv") == 0 ||
+      strcmp(ext, "mka") == 0 || strcmp(ext, "ogg") == 0 ||
+      strcmp(ext, "ogv") == 0 || strcmp(ext, "mp4") == 0 ||
+      strcmp(ext, "mov") == 0) {
     *has_audio = 1;
     *audio_codec = "libopus";
     *sample_fmt = AV_SAMPLE_FMT_FLT;
@@ -131,10 +134,6 @@ static void get_audio_codec_from_extension(const char *path,
     *has_audio = 1;
     *audio_codec = "pcm_s16le";
     *sample_fmt = AV_SAMPLE_FMT_S16;
-  } else if (strcmp(ext, "ogv") == 0 || strcmp(ext, "ogg") == 0) {
-    *has_audio = 1;
-    *audio_codec = "libvorbis";
-    *sample_fmt = AV_SAMPLE_FMT_FLTP;
   } else if (strcmp(ext, "gif") == 0 || strcmp(ext, "png") == 0 ||
              strcmp(ext, "jpg") == 0 || strcmp(ext, "jpeg") == 0 ||
              strcmp(ext, "bmp") == 0 || strcmp(ext, "webp") == 0) {
@@ -142,8 +141,7 @@ static void get_audio_codec_from_extension(const char *path,
     *audio_codec = NULL;
     *sample_fmt = AV_SAMPLE_FMT_NONE;
   } else {
-    // AAC for mp4, mov, mkv, mka, flv, 3gp, and unknown formats
-    // (Matroska supports both AAC and Opus)
+    // AAC for containers without standard Opus support (flv, 3gp, unknown)
     *has_audio = 1;
     *audio_codec = "aac";
     *sample_fmt = AV_SAMPLE_FMT_FLTP;

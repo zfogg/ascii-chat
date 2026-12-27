@@ -426,7 +426,9 @@ static void push_context(asciichat_error_context_t *context) {
       thread->depth > 1) {
     int previous = NO_FRAME;
     int victim = thread->top;
-    while (g_frames[g_frames[victim].next].next != NO_FRAME) {
+    while (g_frames[victim].next >= 0 &&
+           g_frames[victim].next < ASCIICHAT_ERRNO_MAX_FRAMES &&
+           g_frames[g_frames[victim].next].next != NO_FRAME) {
       previous = victim;
       victim = g_frames[victim].next;
     }
@@ -445,6 +447,14 @@ static void push_context(asciichat_error_context_t *context) {
     index = reserved + 1;
   else {
     index = g_free_head;
+    if (index < 0 || index >= ASCIICHAT_ERRNO_MAX_FRAMES) {
+      ++g_stats.dropped_errors;
+      remember_locked(context, ASCIICHAT_ERRNO_OVERFLOW, context->created_ns);
+      if (!already_notified)
+        notify_locked(context);
+      registry_unlock();
+      return;
+    }
     g_free_head = g_frames[index].next;
   }
   g_frames[index].used = true;

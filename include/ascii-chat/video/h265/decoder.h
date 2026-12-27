@@ -37,8 +37,8 @@ typedef struct h265_decoder h265_decoder_t;
 /**
  * Decoder flags (from packet)
  */
-#define H265_DECODER_FLAG_KEYFRAME 0x01
-#define H265_DECODER_FLAG_SIZE_CHANGE 0x02
+#define H265_DECODER_FLAG_KEYFRAME 0x01U
+#define H265_DECODER_FLAG_SIZE_CHANGE 0x02U
 
 /**
  * Create a new x265 decoder for ASCII frames

@@ -529,10 +529,7 @@ bool connect_with_timeout(socket_t sockfd, const struct sockaddr *addr,
 
   if (result == 0) {
     // Connected immediately
-    if (socket_set_blocking(sockfd) != 0) {
-      return false;
-    }
-    return true;
+    return socket_set_blocking(sockfd) == 0;
   }
 
   // Check if connection is in progress (expected for non-blocking sockets)
