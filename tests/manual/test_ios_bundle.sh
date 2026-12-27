@@ -19,7 +19,7 @@ for required in "$executable" "$info" "$app_path/AppIcon.png" "$app_path/LaunchS
 done
 
 bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$info")"
-[[ "$bundle_id" == "com.ascii-chat.ios" ]] || {
+[[ "$bundle_id" == "gg.zfo.ascii-chat" ]] || {
 	echo "unexpected bundle identifier: $bundle_id" >&2
 	exit 1
 }

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.ascii-chat.ios</string>
+	<string>gg.zfo.ascii-chat</string>
 	<key>CFBundleName</key>
 	<string>ascii-chat</string>
 	<key>CFBundleDisplayName</key>
