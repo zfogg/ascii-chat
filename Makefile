@@ -1,6 +1,5 @@
 #!/usr/bin/env make -f
 
-
 # =============================================================================
 # Configuration
 # =============================================================================
@@ -12,22 +11,17 @@ SRC_DIR   := $(SOURCE_DIR)/src
 LIB_DIR   := $(SOURCE_DIR)/lib
 DOCS_DIR  := $(SOURCE_DIR)/docs
 
-CMAKE ?= cmake
-CMAKE_GENERATOR ?= Ninja
-CMAKE_BUILD_TYPE ?= RelWithDebInfo
-CMAKE_ARGS ?=
-EXTRA_CMAKE_ARGS ?=
+CMAKE_UTILS_SOURCE_DIR := $(SOURCE_DIR)
+CMAKE_UTILS_DEFAULT_BUILD_TYPE := RelWithDebInfo
+CMAKE_UTILS_CONFIGURE_PREREQS := templates-native
+CMAKE_UTILS_ENABLE_TEST_TARGET := 0
+CMAKE_UTILS_ENABLE_CLEAN_TARGET := 0
 
-INSTALL_PREFIX_FROM_ARGS := $(strip $(shell printf '%s %s\n' "$(CMAKE_ARGS)" "$(EXTRA_CMAKE_ARGS)" | tr ' ' '\n' | grep -E '^-DCMAKE_INSTALL_PREFIX=' | tail -n1 | cut -d '=' -f2- ))
-
-ifneq ($(strip $(INSTALL_PREFIX_FROM_ARGS)),)
-  CMAKE_INSTALL_PREFIX ?= $(INSTALL_PREFIX_FROM_ARGS)
-endif
+include deps/cmake-utils/make/cmake.mk
 
 # Compiler configuration helpers used by analysis targets
 CC := clang
 override CFLAGS += -I$(LIB_DIR) -I$(SRC_DIR)
-
 
 Black   = "\e[1;30m"
 Red     = "\e[1;31m"
@@ -39,112 +33,45 @@ Cyan    = "\e[1;36m"
 White   = "\e[1;37m"
 Reset   = "\e[0m"
 
-
 # =============================================================================
-# CMake driver targets
+# Project-specific driver targets
 # =============================================================================
 
-ifeq ($(wildcard $(BUILD_DIR)/CMakeCache.txt),)
-CMAKE_GENERATOR_ARG := -G "$(CMAKE_GENERATOR)"
-else
-CMAKE_GENERATOR_ARG :=
-endif
+.PHONY: setup clean ninja templates templates-native templates-deployment templates-docker
 
-CONFIGURE_ARGS := $(CMAKE_GENERATOR_ARG) -S "$(SOURCE_DIR)" -B "$(BUILD_DIR)"
-
-ifneq ($(strip $(CMAKE_BUILD_TYPE)),)
-CONFIGURE_ARGS += -DCMAKE_BUILD_TYPE=$(CMAKE_BUILD_TYPE)
-endif
-
-ifneq ($(strip $(CMAKE_ARGS)),)
-CONFIGURE_ARGS += $(CMAKE_ARGS)
-endif
-
-ifneq ($(strip $(EXTRA_CMAKE_ARGS)),)
-CONFIGURE_ARGS += $(EXTRA_CMAKE_ARGS)
-endif
-
-ifneq ($(strip $(CMAKE_INSTALL_PREFIX)),)
-ifneq ($(strip $(INSTALL_PREFIX_FROM_ARGS)),$(strip $(CMAKE_INSTALL_PREFIX)))
-CONFIGURE_ARGS += -DCMAKE_INSTALL_PREFIX="$(CMAKE_INSTALL_PREFIX)"
-endif
-endif
-
-.DEFAULT_GOAL := build
-
-.PHONY: setup
 setup:
 	@bash scripts/install-git-hooks.sh --copy
-
-
-.PHONY: all build configure reconfigure clean distclean install ninja checkprefix
-
-all: build
 
 RAPLACE_MODULE := deps/raplace/cmake/Raplace.cmake
 
 $(RAPLACE_MODULE):
 	@git submodule update --init -- deps/raplace
 
-.PHONY: templates templates-native templates-deployment templates-docker
 templates: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P "$(RAPLACE_MODULE)"
+	@env MAKEFLAGS= "$(CMAKE)" -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P "$(RAPLACE_MODULE)"
 
 templates-docker: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=docker -P "$(RAPLACE_MODULE)"
+	@env MAKEFLAGS= "$(CMAKE)" -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=docker -P "$(RAPLACE_MODULE)"
 
 templates-deployment: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=deployment -P "$(RAPLACE_MODULE)"
+	@env MAKEFLAGS= "$(CMAKE)" -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=deployment -P "$(RAPLACE_MODULE)"
 
 templates-native: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=native -P "$(RAPLACE_MODULE)"
-
-configure: templates-native
-	@echo "Configuring CMake (build type: $(CMAKE_BUILD_TYPE))..."
-	@env MAKEFLAGS= $(CMAKE) $(CONFIGURE_ARGS)
-
-build: $(BUILD_DIR)/CMakeCache.txt
-	@echo "Building ascii-chat..."
-	@env MAKEFLAGS= $(CMAKE) --build "$(BUILD_DIR)"
-
-$(BUILD_DIR)/CMakeCache.txt:
-	@$(MAKE) configure
+	@env MAKEFLAGS= "$(CMAKE)" -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=native -P "$(RAPLACE_MODULE)"
 
 ninja: build
 	@cd "$(BUILD_DIR)" && ninja $(NINJA_ARGS)
 
-reconfigure:
-	@echo "Forcing a fresh CMake configure..."
-	@rm -f "$(BUILD_DIR)/CMakeCache.txt"
-	@$(MAKE) configure
-
 clean:
 	@rm -f {/tmp,.}/{mirror,client,server,acds,discovery,ascii-chat}.{log,json} *.log *.out
 	@if [ -d "$(BUILD_DIR)" ]; then \
-		$(CMAKE) --build "$(BUILD_DIR)" --target clean; \
+		"$(CMAKE)" --build "$(BUILD_DIR)" --target clean; \
 	else \
 		echo "Nothing to clean (build directory '$(BUILD_DIR)' not found)"; \
 	fi
 	rm -rf web/*/dist
 	rm -rf web/node_modules/.vite-temp
 	rm -rf web/*/node_modules/.vite-temp
-
-distclean:
-	@echo "Removing build directory '$(BUILD_DIR)'..."
-	@rm -rf "$(BUILD_DIR)"
-
-checkprefix:
-	@if [ -f "$(BUILD_DIR)/CMakeCache.txt" ] && [ -n "$(strip $(CMAKE_INSTALL_PREFIX))" ]; then \
-		cached_prefix=$$($(CMAKE) -L -N "$(BUILD_DIR)" 2>/dev/null | grep 'CMAKE_INSTALL_PREFIX' | cut -d '=' -f2); \
-		if [ "$(CMAKE_INSTALL_PREFIX)" != "$$cached_prefix" ]; then \
-			printf "Re-running CMake: CMAKE_INSTALL_PREFIX '%s' does not match cached value '%s'.\n" "$(CMAKE_INSTALL_PREFIX)" "$$cached_prefix"; \
-			rm -f "$(BUILD_DIR)/CMakeCache.txt"; \
-		fi; \
-	fi
-
-install: checkprefix build
-	@echo "Installing ascii-chat..."
-	@env MAKEFLAGS= $(CMAKE) --install "$(BUILD_DIR)"
 
 # =============================================================================
 # File Discovery (for tooling targets)
@@ -154,7 +81,6 @@ C_FILES := $(wildcard $(SRC_DIR)/*.c) $(wildcard $(LIB_DIR)/*.c)
 M_FILES := $(wildcard $(SRC_DIR)/*.m) $(wildcard $(LIB_DIR)/*.m)
 C_HEADERS := $(wildcard $(SRC_DIR)/*.h) $(wildcard $(LIB_DIR)/*.h)
 
-
 # =============================================================================
 # Helper targets
 # =============================================================================
@@ -163,12 +89,13 @@ C_HEADERS := $(wildcard $(SRC_DIR)/*.h) $(wildcard $(LIB_DIR)/*.h)
 
 help:
 	@echo "Available targets:"
-	@echo "  build           - Configure (if needed) and build using CMake"
+	@echo "  all / build     - Configure (if needed) and build using CMake"
 	@echo "  configure       - Run the CMake configure step"
 	@echo "  reconfigure     - Remove the cache and re-run configure"
 	@echo "  clean           - Invoke the generator's clean target"
 	@echo "  distclean       - Remove the entire build directory"
 	@echo "  install         - Build and install using CMake"
+	@echo "  uninstall       - Remove installed files using CMake's install manifest"
 	@echo "  ninja           - Run ninja in the build directory"
 	@echo "  format          - Format the repository with dprint"
 	@echo "  format-all      - Alias for format"
@@ -181,6 +108,7 @@ help:
 	@echo "  cloc            - Count lines of code for sections of the codebase like lib/ and src/ and web/"
 	@echo "  cloc-all-code   - Count lines of code for the whole codebase"
 	@echo "  help            - Show this help message"
+	@echo "Options: DEBUG=$(DEBUG) RELEASE=$(RELEASE) BUILD_TYPE=$(BUILD_TYPE) BUILD_DIR=$(BUILD_DIR) PREFIX=$(PREFIX) DESTDIR=$(DESTDIR)"
 
 format:
 	dprint fmt
@@ -204,7 +132,6 @@ analyze:
 		-I$(LIB_DIR) -I$(SRC_DIR) $(shell pkg-config --cflags-only-I $(PKG_CONFIG_LIBS)) \
 		--suppress=missingIncludeSystem \
 		$(C_FILES) $(C_HEADERS)
-
 
 CLOC_EXCLUDE := --exclude-dir=$(shell tr '\n' ',' < .clocignore)
 CLOC_ARGS := --progress=1 --vcs=git $(CLOC_EXCLUDE)
@@ -235,7 +162,7 @@ cloc-all-code:
 # Extra Makefile stuff
 # =============================================================================
 
-.PHONY: compile_commands.json
+.PHONY: compile_commands.json fresh-clone
 
 compile_commands.json: build
 	@if [ -f "$(BUILD_DIR)/compile_commands.json" ]; then \
@@ -248,6 +175,7 @@ fresh-clone: build
 	touch .env
 	cp web/.env.example web/.env
 	cd web && pnpm install && cd ..
+
 format-docs:
 	dprint fmt docs/
 
