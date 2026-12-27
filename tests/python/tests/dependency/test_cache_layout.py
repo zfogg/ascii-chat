@@ -2396,3 +2396,58 @@ file(WRITE "{report_empty.as_posix()}"
     )
     assert info_empty["FOUND"] == "FALSE"
     assert info_empty["INC"] == ""
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux", reason="glibc POSIX/BSD extension test"
+)
+def test_libwebsockets_child_exposes_posix_extensions_under_strict_parent_c_flags(
+    tmp_path,
+):
+    """libwebsockets child must compile POSIX/BSD APIs even when parent passes -std=c2x."""
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    (upstream / "posix_check.c").write_text(
+        """#include <signal.h>
+#include <unistd.h>
+#include <net/if.h>
+
+int lws_posix_probe(siginfo_t *si, char *buf, size_t len) {
+  (void)si;
+  return gethostname(buf, len) + (int)IFF_UP;
+}
+""",
+        encoding="utf-8",
+    )
+    (upstream / "CMakeLists.txt").write_text(
+        """add_library(websockets_shared SHARED posix_check.c)
+""",
+        encoding="utf-8",
+    )
+
+    build_dir = tmp_path / "build"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(ROOT / "cmake/deps/libwebsockets"),
+            "-B",
+            str(build_dir),
+            f"-DLIBWEBSOCKETS_SOURCE_DIR={upstream.as_posix()}",
+            "-DLWS_CACHE_SHARED=ON",
+            "-DLWS_CACHE_CROSS=OFF",
+            "-DCMAKE_C_STANDARD=11",
+            "-DCMAKE_C_FLAGS=-std=c2x",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    subprocess.run(
+        ["cmake", "--build", str(build_dir), "--target", "websockets_shared"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )

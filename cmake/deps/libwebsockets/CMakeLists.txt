@@ -1,5 +1,25 @@
 cmake_minimum_required(VERSION 3.30)
+# Parent builds may pass strict ISO C flags such as -std=c2x via CMAKE_C_FLAGS,
+# which makes CMake infer CMAKE_C_EXTENSIONS_DEFAULT=OFF and hides POSIX/BSD
+# declarations (siginfo_t, gethostname, IFF_*) required by libwebsockets.
+# Strip strict ISO -std= tokens before project() so this third-party child
+# compiles with GNU/POSIX extensions without changing the parent's C23 policy.
+if(DEFINED CMAKE_C_FLAGS AND NOT CMAKE_C_FLAGS STREQUAL "")
+  set(_lws_c_flags "${CMAKE_C_FLAGS}")
+  while(_lws_c_flags MATCHES "(^|[ \t])-std=(c[0-9]+|c2x|iso[0-9:]+)([ \t]|$)")
+    string(REGEX REPLACE "(^|[ \t])-std=(c[0-9]+|c2x|iso[0-9:]+)([ \t]|$)"
+           "\\1\\3" _lws_c_flags "${_lws_c_flags}")
+  endwhile()
+  string(STRIP "${_lws_c_flags}" _lws_c_flags)
+  set(CMAKE_C_FLAGS "${_lws_c_flags}" CACHE STRING "" FORCE)
+endif()
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS ON)
 project(cached_libwebsockets LANGUAGES C)
+if(UNIX AND NOT APPLE)
+  add_compile_definitions(_DEFAULT_SOURCE _POSIX_C_SOURCE=200809L)
+endif()
 if(LWS_CACHE_CROSS)
   # Host pkg-config may append libraries for a different OpenSSL ABI.
   set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig TRUE)
@@ -57,6 +77,8 @@ target_compile_definitions(
 set_target_properties(
   ${_lws_target}
   PROPERTIES
+    C_EXTENSIONS
+    ON
     OUTPUT_NAME
     websockets
     DEBUG_POSTFIX
