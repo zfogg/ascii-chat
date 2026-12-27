@@ -151,7 +151,7 @@ set(_rnnoise_library "${ASCIICHAT_RNNOISE_INSTALL_DIR}/lib/librnnoise.a")
 
 set(_rnnoise_cc_args)
 if(USE_MUSL)
-  asciichat_external_prepare_env(_rnnoise_env USE_WRAPPER)
+  asciichat_external_prepare_env(_rnnoise_env)
   list(
     APPEND _rnnoise_cc_args "-DRNNOISE_CC=${_rnnoise_env_CC}"
     "-DRNNOISE_CFLAGS=${_rnnoise_env_CFLAGS}"

@@ -72,7 +72,6 @@ if(
     libsodium.a
     READY_FILES
     include/sodium.h
-    USE_WRAPPER
     PASS_ENV_TO_BUILD
     AUTOCONF_HOST_ARM
     arm

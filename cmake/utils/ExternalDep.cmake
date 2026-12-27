@@ -128,8 +128,7 @@ endfunction()
 # =============================================================================
 function(asciichat_external_prepare_env out_prefix)
   set(_options
-      "USE_WRAPPER;STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG"
-  )
+      "STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG")
   set(_one_value "LANGUAGE;MIN_VERSION;AUTOCONF_HOST_ARM")
   set(_multi_value
       "INCLUDE_DIRS;LIB_DIRS;EXTRA_CFLAGS;EXTRA_CXXFLAGS;EXTRA_CPPFLAGS;EXTRA_LDFLAGS;EXTRA_LIBS;PKG_CONFIG_DIRS;EXTRA_ENV;CACHE_INPUTS"
@@ -145,7 +144,7 @@ function(asciichat_external_prepare_env out_prefix)
   if(USE_MUSL)
     include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/MuslDep.cmake")
     set(_m_args LANGUAGE "${_pe_LANGUAGE}")
-    foreach(_opt IN ITEMS USE_WRAPPER STATIC_LINK OMIT_STD_LIBS_FROM_LDFLAGS)
+    foreach(_opt IN ITEMS STATIC_LINK OMIT_STD_LIBS_FROM_LDFLAGS)
       if(_pe_${_opt})
         list(APPEND _m_args ${_opt})
       endif()
@@ -349,7 +348,7 @@ endfunction()
 # =============================================================================
 function(asciichat_external_autotools_project name)
   set(_options
-      "USE_WRAPPER;STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;NO_DEFAULT_AUTOTOOLS_ARGS;PASS_ENV_TO_BUILD;SINGLE_ARCH;ISOLATE_PKG_CONFIG"
+      "STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;NO_DEFAULT_AUTOTOOLS_ARGS;PASS_ENV_TO_BUILD;SINGLE_ARCH;ISOLATE_PKG_CONFIG"
   )
   set(_one_value
       "TARGET_NAME;CACHE_NAME;LANGUAGE;URL;URL_HASH;SOURCE_DIR;BINARY_DIR;PREFIX;PREFIX_VAR;BUILD_DIR_VAR;CONFIGURE_SCRIPT;MAKE_PROGRAM;MIN_VERSION;AUTOCONF_HOST_ARM;IMPORTED_TARGET"
@@ -376,8 +375,7 @@ function(asciichat_external_autotools_project name)
   # Prepare platform environment and deterministic cache key.
   set(_env_args)
   set(_env_opts
-      "USE_WRAPPER;STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG"
-  )
+      "STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG")
   foreach(_opt IN LISTS _env_opts)
     if(_ap_${_opt})
       list(APPEND _env_args ${_opt})

@@ -45,7 +45,6 @@ if(USE_MUSL)
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _x264_script_id)
   asciichat_external_autotools_project(
     x264
-    USE_WRAPPER
     NO_DEFAULT_AUTOTOOLS_ARGS
     PASS_ENV_TO_BUILD
     URL

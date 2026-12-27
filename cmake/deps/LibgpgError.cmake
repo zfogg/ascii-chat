@@ -81,7 +81,6 @@ if(
     libgpg-error
     IMPORTED_TARGET
     libgpg-error
-    USE_WRAPPER
     PASS_ENV_TO_BUILD
     URL
     "${_libgpg_error_url}"

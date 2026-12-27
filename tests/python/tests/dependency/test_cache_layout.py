@@ -498,36 +498,6 @@ clang $CFLAGS -Werror -x c -c /dev/null -o probe.o
     assert ("-mno-outline-atomics" in flags) == (processor == "aarch64")
 
 
-@pytest.mark.skipif(
-    os.name == "nt", reason="musl compiler wrappers are POSIX shell scripts"
-)
-def test_musl_wrappers_use_dependency_cache_root(tmp_path):
-    source = tmp_path / "Debug/src/Linux-amd64-musl-gcc"
-    binary = source / "gcc/usr/bin"
-    binary.mkdir(parents=True)
-    for name in ("gcc", "g++"):
-        executable = binary / name
-        executable.write_text(
-            f"#!/bin/sh\nprintf '{name} %s\\n' \"$1\"\n", encoding="utf-8"
-        )
-        executable.chmod(0o755)
-    environment = os.environ.copy()
-    environment["DEPENDENCY_CACHE_ROOT"] = str(tmp_path)
-    environment["DEPENDENCY_CACHE_SRC_DIR"] = str(source)
-    for wrapper, expected in (
-        ("musl-gcc-wrapper.sh", "gcc"),
-        ("musl-g++-wrapper.sh", "g++"),
-    ):
-        result = subprocess.run(
-            ["sh", str(ROOT / "cmake/toolchains" / wrapper), "--version"],
-            check=True,
-            capture_output=True,
-            text=True,
-            env=environment,
-        )
-        assert result.stdout == f"{expected} --version\n"
-
-
 @pytest.mark.parametrize("family", ["clang", "gcc"])
 @pytest.mark.skipif(
     os.name == "nt"
@@ -539,19 +509,10 @@ def test_musl_wrappers_use_dependency_cache_root(tmp_path):
 def test_musl_cache_is_resolved_before_compiler_detection(tmp_path, family):
     c_compiler = shutil.which("clang" if family == "clang" else "gcc")
     cxx_compiler = shutil.which("clang++" if family == "clang" else "g++")
-    if (
-        not c_compiler
-        or not cxx_compiler
-        or (family == "gcc" and not shutil.which("musl-gcc"))
-    ):
+    if not c_compiler or not cxx_compiler:
         pytest.skip(f"{family} musl compiler is unavailable")
     cache = tmp_path / "cache with ' quote"
     source_cache = cache / f"Debug/src/Linux-sanitizers-amd64-musl-{family}"
-    if family == "gcc":
-        binary = source_cache / "gcc/usr/bin"
-        binary.mkdir(parents=True)
-        (binary / "gcc").symlink_to(shutil.which("musl-gcc"))
-        (binary / "g++").symlink_to(cxx_compiler)
     source = tmp_path / "source"
     source.mkdir()
     hint = "Clang" if family == "clang" else "GNU"
@@ -1701,7 +1662,6 @@ set(ASCIICHAT_LINKER_NAME "${{TEST_LINKER_NAME}}")
 include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
 asciichat_musl_prepare_env(
   _dep
-  USE_WRAPPER
   INCLUDE_DIRS /opt/dep1/include /opt/dep2/include
   LIB_DIRS /opt/dep1/lib
   EXTRA_CFLAGS -Dfcntl64=fcntl -O2
@@ -1746,17 +1706,20 @@ file(WRITE "{(tmp_path / "out.txt").as_posix()}"
             for line in (tmp_path / "out.txt").read_text(encoding="utf-8").splitlines()
             if "=" in line
         )
-        assert parsed["CC"].endswith("/musl-toolchain/musl-cc.sh")
-        assert Path(parsed["CC"]).is_file()
-        wrapper_text = Path(parsed["CC"]).read_text(encoding="utf-8")
-        assert lflag in wrapper_text
+        assert parsed["CC"] == shutil.which("clang")
+        assert "--target=x86_64-linux-musl" in parsed["CFLAGS"]
+        assert "--sysroot=" in parsed["CFLAGS"]
         assert "-Dfcntl64=fcntl" in parsed["CFLAGS"]
         assert "-I/opt/dep1/include" in parsed["CFLAGS"]
         assert "-I/opt/dep2/include" in parsed["CFLAGS"]
         assert "-I/opt/dep1/include" in parsed["CPPFLAGS"]
+        assert "--sysroot=" in parsed["LDFLAGS"]
+        assert "--rtlib=compiler-rt" in parsed["LDFLAGS"]
+        assert "-static-pie" in parsed["LDFLAGS"]
+        assert lflag in parsed["LDFLAGS"]
         assert "-L/opt/dep1/lib" in parsed["LDFLAGS"]
         assert "-Wl,--as-needed" in parsed["LDFLAGS"]
-        # USE_WRAPPER must keep -nostdlib/CRT out of LDFLAGS so libtool does not embed them.
+        # Direct --sysroot/--rtlib keeps -nostdlib/CRT out of LDFLAGS so libtool does not embed them.
         assert "-nostdlib" not in parsed["LDFLAGS"]
         assert parsed["LIBS"] == "-lfoo"
         assert parsed["HOST"] == "--host=x86_64-linux-musl"
@@ -1797,7 +1760,7 @@ for arg in "$@"; do
 done
 test "$custom_seen" -eq 1
 test -n "$prefix"
-# Verify wrapper works in both compile (-c) and link modes
+# Verify direct clang works in both compile (-c) and link modes without wrappers
 printf 'int dep_fn(void) { return 7; }\\n' > lib.c
 printf 'extern int dep_fn(void); int main(void) { return dep_fn() != 7; }\\n' > probe.c
 "$CC" $CFLAGS -c lib.c -o lib.o
@@ -1855,7 +1818,6 @@ include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
 asciichat_musl_autotools_project(
   fakedep
   TARGET_NAME fakedep-musl
-  USE_WRAPPER
   SOURCE_DIR "{fake_src.as_posix()}"
   PREFIX_VAR FAKEDEP_PREFIX
   EXTRA_CFLAGS -DTEST_CUSTOM_MACRO=1

@@ -94,7 +94,6 @@ if(
     libassuan
     IMPORTED_LINK_LIBRARIES
     libgpg-error
-    USE_WRAPPER
     PASS_ENV_TO_BUILD
     URL
     "${_libassuan_url}"

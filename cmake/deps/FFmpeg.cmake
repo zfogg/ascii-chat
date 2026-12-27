@@ -273,7 +273,6 @@ function(asciichat_configure_ffmpeg)
       list(
         APPEND
         _ffmpeg_project_args
-        USE_WRAPPER
         ISOLATE_PKG_CONFIG
         PASS_ENV_TO_BUILD
         LANGUAGE

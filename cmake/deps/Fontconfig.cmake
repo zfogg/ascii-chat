@@ -46,7 +46,6 @@ if(PLATFORM_IOS OR USE_MUSL)
   endif()
   asciichat_external_prepare_env(
     _fc_env
-    USE_WRAPPER
     SINGLE_ARCH
     INCLUDE_DIRS
     "${_expat_prefix}/include"

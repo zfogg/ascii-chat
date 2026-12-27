@@ -27,46 +27,23 @@ if(NOT DEPENDENCY_CACHE_SRC_DIR OR NOT DEPENDENCY_CACHE_BUILD_DIR)
       "Resolve the dependency cache target directories before loading the musl toolchain"
   )
 endif()
-if(DEPENDENCY_CACHE_ROOT)
-  # The GCC wrappers are executed as separate processes during compiler probes.
-  set(ENV{DEPENDENCY_CACHE_ROOT} "${DEPENDENCY_CACHE_ROOT}")
-endif()
-if(DEPENDENCY_CACHE_SRC_DIR)
-  set(ENV{DEPENDENCY_CACHE_SRC_DIR} "${DEPENDENCY_CACHE_SRC_DIR}")
-endif()
-if(CMAKE_C_COMPILER MATCHES "(^|/)(gcc|g(cc)?-[0-9]+|musl-gcc-wrapper\\.sh)$")
-  set(_asciichat_wrapper_dir "${DEPENDENCY_CACHE_BUILD_DIR}/gcc/toolchain")
-  file(MAKE_DIRECTORY "${_asciichat_wrapper_dir}")
-  string(REPLACE "'" "'\"'\"'" _asciichat_cache_root_shell
-         "${DEPENDENCY_CACHE_ROOT}")
-  string(REPLACE "'" "'\"'\"'" _asciichat_cache_src_shell
-         "${DEPENDENCY_CACHE_SRC_DIR}")
-  foreach(_asciichat_driver IN ITEMS gcc g++)
-    set(_asciichat_wrapper
-        "${CMAKE_CURRENT_LIST_DIR}/musl-${_asciichat_driver}-wrapper.sh")
-    string(REPLACE "'" "'\"'\"'" _asciichat_wrapper_shell
-           "${_asciichat_wrapper}")
-    configure_file(
-      "${CMAKE_CURRENT_LIST_DIR}/musl-cache-wrapper.sh.in"
-      "${_asciichat_wrapper_dir}/musl-${_asciichat_driver}-wrapper.sh"
-      @ONLY
-        FILE_PERMISSIONS
-        OWNER_READ
-        OWNER_WRITE
-        OWNER_EXECUTE
-        GROUP_READ
-        GROUP_EXECUTE
-        WORLD_READ
-        WORLD_EXECUTE)
-  endforeach()
-  set(_asciichat_musl_gcc "${_asciichat_wrapper_dir}/musl-gcc-wrapper.sh")
-  set(_asciichat_gxx "${_asciichat_wrapper_dir}/musl-g++-wrapper.sh")
-  set(CMAKE_C_COMPILER "${_asciichat_musl_gcc}"
-      CACHE FILEPATH "GCC musl C compiler" FORCE)
-  set(CMAKE_CXX_COMPILER "${_asciichat_gxx}"
-      CACHE FILEPATH "GCC C++ compiler" FORCE)
+if(CMAKE_C_COMPILER MATCHES "(^|/)(musl-gcc|gcc|g(cc)?-[0-9]+)$")
+  if(NOT IS_ABSOLUTE "${CMAKE_C_COMPILER}")
+    find_program(_asciichat_gcc NAMES "${CMAKE_C_COMPILER}" gcc REQUIRED)
+    set(CMAKE_C_COMPILER "${_asciichat_gcc}"
+        CACHE FILEPATH "GCC musl C compiler" FORCE)
+  endif()
+  if(NOT CMAKE_CXX_COMPILER)
+    find_program(_asciichat_gxx NAMES g++ REQUIRED)
+    set(CMAKE_CXX_COMPILER "${_asciichat_gxx}"
+        CACHE FILEPATH "GCC musl C++ compiler" FORCE)
+  elseif(NOT IS_ABSOLUTE "${CMAKE_CXX_COMPILER}")
+    find_program(_asciichat_gxx NAMES "${CMAKE_CXX_COMPILER}" g++ REQUIRED)
+    set(CMAKE_CXX_COMPILER "${_asciichat_gxx}"
+        CACHE FILEPATH "GCC musl C++ compiler" FORCE)
+  endif()
   set(MUSL_GCC_RUNTIME_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/gcc/runtime"
-      CACHE PATH "Cached Alpine GCC runtime libraries" FORCE)
+      CACHE PATH "Cached GCC musl runtime libraries" FORCE)
   file(GLOB _asciichat_libstdcpp_roots LIST_DIRECTORIES true
        "${DEPENDENCY_CACHE_SRC_DIR}/libstdcxx/usr/include/c++/*")
   list(SORT _asciichat_libstdcpp_roots)
@@ -82,7 +59,7 @@ if(CMAKE_C_COMPILER MATCHES "(^|/)(gcc|g(cc)?-[0-9]+|musl-gcc-wrapper\\.sh)$")
   endif()
   set(_asciichat_ssp_nonshared "${MUSL_GCC_RUNTIME_DIR}/libssp_nonshared.a")
   execute_process(
-    COMMAND "${_asciichat_musl_gcc}" -print-file-name=include
+    COMMAND "${CMAKE_C_COMPILER}" -print-file-name=include
     OUTPUT_VARIABLE
       MUSL_GCC_BUILTIN_INCLUDE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY)

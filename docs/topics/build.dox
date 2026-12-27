@@ -118,12 +118,12 @@
  * Linux release builds can use `USE_MUSL=ON`; CMake exposes that option only on
  * Linux. Musl builds produce fully static-PIE executables via
  * `cmake/toolchains/Musl.cmake`, `cmake/toolchains/MuslFlags.cmake`, and
- * `cmake/platform/Musl.cmake` (supporting Clang with Alpine `libc++`/compiler-rt
- * as well as Alpine GCC, using the unified `wild -> mold -> lld -> bfd` linker
- * selection). Musl-specific environment setup lives in
- * `cmake/utils/MuslDep.cmake` (`asciichat_musl_prepare_env()`,
- * `asciichat_musl_cmake_args()`, shared link-aware compiler wrappers
- * `musl-cc.sh`/`musl-cxx.sh`, and `ASCIICHAT_MUSL_TOOLCHAIN_ID`), while
+ * `cmake/platform/Musl.cmake` (invoking `clang`/`clang++` directly with a
+ * staged musl symlink `--sysroot` and `--rtlib=compiler-rt`, or `gcc`/`g++`
+ * directly, with zero shell wrapper scripts and unified
+ * `wild -> mold -> lld -> bfd` linker selection). Musl-specific environment
+ * setup lives in `cmake/utils/MuslDep.cmake` (`asciichat_musl_prepare_env()`,
+ * `asciichat_musl_cmake_args()`, and `ASCIICHAT_MUSL_TOOLCHAIN_ID`), while
  * source-built dependencies across platforms share the unified helper API in
  * `cmake/utils/ExternalDep.cmake` (see @ref build_external_dep_helpers). macOS
  * uses Clang, Apple frameworks, and the configured Homebrew/system dependencies.
