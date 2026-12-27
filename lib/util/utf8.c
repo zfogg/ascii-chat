@@ -106,6 +106,20 @@ bool utf8_ends_sentence(const char *text) {
   }
 }
 
+size_t utf8_boundary_after(const char *text, size_t length, size_t min_skip) {
+  if (!text || length == 0)
+    return 0;
+  size_t offset = 0;
+  while (offset < min_skip && offset < length) {
+    utf8proc_int32_t codepoint = 0;
+    const utf8proc_ssize_t step =
+        utf8proc_iterate((const utf8proc_uint8_t *)(text + offset),
+                         (utf8proc_ssize_t)(length - offset), &codepoint);
+    offset += step > 0 ? (size_t)step : 1;
+  }
+  return offset;
+}
+
 bool utf8_output_enabled(void) {
   utf8_setting_t setting = GET_OPTION(force_utf8);
   return setting == UTF8_SETTING_TRUE ||

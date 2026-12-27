@@ -12,6 +12,7 @@
 #include <ascii-chat/common/sync.h>
 #include <ascii-chat/options/options.h>
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/util/utf8.h>
 #include <libavutil/channel_layout.h>
 #include <libplatform/atomic.h>
 #include <libplatform/cond.h>
@@ -86,19 +87,28 @@ static void publish_captions(void *context, const caption_unit_t *units,
   static_mutex_lock_named(&snapshot_mutex, "captions text");
   const bool current = !caption_cancelled(context);
   if (current) {
-    size_t size = worker.text[0] ? strlen(worker.text) : 0;
+    size_t size =
+        worker.text[0] ? strnlen(worker.text, sizeof(worker.text) - 1) : 0;
     for (size_t i = 0; i < count; ++i) {
-      const size_t bytes = strlen(units[i].text);
-      if (size + bytes >= sizeof(worker.text)) {
-        size_t skip = size + bytes - sizeof(worker.text) + 1;
-        while (skip < size && ((unsigned char)worker.text[skip] & 0xc0) == 0x80)
-          ++skip;
+      const char *part = units[i].text;
+      size_t bytes = strlen(part);
+      if (bytes >= sizeof(worker.text)) {
+        size_t skip =
+            utf8_boundary_after(part, bytes, bytes - (sizeof(worker.text) - 1));
+        part += skip;
+        bytes -= skip;
+        size = 0;
+      } else if (size + bytes >= sizeof(worker.text)) {
+        size_t min_skip = size + bytes - sizeof(worker.text) + 1;
+        size_t skip = utf8_boundary_after(worker.text, size, min_skip);
         memmove(worker.text, worker.text + skip, size - skip);
         size -= skip;
       }
-      memcpy(worker.text + size, units[i].text, bytes);
+      memcpy(worker.text + size, part, bytes);
       size += bytes;
     }
+    if (size >= sizeof(worker.text))
+      size = sizeof(worker.text) - 1;
     worker.text[size] = '\0';
   }
   static_mutex_unlock(&snapshot_mutex);

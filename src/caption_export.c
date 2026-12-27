@@ -116,6 +116,8 @@ static bool add_cue_unit(subtitle_writer_t *writer,
     writer->text[writer->length++] =
         value < ' ' || value == 127 ? ' ' : text[i];
   }
+  if (writer->length >= sizeof(writer->text))
+    writer->length = sizeof(writer->text) - 1;
   writer->text[writer->length] = '\0';
   if (unit->end_ms > writer->end)
     writer->end = unit->end_ms;

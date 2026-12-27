@@ -98,7 +98,7 @@ static size_t caption_segment(struct whisper_context *model, int segment,
       continue;
     const char *part = whisper_full_get_token_text(model, segment, token);
     const size_t bytes = strlen(part);
-    if (bytes > sizeof(text) - length)
+    if (bytes >= sizeof(text) - length)
       break;
     const uint64_t token_start =
         token_ms(whisper_full_get_token_t0(model, segment, token),
@@ -107,6 +107,7 @@ static size_t caption_segment(struct whisper_context *model, int segment,
         token_ms(whisper_full_get_token_t1(model, segment, token), segment_end,
                  duration);
     memcpy(text + length, part, bytes);
+    text[length + bytes] = '\0';
     for (size_t byte = 0; byte < bytes; ++byte) {
       start[length + byte] = (uint32_t)token_start;
       end[length + byte] =
