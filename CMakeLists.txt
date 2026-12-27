@@ -276,6 +276,10 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
   endif()
 endif()
 
+if(APPLE AND NOT PLATFORM_IOS)
+  asciichat_verify_macos_objc_linker()
+endif()
+
 include(${CMAKE_SOURCE_DIR}/cmake/init/PlatformDetection.cmake)
 version_setup_targets()
 
