@@ -32,6 +32,9 @@ add_subdirectory("${LIBPLATFORM_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
 if(ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY)
   target_compile_definitions(libplatform-objects PRIVATE DEBUG_MEMORY)
 endif()
+if(NDEBUG)
+  target_compile_definitions(libplatform-objects PRIVATE NDEBUG)
+endif()
 if(EMSCRIPTEN)
   # The application adapters retain the shared keyboard editor while replacing
   # platform-specific keyboard I/O. Cache that common source with libplatform.
