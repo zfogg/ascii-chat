@@ -44,6 +44,15 @@ if(USE_MUSL AND NOT CMAKE_UTILS_LINKER_ORDER)
   set(CMAKE_UTILS_LINKER_ORDER "MATCHING;SYSTEM;LD"
       CACHE
         STRING "Musl linker preference (avoid gold --no-dynamic-linker)" FORCE)
+elseif(APPLE AND NOT CMAKE_UTILS_LINKER_ORDER)
+  set(CMAKE_UTILS_LINKER_ORDER "SYSTEM;LD"
+      CACHE
+        STRING
+          "Prefer Apple ld on macOS (ld64.lld + ThinLTO corrupts __DATA)"
+          FORCE)
+elseif(NOT WIN32 AND NOT CMAKE_UTILS_LINKER_ORDER)
+  set(CMAKE_UTILS_LINKER_ORDER "WILD;MOLD;LLVM;MATCHING;SYSTEM;LD"
+      CACHE STRING "Prefer wild, then mold, with lld fallback on Unix" FORCE)
 endif()
 include("${CMAKE_SOURCE_DIR}/deps/cmake-utils/build_system/Multiple.cmake")
 # ascii-chat's vcpkg wrapper selects dependency packages rather than a

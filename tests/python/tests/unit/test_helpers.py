@@ -217,6 +217,7 @@ class HelperTests(unittest.TestCase):
                             break
                     time.sleep(0.05)
                 self.assertIsNotNone(child, "child did not start")
+                assert child is not None
             finally:
                 terminal.close()
             deadline = time.monotonic() + 5

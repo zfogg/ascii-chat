@@ -1533,6 +1533,18 @@ void handle_audio_opus_batch_packet(client_info_t *client, const void *data,
     // order)
     size_t frame_size = (size_t)NET_TO_HOST_U16(frame_sizes[i]);
 
+    // Validate frame against remaining payload before any read (including
+    // logging).
+    if (frame_size > opus_size - opus_offset) {
+      log_error("Client %s: Frame %d size overflow (offset=%zu, "
+                "frame_size=%zu, total=%zu)",
+                client->client_id, i + 1, opus_offset, frame_size, opus_size);
+      if (used_malloc) {
+        SAFE_FREE(decoded_samples);
+      }
+      return;
+    }
+
     // DEBUG: Log the actual bytes of each Opus frame
     if (frame_size > 0) {
       log_debug_every(
@@ -1547,16 +1559,6 @@ void handle_audio_opus_batch_packet(client_info_t *client, const void *data,
                          : 0U,
           frame_size > 3 ? ((unsigned int)opus_data[opus_offset + 3] & 0xFFU)
                          : 0U);
-    }
-
-    if (opus_offset + frame_size > opus_size) {
-      log_error("Client %s: Frame %d size overflow (offset=%zu, "
-                "frame_size=%zu, total=%zu)",
-                client->client_id, i + 1, opus_offset, frame_size, opus_size);
-      if (used_malloc) {
-        SAFE_FREE(decoded_samples);
-      }
-      return;
     }
 
     // SECURITY: Bounds check before writing decoded samples to prevent buffer

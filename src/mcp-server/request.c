@@ -330,7 +330,10 @@ static asciichat_error_t arg(http_renderer_process_request_t *r,
   if (r->argc >= MCP_REQUEST_ARGV_CAPACITY - MCP_REQUEST_RESERVED_ARGS ||
       strlen(value) > MCP_MAX_INPUT_DEFAULT)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Too many or oversized options");
-  r->argv[r->argc++] = platform_strdup(value);
+  size_t len = strlen(value);
+  char *copy = SAFE_MALLOC(len + 1, char *);
+  memcpy(copy, value, len + 1);
+  r->argv[r->argc++] = copy;
   r->argv[r->argc] = NULL;
   return ASCIICHAT_OK;
 }

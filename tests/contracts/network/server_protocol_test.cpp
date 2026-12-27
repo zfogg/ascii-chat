@@ -743,6 +743,33 @@ TEST_CASE_METHOD(ServerProtocolFixture,
 }
 TEST_CASE_METHOD(
     ServerProtocolFixture,
+    "server_protocol/opus_batch_truncated_frame_payload_rejected_before_read",
+    "[server_protocol] [contract]") {
+  log_set_level(LOG_DEBUG);
+  atomic_store_bool(&client->is_sending_audio, true);
+  client->opus_decoder = opus_codec_create_decoder(AUDIO_SAMPLE_RATE);
+  client->incoming_audio_buffer =
+      audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
+  REQUIRE((client->opus_decoder) != nullptr);
+  REQUIRE((client->incoming_audio_buffer) != nullptr);
+  // 2 frames declared in size table (1 byte + 8 bytes), but only 1 byte of
+  // Opus payload follows. Frame 1 must fail bounds check before debug logging.
+  const size_t length = 16 + 2 * sizeof(uint16_t) + 1;
+  uint8_t *batch = SAFE_CALLOC(length, 1, uint8_t *);
+  uint32_t rate = HOST_TO_NET_U32(AUDIO_SAMPLE_RATE),
+           duration = HOST_TO_NET_U32(20), count = HOST_TO_NET_U32(2);
+  uint16_t sizes[2] = {HOST_TO_NET_U16(1), HOST_TO_NET_U16(8)};
+  memcpy(batch, &rate, sizeof(rate));
+  memcpy(batch + 4, &duration, sizeof(duration));
+  memcpy(batch + 8, &count, sizeof(count));
+  memcpy(batch + 16, sizes, sizeof(sizes));
+  handle_audio_opus_batch_packet(client, batch, length);
+  SAFE_FREE(batch);
+  REQUIRE((audio_ring_buffer_available_read(client->incoming_audio_buffer)) ==
+          (0));
+}
+TEST_CASE_METHOD(
+    ServerProtocolFixture,
     "server_protocol/oversized_pcm_and_unsupported_formats_never_publish_audio",
     "[server_protocol] [contract]") {
   log_set_level(LOG_DEV);

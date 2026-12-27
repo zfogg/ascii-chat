@@ -396,40 +396,71 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
     set(ASCIICHAT_SDK_ENABLE_IPO "${CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE}"
     )
   endif()
-  set(ASCIICHAT_MACOS_SDK_MODULES
-      libsodium
-      libzstd
-      portaudio-2.0
-      opus
-      libpcre2-8
-      libuv
-      miniupnpc
-      fontconfig
-      freetype2
-      openssl
-      zlib
-      libnghttp2)
-  # Dependencies built from source into static archives (e.g. on Intel macOS
-  # without Homebrew bottles) are merged directly into libasciichat.a by
-  # MacOSStaticSDK.cmake and have no pkg-config .pc file to require.
-  find_package(PkgConfig QUIET)
-  foreach(
-    _sdk_optional_pc
-    IN
-    ITEMS
-    libwebsockets
-    fftw3
-    fftw3f
-    absl_base
-    absl_strings)
-    if(PkgConfig_FOUND)
-      string(MAKE_C_IDENTIFIER "${_sdk_optional_pc}" _sdk_pc_prefix)
-      pkg_check_modules("_sdk_pc_${_sdk_pc_prefix}" QUIET "${_sdk_optional_pc}")
-      if(_sdk_pc_${_sdk_pc_prefix}_FOUND)
-        list(APPEND ASCIICHAT_MACOS_SDK_MODULES "${_sdk_optional_pc}")
+  function(_asciichat_sdk_target_is_bundled out_var)
+    set(${out_var} FALSE PARENT_SCOPE)
+    foreach(_t IN LISTS ARGN)
+      if(TARGET "${_t}")
+        get_target_property(_sdk_arch "${_t}" INTERFACE_ASCIICHAT_SDK_ARCHIVES)
+        if(_sdk_arch)
+          set(${out_var} TRUE PARENT_SCOPE)
+          return()
+        endif()
+        get_target_property(_links "${_t}" INTERFACE_LINK_LIBRARIES)
+        if(_links)
+          foreach(_l IN LISTS _links)
+            if(TARGET "${_l}")
+              get_target_property(_l_arch "${_l}"
+                                  INTERFACE_ASCIICHAT_SDK_ARCHIVES)
+              if(_l_arch)
+                set(${out_var} TRUE PARENT_SCOPE)
+                return()
+              endif()
+            endif()
+          endforeach()
+        endif()
       endif()
+    endforeach()
+  endfunction()
+
+  function(_asciichat_sdk_append_if_unbundled list_var module)
+    _asciichat_sdk_target_is_bundled(_is_bundled ${ARGN})
+    if(NOT _is_bundled)
+      list(APPEND ${list_var} "${module}")
+      set(${list_var} "${${list_var}}" PARENT_SCOPE)
     endif()
-  endforeach()
+  endfunction()
+
+  set(ASCIICHAT_MACOS_SDK_MODULES)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libsodium
+                                     libsodium)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libzstd zstd)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES portaudio-2.0
+                                     portaudio)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES opus opus)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libpcre2-8
+                                     pcre2)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libuv libuv)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES miniupnpc
+                                     miniupnpc)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libwebsockets
+                                     libwebsockets websockets)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fftw3 fftw)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fftw3f
+                                     fftw-float fftw3f)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fontconfig
+                                     fontconfig)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES freetype2
+                                     freetype)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES openssl
+                                     OpenSSL::SSL OpenSSL::Crypto)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES zlib zlib
+                                     ZLIB::ZLIB)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libnghttp2
+                                     nghttp2)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_base
+                                     abseil absl::base)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_strings
+                                     abseil absl::strings)
   get_target_property(_sdk_ffmpeg_archives ffmpeg
                       INTERFACE_ASCIICHAT_SDK_ARCHIVES)
   if(NOT _sdk_ffmpeg_archives)
@@ -442,11 +473,9 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       libswscale
       libswresample)
   endif()
-  if(USE_MIMALLOC AND PkgConfig_FOUND)
-    pkg_check_modules(_sdk_pc_mimalloc QUIET mimalloc)
-    if(_sdk_pc_mimalloc_FOUND)
-      list(APPEND ASCIICHAT_MACOS_SDK_MODULES mimalloc)
-    endif()
+  if(USE_MIMALLOC)
+    _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES mimalloc
+                                       mimalloc)
   endif()
   set(ASCIICHAT_MACOS_SDK_FRAMEWORKS
       Foundation
