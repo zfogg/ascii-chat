@@ -215,26 +215,61 @@ set(ASCIICHAT_ENABLE_IPO FALSE
       INTERNAL "IPO is enabled only for supported project configurations" FORCE)
 if(CMAKE_BUILD_TYPE STREQUAL "Release"
    OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-  # Musl builds disable LTO to prevent TPOFF32 relocations. On macOS, ld64.lld
-  # with ThinLTO corrupts __DATA, so skip IPO when macOS falls back to LLD.
-  if(NOT USE_MUSL AND NOT (APPLE AND CMAKE_LINKER_TYPE STREQUAL "LLD"))
-    check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
-    if(IPO_SUPPORTED)
-      set(ASCIICHAT_ENABLE_IPO TRUE
-          CACHE INTERNAL "Enable IPO for release builds" FORCE)
-      message(
-        STATUS
-          "Interprocedural optimization ${BoldGreen}enabled${ColorReset} for ${CMAKE_BUILD_TYPE} builds"
-      )
+  string(TOUPPER "${CMAKE_BUILD_TYPE}" _asciichat_ipo_cfg_upper)
+  set(_asciichat_ipo_opted_out FALSE)
+  if(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION
+     AND NOT CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+    set(_asciichat_ipo_opted_out TRUE)
+  elseif(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION_${_asciichat_ipo_cfg_upper}
+         AND NOT CMAKE_INTERPROCEDURAL_OPTIMIZATION_${_asciichat_ipo_cfg_upper})
+    set(_asciichat_ipo_opted_out TRUE)
+  endif()
+  # Musl builds disable LTO to prevent TPOFF32 relocations. For non-musl
+  # Release/RelWithDebInfo builds, run a real compile-and-link LTO/ThinLTO probe
+  # (including mixed LTO-object + non-IPO-executable links like benchmarks and
+  # unit tests) and switch away from linkers such as Wild 0.11.0 or mold that
+  # cannot consume LLVM IR without a linker plugin.
+  if(NOT USE_MUSL AND NOT _asciichat_ipo_opted_out)
+    include("${CMAKE_SOURCE_DIR}/deps/cmake-utils/build_system/LtoLinker.cmake")
+    cmake_utils_select_lto_linker(
+      _asciichat_lto_linker_ok
+      MIXED_LINK
+      ALLOW_FALLBACK
+      OUT_TYPE _asciichat_lto_linker_type
+      OUT_ERROR _asciichat_lto_linker_err)
+    if(_asciichat_lto_linker_ok)
+      set(_asciichat_saved_try_compile_type "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
+      set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+      check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
+      if(_asciichat_saved_try_compile_type)
+        set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_asciichat_saved_try_compile_type}")
+      else()
+        unset(CMAKE_TRY_COMPILE_TARGET_TYPE)
+      endif()
+      if(IPO_SUPPORTED)
+        set(ASCIICHAT_ENABLE_IPO TRUE
+            CACHE INTERNAL "Enable IPO for release builds" FORCE)
+        asciichat_resolve_effective_linker()
+        message(
+          STATUS
+            "Interprocedural optimization ${BoldGreen}enabled${ColorReset} for ${CMAKE_BUILD_TYPE} builds (linker: ${CMAKE_LINKER_TYPE})"
+        )
+      else()
+        message(
+          STATUS
+            "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${IPO_ERROR}"
+        )
+      endif()
     else()
       message(
         STATUS
-          "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${IPO_ERROR}"
+          "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${_asciichat_lto_linker_err}"
       )
     endif()
   else()
     set(ASCIICHAT_ENABLE_IPO FALSE
-        CACHE INTERNAL "Disable IPO when its linker is unavailable" FORCE)
+        CACHE INTERNAL "Disable IPO when musl or explicit opt-out is active"
+        FORCE)
   endif()
 endif()
 

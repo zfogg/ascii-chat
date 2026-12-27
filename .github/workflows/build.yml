@@ -184,9 +184,11 @@ jobs:
           CMAKE_ARGS="--preset release"
           cmake $CMAKE_ARGS
           if [ "${{ matrix.os }}" = "Linux" ]; then
-            python3 scripts/verify-linker-ninja.py build_release --expect-one-of WILD,MOLD
+            # Non-musl Release enables ThinLTO, so LtoLinker selects LLD when
+            # Wild/mold cannot consume mixed LLVM IR objects without a plugin.
+            python3 scripts/verify-linker-ninja.py build_release --expect-one-of LLD,WILD,MOLD
           elif [ "$(uname -m)" = "arm64" ]; then
-            python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,LLD
+            python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,SYSTEM,LLD
           else
             python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,LLD,SYSTEM
           fi

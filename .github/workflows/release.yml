@@ -737,7 +737,7 @@ jobs:
           fi
           cmake $CMAKE_ARGS
           if [ "$(uname -m)" = "arm64" ]; then
-            python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,LLD
+            python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,SYSTEM,LLD
           else
             python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,LLD,SYSTEM
           fi

@@ -54,6 +54,8 @@ function(
   set(_variables
       CMAKE_C_COMPILER
       CMAKE_C_COMPILER_TARGET
+      CMAKE_CXX_COMPILER
+      CMAKE_CXX_COMPILER_TARGET
       CMAKE_TOOLCHAIN_FILE
       CMAKE_SYSROOT
       CMAKE_OSX_ARCHITECTURES
@@ -82,6 +84,34 @@ function(
   endif()
   include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../toolchains/MuslFlags.cmake")
   asciichat_musl_cmake_args(_asciichat_linker_and_musl_vars)
+  # Only forward WILD linker settings when the child's compiler pair actually
+  # supports them (Clang, or GCC >= 16). Wrapper compilers such as scan-build's
+  # c++-analyzer (which may delegate to older g++) must not receive Clang-only
+  # --ld-path=wild flags.
+  if(CMAKE_LINKER_TYPE STREQUAL "WILD")
+    set(_child_wild_ok TRUE)
+    if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang"
+       AND NOT (CMAKE_C_COMPILER_ID STREQUAL "GNU"
+                AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "16"))
+      set(_child_wild_ok FALSE)
+    endif()
+    if(CMAKE_CXX_COMPILER_LOADED
+       AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang"
+       AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+                AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "16"))
+      set(_child_wild_ok FALSE)
+    endif()
+    if(NOT _child_wild_ok)
+      list(
+        REMOVE_ITEM
+        _asciichat_linker_and_musl_vars
+        CMAKE_LINKER_TYPE
+        CMAKE_C_USING_LINKER_WILD
+        CMAKE_CXX_USING_LINKER_WILD
+        CMAKE_C_USING_LINKER_MODE
+        CMAKE_CXX_USING_LINKER_MODE)
+    endif()
+  endif()
   list(APPEND _variables ${_asciichat_linker_and_musl_vars})
   if(
     name
