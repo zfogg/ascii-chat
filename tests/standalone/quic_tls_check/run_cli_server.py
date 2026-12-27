@@ -476,6 +476,8 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-quic-cli-") as temporary:
                     binary,
                     "--log-file",
                     str(rejected_log),
+                    "--log-level",
+                    "debug",
                     "client",
                     f"quic://localhost:{udp_port}",
                     "--tls-ca-file",

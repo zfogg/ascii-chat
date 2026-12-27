@@ -1587,6 +1587,9 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_with_request_options(
   snprintf(decoder_name, sizeof(decoder_name), "%s", path);
   NAMED_REGISTER_FFMPEG_DECODER(decoder, decoder_name, NULL);
   NAMED_REGISTER_ATOMIC(&decoder->eof_reached, "ffmpeg_eof", decoder);
+  if (decoder->video_stream_idx >= 0) {
+    NAMED_REGISTER_MUTEX(&decoder->prefetch_mutex, "ffmpeg_prefetch", NULL);
+  }
 
   return decoder;
 }
@@ -1876,6 +1879,9 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_stdin(void) {
 
   NAMED_REGISTER_FFMPEG_DECODER(decoder, "stdin", NULL);
   NAMED_REGISTER_ATOMIC(&decoder->eof_reached, "ffmpeg_eof", decoder);
+  if (decoder->video_stream_idx >= 0) {
+    NAMED_REGISTER_MUTEX(&decoder->prefetch_mutex, "ffmpeg_prefetch", NULL);
+  }
 
   return decoder;
 }
@@ -1886,6 +1892,7 @@ void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder) {
     return;
   }
 
+  NAMED_UNREGISTER(&decoder->prefetch_mutex);
   NAMED_UNREGISTER(&decoder->eof_reached);
   NAMED_UNREGISTER(decoder);
 

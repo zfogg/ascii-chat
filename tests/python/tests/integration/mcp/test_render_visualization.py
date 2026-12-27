@@ -29,7 +29,7 @@ import threading
 
 pytestmark = [pytest.mark.integration, pytest.mark.mcp]
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07]*(?:\x07|\x1b\\)")
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 
 
 class Client:

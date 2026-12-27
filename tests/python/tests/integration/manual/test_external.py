@@ -9,7 +9,7 @@ import sys
 import pytest
 from ascii_chat_tests.process import free_port
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.network,

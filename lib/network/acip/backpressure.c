@@ -389,7 +389,7 @@ static void *outbound_worker(void *arg) {
     expire_video(out, now);
     expire_datagrams(out, now);
     outbound_packet_t *p = out->head;
-    if (!p) {
+    if (!p && !acip_security_has_pending(out->transport)) {
       cond_timedwait(&out->changed, &out->mutex, 100 * NS_PER_MS_INT);
       continue;
     }
@@ -470,6 +470,7 @@ static void *outbound_worker(void *arg) {
     /* One worker fixes wire/encryption order. Backends receive only complete
      * packets and must finish a partially submitted packet or fail the stream.
      */
+    bool suppressed = errno_notifications_suppress(true);
     asciichat_errno_scope_t scope = errno_scope_begin();
     asciichat_error_t result = outbound_send(out, p);
     asciichat_error_context_t cause = {0};
@@ -486,6 +487,7 @@ static void *outbound_worker(void *arg) {
       }
     }
     errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
+    errno_notifications_suppress(suppressed);
     bool datagram_drop =
         p->options.delivery == ACIP_DELIVERY_DATAGRAM &&
         (result == ERROR_NETWORK_TIMEOUT || result == ERROR_BUFFER_FULL ||
@@ -585,6 +587,15 @@ void acip_outbound_stop(acip_transport_t *transport) {
   out->stopping = true;
   out->stopped_by_caller = true;
   outbound_record_failure_and_fail_pending(out, ERROR_NETWORK, NULL, NULL);
+  mutex_unlock(&out->mutex);
+}
+
+void acip_outbound_wake(acip_transport_t *transport) {
+  acip_outbound_t *out = transport ? transport->outbound : NULL;
+  if (!out)
+    return;
+  mutex_lock(&out->mutex);
+  cond_signal(&out->changed);
   mutex_unlock(&out->mutex);
 }
 

@@ -117,7 +117,7 @@ void ui_status_display(const ui_status_t *status);
  * @return true if status screen should continue, false if user pressed Escape
  * to exit
  */
-bool ui_status_display_interactive(const ui_status_t *status);
+ASCIICHAT_API bool ui_status_display_interactive(const ui_status_t *status);
 
 /**
  * @brief Periodically update status display with live logs at FPS rate
@@ -147,14 +147,14 @@ void ui_status_update(network_server_t *server, const char *session_string,
  *
  * Must be called before using status screen. Creates internal log buffer.
  */
-void ui_status_log_init(void);
+ASCIICHAT_API void ui_status_log_init(void);
 
 /**
  * @brief Cleanup status screen log capture system
  *
  * Call when shutting down. Frees internal log buffer.
  */
-void ui_status_log_destroy(void);
+ASCIICHAT_API void ui_status_log_destroy(void);
 
 /**
  * @brief Append a log message to status screen buffer

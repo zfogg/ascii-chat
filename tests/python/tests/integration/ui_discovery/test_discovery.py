@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-PROBES = Path(__file__).resolve().parents[4] / "tests/ui"
+PROBES = Path(__file__).resolve().parents[5] / "tests/ui"
 pytestmark = [pytest.mark.integration, pytest.mark.network, pytest.mark.terminal]
 
 

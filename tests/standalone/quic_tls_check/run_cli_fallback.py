@@ -101,6 +101,8 @@ with tempfile.TemporaryDirectory(
                     binary,
                     "--log-file",
                     str(log),
+                    "--log-level",
+                    "debug",
                     "client",
                     f"quic://localhost:{port}",
                     "--tls-ca-file",

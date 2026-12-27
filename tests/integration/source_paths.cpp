@@ -23,6 +23,11 @@ static void teardown(void) {
   log_destroy();
   REQUIRE((platform_delete_temp_file(report_path)) == (0));
 }
+
+struct SourcePathsFixture {
+  SourcePathsFixture() { setup(); }
+  ~SourcePathsFixture() { teardown(); }
+};
 TEST_CASE("source_paths/project_relative_paths_and_symbol_display",
           "[source_paths] [integration]") {
 
@@ -111,8 +116,9 @@ TEST_CASE("source_paths/project_relative_paths_and_symbol_display",
                   "vendor/runtime/file.c")) == (0));
 }
 
-TEST_CASE("source_paths/log_headers_and_memory_reports_preserve_locations",
-          "[source_paths] [integration]") {
+TEST_CASE_METHOD(SourcePathsFixture,
+                 "source_paths/log_headers_and_memory_reports_preserve_locations",
+                 "[source_paths] [integration]") {
   // Exercise the actual log header renderer with absolute src/ and lib/ paths.
   log_msg(LOG_DEBUG, ASCIICHAT_SOURCE_ROOT "/src/path_fixture.c", 123,
           "source_fixture", "src path fixture");

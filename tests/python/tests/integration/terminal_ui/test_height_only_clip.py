@@ -355,19 +355,26 @@ def test_audio_visualization_rows_do_not_shift(binary, test_environment, visuali
         args, rows=110, cols=200, terminal_replies=True, environment=test_environment
     )
     frames = []
-    tail = ""
+    buffer = ""
     try:
         deadline = time.monotonic() + 25
-        while time.monotonic() < deadline:
+        while time.monotonic() < deadline and len(frames) < 12:
             try:
                 chunk = term.output.get(timeout=0.2)
             except queue.Empty:
                 continue
-            text = tail + chunk
-            frames.extend(
-                re.findall(r"\x1b\[\?2026h(.*?)\x1b\[\?2026l", text, re.DOTALL)
-            )
-            tail = text[-16:]
+            buffer += chunk
+            last_end = 0
+            for match in re.finditer(
+                r"\x1b\[\?2026h(.*?)\x1b\[\?2026l", buffer, re.DOTALL
+            ):
+                frames.append(match.group(1))
+                last_end = match.end()
+            if last_end:
+                buffer = buffer[last_end:]
+            elif len(buffer) > 2 * 1024 * 1024:
+                start = buffer.rfind("\x1b[?2026h")
+                buffer = buffer[start:] if start >= 0 else ""
         assert len(frames) >= 10, (
             f"Audio visualization stopped rendering: {len(frames)} frames"
         )

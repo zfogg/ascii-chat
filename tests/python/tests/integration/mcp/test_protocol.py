@@ -2,6 +2,7 @@
 
 from ascii_chat_tests.jsonrpc import JsonRpcProcess
 from ascii_chat_tests.process import free_port
+from ascii_chat_tests.toon import decode_toon
 
 import hashlib
 import http.client
@@ -587,11 +588,11 @@ class Protocol(unittest.TestCase):
             json.dumps(body),
             {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         response = conn.getresponse()
-        result = json.loads(response.read())
+        result = decode_toon(response.read(), binary=self.binary)
         conn.close()
         self.assertEqual(response.status, 200)
         self.assertFalse(result["result"]["isError"], result)
@@ -793,11 +794,11 @@ class Protocol(unittest.TestCase):
             json.dumps(body),
             {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         response = conn.getresponse()
-        result = json.loads(response.read())
+        result = decode_toon(response.read(), binary=self.binary)
         conn.close()
         self.assertEqual(response.status, 200)
         self.assertFalse(result["result"]["isError"], result)
@@ -842,11 +843,11 @@ class Protocol(unittest.TestCase):
             json.dumps(body),
             {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         response = conn.getresponse()
-        result = json.loads(response.read())
+        result = decode_toon(response.read(), binary=self.binary)
         conn.close()
         self.assertEqual(response.status, 200)
         self.assertFalse(result["result"]["isError"], result)
@@ -908,11 +909,11 @@ class Protocol(unittest.TestCase):
                 json.dumps(body),
                 {
                     "Content-Type": "application/json",
-                    "Accept": "application/json, text/event-stream",
+                    "Accept": "text/toon, text/event-stream",
                 },
             )
             response = conn.getresponse()
-            result = json.loads(response.read())
+            result = decode_toon(response.read(), binary=self.binary)
             conn.close()
             self.assertEqual(response.status, 200)
             self.assertFalse(result["result"]["isError"], result)
@@ -986,7 +987,7 @@ class Protocol(unittest.TestCase):
         ):
             headers = {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             }
             if origin:
                 headers["Origin"] = origin
@@ -999,7 +1000,7 @@ class Protocol(unittest.TestCase):
             session_id = response.getheader("Mcp-Session-Id")
             data = response.read()
             conn.close()
-            result = (status, json.loads(data) if data else None)
+            result = (status, decode_toon(data, binary=self.binary) if data else None)
             return (*result, session_id) if include_headers else result
 
         status, response = request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})

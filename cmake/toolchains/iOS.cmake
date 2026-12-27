@@ -17,6 +17,13 @@
 
 set(CMAKE_SYSTEM_NAME iOS)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "17.0")
+# Host macOS compiler/linker environment variables (e.g. Homebrew LLVM
+# -L/usr/local/opt/llvm/lib/unwind -lunwind) target macOS and break iOS
+# Simulator and device links.
+unset(ENV{LDFLAGS})
+unset(ENV{CPPFLAGS})
+unset(ENV{CFLAGS})
+unset(ENV{CXXFLAGS})
 if(NOT CMAKE_OSX_ARCHITECTURES)
   if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i686)$")
     set(CMAKE_OSX_ARCHITECTURES "x86_64")
@@ -24,7 +31,12 @@ if(NOT CMAKE_OSX_ARCHITECTURES)
     set(CMAKE_OSX_ARCHITECTURES "arm64")
   endif()
 endif()
+set(CMAKE_SYSTEM_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}")
 set(CMAKE_CROSSCOMPILING TRUE)
+# CMake's iOS platform toolchain uses Apple ld and does not support LINKER_TYPE MOLD.
+if(NOT CMAKE_LINKER_TYPE)
+  set(CMAKE_LINKER_TYPE "SYSTEM" CACHE STRING "iOS linker type")
+endif()
 
 # Use Clang (project default)
 if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")

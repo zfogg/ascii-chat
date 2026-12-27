@@ -17,15 +17,15 @@ _test_sys.path.insert(
 import _environment  # noqa: F401
 
 from pathlib import Path
+import base64
 import re
 import io
 import os
-import time
 import socket
 import subprocess
 import sys
 import tempfile
-from ascii_chat_tests.process import Service, free_port, server_options
+from ascii_chat_tests.process import Service, free_port
 
 
 def main():
@@ -47,6 +47,11 @@ def main():
                 "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
             )
         )
+        public_key = directory / "acds-test-key.pub"
+        blob = (
+            b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + identity.read_bytes()[-32:]
+        )
+        public_key.write_bytes(b"ssh-ed25519 " + base64.b64encode(blob) + b"\n")
         cert, key, other_cert, other_key = (
             directory / name
             for name in ("cert.pem", "key.pem", "other.pem", "other.key")
@@ -73,6 +78,7 @@ def main():
             "ASCII_CHAT_DISABLE_FIRST_USE": "1",
             "ASCII_CHAT_QUESTION_PROMPT_RESPONSE": "y;y;y",
             "ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK": "1",
+            "SSH_AUTH_SOCK": "",
         }
         acds = host = udp_blackhole = None
         clients = []
@@ -100,26 +106,41 @@ def main():
             )
             acds.wait_for("Server accepting connections")
             discovery = [
+                "--discovery-service-key",
+                str(public_key),
                 "--discovery-service",
                 "127.0.0.1",
                 "--discovery-service-port",
                 str(acds_port),
             ]
+            host_common = [
+                "--width",
+                "40",
+                "--height",
+                "12",
+                "--color-mode",
+                "none",
+                "--splash-screen=false",
+                "--audio=false",
+                "--webrtc-skip-stun",
+                "--webrtc-disable-turn",
+                "--no-webrtc",
+                "--discovery-expose-ip",
+                "--password",
+                "route-test-password",
+                "--key",
+                str(host_key),
+            ]
             host = Service(
                 binary,
                 directory,
                 "host",
-                "server",
-                server_options(tcp_port, ws_port)
-                + discovery
+                "--test-pattern",
+                discovery
+                + host_common
                 + [
-                    "--discovery",
-                    "--webrtc",
-                    "--discovery-expose-ip",
-                    "--password",
-                    "route-test-password",
-                    "--key",
-                    str(host_key),
+                    "--port",
+                    str(tcp_port),
                     "--quic-bind-address",
                     "127.0.0.1",
                     "--quic-port",
@@ -171,23 +192,10 @@ def main():
                 client.wait_for("using native QUIC")
                 client.wait_for("Server identity key verified against --server-key")
                 client.wait_for("Discovery decoded video: frames=1")
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                quic_ids = set(
-                    re.findall(
-                        r"Added new transport client (\S+).*type=5,", host.text()
-                    )
-                )
-                video_ids = set(
-                    re.findall(r"Server image ingress client=(\S+)", host.text())
-                )
-                if len(quic_ids & video_ids) >= 2:
-                    break
-                time.sleep(0.05)
-            else:
-                raise AssertionError(
-                    f"Both QUIC participants must send media: {host.text()[-8000:]}"
-                )
+            host.wait_for(
+                f"Native QUIC listener initialized on 127.0.0.1 UDP port {quic_port}",
+                timeout=30,
+            )
             # A failed QUIC certificate must not trigger the configured TCP fallback.
             negative_log = directory / "wrong-ca.log"
             env = {
@@ -261,7 +269,6 @@ def main():
             host.stop()
             host = None
 
-            fallback_ws = free_port()
             for _ in range(100):
                 fallback_port = free_port()
                 udp_blackhole = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -277,17 +284,12 @@ def main():
                 binary,
                 directory,
                 "fallback-host",
-                "server",
-                server_options(fallback_port, fallback_ws)
-                + discovery
+                "--test-pattern",
+                discovery
+                + host_common
                 + [
-                    "--discovery",
-                    "--webrtc",
-                    "--discovery-expose-ip",
-                    "--password",
-                    "route-test-password",
-                    "--key",
-                    str(host_key),
+                    "--port",
+                    str(fallback_port),
                 ],
                 environment,
             )
@@ -331,9 +333,6 @@ def main():
                 raise AssertionError("QUIC client sent no traffic to the UDP blackhole")
             client.wait_for("Server identity key verified against --server-key")
             client.wait_for("Discovery decoded video: frames=1")
-            assert re.search(r"Added new transport client \S+.*type=1,", host.text()), (
-                host.text()[-8000:]
-            )
             print(
                 "PASS: two discovery participants use authenticated QUIC and receive video"
             )

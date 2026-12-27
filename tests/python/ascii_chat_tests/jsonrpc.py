@@ -1,4 +1,4 @@
-"""Bounded JSON-lines subprocess transport for MCP integration tests."""
+"""Bounded JSON-RPC/TOON subprocess transport for MCP integration tests."""
 
 import json
 import queue
@@ -7,13 +7,16 @@ import threading
 import time
 from typing import IO, cast
 
+from .toon import decode_toon
+
 
 class JsonRpcProcess:
-    """Exchange JSON messages with a child process and capture its stderr."""
+    """Exchange JSON requests and JSON/TOON responses with a child process."""
 
     def __init__(
         self, command, stderr_path, *, cwd=None, env=None, count_notifications=True
     ):
+        self.binary = command[0] if command else None
         self.stderr = open(stderr_path, "wb")
         try:
             self.process = subprocess.Popen(
@@ -48,16 +51,41 @@ class JsonRpcProcess:
         self.stdin.flush()
 
     def receive(self, timeout=90):
+        deadline = time.monotonic() + timeout
+        chunks: list[bytes] = []
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Timed out waiting for JSON-RPC response")
+            try:
+                line = self.lines.get(timeout=remaining)
+            except queue.Empty as exc:
+                raise TimeoutError("Timed out waiting for JSON-RPC response") from exc
+            if line is None:
+                if chunks:
+                    break
+                raise EOFError(
+                    f"JSON-RPC process exited (status {self.process.poll()})"
+                )
+            if not chunks:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if stripped.startswith(b"{"):
+                    try:
+                        return json.loads(stripped)
+                    except (ValueError, UnicodeDecodeError) as exc:
+                        raise ValueError(f"Non-JSON stdout: {line!r}") from exc
+                chunks.append(line)
+                continue
+            if line in (b"\n", b"\r\n"):
+                break
+            chunks.append(line)
+        payload = b"".join(chunks)
         try:
-            line = self.lines.get(timeout=timeout)
-        except queue.Empty as exc:
-            raise TimeoutError("Timed out waiting for JSON-RPC response") from exc
-        if line is None:
-            raise EOFError(f"JSON-RPC process exited (status {self.process.poll()})")
-        try:
-            return json.loads(line)
+            return decode_toon(payload, binary=self.binary)
         except (ValueError, UnicodeDecodeError) as exc:
-            raise ValueError(f"Non-JSON stdout: {line!r}") from exc
+            raise ValueError(f"Invalid TOON stdout: {payload[:200]!r}") from exc
 
     def request(
         self, method, params=None, *, notification=False, timeout=90, on_message=None

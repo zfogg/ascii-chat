@@ -992,7 +992,8 @@ static terminal_background_t current_background(void) {
 #if !defined(__EMSCRIPTEN__)
   bool keyboard = keyboard_is_initialized();
   uint8_t r, g, b;
-  if (keyboard && keyboard_stream_background(&r, &g, &b))
+  bool has_live_background = keyboard && keyboard_stream_background(&r, &g, &b);
+  if (has_live_background)
     atomic_store(&g_live_background,
                  (0.2126 * r + 0.7152 * g + 0.0722 * b) < 127.5
                      ? TERM_BACKGROUND_DARK
@@ -1002,7 +1003,15 @@ static terminal_background_t current_background(void) {
     return (terminal_background_t)atomic_load(&g_live_background);
   uint64_t now = platform_get_monotonic_time_us();
   uint64_t checked = atomic_load(&g_background_checked_us);
-  if ((!checked || now - checked >= 250000) &&
+  // Keep non-responding terminals on an interval longer than libplatform's
+  // 500ms OSC 11 escape holdoff so bare ESC keys are never starved.
+  uint64_t query_interval_us =
+#if !defined(__EMSCRIPTEN__)
+      has_live_background ? 250000ULL : 1000000ULL;
+#else
+      250000ULL;
+#endif
+  if ((!checked || now - checked >= query_interval_us) &&
       !atomic_flag_test_and_set(&g_background_query)) {
 #if !defined(__EMSCRIPTEN__)
     if (keyboard && ui_controller_current_screen() != UI_SCREEN_MEDIA) {

@@ -102,6 +102,8 @@ void ui_controller_packet_end(void);
 ASCIICHAT_API void ui_controller_restore_terminal(void);
 /** Restore terminal output without acquiring controller/UI locks. */
 ASCIICHAT_API void ui_controller_restore_terminal_output(void);
+/** Return true if shutdown detected a blocked terminal output writer. */
+ASCIICHAT_API bool ui_controller_output_blocked(void);
 ASCIICHAT_API void ui_controller_redraw(void);
 
 /** Invalidate a media snapshot already queued for presentation. */

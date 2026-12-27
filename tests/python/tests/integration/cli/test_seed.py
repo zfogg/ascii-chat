@@ -56,6 +56,14 @@ def test_seed_controls_snapshot(binary, tmp_path, test_environment, effect):
     ],
 )
 def test_seed_is_binary_only(binary, test_environment, mode):
+    root_help = subprocess.run(
+        [str(binary), "--help"],
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert root_help.returncode == 0
+    assert b"--seed" in root_help.stdout
     correct = subprocess.run(
         [str(binary), "--seed", "界", mode, "--help"],
         env=test_environment,
@@ -63,7 +71,7 @@ def test_seed_is_binary_only(binary, test_environment, mode):
         timeout=30,
     )
     assert correct.returncode == 0
-    assert b"--seed" in correct.stdout
+    assert mode.encode() in correct.stdout
     misplaced = subprocess.run(
         [str(binary), mode, "--seed=example", "--help"],
         env=test_environment,

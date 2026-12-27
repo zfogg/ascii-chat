@@ -94,8 +94,9 @@ void setup_webrtc_e2e_tests(void) {
   platform_unlink(test_db_wal);
   platform_unlink(test_db_shm);
 
-  // Disable host identity check for tests
+  // Disable host identity check for tests and auto-confirm discovery prompts
   platform_setenv("ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK", "1");
+  platform_setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", "y;y;y");
   platform_setenv("ASCII_CHAT_AUDIO", "false");
 }
 
@@ -240,7 +241,8 @@ static bool extract_session_string(const char *log_line, char *session_string,
   // - "Join with: blue-mountain-tiger"
 
   const char *patterns[] = {
-      "Session String: ",                           // Server mode format
+      "Session created: ",                          // Discovery mode format
+      "Session String: ",                           // Legacy server format
       "Session ready! Share this with your peer: ", // Discovery mode format
       "Session string: ",
       "Session: ",
@@ -293,12 +295,24 @@ static bool extract_session_string(const char *log_line, char *session_string,
  */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("webrtc_discovery_e2e/full_connection_flow",
-          "[webrtc_discovery_e2e] [integration]") {
+struct WebRTCDiscoveryE2EFixture {
+  WebRTCDiscoveryE2EFixture() { setup_webrtc_e2e_tests(); }
+  ~WebRTCDiscoveryE2EFixture() { teardown_webrtc_e2e_tests(); }
+};
+
+TEST_CASE_METHOD(WebRTCDiscoveryE2EFixture,
+                 "webrtc_discovery_e2e/full_connection_flow",
+                 "[webrtc_discovery_e2e] [integration]") {
   const char *binary_path = test_get_binary_path();
   int acds_port = get_unique_test_port();
-  char port_str[16];
+  int acds_ws_port = get_unique_test_port();
+  int host_port = get_unique_test_port();
+  int guest_port = get_unique_test_port();
+  char port_str[16], ws_port_str[16], host_port_str[16], guest_port_str[16];
   snprintf(port_str, sizeof(port_str), "%d", acds_port);
+  snprintf(ws_port_str, sizeof(ws_port_str), "%d", acds_ws_port);
+  snprintf(host_port_str, sizeof(host_port_str), "%d", host_port);
+  snprintf(guest_port_str, sizeof(guest_port_str), "%d", guest_port);
 
   // Generate log file paths
   char acds_log[256], host_log[256], guest_log[256];
@@ -321,8 +335,11 @@ TEST_CASE("webrtc_discovery_e2e/full_connection_flow",
       "--log-level",
       "debug",
       "discovery-service",
+      "127.0.0.1",
       "--port",
       port_str,
+      "--websocket-port",
+      ws_port_str,
       "--database-password",
       "FixtureOnly!7ChaCha",
       "--database",
@@ -335,36 +352,49 @@ TEST_CASE("webrtc_discovery_e2e/full_connection_flow",
   REQUIRE(acds_process != NULL);
 
   // Wait for discovery service to be ready
-  bool acds_ready = wait_for_log_pattern(acds_log, "Listening on",
-                                         ACDS_STARTUP_TIMEOUT_MS, NULL, 0);
+  bool acds_ready =
+      wait_for_log_pattern(acds_log, "Server accepting connections",
+                           ACDS_STARTUP_TIMEOUT_MS, NULL, 0);
   REQUIRE(acds_ready);
 
   // ============================================================
-  // Step 2: Start host to create session
+  // Step 2: Start host in discovery mode to create session
   // ============================================================
 
   const char *host_argv[] = {
-      binary_path, "--no-check-update", "--log-level", "debug",
-      "server",        // Run as SERVER with --discovery flag
-      "0.0.0.0", "::", // Bind addresses
-      "--port", "27224",
-      "--discovery",           // Register with discovery service
-      "--discovery-expose-ip", // Allow IP exposure for testing
-      "--discovery-service", "localhost", "--discovery-service-port", port_str,
-      "--status-screen=false", // Disable UI for clean log parsing
-      // Server doesn't need video/audio source - clients provide media
-      // Server runs continuously until terminated
-      "--no-encrypt", // Simplify for testing
+      binary_path,
+      "--no-check-update",
+      "--log-level",
+      "debug",
+      "--test-pattern",
+      "--audio=false",
+      "--splash-screen=false",
+      "--discovery-service",
+      "127.0.0.1",
+      "--discovery-service-port",
+      port_str,
+      "--discovery-insecure",
+      "--port",
+      host_port_str,
+      "--webrtc-skip-stun",
+      "--webrtc-disable-turn",
+      "--width",
+      "40",
+      "--height",
+      "12",
+      "--color-mode",
+      "none",
+      "--strip-ansi",
       NULL};
 
   platform_process_t *host_process =
       spawn_process_with_log(binary_path, host_argv, "host", host_log);
   REQUIRE(host_process != NULL);
 
-  // Wait for session string in host logs (server mode uses "Session String:")
+  // Wait for session string in host logs (discovery mode logs "Session created:")
   char session_line[MAX_LOG_LINE_LENGTH] = {0};
   bool session_found =
-      wait_for_log_pattern(host_log, "Session String:", HOST_STARTUP_TIMEOUT_MS,
+      wait_for_log_pattern(host_log, "Session created:", HOST_STARTUP_TIMEOUT_MS,
                            session_line, sizeof(session_line));
   REQUIRE(session_found);
 
@@ -388,19 +418,23 @@ TEST_CASE("webrtc_discovery_e2e/full_connection_flow",
       "debug",
       session_string, // Discovery mode with session string
       "--discovery-service",
-      "localhost",
+      "127.0.0.1",
       "--discovery-service-port",
       port_str,
+      "--discovery-insecure",
       "--prefer-webrtc", // Force WebRTC instead of direct TCP
+      "--webrtc-skip-stun",
+      "--webrtc-disable-turn",
       "--port",
-      "27234", // Successor preparation needs a separate local listener.
+      guest_port_str, // Successor preparation needs a separate local listener.
       "--test-pattern", // Use test pattern instead of webcam
+      "--audio=false",
+      "--splash-screen=false",
       "--snapshot",
       "--snapshot-delay",
-      "10", // Keep alive for 10s to allow WebRTC connection
+      "5", // Keep alive for 5s to allow WebRTC connection
       "--volume",
       "0",
-      "--no-encrypt",
       NULL};
 
   platform_process_t *guest_process =

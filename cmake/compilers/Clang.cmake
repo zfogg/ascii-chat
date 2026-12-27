@@ -652,37 +652,55 @@ function(configure_clang_post_project)
       set(LLVM_RPATH_CXX "${LLVM_ROOT_PREFIX}/lib")
     endif()
 
-    if(LLVM_RPATH_UNWIND
-       AND NOT "${LLVM_RPATH_UNWIND}" IN_LIST CMAKE_BUILD_RPATH)
-      list(APPEND CMAKE_BUILD_RPATH "${LLVM_RPATH_UNWIND}")
-      set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
-          CACHE INTERNAL "Build RPATH" FORCE)
-      message(
-        STATUS
-          "${BoldGreen}Added${ColorReset} ${BoldBlue}LLVM unwind${ColorReset} to build rpath: ${BoldCyan}${LLVM_RPATH_UNWIND}${ColorReset}"
-      )
+    set(_asciichat_existing_rpath_flags
+        "${CMAKE_EXE_LINKER_FLAGS} ${CMAKE_SHARED_LINKER_FLAGS} $ENV{LDFLAGS}")
+
+    if(LLVM_RPATH_UNWIND)
+      string(FIND "${_asciichat_existing_rpath_flags}"
+             "-rpath,${LLVM_RPATH_UNWIND}" _unwind_rpath_comma)
+      string(FIND "${_asciichat_existing_rpath_flags}"
+             "-rpath ${LLVM_RPATH_UNWIND}" _unwind_rpath_space)
+      if(_unwind_rpath_comma EQUAL -1 AND _unwind_rpath_space EQUAL -1)
+        if(NOT "${LLVM_RPATH_UNWIND}" IN_LIST CMAKE_BUILD_RPATH)
+          list(APPEND CMAKE_BUILD_RPATH "${LLVM_RPATH_UNWIND}")
+          set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
+              CACHE INTERNAL "Build RPATH" FORCE)
+          message(
+            STATUS
+              "${BoldGreen}Added${ColorReset} ${BoldBlue}LLVM unwind${ColorReset} to build rpath: ${BoldCyan}${LLVM_RPATH_UNWIND}${ColorReset}"
+          )
+        endif()
+      elseif("${LLVM_RPATH_UNWIND}" IN_LIST CMAKE_BUILD_RPATH)
+        # Avoid duplicate LC_RPATH entries under ld64.mold when LDFLAGS already
+        # supplies this rpath (macOS dyld aborts on duplicate LC_RPATH).
+        list(REMOVE_ITEM CMAKE_BUILD_RPATH "${LLVM_RPATH_UNWIND}")
+        set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
+            CACHE INTERNAL "Build RPATH" FORCE)
+      endif()
     endif()
 
-    if(
-      LLVM_RPATH_CXX
-      AND
-      NOT
-      LLVM_RPATH_CXX
-      STREQUAL
-      LLVM_RPATH_UNWIND
-      AND
-      NOT
-      "${LLVM_RPATH_CXX}"
-      IN_LIST
-      CMAKE_BUILD_RPATH)
-      list(APPEND CMAKE_BUILD_RPATH "${LLVM_RPATH_CXX}")
-      set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
-          CACHE INTERNAL "Build RPATH" FORCE)
-      message(
-        STATUS
-          "${BoldGreen}Added${ColorReset} ${BoldBlue}LLVM c++${ColorReset} to build rpath: ${BoldCyan}${LLVM_RPATH_CXX}${ColorReset}"
-      )
+    if(LLVM_RPATH_CXX AND NOT LLVM_RPATH_CXX STREQUAL LLVM_RPATH_UNWIND)
+      string(FIND "${_asciichat_existing_rpath_flags}"
+             "-rpath,${LLVM_RPATH_CXX}" _cxx_rpath_comma)
+      string(FIND "${_asciichat_existing_rpath_flags}"
+             "-rpath ${LLVM_RPATH_CXX}" _cxx_rpath_space)
+      if(_cxx_rpath_comma EQUAL -1 AND _cxx_rpath_space EQUAL -1)
+        if(NOT "${LLVM_RPATH_CXX}" IN_LIST CMAKE_BUILD_RPATH)
+          list(APPEND CMAKE_BUILD_RPATH "${LLVM_RPATH_CXX}")
+          set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
+              CACHE INTERNAL "Build RPATH" FORCE)
+          message(
+            STATUS
+              "${BoldGreen}Added${ColorReset} ${BoldBlue}LLVM c++${ColorReset} to build rpath: ${BoldCyan}${LLVM_RPATH_CXX}${ColorReset}"
+          )
+        endif()
+      elseif("${LLVM_RPATH_CXX}" IN_LIST CMAKE_BUILD_RPATH)
+        list(REMOVE_ITEM CMAKE_BUILD_RPATH "${LLVM_RPATH_CXX}")
+        set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
+            CACHE INTERNAL "Build RPATH" FORCE)
+      endif()
     endif()
+    unset(_asciichat_existing_rpath_flags)
   endif()
 
   message(

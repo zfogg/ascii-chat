@@ -276,6 +276,8 @@ asciichat_error_t named_init(void) {
       platform_tls_key_create(&g_metadata_tls, metadata_cache_destroy) == 0;
   atomic_fetch_add(&g_metadata_revision, 1);
   lifecycle_init_commit(&g_named_registry.lifecycle);
+  NAMED_REGISTER_RWLOCK(&g_named_registry.entries_lock, "named_registry_lock",
+                        NULL);
   return ASCIICHAT_OK;
 }
 

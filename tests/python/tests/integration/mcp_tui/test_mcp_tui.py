@@ -6,6 +6,7 @@ import re
 import urllib.request
 from ascii_chat_tests.terminal import capture
 from ascii_chat_tests.process import free_port
+from ascii_chat_tests.toon import decode_toon
 
 
 pytestmark = [
@@ -70,11 +71,11 @@ def test_mcp_tui(binary, tmp_path, terminal_factory):
             data=json.dumps(rendered).encode(),
             headers={
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         with urllib.request.urlopen(request, timeout=10) as response:
-            assert not json.load(response)["result"]["isError"]
+            assert not decode_toon(response.read(), binary=binary)["result"]["isError"]
         term.write("=")
         term.expect(
             lambda text: "LIVE STATS" in text and re.search(r"mcp_renders\s+1", text),
@@ -107,11 +108,11 @@ def test_mcp_tui(binary, tmp_path, terminal_factory):
             data=json.dumps(request).encode(),
             headers={
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         with urllib.request.urlopen(req, timeout=5) as response:
-            assert json.load(response)["result"]["isError"], (
+            assert decode_toon(response.read(), binary=binary)["result"]["isError"], (
                 "Invalid request was accepted"
             )
         term.expect(

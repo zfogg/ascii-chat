@@ -246,6 +246,7 @@ void backpressure_test_slow_peer_does_not_block_healthy_peer(void) {
           (ACIP_ADMISSION_ACCEPTED));
   REQUIRE((acip_outbound_snapshot(slow, &stats) == ASCIICHAT_OK &&
            stats.dropped == 100));
+  atomic_store_u64(&backend->bytes, ACIP_OUTBOUND_BUDGET - 2 * 1024 * 1024);
   for (uint32_t stream = 1; stream < 100; ++stream)
     submit(slow, PACKET_TYPE_IMAGE_FRAME, stream, 100000, false);
   REQUIRE((acip_outbound_snapshot(slow, &stats)) == (ASCIICHAT_OK));
@@ -314,6 +315,8 @@ void backpressure_test_concurrent_streams_obey_budget_and_keep_control(void) {
   REQUIRE((stats.accepted == 1001 && stats.dropped >= 996));
   REQUIRE(stats.application_bytes + stats.backend_bytes <=
           ACIP_OUTBOUND_BUDGET);
+  atomic_store_u64(&((backend_t *)concurrent->impl_data)->bytes,
+                   ACIP_OUTBOUND_BUDGET - 1024 * 1024);
   REQUIRE((submit(concurrent, PACKET_TYPE_IMAGE_FRAME, 42, 3 * 1024 * 1024,
                   false)) == (ACIP_ADMISSION_CONGESTED));
   acip_transport_destroy(concurrent);

@@ -77,6 +77,7 @@ ASCIICHAT_API asciichat_error_t acip_security_rekey_seal(crypto_record_t *,
                                                          uint8_t **, size_t *);
 
 ASCIICHAT_API asciichat_error_t acip_security_activate(acip_transport_t *);
+ASCIICHAT_API bool acip_security_has_pending(const acip_transport_t *);
 ASCIICHAT_API asciichat_error_t acip_security_flush(acip_transport_t *);
 ASCIICHAT_API asciichat_error_t acip_security_request_rekey(acip_transport_t *);
 ASCIICHAT_API asciichat_error_t

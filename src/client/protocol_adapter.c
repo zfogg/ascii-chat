@@ -360,8 +360,13 @@ static asciichat_error_t client_connection_packet(network_connection_t *network,
                                                   size_t length, void *arg) {
   (void)network;
   client_connection_t *connection = arg;
+  // Remote error packets dispatched by session_protocol_dispatch still publish
+  // user-visible notifications; local transport EOF outside packet dispatch is
+  // handled by the reconnect UI.
+  bool previous = errno_notifications_suppress(false);
   asciichat_error_t result =
       session_protocol_dispatch(&connection->protocol, type, payload, length);
+  errno_notifications_suppress(previous);
   // A recorded rejection already closed the transport. Stop this receive loop
   // with its public reason instead of reading again and notifying a second EOF.
   return result != ASCIICHAT_OK
@@ -372,8 +377,10 @@ static void *data_reception_thread_func(void *arg) {
   client_connection_t *connection = arg;
   network_connection_callbacks_t callbacks = {.packet =
                                                   client_connection_packet};
+  bool previous = errno_notifications_suppress(true);
   asciichat_error_t result =
       network_connection_run(connection->network, &callbacks, connection);
+  errno_notifications_suppress(previous);
   uint64_t first_frame =
       atomic_load_u64(&connection->snapshot_first_frame_time_ns);
   if (GET_OPTION(snapshot_mode) && first_frame &&

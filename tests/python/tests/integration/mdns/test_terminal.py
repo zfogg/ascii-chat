@@ -349,7 +349,7 @@ def test_mdns_terminal(binary, tmp_path, monkeypatch):
             )
             term.write("\r")
             term.pump(0.2)
-            term.resize(24, 110)
+            term.resize(30, 110)
             text = term.expect(
                 lambda text: "> [2]" in text, "Covered Enter selected a server"
             )
@@ -384,7 +384,11 @@ def test_mdns_terminal(binary, tmp_path, monkeypatch):
             text = term.expect(
                 lambda text: (
                     selected_host in text
-                    and ("Connecting to" in text or "Failed to connect to" in text)
+                    and (
+                        "Connecting to" in text
+                        or "Reconnecting to" in text
+                        or "Failed to connect to" in text
+                    )
                     and "LAN servers" not in text
                 ),
                 "Reconnect UI lost the selected address",

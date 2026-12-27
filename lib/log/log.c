@@ -34,6 +34,7 @@
 #include <fcntl.h>
 #include <libplatform/compiler.h>
 #include <libplatform/debug/memory.h>
+#include <libplatform/debug/sync.h>
 #include <libplatform/lifecycle.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
@@ -645,10 +646,56 @@ static void rotate_log_locked(void) {
 
 static session_log_buffer_t *g_history;
 
+static void log_debug_sync_line(const char *line, void *user_data) {
+  (void)user_data;
+  if (line)
+    log_info("%s", line);
+}
+
+#ifdef DEBUG_MEMORY
+static void log_debug_memory_report_writer(const char *text, size_t length,
+                                           void *user_data) {
+  (void)user_data;
+  if (!text || length == 0)
+    return;
+  SAFE_IGNORE_PRINTF_RESULT(ui_controller_write(STDERR_FILENO, text, length));
+  char *stripped = ansi_strip_escapes(text, length);
+  if (stripped) {
+    log_file_msg("%s", stripped);
+    free(stripped);
+  }
+}
+#endif
+
 session_log_buffer_t *log_get_history_buffer(void) { return g_history; }
+
+static const char *log_backtrace_colorize(backtrace_color_t color,
+                                          const char *text) {
+  switch (color) {
+  case BACKTRACE_COLOR_DEV:
+    return colored_string(LOG_COLOR_DEV, text);
+  case BACKTRACE_COLOR_DEBUG:
+    return colored_string(LOG_COLOR_DEBUG, text);
+  case BACKTRACE_COLOR_ERROR:
+    return colored_string(LOG_COLOR_ERROR, text);
+  case BACKTRACE_COLOR_FATAL:
+    return colored_string(LOG_COLOR_FATAL, text);
+  case BACKTRACE_COLOR_GREY:
+    return colored_string(LOG_COLOR_GREY, text);
+  case BACKTRACE_COLOR_RESET:
+  default:
+    return colored_string(LOG_COLOR_RESET, text);
+  }
+}
 
 void log_init(const char *filename, log_level_t level, bool force_stderr,
               bool use_mmap) {
+  debug_sync_set_line_writer(log_debug_sync_line, NULL);
+  backtrace_set_color_fn(log_backtrace_colorize);
+#ifdef DEBUG_MEMORY
+  debug_memory_set_owned_source_dirs(ASCIICHAT_OWNED_SOURCE_DIRS);
+  debug_memory_set_report_writer(log_debug_memory_report_writer, NULL);
+#endif
 
   if (!g_history)
     g_history = session_log_buffer_create();

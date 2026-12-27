@@ -36,7 +36,7 @@ def test_transport_backpressure(backpressure_probe, tmp_path, request):
         "binary_sha256": hashlib.sha256(args.binary.read_bytes()).hexdigest(),
         "scenarios": [],
     }
-    source_root = Path(__file__).resolve().parents[4]
+    source_root = Path(__file__).resolve().parents[5]
     try:
         summary["source_sha"] = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],

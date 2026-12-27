@@ -83,6 +83,24 @@ typedef unsigned long long uint64_t;
 #define NONSTRING /* nothing */
 #endif
 
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+
+/**
+ * @def ASCIICHAT_PLATFORM_IOS
+ * @brief Evaluates to 1 on iOS (device and simulator) and 0 on all other platforms.
+ *
+ * Unlike `PLATFORM_IOS` (which Apple's `<mach-o/loader.h>` defines to 2 on
+ * macOS and `libplatform/compiler.h` defines to 0 on non-iOS hosts),
+ * `ASCIICHAT_PLATFORM_IOS` is unambiguous and safe to use with `#if`.
+ */
+#if defined(__APPLE__) && defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+#define ASCIICHAT_PLATFORM_IOS 1
+#else
+#define ASCIICHAT_PLATFORM_IOS 0
+#endif
+
 /* ============================================================================
  * Include organized sub-headers for specific domains
  * ============================================================================

@@ -128,7 +128,7 @@ def exercise(term, name, artifacts):
     title_row = next(
         i for i, row in enumerate(help_rows) if "Log Viewer Keyboard Controls" in row
     )
-    first_binding = next(i for i, row in enumerate(help_rows) if "newer line" in row)
+    first_binding = next(i for i, row in enumerate(help_rows) if "newer log" in row)
     assert first_binding == title_row + 2, "Log help needs a blank row below its header"
     capture(term, artifacts / f"session-log-help-{name}.png")
     term.write("?")

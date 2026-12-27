@@ -357,6 +357,9 @@ function(asciichat_configure_linker_order)
           STRING
           "Musl linker preference (wild -> mold -> lld -> ld; never gold)" FORCE
     )
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(CMAKE_UTILS_LINKER_ORDER "SYSTEM;LD"
+        CACHE STRING "iOS linker preference (Apple ld)" FORCE)
   elseif(_is_apple)
     set(CMAKE_UTILS_LINKER_ORDER "MOLD;LLVM;SYSTEM;LD"
         CACHE STRING "macOS linker preference (mold -> lld -> ld)" FORCE)

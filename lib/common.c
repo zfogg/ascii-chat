@@ -166,6 +166,13 @@ static asciichat_error_t shared_init(const char *log_file, bool is_client,
     // to AFTER log_init()
 
 #ifndef NDEBUG
+    static const platform_mutex_stack_callbacks_t mutex_stack_callbacks = {
+        .push_pending = mutex_stack_push_pending,
+        .push_locked = mutex_stack_push_locked,
+        .mark_locked = mutex_stack_mark_locked,
+        .pop = mutex_stack_pop,
+    };
+    platform_mutex_stack_set_callbacks(&mutex_stack_callbacks);
     if (named_init() != ASCIICHAT_OK) {
       return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize named.");
     }
@@ -283,6 +290,7 @@ void asciichat_shared_destroy(void) {
     stats_runtime_stop();
     ui_controller_shutdown();
     ui_controller_restore_terminal_output();
+    ui_error_popup_flush();
     return;
   }
 
@@ -294,13 +302,16 @@ void asciichat_shared_destroy(void) {
   stats_runtime_stop();
   ui_controller_shutdown();
   ui_input_shutdown();
-  keyboard_destroy();
+  if (!ui_controller_output_blocked())
+    keyboard_destroy();
   symbol_cache_destroy();
   // A signal-driven exit has already stopped all application workers. Do not
   // enter the late atexit cleanup graph, whose debug-registry locks can be
   // held by the console runtime; the OS reclaims process-owned resources.
-  if (shutdown_is_requested())
+  if (shutdown_is_requested()) {
+    ui_error_popup_flush();
     return;
+  }
 
   // Cleanup in reverse order of initialization (LIFO)
   // This ensures dependencies are properly handled
@@ -370,6 +381,7 @@ void asciichat_shared_destroy(void) {
 
   // 13. Mutex stack cleanup - must be before memory report so stacks are freed
 #ifndef NDEBUG
+  platform_mutex_stack_set_callbacks(NULL);
   mutex_stack_cleanup();
   // Final cleanup: free the main thread's debug allocations
   debug_sync_final_cleanup();

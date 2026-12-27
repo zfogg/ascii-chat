@@ -134,6 +134,9 @@ asciichat_error_t tls_validate_credentials(const char *certificate,
                                            const char *ca_source) {
   if (!certificate && !key && !ca_source)
     return ASCIICHAT_OK;
+  if (!!certificate != !!key)
+    return SET_ERRNO(ERROR_CONFIG,
+                     "--tls-cert and --tls-key must both be provided");
   SSL_CTX *context = SSL_CTX_new(TLS_method());
   if (!context)
     return SET_ERRNO(ERROR_CRYPTO, "Cannot initialize TLS validation");

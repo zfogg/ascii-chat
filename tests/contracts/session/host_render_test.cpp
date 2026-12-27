@@ -687,6 +687,7 @@ TEST_CASE("host_render/ascii_only_display", "[host_render] [contract]") {
 }
 
 TEST_CASE("host_render/mirror_output_validation", "[host_render] [contract]") {
+  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("width", 40)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("height", 12)) == (ASCIICHAT_OK));
   options_edit_t edits[] = {
@@ -735,6 +736,8 @@ TEST_CASE("host_render/mirror_output_validation", "[host_render] [contract]") {
           (ASCIICHAT_OK));
   session_display_release_ascii(display, recovered);
   session_display_destroy(display);
+  REQUIRE((options_set_int("renderer", ASCII_RENDERER_LUMINANCE)) ==
+          (ASCIICHAT_OK));
   config.custom_palette = "界é";
   edits[1].value.string = config.custom_palette;
   REQUIRE((options_apply_patch(&patch, NULL)) == (ASCIICHAT_OK));
@@ -872,6 +875,7 @@ TEST_CASE("host_render/"
 TEST_CASE("host_render/"
           "native_display_backend_renders_borrowed_source_and_can_be_detached",
           "[host_render] [contract]") {
+  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("width", 40)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("height", 12)) == (ASCIICHAT_OK));
   FILE *output = platform_tmpfile();

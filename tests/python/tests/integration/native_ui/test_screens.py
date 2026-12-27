@@ -41,6 +41,7 @@ def test_native_ui_screen(
         "USERPROFILE": config,
         "APPDATA": config,
         "XDG_CONFIG_HOME": config,
+        "ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK": "0",
     }
     term = terminal_factory(
         [str(ui_native_probe), kind, str(root / (kind + ".log"))],

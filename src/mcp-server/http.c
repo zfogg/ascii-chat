@@ -116,7 +116,14 @@ static void shared_http_request(http_request_t *request,
     int n = safe_snprintf(path, sizeof(path), "%s/%s", s->policy.downloads_dir,
                           name);
     if (n < 0 || (size_t)n >= sizeof(path) ||
-        !mcp_download_name(name, &expires) || expires <= (int64_t)time(NULL)) {
+        !mcp_download_name(name, &expires)) {
+      shared_http_finish(response, 404);
+      return;
+    }
+    if (expires <= (int64_t)time(NULL)) {
+      uv_fs_t unlink_req = {0};
+      (void)uv_fs_unlink(NULL, &unlink_req, path, NULL);
+      uv_fs_req_cleanup(&unlink_req);
       shared_http_finish(response, 404);
       return;
     }
@@ -316,13 +323,43 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
     if (err != ASCIICHAT_OK)
       LOG_ERRNO_IF_SET("MCP port forwarding unavailable");
   }
+  bool ui = GET_OPTION(status_screen) && terminal_is_interactive();
+  if (ui)
+    ui_status_log_init();
+  ui_status_t status = {.port = (uint16_t)s->policy.port,
+                        .start_time = time(NULL),
+                        .mode_name = "MCP Server",
+                        .detail = "/mcp · media rendering"};
+  status.ipv4_bound = s->policy.address[0] != '\0';
+  status.ipv6_bound = s->policy.address6[0] != '\0';
+  if (status.ipv4_bound)
+    SAFE_SNPRINTF(status.ipv4_address, sizeof(status.ipv4_address), "%s:%d",
+                  s->policy.address, s->policy.port);
+  if (status.ipv6_bound)
+    SAFE_SNPRINTF(status.ipv6_address, sizeof(status.ipv6_address), "[%s]:%d",
+                  s->policy.address6, s->policy.port);
+  int64_t last_prune = 0;
   while (!atomic_load_bool(&s->stopping) && !APP_CALLBACK_BOOL(should_exit)) {
     uv_sleep(16);
+    int64_t now = (int64_t)time(NULL);
+    if (s->policy.restricted && (last_prune == 0 || now - last_prune >= 1)) {
+      mcp_download_prune(s->policy.downloads_dir, now);
+      last_prune = now;
+    }
     mcp_jobs_reap(s, false);
     if (mapping && time_get_ns() >= mapping->refresh_at_ns) {
       asciichat_error_t err = nat_upnp_refresh(mapping);
       if (err != ASCIICHAT_OK)
         LOG_ERRNO_IF_SET("MCP mapping renewal failed");
+    }
+    if (ui) {
+      status.connected_count = 0;
+      for (unsigned i = 0; i < s->policy.max_jobs; ++i)
+        if (s->jobs[i].renderer_job.started &&
+            !atomic_load_bool(&s->jobs[i].renderer_job.done))
+          ++status.connected_count;
+      if (!ui_status_display_interactive(&status))
+        atomic_store_bool(&s->stopping, true);
     }
   }
   for (unsigned i = 0; i < s->policy.max_jobs; ++i)
@@ -330,6 +367,10 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
       http_renderer_job_cancel(&s->jobs[i].renderer_job);
   http_server_stop(s->shared_http);
   http_server_destroy(&s->shared_http);
+  if (ui) {
+    ui_controller_remove(UI_SCREEN_STATUS);
+    ui_status_log_destroy();
+  }
   nat_upnp_close(&mapping);
   mcp_jobs_reap(s, true);
   return ASCIICHAT_OK;

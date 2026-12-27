@@ -511,6 +511,11 @@ void ui_notice_frame_presented(const void *data) {
     atomic_store(&notice->presented_page, notice->rendered_page);
 }
 
+bool ui_notice_is_first_use(const void *data) {
+  const notice_snapshot_t *notice = data;
+  return notice && notice->marker_offset != 0;
+}
+
 ui_notice_key_result_t ui_notice_first_use_key(const void *data, int key) {
   notice_snapshot_t *notice = (notice_snapshot_t *)data;
   if (!notice || !notice->marker_offset)

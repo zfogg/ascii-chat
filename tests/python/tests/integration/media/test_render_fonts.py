@@ -18,6 +18,8 @@ def render(binary, tmp_path, test_environment):
         log = tmp_path / "render-font.log"
         result = run_cli(
             binary,
+            "--log-file",
+            str(log),
             "mirror",
             "--test-pattern",
             "--snapshot",
@@ -31,8 +33,6 @@ def render(binary, tmp_path, test_environment):
             str(font),
             "--render-file",
             str(output),
-            "--log-file",
-            str(log),
             capture_output=True,
             timeout=45,
             cwd=tmp_path,

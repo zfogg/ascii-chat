@@ -48,6 +48,7 @@ asciichat_error_t ui_notice_present_first_use(const char *title,
 /** Record which first-use page reached the terminal after a successful frame.
  */
 void ui_notice_frame_presented(const void *snapshot);
+bool ui_notice_is_first_use(const void *snapshot);
 typedef enum {
   UI_NOTICE_KEY_ORDINARY,
   UI_NOTICE_KEY_HANDLED,
@@ -81,9 +82,10 @@ static inline bool ui_notice_confirm_kind(ui_prompt_kind_t kind,
   return ui_notice_confirm(severity, text, timeout_seconds);
 }
 #else
-bool ui_notice_confirm_kind(ui_prompt_kind_t kind,
-                            ui_notice_severity_t severity, const char *text,
-                            unsigned timeout_seconds);
+ASCIICHAT_API bool ui_notice_confirm_kind(ui_prompt_kind_t kind,
+                                          ui_notice_severity_t severity,
+                                          const char *text,
+                                          unsigned timeout_seconds);
 #endif
 ASCIICHAT_API ui_prompt_kind_t ui_notice_prompt_kind(void);
 ui_notice_severity_t ui_notice_prompt_severity(void);

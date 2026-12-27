@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import socket
+import sys
 import tempfile
 from itertools import count
 
@@ -22,6 +23,7 @@ def prepare_test_command(command):
     # Preserve deliberately incomplete option-validation cases.  Appending the
     # test log flags would otherwise supply a following token to --log-level
     # and change the parser path under test into a different invocation.
+    requested_log = _requested_log(command)
     if (
         any(value == "--log-level" for value in command)
         or any(value == "--log-file" for value in command)
@@ -31,6 +33,16 @@ def prepare_test_command(command):
             for value in command
         )
     ):
+        if (
+            requested_log
+            and requested_log.parent.exists()
+            and os.environ.get("PYTEST_CURRENT_TEST")
+            and is_test_binary(command)
+        ):
+            test_id = os.environ["PYTEST_CURRENT_TEST"].split(" ", 1)[0]
+            logs = _CLI_LOGS.setdefault(test_id, [])
+            if requested_log not in logs:
+                logs.append(requested_log)
         return command
     if (
         "--no-check-update" in command
@@ -87,7 +99,11 @@ def prepare_test_command(command):
             filtered.append(value)
         command = filtered
         flags = ["--no-check-update", "--log-level=debug", "--log-file", str(log)]
-        if effective_mode in {"client", "mirror", "discovery"}:
+        has_splash = any(
+            value == "--splash-screen" or value.startswith("--splash-screen=")
+            for value in command
+        )
+        if effective_mode in {"client", "mirror", "discovery"} and not has_splash:
             flags.insert(1, "--splash-screen=false")
         mode_index = next(
             (index for index, value in enumerate(command[1:], 1) if value in _MODES), 1
@@ -176,17 +192,37 @@ def native_test_environment(directory, environment=None):
     """Return an environment isolated from the developer's ascii-chat state."""
     env = dict(os.environ if environment is None else environment)
     root = str(directory)
-    env.update(
-        HOME=root,
-        USERPROFILE=root,
-        APPDATA=root,
-        LOCALAPPDATA=root,
-        XDG_CONFIG_HOME=root,
-        XDG_DATA_HOME=root,
-        XDG_CACHE_HOME=root,
-        ASCII_CHAT_TEST_HOME=root,
-        ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK="1",
-    )
+    defaults = {
+        "HOME": root,
+        "USERPROFILE": root,
+        "APPDATA": root,
+        "LOCALAPPDATA": root,
+        "XDG_CONFIG_HOME": root,
+        "XDG_DATA_HOME": root,
+        "XDG_CACHE_HOME": root,
+        "ASCII_CHAT_TEST_HOME": root,
+    }
+    if environment is None:
+        env.update(defaults)
+    else:
+        for key, value in defaults.items():
+            if key not in environment or environment.get(key) == os.environ.get(key):
+                env[key] = value
+    env.setdefault("ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK", "1")
+    if sys.platform == "darwin":
+        asan_runtime = env.get("ASCIICHAT_ASAN_RUNTIME_LIBRARY") or os.environ.get(
+            "ASCIICHAT_ASAN_RUNTIME_LIBRARY"
+        )
+        if asan_runtime and Path(asan_runtime).is_file():
+            env.setdefault("DYLD_INSERT_LIBRARIES", asan_runtime)
+            env.setdefault("PYTHONMALLOC", "malloc")
+            env.setdefault("ASAN_OPTIONS", "detect_leaks=0")
+        llvm_cxx_dir = "/usr/local/opt/llvm/lib/c++"
+        if Path(llvm_cxx_dir).is_dir():
+            existing = env.get("DYLD_FALLBACK_LIBRARY_PATH", "")
+            parts = [part for part in existing.split(":") if part]
+            if llvm_cxx_dir not in parts:
+                env["DYLD_FALLBACK_LIBRARY_PATH"] = ":".join([llvm_cxx_dir, *parts])
     return env
 
 

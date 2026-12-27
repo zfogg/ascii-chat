@@ -30,8 +30,19 @@ from ascii_chat_tests.pipeline_ctypes import Config, Flags
 
 library = Path(sys.argv[1]).resolve()
 if len(sys.argv) == 2:
+    child_env = os.environ.copy()
+    if sys.platform == "darwin":
+        asan_runtime = child_env.get("ASCIICHAT_ASAN_RUNTIME_LIBRARY")
+        if asan_runtime and Path(asan_runtime).is_file():
+            child_env.setdefault("DYLD_INSERT_LIBRARIES", asan_runtime)
+            child_env.setdefault("PYTHONMALLOC", "malloc")
+            child_env.setdefault("ASAN_OPTIONS", "detect_leaks=0")
     for case in ("microphone", "test", "disabled"):
-        subprocess.run([sys.executable, __file__, str(library), case], check=True)
+        subprocess.run(
+            [sys.executable, __file__, str(library), case],
+            check=True,
+            env=child_env,
+        )
     print(
         "PASS: microphone default, mixer default off, test bypass, microphone opt-out"
     )

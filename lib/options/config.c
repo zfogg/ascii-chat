@@ -353,8 +353,20 @@ static bool config_validate_value(const flags_context_t *context,
                                   const flags_option_spec_t *option,
                                   void *user_data, char *error,
                                   size_t error_size) {
-  (void)user_data;
   const registry_entry_t *entry = option->user_data;
+  if (entry->validate_fn && user_data) {
+    const asciichat_errno_scope_t scope = errno_checkpoint();
+    if (!entry->validate_fn(user_data)) {
+      asciichat_error_context_t err_ctx;
+      if (errno_peek_since(scope, &err_ctx) && err_ctx.context_message[0])
+        safe_snprintf(error, error_size, "%s", err_ctx.context_message);
+      else
+        safe_snprintf(error, error_size, "invalid value for '%s'",
+                      option->config_key);
+      errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
+      return false;
+    }
+  }
   if (entry->type != OPTION_TYPE_INT)
     return true;
   const bool dimension = entry->offset == offsetof(options_t, width) ||
@@ -420,7 +432,7 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   char validation_error[OPTIONS_BUFF_SIZE] = {0};
   if (loaded && strict)
     loaded =
-        flags_validate_explicit(context, config_validate_value, NULL,
+        flags_validate_explicit(context, config_validate_value, opts,
                                 validation_error, sizeof(validation_error));
   if (!opts->mcp_transport[0])
     SAFE_STRNCPY(opts->mcp_transport, previous_transport,

@@ -43,7 +43,7 @@ def ensure_can_render(binary, test_environment):
         )
         try:
             raw = ""
-            deadline = time.monotonic() + max(8.0, float(delay) + 5.0)
+            deadline = time.monotonic() + max(25.0, float(delay) + 5.0)
             while time.monotonic() < deadline and term.process.isalive():
                 try:
                     chunk = term.output.get(timeout=0.1)

@@ -45,6 +45,7 @@ typedef struct crypto_session {
   crypto_rekey_session_t rotation;
   crypto_session_message_t messages[CRYPTO_SESSION_MESSAGES];
   size_t head, count;
+  atomic_t pending_control;
   asciichat_error_t failure;
 } crypto_session_t;
 

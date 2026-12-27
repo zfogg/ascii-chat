@@ -72,7 +72,8 @@ extern "C" {
  * Entropy: 2500 adjectives * 5000 nouns * 5000 nouns = 62.5 billion
  * combinations
  */
-asciichat_error_t acds_string_generate(char *output, size_t output_size);
+ASCIICHAT_API asciichat_error_t acds_string_generate(char *output,
+                                                     size_t output_size);
 
 /**
  * @brief Initialize session string system with cached word validation

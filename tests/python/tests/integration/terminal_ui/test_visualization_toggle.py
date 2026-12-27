@@ -1,6 +1,7 @@
 """Regression coverage for the real FFT-to-webcam terminal transition."""
 
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -9,7 +10,14 @@ import pytest
 from ascii_chat_tests.terminal import CaptureScreen, CaptureStream, Terminal
 
 
-pytestmark = [pytest.mark.integration, pytest.mark.terminal]
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.terminal,
+    pytest.mark.skipif(
+        sys.platform != "win32",
+        reason="Requires Windows Media Foundation secondary webcam fixture",
+    ),
+]
 ROOT = Path(__file__).resolve().parents[5]
 
 FRAME_END = "\x1b[?2026l"

@@ -151,9 +151,9 @@ static void sync_copy_row(uintptr_t key, uint64_t generation, const char *name,
       continue;
     if (((!strncmp(p, "lib", 3) || !strncmp(p, "src", 3)) &&
          (p[3] == '/' || p[3] == '\\')) ||
+        (!strncmp(p, "tests", 5) && (p[5] == '/' || p[5] == '\\')) ||
         (!strncmp(p, "include", 7) && (p[7] == '/' || p[7] == '\\'))) {
       source = p;
-      break;
     }
   }
   snprintf(r->file, sizeof(r->file), "%s", source);

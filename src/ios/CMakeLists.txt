@@ -64,6 +64,10 @@ add_executable(ascii-chat-ios-app
     ${CMAKE_SOURCE_DIR}/lib/platform/ios/render_bridge.c
     ${CMAKE_SOURCE_DIR}/lib/platform/ios/stdin_bridge.c
     ${IOS_APP_SRCS}
+    ${CMAKE_SOURCE_DIR}/src/captions.c
+    ${CMAKE_SOURCE_DIR}/src/caption_model.c
+    ${CMAKE_SOURCE_DIR}/src/caption_export.c
+    ${CMAKE_SOURCE_DIR}/lib/audio/captions/whisper.c
     main.c
     "${IOS_CA_CERTIFICATE_RESOURCE}"
     AppIcon.png
@@ -72,6 +76,9 @@ add_executable(ascii-chat-ios-app
 set_source_files_properties("${IOS_CA_CERTIFICATE_RESOURCE}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 set_source_files_properties(AppIcon.png PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 set_source_files_properties(LaunchScreen.storyboard PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+asciichat_use_packet_dispatch(ascii-chat-ios-app)
 
 target_include_directories(ascii-chat-ios-app PRIVATE
     ${CMAKE_SOURCE_DIR}/src
@@ -88,9 +95,21 @@ target_compile_options(ascii-chat-ios-app PRIVATE
     "$<$<COMPILE_LANGUAGE:Swift>:-parse-as-library>"
 )
 
+if(NOT TARGET whisper)
+    if(whisper_DIR)
+        find_package(whisper 1.9.6 CONFIG REQUIRED)
+    else()
+        include("${PROJECT_SOURCE_DIR}/cmake/deps/Whisper.cmake")
+        asciichat_add_bundled_whisper()
+    endif()
+endif()
+
 target_link_libraries(ascii-chat-ios-app PRIVATE
     ascii-chat-static-lib
     core-dependencies
+    whisper
+    utf8proc
+    libuv
     ${FFMPEG_LIBRARIES}
     ${UTF8PROC_LIBRARIES}
     ${FFTW_LIBRARIES}

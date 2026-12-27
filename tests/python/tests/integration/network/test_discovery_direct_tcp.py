@@ -1,5 +1,6 @@
 """Join a WebRTC-advertised host over authenticated TCP."""
 
+import base64
 import pytest
 from ascii_chat_tests.discovery_database import discovery_rows
 from ascii_chat_tests.patterns import require_match
@@ -20,6 +21,9 @@ def test_discovery_direct_tcp(binary, tmp_path):
             "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
         )
     )
+    public_key = directory / "acds-test-key.pub"
+    blob = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + identity.read_bytes()[-32:]
+    public_key.write_bytes(b"ssh-ed25519 " + base64.b64encode(blob) + b"\n")
     acds_port, acds_ws, tcp_port, client_port = [free_port() for _ in range(4)]
     database = directory / "acds.db"
     # This route/media fixture authenticates the password. Identity/TOFU
@@ -53,6 +57,8 @@ def test_discovery_direct_tcp(binary, tmp_path):
         )
         acds.wait_for("Server accepting connections")
         discovery = [
+            "--discovery-service-key",
+            str(public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",

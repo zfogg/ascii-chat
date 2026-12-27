@@ -157,11 +157,19 @@ static struct {
   platform_thread_t monitor_thread; // monitor thread handle
   uint64_t start_time_ns; // when splash was started (for minimum display time)
   atomic_t intro_done_time_ns; // when splash_intro_done() was called
+  int output_fd;          // duplicated terminal fd captured before LOG_IO redirects stdio
+  bool interactive;       // terminal_is_interactive() captured before LOG_IO
+  bool use_colors;        // color support captured before LOG_IO
+  bool stdout_tty;        // terminal_is_stdout_tty() captured before LOG_IO
 } g_splash_state = {.is_running = {0},
                     .should_stop = {0},
                     .thread_created = {0},
                     .start_time_ns = 0,
-                    .intro_done_time_ns = {0}};
+                    .intro_done_time_ns = {0},
+                    .output_fd = -1,
+                    .interactive = false,
+                    .use_colors = false,
+                    .stdout_tty = false};
 
 // ============================================================================
 // Header Rendering (callback for terminal_screen)
@@ -319,9 +327,12 @@ static bool splash_header_ctx_equal(const splash_header_ctx_t *a,
 
 static void *splash_monitor_thread(void *arg) {
   (void)arg;
-  bool keyboard_enabled = terminal_is_interactive();
-  bool use_colors =
-      terminal_should_color_output(STDOUT_FILENO, options_terminal_settings());
+  bool keyboard_enabled = g_splash_state.interactive;
+  bool use_colors = g_splash_state.use_colors;
+  int output_fd = g_splash_state.output_fd >= 0
+                      ? g_splash_state.output_fd
+                      : (platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO
+                                                        : STDERR_FILENO);
   splash_header_ctx_t previous = {0};
   bool published = false;
   while (!atomic_load_bool(&g_splash_state.should_stop) &&
@@ -381,7 +392,7 @@ static void *splash_monitor_thread(void *arg) {
     mutex_unlock(&g_update_notification_mutex);
     build_connection_target(view.connection_target,
                             sizeof(view.connection_target));
-    bool should_render = terminal_is_interactive() ||
+    bool should_render = g_splash_state.interactive ||
                          flags_explicit_state_was_set("splash-screen");
     // Only publish model changes. The presentation runtime owns the animation
     // clock while this monitor handles startup and input.
@@ -389,8 +400,7 @@ static void *splash_monitor_thread(void *arg) {
         (!published || !splash_header_ctx_equal(&view, &previous))) {
       terminal_screen_config_t config = {
           .screen = UI_SCREEN_SPLASH,
-          .output_fd =
-              platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO,
+          .output_fd = output_fd,
           .user_data_size = sizeof(view),
           .minimum_cols = view.discovery.enabled ? 2 : 52,
           .fixed_header_lines = view.discovery.enabled
@@ -419,11 +429,15 @@ static void *splash_monitor_thread(void *arg) {
   bool retain_for_media =
       GET_OPTION(detected_mode) == MODE_MIRROR && media_url && media_url[0] &&
       atomic_load_u64(&g_splash_state.intro_done_time_ns) != 0 &&
-      terminal_is_stdout_tty() && !binary_stdout &&
+      g_splash_state.stdout_tty && !binary_stdout &&
       !GET_OPTION(snapshot_mode) && !shutdown_is_requested();
   if (!retain_for_media)
     ui_controller_remove(UI_SCREEN_SPLASH);
   ui_controller_remove(UI_SCREEN_HELP);
+  if (g_splash_state.output_fd >= 0) {
+    platform_close(g_splash_state.output_fd);
+    g_splash_state.output_fd = -1;
+  }
   atomic_store_bool(&g_splash_state.is_running, false);
   return NULL;
 }
@@ -445,12 +459,20 @@ int splash_intro_start(session_display_ctx_t *ctx) {
   if (atomic_load_bool(&g_splash_state.thread_created))
     return 0;
 
-  // Redirect splash screen to stderr when stdout is piped (not a TTY).
-  // This keeps stdout clean for frame data while splash goes to stderr.
-  // Uses platform_isatty() so non-desktop platforms (iOS, WASM) can override.
-  if (!platform_isatty(STDOUT_FILENO)) {
+  // Capture the real terminal descriptor and TTY properties synchronously
+  // before returning, because subsequent startup steps (such as LOG_IO around
+  // yt-dlp extraction) temporarily redirect STDOUT_FILENO and STDERR_FILENO.
+  bool stdout_tty = platform_isatty(STDOUT_FILENO) != 0;
+  int source_fd = stdout_tty ? STDOUT_FILENO : STDERR_FILENO;
+  if (!stdout_tty) {
     terminal_screen_set_output_fd(STDERR_FILENO);
   }
+  int dup_fd = platform_dup(source_fd);
+  g_splash_state.output_fd = dup_fd;
+  g_splash_state.interactive = terminal_is_interactive();
+  g_splash_state.use_colors =
+      terminal_should_color_output(source_fd, options_terminal_settings());
+  g_splash_state.stdout_tty = terminal_is_stdout_tty();
 
   // Initialize log buffer (same pattern as server_status)
   splash_log_init();
@@ -467,6 +489,10 @@ int splash_intro_start(session_display_ctx_t *ctx) {
   // Start monitor thread (only create once)
   bool expected_false = false;
   if (!atomic_cas_bool(&g_splash_state.thread_created, &expected_false, true)) {
+    if (g_splash_state.output_fd >= 0) {
+      platform_close(g_splash_state.output_fd);
+      g_splash_state.output_fd = -1;
+    }
     return 0;
   }
 
@@ -475,6 +501,10 @@ int splash_intro_start(session_display_ctx_t *ctx) {
                              splash_monitor_thread, NULL);
   if (err != ASCIICHAT_OK) {
     log_warn("Failed to create splash monitor thread: error=%d", err);
+    if (g_splash_state.output_fd >= 0) {
+      platform_close(g_splash_state.output_fd);
+      g_splash_state.output_fd = -1;
+    }
     atomic_store_bool(&g_splash_state.thread_created, false);
     atomic_store_bool(&g_splash_state.is_running, false);
     return 0;

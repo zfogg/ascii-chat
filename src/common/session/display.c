@@ -490,9 +490,12 @@ void session_display_destroy(session_display_ctx_t *ctx) {
   ui_controller_remove(UI_SCREEN_MEDIA);
 
   // Cleanup ASCII rendering if we had a TTY
-  // Don't reset terminal in snapshot mode to preserve the rendered output
+  // Don't reset terminal in snapshot mode to preserve the rendered output,
+  // and during shutdown defer terminal restoration to ui_controller so a
+  // blocked terminal writer cannot hang teardown in tcsetattr(TCSADRAIN).
   if (ctx->has_tty && ctx->tty_info.fd >= 0) {
-    ascii_write_destroy(ctx->tty_info.fd, !ctx->snapshot_mode);
+    ascii_write_destroy(ctx->tty_info.fd,
+                        !ctx->snapshot_mode && !shutdown_is_requested());
   }
 
   // Close the controlling terminal if we opened it
@@ -1303,8 +1306,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   // `terminal_is_interactive()` also depends on stdin, which is commonly false
   // for scripted snapshot invocations even though the PTY can display output.
   bool use_tty_control =
-      ctx->has_tty || (ctx->snapshot_mode && ctx->tty_info.fd >= 0 &&
-                       platform_isatty(ctx->tty_info.fd));
+      ctx->has_tty || (ctx->snapshot_mode && platform_isatty(STDOUT_FILENO));
 
   uint64_t frame_write_started_ns = time_get_ns();
 
@@ -1332,7 +1334,8 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     size_t frame_rows = 1;
     for (size_t i = 0; i < frame_len; ++i)
       frame_rows += display_frame[i] == '\n';
-    int output_fd = ctx->tty_info.fd >= 0 ? ctx->tty_info.fd : STDOUT_FILENO;
+    int output_fd = (ctx->has_tty && ctx->tty_info.fd >= 0) ? ctx->tty_info.fd
+                                                            : STDOUT_FILENO;
     terminal_size_t terminal = {0};
     static _Thread_local int trace_terminal_size;
     if (!trace_terminal_size) {

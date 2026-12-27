@@ -132,4 +132,8 @@ TEST_CASE(
     REQUIRE(isfinite(captured[i]));
   REQUIRE((audio_stop_duplex(&context)) == (ASCIICHAT_OK));
 }
+#else
+TEST_CASE("null_device/linux_only", "[null_device] [integration]") {
+  SKIP("ALSA null device integration tests require Linux");
+}
 #endif

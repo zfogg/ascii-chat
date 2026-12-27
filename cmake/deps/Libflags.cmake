@@ -281,6 +281,9 @@ if(_asciichat_use_cached_libflags)
       "${_ascii_chat_libflags_source}/include"
       "${_asciichat_libflags_platform_source}/include"
       "${TOMLC17_SOURCE_DIR}/src")
+  # Keep workspace libflags headers ahead of -isystem /usr/local/include so
+  # an older installed Homebrew SDK cannot shadow them.
+  set_target_properties(libflags PROPERTIES SYSTEM FALSE)
   target_compile_definitions(
     libflags
     INTERFACE LIBFLAGS_HAS_PCRE2=1 PCRE2_STATIC=1 LIBFLAGS_HAS_YYJSON=1)

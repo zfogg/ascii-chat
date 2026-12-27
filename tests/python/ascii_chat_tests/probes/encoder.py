@@ -96,7 +96,7 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="audio-flush-") as directory:
         for extension, codec, frame_size in (
-            ("mp4", "aac", 1024),
+            ("mp4", "opus", 960),
             ("webm", "opus", 960),
         ):
             if extension not in args.formats:

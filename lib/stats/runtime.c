@@ -514,7 +514,8 @@ static void *stats_worker(void *unused) {
   uint64_t next_telemetry = 0;
   while (!atomic_load_bool_impl(&g_stop) && !shutdown_is_requested()) {
     platform_systemd_notify_watchdog();
-    if (strcmp(g_mode, "mirror") == 0) {
+    if (strcmp(g_mode, "mirror") == 0 && !stats_runtime_active() &&
+        !was_active && !atomic_load_bool_impl(&g_onboarding_wait)) {
       platform_sleep_ns(10 * NS_PER_MS_INT);
       continue;
     }
@@ -545,6 +546,8 @@ static void *stats_worker(void *unused) {
       if (active && key == ']') {
         stats_runtime_toggle();
         active = false;
+        ui_controller_toggle_logs();
+      } else if (!active && key == ']') {
         ui_controller_toggle_logs();
       } else if (active && (key == '=' || key == KEY_ESCAPE)) {
         atomic_store_bool_impl(&g_active, false);
@@ -703,11 +706,7 @@ asciichat_error_t stats_runtime_start(const char *mode,
   snprintf(g_mode, sizeof(g_mode), "%s", mode);
   g_interval = interval_seconds;
   g_fd = platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO;
-  // Mirror mode has no statistics-screen interaction.  Avoid installing the
-  // console reader there so shutdown cannot leave the worker inside a UI
-  // input path while the mirror tears down its display.
-  g_keyboard = !mirror &&
-               (!mcp || !strcmp(GET_OPTION(mcp_transport), "http")) &&
+  g_keyboard = (!mcp || !strcmp(GET_OPTION(mcp_transport), "http")) &&
                platform_isatty(STDIN_FILENO) && platform_isatty(g_fd) &&
                keyboard_init() == ASCIICHAT_OK;
   atomic_store_bool_impl(&g_stop, false);
@@ -755,7 +754,7 @@ void stats_runtime_stop(void) {
   atomic_store_bool_impl(&g_stop, true);
   thread_join(&g_worker, NULL);
   ui_controller_shutdown();
-  if (g_keyboard)
+  if (g_keyboard && !ui_controller_output_blocked())
     keyboard_destroy();
   g_provider = NULL;
   g_provider_data = NULL;

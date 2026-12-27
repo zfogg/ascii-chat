@@ -96,10 +96,15 @@ static int extract_session_string(const char *log_path, char *session_out,
   char line[512];
   int found = 0;
   while (fgets(line, sizeof(line), f)) {
-    // Look for "Session String: " or "📋 Session String: "
-    char *marker = strstr(line, "Session String: ");
+    // Look for "Session created: " (discovery mode) or legacy "Session String: "
+    char *marker = strstr(line, "Session created: ");
+    size_t marker_len = strlen("Session created: ");
+    if (!marker) {
+      marker = strstr(line, "Session String: ");
+      marker_len = strlen("Session String: ");
+    }
     if (marker) {
-      marker += strlen("Session String: ");
+      marker += marker_len;
       // Extract session string (adjective-noun-noun format)
       char *end = marker;
       while (*end && *end != ' ' && *end != '\t' && *end != '\n' &&
@@ -319,8 +324,14 @@ static platform_process_t *spawn_logged(const char *binary_path,
  */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("webrtc_discovery/frame_capture_via_webrtc",
-          "[webrtc_discovery] [integration]") {
+struct WebRTCFrameCaptureFixture {
+  WebRTCFrameCaptureFixture() { setup_test(); }
+  ~WebRTCFrameCaptureFixture() { cleanup_processes(); }
+};
+
+TEST_CASE_METHOD(WebRTCFrameCaptureFixture,
+                 "webrtc_discovery/frame_capture_via_webrtc",
+                 "[webrtc_discovery] [integration]") {
   // Determine binary path based on working directory
   const char *binary_path = test_get_binary_path();
 
@@ -330,14 +341,17 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc",
   // ========================================================================
   // Step 1: Start ACDS discovery service on port 27325
   // ========================================================================
+  platform_setenv("ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK", "1");
+  platform_setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", "y;y;y");
   log_info("Starting ACDS discovery service...");
   const char *acds_argv[] = {binary_path,
                              "--no-check-update",
                              "discovery-service",
                              "127.0.0.1",
-                             "::",
                              "--port",
                              "27325",
+                             "--websocket-port",
+                             "27326",
                              "--database-password",
                              "FixtureOnly!7ChaCha",
                              "--database",
@@ -347,10 +361,10 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc",
   g_acds_process = spawn_logged(binary_path, acds_argv, g_acds_log_path);
   REQUIRE(g_acds_process != NULL);
 
-  // Wait for ACDS to be ready (check for "Listening on" in log) with 10 second
-  // timeout
+  // Wait for ACDS to be ready with 10 second timeout
   sleep(1);
-  int acds_ready = wait_for_pattern(g_acds_log_path, "Listening on", 100);
+  int acds_ready =
+      wait_for_pattern(g_acds_log_path, "Server accepting connections", 100);
   if (!acds_ready) {
     log_error("ACDS failed to start within 10 seconds, killing process");
     kill_and_wait(g_acds_process, "acds");
@@ -359,36 +373,43 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc",
   REQUIRE(acds_ready);
 
   // ========================================================================
-  // Step 2: Start server with discovery registration
+  // Step 2: Start host in discovery mode
   // ========================================================================
-  log_info("Starting server with discovery...");
+  log_info("Starting discovery host...");
   const char *server_argv[] = {binary_path,
                                "--no-check-update",
                                "--log-level",
                                "debug",
-                               "server",
-                               "0.0.0.0",
-                               "::",
-                               "--port",
-                               "27224",
-                               "--discovery",
-                               "--discovery-expose-ip",
+                               "--test-pattern",
+                               "--audio=false",
+                               "--splash-screen=false",
                                "--discovery-service",
                                "127.0.0.1",
                                "--discovery-service-port",
                                "27325",
-                               "--status-screen=false",
+                               "--discovery-insecure",
+                               "--port",
+                               "27224",
+                               "--webrtc-skip-stun",
+                               "--webrtc-disable-turn",
+                               "--width",
+                               "40",
+                               "--height",
+                               "12",
+                               "--color-mode",
+                               "none",
+                               "--strip-ansi",
                                NULL};
   g_server_process = spawn_logged(binary_path, server_argv, g_server_log_path);
   REQUIRE(g_server_process != NULL);
 
-  // Wait for server to register and get session string with 10 second timeout
-  sleep(2);
+  // Wait for host to register and get session string with 15 second timeout
+  sleep(1);
   int server_ready =
-      wait_for_pattern(g_server_log_path, "Session String:", 100);
+      wait_for_pattern(g_server_log_path, "Session created:", 150);
   if (!server_ready) {
-    log_error("Server failed to register with ACDS within 10 seconds, killing "
-              "processes");
+    log_error("Discovery host failed to register with ACDS within 15 seconds, "
+              "killing processes");
     kill_and_wait(g_server_process, "server");
     kill_and_wait(g_acds_process, "acds");
     g_server_process = NULL;
@@ -425,11 +446,16 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc",
                                "--snapshot-delay",
                                "5",
                                "--test-pattern",
+                               "--audio=false",
+                               "--splash-screen=false",
                                "--discovery-service",
                                "127.0.0.1",
                                "--discovery-service-port",
                                "27325",
+                               "--discovery-insecure",
                                "--prefer-webrtc",
+                               "--webrtc-skip-stun",
+                               "--webrtc-disable-turn",
                                "--port",
                                "27234",
                                NULL};

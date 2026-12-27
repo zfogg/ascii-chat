@@ -1,6 +1,7 @@
 from ascii_chat_tests.patterns import require_match
 
 """Exercise bidirectional synthetic audio and mixed video in discovery."""
+import base64
 import re
 import time
 
@@ -20,6 +21,9 @@ def test_discovery_audio(binary, tmp_path):
             "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
         )
     )
+    public_key = directory / "identity.pub"
+    blob = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + identity.read_bytes()[-32:]
+    public_key.write_bytes(b"ssh-ed25519 " + base64.b64encode(blob) + b"\n")
     services = []
     try:
         ports = set()
@@ -54,6 +58,8 @@ def test_discovery_audio(binary, tmp_path):
         services.append(acds)
         acds.wait_for("Server accepting connections")
         common = [
+            "--discovery-service-key",
+            str(public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",

@@ -31,7 +31,7 @@
 #include <miniupnpc.h>
 #include <upnpcommands.h>
 #include <upnperrors.h>
-#if defined(__APPLE__) && !defined(PLATFORM_IOS)
+#if defined(__APPLE__) && !ASCIICHAT_PLATFORM_IOS
 #include <natpmp.h>
 #endif
 #endif
@@ -160,7 +160,7 @@ static asciichat_error_t upnp_try_map_port(nat_upnp_context_t *ctx) {
 }
 #endif
 
-#if defined(__APPLE__) && !defined(PLATFORM_IOS) && defined(HAVE_MINIUPNPC)
+#if defined(__APPLE__) && !ASCIICHAT_PLATFORM_IOS && defined(HAVE_MINIUPNPC)
 // libnatpmp returns TRYAGAIN while waiting and scheduling retransmissions.
 static asciichat_error_t natpmp_wait(natpmp_t *pmp, natpmpresp_t *response,
                                      uint16_t type) {
@@ -269,7 +269,7 @@ asciichat_error_t nat_upnp_open_protocol(uint16_t internal_port,
            protocol == NAT_UPNP_UDP ? "UDP" : "TCP", internal_port);
   asciichat_errno_scope_t mapping_scope = errno_scope_begin();
   asciichat_error_t result = upnp_try_map_port(*ctx);
-#if defined(__APPLE__) && !defined(PLATFORM_IOS) && defined(HAVE_MINIUPNPC)
+#if defined(__APPLE__) && !ASCIICHAT_PLATFORM_IOS && defined(HAVE_MINIUPNPC)
   if (result != ASCIICHAT_OK) {
     log_debug("UPnP unavailable; trying NAT-PMP");
     result = natpmp_map(*ctx, MAPPING_LEASE_SECONDS, true);
@@ -301,7 +301,7 @@ void nat_upnp_close(nat_upnp_context_t **ctx) {
   }
   if ((*ctx)->is_mapped) {
     asciichat_error_t error = ERROR_NETWORK;
-#if defined(__APPLE__) && !defined(PLATFORM_IOS) && defined(HAVE_MINIUPNPC)
+#if defined(__APPLE__) && !ASCIICHAT_PLATFORM_IOS && defined(HAVE_MINIUPNPC)
     if ((*ctx)->is_natpmp) {
       error = natpmp_map(*ctx, 0, false);
     } else
@@ -378,7 +378,7 @@ asciichat_error_t nat_upnp_refresh(nat_upnp_context_t *ctx) {
                      "NAT: cannot refresh without a mapping");
   }
   asciichat_error_t result = ERROR_NETWORK;
-#if defined(__APPLE__) && !defined(PLATFORM_IOS) && defined(HAVE_MINIUPNPC)
+#if defined(__APPLE__) && !ASCIICHAT_PLATFORM_IOS && defined(HAVE_MINIUPNPC)
   if (ctx->is_natpmp) {
     result = natpmp_map(ctx, MAPPING_LEASE_SECONDS, false);
   } else

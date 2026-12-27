@@ -494,12 +494,14 @@ static const mode_descriptor_t g_mode_table[] = {
         .description = "Secure P2P session signalling",
         .entry_point = acds_main,
     },
+#if !ASCIICHAT_PLATFORM_IOS
     {.name = "mcp-server",
      .description = "MCP rendering tools",
      .entry_point = mcp_server_main},
     {.name = "api-server",
      .description = "HTTP image-to-ASCII API",
      .entry_point = api_server_main},
+#endif
     {.name = NULL, .description = NULL, .entry_point = NULL},
 };
 
@@ -719,8 +721,10 @@ static int run_application(int argc, char *argv[]) {
       mcp_mode_early && !help_requested && !windows_service_is_active();
   // Reserve stdout even in HTTP mode: configuration can select the transport
   // later.
+#if !ASCIICHAT_PLATFORM_IOS
   if (mcp_mode_early && mcp_stdio_reserve() != ASCIICHAT_OK)
     return ERROR_FILE_OPERATION;
+#endif
   bool mcp_stdio = mcp_mode_early;
 
   // Show cursor early in case a previous session crashed with it hidden.
@@ -1354,12 +1358,10 @@ static int run_application(int argc, char *argv[]) {
                                                     ? STDOUT_FILENO
                                                     : STDERR_FILENO);
   errno_scope_end(terminal_title_scope, ASCIICHAT_ERRNO_DISMISSED);
-  if (strcmp(mode->name, "mirror") != 0) {
-    asciichat_error_t stats_result =
-        stats_runtime_start(mode->name, (unsigned)GET_OPTION(stats_interval));
-    if (stats_result != ASCIICHAT_OK)
-      return stats_result;
-  }
+  asciichat_error_t stats_result =
+      stats_runtime_start(mode->name, (unsigned)GET_OPTION(stats_interval));
+  if (stats_result != ASCIICHAT_OK)
+    return stats_result;
   asciichat_error_t otel_result = ascii_otel_init(mode->name, argc, argv);
   if (otel_result != ASCIICHAT_OK) {
     asciichat_error_context_t context;
@@ -1421,7 +1423,11 @@ static int run_application(int argc, char *argv[]) {
   return exit_code;
 }
 
+#if ASCIICHAT_PLATFORM_IOS
+int asciichat_main(int argc, char *argv[]) {
+#else
 int main(int argc, char *argv[]) {
+#endif
   if (process_utf8_arguments(&argc, &argv) != ASCIICHAT_OK) {
     fprintf(stderr, "Failed to convert command-line arguments to UTF-8\n");
     return 1;

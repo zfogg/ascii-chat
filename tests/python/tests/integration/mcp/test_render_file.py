@@ -23,7 +23,7 @@ import subprocess
 import zlib
 
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 pytestmark = [pytest.mark.integration, pytest.mark.mcp]
 ANSI = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))")
 

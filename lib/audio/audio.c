@@ -2645,11 +2645,13 @@ asciichat_error_t audio_dequantize_samples(const uint8_t *samples_ptr,
 
 asciichat_error_t audio_set_realtime_priority(void) {
   // Delegate to platform abstraction layer
-  asciichat_error_t result = thread_set_realtime_priority();
-  if (result == ASCIICHAT_OK) {
+  int rc = thread_set_realtime_priority();
+  if (rc == 0) {
     log_debug("✓ Audio thread real-time priority set successfully");
+    return ASCIICHAT_OK;
   }
-  return result;
+  return SET_ERRNO(ERROR_THREAD,
+                   "Failed to set audio thread real-time priority");
 }
 
 /* ============================================================================

@@ -125,8 +125,7 @@ static void get_audio_codec_from_extension(const char *path,
   // Video formats with audio support
   if (strcmp(ext, "webm") == 0 || strcmp(ext, "mkv") == 0 ||
       strcmp(ext, "mka") == 0 || strcmp(ext, "ogg") == 0 ||
-      strcmp(ext, "ogv") == 0 || strcmp(ext, "mp4") == 0 ||
-      strcmp(ext, "mov") == 0) {
+      strcmp(ext, "ogv") == 0 || strcmp(ext, "mp4") == 0) {
     *has_audio = 1;
     *audio_codec = "libopus";
     *sample_fmt = AV_SAMPLE_FMT_FLT;
