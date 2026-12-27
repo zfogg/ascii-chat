@@ -18,7 +18,11 @@ def test_quic_parent_only_restore(tmp_path, generator):
     deps = tmp_path / "dependencies"
     (source / "cmake/utils").mkdir(parents=True)
     (source / "cmake/deps").mkdir()
+    (source / "cmake/toolchains").mkdir()
     (source / "cmake/deps/QuicExternalSetup.cmake").touch()
+    (source / "cmake/toolchains/MuslFlags.cmake").write_text(
+        f'include("{ROOT.as_posix()}/cmake/toolchains/MuslFlags.cmake")\n'
+    )
     (source / "cmake/utils/CachedSource.cmake").write_text(
         "function(asciichat_cached_source_copy out path name)\n"
         '  set(${out} "${path}" PARENT_SCOPE)\n'

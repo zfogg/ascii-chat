@@ -2248,3 +2248,68 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/info.txt"
     )
     assert len(configure_log.read_text(encoding="utf-8").splitlines()) == 1
     assert len(build_log.read_text(encoding="utf-8").splitlines()) == 1
+
+
+@pytest.mark.parametrize("cross", [False, True])
+def test_libdatachannel_child_resolves_target_zlib_before_upstream(tmp_path, cross):
+    """libdatachannel's cached child must expose ZLIB::ZLIB for OpenSSL without host pkg-config on cross builds."""
+    zlib_dir = tmp_path / "target-zlib"
+    (zlib_dir / "include").mkdir(parents=True)
+    (zlib_dir / "lib").mkdir(parents=True)
+    zlib_header = zlib_dir / "include/zlib.h"
+    zlib_header.write_text('#define ZLIB_VERSION "1.3.1"\n', encoding="utf-8")
+    zlib_lib = zlib_dir / "lib/libz.a"
+    zlib_lib.write_bytes(b"!<arch>\n")
+
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    (upstream / "stub.c").write_text("int stub(void) { return 0; }\n", encoding="utf-8")
+    report = tmp_path / f"report-{int(cross)}.txt"
+    (upstream / "CMakeLists.txt").write_text(
+        f'''if(NOT TARGET ZLIB::ZLIB)
+  message(FATAL_ERROR "ZLIB::ZLIB must be resolved before upstream OpenSSL discovery")
+endif()
+get_target_property(_zlib_loc ZLIB::ZLIB IMPORTED_LOCATION)
+if(NOT _zlib_loc)
+  get_target_property(_zlib_loc ZLIB::ZLIB IMPORTED_LOCATION_RELEASE)
+endif()
+get_target_property(_zlib_inc ZLIB::ZLIB INTERFACE_INCLUDE_DIRECTORIES)
+file(WRITE "{report.as_posix()}"
+  "ZLIB_LOC=${{_zlib_loc}}\\n"
+  "ZLIB_INC=${{_zlib_inc}}\\n"
+  "DISABLE_PKGCONFIG=${{CMAKE_DISABLE_FIND_PACKAGE_PkgConfig}}\\n")
+add_library(datachannel STATIC stub.c)
+add_library(juice STATIC stub.c)
+add_library(usrsctp STATIC stub.c)
+''',
+        encoding="utf-8",
+    )
+
+    build_dir = tmp_path / f"build-{int(cross)}"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(ROOT / "cmake/deps/libdatachannel"),
+            "-B",
+            str(build_dir),
+            f"-DLIBDATACHANNEL_SOURCE_DIR={upstream.as_posix()}",
+            "-DLIBDATACHANNEL_CACHE_SHARED=OFF",
+            f"-DLIBDATACHANNEL_CACHE_CROSS={'ON' if cross else 'OFF'}",
+            f"-DLIBDATACHANNEL_CACHE_ZLIB_LIBRARY={zlib_lib.as_posix()}",
+            f"-DLIBDATACHANNEL_CACHE_ZLIB_INCLUDE={(zlib_dir / 'include').as_posix()}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info = dict(
+        line.split("=", 1)
+        for line in report.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert Path(info["ZLIB_LOC"]).resolve() == zlib_lib.resolve()
+    assert Path(info["ZLIB_INC"]).resolve() == (zlib_dir / "include").resolve()
+    assert info["DISABLE_PKGCONFIG"] == ("TRUE" if cross else "")

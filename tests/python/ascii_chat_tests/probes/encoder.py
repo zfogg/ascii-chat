@@ -60,7 +60,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
     parser.add_argument(
-        "--formats", nargs="+", choices=("mp4", "webm"), default=("mp4", "webm")
+        "--formats",
+        nargs="+",
+        choices=("mp4", "3gp", "webm"),
+        default=("mp4", "3gp", "webm"),
     )
     args = parser.parse_args()
     library = args.library.resolve()
@@ -96,7 +99,8 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="audio-flush-") as directory:
         for extension, codec, frame_size in (
-            ("mp4", "aac", 1024),
+            ("mp4", "opus", 960),
+            ("3gp", "aac", 1024),
             ("webm", "opus", 960),
         ):
             if extension not in args.formats:
@@ -184,7 +188,7 @@ def main():
                 )
                 decoded_count = len(decoded.stdout) // 4
                 padded_count = math.ceil(count / frame_size) * frame_size
-                # MP4's millisecond duration rounding can trim up to 48 samples.
+                # MP4/3GP millisecond duration rounding can trim up to 48 samples.
                 assert abs(decoded_count - padded_count) <= 48, (
                     extension,
                     count,
