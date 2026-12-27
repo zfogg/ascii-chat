@@ -227,6 +227,15 @@ jobs:
           # Clean configure (cached builds may have USE_MUSL=ON or stale settings)
           rm -rf build/
           cmake -B build -G Ninja "${cmake_args[@]}"
+          if [[ "${{ matrix.os }}" == ubuntu* ]]; then
+            python3 scripts/verify-linker-ninja.py build --expect-one-of WILD,MOLD
+          elif [[ "${{ matrix.os }}" == macos* ]]; then
+            if [ "$(uname -m)" = "arm64" ]; then
+              python3 scripts/verify-linker-ninja.py build --expect-one-of MOLD,LLD
+            else
+              python3 scripts/verify-linker-ninja.py build --expect-one-of MOLD,LLD,SYSTEM
+            fi
+          fi
 
       - name: Save configure cache (unit-tests)
         if: always()
@@ -459,6 +468,15 @@ jobs:
             -DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF \
             -DCMAKE_C_FLAGS="-std=c2x" \
             -DCMAKE_VERBOSE_MAKEFILE=ON
+          if [[ "${{ matrix.os }}" == ubuntu* ]]; then
+            python3 scripts/verify-linker-ninja.py build --expect-one-of WILD,MOLD
+          elif [[ "${{ matrix.os }}" == macos* ]]; then
+            if [ "$(uname -m)" = "arm64" ]; then
+              python3 scripts/verify-linker-ninja.py build --expect-one-of MOLD,LLD
+            else
+              python3 scripts/verify-linker-ninja.py build --expect-one-of MOLD,LLD,SYSTEM
+            fi
+          fi
 
       - name: Save configure cache (integration-tests)
         if: always()

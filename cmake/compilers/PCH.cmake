@@ -16,7 +16,9 @@
 # CMake 3.16+ supports target_precompile_headers
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
   set(_asciichat_pch_default ON)
-  if(ASCIICHAT_WORKTREE_SCCACHE)
+  if(CMAKE_UTILS_CACHE_TOOL STREQUAL "sccache"
+     OR CMAKE_C_COMPILER_LAUNCHER MATCHES "(^|[/;\\\\])sccache(\\.exe)?($|;)"
+     OR CMAKE_CXX_COMPILER_LAUNCHER MATCHES "(^|[/;\\\\])sccache(\\.exe)?($|;)")
     set(_asciichat_pch_default OFF)
   endif()
   option(ASCIICHAT_USE_PCH "Use precompiled headers for faster builds"

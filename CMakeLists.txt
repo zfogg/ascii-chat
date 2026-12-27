@@ -215,9 +215,9 @@ set(ASCIICHAT_ENABLE_IPO FALSE
       INTERNAL "IPO is enabled only for supported project configurations" FORCE)
 if(CMAKE_BUILD_TYPE STREQUAL "Release"
    OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-  # Musl builds disable LTO to prevent TPOFF32 relocations. macOS also
-  # needs a working LLD linker for ThinLTO.
-  if(NOT USE_MUSL AND NOT (APPLE AND NOT EXISTS "${ASCIICHAT_LLD_EXECUTABLE}"))
+  # Musl builds disable LTO to prevent TPOFF32 relocations. On macOS, ld64.lld
+  # with ThinLTO corrupts __DATA, so skip IPO when macOS falls back to LLD.
+  if(NOT USE_MUSL AND NOT (APPLE AND CMAKE_LINKER_TYPE STREQUAL "LLD"))
     check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
     if(IPO_SUPPORTED)
       set(ASCIICHAT_ENABLE_IPO TRUE
@@ -290,10 +290,6 @@ endif()
 # Compiler config
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/Detection.cmake)
-if(ASCIICHAT_WORKTREE_SCCACHE
-   AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
-  configure_source_path_flags()
-endif()
 configure_base_compiler_flags()
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   configure_clang_post_project()
@@ -813,6 +809,8 @@ if(TARGET install AND TARGET recast-materialized-headers)
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/install/SystemConfig.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/tools/CustomTargets.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/Linker.cmake)
+asciichat_resolve_effective_linker()
 include(${CMAKE_SOURCE_DIR}/cmake/utils/StatusMessages.cmake)
 
 # Test trigger 1774232744

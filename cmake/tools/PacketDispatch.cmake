@@ -8,6 +8,8 @@ function(asciichat_prepare_packet_dispatch)
     set(_tool_build "${CMAKE_BINARY_DIR}/dispatch-table-tool")
     if(CMAKE_CROSSCOMPILING)
       include(ExternalProject)
+      include("${_repo}/cmake/utils/HostTools.cmake")
+      asciichat_host_linker_cmake_args(_dispatch_host_linker_args)
       set(_exe_suffix "")
       if(CMAKE_HOST_WIN32)
         set(_exe_suffix ".exe")
@@ -34,6 +36,7 @@ function(asciichat_prepare_packet_dispatch)
           -B
           "<BINARY_DIR>"
           -DCMAKE_BUILD_TYPE=Release
+          ${_dispatch_host_linker_args}
         BUILD_COMMAND "${CMAKE_COMMAND}" --build "<BINARY_DIR>"
         BUILD_ALWAYS TRUE
         BUILD_BYPRODUCTS "${_tool}"

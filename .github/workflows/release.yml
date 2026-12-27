@@ -393,6 +393,7 @@ jobs:
             -DPROJECT_VERSION_FROM_GIT="${RELEASE_TAG#v}" -DCMAKE_INSTALL_PREFIX=/usr \
             -DUSE_MUSL=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON \
             -DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable
+          python3 scripts/verify-linker-ninja.py build_release --expect-one-of WILD,MOLD
 
       - name: Save CMake dependency cache
         if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
@@ -735,6 +736,11 @@ jobs:
             fi
           fi
           cmake $CMAKE_ARGS
+          if [ "$(uname -m)" = "arm64" ]; then
+            python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,LLD
+          else
+            python3 scripts/verify-linker-ninja.py build_release --expect-one-of MOLD,LLD,SYSTEM
+          fi
 
       - name: Save CMake dependency cache
         if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'

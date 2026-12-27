@@ -410,6 +410,28 @@ runs:
           sudo apt-get install -y --no-install-recommends $extra
         fi
 
+        # Verify fast ELF linkers installed by scripts/install-deps.sh and wire Cargo to use them.
+        echo "=== Fast linkers (Linux) ==="
+        for ld_tool in ld.wild wild ld.mold mold ld.lld; do
+          if ld_path="$(command -v "$ld_tool" 2>/dev/null)"; then
+            echo "  $ld_tool: $ld_path ($("$ld_path" --version 2>&1 | head -n 1))"
+          fi
+        done
+        cargo_triple_env=""
+        case "$(uname -m)" in
+          x86_64) cargo_triple_env="CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU" ;;
+          aarch64) cargo_triple_env="CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU" ;;
+        esac
+        if [ -n "$cargo_triple_env" ]; then
+          if wild_path="$(command -v ld.wild 2>/dev/null || command -v wild 2>/dev/null)"; then
+            echo "${cargo_triple_env}_LINKER=$llvm_bin/clang" >> "$GITHUB_ENV"
+            echo "${cargo_triple_env}_RUSTFLAGS=-C link-arg=--ld-path=${wild_path}" >> "$GITHUB_ENV"
+          elif command -v ld.mold >/dev/null 2>&1; then
+            echo "${cargo_triple_env}_LINKER=$llvm_bin/clang" >> "$GITHUB_ENV"
+            echo "${cargo_triple_env}_RUSTFLAGS=-C link-arg=-fuse-ld=mold" >> "$GITHUB_ENV"
+          fi
+        fi
+
     - name: Export uv path (Unix)
       if: inputs.os != 'windows'
       shell: bash
@@ -755,7 +777,21 @@ runs:
         else
           compiler="$(command -v clang++)"
         fi
-        cmake -S cmake/probes/llvm-dev -B "$RUNNER_TEMP/llvm-dev-probe" -G Ninja "-DCMAKE_CXX_COMPILER=$compiler"
+        probe_linker_args=()
+        if [[ '${{ inputs.os }}' == 'macos' ]]; then
+          if command -v ld64.mold >/dev/null 2>&1; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=MOLD)
+          elif command -v ld64.lld >/dev/null 2>&1; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=LLD)
+          fi
+        else
+          if wild_path="$(command -v ld.wild 2>/dev/null || command -v wild 2>/dev/null)"; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=WILD "-DCMAKE_CXX_USING_LINKER_WILD=--ld-path=${wild_path}" -DCMAKE_CXX_USING_LINKER_MODE=FLAG)
+          elif command -v ld.mold >/dev/null 2>&1; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=MOLD)
+          fi
+        fi
+        cmake -S cmake/probes/llvm-dev -B "$RUNNER_TEMP/llvm-dev-probe" -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" "${probe_linker_args[@]}"
         cmake --build "$RUNNER_TEMP/llvm-dev-probe"
         "$RUNNER_TEMP/llvm-dev-probe/ascii-llvm-dev-probe" --check
 
@@ -832,6 +868,18 @@ runs:
 
         # Set up PATH
         echo "PATH=$PATH" >> $GITHUB_ENV
+
+        echo "=== Fast linkers (macOS) ==="
+        for ld_tool in ld64.mold ld64.lld ld; do
+          if ld_path="$(command -v "$ld_tool" 2>/dev/null)"; then
+            echo "  $ld_tool: $ld_path"
+          fi
+        done
+        if [ "$(uname -m)" = "arm64" ] && command -v ld64.mold >/dev/null 2>&1; then
+          macos_clang="$(command -v clang)"
+          echo "CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER=${macos_clang}" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS=-C link-arg=-fuse-ld=mold" >> "$GITHUB_ENV"
+        fi
 
         # Set up pkg-config path for Homebrew packages (always needed)
         echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> $GITHUB_ENV

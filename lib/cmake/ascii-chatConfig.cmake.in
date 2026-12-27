@@ -159,8 +159,9 @@ if("static" IN_LIST _asciichat_components AND ascii-chat_static_FOUND AND NOT TA
         # The archive contains Clang ThinLTO objects. Propagate the matching
         # linker driver options so consumers can read those objects.
         set_property(TARGET ascii-chat::static APPEND PROPERTY INTERFACE_LINK_OPTIONS "-flto=thin")
-        if(UNIX)
-            set_property(TARGET ascii-chat::static APPEND PROPERTY INTERFACE_LINK_OPTIONS "-fuse-ld=lld")
+        set(_asciichat_sdk_linker_flag "@ASCIICHAT_SDK_LINKER_FLAG@")
+        if(UNIX AND _asciichat_sdk_linker_flag)
+            set_property(TARGET ascii-chat::static APPEND PROPERTY INTERFACE_LINK_OPTIONS "${_asciichat_sdk_linker_flag}")
         endif()
     endif()
     if(APPLE)

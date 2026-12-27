@@ -60,9 +60,25 @@ RUN apt-get update && apt-get install -y \
   libnghttp2-dev libminiupnpc-dev libpcre2-dev libsqlite3-dev libnanomsg-dev libgit2-dev libkrb5-dev \
   libssl-dev libicu-dev libfreetype6-dev libfontconfig1-dev libvterm-dev libsystemd-dev \
   libx264-dev libx265-dev ffmpeg libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev \
+  mold \
   doxygen \
   dpkg-dev rpm \
   && rm -rf /var/lib/apt/lists/*
+
+# Install wild 0.11.0 (not yet packaged in Ubuntu 24.04 APT)
+RUN set -eu; \
+  arch="$(uname -m)"; \
+  case "$arch" in \
+    x86_64) sha="25012a78de164686f552b7703b5d0223adab4829c79cd1fb351108221d61c7d8" ;; \
+    aarch64) sha="d8c77589f3024230bab58a7792abd4a3871cf097b2342004e1204850f1406071" ;; \
+    *) exit 0 ;; \
+  esac; \
+  curl -fsSL "https://github.com/wild-linker/wild/releases/download/0.11.0/wild-linker-0.11.0-${arch}-unknown-linux-gnu.tar.gz" -o /tmp/wild.tar.gz && \
+  echo "${sha}  /tmp/wild.tar.gz" | sha256sum -c - && \
+  tar -xzf /tmp/wild.tar.gz -C /tmp && \
+  install -Dm755 "/tmp/wild-linker-0.11.0-${arch}-unknown-linux-gnu/wild" /usr/local/bin/wild && \
+  ln -sf wild /usr/local/bin/ld.wild && \
+  rm -rf /tmp/wild.tar.gz "/tmp/wild-linker-0.11.0-${arch}-unknown-linux-gnu"
 
 # Ubuntu 24.04's OpenSSL 3.0 does not provide the QUIC TLS callback API.
 # Build the required system OpenSSL version into the image; QUIC is mandatory.

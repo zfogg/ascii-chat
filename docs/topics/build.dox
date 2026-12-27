@@ -71,14 +71,16 @@
  *
  * @section build_worktree_cache Compiler caching across Git worktrees
  *
- * For native Clang and GCC builds with Ninja or Make, ascii-chat configures
- * worktree sharing when the compiler launcher is sccache 0.21 or later.
- * CMake writes the current source and build roots into each compiler command.
- * Identical compilations can share the existing sccache
- * store as worktrees come and go. Each worktree still needs its own build
- * directory. The launcher disables sccache's direct mode so the compiler
- * preprocesses headers in the current checkout before looking up an object.
- * Source paths in cached objects are relative to the build and source trees.
+ * With Ninja or Make and sccache 0.21 or later, `deps/cmake-utils/CacheLauncher.cmake`
+ * configures worktree sharing by default (`USE_SCCACHE_WORKTREE_SHARING=ON`).
+ * Its environment launcher passes the current checkout root in `SCCACHE_BASEDIRS`
+ * to each compiler invocation and disables sccache's direct mode
+ * (`USE_SCCACHE_WORKTREE_DIRECT_MODE=OFF`) so the compiler preprocesses headers
+ * in the current checkout before looking up an object. Each worktree still needs
+ * its own build directory. By default, cross-worktree sharing is disabled for
+ * `Debug`, `Dev`, `RelWithDebInfo`, and coverage builds so debug info keeps real
+ * checkout paths; pass `-DUSE_SCCACHE_REPRODUCIBLE_PATHS=ON` to enable compiler
+ * path mapping and share debug objects across worktrees.
  *
  * Fresh sccache builds default to disabling precompiled headers because
  * Clang PCH arguments bypass sccache. An existing build directory retains
@@ -92,11 +94,16 @@
  * as the normal generator. `default` uses AUTO selection in the order Clang,
  * then GCC, then MSVC; use `default-clang`, `default-gcc`, or `default-msvc` to pin a
  * family. `CMAKE_UTILS_COMPILER` and `CMAKE_UTILS_BUILD_SYSTEM_ORDER` select
- * a compiler or its fallback order. `CMAKE_UTILS_LINKER` selects `MOLD`,
- * `GOLD`, `LLVM`, `GNU`, `MSVC`, `SYSTEM`, or `LD`; `CMAKE_LINKER_TYPE` can
- * also select a supported CMake linker. The default `CMAKE_UTILS_LINKER_ORDER`
- * tries mold, gold, the compiler's matching linker, the platform linker, then
- * `ld`. mold and gold are used only for compatible native Linux ELF targets.
+ * a compiler or its fallback order. `CMAKE_UTILS_LINKER` selects `WILD`,
+ * `MOLD`, `GOLD`, `LLVM`, `GNU`, `MSVC`, `SYSTEM`, or `LD`; `CMAKE_LINKER_TYPE`
+ * can also select a supported CMake linker. On Linux (both glibc and musl), the
+ * default `CMAKE_UTILS_LINKER_ORDER` tries `WILD`, `MOLD`, `LLVM` (`ld.lld`),
+ * the compiler's matching linker, the platform linker, then `ld` (musl never
+ * selects `GOLD`). On macOS, the default order tries `MOLD` (`ld64.mold` on
+ * Apple Silicon), `LLVM` (`ld64.lld`), then Apple `ld`. On Windows, it uses
+ * `lld-link` or `link.exe`. The resolved linker, binary path, version, and
+ * IPO/LTO status are printed in the final CMake configuration summary and can
+ * be verified against generated Ninja rules with `scripts/verify-linker-ninja.py`.
  * An explicit compiler, linker type, or toolchain takes precedence. Keep
  * separate build directories when switching compiler installations or
  * sanitizer runtimes.
@@ -109,9 +116,19 @@
  * when it cannot discover libclang.
  *
  * Linux release builds can use `USE_MUSL=ON`; CMake exposes that option only on
- * Linux. The path needs musl-gcc and GCC as its underlying compiler. macOS uses Clang, Apple
- * frameworks, and the configured Homebrew/system dependencies. Windows release
- * builds use the vcpkg configuration and static triplet selected by the preset.
+ * Linux. Musl builds produce fully static-PIE executables via
+ * `cmake/toolchains/Musl.cmake`, `cmake/toolchains/MuslFlags.cmake`, and
+ * `cmake/platform/Musl.cmake` (supporting Clang with Alpine `libc++`/compiler-rt
+ * as well as Alpine GCC, using the unified `wild -> mold -> lld -> bfd` linker
+ * selection). Source-built musl dependencies share the composable helper API in
+ * `cmake/utils/MuslDep.cmake` (`asciichat_musl_prepare_env()`,
+ * `asciichat_musl_autotools_project()`, and `asciichat_musl_cmake_args()`) plus
+ * shared link-aware compiler wrappers (`musl-cc.sh`/`musl-cxx.sh`) and a single
+ * toolchain cache identity (`ASCIICHAT_MUSL_TOOLCHAIN_ID`), so each dependency
+ * only supplies its custom configure, compile, or build flags. macOS uses Clang,
+ * Apple frameworks, and the configured Homebrew/system dependencies. Windows
+ * release builds use the vcpkg configuration and static triplet selected by the
+ * preset.
  *
  * @section build_dependencies Dependencies and cache
  *
