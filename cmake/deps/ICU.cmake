@@ -109,24 +109,39 @@ elseif(USE_MUSL OR PLATFORM_IOS)
     # musl defines wchar_t as a four-byte type.
     asciichat_musl_autotools_project(
       icu
-      TARGET_NAME icu-cross
-      LANGUAGE CXX
+      TARGET_NAME
+      icu-cross
+      LANGUAGE
+      CXX
       USE_WRAPPER
       NO_DEFAULT_AUTOTOOLS_ARGS
-      SOURCE_DIR "${_icu_source}"
-      PREFIX "${_icu_prefix}"
-      CONFIGURE_SCRIPT "<SOURCE_DIR>/source/configure"
-      MAKE_PROGRAM "${_icu_make}"
-      EXTRA_ENV ac_cv_sizeof_wchar_t=4 ac_cv_type_wchar_t=yes
+      SOURCE_DIR
+      "${_icu_source}"
+      PREFIX
+      "${_icu_prefix}"
+      CONFIGURE_SCRIPT
+      "<SOURCE_DIR>/source/configure"
+      MAKE_PROGRAM
+      "${_icu_make}"
+      EXTRA_ENV
+      ac_cv_sizeof_wchar_t=4
+      ac_cv_type_wchar_t=yes
       CONFIGURE_ARGS
-        ${_icu_options}
-        "--host=${MUSL_TARGET}"
-        "--with-cross-build=${_icu_host_build}"
-        "--prefix=${_icu_prefix}"
-      BUILD_COMMAND "${_icu_make}" -j8
-      INSTALL_COMMAND "${_icu_make}" install
-      DEPENDS icu-host
-      ARCHIVES libicuuc.a libicudata.a)
+      ${_icu_options}
+      "--host=${MUSL_TARGET}"
+      "--with-cross-build=${_icu_host_build}"
+      "--prefix=${_icu_prefix}"
+      BUILD_COMMAND
+      "${_icu_make}"
+      -j8
+      INSTALL_COMMAND
+      "${_icu_make}"
+      install
+      DEPENDS
+      icu-host
+      ARCHIVES
+      libicuuc.a
+      libicudata.a)
   else()
     set(_icu_cc "${CMAKE_C_COMPILER}")
     set(_icu_cxx "${CMAKE_CXX_COMPILER}")

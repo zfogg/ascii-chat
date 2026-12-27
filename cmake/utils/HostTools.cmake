@@ -44,14 +44,23 @@ function(asciichat_host_linker out_type out_flag out_path)
     foreach(_cand_type MOLD LLD)
       set(_probe _asciichat_host_ld-NOTFOUND)
       if(_cand_type STREQUAL "MOLD")
-        find_program(_probe NAMES ld64.mold HINTS ${_hints} "/opt/homebrew/bin" "/usr/local/bin")
+        find_program(
+          _probe
+          NAMES ld64.mold
+          HINTS ${_hints} "/opt/homebrew/bin" "/usr/local/bin")
         set(_cand_flag "-fuse-ld=mold")
       else()
-        find_program(_probe NAMES ld64.lld HINTS ${_hints} "/opt/homebrew/opt/llvm/bin" "/usr/local/opt/llvm/bin")
+        find_program(
+          _probe
+          NAMES ld64.lld
+          HINTS ${_hints} "/opt/homebrew/opt/llvm/bin" "/usr/local/opt/llvm/bin"
+        )
         set(_cand_flag "-fuse-ld=lld")
       endif()
       if(_probe AND EXISTS "${_probe}")
-        execute_process(COMMAND "${_probe}" --version RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+        execute_process(
+          COMMAND "${_probe}" --version
+          RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
         if(_rc EQUAL 0)
           set(_type "${_cand_type}")
           set(_flag "${_cand_flag}")
@@ -66,7 +75,9 @@ function(asciichat_host_linker out_type out_flag out_path)
     set(_probe _asciichat_host_ld-NOTFOUND)
     find_program(_probe NAMES lld-link HINTS ${_hints})
     if(_probe AND EXISTS "${_probe}")
-      execute_process(COMMAND "${_probe}" --version RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+      execute_process(
+        COMMAND "${_probe}" --version
+        RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
       if(_rc EQUAL 0)
         set(_type "LLD")
         set(_flag "-fuse-ld=lld")
@@ -82,10 +93,15 @@ function(asciichat_host_linker out_type out_flag out_path)
       elseif(_cand_type STREQUAL "MOLD")
         find_program(_probe NAMES ld.mold mold HINTS ${_hints})
       else()
-        find_program(_probe NAMES ld.lld ld.lld-23 ld.lld-22 ld.lld-21 ld.lld-20 ld.lld-19 HINTS ${_hints})
+        find_program(
+          _probe
+          NAMES ld.lld ld.lld-23 ld.lld-22 ld.lld-21 ld.lld-20 ld.lld-19
+          HINTS ${_hints})
       endif()
       if(_probe AND EXISTS "${_probe}")
-        execute_process(COMMAND "${_probe}" --version RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+        execute_process(
+          COMMAND "${_probe}" --version
+          RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
         if(_rc EQUAL 0)
           set(_type "${_cand_type}")
           if(_cand_type STREQUAL "WILD")
@@ -116,12 +132,9 @@ function(asciichat_host_linker_cmake_args out_args)
   set(_args "-DCMAKE_LINKER_TYPE=${_type}")
   if(_type STREQUAL "WILD" AND CMAKE_VERSION VERSION_LESS "4.4" AND _flag)
     list(
-      APPEND
-      _args
-      "-DCMAKE_C_USING_LINKER_WILD=${_flag}"
+      APPEND _args "-DCMAKE_C_USING_LINKER_WILD=${_flag}"
       "-DCMAKE_CXX_USING_LINKER_WILD=${_flag}"
-      "-DCMAKE_C_USING_LINKER_MODE=FLAG"
-      "-DCMAKE_CXX_USING_LINKER_MODE=FLAG")
+      "-DCMAKE_C_USING_LINKER_MODE=FLAG" "-DCMAKE_CXX_USING_LINKER_MODE=FLAG")
   endif()
   set(${out_args} "${_args}" PARENT_SCOPE)
 endfunction()

@@ -39,29 +39,39 @@ file(MAKE_DIRECTORY "${SYSTEMD_PREFIX}/include")
 set(UTIL_LINUX_VERSION 2.40.4)
 asciichat_musl_autotools_project(
   util-linux
-  TARGET_NAME util-linux-musl
+  TARGET_NAME
+  util-linux-musl
   USE_WRAPPER
   URL
-    "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-${UTIL_LINUX_VERSION}.tar.xz"
+  "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-${UTIL_LINUX_VERSION}.tar.xz"
   URL_HASH
-    SHA256=5c1daf733b04e9859afdc3bd87cc481180ee0f88b5c0946b16fdec931975fb79
-  PREFIX_VAR UTIL_LINUX_PREFIX
-  BUILD_DIR_VAR UTIL_LINUX_BUILD
-  MAKE_PROGRAM "${ASCIICHAT_MAKE_EXECUTABLE}"
-  EXTRA_ENV ac_cv_func_getttynam=no ac_cv_func_scandirat=no
+  SHA256=5c1daf733b04e9859afdc3bd87cc481180ee0f88b5c0946b16fdec931975fb79
+  PREFIX_VAR
+  UTIL_LINUX_PREFIX
+  BUILD_DIR_VAR
+  UTIL_LINUX_BUILD
+  MAKE_PROGRAM
+  "${ASCIICHAT_MAKE_EXECUTABLE}"
+  EXTRA_ENV
+  ac_cv_func_getttynam=no
+  ac_cv_func_scandirat=no
   CONFIGURE_ARGS
-    --disable-all-programs
-    --enable-libmount
-    --enable-libblkid
-    --disable-libsmartcols
-    --disable-libuuid
-    --disable-libfdisk
-    --disable-liblastlog2
-    --disable-nls
-    ac_cv_func_getttynam=no
-    ac_cv_func_scandirat=no
-  BUILD_ARGS libmount.la libblkid.la
-  ARCHIVES libmount.a libblkid.a)
+  --disable-all-programs
+  --enable-libmount
+  --enable-libblkid
+  --disable-libsmartcols
+  --disable-libuuid
+  --disable-libfdisk
+  --disable-liblastlog2
+  --disable-nls
+  ac_cv_func_getttynam=no
+  ac_cv_func_scandirat=no
+  BUILD_ARGS
+  libmount.la
+  libblkid.la
+  ARCHIVES
+  libmount.a
+  libblkid.a)
 
 if(NOT EXISTS "${SYSTEMD_ARCHIVE}")
   file(
@@ -82,11 +92,15 @@ endif()
 
 asciichat_musl_prepare_env(
   _systemd_env
-  LANGUAGE CXX
+  LANGUAGE
+  CXX
   USE_WRAPPER
-  INCLUDE_DIRS "${UTIL_LINUX_PREFIX}/include"
-  LIB_DIRS "${UTIL_LINUX_PREFIX}/lib"
-  PKG_CONFIG_DIRS "${UTIL_LINUX_PREFIX}/lib/pkgconfig")
+  INCLUDE_DIRS
+  "${UTIL_LINUX_PREFIX}/include"
+  LIB_DIRS
+  "${UTIL_LINUX_PREFIX}/lib"
+  PKG_CONFIG_DIRS
+  "${UTIL_LINUX_PREFIX}/lib/pkgconfig")
 
 externalproject_add(
   systemd-build

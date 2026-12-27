@@ -5,17 +5,19 @@
 # and post-project() (from Flags.cmake and StatusMessages.cmake).
 #
 # Platform default priority:
-#   - Linux (glibc & musl): WILD -> MOLD -> LLVM (lld) -> MATCHING -> SYSTEM -> LD
+# - Linux (glibc & musl): WILD -> MOLD -> LLVM (lld) -> MATCHING -> SYSTEM -> LD
 #   - macOS:                MOLD -> LLVM (ld64.lld) -> SYSTEM (Apple ld) -> LD
 #   - Windows:              MATCHING (lld-link / link.exe) -> SYSTEM -> LD
 #
 # Exported canonical variables:
 #   - ASCIICHAT_LINKER_NAME       : wild, mold, lld, bfd, gold, ld, link, system
-#   - ASCIICHAT_LINKER_TYPE       : WILD, MOLD, LLD, BFD, GOLD, SYSTEM, MSVC, DEFAULT
+# - ASCIICHAT_LINKER_TYPE : WILD, MOLD, LLD, BFD, GOLD, SYSTEM, MSVC, DEFAULT
 #   - ASCIICHAT_LINKER_EXECUTABLE : resolved full path to the linker binary
-#   - ASCIICHAT_LINKER_FLAG       : compiler driver flag (--ld-path=..., -fuse-ld=..., or "")
-#   - ASCIICHAT_LINKER_VERSION    : concise version banner (populated post-project)
-#   - ASCIICHAT_IPO_DISPLAY       : Disabled / Enabled (ThinLTO) / Enabled (ThinLTO + sccache DTLTO)
+# - ASCIICHAT_LINKER_FLAG : compiler driver flag (--ld-path=..., -fuse-ld=...,
+# or "")
+# - ASCIICHAT_LINKER_VERSION : concise version banner (populated post-project)
+# - ASCIICHAT_IPO_DISPLAY : Disabled / Enabled (ThinLTO) / Enabled (ThinLTO +
+# sccache DTLTO)
 # =============================================================================
 include_guard(GLOBAL)
 
@@ -40,7 +42,9 @@ function(_asciichat_detect_linker_compiler_family out_family out_compiler)
     string(TOLOWER "${_name}" _name)
     if(_name MATCHES "clang")
       set(_family LLVM)
-    elseif(_name MATCHES "(^|[-])(gcc|g\\+\\+|musl-gcc|musl-g\\+\\+)(-[0-9]+)?(\\.sh|\\.exe)?$")
+    elseif(
+      _name MATCHES
+      "(^|[-])(gcc|g\\+\\+|musl-gcc|musl-g\\+\\+)(-[0-9]+)?(\\.sh|\\.exe)?$")
       set(_family GNU)
     elseif(_name MATCHES "^cl(\\.exe)?$")
       set(_family MSVC)
@@ -92,11 +96,25 @@ function(_asciichat_probe_linker_binary type family compiler out_path)
   endif()
 
   set(_is_apple FALSE)
-  if(APPLE OR (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_APPLE) OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+  if(
+    APPLE
+    OR
+    (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_APPLE)
+    OR
+    CMAKE_SYSTEM_NAME
+    STREQUAL
+    "Darwin")
     set(_is_apple TRUE)
   endif()
   set(_is_win32 FALSE)
-  if(WIN32 OR (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_WIN32) OR CMAKE_SYSTEM_NAME STREQUAL "Windows")
+  if(
+    WIN32
+    OR
+    (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_WIN32)
+    OR
+    CMAKE_SYSTEM_NAME
+    STREQUAL
+    "Windows")
     set(_is_win32 TRUE)
   endif()
 
@@ -113,7 +131,10 @@ function(_asciichat_probe_linker_binary type family compiler out_path)
     endif()
   elseif(type STREQUAL "MOLD")
     if(_is_apple)
-      find_program(_probe NAMES ld64.mold HINTS ${_hints} "/opt/homebrew/bin" "/usr/local/bin")
+      find_program(
+        _probe
+        NAMES ld64.mold
+        HINTS ${_hints} "/opt/homebrew/bin" "/usr/local/bin")
     elseif(NOT _is_win32)
       set(_mold_ok TRUE)
       if(family STREQUAL "GNU")
@@ -138,7 +159,10 @@ function(_asciichat_probe_linker_binary type family compiler out_path)
         find_program(_probe NAMES lld-link HINTS ${_hints})
       endif()
     else()
-      find_program(_probe NAMES ld.lld ld.lld-23 ld.lld-22 ld.lld-21 ld.lld-20 ld.lld-19 HINTS ${_hints})
+      find_program(
+        _probe
+        NAMES ld.lld ld.lld-23 ld.lld-22 ld.lld-21 ld.lld-20 ld.lld-19
+        HINTS ${_hints})
     endif()
   elseif(type STREQUAL "BFD")
     if(NOT _is_apple)
@@ -149,14 +173,16 @@ function(_asciichat_probe_linker_binary type family compiler out_path)
       find_program(_probe NAMES ld.gold HINTS ${_hints})
     endif()
   elseif(type STREQUAL "MSVC")
-    if(ASCIICHAT_MSVC_LINK_EXECUTABLE AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
+    if(ASCIICHAT_MSVC_LINK_EXECUTABLE
+       AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
       set(_probe "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
     else()
       find_program(_probe NAMES link HINTS ${_hints})
     endif()
   elseif(type MATCHES "^(SYSTEM|LD|DEFAULT)$")
     if(_is_win32 AND NOT family STREQUAL "GNU")
-      if(ASCIICHAT_MSVC_LINK_EXECUTABLE AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
+      if(ASCIICHAT_MSVC_LINK_EXECUTABLE
+         AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
         set(_probe "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
       else()
         find_program(_probe NAMES link HINTS ${_hints})
@@ -165,9 +191,11 @@ function(_asciichat_probe_linker_binary type family compiler out_path)
       if(compiler)
         execute_process(
           COMMAND "${compiler}" -print-prog-name=ld
-          OUTPUT_VARIABLE _driver_ld OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
+          OUTPUT_VARIABLE
+            _driver_ld OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
           RESULT_VARIABLE _ld_rc)
-        if(_ld_rc EQUAL 0 AND IS_ABSOLUTE "${_driver_ld}" AND EXISTS "${_driver_ld}")
+        if(_ld_rc EQUAL 0
+           AND IS_ABSOLUTE "${_driver_ld}" AND EXISTS "${_driver_ld}")
           set(_probe "${_driver_ld}")
         endif()
       endif()
@@ -251,18 +279,24 @@ function(_asciichat_query_linker_version path type out_version)
   if(type STREQUAL "MSVC" OR path MATCHES "link\\.exe$")
     execute_process(
       COMMAND "${path}" /?
-      OUTPUT_VARIABLE _out ERROR_VARIABLE _err
-      RESULT_VARIABLE _rc TIMEOUT 5)
-    string(REGEX MATCH "Version [0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?" _m "${_out}\n${_err}")
+      OUTPUT_VARIABLE _out
+      ERROR_VARIABLE _err
+      RESULT_VARIABLE _rc
+      TIMEOUT 5)
+    string(REGEX MATCH "Version [0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?" _m
+           "${_out}\n${_err}")
     if(_m)
       set(_version "MSVC link ${_m}")
     endif()
   elseif((APPLE OR CMAKE_HOST_APPLE) AND type MATCHES "^(SYSTEM|LD|DEFAULT)$")
     execute_process(
       COMMAND "${path}" -v
-      OUTPUT_VARIABLE _out ERROR_VARIABLE _err
-      RESULT_VARIABLE _rc TIMEOUT 5)
-    string(REGEX MATCH "dyld-[0-9.]+|ld64-[0-9.]+|PROJECT:ld-[0-9.]+" _m "${_out}\n${_err}")
+      OUTPUT_VARIABLE _out
+      ERROR_VARIABLE _err
+      RESULT_VARIABLE _rc
+      TIMEOUT 5)
+    string(REGEX MATCH "dyld-[0-9.]+|ld64-[0-9.]+|PROJECT:ld-[0-9.]+" _m
+           "${_out}\n${_err}")
     if(_m)
       set(_version "Apple ld (${_m})")
     else()
@@ -271,14 +305,17 @@ function(_asciichat_query_linker_version path type out_version)
   else()
     execute_process(
       COMMAND "${path}" --version
-      OUTPUT_VARIABLE _out ERROR_VARIABLE _err
-      RESULT_VARIABLE _rc TIMEOUT 5)
+      OUTPUT_VARIABLE _out
+      ERROR_VARIABLE _err
+      RESULT_VARIABLE _rc
+      TIMEOUT 5)
     if(_rc EQUAL 0)
       string(REGEX REPLACE "\r\n" "\n" _combined "${_out}")
       string(REGEX MATCH "^[^\n]+" _first_line "${_combined}")
       string(STRIP "${_first_line}" _first_line)
       # Trim noisy parenthetical git hashes or compatibility suffixes.
-      string(REGEX REPLACE " \\([^)]*compatible with[^)]*\\)" "" _first_line "${_first_line}")
+      string(REGEX REPLACE " \\([^)]*compatible with[^)]*\\)" "" _first_line
+             "${_first_line}")
       string(REGEX REPLACE " non-git-build" "" _first_line "${_first_line}")
       string(STRIP "${_first_line}" _version)
     endif()
@@ -292,17 +329,34 @@ function(asciichat_configure_linker_order)
     return()
   endif()
   set(_is_apple FALSE)
-  if(APPLE OR (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_APPLE) OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+  if(
+    APPLE
+    OR
+    (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_APPLE)
+    OR
+    CMAKE_SYSTEM_NAME
+    STREQUAL
+    "Darwin")
     set(_is_apple TRUE)
   endif()
   set(_is_win32 FALSE)
-  if(WIN32 OR (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_WIN32) OR CMAKE_SYSTEM_NAME STREQUAL "Windows")
+  if(
+    WIN32
+    OR
+    (NOT CMAKE_SYSTEM_NAME AND CMAKE_HOST_WIN32)
+    OR
+    CMAKE_SYSTEM_NAME
+    STREQUAL
+    "Windows")
     set(_is_win32 TRUE)
   endif()
 
   if(USE_MUSL)
     set(CMAKE_UTILS_LINKER_ORDER "WILD;MOLD;LLVM;MATCHING;SYSTEM;LD"
-        CACHE STRING "Musl linker preference (wild -> mold -> lld -> ld; never gold)" FORCE)
+        CACHE
+          STRING
+          "Musl linker preference (wild -> mold -> lld -> ld; never gold)" FORCE
+    )
   elseif(_is_apple)
     set(CMAKE_UTILS_LINKER_ORDER "MOLD;LLVM;SYSTEM;LD"
         CACHE STRING "macOS linker preference (mold -> lld -> ld)" FORCE)
@@ -311,11 +365,13 @@ function(asciichat_configure_linker_order)
         CACHE STRING "Windows linker preference (lld-link / link.exe)" FORCE)
   else()
     set(CMAKE_UTILS_LINKER_ORDER "WILD;MOLD;LLVM;MATCHING;SYSTEM;LD"
-        CACHE STRING "Linux linker preference (wild -> mold -> lld -> ld)" FORCE)
+        CACHE STRING "Linux linker preference (wild -> mold -> lld -> ld)" FORCE
+    )
   endif()
 endfunction()
 
-# Ensure CMake 3.29-4.3 has custom WILD linker variables whenever WILD is selected.
+# Ensure CMake 3.29-4.3 has custom WILD linker variables whenever WILD is
+# selected.
 function(asciichat_ensure_wild_cmake_support linker_flag)
   if(CMAKE_VERSION VERSION_LESS "4.4" AND linker_flag)
     foreach(_lang C CXX)
@@ -338,7 +394,8 @@ function(asciichat_select_linker)
 
   if(CMAKE_LINKER_TYPE)
     set(_chosen_type "${CMAKE_LINKER_TYPE}")
-    _asciichat_probe_linker_binary("${_chosen_type}" "${_family}" "${_compiler}" _chosen_path)
+    _asciichat_probe_linker_binary("${_chosen_type}" "${_family}" "${_compiler}"
+                                   _chosen_path)
   elseif(CMAKE_UTILS_LINKER AND NOT CMAKE_UTILS_LINKER STREQUAL "AUTO")
     if(CMAKE_UTILS_LINKER STREQUAL "LLVM")
       set(_chosen_type "LLD")
@@ -347,7 +404,8 @@ function(asciichat_select_linker)
     else()
       set(_chosen_type "${CMAKE_UTILS_LINKER}")
     endif()
-    _asciichat_probe_linker_binary("${_chosen_type}" "${_family}" "${_compiler}" _chosen_path)
+    _asciichat_probe_linker_binary("${_chosen_type}" "${_family}" "${_compiler}"
+                                   _chosen_path)
   else()
     foreach(_pref IN LISTS CMAKE_UTILS_LINKER_ORDER)
       if(USE_MUSL AND _pref STREQUAL "GOLD")
@@ -369,7 +427,8 @@ function(asciichat_select_linker)
       elseif(_pref STREQUAL "GNU")
         set(_candidate_type "BFD")
       endif()
-      _asciichat_probe_linker_binary("${_candidate_type}" "${_family}" "${_compiler}" _candidate_path)
+      _asciichat_probe_linker_binary("${_candidate_type}" "${_family}"
+                                     "${_compiler}" _candidate_path)
       if(_candidate_path)
         set(_chosen_type "${_candidate_type}")
         set(_chosen_path "${_candidate_path}")
@@ -380,10 +439,12 @@ function(asciichat_select_linker)
 
   if(NOT _chosen_type)
     set(_chosen_type "SYSTEM")
-    _asciichat_probe_linker_binary("SYSTEM" "${_family}" "${_compiler}" _chosen_path)
+    _asciichat_probe_linker_binary("SYSTEM" "${_family}" "${_compiler}"
+                                   _chosen_path)
   endif()
 
-  _asciichat_linker_metadata("${_chosen_type}" "${_family}" "${_chosen_path}" _name _flag)
+  _asciichat_linker_metadata("${_chosen_type}" "${_family}" "${_chosen_path}"
+                             _name _flag)
 
   if(NOT CMAKE_LINKER_TYPE AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.29")
     if(_chosen_type STREQUAL "WILD")
@@ -395,10 +456,14 @@ function(asciichat_select_linker)
     asciichat_ensure_wild_cmake_support("${_flag}")
   endif()
 
-  set(ASCIICHAT_LINKER_NAME "${_name}" CACHE INTERNAL "Canonical linker name" FORCE)
-  set(ASCIICHAT_LINKER_TYPE "${_chosen_type}" CACHE INTERNAL "Canonical CMake linker type" FORCE)
-  set(ASCIICHAT_LINKER_EXECUTABLE "${_chosen_path}" CACHE INTERNAL "Resolved linker executable" FORCE)
-  set(ASCIICHAT_LINKER_FLAG "${_flag}" CACHE INTERNAL "Driver flag for selected linker" FORCE)
+  set(ASCIICHAT_LINKER_NAME "${_name}"
+      CACHE INTERNAL "Canonical linker name" FORCE)
+  set(ASCIICHAT_LINKER_TYPE "${_chosen_type}"
+      CACHE INTERNAL "Canonical CMake linker type" FORCE)
+  set(ASCIICHAT_LINKER_EXECUTABLE "${_chosen_path}"
+      CACHE INTERNAL "Resolved linker executable" FORCE)
+  set(ASCIICHAT_LINKER_FLAG "${_flag}"
+      CACHE INTERNAL "Driver flag for selected linker" FORCE)
 
   set(ASCIICHAT_LINKER_NAME "${_name}" PARENT_SCOPE)
   set(ASCIICHAT_LINKER_TYPE "${_chosen_type}" PARENT_SCOPE)
@@ -421,7 +486,8 @@ function(asciichat_resolve_effective_linker)
   # Collect link flags that could override CMAKE_LINKER_TYPE (last flag wins).
   set(_all_link_tokens "")
   string(TOUPPER "${CMAKE_BUILD_TYPE}" _cfg_upper)
-  foreach(_flag_str "${CMAKE_EXE_LINKER_FLAGS}" "${CMAKE_EXE_LINKER_FLAGS_${_cfg_upper}}")
+  foreach(_flag_str "${CMAKE_EXE_LINKER_FLAGS}"
+          "${CMAKE_EXE_LINKER_FLAGS_${_cfg_upper}}")
     if(_flag_str)
       separate_arguments(_parts UNIX_COMMAND "${_flag_str}")
       list(APPEND _all_link_tokens ${_parts})
@@ -478,20 +544,29 @@ function(asciichat_resolve_effective_linker)
 
   if(_override_path)
     set(_effective_path "${_override_path}")
-  elseif(_effective_type STREQUAL "${CMAKE_LINKER_TYPE}"
-         AND CMAKE_UTILS_SELECTED_LINKER_PATH
-         AND EXISTS "${CMAKE_UTILS_SELECTED_LINKER_PATH}")
+  elseif(
+    _effective_type
+    STREQUAL
+    "${CMAKE_LINKER_TYPE}"
+    AND
+    CMAKE_UTILS_SELECTED_LINKER_PATH
+    AND
+    EXISTS
+    "${CMAKE_UTILS_SELECTED_LINKER_PATH}")
     set(_effective_path "${CMAKE_UTILS_SELECTED_LINKER_PATH}")
   else()
-    _asciichat_probe_linker_binary("${_effective_type}" "${_family}" "${_compiler}" _effective_path)
+    _asciichat_probe_linker_binary("${_effective_type}" "${_family}"
+                                   "${_compiler}" _effective_path)
   endif()
 
   if(NOT _effective_path AND CMAKE_LINKER AND EXISTS "${CMAKE_LINKER}")
     set(_effective_path "${CMAKE_LINKER}")
   endif()
 
-  _asciichat_linker_metadata("${_effective_type}" "${_family}" "${_effective_path}" _name _flag)
-  _asciichat_query_linker_version("${_effective_path}" "${_effective_type}" _version)
+  _asciichat_linker_metadata("${_effective_type}" "${_family}"
+                             "${_effective_path}" _name _flag)
+  _asciichat_query_linker_version("${_effective_path}" "${_effective_type}"
+                                  _version)
 
   if(CMAKE_UTILS_SCCACHE_THINLTO_ACTIVE)
     set(_ipo_display "Enabled (ThinLTO + sccache DTLTO)")
@@ -505,12 +580,18 @@ function(asciichat_resolve_effective_linker)
     set(_ipo_display "Disabled")
   endif()
 
-  set(ASCIICHAT_LINKER_NAME "${_name}" CACHE INTERNAL "Canonical linker name" FORCE)
-  set(ASCIICHAT_LINKER_TYPE "${_effective_type}" CACHE INTERNAL "Canonical CMake linker type" FORCE)
-  set(ASCIICHAT_LINKER_EXECUTABLE "${_effective_path}" CACHE INTERNAL "Resolved linker executable" FORCE)
-  set(ASCIICHAT_LINKER_FLAG "${_flag}" CACHE INTERNAL "Driver flag for selected linker" FORCE)
-  set(ASCIICHAT_LINKER_VERSION "${_version}" CACHE INTERNAL "Resolved linker version string" FORCE)
-  set(ASCIICHAT_IPO_DISPLAY "${_ipo_display}" CACHE INTERNAL "IPO/LTO status summary" FORCE)
+  set(ASCIICHAT_LINKER_NAME "${_name}"
+      CACHE INTERNAL "Canonical linker name" FORCE)
+  set(ASCIICHAT_LINKER_TYPE "${_effective_type}"
+      CACHE INTERNAL "Canonical CMake linker type" FORCE)
+  set(ASCIICHAT_LINKER_EXECUTABLE "${_effective_path}"
+      CACHE INTERNAL "Resolved linker executable" FORCE)
+  set(ASCIICHAT_LINKER_FLAG "${_flag}"
+      CACHE INTERNAL "Driver flag for selected linker" FORCE)
+  set(ASCIICHAT_LINKER_VERSION "${_version}"
+      CACHE INTERNAL "Resolved linker version string" FORCE)
+  set(ASCIICHAT_IPO_DISPLAY "${_ipo_display}"
+      CACHE INTERNAL "IPO/LTO status summary" FORCE)
 
   set(ASCIICHAT_LINKER_NAME "${_name}" PARENT_SCOPE)
   set(ASCIICHAT_LINKER_TYPE "${_effective_type}" PARENT_SCOPE)

@@ -275,18 +275,24 @@ if(USE_MUSL)
 
   asciichat_musl_autotools_project(
     libsodium
-    TARGET_NAME libsodium-musl
+    TARGET_NAME
+    libsodium-musl
     USE_WRAPPER
     PASS_ENV_TO_BUILD
     URL
-      https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
+    https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
     URL_HASH
-      SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19
-    PREFIX_VAR LIBSODIUM_PREFIX
-    BUILD_DIR_VAR LIBSODIUM_BUILD_DIR
-    CONFIGURE_ARGS --with-pic
-    ARCHIVES libsodium.a
-    READY_FILES include/sodium.h)
+    SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19
+    PREFIX_VAR
+    LIBSODIUM_PREFIX
+    BUILD_DIR_VAR
+    LIBSODIUM_BUILD_DIR
+    CONFIGURE_ARGS
+    --with-pic
+    ARCHIVES
+    libsodium.a
+    READY_FILES
+    include/sodium.h)
 
   set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
   set(LIBSODIUM_BUILD_TARGET libsodium-musl)

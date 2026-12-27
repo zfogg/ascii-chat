@@ -1771,11 +1771,16 @@ file(WRITE "{(tmp_path / "out.txt").as_posix()}"
         assert parsed["LIBS"] == "-lfoo"
         assert parsed["HOST"] == "--host=x86_64-linux-musl"
         assert parsed["LINKER_FLAG"] == lflag
-        assert "PKG_CONFIG_LIBDIR=/opt/dep1/lib/pkgconfig:/opt/dep2/lib/pkgconfig" in parsed["ENV"]
+        assert (
+            "PKG_CONFIG_LIBDIR=/opt/dep1/lib/pkgconfig:/opt/dep2/lib/pkgconfig"
+            in parsed["ENV"]
+        )
         assert "GPERF=/usr/bin/gperf" in parsed["ENV"]
         keys[ltype] = parsed["CACHE_KEY"]
 
-    assert len(set(keys.values())) == 3, f"Expected distinct cache keys per linker: {keys}"
+    assert len(set(keys.values())) == 3, (
+        f"Expected distinct cache keys per linker: {keys}"
+    )
 
 
 @pytest.mark.skipif(
@@ -1874,8 +1879,12 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/prefix.txt" "${{FAKEDEP_PREFIX}}")
     )
 
     build1 = tmp_path / "b1"
-    subprocess.run(["cmake", "-S", str(proj), "-B", str(build1), "-G", "Ninja"], check=True)
-    subprocess.run(["cmake", "--build", str(build1), "--target", "fakedep-musl"], check=True)
+    subprocess.run(
+        ["cmake", "-S", str(proj), "-B", str(build1), "-G", "Ninja"], check=True
+    )
+    subprocess.run(
+        ["cmake", "--build", str(build1), "--target", "fakedep-musl"], check=True
+    )
     prefix = Path((build1 / "prefix.txt").read_text(encoding="utf-8").strip())
     assert (prefix / "lib/libfake.a").is_file()
     assert (prefix / "include/fake.h").is_file()
@@ -1936,4 +1945,3 @@ file(WRITE "{(tmp_path / "args.txt").as_posix()}" "NAMES=${{_names}}\nDEFS=${{_d
         "-DKERNEL_HEADERS_DIR:STRING=/tmp/linux-headers",
     ):
         assert expected in text_musl, f"Missing {expected} in {text_musl}"
-

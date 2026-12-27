@@ -2,9 +2,8 @@
 # dependency chain in the musl cache so it cannot pick up host glibc libs.
 set(_ffmpeg_gnutls_version 3.8.14)
 file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _ffmpeg_gnutls_script_id)
-string(
-  SHA256 _ffmpeg_gnutls_identity
-  "${_ffmpeg_gnutls_script_id}|${ASCIICHAT_MUSL_TOOLCHAIN_ID}")
+string(SHA256 _ffmpeg_gnutls_identity
+       "${_ffmpeg_gnutls_script_id}|${ASCIICHAT_MUSL_TOOLCHAIN_ID}")
 string(SUBSTRING "${_ffmpeg_gnutls_identity}" 0 16 _ffmpeg_gnutls_identity)
 set(_ffmpeg_gnutls_prefix
     "${DEPENDENCY_CACHE_BUILD_DIR}/gnutls/${_ffmpeg_gnutls_identity}/install")
@@ -47,21 +46,34 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
   endif()
   asciichat_musl_autotools_project(
     "${name}"
-    TARGET_NAME "ffmpeg-${name}"
+    TARGET_NAME
+    "ffmpeg-${name}"
     USE_WRAPPER
-    URL "${url}"
-    URL_HASH "SHA256=${sha256}"
-    PREFIX "${_ffmpeg_gnutls_prefix}"
-    INCLUDE_DIRS "${_ffmpeg_gnutls_prefix}/include"
-    LIB_DIRS "${_ffmpeg_gnutls_prefix}/lib"
-    PKG_CONFIG_DIRS "${_ffmpeg_gnutls_pkgconfig}"
-    EXTRA_CFLAGS -O2 -std=gnu17
-    CACHE_INPUTS "${_ffmpeg_gnutls_identity}"
-    CONFIGURE_ARGS ${_tls_OPTIONS}
+    URL
+    "${url}"
+    URL_HASH
+    "SHA256=${sha256}"
+    PREFIX
+    "${_ffmpeg_gnutls_prefix}"
+    INCLUDE_DIRS
+    "${_ffmpeg_gnutls_prefix}/include"
+    LIB_DIRS
+    "${_ffmpeg_gnutls_prefix}/lib"
+    PKG_CONFIG_DIRS
+    "${_ffmpeg_gnutls_pkgconfig}"
+    EXTRA_CFLAGS
+    -O2
+    -std=gnu17
+    CACHE_INPUTS
+    "${_ffmpeg_gnutls_identity}"
+    CONFIGURE_ARGS
+    ${_tls_OPTIONS}
     ${_extra_build}
     ${_extra_install}
-    DEPENDS ${_tls_DEPENDS}
-    ARCHIVES ${_tls_ARCHIVES})
+    DEPENDS
+    ${_tls_DEPENDS}
+    ARCHIVES
+    ${_tls_ARCHIVES})
 endfunction()
 
 _asciichat_ffmpeg_tls_project(

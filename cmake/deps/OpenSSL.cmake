@@ -412,8 +412,9 @@ if(USE_MUSL)
   # Pass a single token to ExternalProject: a semicolon-delimited signature
   # is otherwise split into multiple command arguments and truncated.
   asciichat_musl_prepare_env(
-    _openssl_musl_env
-    CACHE_INPUTS "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;layout=out-of-source-v2")
+    _openssl_musl_env CACHE_INPUTS
+    "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;layout=out-of-source-v2"
+  )
   set(OPENSSL_CONFIG_SIGNATURE "${_openssl_musl_env_CACHE_KEY}")
   set(OPENSSL_CONFIG_STAMP "${OPENSSL_BUILD_DIR}/.config-signature")
   file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")

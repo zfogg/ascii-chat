@@ -163,20 +163,27 @@ if(USE_MUSL)
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libgpg_error_script_id)
   asciichat_musl_autotools_project(
     libgpg-error
-    TARGET_NAME libgpg-error-musl
+    TARGET_NAME
+    libgpg-error-musl
     USE_WRAPPER
     PASS_ENV_TO_BUILD
-    URL "${_libgpg_error_url}"
-    URL_HASH "${_libgpg_error_hash}"
-    PREFIX_VAR LIBGPG_ERROR_PREFIX
-    BUILD_DIR_VAR LIBGPG_ERROR_BUILD_DIR
-    CACHE_INPUTS "${_libgpg_error_script_id}"
+    URL
+    "${_libgpg_error_url}"
+    URL_HASH
+    "${_libgpg_error_hash}"
+    PREFIX_VAR
+    LIBGPG_ERROR_PREFIX
+    BUILD_DIR_VAR
+    LIBGPG_ERROR_BUILD_DIR
+    CACHE_INPUTS
+    "${_libgpg_error_script_id}"
     CONFIGURE_ARGS
-      --with-pic
-      --disable-nls
-      --disable-doc
-      --disable-tests
-    ARCHIVES libgpg-error.a)
+    --with-pic
+    --disable-nls
+    --disable-doc
+    --disable-tests
+    ARCHIVES
+    libgpg-error.a)
 
   set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-musl)
   add_library(libgpg-error STATIC IMPORTED GLOBAL)

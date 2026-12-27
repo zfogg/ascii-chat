@@ -1,4 +1,5 @@
-# A Clang/GCC musl toolchain for packaged musl SDKs and optional complete sysroots.
+# A Clang/GCC musl toolchain for packaged musl SDKs and optional complete
+# sysroots.
 include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/../utils/MuslValidation.cmake")
 set(CMAKE_SYSTEM_NAME Linux)
@@ -136,8 +137,8 @@ set(ASCIICHAT_MUSL_APPLIED_C_FLAGS "${_musl_c_flags}"
 set(ASCIICHAT_MUSL_APPLIED_CXX_FLAGS "${_musl_cxx_flags}"
     CACHE INTERNAL "Bootstrap musl C++ flags applied to CMAKE_CXX_FLAGS" FORCE)
 
-asciichat_musl_link_flags(
-  _musl_exe_link _musl_shared_link _musl_c_std_libs _musl_cxx_std_libs)
+asciichat_musl_link_flags(_musl_exe_link _musl_shared_link _musl_c_std_libs
+                          _musl_cxx_std_libs)
 string(APPEND CMAKE_EXE_LINKER_FLAGS_INIT " ${_musl_exe_link}")
 string(APPEND CMAKE_SHARED_LINKER_FLAGS_INIT " ${_musl_shared_link}")
 string(APPEND CMAKE_MODULE_LINKER_FLAGS_INIT " ${_musl_shared_link}")

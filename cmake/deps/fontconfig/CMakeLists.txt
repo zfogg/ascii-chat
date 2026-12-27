@@ -13,7 +13,8 @@ set(_env
 set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf")
 if(FONTCACHE_MUSL)
   # Fontconfig 2.14.2 generates the case and language tables with host Python.
-  # Keep executable targets disabled during build so only libfontconfig.a is built.
+  # Keep executable targets disabled during build so only libfontconfig.a is
+  # built.
   set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d" "LDFLAGS="
       "noinst_PROGRAMS=")
   # fcarch just prints the cache architecture. Compile its ABI assertions

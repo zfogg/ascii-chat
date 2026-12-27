@@ -167,9 +167,7 @@ if(WIN32)
 elseif(USE_MUSL)
   asciichat_musl_prepare_env(_rnnoise_musl_env USE_WRAPPER)
   list(
-    APPEND
-    _rnnoise_cc_args
-    "-DRNNOISE_CC=${_rnnoise_musl_env_CC}"
+    APPEND _rnnoise_cc_args "-DRNNOISE_CC=${_rnnoise_musl_env_CC}"
     "-DRNNOISE_CFLAGS=${_rnnoise_musl_env_CFLAGS}"
     "-DRNNOISE_LDFLAGS=${_rnnoise_musl_env_LDFLAGS}"
     "-DRNNOISE_HOST=${MUSL_TARGET}")

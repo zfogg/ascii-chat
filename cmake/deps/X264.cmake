@@ -43,30 +43,37 @@ if(USE_MUSL)
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _x264_script_id)
   asciichat_musl_autotools_project(
     x264
-    TARGET_NAME x264-musl
+    TARGET_NAME
+    x264-musl
     USE_WRAPPER
     NO_DEFAULT_AUTOTOOLS_ARGS
     PASS_ENV_TO_BUILD
-    URL "https://codeload.github.com/mirror/x264/tar.gz/${X264_COMMIT}"
-    URL_HASH "SHA256=${X264_HASH}"
-    PREFIX_VAR X264_PREFIX
-    BUILD_DIR_VAR X264_BUILD_DIR
-    CACHE_INPUTS "${_x264_script_id}"
+    URL
+    "https://codeload.github.com/mirror/x264/tar.gz/${X264_COMMIT}"
+    URL_HASH
+    "SHA256=${X264_HASH}"
+    PREFIX_VAR
+    X264_PREFIX
+    BUILD_DIR_VAR
+    X264_BUILD_DIR
+    CACHE_INPUTS
+    "${_x264_script_id}"
     CONFIGURE_ARGS
-      "--prefix=<PREFIX>"
-      --enable-static
-      --disable-shared
-      --enable-pic
-      --disable-cli
-      --disable-asm
-      --disable-opencl
-      --disable-avs
-      --disable-swscale
-      --disable-lavf
-      --disable-ffms
-      --disable-gpac
-      --disable-lsmash
-    ARCHIVES libx264.a)
+    "--prefix=<PREFIX>"
+    --enable-static
+    --disable-shared
+    --enable-pic
+    --disable-cli
+    --disable-asm
+    --disable-opencl
+    --disable-avs
+    --disable-swscale
+    --disable-lavf
+    --disable-ffms
+    --disable-gpac
+    --disable-lsmash
+    ARCHIVES
+    libx264.a)
 
   if(NOT TARGET x264::x264)
     add_library(x264::x264 STATIC IMPORTED GLOBAL)

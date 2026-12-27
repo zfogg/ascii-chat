@@ -60,8 +60,8 @@ function(asciichat_musl_normalize_flags output)
   foreach(_word IN LISTS _words)
     if(_word MATCHES "[ \t\n]")
       message(
-        FATAL_ERROR "Autoconf requires whitespace-free musl flag paths: ${_word}"
-      )
+        FATAL_ERROR
+          "Autoconf requires whitespace-free musl flag paths: ${_word}")
     endif()
   endforeach()
   list(JOIN _words " " _normalized)
@@ -97,11 +97,13 @@ endif()
 
 # Ensure canonical compile flags and linker flags are populated even when
 # MuslDep.cmake is included standalone (without configure_musl_post_project).
-asciichat_musl_compile_flags(
-  _asciichat_musl_dep_c_raw _asciichat_musl_dep_cxx_raw INCLUDE_TARGET_FLAG)
-asciichat_musl_normalize_flags(MUSL_KERNEL_CFLAGS "${_asciichat_musl_dep_c_raw}")
+asciichat_musl_compile_flags(_asciichat_musl_dep_c_raw
+                             _asciichat_musl_dep_cxx_raw INCLUDE_TARGET_FLAG)
+asciichat_musl_normalize_flags(
+  MUSL_KERNEL_CFLAGS "${_asciichat_musl_dep_c_raw}")
 asciichat_musl_normalize_flags(MUSL_DEP_CFLAGS "${_asciichat_musl_dep_c_raw}")
-asciichat_musl_normalize_flags(MUSL_DEP_CXXFLAGS "${_asciichat_musl_dep_cxx_raw}")
+asciichat_musl_normalize_flags(MUSL_DEP_CXXFLAGS
+                               "${_asciichat_musl_dep_cxx_raw}")
 
 # Build canonical MUSL_DEP_LDFLAGS (prepends the resolved linker flag when not
 # already present in CMAKE_EXE_LINKER_FLAGS).
@@ -111,10 +113,8 @@ if(ASCIICHAT_LINKER_FLAG
   set(_asciichat_musl_dep_ld_prefix "${ASCIICHAT_LINKER_FLAG}")
 endif()
 asciichat_musl_normalize_flags(
-  MUSL_DEP_LDFLAGS
-  "${_asciichat_musl_dep_ld_prefix}"
-  "${CMAKE_EXE_LINKER_FLAGS}"
-  "${CMAKE_C_STANDARD_LIBRARIES}")
+  MUSL_DEP_LDFLAGS "${_asciichat_musl_dep_ld_prefix}"
+  "${CMAKE_EXE_LINKER_FLAGS}" "${CMAKE_C_STANDARD_LIBRARIES}")
 
 # Ensure shared wrappers and toolchain cache key exist when invoked standalone.
 if(NOT ASCIICHAT_MUSL_CC_WRAPPER AND DEPENDENCY_CACHE_BUILD_DIR)
@@ -153,8 +153,8 @@ function(asciichat_musl_prepare_env out_prefix)
       PKG_CONFIG_DIRS
       EXTRA_ENV
       CACHE_INPUTS)
-  cmake_parse_arguments(
-    PARSE_ARGV 1 _pe "${_options}" "${_one_value}" "${_multi_value}")
+  cmake_parse_arguments(PARSE_ARGV 1 _pe "${_options}" "${_one_value}"
+                        "${_multi_value}")
 
   if(NOT _pe_LANGUAGE)
     set(_pe_LANGUAGE "C")
@@ -173,7 +173,8 @@ function(asciichat_musl_prepare_env out_prefix)
   set(_ranlib "${CMAKE_RANLIB}")
 
   # Base C and C++ compile flags (when USE_WRAPPER is set, the wrapper already
-  # injects --target=<MUSL_TARGET>, so omit it from CFLAGS to avoid duplication).
+  # injects --target=<MUSL_TARGET>, so omit it from CFLAGS to avoid
+  # duplication).
   if(_pe_USE_WRAPPER)
     asciichat_musl_compile_flags(_base_c _base_cxx)
   else()
@@ -290,12 +291,8 @@ endfunction()
 # Level 2: asciichat_musl_autotools_project(<NAME> ...)
 # =============================================================================
 function(asciichat_musl_autotools_project name)
-  set(_options
-      USE_WRAPPER
-      STATIC_LINK
-      OMIT_STD_LIBS_FROM_LDFLAGS
-      NO_DEFAULT_AUTOTOOLS_ARGS
-      PASS_ENV_TO_BUILD)
+  set(_options USE_WRAPPER STATIC_LINK OMIT_STD_LIBS_FROM_LDFLAGS
+      NO_DEFAULT_AUTOTOOLS_ARGS PASS_ENV_TO_BUILD)
   set(_one_value
       TARGET_NAME
       CACHE_NAME
@@ -327,8 +324,8 @@ function(asciichat_musl_autotools_project name)
       DEPENDS
       ARCHIVES
       READY_FILES)
-  cmake_parse_arguments(
-    PARSE_ARGV 1 _ap "${_options}" "${_one_value}" "${_multi_value}")
+  cmake_parse_arguments(PARSE_ARGV 1 _ap "${_options}" "${_one_value}"
+                        "${_multi_value}")
 
   if(NOT _ap_TARGET_NAME)
     set(_ap_TARGET_NAME "${name}-musl")
@@ -462,18 +459,23 @@ function(asciichat_musl_autotools_project name)
     else()
       # CMake strips empty strings when expanding list variables, so use a
       # non-empty no-op command instead of DOWNLOAD_COMMAND "".
-      list(APPEND _download_args DOWNLOAD_COMMAND "${CMAKE_COMMAND}" -E true
-           UPDATE_COMMAND "${CMAKE_COMMAND}" -E true)
+      list(
+        APPEND
+        _download_args
+        DOWNLOAD_COMMAND
+        "${CMAKE_COMMAND}"
+        -E
+        true
+        UPDATE_COMMAND
+        "${CMAKE_COMMAND}"
+        -E
+        true)
     endif()
 
     set(_default_cfg_args)
     if(NOT _ap_NO_DEFAULT_AUTOTOOLS_ARGS)
-      set(_default_cfg_args
-          "--host=${MUSL_TARGET}"
-          "--prefix=${_prefix}"
-          "--libdir=${_prefix}/lib"
-          --enable-static
-          --disable-shared)
+      set(_default_cfg_args "--host=${MUSL_TARGET}" "--prefix=${_prefix}"
+          "--libdir=${_prefix}/lib" --enable-static --disable-shared)
     endif()
 
     if(_ap_BUILD_COMMAND)
@@ -513,23 +515,20 @@ function(asciichat_musl_autotools_project name)
     endforeach()
 
     externalproject_add(
-      ${_ap_TARGET_NAME}
-      ${_download_args}
+      ${_ap_TARGET_NAME} ${_download_args}
       SOURCE_DIR "${_ap_SOURCE_DIR}"
       PREFIX "${_build_dir}"
       STAMP_DIR "${_build_dir}/stamps"
       UPDATE_DISCONNECTED 1
       BUILD_ALWAYS 0
       CONFIGURE_COMMAND
-        ${_ap_env_ENV_CMD}
-        ${_ap_CONFIGURE_SCRIPT}
-        ${_default_cfg_args}
+        ${_ap_env_ENV_CMD} ${_ap_CONFIGURE_SCRIPT} ${_default_cfg_args}
         ${_resolved_cfg_args}
       BUILD_COMMAND ${_build_cmd}
       INSTALL_COMMAND ${_install_cmd}
-      COMMAND "${CMAKE_COMMAND}" -E touch "${_ready_stamp}"
-      ${_byproduct_args}
-      ${_depends_args}
+      COMMAND
+        "${CMAKE_COMMAND}" -E touch "${_ready_stamp}" ${_byproduct_args}
+        ${_depends_args}
       LOG_DOWNLOAD TRUE
       LOG_CONFIGURE TRUE
       LOG_BUILD TRUE

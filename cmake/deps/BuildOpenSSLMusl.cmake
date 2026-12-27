@@ -37,11 +37,7 @@ if(
   endif()
 endif()
 
-set(_openssl_env
-    ${CMAKE_COMMAND}
-    -E
-    env
-    "CC=${OPENSSL_CC}"
+set(_openssl_env ${CMAKE_COMMAND} -E env "CC=${OPENSSL_CC}"
     "CFLAGS=${OPENSSL_CFLAGS}")
 if(OPENSSL_LDFLAGS)
   list(APPEND _openssl_env "LDFLAGS=${OPENSSL_LDFLAGS}")

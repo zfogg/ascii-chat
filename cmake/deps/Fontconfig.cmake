@@ -72,9 +72,12 @@ if(PLATFORM_IOS OR USE_MUSL)
     asciichat_musl_prepare_env(
       _fc_env
       USE_WRAPPER
-      INCLUDE_DIRS "${_expat_prefix}/include"
-                   "${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
-      LIB_DIRS "${_expat_prefix}/lib" "${ASCIICHAT_FREETYPE_PREFIX}/lib")
+      INCLUDE_DIRS
+      "${_expat_prefix}/include"
+      "${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
+      LIB_DIRS
+      "${_expat_prefix}/lib"
+      "${ASCIICHAT_FREETYPE_PREFIX}/lib")
     set(_fontconfig_host "${_fc_env_HOST}")
     set(_fontconfig_cc "${_fc_env_CC}")
     set(_fontconfig_cflags "${_fc_env_CFLAGS}")

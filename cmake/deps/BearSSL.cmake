@@ -89,11 +89,11 @@ else()
     asciichat_musl_prepare_env(
       _bearssl_musl_env
       EXTRA_CFLAGS
-        -DBR_USE_GETENTROPY=0
-        -DBR_USE_URANDOM=1
-        -U_FORTIFY_SOURCE
-        -D_FORTIFY_SOURCE=0
-        -fno-stack-protector)
+      -DBR_USE_GETENTROPY=0
+      -DBR_USE_URANDOM=1
+      -U_FORTIFY_SOURCE
+      -D_FORTIFY_SOURCE=0
+      -fno-stack-protector)
     set(_bearssl_compiler "${_bearssl_musl_env_CC}")
     set(_bearssl_cflags "${_bearssl_musl_env_CFLAGS}")
     if(_bearssl_musl_env_AR)

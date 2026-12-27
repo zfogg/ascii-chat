@@ -165,23 +165,35 @@ if(USE_MUSL)
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
   asciichat_musl_autotools_project(
     libassuan
-    TARGET_NAME libassuan-musl
+    TARGET_NAME
+    libassuan-musl
     USE_WRAPPER
     PASS_ENV_TO_BUILD
-    URL "${_libassuan_url}"
-    URL_HASH "${_libassuan_hash}"
-    PREFIX_VAR LIBASSUAN_PREFIX
-    BUILD_DIR_VAR LIBASSUAN_BUILD_DIR
-    INCLUDE_DIRS "${LIBGPG_ERROR_PREFIX}/include"
-    LIB_DIRS "${LIBGPG_ERROR_PREFIX}/lib"
-    PKG_CONFIG_DIRS "${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
-    DEPENDS ${LIBGPG_ERROR_BUILD_TARGET}
-    CACHE_INPUTS "${_libassuan_script_id}" "${LIBGPG_ERROR_PREFIX}"
+    URL
+    "${_libassuan_url}"
+    URL_HASH
+    "${_libassuan_hash}"
+    PREFIX_VAR
+    LIBASSUAN_PREFIX
+    BUILD_DIR_VAR
+    LIBASSUAN_BUILD_DIR
+    INCLUDE_DIRS
+    "${LIBGPG_ERROR_PREFIX}/include"
+    LIB_DIRS
+    "${LIBGPG_ERROR_PREFIX}/lib"
+    PKG_CONFIG_DIRS
+    "${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
+    DEPENDS
+    ${LIBGPG_ERROR_BUILD_TARGET}
+    CACHE_INPUTS
+    "${_libassuan_script_id}"
+    "${LIBGPG_ERROR_PREFIX}"
     CONFIGURE_ARGS
-      --with-pic
-      --disable-doc
-      "--with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}"
-    ARCHIVES libassuan.a)
+    --with-pic
+    --disable-doc
+    "--with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}"
+    ARCHIVES
+    libassuan.a)
 
   add_library(libassuan STATIC IMPORTED GLOBAL)
   set_target_properties(

@@ -1019,15 +1019,15 @@ function(asciichat_validate_optional_programs)
         "  macOS/Linux: bash should be available at /bin/bash")
   endif()
 
-  # USE_MUSL supports wild, mold, lld, or bfd for static-PIE linking (never gold).
+  # USE_MUSL supports wild, mold, lld, or bfd for static-PIE linking (never
+  # gold).
   if(USE_MUSL)
     if(NOT ASCIICHAT_LINKER_EXECUTABLE AND NOT ASCIICHAT_LLD_EXECUTABLE)
       message(
         FATAL_ERROR
           "USE_MUSL=ON but no compatible static-PIE linker (wild, mold, lld, or bfd) was found.\n"
           "  Debian/Ubuntu: sudo apt install mold lld\n"
-          "  Arch/Manjaro:  sudo pacman -S wild mold lld"
-      )
+          "  Arch/Manjaro:  sudo pacman -S wild mold lld")
     endif()
   endif()
 endfunction()

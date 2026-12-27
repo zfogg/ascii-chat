@@ -28,9 +28,15 @@ message(
 message(
   STATUS "  C++ Compiler:      ${BoldCyan}${CMAKE_CXX_COMPILER}${ColorReset}")
 if(CMAKE_C_COMPILER_LAUNCHER)
-  if(DEFINED CMAKE_UTILS_MANAGED_C_LAUNCHER
-     AND "${CMAKE_C_COMPILER_LAUNCHER}" STREQUAL "${CMAKE_UTILS_MANAGED_C_LAUNCHER}"
-     AND CMAKE_UTILS_CACHE_EXECUTABLE)
+  if(
+    DEFINED
+    CMAKE_UTILS_MANAGED_C_LAUNCHER
+    AND
+    "${CMAKE_C_COMPILER_LAUNCHER}"
+    STREQUAL
+    "${CMAKE_UTILS_MANAGED_C_LAUNCHER}"
+    AND
+    CMAKE_UTILS_CACHE_EXECUTABLE)
     set(_compiler_launcher_display "${CMAKE_UTILS_CACHE_EXECUTABLE}")
   else()
     string(JOIN " " _compiler_launcher_display ${CMAKE_C_COMPILER_LAUNCHER})
@@ -48,22 +54,27 @@ if(ASCIICHAT_LINKER_TYPE)
   set(_linker_display "${BoldCyan}${ASCIICHAT_LINKER_TYPE}${ColorReset}")
   if(ASCIICHAT_LINKER_EXECUTABLE AND ASCIICHAT_LINKER_VERSION)
     string(
-      APPEND
-      _linker_display
+      APPEND _linker_display
       " (${ASCIICHAT_LINKER_EXECUTABLE} — ${BoldGreen}${ASCIICHAT_LINKER_VERSION}${ColorReset})"
     )
   elseif(ASCIICHAT_LINKER_EXECUTABLE)
     string(APPEND _linker_display " (${ASCIICHAT_LINKER_EXECUTABLE})")
   elseif(ASCIICHAT_LINKER_VERSION)
-    string(APPEND _linker_display " (${BoldGreen}${ASCIICHAT_LINKER_VERSION}${ColorReset})")
+    string(APPEND _linker_display
+           " (${BoldGreen}${ASCIICHAT_LINKER_VERSION}${ColorReset})")
   endif()
   message(STATUS "  Linker:            ${_linker_display}")
 endif()
 if(ASCIICHAT_IPO_DISPLAY)
   if(ASCIICHAT_IPO_DISPLAY STREQUAL "Disabled")
-    message(STATUS "  IPO / LTO:         ${Yellow}${ASCIICHAT_IPO_DISPLAY}${ColorReset}")
+    message(
+      STATUS
+        "  IPO / LTO:         ${Yellow}${ASCIICHAT_IPO_DISPLAY}${ColorReset}")
   else()
-    message(STATUS "  IPO / LTO:         ${BoldGreen}${ASCIICHAT_IPO_DISPLAY}${ColorReset}")
+    message(
+      STATUS
+        "  IPO / LTO:         ${BoldGreen}${ASCIICHAT_IPO_DISPLAY}${ColorReset}"
+    )
   endif()
 endif()
 message(STATUS "  Archiver:          ${BoldCyan}${CMAKE_AR}${ColorReset}")

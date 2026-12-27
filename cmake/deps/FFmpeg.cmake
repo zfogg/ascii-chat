@@ -296,20 +296,26 @@ function(asciichat_configure_ffmpeg)
     asciichat_musl_prepare_env(
       _ff
       USE_WRAPPER
-      LANGUAGE "${_ffmpeg_lang}"
-      INCLUDE_DIRS ${_ffmpeg_include_dirs}
-      LIB_DIRS ${_ffmpeg_lib_dirs}
-      EXTRA_CFLAGS -Dfcntl64=fcntl
-      EXTRA_LIBS ${_ffmpeg_extra_libs}
-      PKG_CONFIG_DIRS ${_ffmpeg_pkgconfig_dirs}
+      LANGUAGE
+      "${_ffmpeg_lang}"
+      INCLUDE_DIRS
+      ${_ffmpeg_include_dirs}
+      LIB_DIRS
+      ${_ffmpeg_lib_dirs}
+      EXTRA_CFLAGS
+      -Dfcntl64=fcntl
+      EXTRA_LIBS
+      ${_ffmpeg_extra_libs}
+      PKG_CONFIG_DIRS
+      ${_ffmpeg_pkgconfig_dirs}
       CACHE_INPUTS
-        "${_ffmpeg_musl_script_id}"
-        "${_ffmpeg_x264_script_id}"
-        "${FFMPEG_VERSION}"
-        "${FFMPEG_HASH}"
-        "${_ffmpeg_gnutls_identity}"
-        "${_ffmpeg_opus_library}"
-        "${_ffmpeg_x265_library}")
+      "${_ffmpeg_musl_script_id}"
+      "${_ffmpeg_x264_script_id}"
+      "${FFMPEG_VERSION}"
+      "${FFMPEG_HASH}"
+      "${_ffmpeg_gnutls_identity}"
+      "${_ffmpeg_opus_library}"
+      "${_ffmpeg_x265_library}")
 
     set(FFMPEG_PREFIX
         "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ff_CACHE_KEY}/install")

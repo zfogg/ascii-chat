@@ -36,7 +36,9 @@ def parse_cmake_cache(cache_path: Path) -> dict[str, str]:
     values: dict[str, str] = {}
     if not cache_path.is_file():
         return values
-    for raw_line in cache_path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for raw_line in cache_path.read_text(
+        encoding="utf-8", errors="replace"
+    ).splitlines():
         line = raw_line.strip()
         if not line or line.startswith(("//", "#")):
             continue
@@ -74,7 +76,9 @@ def inspect_ninja(
         if line.startswith("build "):
             current_build = line.split(":", 1)[0].removeprefix("build ").strip()
         elif line.startswith("  LINK_FLAGS = "):
-            link_lines.append((current_build, line.removeprefix("  LINK_FLAGS = ").strip()))
+            link_lines.append(
+                (current_build, line.removeprefix("  LINK_FLAGS = ").strip())
+            )
 
     # Only check executable/shared link targets (exclude static library rules if any emit empty LINK_FLAGS).
     expected_re = EXPECTED_PATTERNS.get(linker_type)
@@ -98,7 +102,9 @@ def inspect_ninja(
             if not found:
                 missing_expected.append(f"{target}: (no linker flag)")
             elif not expected_re.search(found[-1]):
-                wrong_flags.append(f"{target}: got {found[-1]!r}, expected {linker_type}")
+                wrong_flags.append(
+                    f"{target}: got {found[-1]!r}, expected {linker_type}"
+                )
 
     if expected_re is not None and checked == 0:
         errors.append(f"{build_dir}: found 0 link steps in build.ninja")
@@ -140,7 +146,9 @@ def inspect_ninja(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("build_dir", type=Path, help="Primary CMake Ninja build directory")
+    parser.add_argument(
+        "build_dir", type=Path, help="Primary CMake Ninja build directory"
+    )
     parser.add_argument(
         "--expect",
         dest="expect",
@@ -175,7 +183,9 @@ def main(argv: list[str] | None = None) -> int:
     ).upper()
 
     if args.expect_one_of:
-        allowed = {x.strip().upper() for x in args.expect_one_of.split(",") if x.strip()}
+        allowed = {
+            x.strip().upper() for x in args.expect_one_of.split(",") if x.strip()
+        }
         if effective_type not in allowed:
             all_errors.append(
                 f"{args.build_dir}: configured linker type {effective_type!r} not in allowed set {sorted(allowed)}"

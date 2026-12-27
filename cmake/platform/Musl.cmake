@@ -131,7 +131,8 @@ function(_asciichat_musl_shell_quote_flags flag_string out_var)
   set(${out_var} "${_quoted}" PARENT_SCOPE)
 endfunction()
 
-# Write a file only when its contents differ (preserving mtime for build caches).
+# Write a file only when its contents differ (preserving mtime for build
+# caches).
 function(_asciichat_musl_write_exec_if_changed path content)
   set(_existing "")
   if(EXISTS "${path}")
@@ -177,8 +178,8 @@ function(asciichat_musl_generate_wrappers)
     _asciichat_musl_shell_quote_flags("${ASCIICHAT_LINKER_FLAG}" _linker_quoted)
   endif()
 
-  asciichat_musl_link_flags(
-    _exe_link _shared_link _c_std_libs _cxx_std_libs INCLUDE_LINKER_FLAG)
+  asciichat_musl_link_flags(_exe_link _shared_link _c_std_libs _cxx_std_libs
+                            INCLUDE_LINKER_FLAG)
   _asciichat_musl_shell_quote_flags("${_exe_link}" _exe_link_quoted)
 
   # Runtime libraries placed AFTER user objects/libs in link mode.
@@ -214,8 +215,10 @@ function(asciichat_musl_generate_wrappers)
       string(APPEND _cxx_tail_raw " \"${MUSL_COMPILER_RT_PATH}\"")
     endif()
   endif()
-  string(APPEND _c_tail_raw " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
-  string(APPEND _cxx_tail_raw " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
+  string(
+    APPEND _c_tail_raw " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
+  string(APPEND _cxx_tail_raw
+         " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
   _asciichat_musl_shell_quote_flags("${_c_tail_raw}" _c_tail_quoted)
   _asciichat_musl_shell_quote_flags("${_cxx_tail_raw}" _cxx_tail_quoted)
 
@@ -342,8 +345,7 @@ function(configure_musl_post_project)
     INTERFACE
       "LINKER:--undefined=ascii_chat_custom_section"
       "LINKER:--undefined=ascii_chat_comment_string"
-      "LINKER:--undefined=ascii_chat_version_string"
-      "LINKER:-z,relro"
+      "LINKER:--undefined=ascii_chat_version_string" "LINKER:-z,relro"
       "LINKER:-z,now")
   if(ASCIICHAT_LINKER_TYPE STREQUAL "WILD" OR CMAKE_LINKER_TYPE STREQUAL "WILD")
     # wild omits NT_GNU_BUILD_ID by default unless requested explicitly.
@@ -371,24 +373,29 @@ function(configure_musl_post_project)
   file(MAKE_DIRECTORY "${ALPINE_LIBCXX_DIR}")
   file(LOCK "${ALPINE_LIBCXX_DIR}/.populate.lock" GUARD FUNCTION TIMEOUT 1200)
   if(
-    NOT EXISTS "${ALPINE_LIBCXX_DIR}/usr/lib/libc++.a"
-    OR NOT EXISTS "${ALPINE_LIBCXX_DIR}/usr/lib/libc++abi.a"
-    OR NOT EXISTS "${ALPINE_LIBCXX_DIR}/usr/lib/libunwind.a"
-    OR NOT EXISTS "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++abi.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libunwind.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
     message(STATUS "Downloading musl-compatible libc++ from Alpine Linux...")
-    foreach(
-      _apk
-      IN
-      ITEMS
-      "libc++-static-19.1.4-r1.apk"
-      "llvm-libunwind-static-19.1.4-r1.apk"
-      "libc++-dev-19.1.4-r1.apk")
-      set(_url "${ALPINE_MIRROR}/v${ALPINE_VERSION}/main/${ALPINE_ARCH}/${_apk}")
+    foreach(_apk IN ITEMS "libc++-static-19.1.4-r1.apk"
+            "llvm-libunwind-static-19.1.4-r1.apk" "libc++-dev-19.1.4-r1.apk")
+      set(_url "${ALPINE_MIRROR}/v${ALPINE_VERSION}/main/${ALPINE_ARCH}/${_apk}"
+      )
       message(STATUS "  Downloading ${_url}")
-      file(
-        DOWNLOAD "${_url}" "${ALPINE_LIBCXX_DIR}/${_apk}"
-        STATUS _dl_status
-        SHOW_PROGRESS)
+      file(DOWNLOAD "${_url}" "${ALPINE_LIBCXX_DIR}/${_apk}" STATUS _dl_status
+           SHOW_PROGRESS)
       list(GET _dl_status 0 _dl_code)
       if(NOT _dl_code EQUAL 0)
         list(GET _dl_status 1 _dl_err)
@@ -434,7 +441,8 @@ function(configure_musl_post_project)
     message(STATUS "  libunwind: ${LIBUNWIND_PATH}")
   endif()
 
-  # Store Alpine libc++ paths for static executable linking via link_alpine_libcxx().
+  # Store Alpine libc++ paths for static executable linking via
+  # link_alpine_libcxx().
   set(ALPINE_LIBCXX_STATIC "${LIBCXX_PATH}"
       CACHE FILEPATH "Alpine libc++ for static executables" FORCE)
   set(ALPINE_LIBCXXABI_STATIC "${LIBCXXABI_PATH}"
@@ -460,8 +468,10 @@ function(configure_musl_post_project)
         DOWNLOAD
         "${_alpine_libstdcxx_base}/libstdc++-dev-${_alpine_libstdcxx_version}.apk"
         "${_alpine_libstdcxx_apk}"
-        STATUS _alpine_libstdcxx_download
-        TLS_VERIFY ON)
+        STATUS
+        _alpine_libstdcxx_download
+        TLS_VERIFY
+        ON)
       list(GET _alpine_libstdcxx_download 0 _alpine_libstdcxx_download_code)
       if(NOT _alpine_libstdcxx_download_code EQUAL 0)
         message(
@@ -527,7 +537,8 @@ function(configure_musl_post_project)
   set(CMAKE_C_FLAGS "${_updated_c_flags}" PARENT_SCOPE)
   set(CMAKE_CXX_FLAGS "${_updated_cxx_flags}" PARENT_SCOPE)
 
-  # Define helper function to link Alpine libc++/libstdc++ to static executables.
+  # Define helper function to link Alpine libc++/libstdc++ to static
+  # executables.
   function(link_alpine_libcxx TARGET_NAME)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
       target_link_libraries(
@@ -559,8 +570,8 @@ function(configure_musl_post_project)
   endfunction()
 
   # Search the target runtime after all application and dependency archives.
-  asciichat_musl_link_flags(
-    _final_exe_link _final_shared_link _final_c_std_libs _final_cxx_std_libs)
+  asciichat_musl_link_flags(_final_exe_link _final_shared_link _final_c_std_libs
+                            _final_cxx_std_libs)
   set(CMAKE_C_STANDARD_LIBRARIES "${_final_c_std_libs}" PARENT_SCOPE)
   set(CMAKE_CXX_STANDARD_LIBRARIES "${_final_c_std_libs}" PARENT_SCOPE)
   set(CMAKE_C_STANDARD_LIBRARIES "${_final_c_std_libs}")

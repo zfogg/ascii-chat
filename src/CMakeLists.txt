@@ -551,7 +551,8 @@ if(BUILD_EXECUTABLES)
       ascii-chat
       PRIVATE ${ALSA_PREFIX}/lib ${LIBSODIUM_PREFIX}/lib)
     # Note: -rdynamic is incompatible with -static and not needed for musl +
-    # libexecinfo. Linker selection is controlled by CMAKE_LINKER_TYPE / Linker.cmake.
+    # libexecinfo. Linker selection is controlled by CMAKE_LINKER_TYPE /
+    # Linker.cmake.
     target_link_options(ascii-chat PRIVATE -static)
 
     # Link internal modules directly (OBJECT libraries avoid shared library

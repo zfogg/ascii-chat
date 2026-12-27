@@ -54,7 +54,8 @@ endfunction()
 # post-project() (from cmake/platform/Musl.cmake). Delegates to
 # cmake/compilers/Linker.cmake when available.
 function(asciichat_musl_select_linker)
-  set(_linker_module "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../compilers/Linker.cmake")
+  set(_linker_module
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../compilers/Linker.cmake")
   if(EXISTS "${_linker_module}")
     include("${_linker_module}")
     if(COMMAND asciichat_select_linker)
@@ -81,12 +82,10 @@ function(asciichat_musl_select_linker)
 
   set(_same_arch FALSE)
   if(
-    CMAKE_HOST_SYSTEM_NAME
-    STREQUAL
-    "Linux"
-    AND
+    CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND
     ((CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$" AND MUSL_TARGET MATCHES "^(x86_64|amd64)-")
-     OR (CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$" AND MUSL_TARGET MATCHES "^(aarch64|arm64)-")))
+     OR (CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$" AND MUSL_TARGET MATCHES "^(aarch64|arm64)-"))
+  )
     set(_same_arch TRUE)
   endif()
 
@@ -186,7 +185,14 @@ function(asciichat_musl_select_linker)
       endif()
       find_program(
         _probe
-        NAMES ld.lld lld ld.lld-23 ld.lld-22 ld.lld-21 ld.lld-20 ld.lld-19
+        NAMES
+          ld.lld
+          lld
+          ld.lld-23
+          ld.lld-22
+          ld.lld-21
+          ld.lld-20
+          ld.lld-19
         HINTS ${_hints} NO_CMAKE_FIND_ROOT_PATH)
       if(_probe)
         execute_process(
@@ -247,7 +253,8 @@ function(asciichat_musl_select_linker)
             CACHE INTERNAL "Custom WILD linker mode for CMake < 4.4" FORCE)
       endforeach()
     endif()
-    set(CMAKE_LINKER_TYPE "${_chosen_type}" CACHE STRING "musl linker type" FORCE)
+    set(CMAKE_LINKER_TYPE "${_chosen_type}"
+        CACHE STRING "musl linker type" FORCE)
   endif()
 
   set(ASCIICHAT_LINKER_TYPE "${_chosen_type}"
@@ -265,10 +272,13 @@ endfunction()
 # Synthesize canonical C and C++ compile flags for musl builds.
 #
 # Usage:
-#   asciichat_musl_compile_flags(<out_c_flags> <out_cxx_flags> [INCLUDE_TARGET_FLAG])
+# asciichat_musl_compile_flags(<out_c_flags> <out_cxx_flags>
+# [INCLUDE_TARGET_FLAG])
 #
-# When INCLUDE_TARGET_FLAG is given, Clang invocations include --target=<MUSL_TARGET>
-# (needed by Autotools/Make/Meson builds that do not receive CMAKE_C_COMPILER_TARGET).
+# When INCLUDE_TARGET_FLAG is given, Clang invocations include
+# --target=<MUSL_TARGET>
+# (needed by Autotools/Make/Meson builds that do not receive
+# CMAKE_C_COMPILER_TARGET).
 function(asciichat_musl_compile_flags c_flags cxx_flags)
   cmake_parse_arguments(PARSE_ARGV 2 _mf "INCLUDE_TARGET_FLAG" "" "")
 
@@ -297,8 +307,10 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
     set(_cxx "--target=${MUSL_TARGET} ")
   endif()
 
-  string(APPEND _c "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
-  string(APPEND _cxx "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
+  string(
+    APPEND _c "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
+  string(APPEND _cxx
+         "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
 
   if(_asciichat_gcc_toolchain)
     string(
@@ -387,8 +399,10 @@ endfunction()
 
 # Synthesize canonical musl link flags (CRT startup + nostdlib + linker flag)
 # and standard library closures for C and C++.
-function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs cxx_std_libs)
-  cmake_parse_arguments(PARSE_ARGV 4 _ml "STATIC_LINK;INCLUDE_LINKER_FLAG" "" "")
+function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs
+         cxx_std_libs)
+  cmake_parse_arguments(
+    PARSE_ARGV 4 _ml "STATIC_LINK;INCLUDE_LINKER_FLAG" "" "")
   _asciichat_musl_is_gcc(_is_gcc)
 
   set(_ld_prefix "")
@@ -469,11 +483,8 @@ endfunction()
 function(asciichat_musl_cmake_args out_var)
   cmake_parse_arguments(PARSE_ARGV 1 _mca "AS_DEFINE_ARGS" "" "")
   set(_vars
-      CMAKE_LINKER_TYPE
-      CMAKE_C_USING_LINKER_WILD
-      CMAKE_CXX_USING_LINKER_WILD
-      CMAKE_C_USING_LINKER_MODE
-      CMAKE_CXX_USING_LINKER_MODE)
+      CMAKE_LINKER_TYPE CMAKE_C_USING_LINKER_WILD CMAKE_CXX_USING_LINKER_WILD
+      CMAKE_C_USING_LINKER_MODE CMAKE_CXX_USING_LINKER_MODE)
   if(USE_MUSL)
     list(
       APPEND

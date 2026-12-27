@@ -211,9 +211,9 @@ function(build_llvm_tool)
     # ------------------------------------------------------------------
     include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/HostTools.cmake")
     asciichat_host_linker_cmake_args(_tool_host_linker_args)
-    set(_cmake_args -DCMAKE_CXX_COMPILER=${_cxx_compiler}
-        -DCMAKE_BUILD_TYPE=Release -DOUTPUT_DIR=${_build_dir}
-        ${_tool_host_linker_args})
+    set(_cmake_args
+        -DCMAKE_CXX_COMPILER=${_cxx_compiler} -DCMAKE_BUILD_TYPE=Release
+        -DOUTPUT_DIR=${_build_dir} ${_tool_host_linker_args})
 
     # Optionally pass llvm-config path
     if(_TOOL_PASS_LLVM_CONFIG AND ASCIICHAT_LLVM_CONFIG_EXECUTABLE)

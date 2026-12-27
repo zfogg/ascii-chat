@@ -1,10 +1,11 @@
-# sccache --dtlto requires LLD and is only beneficial on non-musl Release/RelWithDebInfo
-# builds where LLD is already the intended linker (e.g. Windows lld-link). Never let
+# sccache --dtlto requires LLD and is only beneficial on non-musl
+# Release/RelWithDebInfo
+# builds where LLD is already the intended linker (e.g. Windows lld-link). Never
+# let
 # DTLTO hijack wild/mold or enable ThinLTO in Debug/Dev builds by default.
 if(NOT DEFINED USE_SCCACHE_THINLTO)
   if(WIN32
-     AND NOT USE_MUSL
-     AND CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+     AND NOT USE_MUSL AND CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
     set(USE_SCCACHE_THINLTO ON
         CACHE BOOL "Cache Clang ThinLTO backend jobs with sccache")
   else()

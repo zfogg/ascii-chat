@@ -256,10 +256,18 @@ endfunction()
 function(configure_project_linker)
   # Only inject -fuse-ld=lld manually when no CMAKE_LINKER_TYPE was configured
   # (e.g. older CMake or standalone configures bypassing Init.cmake).
-  if(NOT WIN32
-     AND NOT CMAKE_LINKER_TYPE
-     AND CMAKE_C_COMPILER_ID MATCHES "Clang"
-     AND (NOT CMAKE_UTILS_LINKER OR CMAKE_UTILS_LINKER MATCHES "^(AUTO|LLVM)$"))
+  if(
+    NOT
+    WIN32
+    AND
+    NOT
+    CMAKE_LINKER_TYPE
+    AND
+    CMAKE_C_COMPILER_ID
+    MATCHES
+    "Clang"
+    AND
+    (NOT CMAKE_UTILS_LINKER OR CMAKE_UTILS_LINKER MATCHES "^(AUTO|LLVM)$"))
     if(ASCIICHAT_LLD_EXECUTABLE AND EXISTS "${ASCIICHAT_LLD_EXECUTABLE}")
       execute_process(
         COMMAND "${ASCIICHAT_LLD_EXECUTABLE}" --version

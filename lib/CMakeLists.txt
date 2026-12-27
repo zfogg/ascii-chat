@@ -1216,7 +1216,8 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     target_compile_options(
       ascii-chat-shared
       PRIVATE -ftls-model=global-dynamic -fPIC)
-    # Force TLS model in ThinLTO optimizer - -Wl,-mllvm is LLD-only (wild rejects -mllvm).
+    # Force TLS model in ThinLTO optimizer - -Wl,-mllvm is LLD-only (wild
+    # rejects -mllvm).
     if(ASCIICHAT_ENABLE_IPO AND CMAKE_LINKER_TYPE STREQUAL "LLD")
       target_link_options(
         ascii-chat-shared

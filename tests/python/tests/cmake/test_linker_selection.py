@@ -28,7 +28,9 @@ class LinkerSelectionTest(unittest.TestCase):
     ) -> tuple[Path, str]:
         src = tmp / "src"
         src.mkdir(exist_ok=True)
-        (src / "main.c").write_text('#include <stdio.h>\nint main(void){ puts("ok"); return 0; }\n')
+        (src / "main.c").write_text(
+            '#include <stdio.h>\nint main(void){ puts("ok"); return 0; }\n'
+        )
         (src / "lib.c").write_text("int helper_fn(void){ return 7; }\n")
         (src / "CMakeLists.txt").write_text(
             f"""cmake_minimum_required(VERSION 3.30)
@@ -92,14 +94,22 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/effective.txt"
 
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
-            build_dir, _ = self._configure_probe(tmp, "default_debug", build_type="Debug")
+            build_dir, _ = self._configure_probe(
+                tmp, "default_debug", build_type="Debug"
+            )
             eff = self._parse_effective(build_dir)
             self.assertEqual(eff["TYPE"], expected)
             self.assertTrue(eff["EXE"], f"Expected non-empty linker path, got {eff}")
             self.assertEqual(eff["IPO"], "Disabled")
 
             verify = subprocess.run(
-                [sys.executable, str(VERIFY_SCRIPT), str(build_dir), "--expect", expected],
+                [
+                    sys.executable,
+                    str(VERIFY_SCRIPT),
+                    str(build_dir),
+                    "--expect",
+                    expected,
+                ],
                 capture_output=True,
                 text=True,
             )
@@ -123,7 +133,13 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/effective.txt"
                 eff = self._parse_effective(build_dir)
                 self.assertEqual(eff["TYPE"], expect)
                 verify = subprocess.run(
-                    [sys.executable, str(VERIFY_SCRIPT), str(build_dir), "--expect", expect],
+                    [
+                        sys.executable,
+                        str(VERIFY_SCRIPT),
+                        str(build_dir),
+                        "--expect",
+                        expect,
+                    ],
                     capture_output=True,
                     text=True,
                 )
@@ -205,7 +221,9 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/effective.txt"
 
                 subprocess.run(["cmake", "--build", str(bdir)], check=True, env=env)
                 exe = bdir / "musl_probe"
-                run = subprocess.run([str(exe)], check=True, capture_output=True, text=True)
+                run = subprocess.run(
+                    [str(exe)], check=True, capture_output=True, text=True
+                )
                 self.assertEqual(run.stdout.strip(), "musl-ok")
 
                 for mode in ("hardening", "static"):
