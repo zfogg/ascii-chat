@@ -816,6 +816,9 @@ jobs:
           test -f "$sdk/lib/libasciichat.a"
           test ! -e "$sdk/lib/cmake/asciichat"
           cmake -S tests/cmake/installed-sdk -B "$check_dir/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DSDK_CONSUMER_EXPECT_DEBUG=ON \
+            -DSDK_CONSUMER_EXPECT_RELEASE_ABI=ON \
             -DCMAKE_PREFIX_PATH="$sdk" -DSDK_COMPONENT=static
           cmake --build "$check_dir/build"
           ctest --test-dir "$check_dir/build" --output-on-failure
@@ -823,6 +826,7 @@ jobs:
           for module in libasciichat libasciichat-static; do
             consumer="$check_dir/$module-consumer"
             env -u CPPFLAGS -u LDFLAGS make -C tests/cmake/installed-sdk \
+              CFLAGS="-O0 -g -UNDEBUG -DSDK_CONSUMER_EXPECT_DEBUG=1 -DSDK_CONSUMER_EXPECT_RELEASE_ABI=1" \
               PKG_CONFIG_FILE="$sdk/lib/pkgconfig/$module.pc" OUTPUT="$consumer"
             test "$("$consumer")" = "$version"
           done

@@ -19,7 +19,7 @@ URL: @PROJECT_HOMEPAGE_URL@
 
 # Shared library consumers need only headers and the library itself
 # All dependencies are embedded in the dylib
-Libs: -L${libdir} -lasciichat
+Libs: -L${libdir} -lasciichat@ASCIICHAT_SHARED_EXTRA_LIBS@
 
 # Include directories
 Cflags: -I${includedir} -I${includedir}/ascii-chat
