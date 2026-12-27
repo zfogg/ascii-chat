@@ -274,13 +274,15 @@ if(_asciichat_cached_gotel)
         foreach(_attempt 1 2 3 4 5)
           file(REMOVE_RECURSE "${_gotel_nghttp2_source}")
           execute_process(
-            COMMAND "${GIT_EXECUTABLE}" clone --no-checkout "${_nghttp2_repo}"
-                    "${_gotel_nghttp2_source}"
+            COMMAND
+              "${GIT_EXECUTABLE}" clone --no-checkout "${_nghttp2_repo}"
+              "${_gotel_nghttp2_source}"
             RESULT_VARIABLE _clone_rc)
           if(_clone_rc EQUAL 0)
             execute_process(
-              COMMAND "${GIT_EXECUTABLE}" -C "${_gotel_nghttp2_source}" checkout
-                      --detach "${_nghttp2_tag}"
+              COMMAND
+                "${GIT_EXECUTABLE}" -C "${_gotel_nghttp2_source}" checkout
+                --detach "${_nghttp2_tag}"
               RESULT_VARIABLE _checkout_rc)
             if(_checkout_rc EQUAL 0
                AND EXISTS "${_gotel_nghttp2_source}/CMakeLists.txt")
