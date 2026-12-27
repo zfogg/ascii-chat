@@ -90,14 +90,27 @@ function(
   # --ld-path=wild flags.
   if(CMAKE_LINKER_TYPE STREQUAL "WILD")
     set(_child_wild_ok TRUE)
-    if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang"
-       AND NOT (CMAKE_C_COMPILER_ID STREQUAL "GNU"
+    if(
+      NOT
+      CMAKE_C_COMPILER_ID
+      MATCHES
+      "Clang"
+      AND
+      NOT
+      (CMAKE_C_COMPILER_ID STREQUAL "GNU"
                 AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "16"))
       set(_child_wild_ok FALSE)
     endif()
-    if(CMAKE_CXX_COMPILER_LOADED
-       AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang"
-       AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+    if(
+      CMAKE_CXX_COMPILER_LOADED
+      AND
+      NOT
+      CMAKE_CXX_COMPILER_ID
+      MATCHES
+      "Clang"
+      AND
+      NOT
+      (CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
                 AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "16"))
       set(_child_wild_ok FALSE)
     endif()

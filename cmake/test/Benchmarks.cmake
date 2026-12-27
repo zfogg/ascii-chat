@@ -25,8 +25,9 @@ set(benchmark_cmake_args
 # not lock the Release (ThinLTO) benchmark sub-build away from choosing an
 # LTO-compatible linker via cmake-utils + LtoLinker.cmake.
 set(_benchmark_forward_linker_vars CMAKE_UTILS_LINKER CMAKE_UTILS_LINKER_ORDER)
-if(CMAKE_LINKER_TYPE
-   AND NOT (DEFINED CMAKE_UTILS_INTERNAL_LINKER_TYPE
+if(
+  CMAKE_LINKER_TYPE AND NOT
+  (DEFINED CMAKE_UTILS_INTERNAL_LINKER_TYPE
             AND CMAKE_LINKER_TYPE STREQUAL CMAKE_UTILS_INTERNAL_LINKER_TYPE))
   list(
     APPEND

@@ -235,14 +235,17 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
       _asciichat_lto_linker_ok
       MIXED_LINK
       ALLOW_FALLBACK
-      OUT_TYPE _asciichat_lto_linker_type
-      OUT_ERROR _asciichat_lto_linker_err)
+      OUT_TYPE
+      _asciichat_lto_linker_type
+      OUT_ERROR
+      _asciichat_lto_linker_err)
     if(_asciichat_lto_linker_ok)
       set(_asciichat_saved_try_compile_type "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
       set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
       check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
       if(_asciichat_saved_try_compile_type)
-        set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_asciichat_saved_try_compile_type}")
+        set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_asciichat_saved_try_compile_type}"
+        )
       else()
         unset(CMAKE_TRY_COMPILE_TARGET_TYPE)
       endif()
@@ -268,8 +271,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
     endif()
   else()
     set(ASCIICHAT_ENABLE_IPO FALSE
-        CACHE INTERNAL "Disable IPO when musl or explicit opt-out is active"
-        FORCE)
+        CACHE
+          INTERNAL "Disable IPO when musl or explicit opt-out is active" FORCE)
   endif()
 endif()
 
