@@ -16,7 +16,7 @@
  */
 
 TEST_CASE("output_buffer/ob_reserve_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_reserve(&ob, 100);
   REQUIRE((ob.buf) != nullptr);
@@ -27,7 +27,7 @@ TEST_CASE("output_buffer/ob_reserve_basic", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_reserve_zero", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_reserve(&ob, 0);
   REQUIRE((ob.buf) != nullptr);
@@ -38,7 +38,7 @@ TEST_CASE("output_buffer/ob_reserve_zero", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_reserve_expansion", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   // Reserve small amount first
   ob_reserve(&ob, 100);
@@ -53,7 +53,7 @@ TEST_CASE("output_buffer/ob_reserve_expansion", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_putc_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_putc(&ob, 'A');
   REQUIRE((ob.len) == (1));
@@ -67,7 +67,7 @@ TEST_CASE("output_buffer/ob_putc_basic", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_putc_multiple", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   for (int i = 0; i < 100; i++) {
     ob_putc(&ob, 'A' + (i % 26));
@@ -80,7 +80,7 @@ TEST_CASE("output_buffer/ob_putc_multiple", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_write_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
   const char *data = "Hello World";
 
   ob_write(&ob, data, strlen(data));
@@ -91,7 +91,7 @@ TEST_CASE("output_buffer/ob_write_basic", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_write_empty", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_write(&ob, "", 0);
   REQUIRE((ob.len) == (0));
@@ -100,7 +100,7 @@ TEST_CASE("output_buffer/ob_write_empty", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_write_large", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
   char data[1000];
 
   for (int i = 0; i < 1000; i++) {
@@ -115,7 +115,7 @@ TEST_CASE("output_buffer/ob_write_large", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/ob_term_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_putc(&ob, 'H');
   ob_putc(&ob, 'i');
@@ -155,7 +155,7 @@ TEST_CASE("output_buffer/ob_u8_values", "[output_buffer] [unit]") {
   auto &&generated_case = GENERATE(Catch::Generators::from_range(
       std::begin(ob_u8_cases), std::end(ob_u8_cases)));
   auto *tc = &generated_case;
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_u8(&ob, tc->value);
   ob_term(&ob);
@@ -189,7 +189,7 @@ TEST_CASE("output_buffer/ob_u32_values", "[output_buffer] [unit]") {
   auto &&generated_case = GENERATE(Catch::Generators::from_range(
       std::begin(ob_u32_cases), std::end(ob_u32_cases)));
   auto *tc = &generated_case;
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_u32(&ob, tc->value);
   ob_term(&ob);
@@ -205,7 +205,7 @@ TEST_CASE("output_buffer/ob_u32_values", "[output_buffer] [unit]") {
 
 TEST_CASE("output_buffer/emit_set_truecolor_fg_basic",
           "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_set_truecolor_fg(&ob, 255, 128, 64);
   ob_term(&ob);
@@ -218,7 +218,7 @@ TEST_CASE("output_buffer/emit_set_truecolor_fg_basic",
 
 TEST_CASE("output_buffer/emit_set_truecolor_bg_basic",
           "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_set_truecolor_bg(&ob, 0, 255, 128);
   ob_term(&ob);
@@ -231,7 +231,7 @@ TEST_CASE("output_buffer/emit_set_truecolor_bg_basic",
 
 TEST_CASE("output_buffer/emit_set_256_color_fg_basic",
           "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_set_256_color_fg(&ob, 42);
   ob_term(&ob);
@@ -244,7 +244,7 @@ TEST_CASE("output_buffer/emit_set_256_color_fg_basic",
 
 TEST_CASE("output_buffer/emit_set_256_color_bg_basic",
           "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_set_256_color_bg(&ob, 200);
   ob_term(&ob);
@@ -256,7 +256,7 @@ TEST_CASE("output_buffer/emit_set_256_color_bg_basic",
 }
 
 TEST_CASE("output_buffer/emit_reset_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_reset(&ob);
   ob_term(&ob);
@@ -268,7 +268,7 @@ TEST_CASE("output_buffer/emit_reset_basic", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/emit_set_fg_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_set_fg(&ob, 255, 0, 0);
   ob_term(&ob);
@@ -279,7 +279,7 @@ TEST_CASE("output_buffer/emit_set_fg_basic", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/emit_set_bg_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_set_bg(&ob, 0, 255, 0);
   ob_term(&ob);
@@ -309,7 +309,7 @@ TEST_CASE("output_buffer/rep_is_profitable_basic", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/emit_rep_basic", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_rep(&ob, 5);
   ob_term(&ob);
@@ -321,7 +321,7 @@ TEST_CASE("output_buffer/emit_rep_basic", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/emit_rep_large", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   emit_rep(&ob, 1000);
   ob_term(&ob);
@@ -361,7 +361,7 @@ TEST_CASE("output_buffer/digits_u32_basic", "[output_buffer] [unit]") {
  */
 
 TEST_CASE("output_buffer/complex_ansi_sequence", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   // Build a complex ANSI sequence
   emit_set_truecolor_fg(&ob, 255, 0, 0);
@@ -380,7 +380,7 @@ TEST_CASE("output_buffer/complex_ansi_sequence", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/mixed_operations", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   // Mix different operations
   ob_write(&ob, "Count: ", 7);
@@ -399,7 +399,7 @@ TEST_CASE("output_buffer/mixed_operations", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/large_buffer_operations", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   // Test with large amounts of data
   for (int i = 0; i < 1000; i++) {
@@ -438,7 +438,7 @@ TEST_CASE("output_buffer/null_buffer_operations", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/zero_length_operations", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   ob_write(&ob, "test", 0);
   REQUIRE((ob.len) == (0));
@@ -447,7 +447,7 @@ TEST_CASE("output_buffer/zero_length_operations", "[output_buffer] [unit]") {
 }
 
 TEST_CASE("output_buffer/extreme_values", "[output_buffer] [unit]") {
-  outbuf_t ob = {0};
+  outbuf_t ob = {};
 
   // Test with extreme values
   ob_u8(&ob, 0);

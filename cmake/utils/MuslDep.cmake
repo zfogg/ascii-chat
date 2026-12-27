@@ -167,8 +167,23 @@ function(asciichat_musl_prepare_env out_prefix)
 
   asciichat_musl_compile_flags(_base_c _base_cxx INCLUDE_TARGET_FLAG)
   set(_sysroot_flag "")
+  set(_clang_c_rt_flags)
+  set(_clang_cxx_rt_flags)
   if(_use_clang_sysroot)
     set(_sysroot_flag "--sysroot=${_sysroot}")
+    set(_static_flag "-static-pie")
+    if(_pe_STATIC_LINK)
+      set(_static_flag "-static")
+    endif()
+    # Include runtime/linker driver flags in CFLAGS/CXXFLAGS as well as LDFLAGS
+    # (with -Qunused-arguments for -c compiles) so Autoconf compiler probes that
+    # compile and link using only $CC $CFLAGS $CPPFLAGS (such as GMP's
+    # GMP_PROG_CC_WORKS) link against compiler-rt + musl static-PIE instead of
+    # falling back to dynamic libgcc_s.so.1 under --sysroot.
+    set(_clang_common_rt_flags "--rtlib=compiler-rt" "${_static_flag}"
+        "${ASCIICHAT_LINKER_FLAG}" "-Qunused-arguments")
+    set(_clang_c_rt_flags ${_clang_common_rt_flags} "--unwindlib=none")
+    set(_clang_cxx_rt_flags ${_clang_common_rt_flags} "--unwindlib=libunwind")
   endif()
 
   set(_inc_flags)
@@ -185,29 +200,25 @@ function(asciichat_musl_prepare_env out_prefix)
     endif()
   endforeach()
 
-  asciichat_musl_normalize_flags(_cflags "${_sysroot_flag}" "${_base_c}"
-                                 ${_inc_flags} ${_pe_EXTRA_CFLAGS})
-  asciichat_musl_normalize_flags(_cxxflags "${_sysroot_flag}" "${_base_cxx}"
-                                 ${_inc_flags} ${_pe_EXTRA_CXXFLAGS})
+  asciichat_musl_normalize_flags(
+    _cflags "${_sysroot_flag}" "${_base_c}" ${_clang_c_rt_flags} ${_inc_flags}
+    ${_pe_EXTRA_CFLAGS})
+  asciichat_musl_normalize_flags(
+    _cxxflags "${_sysroot_flag}" "${_base_cxx}" ${_clang_cxx_rt_flags}
+    ${_inc_flags} ${_pe_EXTRA_CXXFLAGS})
   asciichat_musl_normalize_flags(_cppflags ${_inc_flags} ${_pe_EXTRA_CPPFLAGS})
 
   # Linker flags & library closure (no shell wrappers needed: Clang uses
   # --sysroot + --rtlib=compiler-rt directly so LDFLAGS contains zero .o/.a
   # CRT objects that could confuse Libtool; GCC uses explicit musl flags).
   if(_use_clang_sysroot)
-    set(_static_flag "-static-pie")
-    if(_pe_STATIC_LINK)
-      set(_static_flag "-static")
-    endif()
-    set(_rt_ld_flags "--target=${MUSL_TARGET}" "--sysroot=${_sysroot}"
-        "--rtlib=compiler-rt" "${_static_flag}" "${ASCIICHAT_LINKER_FLAG}")
+    set(_rt_ld_flags "--target=${MUSL_TARGET}" "--sysroot=${_sysroot}")
     set(_rt_libs)
     if(_pe_LANGUAGE STREQUAL "CXX")
-      list(APPEND _rt_ld_flags "--unwindlib=libunwind" "--stdlib=libc++"
-           "-Qunused-arguments")
+      list(APPEND _rt_ld_flags ${_clang_cxx_rt_flags} "--stdlib=libc++")
       list(APPEND _rt_libs "-lc++abi")
     else()
-      list(APPEND _rt_ld_flags "--unwindlib=none")
+      list(APPEND _rt_ld_flags ${_clang_c_rt_flags})
     endif()
     asciichat_musl_normalize_flags(_ldflags ${_rt_ld_flags} ${_lib_dir_flags}
                                    ${_pe_EXTRA_LDFLAGS})
