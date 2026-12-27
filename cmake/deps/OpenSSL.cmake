@@ -151,7 +151,7 @@ if(PLATFORM_IOS)
                 '${OPENSSL_SOURCE_DIR}/Configure' ${_OPENSSL_IOS_TARGET} --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
             "
       WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
-      TIMEOUT 60
+      TIMEOUT 300
       RESULT_VARIABLE CONFIG_RESULT
       OUTPUT_VARIABLE CONFIG_OUTPUT
       ERROR_VARIABLE CONFIG_ERROR)
@@ -167,7 +167,7 @@ if(PLATFORM_IOS)
         FATAL_ERROR
           "Failed to configure OpenSSL for iOS (result: ${CONFIG_RESULT})")
     elseif(CONFIG_RESULT EQUAL -1)
-      message(FATAL_ERROR "OpenSSL configure timed out after 60 seconds")
+      message(FATAL_ERROR "OpenSSL configure timed out after 300 seconds")
     endif()
 
     message(STATUS "  Building OpenSSL (this takes a few minutes)...")

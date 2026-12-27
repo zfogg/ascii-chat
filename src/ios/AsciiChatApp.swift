@@ -99,7 +99,14 @@ private func ios_render_bridge_reset()
 private func ios_render_bridge_configure(_ cols: Int32, _ rows: Int32, _ fontSizePt: Double)
 @_silgen_name("ios_render_bridge_configure_font")
 private func ios_render_bridge_configure_font(_ cols: Int32, _ rows: Int32, _ fontSizePt: Double,
-                                             _ fontSpec: UnsafePointer<CChar>?)
+                                             _ fontSpec: UnsafePointer<CChar>?) -> Bool
+@_silgen_name("ios_render_bridge_get_dimensions")
+private func ios_render_bridge_get_dimensions(_ cols: UnsafeMutablePointer<Int32>,
+                                             _ rows: UnsafeMutablePointer<Int32>)
+#if targetEnvironment(simulator) && CMAKE_BUILD_TYPE_DEBUG
+@_silgen_name("ios_render_bridge_fail_next_create_for_test")
+private func ios_render_bridge_fail_next_create_for_test()
+#endif
 @_silgen_name("asciichat_ios_notify_resize")
 private func asciichat_ios_notify_resize(_ cols: Int32, _ rows: Int32)
 
@@ -378,10 +385,16 @@ private final class CRenderView: MTKView {
         }
         let sizeChanged = (cols != lastConfiguredCols || rows != lastConfiguredRows || fontSizePt != lastConfiguredFontSize)
         let fontSpec = (persisted["render_font"] as? String) ?? ""
-        fontSpec.withCString { ios_render_bridge_configure_font(cols, rows, fontSizePt, $0) }
-        if sizeChanged {
-            lastConfiguredCols = cols
-            lastConfiguredRows = rows
+        let configured = fontSpec.withCString { ios_render_bridge_configure_font(cols, rows, fontSizePt, $0) }
+        var actualCols: Int32 = 0
+        var actualRows: Int32 = 0
+        ios_render_bridge_get_dimensions(&actualCols, &actualRows)
+        if !configured {
+            NSLog("iOS layout resize rejected px=(%d,%d) requested=(%d,%d) font=%.1f; keeping actual=(%d,%d)",
+                  pixelWidth, pixelHeight, cols, rows, fontSizePt, actualCols, actualRows)
+        } else if sizeChanged && actualCols == cols && actualRows == rows {
+            lastConfiguredCols = actualCols
+            lastConfiguredRows = actualRows
             lastConfiguredFontSize = fontSizePt
             // Release old-orientation Metal textures so displayFrame recreates them cleanly.
             sourceTexture = nil
@@ -390,8 +403,9 @@ private final class CRenderView: MTKView {
             sourceHeight = 0
             sourceBytesPerRow = 0
             lastSequence = 0
-            asciichat_ios_notify_resize(cols, rows)
-            NSLog("iOS layout resize px=(%d,%d) font=%.1f grid=(%d,%d)", pixelWidth, pixelHeight, fontSizePt, cols, rows)
+            asciichat_ios_notify_resize(actualCols, actualRows)
+            NSLog("iOS layout resize px=(%d,%d) font=%.1f grid=(%d,%d)",
+                  pixelWidth, pixelHeight, fontSizePt, actualCols, actualRows)
         }
         layer.contentsScale = scale
     }
@@ -1351,7 +1365,7 @@ struct ContentView: View {
         let persisted = UserDefaults.standard.data(forKey: "ascii-chat.ios.options.patch")
             .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
         let fontSpec = (persisted["render_font"] as? String) ?? ""
-        fontSpec.withCString { ios_render_bridge_configure_font(cols, rows, effectiveFontSize, $0) }
+        _ = fontSpec.withCString { ios_render_bridge_configure_font(cols, rows, effectiveFontSize, $0) }
     }
 
     private func startSelectedSession() {
@@ -1433,6 +1447,7 @@ struct ContentView: View {
             .flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any])?["session_string"] as? String ?? ""
         let nativeSessionString = selectedMode == .discovery && !discoveryCode.isEmpty ? discoveryCode : sessionString
         nativeSessionString.withCString { asciichat_ios_set_session_string($0) }
+        IOSRootViewController.sharedSessionActive = true
         NotificationCenter.default.post(name: .iosSessionStarted, object: nil)
         launchMessage = "Starting \(selectedMode.title.lowercased())…"
         didStart = true
@@ -1848,6 +1863,10 @@ struct ContentView: View {
 
 @main
 final class AsciiChatAppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        return IOSRootViewController.sharedSessionActive ? [.portrait, .landscapeLeft, .landscapeRight] : .portrait
+    }
+
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
         configuration.delegateClass = AsciiChatSceneDelegate.self
@@ -1857,10 +1876,11 @@ final class AsciiChatAppDelegate: UIResponder, UIApplicationDelegate {
 
 private final class IOSRootViewController: UIViewController {
     weak var closeButton: UIButton?
+    static var sharedSessionActive = false
     private var sessionActive = false
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        return sessionActive ? [.portrait, .landscapeLeft, .landscapeRight] : .portrait
+        return (sessionActive || Self.sharedSessionActive) ? [.portrait, .landscapeLeft, .landscapeRight] : .portrait
     }
 
     override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
@@ -1869,12 +1889,30 @@ private final class IOSRootViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        if Self.sharedSessionActive {
+            self.sessionActive = true
+            self.closeButton?.isHidden = false
+            self.setNeedsUpdateOfSupportedInterfaceOrientations()
+        }
         NotificationCenter.default.addObserver(forName: .iosSessionStarted, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
             self.sessionActive = true
             self.closeButton?.isHidden = false
             self.setNeedsUpdateOfSupportedInterfaceOrientations()
         }
+#if targetEnvironment(simulator) && CMAKE_BUILD_TYPE_DEBUG
+        CFNotificationCenterAddObserver(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            Unmanaged.passUnretained(self).toOpaque(),
+            { _, _, _, _, _ in
+                ios_render_bridge_fail_next_create_for_test()
+                NSLog("iOS test hook armed: fail next renderer allocation")
+            },
+            "com.ascii-chat.ios.fail-next-resize" as CFString,
+            nil,
+            .deliverImmediately
+        )
+#endif
 #if targetEnvironment(simulator)
         for (name, mask) in [
             ("com.ascii-chat.ios.rotate-landscape", UIInterfaceOrientationMask.landscapeLeft),
@@ -1888,6 +1926,7 @@ private final class IOSRootViewController: UIViewController {
                     let vc = Unmanaged<IOSRootViewController>.fromOpaque(observer).takeUnretainedValue()
                     let isLandscape = (name.rawValue as String).hasSuffix("landscape")
                     DispatchQueue.main.async {
+                        vc.setNeedsUpdateOfSupportedInterfaceOrientations()
                         if #available(iOS 16.0, *), let scene = vc.view.window?.windowScene {
                             let targetMask: UIInterfaceOrientationMask = isLandscape ? .landscapeLeft : .portrait
                             scene.requestGeometryUpdate(.iOS(interfaceOrientations: targetMask)) { error in
@@ -1905,6 +1944,7 @@ private final class IOSRootViewController: UIViewController {
 #endif
         NotificationCenter.default.addObserver(forName: .iosSessionEnded, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
+            Self.sharedSessionActive = false
             self.sessionActive = false
             self.closeButton?.isHidden = true
             self.setNeedsUpdateOfSupportedInterfaceOrientations()

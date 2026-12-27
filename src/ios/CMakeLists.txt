@@ -60,6 +60,7 @@ add_executable(ascii-chat-ios-app
     IOSSessionModel.swift
     test_frame.c
     ${CMAKE_SOURCE_DIR}/lib/audio/ios_portaudio.m
+    ${CMAKE_SOURCE_DIR}/lib/video/webcam/ios/permissions.m
     ${CMAKE_SOURCE_DIR}/lib/platform/ios/render_bridge.c
     ${CMAKE_SOURCE_DIR}/lib/platform/ios/stdin_bridge.c
     ${IOS_APP_SRCS}

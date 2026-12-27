@@ -16,7 +16,7 @@
 # =============================================================================
 
 set(CMAKE_SYSTEM_NAME iOS)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "17.0")
 if(NOT CMAKE_OSX_ARCHITECTURES)
   if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i686)$")
     set(CMAKE_OSX_ARCHITECTURES "x86_64")
@@ -33,7 +33,7 @@ if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
   endif()
   set(CMAKE_C_COMPILER_TARGET x86_64-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator)
 else()
-  set(CMAKE_C_COMPILER_TARGET arm-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET})
+  set(CMAKE_C_COMPILER_TARGET arm64-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET})
 endif()
 
 # Bitcode is deprecated in Xcode 14+

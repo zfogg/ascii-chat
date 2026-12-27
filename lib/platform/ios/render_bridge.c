@@ -33,6 +33,13 @@ static int g_requested_cols;
 static int g_requested_rows;
 static double g_requested_font_size_pt = 112.0;
 static char g_requested_font_spec[1024];
+#if defined(ASCIICHAT_IOS_SIMULATOR) && !defined(NDEBUG)
+static atomic_bool g_fail_next_create_for_test;
+
+void ios_render_bridge_fail_next_create_for_test(void) {
+  atomic_store_explicit(&g_fail_next_create_for_test, true, memory_order_release);
+}
+#endif
 
 static bool ios_render_bridge_init(void) {
   if (!g_renderer_mutex_initialized) {
@@ -74,6 +81,13 @@ static bool ios_render_bridge_init(void) {
   strlcpy(config.font_spec, resolved_font, sizeof(config.font_spec));
   config.font_is_path = font_is_path;
   g_renderer_initialized = true;
+#if defined(ASCIICHAT_IOS_SIMULATOR) && !defined(NDEBUG)
+  if (atomic_exchange_explicit(&g_fail_next_create_for_test, false, memory_order_acq_rel)) {
+    log_warn("iOS bridge simulating renderer allocation failure for test");
+    g_renderer = NULL;
+    return false;
+  }
+#endif
   asciichat_error_t create_result = term_renderer_create(&config, &g_renderer);
   if (create_result != ASCIICHAT_OK && font_data != g_font_default) {
     // A user-selected font must never turn a live native session into a black
@@ -93,16 +107,16 @@ static bool ios_render_bridge_init(void) {
 }
 
 void ios_render_bridge_configure(int cols, int rows, double font_size_pt) {
-  ios_render_bridge_configure_font(cols, rows, font_size_pt, NULL);
+  (void)ios_render_bridge_configure_font(cols, rows, font_size_pt, NULL);
 }
 
-void ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, const char *font_spec) {
+bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, const char *font_spec) {
   if (cols <= 0 || rows <= 0 || font_size_pt <= 0.0)
-    return;
+    return false;
   platform_frame_flush_set_callback(ios_render_bridge_flush_callback);
   if (!g_renderer_mutex_initialized) {
     if (mutex_init(&g_renderer_mutex, "ios_render_bridge") != 0)
-      return;
+      return false;
     g_renderer_mutex_initialized = true;
   }
   mutex_lock(&g_renderer_mutex);
@@ -139,8 +153,10 @@ void ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
       g_requested_rows = prev_rows;
       g_requested_font_size_pt = prev_font_size;
       strlcpy(g_requested_font_spec, prev_font_spec, sizeof(g_requested_font_spec));
+      log_warn("iOS bridge resize failed for cols=%d rows=%d font=%.1f; keeping cols=%d rows=%d font=%.1f",
+               cols, rows, font_size_pt, prev_cols, prev_rows, prev_font_size);
       mutex_unlock(&g_renderer_mutex);
-      return;
+      return false;
     }
     if (old_renderer) {
       term_renderer_destroy(old_renderer);
@@ -148,19 +164,29 @@ void ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
     g_pending_frame_length = 0;
     atomic_store_explicit(&g_render_sequence, 0, memory_order_release);
   }
-  mutex_unlock(&g_renderer_mutex);
-  log_info("iOS bridge configured cols=%d rows=%d font=%.1f spec=%s", cols, rows, font_size_pt,
-           requested_font[0] ? requested_font : "default");
+  bool ready = true;
   if (!changed) {
-    (void)ios_render_bridge_init();
+    ready = ios_render_bridge_init();
   }
+  mutex_unlock(&g_renderer_mutex);
+  if (ready) {
+    log_info("iOS bridge configured cols=%d rows=%d font=%.1f spec=%s", cols, rows, font_size_pt,
+             requested_font[0] ? requested_font : "default");
+  }
+  return ready;
 }
 
 void ios_render_bridge_get_dimensions(int *cols, int *rows) {
+  if (g_renderer_mutex_initialized) {
+    mutex_lock(&g_renderer_mutex);
+  }
   if (cols)
     *cols = g_requested_cols;
   if (rows)
     *rows = g_requested_rows;
+  if (g_renderer_mutex_initialized) {
+    mutex_unlock(&g_renderer_mutex);
+  }
 }
 
 ssize_t ios_render_bridge_write(int fd, const void *data, size_t length) {

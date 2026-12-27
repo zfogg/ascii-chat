@@ -70,9 +70,11 @@ function(asciichat_apply_project_settings directory)
             PROPERTY "INTERPROCEDURAL_OPTIMIZATION_${_config}"
             SET)
           if(NOT _ipo_default_set AND NOT _ipo_config_set)
-            set_property(
-              TARGET "${_target}"
-              PROPERTY "INTERPROCEDURAL_OPTIMIZATION_${_config}" TRUE)
+            if(NOT PLATFORM_IOS)
+              set_property(
+                TARGET "${_target}"
+                PROPERTY "INTERPROCEDURAL_OPTIMIZATION_${_config}" TRUE)
+            endif()
           endif()
         endforeach()
       endif()
