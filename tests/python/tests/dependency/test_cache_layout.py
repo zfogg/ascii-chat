@@ -788,17 +788,7 @@ def test_musl_libcxx_reuses_staged_packages_offline(tmp_path):
     if not Path(builtins).is_file():
         pytest.skip("musl-target compiler-rt builtins are unavailable")
     source = tmp_path / "source"
-    for relative in (
-        "cmake/platform/Musl.cmake",
-        "cmake/toolchains/MuslFlags.cmake",
-        "cmake/compilers/Linker.cmake",
-    ):
-        src_path = ROOT / relative
-        if not src_path.exists():
-            continue
-        destination = source / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src_path, destination)
+    source.mkdir()
     cache = tmp_path / "cache with ' quote"
     staged = cache / "Debug/src/Linux-amd64-musl-clang/libcxx/usr"
     (staged / "lib").mkdir(parents=True)
@@ -817,7 +807,7 @@ set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
 set(MUSL_LIBDIR /usr/lib/musl/lib)
 add_library(project-options INTERFACE)
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
-include("${{CMAKE_SOURCE_DIR}}/cmake/platform/Musl.cmake")
+include("{ROOT.as_posix()}/cmake/platform/Musl.cmake")
 configure_musl_post_project()
 if(NOT ALPINE_LIBCXX_STATIC STREQUAL "${{DEPENDENCY_CACHE_SRC_DIR}}/libcxx/usr/lib/libc++.a")
   message(FATAL_ERROR "Incorrect cached libc++ path: ${{ALPINE_LIBCXX_STATIC}}")
