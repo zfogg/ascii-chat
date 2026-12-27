@@ -159,7 +159,6 @@ if(_sqlite3mc_use_cached)
   set(SQLITE_CODEC_SOURCE "${CMAKE_SOURCE_DIR}/lib/discovery/database_crypto.c")
   file(SHA256 "${SQLITE_CODEC_SOURCE}" SQLITE_CODEC_HASH)
   set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
-  set(SQLITE_CACHE_MUSL "${USE_MUSL}")
   asciichat_cached_child_library(
     sqlite3mc
     "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc"

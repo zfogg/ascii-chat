@@ -10,7 +10,7 @@ add_subdirectory("${LIBUV_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
 if(LIBUV_CLANG_ISOLATE)
   target_compile_options(uv_a PRIVATE -nostdlibinc)
 endif()
-foreach(_include IN ITEMS "${LIBUV_MUSL_INCLUDE_DIR}"
+foreach(_include IN ITEMS "${LIBUV_SYSROOT_INCLUDE_DIR}"
         "${LIBUV_KERNEL_HEADERS_DIR}")
   if(_include)
     target_include_directories(uv_a SYSTEM PRIVATE "${_include}")

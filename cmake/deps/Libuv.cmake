@@ -87,7 +87,7 @@ function(configure_libuv)
     endif()
     include(
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    set(LIBUV_MUSL_INCLUDE_DIR "${MUSL_INCLUDE_DIR}")
+    set(LIBUV_SYSROOT_INCLUDE_DIR "${MUSL_INCLUDE_DIR}")
     set(LIBUV_KERNEL_HEADERS_DIR "${KERNEL_HEADERS_DIR}")
     set(LIBUV_CLANG_ISOLATE OFF)
     if(CMAKE_C_COMPILER_ID MATCHES "Clang"

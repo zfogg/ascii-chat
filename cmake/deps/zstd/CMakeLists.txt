@@ -21,7 +21,7 @@ if(WIN32 AND ZSTD_CACHE_SHARED)
   # needs exported symbols in the DLL and its import library.
   target_compile_definitions(libzstd_shared PRIVATE ZSTD_DLL_EXPORT=1)
 endif()
-if(ZSTD_CACHE_MUSL)
+if(USE_MUSL)
   # Avoid selecting glibc's qsort_r path in the dictionary builder.
   target_compile_options(${_zstd_target} PRIVATE -U_GNU_SOURCE)
   target_compile_definitions(${_zstd_target} PRIVATE __ANDROID__)

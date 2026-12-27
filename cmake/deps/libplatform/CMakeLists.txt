@@ -28,6 +28,18 @@ else()
     INTERFACE "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}")
 endif()
 set(LIBPLATFORM_UTF8PROC_TARGET utf8proc CACHE STRING "" FORCE)
+if(LIBPLATFORM_EXTRA_INCLUDES)
+  add_library(libplatform-extra-includes INTERFACE)
+  foreach(_include IN LISTS LIBPLATFORM_EXTRA_INCLUDES)
+    if(_include)
+      target_include_directories(
+        libplatform-extra-includes
+        SYSTEM
+        INTERFACE "${_include}")
+    endif()
+  endforeach()
+  set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES libplatform-extra-includes)
+endif()
 add_subdirectory("${LIBPLATFORM_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
 if(ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY)
   target_compile_definitions(libplatform-objects PRIVATE DEBUG_MEMORY)
