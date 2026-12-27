@@ -1,13 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
 
-extern "C" {
 #include "common/session/capture.h"
 #include "common/session/display.h"
 #include "common/session/host.h"
 #include "common/session/participant.h"
 #include "common/session/protocol.h"
 #include <ascii-chat/options/rcu.h>
-}
 
 namespace {
 struct OptionalResourcesFixture {

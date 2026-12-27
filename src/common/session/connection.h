@@ -16,6 +16,10 @@
 #include <libplatform/atomic.h>
 #include <libplatform/thread.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum {
   SESSION_CONNECTION_STARTING,
   SESSION_CONNECTION_RUNNING,
@@ -78,5 +82,9 @@ ASCIICHAT_API asciichat_error_t session_connection_establish(
     const network_connect_config_t *config, network_connection_t **owner,
     char *password, size_t capacity, network_connection_prepare_fn prepare,
     void (*detach)(void *), void *context);
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */
