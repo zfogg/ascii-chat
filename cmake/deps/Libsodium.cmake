@@ -273,63 +273,23 @@ endif()
 if(USE_MUSL)
   message(STATUS "Configuring ${BoldBlue}libsodium${ColorReset} from source...")
 
-  set(LIBSODIUM_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/install")
-  set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
-
-  # Always rebuild libsodium to ensure -fPIC compilation for shared library
-  # linking
-  # (ExternalProject cache check happens regardless, but this forces rebuild of
-  # external project)
-  externalproject_add(
-    libsodium-musl
+  asciichat_musl_autotools_project(
+    libsodium
+    TARGET_NAME libsodium-musl
+    USE_WRAPPER
+    PASS_ENV_TO_BUILD
     URL
       https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
     URL_HASH
       SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-    SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libsodium"
-    PREFIX ${LIBSODIUM_BUILD_DIR}
-    STAMP_DIR ${LIBSODIUM_BUILD_DIR}/stamps
-    UPDATE_DISCONNECTED 1
-    BUILD_ALWAYS
-      0
-      # For shared library support, ALL object files must be compiled with
-      # -fPIC.
-      # Use --with-pic to force position-independent code generation.
-    CONFIGURE_COMMAND
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
-      "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
-      "LDFLAGS=${MUSL_DEP_LDFLAGS}"
-      <SOURCE_DIR>/configure
-      --host=${MUSL_TARGET}
-      --prefix=${LIBSODIUM_PREFIX}
-      --enable-static
-      --disable-shared
-      --with-pic
-    BUILD_COMMAND
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
-      "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
-      "LDFLAGS=${MUSL_DEP_LDFLAGS}"
-      make
-      -j
-    INSTALL_COMMAND make install
-    BUILD_BYPRODUCTS ${LIBSODIUM_PREFIX}/lib/libsodium.a
-    LOG_DOWNLOAD TRUE
-    LOG_CONFIGURE TRUE
-    LOG_BUILD TRUE
-    LOG_INSTALL TRUE
-    LOG_OUTPUT_ON_FAILURE TRUE)
+    PREFIX_VAR LIBSODIUM_PREFIX
+    BUILD_DIR_VAR LIBSODIUM_BUILD_DIR
+    CONFIGURE_ARGS --with-pic
+    ARCHIVES libsodium.a
+    READY_FILES include/sodium.h)
 
-  set(_asciichat_libsodium_link "${LIBSODIUM_PREFIX}/lib/libsodium.a")
   set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
   set(LIBSODIUM_BUILD_TARGET libsodium-musl)
-  file(MAKE_DIRECTORY "${LIBSODIUM_PREFIX}/include")
   add_library(libsodium STATIC IMPORTED GLOBAL)
   set_target_properties(
     libsodium

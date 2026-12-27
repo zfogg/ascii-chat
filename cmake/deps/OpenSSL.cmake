@@ -411,10 +411,10 @@ if(USE_MUSL)
   # the signature so existing caches are invalidated and rebuilt.
   # Pass a single token to ExternalProject: a semicolon-delimited signature
   # is otherwise split into multiple command arguments and truncated.
-  string(
-    SHA256 OPENSSL_CONFIG_SIGNATURE
-    "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;cc=${ASCIICHAT_CLANG_EXECUTABLE};cflags=${MUSL_KERNEL_CFLAGS};layout=out-of-source-v1"
-  )
+  asciichat_musl_prepare_env(
+    _openssl_musl_env
+    CACHE_INPUTS "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;layout=out-of-source-v2")
+  set(OPENSSL_CONFIG_SIGNATURE "${_openssl_musl_env_CACHE_KEY}")
   set(OPENSSL_CONFIG_STAMP "${OPENSSL_BUILD_DIR}/.config-signature")
   file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
   file(LOCK "${OPENSSL_BUILD_DIR}/.build.lock" GUARD FILE TIMEOUT 1200)
@@ -501,8 +501,11 @@ if(USE_MUSL)
         -DOPENSSL_LOCK_FILE:FILEPATH=${OPENSSL_BUILD_DIR}/.build.lock
         -DOPENSSL_TARGET:STRING=${OPENSSL_TARGET}
         -DOPENSSL_PREFIX:PATH=${OPENSSL_PREFIX}
-        -DOPENSSL_CC:FILEPATH=${ASCIICHAT_CLANG_EXECUTABLE}
-        -DOPENSSL_CFLAGS:STRING=${MUSL_KERNEL_CFLAGS}
+        -DOPENSSL_CC:FILEPATH=${_openssl_musl_env_CC}
+        -DOPENSSL_CFLAGS:STRING=${_openssl_musl_env_CFLAGS}
+        -DOPENSSL_LDFLAGS:STRING=${_openssl_musl_env_LDFLAGS}
+        -DOPENSSL_AR:FILEPATH=${_openssl_musl_env_AR}
+        -DOPENSSL_RANLIB:FILEPATH=${_openssl_musl_env_RANLIB}
         -DOPENSSL_JOBS:STRING=${ASCIICHAT_OPENSSL_BUILD_JOBS}
         -DOPENSSL_CONFIG_STAMP:FILEPATH=${OPENSSL_CONFIG_STAMP}
         -DOPENSSL_SIGNATURE:STRING=${OPENSSL_CONFIG_SIGNATURE}

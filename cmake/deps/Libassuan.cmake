@@ -77,14 +77,14 @@ if(PLATFORM_IOS)
 
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
   string(
-    SHA256 _libassuan_musl_id
-    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+    SHA256 _libassuan_ios_id
+    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${CMAKE_C_COMPILER}|${CMAKE_OSX_SYSROOT}|${CMAKE_OSX_ARCHITECTURES}|${CMAKE_BUILD_TYPE}"
   )
-  string(SUBSTRING "${_libassuan_musl_id}" 0 16 _libassuan_musl_id)
+  string(SUBSTRING "${_libassuan_ios_id}" 0 16 _libassuan_ios_id)
   set(LIBASSUAN_PREFIX
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/install")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_ios_id}/install")
   set(LIBASSUAN_BUILD_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/build")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_ios_id}/build")
 
   string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ios_sysroot_lower)
   if(BUILD_IOS_SIM OR _ios_sysroot_lower MATCHES "iphonesimulator")
@@ -162,65 +162,27 @@ if(PLATFORM_IOS)
 endif()
 
 if(USE_MUSL)
-  include(ExternalProject)
-
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
-  string(
-    SHA256 _libassuan_musl_id
-    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
-  )
-  string(SUBSTRING "${_libassuan_musl_id}" 0 16 _libassuan_musl_id)
-  set(LIBASSUAN_PREFIX
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/install")
-  set(LIBASSUAN_BUILD_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/build")
-
-  externalproject_add(
-    libassuan-musl
-    DEPENDS ${LIBGPG_ERROR_BUILD_TARGET}
+  asciichat_musl_autotools_project(
+    libassuan
+    TARGET_NAME libassuan-musl
+    USE_WRAPPER
+    PASS_ENV_TO_BUILD
     URL "${_libassuan_url}"
     URL_HASH "${_libassuan_hash}"
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-    SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libassuan"
-    PREFIX "${LIBASSUAN_BUILD_DIR}"
-    STAMP_DIR "${LIBASSUAN_BUILD_DIR}/stamps"
-    UPDATE_DISCONNECTED 1
-    BUILD_ALWAYS 0
-    CONFIGURE_COMMAND
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
-      "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC -I${LIBGPG_ERROR_PREFIX}/include"
-      "LDFLAGS=${MUSL_DEP_LDFLAGS} -L${LIBGPG_ERROR_PREFIX}/lib"
-      "LIBS=-Wl,--start-group -lc -lm ${MUSL_COMPILER_RT_PATH} -Wl,--end-group"
-      "PKG_CONFIG_PATH=${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
-      <SOURCE_DIR>/configure
-      --host=${MUSL_TARGET}
-      --prefix=${LIBASSUAN_PREFIX}
-      --enable-static
-      --disable-shared
+    PREFIX_VAR LIBASSUAN_PREFIX
+    BUILD_DIR_VAR LIBASSUAN_BUILD_DIR
+    INCLUDE_DIRS "${LIBGPG_ERROR_PREFIX}/include"
+    LIB_DIRS "${LIBGPG_ERROR_PREFIX}/lib"
+    PKG_CONFIG_DIRS "${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
+    DEPENDS ${LIBGPG_ERROR_BUILD_TARGET}
+    CACHE_INPUTS "${_libassuan_script_id}" "${LIBGPG_ERROR_PREFIX}"
+    CONFIGURE_ARGS
       --with-pic
       --disable-doc
-      --with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}
-    BUILD_COMMAND
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
-      "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC -I${LIBGPG_ERROR_PREFIX}/include"
-      "LDFLAGS=${MUSL_DEP_LDFLAGS} -L${LIBGPG_ERROR_PREFIX}/lib"
-      make
-      -j
-    INSTALL_COMMAND make install
-    BUILD_BYPRODUCTS "${LIBASSUAN_PREFIX}/lib/libassuan.a"
-    LOG_DOWNLOAD TRUE
-    LOG_CONFIGURE TRUE
-    LOG_BUILD TRUE
-    LOG_INSTALL TRUE
-    LOG_OUTPUT_ON_FAILURE TRUE)
+      "--with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}"
+    ARCHIVES libassuan.a)
 
-  file(MAKE_DIRECTORY "${LIBASSUAN_PREFIX}/include")
   add_library(libassuan STATIC IMPORTED GLOBAL)
   set_target_properties(
     libassuan
@@ -238,14 +200,14 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
 
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
   string(
-    SHA256 _libassuan_musl_id
-    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+    SHA256 _libassuan_linux_id
+    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_SYSTEM_PROCESSOR}|${CMAKE_BUILD_TYPE}"
   )
-  string(SUBSTRING "${_libassuan_musl_id}" 0 16 _libassuan_musl_id)
+  string(SUBSTRING "${_libassuan_linux_id}" 0 16 _libassuan_linux_id)
   set(LIBASSUAN_PREFIX
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/install")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_linux_id}/install")
   set(LIBASSUAN_BUILD_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/build")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_linux_id}/build")
 
   if(NOT EXISTS "${LIBASSUAN_PREFIX}/lib/libassuan.a")
     externalproject_add(

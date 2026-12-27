@@ -93,17 +93,16 @@ function(configure_include_directories)
   endif()
 
   if(USE_MUSL)
-    # Put the target libc on the compiler's primary include search path.
-    # This must be in CMAKE_*_FLAGS (before target-transitive includes),
-    # because some imported pkg-config targets still emit -I/usr/include.
-    # Also remove host include flags inherited from the runner environment;
-    # an explicit -I/usr/include wins over the compiler's target search
-    # paths even when -nostdlibinc is active.
+    # Remove any host /usr/include flags inherited from the runner environment;
+    # an explicit -I/usr/include wins over the compiler's target search paths
+    # even when -nostdinc / -nostdlibinc is active. Musl's own -isystem paths
+    # are already managed by cmake/platform/Musl.cmake.
     string(REGEX REPLACE "(^| )(-I|-isystem[ ]+)/usr/include([^ ]*)?( |$)" " "
            CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
     string(REGEX REPLACE "(^| )(-I|-isystem[ ]+)/usr/include([^ ]*)?( |$)" " "
            CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-    string(APPEND CMAKE_C_FLAGS " -isystem ${MUSL_INCLUDE_DIR}")
+    string(STRIP "${CMAKE_C_FLAGS}" CMAKE_C_FLAGS)
+    string(STRIP "${CMAKE_CXX_FLAGS}" CMAKE_CXX_FLAGS)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}" CACHE STRING "C compiler flags" FORCE)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}"
         CACHE STRING "C++ compiler flags" FORCE)

@@ -164,6 +164,15 @@ if(WIN32)
        OWNER_EXECUTE)
   set(_rnnoise_cc "${_rnnoise_cc_wrapper}")
   list(APPEND _rnnoise_cc_args -DRNNOISE_CC=${_rnnoise_cc})
+elseif(USE_MUSL)
+  asciichat_musl_prepare_env(_rnnoise_musl_env USE_WRAPPER)
+  list(
+    APPEND
+    _rnnoise_cc_args
+    "-DRNNOISE_CC=${_rnnoise_musl_env_CC}"
+    "-DRNNOISE_CFLAGS=${_rnnoise_musl_env_CFLAGS}"
+    "-DRNNOISE_LDFLAGS=${_rnnoise_musl_env_LDFLAGS}"
+    "-DRNNOISE_HOST=${MUSL_TARGET}")
 elseif(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   list(APPEND _rnnoise_cc_args -DRNNOISE_CC=${ASCIICHAT_CLANG_EXECUTABLE})
 endif()

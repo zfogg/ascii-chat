@@ -261,36 +261,9 @@ function(asciichat_configure_ffmpeg)
     if(TARGET x265::x265)
       get_target_property(_ffmpeg_x265_library x265::x265 IMPORTED_LOCATION)
     endif()
-    string(
-      SHA256 _ffmpeg_musl_identity
-      "${_ffmpeg_musl_script_id}|${_ffmpeg_x264_script_id}|${FFMPEG_VERSION}|${FFMPEG_HASH}|${_ffmpeg_gnutls_identity}|${ASCIICHAT_CLANG_EXECUTABLE}|${CMAKE_C_COMPILER_VERSION}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_EXE_LINKER_FLAGS}|${_ffmpeg_opus_library}|${_ffmpeg_x265_library}"
-    )
-    string(SUBSTRING "${_ffmpeg_musl_identity}" 0 16 _ffmpeg_musl_identity)
-    set(FFMPEG_PREFIX
-        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_musl_identity}/install")
-    set(_ffmpeg_musl_build
-        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_musl_identity}/build")
-    set(FFMPEG_INCLUDE_DIRS "${FFMPEG_PREFIX}/include")
-    file(MAKE_DIRECTORY "${FFMPEG_INCLUDE_DIRS}")
-    # The defer parser consumes the compilation database before target-level
-    # include propagation is available; make FFmpeg headers visible there too.
-    add_compile_options("-I${FFMPEG_INCLUDE_DIRS}")
-    set(_ffmpeg_libs "-lm")
-    if(TARGET x265::x265)
-      foreach(_ffmpeg_runtime IN ITEMS ALPINE_LIBCXX_STATIC
-              ALPINE_LIBCXXABI_STATIC ALPINE_LIBUNWIND_STATIC)
-        if(NOT ${_ffmpeg_runtime})
-          message(FATAL_ERROR "musl FFmpeg requires ${_ffmpeg_runtime}")
-        endif()
-        string(APPEND _ffmpeg_libs " ${${_ffmpeg_runtime}}")
-      endforeach()
-    endif()
-    set(_ffmpeg_ldflags "-L${X264_PREFIX}/lib")
-    # Use only the archives built for musl. The private pkg-config flags from
-    # the Autotools builds also contain flags for linking their probe programs.
-    string(JOIN " " _ffmpeg_tls_libs ${_ffmpeg_gnutls_archives})
-    string(APPEND _ffmpeg_libs " ${_ffmpeg_tls_libs}")
-    set(_ffmpeg_codec_includes "-I${X264_PREFIX}/include")
+
+    set(_ffmpeg_include_dirs "${X264_PREFIX}/include")
+    set(_ffmpeg_lib_dirs "${X264_PREFIX}/lib")
     set(_ffmpeg_pkgconfig_dirs "${_ffmpeg_opus_pkgconfig}"
         "${_ffmpeg_gnutls_pkgconfig}" "${X264_PREFIX}/lib/pkgconfig")
     set(_ffmpeg_codec_flags --enable-encoder=libx264 --enable-libx264)
@@ -299,18 +272,55 @@ function(asciichat_configure_ffmpeg)
     if(TARGET x264-musl)
       list(APPEND _ffmpeg_dependencies x264-musl)
     endif()
+    # Use only the archives built for musl. The private pkg-config flags from
+    # the Autotools builds also contain flags for linking their probe programs.
+    set(_ffmpeg_extra_libs -lm ${_ffmpeg_gnutls_archives})
+    set(_ffmpeg_lang C)
     if(TARGET x265::x265)
-      string(APPEND _ffmpeg_ldflags " -L${X265_PREFIX}/lib")
-      string(APPEND _ffmpeg_codec_includes " -I${X265_PREFIX}/include")
+      list(APPEND _ffmpeg_include_dirs "${X265_PREFIX}/include")
+      list(APPEND _ffmpeg_lib_dirs "${X265_PREFIX}/lib")
       list(APPEND _ffmpeg_pkgconfig_dirs "${X265_PREFIX}/lib/pkgconfig")
       list(APPEND _ffmpeg_codec_flags --enable-encoder=libx265 --enable-libx265)
       list(APPEND _ffmpeg_codec_link_targets x265::x265)
       list(APPEND _ffmpeg_dependencies x265-stage)
+      set(_ffmpeg_lang CXX)
+      foreach(_ffmpeg_runtime IN ITEMS ALPINE_LIBCXX_STATIC
+              ALPINE_LIBCXXABI_STATIC ALPINE_LIBUNWIND_STATIC)
+        if(NOT ${_ffmpeg_runtime})
+          message(FATAL_ERROR "musl FFmpeg requires ${_ffmpeg_runtime}")
+        endif()
+        list(APPEND _ffmpeg_extra_libs "${${_ffmpeg_runtime}}")
+      endforeach()
     endif()
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
-      string(APPEND _ffmpeg_ldflags " -mno-outline-atomics -nodefaultlibs")
-      string(APPEND _ffmpeg_libs " ${MUSL_COMPILER_RT_PATH} -lc")
-    endif()
+
+    asciichat_musl_prepare_env(
+      _ff
+      USE_WRAPPER
+      LANGUAGE "${_ffmpeg_lang}"
+      INCLUDE_DIRS ${_ffmpeg_include_dirs}
+      LIB_DIRS ${_ffmpeg_lib_dirs}
+      EXTRA_CFLAGS -Dfcntl64=fcntl
+      EXTRA_LIBS ${_ffmpeg_extra_libs}
+      PKG_CONFIG_DIRS ${_ffmpeg_pkgconfig_dirs}
+      CACHE_INPUTS
+        "${_ffmpeg_musl_script_id}"
+        "${_ffmpeg_x264_script_id}"
+        "${FFMPEG_VERSION}"
+        "${FFMPEG_HASH}"
+        "${_ffmpeg_gnutls_identity}"
+        "${_ffmpeg_opus_library}"
+        "${_ffmpeg_x265_library}")
+
+    set(FFMPEG_PREFIX
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ff_CACHE_KEY}/install")
+    set(_ffmpeg_musl_build
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ff_CACHE_KEY}/build")
+    set(FFMPEG_INCLUDE_DIRS "${FFMPEG_PREFIX}/include")
+    file(MAKE_DIRECTORY "${FFMPEG_INCLUDE_DIRS}")
+    # The defer parser consumes the compilation database before target-level
+    # include propagation is available; make FFmpeg headers visible there too.
+    add_compile_options("-I${FFMPEG_INCLUDE_DIRS}")
+
     set(_ffmpeg_archives)
     foreach(_lib avformat avcodec avutil swscale swresample)
       list(APPEND _ffmpeg_archives "${FFMPEG_PREFIX}/lib/lib${_lib}.a")
@@ -340,11 +350,11 @@ function(asciichat_configure_ffmpeg)
         CONFIGURE_COMMAND
           ${_ffmpeg_env}
           <SOURCE_DIR>/configure
-          --prefix=${FFMPEG_PREFIX}
-          --cc=${ASCIICHAT_CLANG_EXECUTABLE}
-          "--extra-cflags=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -Dfcntl64=fcntl ${_ffmpeg_codec_includes}"
-          "--extra-ldflags=${_ffmpeg_ldflags}"
-          "--extra-libs=${_ffmpeg_libs}"
+          "--prefix=${FFMPEG_PREFIX}"
+          "--cc=${_ff_CC}"
+          "--extra-cflags=${_ff_CFLAGS}"
+          "--extra-ldflags=${_ff_LDFLAGS}"
+          "--extra-libs=${_ff_LIBS}"
           --enable-static
           --disable-shared
           --enable-pic

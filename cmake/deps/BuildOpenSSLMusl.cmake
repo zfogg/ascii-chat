@@ -37,13 +37,25 @@ if(
   endif()
 endif()
 
-execute_process(
-  COMMAND
+set(_openssl_env
     ${CMAKE_COMMAND}
     -E
     env
     "CC=${OPENSSL_CC}"
-    "CFLAGS=${OPENSSL_CFLAGS}"
+    "CFLAGS=${OPENSSL_CFLAGS}")
+if(OPENSSL_LDFLAGS)
+  list(APPEND _openssl_env "LDFLAGS=${OPENSSL_LDFLAGS}")
+endif()
+if(OPENSSL_AR)
+  list(APPEND _openssl_env "AR=${OPENSSL_AR}")
+endif()
+if(OPENSSL_RANLIB)
+  list(APPEND _openssl_env "RANLIB=${OPENSSL_RANLIB}")
+endif()
+
+execute_process(
+  COMMAND
+    ${_openssl_env}
     "${OPENSSL_SOURCE_DIR}/Configure"
     "${OPENSSL_TARGET}"
     "--prefix=${OPENSSL_PREFIX}"

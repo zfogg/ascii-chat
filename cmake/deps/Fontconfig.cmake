@@ -69,28 +69,32 @@ if(PLATFORM_IOS OR USE_MUSL)
       set(_fontconfig_host "--host=${_fontconfig_arch}-apple-darwin")
     endif()
   else()
-    set(_fontconfig_host "--host=${MUSL_TARGET}")
-    set(_fontconfig_cc "${ASCIICHAT_CLANG_EXECUTABLE}")
-    string(APPEND _fontconfig_cflags
-           " ${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG}")
-  endif()
-  set(_fontconfig_ldflags
-      "-L${_expat_prefix}/lib -L${ASCIICHAT_FREETYPE_PREFIX}/lib")
-  if(APPLE AND TARGET freetype)
-    # FreeType can use Apple's HVF library, but its installed pkg-config
-    # file does not expose that private link requirement to Autotools.
-    get_target_property(_fontconfig_freetype_link freetype
-                        INTERFACE_LINK_LIBRARIES)
-    foreach(_fontconfig_library IN LISTS _fontconfig_freetype_link)
-      if(IS_ABSOLUTE "${_fontconfig_library}")
-        string(APPEND _fontconfig_ldflags " ${_fontconfig_library}")
-      endif()
-    endforeach()
+    asciichat_musl_prepare_env(
+      _fc_env
+      USE_WRAPPER
+      INCLUDE_DIRS "${_expat_prefix}/include"
+                   "${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
+      LIB_DIRS "${_expat_prefix}/lib" "${ASCIICHAT_FREETYPE_PREFIX}/lib")
+    set(_fontconfig_host "${_fc_env_HOST}")
+    set(_fontconfig_cc "${_fc_env_CC}")
+    set(_fontconfig_cflags "${_fc_env_CFLAGS}")
   endif()
   if(USE_MUSL)
-    # Autoconf puts LDFLAGS before conftest.c. LLD can resolve backward
-    # references to musl and compiler-rt even from later static archives.
-    string(APPEND _fontconfig_ldflags " -fuse-ld=lld ${MUSL_DEP_LDFLAGS}")
+    set(_fontconfig_ldflags "${_fc_env_LDFLAGS}")
+  else()
+    set(_fontconfig_ldflags
+        "-L${_expat_prefix}/lib -L${ASCIICHAT_FREETYPE_PREFIX}/lib")
+    if(APPLE AND TARGET freetype)
+      # FreeType can use Apple's HVF library, but its installed pkg-config
+      # file does not expose that private link requirement to Autotools.
+      get_target_property(_fontconfig_freetype_link freetype
+                          INTERFACE_LINK_LIBRARIES)
+      foreach(_fontconfig_library IN LISTS _fontconfig_freetype_link)
+        if(IS_ABSOLUTE "${_fontconfig_library}")
+          string(APPEND _fontconfig_ldflags " ${_fontconfig_library}")
+        endif()
+      endforeach()
+    endif()
   endif()
   dependency_cache_declare(
     fontconfig

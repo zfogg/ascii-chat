@@ -27,9 +27,16 @@ macro(asciichat_dependency_defaults)
   if(USE_MUSL)
     set(CMAKE_C_COMPILER_TARGET "${MUSL_TARGET}")
     set(CMAKE_CXX_COMPILER_TARGET "${MUSL_TARGET}")
+    # The musl toolchain and configure_musl_post_project() already populate
+    # CMAKE_C_FLAGS / CMAKE_CXX_FLAGS with the finalized musl flags. Only
+    # append them here if a caller cleared them.
     asciichat_musl_compile_flags(_dependency_c_flags _dependency_cxx_flags)
-    string(APPEND CMAKE_C_FLAGS " ${_dependency_c_flags}")
-    string(APPEND CMAKE_CXX_FLAGS " ${_dependency_cxx_flags}")
+    if(NOT CMAKE_C_FLAGS MATCHES "-isystem.*${MUSL_INCLUDE_DIR}")
+      string(APPEND CMAKE_C_FLAGS " ${_dependency_c_flags}")
+    endif()
+    if(NOT CMAKE_CXX_FLAGS MATCHES "-isystem.*${MUSL_INCLUDE_DIR}")
+      string(APPEND CMAKE_CXX_FLAGS " ${_dependency_cxx_flags}")
+    endif()
     set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
   endif()
 endmacro()

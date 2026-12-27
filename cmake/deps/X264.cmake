@@ -40,162 +40,33 @@ endif()
 if(USE_MUSL)
   message(
     STATUS "Configuring ${BoldBlue}x264${ColorReset} from source (musl)...")
-  include(ExternalProject)
-
-  set(X264_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/x264/install")
-  set(X264_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/x264/build")
-  set(X264_SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/x264")
-
-  if(NOT EXISTS "${X264_PREFIX}/lib/libx264.a")
-    message(STATUS "  x264 library not found in cache, will build from source")
-
-    file(MAKE_DIRECTORY "${X264_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}")
-
-    # Download x264 source
-    set(X264_TARBALL "${X264_BUILD_DIR}/x264.tar.gz")
-    if(EXISTS "${X264_TARBALL}")
-      execute_process(
-        COMMAND ${CMAKE_COMMAND} -E tar tzf "${X264_TARBALL}"
-        RESULT_VARIABLE X264_ARCHIVE_RESULT OUTPUT_QUIET ERROR_QUIET)
-      if(NOT X264_ARCHIVE_RESULT EQUAL 0)
-        message(STATUS "  Removing invalid cached x264 archive")
-        file(REMOVE "${X264_TARBALL}")
-      endif()
-    endif()
-    if(NOT EXISTS "${X264_TARBALL}")
-      message(STATUS "  Downloading x264...")
-      file(
-        DOWNLOAD
-        "https://codeload.github.com/mirror/x264/tar.gz/${X264_COMMIT}"
-        "${X264_TARBALL}"
-        EXPECTED_HASH
-        SHA256=${X264_HASH}
-        STATUS
-        DOWNLOAD_STATUS
-        SHOW_PROGRESS)
-      list(GET DOWNLOAD_STATUS 0 STATUS_CODE)
-      if(NOT STATUS_CODE EQUAL 0)
-        list(GET DOWNLOAD_STATUS 1 ERROR_MSG)
-        message(FATAL_ERROR "Failed to download x264: ${ERROR_MSG}")
-      endif()
-    endif()
-
-    # Extract tarball
-    if(NOT EXISTS "${X264_SOURCE_DIR}/configure")
-      message(STATUS "  Extracting x264...")
-      execute_process(
-        COMMAND ${CMAKE_COMMAND} -E tar xzf "${X264_TARBALL}"
-        WORKING_DIRECTORY "${X264_BUILD_DIR}"
-        RESULT_VARIABLE EXTRACT_RESULT)
-      if(NOT EXTRACT_RESULT EQUAL 0)
-        message(FATAL_ERROR "Failed to extract x264 tarball")
-      endif()
-      # Tarball extracts to x264-<commit>/
-      file(GLOB X264_EXTRACTED_DIR "${X264_BUILD_DIR}/x264-${X264_COMMIT}*")
-      if(X264_EXTRACTED_DIR)
-        file(RENAME "${X264_EXTRACTED_DIR}" "${X264_SOURCE_DIR}")
-      endif()
-    endif()
-
-    # x264 expands CC/CFLAGS/LDFLAGS using shell word splitting. Preserve
-    # quoted toolchain paths by passing each compiler argument through a
-    # wrapper instead of embedding quotes in those environment variables.
-    string(REPLACE ";" " " _x264_standard_libraries
-           "${CMAKE_C_STANDARD_LIBRARIES}")
-    separate_arguments(_x264_compile_args UNIX_COMMAND "${MUSL_KERNEL_CFLAGS}")
-    separate_arguments(
-      _x264_link_args
-      UNIX_COMMAND "${CMAKE_EXE_LINKER_FLAGS} ${_x264_standard_libraries}")
-    foreach(_x264_kind IN ITEMS compile link)
-      set(_x264_${_x264_kind}_shell "")
-      foreach(_x264_arg IN LISTS _x264_${_x264_kind}_args)
-        string(REPLACE "'" "'\"'\"'" _x264_escaped "${_x264_arg}")
-        string(APPEND _x264_${_x264_kind}_shell " '${_x264_escaped}'")
-      endforeach()
-    endforeach()
-    string(REPLACE "'" "'\"'\"'" _x264_cc "${ASCIICHAT_CLANG_EXECUTABLE}")
-    set(_x264_cc_wrapper "${X264_BUILD_DIR}/compiler-wrapper.sh")
-    string(REPLACE "'" "'\"'\"'" _x264_cc_wrapper_shell "${_x264_cc_wrapper}")
-    string(REPLACE "'" "'\"'\"'" _x264_source_shell "${X264_SOURCE_DIR}")
-    file(
-      WRITE "${_x264_cc_wrapper}" "#!/bin/sh\nset -eu\n"
-      "for arg in \"$@\"; do case \"$arg\" in -c|-E|-S) exec '${_x264_cc}'${_x264_compile_shell} \"$@\" ;; esac; done\n"
-      "exec '${_x264_cc}'${_x264_compile_shell} \"$@\"${_x264_link_shell}\n")
-    file(
-      CHMOD
-      "${_x264_cc_wrapper}"
-      PERMISSIONS
-      OWNER_READ
-      OWNER_WRITE
-      OWNER_EXECUTE
-      GROUP_READ
-      GROUP_EXECUTE
-      WORLD_READ
-      WORLD_EXECUTE)
-    set(_x264_configure_wrapper "${X264_BUILD_DIR}/configure-wrapper.sh")
-    file(
-      WRITE
-      "${_x264_configure_wrapper}"
-      "#!/bin/sh\n"
-      "set -eu\n"
-      "export CC='${_x264_cc_wrapper_shell}'\n"
-      "export CFLAGS='-fPIC'\n"
-      "export LDFLAGS=''\n"
-      "exec '${_x264_source_shell}/configure' \"$@\"\n")
-    file(
-      CHMOD
-      "${_x264_configure_wrapper}"
-      PERMISSIONS
-      OWNER_READ
-      OWNER_WRITE
-      OWNER_EXECUTE
-      GROUP_READ
-      GROUP_EXECUTE
-      WORLD_READ
-      WORLD_EXECUTE)
-
-    externalproject_add(
-      x264-musl
-      SOURCE_DIR "${X264_SOURCE_DIR}"
-      PREFIX "${X264_BUILD_DIR}/external"
-      BINARY_DIR "${X264_BUILD_DIR}/work"
-      CONFIGURE_COMMAND
-        "${_x264_configure_wrapper}"
-        --prefix=${X264_PREFIX}
-        --enable-static
-        --disable-shared
-        --enable-pic
-        --disable-cli
-        --disable-asm
-        --disable-opencl
-        --disable-avs
-        --disable-swscale
-        --disable-lavf
-        --disable-ffms
-        --disable-gpac
-        --disable-lsmash
-      BUILD_COMMAND ${CMAKE_COMMAND} -E env "CC=${_x264_cc_wrapper}" make
-      INSTALL_COMMAND make install
-      BUILD_BYPRODUCTS "${X264_PREFIX}/lib/libx264.a"
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-    unset(_x264_standard_libraries)
-    unset(_x264_configure_wrapper)
-    message(
-      STATUS
-        "  ${BoldGreen}x264${ColorReset} build scheduled through ExternalProject"
-    )
-  else()
-    message(
-      STATUS
-        "  ${BoldGreen}x264${ColorReset} library found in cache: ${BoldMagenta}${X264_PREFIX}/lib/libx264.a${ColorReset}"
-    )
-  endif()
-
-  file(MAKE_DIRECTORY "${X264_PREFIX}/include" "${X264_PREFIX}/lib")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _x264_script_id)
+  asciichat_musl_autotools_project(
+    x264
+    TARGET_NAME x264-musl
+    USE_WRAPPER
+    NO_DEFAULT_AUTOTOOLS_ARGS
+    PASS_ENV_TO_BUILD
+    URL "https://codeload.github.com/mirror/x264/tar.gz/${X264_COMMIT}"
+    URL_HASH "SHA256=${X264_HASH}"
+    PREFIX_VAR X264_PREFIX
+    BUILD_DIR_VAR X264_BUILD_DIR
+    CACHE_INPUTS "${_x264_script_id}"
+    CONFIGURE_ARGS
+      "--prefix=<PREFIX>"
+      --enable-static
+      --disable-shared
+      --enable-pic
+      --disable-cli
+      --disable-asm
+      --disable-opencl
+      --disable-avs
+      --disable-swscale
+      --disable-lavf
+      --disable-ffms
+      --disable-gpac
+      --disable-lsmash
+    ARCHIVES libx264.a)
 
   if(NOT TARGET x264::x264)
     add_library(x264::x264 STATIC IMPORTED GLOBAL)

@@ -80,22 +80,9 @@ function(
   if(WIN32)
     list(APPEND _variables ASCIICHAT_ENABLE_SANITIZERS)
   endif()
-  if(USE_MUSL)
-    # The musl toolchain resolves its target SDK before compiler detection,
-    # including when a dependency is configured as a separate child project.
-    list(
-      APPEND
-      _variables
-      DEPENDENCY_CACHE_SRC_DIR
-      DEPENDENCY_CACHE_BUILD_DIR
-      ASCIICHAT_MUSL_SYSROOT
-      CMAKE_SYSTEM_PROCESSOR
-      MUSL_TARGET
-      MUSL_INCLUDE_DIR
-      MUSL_LIBDIR
-      KERNEL_HEADERS_DIR
-      ALPINE_LIBCXX_INCLUDE_DIR)
-  endif()
+  include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../toolchains/MuslFlags.cmake")
+  asciichat_musl_cmake_args(_asciichat_linker_and_musl_vars)
+  list(APPEND _variables ${_asciichat_linker_and_musl_vars})
   if(
     name
     STREQUAL
@@ -298,17 +285,7 @@ function(
     list(APPEND _variables CATCH2_INTEGRATION_ID CATCH2_CACHE_SHARED)
   endif()
   if(name STREQUAL "x265")
-    list(
-      APPEND
-      _variables
-      DEPENDENCY_CACHE_SRC_DIR
-      DEPENDENCY_CACHE_BUILD_DIR
-      MUSL_TARGET
-      MUSL_INCLUDE_DIR
-      MUSL_LIBDIR
-      KERNEL_HEADERS_DIR
-      CMAKE_INSTALL_PREFIX
-      X265_PATCH_ID)
+    list(APPEND _variables CMAKE_INSTALL_PREFIX X265_PATCH_ID)
   endif()
   if(name STREQUAL "libwebsockets")
     list(

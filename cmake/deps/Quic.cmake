@@ -186,6 +186,10 @@ function(asciichat_configure_quic)
   # generator-specific directory; ngtcp2/nghttp3 receive their dependency
   # locations through the arguments below and do not need vcpkg's toolchain.
   list(APPEND _quic_common_args "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=")
+  # Forward selected linker (wild/mold/lld/bfd) and musl toolchain variables.
+  include("${CMAKE_SOURCE_DIR}/cmake/toolchains/MuslFlags.cmake")
+  asciichat_musl_cmake_args(_quic_linker_and_musl_args AS_DEFINE_ARGS)
+  list(APPEND _quic_common_args ${_quic_linker_and_musl_args})
   if(USE_MUSL)
     list(
       APPEND
@@ -197,19 +201,8 @@ function(asciichat_configure_quic)
       "-DCMAKE_SHARED_LINKER_FLAGS:STRING=${CMAKE_SHARED_LINKER_FLAGS} -pthread"
       "-DCMAKE_HAVE_LIBC_PTHREAD:INTERNAL=1"
       "-DCMAKE_USE_PTHREADS_INIT:INTERNAL=1"
-      "-DCMAKE_THREAD_LIBS_INIT:STRING=-pthread")
-    foreach(
-      _variable
-      DEPENDENCY_CACHE_DIR
-      ASCIICHAT_MUSL_SYSROOT
-      MUSL_TARGET
-      MUSL_INCLUDE_DIR
-      MUSL_LIBDIR
-      KERNEL_HEADERS_DIR)
-      if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
-        list(APPEND _quic_common_args "-D${_variable}:STRING=${${_variable}}")
-      endif()
-    endforeach()
+      "-DCMAKE_THREAD_LIBS_INIT:STRING=-pthread"
+      "-DDEPENDENCY_CACHE_DIR:STRING=${DEPENDENCY_CACHE_DIR}")
   endif()
   if(CMAKE_CROSSCOMPILING)
     list(
@@ -453,6 +446,7 @@ endif()
       CMAKE_ARGS
         "-C"
         "${_quic_probe_cache}"
+        ${_quic_linker_and_musl_args}
         "-DCMAKE_C_COMPILER:FILEPATH=${CMAKE_C_COMPILER}"
         "-DCMAKE_C_COMPILER_TARGET:STRING=${CMAKE_C_COMPILER_TARGET}"
         "-DCMAKE_C_COMPILER_WORKS:BOOL=ON"

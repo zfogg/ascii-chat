@@ -86,13 +86,19 @@ else()
   endif()
   set(_bearssl_library libbearssl.a)
   if(USE_MUSL)
-    if(ASCIICHAT_CLANG_EXECUTABLE)
-      set(_bearssl_compiler "${ASCIICHAT_CLANG_EXECUTABLE}")
+    asciichat_musl_prepare_env(
+      _bearssl_musl_env
+      EXTRA_CFLAGS
+        -DBR_USE_GETENTROPY=0
+        -DBR_USE_URANDOM=1
+        -U_FORTIFY_SOURCE
+        -D_FORTIFY_SOURCE=0
+        -fno-stack-protector)
+    set(_bearssl_compiler "${_bearssl_musl_env_CC}")
+    set(_bearssl_cflags "${_bearssl_musl_env_CFLAGS}")
+    if(_bearssl_musl_env_AR)
+      set(_bearssl_archiver "${_bearssl_musl_env_AR}")
     endif()
-    string(
-      APPEND _bearssl_cflags
-      " ${ASCIICHAT_MUSL_TARGET_FLAG} -DBR_USE_GETENTROPY=0 -DBR_USE_URANDOM=1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector"
-    )
   elseif(PLATFORM_IOS)
     string(TOLOWER "${CMAKE_OSX_SYSROOT}" _bearssl_sysroot)
     if(BUILD_IOS_SIM OR _bearssl_sysroot MATCHES "iphonesimulator")

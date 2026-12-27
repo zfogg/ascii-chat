@@ -13,45 +13,24 @@ set(_env
 set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf")
 if(FONTCACHE_MUSL)
   # Fontconfig 2.14.2 generates the case and language tables with host Python.
-  # Keep executable startup/runtime inputs on configure's link probes only.
-  # Otherwise Libtool embeds the compiler-rt archive inside libfontconfig.a.
+  # Keep executable targets disabled during build so only libfontconfig.a is built.
   set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d" "LDFLAGS="
       "noinst_PROGRAMS=")
   # fcarch just prints the cache architecture. Compile its ABI assertions
   # with the target compiler without linking or running a target utility.
   set(_check_arch COMMAND ${_env} make -C src fcarch.o)
   list(INSERT _env -1 "CC_FOR_BUILD=${FONTCACHE_CC_FOR_BUILD}")
-  set(_wrapper "${CMAKE_BINARY_DIR}/configure-wrapper.sh")
-  file(
-    CONFIGURE
-    OUTPUT "${_wrapper}"
-    CONTENT
-      "#!/bin/sh\nset -eu\nexport CC='${FONTCACHE_CC}'\nexport CFLAGS='${FONTCACHE_CFLAGS}'\nexport LDFLAGS='${FONTCACHE_LDFLAGS}'\nexec '${FONTCONFIG_SOURCE_DIR}/configure' \"$@\"\n"
-    @ONLY)
-  file(
-    CHMOD
-    "${_wrapper}"
-    PERMISSIONS
-    OWNER_READ
-    OWNER_WRITE
-    OWNER_EXECUTE
-    GROUP_READ
-    GROUP_EXECUTE
-    WORLD_READ
-    WORLD_EXECUTE)
-  set(_configure "${_wrapper}")
-else()
-  set(_configure
-      "${CMAKE_COMMAND}"
-      -E
-      env
-      "CC=${FONTCACHE_CC}"
-      "GPERF=${FONTCACHE_GPERF}"
-      "CFLAGS=${FONTCACHE_CFLAGS}"
-      "LDFLAGS=${FONTCACHE_LDFLAGS}"
-      --
-      "${FONTCONFIG_SOURCE_DIR}/configure")
 endif()
+set(_configure
+    "${CMAKE_COMMAND}"
+    -E
+    env
+    "CC=${FONTCACHE_CC}"
+    "GPERF=${FONTCACHE_GPERF}"
+    "CFLAGS=${FONTCACHE_CFLAGS}"
+    "LDFLAGS=${FONTCACHE_LDFLAGS}"
+    --
+    "${FONTCONFIG_SOURCE_DIR}/configure")
 
 externalproject_add(
   fontconfig-project

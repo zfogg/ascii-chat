@@ -790,12 +790,15 @@ def test_musl_libcxx_reuses_staged_packages_offline(tmp_path):
     source = tmp_path / "source"
     for relative in (
         "cmake/platform/Musl.cmake",
-        "cmake/utils/MuslToolchainTarget.cmake",
         "cmake/toolchains/MuslFlags.cmake",
+        "cmake/compilers/Linker.cmake",
     ):
+        src_path = ROOT / relative
+        if not src_path.exists():
+            continue
         destination = source / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, destination)
+        shutil.copyfile(src_path, destination)
     cache = tmp_path / "cache with ' quote"
     staged = cache / "Debug/src/Linux-amd64-musl-clang/libcxx/usr"
     (staged / "lib").mkdir(parents=True)
@@ -1677,3 +1680,260 @@ apply_patch(TARGET_DIR "${{CMAKE_CURRENT_SOURCE_DIR}}/example-dependency"
         assert not list((build / "cache").glob("*.patch_*"))
         # A marker must not hide a reset/replaced dependency source.
         original.write_text("before\n", encoding="utf-8")
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or not Path("/usr/include/linux/types.h").exists()
+    or not shutil.which("clang"),
+    reason="requires Linux kernel headers and Clang",
+)
+def test_musl_prepare_env_custom_args_and_linker_cache_key(tmp_path):
+    """Verify asciichat_musl_prepare_env composes custom flags and invalidates cache keys when linker changes."""
+    script = tmp_path / "prepare_env.cmake"
+    script.write_text(
+        f'''set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "src").as_posix()}")
+set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "build").as_posix()}")
+set(MUSL_DEPS_DIR_STATIC "{(tmp_path / "build").as_posix()}")
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_C_COMPILER "{shutil.which("clang")}")
+set(CMAKE_CXX_COMPILER "{shutil.which("clang++") or shutil.which("clang")}")
+set(CMAKE_C_COMPILER_ID Clang)
+set(CMAKE_CXX_COMPILER_ID Clang)
+set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
+set(MUSL_LIBDIR /usr/lib/musl/lib)
+set(MUSL_TARGET x86_64-linux-musl)
+set(MUSL_COMPILER_RT_PATH /tmp/fake-compiler-rt.a)
+set(ASCIICHAT_LINKER_TYPE "${{TEST_LINKER_TYPE}}")
+set(ASCIICHAT_LINKER_FLAG "${{TEST_LINKER_FLAG}}")
+set(ASCIICHAT_LINKER_NAME "${{TEST_LINKER_NAME}}")
+include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
+asciichat_musl_prepare_env(
+  _dep
+  USE_WRAPPER
+  INCLUDE_DIRS /opt/dep1/include /opt/dep2/include
+  LIB_DIRS /opt/dep1/lib
+  EXTRA_CFLAGS -Dfcntl64=fcntl -O2
+  EXTRA_LDFLAGS -Wl,--as-needed
+  EXTRA_LIBS -lfoo
+  PKG_CONFIG_DIRS /opt/dep1/lib/pkgconfig /opt/dep2/lib/pkgconfig
+  EXTRA_ENV "GPERF=/usr/bin/gperf")
+file(WRITE "{(tmp_path / "out.txt").as_posix()}"
+  "CC=${{_dep_CC}}\n"
+  "CFLAGS=${{_dep_CFLAGS}}\n"
+  "CPPFLAGS=${{_dep_CPPFLAGS}}\n"
+  "LDFLAGS=${{_dep_LDFLAGS}}\n"
+  "LIBS=${{_dep_LIBS}}\n"
+  "HOST=${{_dep_HOST}}\n"
+  "LINKER_FLAG=${{_dep_LINKER_FLAG}}\n"
+  "CACHE_KEY=${{_dep_CACHE_KEY}}\n"
+  "ENV=${{_dep_ENV_CMD}}\n")
+''',
+        encoding="utf-8",
+    )
+    keys = {}
+    for ltype, lname, lflag in (
+        ("WILD", "wild", "-fuse-ld=wild"),
+        ("MOLD", "mold", "-fuse-ld=mold"),
+        ("LLD", "lld", "-fuse-ld=lld"),
+    ):
+        subprocess.run(
+            [
+                "cmake",
+                f"-DTEST_LINKER_TYPE={ltype}",
+                f"-DTEST_LINKER_NAME={lname}",
+                f"-DTEST_LINKER_FLAG={lflag}",
+                "-P",
+                str(script),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        parsed = dict(
+            line.split("=", 1)
+            for line in (tmp_path / "out.txt").read_text(encoding="utf-8").splitlines()
+            if "=" in line
+        )
+        assert parsed["CC"].endswith("/musl-toolchain/musl-cc.sh")
+        assert Path(parsed["CC"]).is_file()
+        wrapper_text = Path(parsed["CC"]).read_text(encoding="utf-8")
+        assert lflag in wrapper_text
+        assert "-Dfcntl64=fcntl" in parsed["CFLAGS"]
+        assert "-I/opt/dep1/include" in parsed["CFLAGS"]
+        assert "-I/opt/dep2/include" in parsed["CFLAGS"]
+        assert "-I/opt/dep1/include" in parsed["CPPFLAGS"]
+        assert "-L/opt/dep1/lib" in parsed["LDFLAGS"]
+        assert "-Wl,--as-needed" in parsed["LDFLAGS"]
+        # USE_WRAPPER must keep -nostdlib/CRT out of LDFLAGS so libtool does not embed them.
+        assert "-nostdlib" not in parsed["LDFLAGS"]
+        assert parsed["LIBS"] == "-lfoo"
+        assert parsed["HOST"] == "--host=x86_64-linux-musl"
+        assert parsed["LINKER_FLAG"] == lflag
+        assert "PKG_CONFIG_LIBDIR=/opt/dep1/lib/pkgconfig:/opt/dep2/lib/pkgconfig" in parsed["ENV"]
+        assert "GPERF=/usr/bin/gperf" in parsed["ENV"]
+        keys[ltype] = parsed["CACHE_KEY"]
+
+    assert len(set(keys.values())) == 3, f"Expected distinct cache keys per linker: {keys}"
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or not Path("/usr/include/linux/types.h").exists()
+    or not Path("/usr/lib/musl/lib/libc.a").exists()
+    or not shutil.which("clang"),
+    reason="requires Linux musl SDK, kernel headers, and Clang",
+)
+def test_musl_autotools_project_custom_args_and_cache_hit(tmp_path):
+    """Verify asciichat_musl_autotools_project forwards custom configure/build args and hits warm cache."""
+    fake_src = tmp_path / "fake-dep"
+    fake_src.mkdir()
+    (fake_src / "configure").write_text(
+        """#!/bin/sh
+set -eu
+prefix=""
+custom_seen=0
+for arg in "$@"; do
+  case "$arg" in
+    --prefix=*) prefix="${arg#--prefix=}" ;;
+    --enable-custom-codec) custom_seen=1 ;;
+  esac
+done
+test "$custom_seen" -eq 1
+test -n "$prefix"
+# Verify wrapper works in both compile (-c) and link modes
+printf 'int dep_fn(void) { return 7; }\\n' > lib.c
+printf 'extern int dep_fn(void); int main(void) { return dep_fn() != 7; }\\n' > probe.c
+"$CC" $CFLAGS -c lib.c -o lib.o
+"$CC" $CFLAGS probe.c lib.o $LDFLAGS -o probe
+./probe
+cat > Makefile <<EOF
+all: custom-target
+custom-target:
+\tar rcs libfake.a lib.o
+install:
+\tmkdir -p "$prefix/lib" "$prefix/include"
+\tcp libfake.a "$prefix/lib/libfake.a"
+\tprintf 'int dep_fn(void);\\n' > "$prefix/include/fake.h"
+EOF
+""",
+        encoding="utf-8",
+    )
+    os.chmod(fake_src / "configure", 0o755)
+
+    builtins = subprocess.run(
+        [
+            "clang",
+            "--target=x86_64-linux-musl",
+            "-rtlib=compiler-rt",
+            "-print-libgcc-file-name",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    if not Path(builtins).is_file():
+        pytest.skip("musl compiler-rt builtins not installed")
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(musl_autotools_fixture NONE)
+set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "cache/src").as_posix()}")
+set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "cache/build").as_posix()}")
+set(MUSL_DEPS_DIR_STATIC "{(tmp_path / "cache/build").as_posix()}")
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_C_COMPILER "{shutil.which("clang")}")
+set(CMAKE_CXX_COMPILER "{shutil.which("clang++") or shutil.which("clang")}")
+set(CMAKE_C_COMPILER_ID Clang)
+set(CMAKE_CXX_COMPILER_ID Clang)
+set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
+set(MUSL_LIBDIR /usr/lib/musl/lib)
+set(MUSL_TARGET x86_64-linux-musl)
+set(MUSL_COMPILER_RT_PATH "{builtins}")
+include("{ROOT.as_posix()}/cmake/toolchains/MuslFlags.cmake")
+asciichat_musl_select_linker()
+include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
+asciichat_musl_autotools_project(
+  fakedep
+  TARGET_NAME fakedep-musl
+  USE_WRAPPER
+  SOURCE_DIR "{fake_src.as_posix()}"
+  PREFIX_VAR FAKEDEP_PREFIX
+  EXTRA_CFLAGS -DTEST_CUSTOM_MACRO=1
+  CONFIGURE_ARGS --enable-custom-codec
+  BUILD_ARGS custom-target
+  ARCHIVES libfake.a
+  READY_FILES include/fake.h)
+file(WRITE "${{CMAKE_BINARY_DIR}}/prefix.txt" "${{FAKEDEP_PREFIX}}")
+''',
+        encoding="utf-8",
+    )
+
+    build1 = tmp_path / "b1"
+    subprocess.run(["cmake", "-S", str(proj), "-B", str(build1), "-G", "Ninja"], check=True)
+    subprocess.run(["cmake", "--build", str(build1), "--target", "fakedep-musl"], check=True)
+    prefix = Path((build1 / "prefix.txt").read_text(encoding="utf-8").strip())
+    assert (prefix / "lib/libfake.a").is_file()
+    assert (prefix / "include/fake.h").is_file()
+
+    # Second independent build directory must hit the warm cache without running configure.
+    build2 = tmp_path / "b2"
+    res2 = subprocess.run(
+        ["cmake", "-S", str(proj), "-B", str(build2), "-G", "Ninja"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "fakedep" in res2.stdout and "found in cache" in res2.stdout
+
+
+def test_musl_cmake_args_forwards_linker_and_musl_vars(tmp_path):
+    """Verify asciichat_musl_cmake_args forwards CMAKE_LINKER_TYPE on glibc and full SDK vars on musl."""
+    script = tmp_path / "cmake_args.cmake"
+    script.write_text(
+        f'''set(USE_MUSL ${{TEST_MUSL}})
+set(CMAKE_LINKER_TYPE WILD)
+set(CMAKE_C_USING_LINKER_WILD "--ld-path=/usr/bin/ld.wild")
+set(MUSL_TARGET x86_64-linux-musl)
+set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
+set(MUSL_LIBDIR /usr/lib/musl/lib)
+set(KERNEL_HEADERS_DIR /tmp/linux-headers)
+include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
+asciichat_musl_cmake_args(_names)
+asciichat_musl_cmake_args(_defs AS_DEFINE_ARGS)
+file(WRITE "{(tmp_path / "args.txt").as_posix()}" "NAMES=${{_names}}\nDEFS=${{_defs}}\n")
+''',
+        encoding="utf-8",
+    )
+    subprocess.run(["cmake", "-DTEST_MUSL=OFF", "-P", str(script)], check=True)
+    text_glibc = (tmp_path / "args.txt").read_text(encoding="utf-8")
+    assert "CMAKE_LINKER_TYPE" in text_glibc
+    assert "-DCMAKE_LINKER_TYPE:STRING=WILD" in text_glibc
+    assert "MUSL_INCLUDE_DIR" not in text_glibc
+
+    subprocess.run(
+        [
+            "cmake",
+            "-DTEST_MUSL=ON",
+            f"-DDEPENDENCY_CACHE_SRC_DIR={(tmp_path / 's').as_posix()}",
+            f"-DMUSL_DEPS_DIR_STATIC={(tmp_path / 'b').as_posix()}",
+            f"-DCMAKE_C_COMPILER={shutil.which('clang') or 'clang'}",
+            "-P",
+            str(script),
+        ],
+        check=True,
+    )
+    text_musl = (tmp_path / "args.txt").read_text(encoding="utf-8")
+    for expected in (
+        "-DCMAKE_LINKER_TYPE:STRING=WILD",
+        "-DMUSL_TARGET:STRING=x86_64-linux-musl",
+        "-DMUSL_INCLUDE_DIR:STRING=/usr/lib/musl/include",
+        "-DMUSL_LIBDIR:STRING=/usr/lib/musl/lib",
+        "-DKERNEL_HEADERS_DIR:STRING=/tmp/linux-headers",
+    ):
+        assert expected in text_musl, f"Missing {expected} in {text_musl}"
+

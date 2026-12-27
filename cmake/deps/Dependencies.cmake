@@ -37,7 +37,6 @@
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Vcpkg.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/utils/SourceDependency.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/utils/MuslToolchainTarget.cmake)
 set(ASCIICHAT_MACOS_STATIC_SDK OFF)
 if(
   APPLE
