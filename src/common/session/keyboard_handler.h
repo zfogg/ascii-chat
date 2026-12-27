@@ -24,6 +24,10 @@
 #include <ascii-chat/api.h>
 #include <libplatform/keyboard.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Forward declaration of opaque display context */
 typedef struct session_display_ctx session_display_ctx_t;
 
@@ -102,6 +106,10 @@ typedef struct session_display_ctx session_display_ctx_t;
 ASCIICHAT_API void session_handle_keyboard_input(session_capture_ctx_t *capture,
                                                  session_display_ctx_t *display,
                                                  keyboard_key_t key);
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */
 /** @} */

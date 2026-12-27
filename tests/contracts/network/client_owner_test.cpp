@@ -1,6 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
 
-extern "C" {
 #include "client/audio.h"
 #include "client/capture.h"
 #include "client/connection_internal.h"
@@ -15,7 +14,6 @@ extern "C" {
 #include <ascii-chat/tui/mdns.h>
 #include <ascii-chat/tui/splash.h>
 #include <ascii-chat/util/time.h>
-}
 
 #include <cstring>
 
