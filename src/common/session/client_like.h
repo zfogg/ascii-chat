@@ -66,6 +66,10 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct terminal_fd_reader_s terminal_fd_reader_t;
 /* discovery_session is defined in src/discovery/session.h as an opaque type
    Discovery mode should include that header and cast to/from void * */
@@ -363,5 +367,9 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void);
  */
 ASCIICHAT_API asciichat_error_t
 session_client_like_run(const session_client_like_config_t *config);
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

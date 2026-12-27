@@ -1,6 +1,7 @@
 # RNNoise is an autotools project. Build it with its upstream build system and
 # expose only the installed library/header to ascii-chat targets.
 include(ExternalProject)
+include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
 
 get_filename_component(
   _rnnoise_repo_root "${CMAKE_CURRENT_LIST_DIR}/../.."
@@ -146,47 +147,17 @@ endif()
 # RNNoise is an internal dependency. Build it statically even when the main
 # application is shared; this avoids autotools' GNU/Windows DLL export flags
 # and keeps the dependency inside asciichat's shared library.
-set(_rnnoise_library_type STATIC)
-if(WIN32)
-  set(_rnnoise_library "${ASCIICHAT_RNNOISE_INSTALL_DIR}/lib/rnnoise.lib")
-else()
-  set(_rnnoise_library "${ASCIICHAT_RNNOISE_INSTALL_DIR}/lib/librnnoise.a")
-endif()
+set(_rnnoise_library "${ASCIICHAT_RNNOISE_INSTALL_DIR}/lib/librnnoise.a")
 
 set(_rnnoise_cc_args)
-if(WIN32)
-  set(_rnnoise_cc_wrapper "${CMAKE_CURRENT_BINARY_DIR}/rnnoise-clang.sh")
-  configure_file(
-    "${CMAKE_SOURCE_DIR}/cmake/utils/RnnoiseClang.sh.in"
-    "${_rnnoise_cc_wrapper}"
-    @ONLY)
-  file(CHMOD "${_rnnoise_cc_wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE
-       OWNER_EXECUTE)
-  set(_rnnoise_cc "${_rnnoise_cc_wrapper}")
-  list(APPEND _rnnoise_cc_args -DRNNOISE_CC=${_rnnoise_cc})
+if(USE_MUSL)
+  asciichat_external_prepare_env(_rnnoise_env USE_WRAPPER)
+  list(
+    APPEND _rnnoise_cc_args "-DRNNOISE_CC=${_rnnoise_env_CC}"
+    "-DRNNOISE_CFLAGS=${_rnnoise_env_CFLAGS}"
+    "-DRNNOISE_LDFLAGS=${_rnnoise_env_LDFLAGS}" "-DRNNOISE_HOST=${MUSL_TARGET}")
 elseif(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   list(APPEND _rnnoise_cc_args -DRNNOISE_CC=${ASCIICHAT_CLANG_EXECUTABLE})
-endif()
-
-if(WIN32)
-  # Do not add the ELF-only -fPIC flag to the native Windows autotools build,
-  # and prevent a stale process-level CFLAGS value from being forwarded.
-  set(ENV{CFLAGS} "")
-  set(_rnnoise_build_command
-      "${CMAKE_COMMAND}"
-      -E
-      env
-      "CFLAGS=-DM_PI=3.14159265358979323846"
-      "MSYS_NO_PATHCONV=1"
-      "${ASCIICHAT_MAKE_EXECUTABLE}"
-      -C
-      "${ASCIICHAT_RNNOISE_BUILD_DIR}")
-else()
-  if(NOT ASCIICHAT_RNNOISE_MAKE)
-    find_program(ASCIICHAT_RNNOISE_MAKE make REQUIRED)
-  endif()
-  set(_rnnoise_build_command "${ASCIICHAT_MAKE_EXECUTABLE}" -C
-      "${ASCIICHAT_RNNOISE_BUILD_DIR}")
 endif()
 
 externalproject_add(
@@ -253,22 +224,13 @@ externalproject_add(
   TEST_COMMAND ""
   INSTALL_DIR "${ASCIICHAT_RNNOISE_INSTALL_DIR}")
 
-add_library(rnnoise ${_rnnoise_library_type} IMPORTED GLOBAL)
+add_library(rnnoise STATIC IMPORTED GLOBAL)
 set_target_properties(
   rnnoise
   PROPERTIES
     IMPORTED_LOCATION "${_rnnoise_library}" INTERFACE_INCLUDE_DIRECTORIES
     "${ASCIICHAT_RNNOISE_INSTALL_DIR}/include")
-if(_rnnoise_import_library)
-  set_target_properties(
-    rnnoise
-    PROPERTIES IMPORTED_IMPLIB "${_rnnoise_import_library}")
-endif()
 add_dependencies(rnnoise rnnoise-build)
 
-unset(_rnnoise_library_type)
 unset(_rnnoise_library)
-unset(_rnnoise_import_library)
 unset(_rnnoise_cc_args)
-unset(_rnnoise_cc_wrapper)
-unset(_rnnoise_build_command)

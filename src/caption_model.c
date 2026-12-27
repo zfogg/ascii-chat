@@ -88,12 +88,12 @@ static bool cached_model_valid(const caption_model_t *model, const char *path,
   return match;
 }
 
-static bool fetch_caption_model(const caption_model_t *model, const char *path,
-                                struct AVSHA *sha, int (*cancel)(void *),
-                                void *context) {
+static bool fetch_caption_model(const caption_model_t *model,
+                                const char *destination, struct AVSHA *sha,
+                                int (*cancel)(void *), void *context) {
   char temporary[PLATFORM_MAX_PATH_LENGTH];
   int written = safe_snprintf(temporary, sizeof(temporary), "%s.%08x.part",
-                              path, (unsigned)av_get_random_seed());
+                              destination, (unsigned)av_get_random_seed());
   if (written < 0 || (size_t)written >= sizeof(temporary))
     return false;
   FILE *file = platform_fopen("caption download", temporary, "wbx");
@@ -129,7 +129,7 @@ static bool fetch_caption_model(const caption_model_t *model, const char *path,
                matches_hash(model, sha, total);
   if (match) {
     uv_fs_t request;
-    match = uv_fs_rename(NULL, &request, temporary, path, NULL) == 0;
+    match = uv_fs_rename(NULL, &request, temporary, destination, NULL) == 0;
     uv_fs_req_cleanup(&request);
   }
   if (!match)

@@ -14,8 +14,7 @@
 # =============================================================================
 
 set(PROJECT_NAME_FULL "ascii-chat" CACHE STRING "Full project name")
-set(PROJECT_DISPLAY_NAME "${PROJECT_NAME_FULL} - Video chat in your terminal"
-    CACHE STRING "Display name for installers")
+set(PROJECT_DISPLAY_NAME "${PROJECT_NAME_FULL} - ${ASCIICHAT_MOTTO_TITLE}")
 
 # Bundle/Package identifiers (reverse DNS notation)
 set(PROJECT_BUNDLE_ID "com.ascii-chat"
@@ -26,28 +25,26 @@ set(PROJECT_PACKAGE_ID "${PROJECT_BUDNLE_ID}" CACHE STRING "Package identifier")
 # Author Information
 # =============================================================================
 
-set(PROJECT_AUTHOR_NAME "Zachary Fogg" CACHE STRING "Project author name")
-set(PROJECT_AUTHOR_EMAIL "me@zfo.gg" CACHE STRING "Project author email")
+set(PROJECT_AUTHOR_NAME "${ASCIICHAT_MAINTAINER_NAME}")
+set(PROJECT_AUTHOR_EMAIL "${ASCIICHAT_MAINTAINER_EMAIL}")
 set(PROJECT_AUTHOR_USERNAME "zfogg" CACHE STRING "Author's username/handle")
 
 # Vendor name (for package systems)
 set(PROJECT_VENDOR "zfogg" CACHE STRING "Vendor name for packages")
 
 # Maintainer info (for packages)
-set(PROJECT_MAINTAINER "${PROJECT_AUTHOR_NAME} <${PROJECT_AUTHOR_EMAIL}>"
-    CACHE STRING "Package maintainer")
+set(PROJECT_MAINTAINER "${PROJECT_AUTHOR_NAME} <${PROJECT_AUTHOR_EMAIL}>")
 set(PROJECT_MAINTAINER_FALLBACK "${PROJECT_NAME_FULL} <${PROJECT_AUTHOR_EMAIL}>"
-    CACHE STRING "Fallback maintainer")
+)
 
 # =============================================================================
 # Project URLs
 # =============================================================================
 
-set(PROJECT_HOMEPAGE_URL "https://www.ascii-chat.com"
-    CACHE STRING "Project homepage")
-set(PROJECT_REPOSITORY_URL
-    "https://github.com/${PROJECT_AUTHOR_USERNAME}/${PROJECT_NAME_FULL}"
-    CACHE STRING "Source repository URL")
+if(NOT DEFINED PROJECT_HOMEPAGE_URL)
+  set(PROJECT_HOMEPAGE_URL "${ASCIICHAT_PROJECT_HOMEPAGE_URL}")
+endif()
+set(PROJECT_REPOSITORY_URL "${ASCIICHAT_BRAND_REPOSITORY}")
 set(PROJECT_ISSUES_URL "${PROJECT_HOMEPAGE_URL}/issues"
     CACHE STRING "Issue tracker URL")
 set(PROJECT_RELEASES_URL "${PROJECT_HOMEPAGE_URL}/releases"
@@ -63,17 +60,13 @@ set(PROJECT_SUPPORT_URL "${PROJECT_HOMEPAGE_URL}" CACHE STRING "Support URL")
 # =============================================================================
 
 # Short summary with emoji (for display/marketing)
-set(PROJECT_DESCRIPTION_SUMMARY "💻📸 Video chat in your terminal 🔡💬"
-    CACHE STRING "Short project description")
+set(PROJECT_DESCRIPTION_SUMMARY "${ASCIICHAT_MOTTO_EMOJI}")
 
 # Full description (for package metadata)
-set(PROJECT_DESCRIPTION_FULL
-    "ascii-chat is a video chat application that converts between pixels and ASCII art. It supports 3+ clients like Zoom, has audio, can render to 16.7m colors, has end-to-end encryption, and has many other neat little features."
-    CACHE STRING "Full project description")
+set(PROJECT_DESCRIPTION_FULL "${ASCIICHAT_INSTALLER_DESCRIPTION}")
 
 # One-line description (for installers)
-set(PROJECT_DESCRIPTION_ONELINE "${PROJECT_DESCRIPTION_SUMMARY}"
-    CACHE STRING "One-line description")
+set(PROJECT_DESCRIPTION_ONELINE "${PROJECT_DESCRIPTION_SUMMARY}")
 
 # =============================================================================
 # Legal Information

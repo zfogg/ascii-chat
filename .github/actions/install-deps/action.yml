@@ -64,7 +64,7 @@ runs:
     - name: Enable sccache compiler cache
       uses: mozilla-actions/sccache-action@v0.0.11
       with:
-        version: "v0.19.0"
+        version: "v0.23.0"
 
     - name: Export sccache build environment
       shell: bash
@@ -294,8 +294,8 @@ runs:
           export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
           for pkg in \
             nasm gperf automake \
-            portaudio opus fftw miniupnpc libnatpmp pcre2 libwebsockets libuv \
-            freetype fontconfig libassuan libgpg-error yyjson libvterm expat mimalloc abseil; do
+            portaudio opus x264 x265 miniupnpc libnatpmp pcre2 libuv \
+            freetype fontconfig libassuan libgpg-error yyjson libvterm expat; do
             if ! brew list --formula "$pkg" >/dev/null 2>&1; then
               echo "Installing missing formula: $pkg"
               brew install "$pkg" || true
@@ -408,6 +408,28 @@ runs:
           echo "Installing additional packages: $extra"
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $extra
+        fi
+
+        # Verify fast ELF linkers installed by scripts/install-deps.sh and wire Cargo to use them.
+        echo "=== Fast linkers (Linux) ==="
+        for ld_tool in ld.wild wild ld.mold mold ld.lld; do
+          if ld_path="$(command -v "$ld_tool" 2>/dev/null)"; then
+            echo "  $ld_tool: $ld_path ($("$ld_path" --version 2>&1 | head -n 1))"
+          fi
+        done
+        cargo_triple_env=""
+        case "$(uname -m)" in
+          x86_64) cargo_triple_env="CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU" ;;
+          aarch64) cargo_triple_env="CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU" ;;
+        esac
+        if [ -n "$cargo_triple_env" ]; then
+          if wild_path="$(command -v ld.wild 2>/dev/null || command -v wild 2>/dev/null)"; then
+            echo "${cargo_triple_env}_LINKER=$llvm_bin/clang" >> "$GITHUB_ENV"
+            echo "${cargo_triple_env}_RUSTFLAGS=-C link-arg=--ld-path=${wild_path}" >> "$GITHUB_ENV"
+          elif command -v ld.mold >/dev/null 2>&1; then
+            echo "${cargo_triple_env}_LINKER=$llvm_bin/clang" >> "$GITHUB_ENV"
+            echo "${cargo_triple_env}_RUSTFLAGS=-C link-arg=-fuse-ld=mold" >> "$GITHUB_ENV"
+          fi
         fi
 
     - name: Export uv path (Unix)
@@ -755,7 +777,21 @@ runs:
         else
           compiler="$(command -v clang++)"
         fi
-        cmake -S cmake/probes/llvm-dev -B "$RUNNER_TEMP/llvm-dev-probe" -G Ninja "-DCMAKE_CXX_COMPILER=$compiler"
+        probe_linker_args=()
+        if [[ '${{ inputs.os }}' == 'macos' ]]; then
+          if command -v ld64.mold >/dev/null 2>&1; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=MOLD)
+          elif command -v ld64.lld >/dev/null 2>&1; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=LLD)
+          fi
+        else
+          if wild_path="$(command -v ld.wild 2>/dev/null || command -v wild 2>/dev/null)"; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=WILD "-DCMAKE_CXX_USING_LINKER_WILD=--ld-path=${wild_path}" -DCMAKE_CXX_USING_LINKER_MODE=FLAG)
+          elif command -v ld.mold >/dev/null 2>&1; then
+            probe_linker_args=(-DCMAKE_LINKER_TYPE=MOLD)
+          fi
+        fi
+        cmake -S cmake/probes/llvm-dev -B "$RUNNER_TEMP/llvm-dev-probe" -G Ninja "-DCMAKE_CXX_COMPILER=$compiler" "${probe_linker_args[@]}"
         cmake --build "$RUNNER_TEMP/llvm-dev-probe"
         "$RUNNER_TEMP/llvm-dev-probe/ascii-llvm-dev-probe" --check
 
@@ -772,6 +808,19 @@ runs:
         fi
         if [ -d "${BREW_PREFIX}/opt/llvm/bin" ]; then
           export PATH="${BREW_PREFIX}/opt/llvm/bin:$PATH"
+        fi
+        # Keep mozilla-actions/sccache-action's sccache ahead of Homebrew's sccache
+        # so post-job cleanup stats never hit a client/server version mismatch.
+        if [ -n "${SCCACHE_PATH:-}" ] && [ -x "${SCCACHE_PATH}" ]; then
+          SCCACHE_DIR="$(dirname "${SCCACHE_PATH}")"
+          export PATH="${SCCACHE_DIR}:$PATH"
+          echo "${SCCACHE_DIR}" >> "$GITHUB_PATH"
+          resolved_sccache="$(command -v sccache)"
+          if [ "$resolved_sccache" != "${SCCACHE_PATH}" ]; then
+            echo "Error: sccache on PATH ($resolved_sccache) != SCCACHE_PATH (${SCCACHE_PATH})" >&2
+            exit 1
+          fi
+          echo "Verified sccache binary: ${resolved_sccache} ($("$resolved_sccache" --version))"
         fi
 
         export PKG_CONFIG_LIBS="portaudio-2.0 libzstd libsodium"
@@ -819,6 +868,18 @@ runs:
 
         # Set up PATH
         echo "PATH=$PATH" >> $GITHUB_ENV
+
+        echo "=== Fast linkers (macOS) ==="
+        for ld_tool in ld64.mold ld64.lld ld; do
+          if ld_path="$(command -v "$ld_tool" 2>/dev/null)"; then
+            echo "  $ld_tool: $ld_path"
+          fi
+        done
+        if [ "$(uname -m)" = "arm64" ] && command -v ld64.mold >/dev/null 2>&1; then
+          macos_clang="$(command -v clang)"
+          echo "CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER=${macos_clang}" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS=-C link-arg=-fuse-ld=mold" >> "$GITHUB_ENV"
+        fi
 
         # Set up pkg-config path for Homebrew packages (always needed)
         echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> $GITHUB_ENV

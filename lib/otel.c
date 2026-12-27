@@ -209,7 +209,7 @@ ascii_otel_metric_t ascii_otel_stats_metric(stats_record_kind_t kind,
         (kind == STATS_RECORD_DURATION && id < STATS_DURATION_COUNT)))
     return ASCII_OTEL_METRIC_COUNT;
   ascii_otel_metric_t metric;
-  switch (((unsigned)kind << 16) | id) {
+  switch (((unsigned)kind << 16U) | id) {
 #define ASCII_STATS_COUNTER(id, metric_id, name, unit)                         \
   case (STATS_RECORD_COUNTER << 16) | STATS_COUNTER_##id:                      \
     metric = ASCII_OTEL_METRIC_##metric_id;                                    \
@@ -312,9 +312,9 @@ void ascii_otel_pipeline_progress(unsigned stage, unsigned expected) {
       atomic_store(&pipeline_display_ns, now);
       atomic_store(&pipeline_encode_ns, now);
     }
-    if (!(expected & 1))
+    if (!(expected & 1U))
       atomic_store(&pipeline_display_ns, now);
-    if (!(expected & 2))
+    if (!(expected & 2U))
       atomic_store(&pipeline_encode_ns, now);
     atomic_store(&pipeline_expected, expected);
     atomic_store(&pipeline_capture_ns, now);
@@ -343,10 +343,10 @@ static void pipeline_health(gotel_host_t *h, uint64_t now) {
            encode = atomic_load(&pipeline_encode_ns);
   (void)gotel_metric_record(
       h, ASCII_OTEL_METRIC_PIPELINE_DISPLAY_STALL,
-      ascii_otel_pipeline_age(now, capture, display, (expected & 1) != 0));
+      ascii_otel_pipeline_age(now, capture, display, (expected & 1U) != 0));
   (void)gotel_metric_record(
       h, ASCII_OTEL_METRIC_PIPELINE_ENCODE_STALL,
-      ascii_otel_pipeline_age(now, capture, encode, (expected & 2) != 0));
+      ascii_otel_pipeline_age(now, capture, encode, (expected & 2U) != 0));
 }
 static void *export_worker(void *arg) {
   gotel_host_t *h = arg;
@@ -664,10 +664,10 @@ asciichat_error_t ascii_otel_init(const char *mode, int argc, char **argv) {
     return ASCIICHAT_OK;
   bool endpoint_cli = false, timeout_cli = false;
   for (int i = 1; i < argc; ++i) {
-    endpoint_cli |= !strcmp(argv[i], "--otel-endpoint") ||
-                    !strncmp(argv[i], "--otel-endpoint=", 16);
-    timeout_cli |= !strcmp(argv[i], "--otel-timeout") ||
-                   !strncmp(argv[i], "--otel-timeout=", 15);
+    endpoint_cli = endpoint_cli || !strcmp(argv[i], "--otel-endpoint") ||
+                   !strncmp(argv[i], "--otel-endpoint=", 16);
+    timeout_cli = timeout_cli || !strcmp(argv[i], "--otel-timeout") ||
+                  !strncmp(argv[i], "--otel-timeout=", 15);
   }
   unsigned signals;
   asciichat_error_t parsed =
@@ -678,7 +678,8 @@ asciichat_error_t ascii_otel_init(const char *mode, int argc, char **argv) {
   if (!isfinite(o->otel_realtime_sample_rate) ||
       o->otel_realtime_sample_rate < 0 || o->otel_realtime_sample_rate > 1 ||
       o->otel_queue_capacity < 2 ||
-      (o->otel_queue_capacity & (o->otel_queue_capacity - 1)) ||
+      ((unsigned int)o->otel_queue_capacity &
+       ((unsigned int)o->otel_queue_capacity - 1U)) ||
       o->otel_timeout < 1 || o->otel_metrics_interval < 1 ||
       o->otel_realtime_max_per_second < 1)
     return SET_ERRNO(ERROR_CONFIG,

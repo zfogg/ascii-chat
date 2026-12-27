@@ -153,8 +153,10 @@ static asciichat_error_t nat_parse_stun_response(const uint8_t *response,
   const uint8_t *end = response + response_len;
 
   while (current + 4 <= end) {
-    uint16_t attr_type = (current[0] << 8) | current[1];
-    uint16_t attr_len = (current[2] << 8) | current[3];
+    uint16_t attr_type =
+        (uint16_t)(((uint32_t)current[0] << 8U) | (uint32_t)current[1]);
+    uint16_t attr_len =
+        (uint16_t)(((uint32_t)current[2] << 8U) | (uint32_t)current[3]);
 
     if (current + 4 + attr_len > end) {
       break;
@@ -165,26 +167,27 @@ static asciichat_error_t nat_parse_stun_response(const uint8_t *response,
       // Format: reserved byte, family (1=IPv4, 2=IPv6), port (2 bytes), address
       uint8_t family = current[5];
       if (family == 1) { // IPv4
-        uint16_t port = ((uint16_t)current[6] << 8) | current[7];
-        uint32_t addr = ((uint32_t)current[8] << 24) |
-                        ((uint32_t)current[9] << 16) |
-                        ((uint32_t)current[10] << 8) | current[11];
+        uint16_t port =
+            (uint16_t)(((uint32_t)current[6] << 8U) | (uint32_t)current[7]);
+        uint32_t addr = ((uint32_t)current[8] << 24U) |
+                        ((uint32_t)current[9] << 16U) |
+                        ((uint32_t)current[10] << 8U) | (uint32_t)current[11];
         if (attr_type == 0x0020) {
-          port ^= 0x2112;
-          addr ^= 0x2112a442;
+          port = (uint16_t)((unsigned int)port ^ 0x2112U);
+          addr ^= 0x2112a442U;
         }
 
         // Convert to dotted quad notation
         safe_snprintf(reflexive_addr, IP_ADDRESS_BUFFER_SIZE, "%u.%u.%u.%u",
-                      (addr >> 24) & 0xFF, (addr >> 16) & 0xFF,
-                      (addr >> 8) & 0xFF, addr & 0xFF);
+                      (addr >> 24U) & 0xFFU, (addr >> 16U) & 0xFFU,
+                      (addr >> 8U) & 0xFFU, addr & 0xFFU);
         *reflexive_port = port;
         return ASCIICHAT_OK;
       }
     }
 
     // Move to next attribute (with 4-byte alignment padding)
-    uint16_t padded_len = (attr_len + 3) & ~3;
+    uint16_t padded_len = (uint16_t)(((uint32_t)attr_len + 3U) & ~3U);
     current += 4 + padded_len;
   }
 

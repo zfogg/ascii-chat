@@ -269,7 +269,7 @@ ASCIICHAT_API asciichat_error_stats_t asciichat_error_stats_get(void);
 #define ASCIICHAT_NORETURN _Noreturn
 #endif
 #endif
-ASCIICHAT_API ASCIICHAT_NORETURN void
+ASCIICHAT_NORETURN ASCIICHAT_API void
 asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line,
                              const char *function, const char *format, ...);
 ASCIICHAT_API void

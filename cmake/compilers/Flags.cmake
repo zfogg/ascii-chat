@@ -249,20 +249,23 @@ int main() { _Unwind_Resume(nullptr); }
 endfunction()
 
 # =============================================================================
-# LLD Linker Configuration (all build types)
+# Project Linker Policy Configuration (all build types)
 # =============================================================================
-# Use LLD linker for all builds — required for -Wl,-mllvm flags (ThinLTO, PIC)
-# and 2-3x faster than GNU ld / ld64.
-function(configure_lld_linker)
+# Applies platform-wide linker policy options for the linker selected by
+# cmake-utils / Linker.cmake (WILD, MOLD, LLD, BFD, SYSTEM, MSVC).
+function(configure_project_linker)
+  # Only inject -fuse-ld=lld manually when no CMAKE_LINKER_TYPE was configured
+  # (e.g. older CMake or standalone configures bypassing Init.cmake).
   if(
     NOT
     WIN32
     AND
+    NOT
+    CMAKE_LINKER_TYPE
+    AND
     CMAKE_C_COMPILER_ID
     MATCHES
     "Clang"
-    AND
-    (NOT CMAKE_LINKER_TYPE OR CMAKE_LINKER_TYPE STREQUAL "LLD")
     AND
     (NOT CMAKE_UTILS_LINKER OR CMAKE_UTILS_LINKER MATCHES "^(AUTO|LLVM)$"))
     if(ASCIICHAT_LLD_EXECUTABLE AND EXISTS "${ASCIICHAT_LLD_EXECUTABLE}")
@@ -271,27 +274,22 @@ function(configure_lld_linker)
         RESULT_VARIABLE LLD_CHECK_RESULT OUTPUT_QUIET ERROR_QUIET)
       if(LLD_CHECK_RESULT EQUAL 0)
         target_link_options(project-options INTERFACE -fuse-ld=lld)
-        if(PLATFORM_LINUX)
-          target_link_options(
-            project-options
-            INTERFACE "LINKER:--allow-multiple-definition")
-        endif()
-        message(
-          STATUS
-            "Using ${BoldCyan}LLD linker${ColorReset} (${ASCIICHAT_LLD_EXECUTABLE})"
-        )
-      else()
-        message(
-          STATUS
-            "${Yellow}LLD linker found but not functional${ColorReset} - using default linker"
-        )
       endif()
-    else()
-      message(
-        STATUS
-          "${Yellow}LLD linker not found${ColorReset} - using default linker")
     endif()
   endif()
+
+  # Linux ELF linkers (wild, mold, lld, bfd) share duplicate-symbol tolerance
+  # across static dependency archives and project objects.
+  if(PLATFORM_LINUX)
+    target_link_options(
+      project-options
+      INTERFACE "LINKER:--allow-multiple-definition")
+  endif()
+endfunction()
+
+# Backwards-compatible alias
+function(configure_lld_linker)
+  configure_project_linker()
 endfunction()
 
 # =============================================================================
@@ -414,10 +412,9 @@ endfunction()
 # =============================================================================
 # x86-64-v2/v3 Autodetection
 # =============================================================================
-# The detect_x86_64_level() function is now in CPUDetection.cmake
-# Include it to get access to the function
+# detect_x86_64_level() is provided by CPUDetection.cmake (included after
+# project()).
 # =============================================================================
-include(${CMAKE_SOURCE_DIR}/cmake/compilers/CPUDetection.cmake)
 
 # Configure release build optimization flags
 # Args:

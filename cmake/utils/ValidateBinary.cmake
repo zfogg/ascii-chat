@@ -183,7 +183,7 @@ elseif(MODE STREQUAL "static")
   endif()
 
   # Extract NEEDED entries (dynamic library dependencies)
-  string(REGEX MATCHALL "\\(NEEDED\\)[^\n]*\\[([^\]]+)\\]" NEEDED_MATCHES
+  string(REGEX MATCHALL "\\(NEEDED\\)[^\n]*\\[([^]]+)\\]" NEEDED_MATCHES
          "${DYNAMIC_OUTPUT}")
 
   # Allowed system libraries (these are OK for "mostly static" builds)
@@ -203,7 +203,7 @@ elseif(MODE STREQUAL "static")
 
   set(UNEXPECTED_LIBS "")
   foreach(MATCH ${NEEDED_MATCHES})
-    string(REGEX REPLACE ".*\\[([^\]]+)\\].*" "\\1" LIB_NAME "${MATCH}")
+    string(REGEX REPLACE ".*\\[([^]]+)\\].*" "\\1" LIB_NAME "${MATCH}")
     set(IS_ALLOWED FALSE)
     foreach(ALLOWED ${ALLOWED_LIBS})
       string(FIND "${LIB_NAME}" "${ALLOWED}" FOUND)

@@ -48,47 +48,56 @@ TEST_CASE("vectored/zerocopy_cancellation", "[vectored] [contract]") {
 }
 
 TEST_CASE("vectored/plain_0", "[vectored] [contract]") {
-  roundtrip(0, false, 3, false);
+  roundtrip(0, false, 3, false, true);
 }
 
 TEST_CASE("vectored/encrypted_0", "[vectored] [contract]") {
-  roundtrip(0, true, 3, false);
+  roundtrip(0, true, 3, false, true);
 }
 
 TEST_CASE("vectored/plain_256", "[vectored] [contract]") {
-  roundtrip(256, false, 3, false);
+  roundtrip(256, false, 3, false, true);
 }
 
 TEST_CASE("vectored/encrypted_256", "[vectored] [contract]") {
-  roundtrip(256, true, 3, false);
+  roundtrip(256, true, 3, false, true);
 }
 
 TEST_CASE("vectored/plain_4096", "[vectored] [contract]") {
-  roundtrip(4096, false, 3, false);
+  roundtrip(4096, false, 3, false, true);
 }
 
 TEST_CASE("vectored/encrypted_4096", "[vectored] [contract]") {
-  roundtrip(4096, true, 3, false);
+  roundtrip(4096, true, 3, false, true);
 }
 
 TEST_CASE("vectored/plain_65536", "[vectored] [contract]") {
-  roundtrip(65536, false, 3, false);
+  roundtrip(65536, false, 3, false, true);
 }
 
 TEST_CASE("vectored/encrypted_65536", "[vectored] [contract]") {
-  roundtrip(65536, true, 3, false);
+  roundtrip(65536, true, 3, false, true);
 }
 
-TEST_CASE("vectored/plain_maximum_plaintext", "[vectored] [contract]") {
-  roundtrip(CRYPTO_MAX_PLAINTEXT_SIZE - sizeof(packet_header_t), false, 3,
-            false);
+TEST_CASE("vectored/plain_large_packet", "[vectored] [contract]") {
+  roundtrip(2u * 1024u * 1024u, false, 3, false, true);
 }
 
-TEST_CASE("vectored/encrypted_maximum_plaintext", "[vectored] [contract]") {
-  roundtrip(CRYPTO_MAX_PLAINTEXT_SIZE - 24 - sizeof(packet_header_t), true, 3,
-            false);
+TEST_CASE("vectored/encrypted_large_packet", "[vectored] [contract]") {
+  // Exercise a packet larger than the former 1 MiB crypto limit. The ACIP
+  // packet limit remains smaller than the crypto primitive's 20 MiB cap.
+  roundtrip(2u * 1024u * 1024u, true, 3, false, true);
 }
 
 TEST_CASE("vectored/maximum_packet", "[vectored] [contract]") {
-  roundtrip(MAX_PACKET_SIZE, false, 2, false);
+  roundtrip(MAX_RAW_VIDEO_PAYLOAD, false, 2, false, true);
+}
+
+TEST_CASE("vectored/encrypted_tcp_fallback_releases_pooled_wire_buffers",
+          "[vectored] [contract]") {
+  buffer_stats_t before, after;
+  buffer_domain_stats(buffer_default_domain(), &before);
+  roundtrip(65536, true, 3, false, false);
+  buffer_domain_stats(buffer_default_domain(), &after);
+  REQUIRE(after.outstanding == before.outstanding);
 }

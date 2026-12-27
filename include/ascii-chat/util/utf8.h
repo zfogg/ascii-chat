@@ -117,6 +117,16 @@ ASCIICHAT_API bool utf8_is_whitespace(uint32_t codepoint);
  */
 ASCIICHAT_API bool utf8_ends_sentence(const char *text);
 
+/**
+ * @brief Advance to the first UTF-8 character boundary at or after @p min_skip.
+ * @param text UTF-8 byte buffer (may be NULL when @p length is 0).
+ * @param length Buffer length in bytes.
+ * @param min_skip Minimum byte offset to advance past.
+ * @return Byte offset of the boundary (clamped to @p length).
+ */
+ASCIICHAT_API size_t utf8_boundary_after(const char *text, size_t length,
+                                         size_t min_skip);
+
 /* ============================================================================
  * UTF-8 Display Width Calculation
  * ========================================================================== */

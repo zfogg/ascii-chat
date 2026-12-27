@@ -1,9 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectMeaningful60Fps } from "./server-fixture";
 
-test("joins native discovery over encrypted WS and opens WebRTC", async ({
-  page,
-}) => {
+test("joins native discovery over encrypted WS and opens WebRTC", async ({ page }) => {
   test.setTimeout(60000);
   test.skip(
     !process.env["ASCII_CHAT_TEST_SESSION"],
@@ -12,8 +10,8 @@ test("joins native discovery over encrypted WS and opens WebRTC", async ({
   const errors: string[] = [];
   page.on("console", (message) => {
     if (
-      message.text().includes("Audio playback failed") ||
-      message.text().includes("Audio send failed")
+      message.text().includes("Audio playback failed")
+      || message.text().includes("Audio send failed")
     ) {
       errors.push(message.text());
     }
@@ -42,8 +40,7 @@ test("joins native discovery over encrypted WS and opens WebRTC", async ({
   ).toBeVisible({
     timeout: 40000,
   });
-  const renderedFrames = () =>
-    page.evaluate(() => window.__clientFrameMetrics?.rendered ?? 0);
+  const renderedFrames = () => page.evaluate(() => window.__clientFrameMetrics?.rendered ?? 0);
   await expect.poll(renderedFrames, { timeout: 15000 }).toBeGreaterThan(3);
   await expect
     .poll(

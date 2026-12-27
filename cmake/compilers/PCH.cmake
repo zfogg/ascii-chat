@@ -15,7 +15,23 @@
 
 # CMake 3.16+ supports target_precompile_headers
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
-  option(ASCIICHAT_USE_PCH "Use precompiled headers for faster builds" ON)
+  set(_asciichat_pch_default ON)
+  if(
+    CMAKE_UTILS_CACHE_TOOL
+    STREQUAL
+    "sccache"
+    OR
+    CMAKE_C_COMPILER_LAUNCHER
+    MATCHES
+    "(^|[/;\\\\])sccache(\\.exe)?($|;)"
+    OR
+    CMAKE_CXX_COMPILER_LAUNCHER
+    MATCHES
+    "(^|[/;\\\\])sccache(\\.exe)?($|;)")
+    set(_asciichat_pch_default OFF)
+  endif()
+  option(ASCIICHAT_USE_PCH "Use precompiled headers for faster builds"
+         ${_asciichat_pch_default})
 
   if(ASCIICHAT_USE_PCH AND NOT USE_MUSL AND NOT ASCIICHAT_BUILD_WITH_PANIC)
     set(_ascii_chat_pch_targets
@@ -78,38 +94,21 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
         foreach(_language C CXX OBJC OBJCXX)
           get_target_property(_pch_launcher ${_pch_target}
                               ${_language}_COMPILER_LAUNCHER)
-          # A reused build tree can retain a target-local ccache
-          # launcher after the project selects sccache globally.
-          if(CMAKE_${_language}_COMPILER_LAUNCHER MATCHES "sccache")
+          # Clang's PCH arguments cause sccache to bypass the cache, including
+          # for ordinary objects that consume the PCH.
+          if(_pch_launcher MATCHES "(^|[/;\\\\])sccache(\\.exe)?($|;)")
             set_property(
               TARGET ${_pch_target}
-              PROPERTY
-                ${_language}_COMPILER_LAUNCHER
-                ${CMAKE_${_language}_COMPILER_LAUNCHER})
-            set(_pch_launcher ${CMAKE_${_language}_COMPILER_LAUNCHER})
-            set(_pch_cache_launcher_enabled TRUE)
+              PROPERTY ${_language}_COMPILER_LAUNCHER "")
           elseif(_pch_launcher MATCHES "ccache"
                  AND CMAKE_${_language}_COMPILER_ID MATCHES "Clang")
             # ccache cannot inspect macro definitions or time macros in a PCH.
             # Keep this relaxation local to targets that actually use PCH.
-            if(_pch_launcher MATCHES "ccache")
-              list(GET _pch_launcher 0 _pch_launcher_program)
-              if(ASCIICHAT_CCACHE_KEY_VALUE_SUPPORTED
-                 AND _pch_launcher_program STREQUAL ASCIICHAT_CCACHE_EXECUTABLE)
-                set_property(
-                  TARGET ${_pch_target}
-                  PROPERTY
-                    ${_language}_COMPILER_LAUNCHER ${_pch_launcher}
-                    "sloppiness=pch_defines,time_macros")
-              else()
-                set_property(
-                  TARGET ${_pch_target}
-                  PROPERTY
-                    ${_language}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -E env
-                    "CCACHE_SLOPPINESS=pch_defines,time_macros" ${_pch_launcher}
-                )
-              endif()
-            endif()
+            set_property(
+              TARGET ${_pch_target}
+              PROPERTY
+                ${_language}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -E env
+                "CCACHE_SLOPPINESS=pch_defines,time_macros" ${_pch_launcher})
             set(_pch_cache_launcher_enabled TRUE)
           endif()
         endforeach()

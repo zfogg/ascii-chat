@@ -166,6 +166,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/compilers/CacheLauncher.cmake)
 # This codebase has no C++ module units. Avoid scheduling module dependency
 # scans for ordinary C++ sources, which fail on the Windows Clang toolchain.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+set(CMAKE_CXX_MODULE_STD OFF)
 
 # =============================================================================
 # Post-project() Config (code that must be run after project())
@@ -214,27 +215,69 @@ set(ASCIICHAT_ENABLE_IPO FALSE
       INTERNAL "IPO is enabled only for supported project configurations" FORCE)
 if(CMAKE_BUILD_TYPE STREQUAL "Release"
    OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-  # Musl builds disable LTO to prevent TPOFF32 relocations. macOS also
-  # needs a working LLD linker for ThinLTO.
-  if(NOT USE_MUSL AND NOT (APPLE AND NOT EXISTS "${ASCIICHAT_LLD_EXECUTABLE}"))
-    check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
-    if(IPO_SUPPORTED)
-      set(ASCIICHAT_ENABLE_IPO TRUE
-          CACHE INTERNAL "Enable IPO for release builds" FORCE)
-      message(
-        STATUS
-          "Interprocedural optimization ${BoldGreen}enabled${ColorReset} for ${CMAKE_BUILD_TYPE} builds"
-      )
+  string(TOUPPER "${CMAKE_BUILD_TYPE}" _asciichat_ipo_cfg_upper)
+  set(_asciichat_ipo_opted_out FALSE)
+  if(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION
+     AND NOT CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+    set(_asciichat_ipo_opted_out TRUE)
+  elseif(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION_${_asciichat_ipo_cfg_upper}
+         AND NOT CMAKE_INTERPROCEDURAL_OPTIMIZATION_${_asciichat_ipo_cfg_upper})
+    set(_asciichat_ipo_opted_out TRUE)
+  endif()
+  # Musl builds disable LTO to prevent TPOFF32 relocations. For non-musl
+  # Release/RelWithDebInfo builds, run a real compile-and-link LTO/ThinLTO probe
+  # (including mixed LTO-object + non-IPO-executable links like benchmarks and
+  # unit tests) and switch away from linkers such as Wild 0.11.0 or mold that
+  # cannot consume LLVM IR without a linker plugin.
+  if(NOT USE_MUSL AND NOT _asciichat_ipo_opted_out)
+    include("${CMAKE_SOURCE_DIR}/deps/cmake-utils/build_system/LtoLinker.cmake")
+    cmake_utils_select_lto_linker(
+      _asciichat_lto_linker_ok
+      MIXED_LINK
+      ALLOW_FALLBACK
+      OUT_TYPE
+      _asciichat_lto_linker_type
+      OUT_ERROR
+      _asciichat_lto_linker_err)
+    if(_asciichat_lto_linker_ok)
+      set(_asciichat_saved_try_compile_type "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
+      set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+      check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
+      if(_asciichat_saved_try_compile_type)
+        set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_asciichat_saved_try_compile_type}"
+        )
+      else()
+        unset(CMAKE_TRY_COMPILE_TARGET_TYPE)
+      endif()
+      if(IPO_SUPPORTED)
+        set(ASCIICHAT_ENABLE_IPO TRUE
+            CACHE INTERNAL "Enable IPO for release builds" FORCE)
+        asciichat_resolve_effective_linker()
+        message(
+          STATUS
+            "Interprocedural optimization ${BoldGreen}enabled${ColorReset} for ${CMAKE_BUILD_TYPE} builds (linker: ${CMAKE_LINKER_TYPE})"
+        )
+      else()
+        message(
+          STATUS
+            "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${IPO_ERROR}"
+        )
+      endif()
     else()
       message(
         STATUS
-          "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${IPO_ERROR}"
+          "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${_asciichat_lto_linker_err}"
       )
     endif()
   else()
     set(ASCIICHAT_ENABLE_IPO FALSE
-        CACHE INTERNAL "Disable IPO when its linker is unavailable" FORCE)
+        CACHE
+          INTERNAL "Disable IPO when musl or explicit opt-out is active" FORCE)
   endif()
+endif()
+
+if(APPLE AND NOT PLATFORM_IOS)
+  asciichat_verify_macos_objc_linker()
 endif()
 
 include(${CMAKE_SOURCE_DIR}/cmake/init/PlatformDetection.cmake)
@@ -289,10 +332,6 @@ endif()
 # Compiler config
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/Detection.cmake)
-if(ASCIICHAT_WORKTREE_SCCACHE
-   AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
-  configure_source_path_flags()
-endif()
 configure_base_compiler_flags()
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   configure_clang_post_project()
@@ -345,20 +384,22 @@ if(ASCIICHAT_BENCHMARK_SUBBUILD)
   endforeach()
 endif()
 
-# Configure build type after both CompilerFlags.cmake and Sanitizers.cmake are
-# included
-# (configure_build_type_post_project needs functions from both modules)
+# =============================================================================
+# Hardware Acceleration Detection (must be before build type configuration)
+# =============================================================================
+# Note: CPUDetection must come after project() (when CMAKE_SYSTEM_PROCESSOR
+# is populated) and before SIMD/CRC32/configure_build_type_post_project().
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/CPUDetection.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/SIMD.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/CRC32.cmake)
+
+# Configure build type after both CompilerFlags.cmake, Sanitizers.cmake, and
+# hardware acceleration detection are included
+# (configure_build_type_post_project needs functions and CRC32 flags from them)
 configure_build_type_post_project()
 
 # Validate optional programs based on enabled options (from FindPrograms.cmake)
 asciichat_validate_optional_programs()
-
-# =============================================================================
-# Hardware Acceleration Detection (must be before build type configuration)
-# =============================================================================
-# Note: CRC32 detection depends on SIMD detection, so SIMD must come first
-include(${CMAKE_SOURCE_DIR}/cmake/compilers/SIMD.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/compilers/CRC32.cmake)
 
 # =============================================================================
 # pkg-config Setup (must come before any pkg-config-dependent dependencies)
@@ -561,16 +602,12 @@ foreach(
   _dependency
   IN
   ITEMS
-  ffmpeg-musl
-  ffmpeg-release
-  ffmpeg-ios
-  openssl-musl
+  ffmpeg-build
+  openssl-build
   rnp-build
   libssh-build
   libassuan-build
-  libgpg-error-build
-  libassuan-musl
-  libgpg-error-musl)
+  libgpg-error-build)
   if(TARGET "${_dependency}")
     foreach(_target IN LISTS _defer_targets)
       add_dependencies("${_target}" "${_dependency}")
@@ -816,6 +853,8 @@ if(TARGET install AND TARGET recast-materialized-headers)
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/install/SystemConfig.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/tools/CustomTargets.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/Linker.cmake)
+asciichat_resolve_effective_linker()
 include(${CMAKE_SOURCE_DIR}/cmake/utils/StatusMessages.cmake)
 
 # Test trigger 1774232744

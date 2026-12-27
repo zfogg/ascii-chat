@@ -7,39 +7,50 @@
 #include <libplatform/filesystem.h>
 #include <string.h>
 
-static char directory[PLATFORM_MAX_PATH_LENGTH], path[PLATFORM_MAX_PATH_LENGTH];
+namespace {
+struct LogPersistenceFixture {
+  char directory[PLATFORM_MAX_PATH_LENGTH]{};
+  char path[PLATFORM_MAX_PATH_LENGTH]{};
+  bool terminal_output = log_get_terminal_output();
+  log_level_t level = log_get_level();
 
-static void setup(void) {
-  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "log-persistence")) ==
-          (ASCIICHAT_OK));
-  safe_snprintf(path, sizeof(path), "%s/records.log", directory);
-  log_init(path, LOG_DEV, false, false);
-  log_set_level(LOG_DEV);
-  log_set_terminal_output(false);
-}
+  LogPersistenceFixture() {
+    REQUIRE(platform_mkdtemp(directory, sizeof(directory), "log-persistence") ==
+            ASCIICHAT_OK);
+    safe_snprintf(path, sizeof(path), "%s/records.log", directory);
+    log_init(path, LOG_DEV, false, false);
+    log_set_level(LOG_DEV);
+    log_set_terminal_output(false);
+  }
 
-static void teardown(void) {
-  log_clear_session_log_buffer();
-  log_destroy();
-  platform_rmdir_recursive(directory);
-}
+  ~LogPersistenceFixture() {
+    log_clear_session_log_buffer();
+    log_destroy();
+    platform_rmdir_recursive(directory);
+    log_init(nullptr, level, false, false);
+    log_set_terminal_output(terminal_output);
+  }
 
-static char *read_records(size_t *size) {
-  FILE *file = platform_fopen("log-records-test", path, "rb");
-  REQUIRE((file) != nullptr);
-  REQUIRE((fseek(file, 0, SEEK_END)) == (0));
-  long length = ftell(file);
-  REQUIRE((length) >= (0));
-  rewind(file);
-  char *text = SAFE_MALLOC((size_t)length + 1, char *);
-  REQUIRE((fread(text, 1, (size_t)length, file)) == ((size_t)length));
-  text[length] = '\0';
-  fclose(file);
-  if (size)
-    *size = (size_t)length;
-  return text;
-}
-TEST_CASE(
+  char *read_records(size_t *size) const {
+    FILE *file = platform_fopen("log-records-test", path, "rb");
+    REQUIRE((file) != nullptr);
+    REQUIRE((fseek(file, 0, SEEK_END)) == (0));
+    long length = ftell(file);
+    REQUIRE((length) >= (0));
+    rewind(file);
+    char *text = SAFE_MALLOC((size_t)length + 1, char *);
+    REQUIRE((fread(text, 1, (size_t)length, file)) == ((size_t)length));
+    text[length] = '\0';
+    fclose(file);
+    if (size)
+      *size = (size_t)length;
+    return text;
+  }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    LogPersistenceFixture,
     "log_persistence/"
     "file_records_survive_disabled_terminal_and_exclude_terminal_only_output",
     "[log_persistence] [unit]") {
@@ -63,9 +74,11 @@ TEST_CASE(
   SAFE_FREE(records);
 }
 
-TEST_CASE("log_persistence/"
-          "terminal_history_receives_persistent_and_presentation_messages",
-          "[log_persistence] [unit]") {
+TEST_CASE_METHOD(
+    LogPersistenceFixture,
+    "log_persistence/"
+    "terminal_history_receives_persistent_and_presentation_messages",
+    "[log_persistence] [unit]") {
   session_log_buffer_t *buffer = session_log_buffer_create();
   REQUIRE((buffer) != nullptr);
   log_set_session_log_buffer(buffer);
@@ -86,9 +99,10 @@ TEST_CASE("log_persistence/"
   session_log_buffer_destroy(buffer);
 }
 
-TEST_CASE("log_persistence/"
-          "tail_rotation_keeps_recent_complete_records_and_new_writes",
-          "[log_persistence] [unit]") {
+TEST_CASE_METHOD(LogPersistenceFixture,
+                 "log_persistence/"
+                 "tail_rotation_keeps_recent_complete_records_and_new_writes",
+                 "[log_persistence] [unit]") {
   char payload[4001];
   memset(payload, 'x', sizeof(payload) - 1);
   payload[sizeof(payload) - 1] = '\0';
@@ -107,8 +121,9 @@ TEST_CASE("log_persistence/"
   SAFE_FREE(records);
 }
 
-TEST_CASE("log_persistence/disabling_file_output_stops_persistence",
-          "[log_persistence] [unit]") {
+TEST_CASE_METHOD(LogPersistenceFixture,
+                 "log_persistence/disabling_file_output_stops_persistence",
+                 "[log_persistence] [unit]") {
   log_file_msg("before-disable");
   size_t before, after;
   char *records = read_records(&before);
@@ -163,9 +178,10 @@ TEST_CASE("log_persistence/"
   }
 }
 
-TEST_CASE("log_persistence/"
-          "notice_records_follow_levels_while_announcements_bypass_them",
-          "[log_persistence] [unit]") {
+TEST_CASE_METHOD(LogPersistenceFixture,
+                 "log_persistence/"
+                 "notice_records_follow_levels_while_announcements_bypass_them",
+                 "[log_persistence] [unit]") {
   session_log_buffer_t *buffer = session_log_buffer_create();
   REQUIRE((buffer) != nullptr);
   log_set_session_log_buffer(buffer);
@@ -195,9 +211,11 @@ TEST_CASE("log_persistence/"
   log_clear_session_log_buffer();
   session_log_buffer_destroy(buffer);
 }
-TEST_CASE("log_persistence/"
-          "long_notice_chunks_preserve_every_utf8_character_and_final_marker",
-          "[log_persistence] [unit]") {
+TEST_CASE_METHOD(
+    LogPersistenceFixture,
+    "log_persistence/"
+    "long_notice_chunks_preserve_every_utf8_character_and_final_marker",
+    "[log_persistence] [unit]") {
   char body[6004];
   for (size_t i = 0; i < 6000; i += 3)
     memcpy(body + i, "\xe2\x82\xac", 3);

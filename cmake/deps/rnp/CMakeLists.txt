@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_rnp LANGUAGES C CXX)
 
+if(USE_MUSL OR PLATFORM_IOS)
+  # Host pkg-config metadata does not describe the target's OpenSSL.
+  set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig TRUE)
+endif()
+
 # Source checkouts and patch markers are shared with the parent. Generated
 # dependency graphs stay inside this locked child build.
 set(DEPENDENCY_CACHE_BUILD_DIR "${CMAKE_BINARY_DIR}/deps" CACHE PATH "" FORCE)

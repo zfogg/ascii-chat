@@ -40,11 +40,8 @@ if(CMAKE_UTILS_COMPILER STREQUAL "MSVC"
     set(CMAKE_UTILS_LINKER MSVC)
   endif()
 endif()
-if(USE_MUSL AND NOT CMAKE_UTILS_LINKER_ORDER)
-  set(CMAKE_UTILS_LINKER_ORDER "MATCHING;SYSTEM;LD"
-      CACHE
-        STRING "Musl linker preference (avoid gold --no-dynamic-linker)" FORCE)
-endif()
+include("${CMAKE_CURRENT_LIST_DIR}/Linker.cmake")
+asciichat_configure_linker_order()
 include("${CMAKE_SOURCE_DIR}/deps/cmake-utils/build_system/Multiple.cmake")
 # ascii-chat's vcpkg wrapper selects dependency packages rather than a
 # compiler. Allow the shared native selection before vcpkg loads, unless the
@@ -68,6 +65,7 @@ if(_asciichat_native_vcpkg)
 else()
   cmake_utils_select_build_system()
 endif()
+asciichat_select_linker()
 
 if(NOT _ASCIICHAT_PRE_PROJECT_COMPILER)
   # Configure presets may provide CMAKE_C_COMPILER before project().  Use

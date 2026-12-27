@@ -40,6 +40,8 @@ def exercise(binary, directory, audio=False, debug_ice=False, ipv6=False):
                 str(ap),
                 "--websocket-port",
                 str(wp),
+                "--database-password",
+                "FixtureOnly!7ChaCha",
                 "--database",
                 str(directory / "acds.db"),
                 "--status-screen=false",

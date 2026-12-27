@@ -16,6 +16,13 @@ target_compile_options(
     $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>)
 include("${CTOON_SOURCE_DIR}/cmake/Optimize.cmake")
 apply_optimization_flags(ctoon)
+# Cached child archives are shared across LTO and non-LTO builds (including
+# musl and Wild/mold linkers that cannot consume LLVM-IR bitcode objects).
+set_target_properties(
+  ctoon
+  PROPERTIES
+    INTERPROCEDURAL_OPTIMIZATION OFF INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
+    INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
 set_target_properties(
   ctoon
   PROPERTIES

@@ -399,6 +399,8 @@ asciichat_error_t buffer_workspace_reserve(buffer_workspace_t *workspace,
       buffer_acquire(domain, capacity, BUFFER_DEFAULT_ALIGNMENT, &next);
   if (result != ASCIICHAT_OK)
     return result;
+  if (!next)
+    return SET_ERRNO(ERROR_MEMORY, "Buffer acquisition returned NULL");
   if (workspace->data && workspace->length)
     memcpy(next, workspace->data, workspace->length);
   buffer_release(workspace->data);

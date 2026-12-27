@@ -46,64 +46,67 @@ if(
   endif()
   if(ASCIICHAT_MACOS_STATIC_SDK OR NOT libwebsockets_FOUND)
     include(FindPkgConfig)
-    pkg_check_modules(libwebsockets REQUIRED IMPORTED_TARGET libwebsockets)
-    if(NOT TARGET libwebsockets::libwebsockets)
+    pkg_check_modules(libwebsockets QUIET IMPORTED_TARGET libwebsockets)
+    if(libwebsockets_FOUND AND NOT TARGET libwebsockets::libwebsockets)
       add_library(libwebsockets::libwebsockets ALIAS PkgConfig::libwebsockets)
     endif()
   endif()
-  message(
-    STATUS "${BoldGreen}✓${ColorReset} libwebsockets found (installed package)")
-  if(TARGET project-options)
-    target_compile_definitions(project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
-  endif()
+  if(libwebsockets_FOUND)
+    message(
+      STATUS
+        "${BoldGreen}✓${ColorReset} libwebsockets found (installed package)")
+    if(TARGET project-options)
+      target_compile_definitions(project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
+    endif()
 
-  if(ASCIICHAT_MACOS_STATIC_SDK)
-    find_library(
-      _asciichat_lws_static_archive
-      NAMES libwebsockets.a
-      PATHS ${libwebsockets_STATIC_LIBRARY_DIRS} NO_DEFAULT_PATH
-      REQUIRED)
+    if(ASCIICHAT_MACOS_STATIC_SDK)
+      find_library(
+        _asciichat_lws_static_archive
+        NAMES libwebsockets.a
+        PATHS ${libwebsockets_STATIC_LIBRARY_DIRS} NO_DEFAULT_PATH
+        REQUIRED)
+      add_library(libwebsockets INTERFACE)
+      target_include_directories(
+        libwebsockets
+        INTERFACE ${libwebsockets_INCLUDE_DIRS})
+      target_link_libraries(
+        libwebsockets
+        INTERFACE
+          "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB
+          "-framework CoreFoundation" "-framework SystemConfiguration")
+      return()
+    endif()
+
+    # Prefer the shared target when the package exports both static and shared
+    # variants. Linking the static target into libasciichat can fail when the
+    # package was not compiled as position-independent code.
+    if(TARGET websockets_shared)
+      set(_asciichat_lws_provider websockets_shared)
+    elseif(TARGET websockets)
+      set(_asciichat_lws_provider websockets)
+    elseif(TARGET libwebsockets::libwebsockets)
+      set(_asciichat_lws_provider libwebsockets::libwebsockets)
+    elseif(libwebsockets_LINK_LIBRARIES)
+      add_library(libwebsockets-provider INTERFACE)
+      target_link_libraries(
+        libwebsockets-provider
+        INTERFACE ${libwebsockets_LINK_LIBRARIES})
+      set(_asciichat_lws_provider libwebsockets-provider)
+    else()
+      message(
+        FATAL_ERROR
+          "libwebsockets was found, but it did not provide a link target or library"
+      )
+    endif()
     add_library(libwebsockets INTERFACE)
-    target_include_directories(
-      libwebsockets
-      INTERFACE ${libwebsockets_INCLUDE_DIRS})
-    target_link_libraries(
-      libwebsockets
-      INTERFACE
-        "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB
-        "-framework CoreFoundation" "-framework SystemConfiguration")
+    target_link_libraries(libwebsockets INTERFACE ${_asciichat_lws_provider})
+    if(APPLE)
+      target_link_libraries(
+        libwebsockets
+        INTERFACE "-framework CoreFoundation" "-framework SystemConfiguration")
+    endif()
     return()
   endif()
-
-  # Prefer the shared target when the package exports both static and shared
-  # variants. Linking the static target into libasciichat can fail when the
-  # package was not compiled as position-independent code.
-  if(TARGET websockets_shared)
-    set(_asciichat_lws_provider websockets_shared)
-  elseif(TARGET websockets)
-    set(_asciichat_lws_provider websockets)
-  elseif(TARGET libwebsockets::libwebsockets)
-    set(_asciichat_lws_provider libwebsockets::libwebsockets)
-  elseif(libwebsockets_LINK_LIBRARIES)
-    add_library(libwebsockets-provider INTERFACE)
-    target_link_libraries(
-      libwebsockets-provider
-      INTERFACE ${libwebsockets_LINK_LIBRARIES})
-    set(_asciichat_lws_provider libwebsockets-provider)
-  else()
-    message(
-      FATAL_ERROR
-        "libwebsockets was found, but it did not provide a link target or library"
-    )
-  endif()
-  add_library(libwebsockets INTERFACE)
-  target_link_libraries(libwebsockets INTERFACE ${_asciichat_lws_provider})
-  if(APPLE)
-    target_link_libraries(
-      libwebsockets
-      INTERFACE "-framework CoreFoundation" "-framework SystemConfiguration")
-  endif()
-  return()
 endif()
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -113,10 +116,9 @@ function(asciichat_build_libwebsockets)
   set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
   if(USE_MUSL)
     # Use the target CRT rather than the host's implicit runtime.
-    set(CMAKE_C_STANDARD_LIBRARIES "-lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
-    if(MUSL_COMPILER_RT_PATH)
-      string(PREPEND CMAKE_C_STANDARD_LIBRARIES "\"${MUSL_COMPILER_RT_PATH}\" ")
-    endif()
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../toolchains/MuslFlags.cmake")
+    asciichat_musl_link_flags(_lws_exe _lws_shared CMAKE_C_STANDARD_LIBRARIES
+                              _lws_cxx_libs)
     list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES CMAKE_C_STANDARD_LIBRARIES)
   endif()
   set(LWS_WITH_SHARED ${BUILD_SHARED_LIBS})
@@ -248,8 +250,8 @@ function(asciichat_build_libwebsockets)
           INTERFACE ws2_32 userenv psapi iphlpapi crypt32)
       endif()
       add_dependencies(libwebsockets-build zlib)
-      if(TARGET openssl-musl)
-        add_dependencies(libwebsockets-build openssl-musl)
+      if(TARGET openssl-build)
+        add_dependencies(libwebsockets-build openssl-build)
       endif()
       set(_lws_cached TRUE)
     endif()
@@ -263,10 +265,10 @@ function(asciichat_build_libwebsockets)
   # being built here. Keep those external headers after the selected sources.
   foreach(_target websockets websockets_shared)
     if(TARGET ${_target})
-      if(TARGET openssl-musl AND NOT _lws_cached)
+      if(TARGET openssl-build AND NOT _lws_cached)
         # The upstream build uses OpenSSL paths directly. Its compile steps
-        # must wait for the external project to install the musl headers.
-        add_dependencies(${_target} openssl-musl)
+        # must wait for the external project to install the staged headers.
+        add_dependencies(${_target} openssl-build)
       endif()
       foreach(_include IN LISTS OPENSSL_INCLUDE_DIR OPENSSL_INCLUDE_DIRS)
         if(NOT _lws_cached)

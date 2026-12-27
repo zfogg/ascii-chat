@@ -833,6 +833,19 @@ asciichat_error_t options_prepare_patch(const options_t *current,
   return ASCIICHAT_OK;
 }
 
+static bool options_patch_differs(const options_t *a, const options_t *b) {
+  if (a->flip_x_explicit != b->flip_x_explicit)
+    return true;
+  for (size_t i = 0; i < sizeof(runtime_fields) / sizeof(*runtime_fields);
+       ++i) {
+    const runtime_field_t *field = &runtime_fields[i];
+    if (memcmp((const char *)a + field->offset, (const char *)b + field->offset,
+               field->size) != 0)
+      return true;
+  }
+  return false;
+}
+
 asciichat_error_t options_apply_patch(const options_patch_t *patch,
                                       options_patch_result_t *result) {
   if (!patch || !patch->edits || !patch->count ||
@@ -858,7 +871,7 @@ asciichat_error_t options_apply_patch(const options_patch_t *patch,
   options_t *candidate = &record->value;
   asciichat_error_t error =
       options_prepare_patch(current, patch, candidate, false);
-  if (error == ASCIICHAT_OK && memcmp(current, candidate, sizeof(*current))) {
+  if (error == ASCIICHAT_OK && options_patch_differs(current, candidate)) {
     atomic_ptr_store(&g_options, candidate);
     deferred_free_add(current);
     ++g_revision;

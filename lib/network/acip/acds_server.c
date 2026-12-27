@@ -42,7 +42,7 @@ acip_server_validate_session_create(const acip_session_create_t *req) {
   }
 
   // Validate capabilities (only bits 0-1 should be set)
-  if (req->capabilities & ~0x03) {
+  if ((unsigned int)req->capabilities & ~0x03U) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid capabilities bits (only 0-1 allowed)");
   }

@@ -2,6 +2,7 @@
 include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/../utils/Patching.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedSource.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
 
 if(NOT PLATFORM_IOS AND NOT USE_MUSL)
   find_library(
@@ -85,43 +86,21 @@ else()
     find_program(_bearssl_make NAMES gmake make REQUIRED)
   endif()
   set(_bearssl_library libbearssl.a)
-  if(USE_MUSL)
-    if(ASCIICHAT_CLANG_EXECUTABLE)
-      set(_bearssl_compiler "${ASCIICHAT_CLANG_EXECUTABLE}")
+  if(USE_MUSL OR PLATFORM_IOS)
+    asciichat_external_prepare_env(
+      _bearssl_env
+      EXTRA_CFLAGS
+      -fPIC
+      -DBR_USE_GETENTROPY=0
+      -DBR_USE_URANDOM=1
+      -U_FORTIFY_SOURCE
+      -D_FORTIFY_SOURCE=0
+      -fno-stack-protector)
+    set(_bearssl_compiler "${_bearssl_env_CC}")
+    set(_bearssl_cflags "${_bearssl_env_CFLAGS}")
+    if(_bearssl_env_AR)
+      set(_bearssl_archiver "${_bearssl_env_AR}")
     endif()
-    string(
-      APPEND _bearssl_cflags
-      " ${ASCIICHAT_MUSL_TARGET_FLAG} -DBR_USE_GETENTROPY=0 -DBR_USE_URANDOM=1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector"
-    )
-  elseif(PLATFORM_IOS)
-    string(TOLOWER "${CMAKE_OSX_SYSROOT}" _bearssl_sysroot)
-    if(BUILD_IOS_SIM OR _bearssl_sysroot MATCHES "iphonesimulator")
-      set(_bearssl_sdk iphonesimulator)
-      set(_bearssl_min_flag -mios-simulator-version-min)
-    else()
-      set(_bearssl_sdk iphoneos)
-      set(_bearssl_min_flag -miphoneos-version-min)
-    endif()
-    execute_process(
-      COMMAND xcrun --sdk "${_bearssl_sdk}" --show-sdk-path
-      OUTPUT_VARIABLE _bearssl_sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
-      COMMAND_ERROR_IS_FATAL ANY)
-    if(CMAKE_OSX_DEPLOYMENT_TARGET)
-      set(_bearssl_min_version "${CMAKE_OSX_DEPLOYMENT_TARGET}")
-    else()
-      set(_bearssl_min_version 16.0)
-    endif()
-    set(_bearssl_arches "${CMAKE_OSX_ARCHITECTURES}")
-    if(NOT _bearssl_arches)
-      set(_bearssl_arches arm64)
-    endif()
-    foreach(_bearssl_arch IN LISTS _bearssl_arches)
-      string(APPEND _bearssl_cflags " -arch ${_bearssl_arch}")
-    endforeach()
-    string(
-      APPEND _bearssl_cflags
-      " -isysroot \"${_bearssl_sdk_path}\" ${_bearssl_min_flag}=${_bearssl_min_version} -DBR_USE_GETENTROPY=0 -DBR_USE_URANDOM=1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector"
-    )
   elseif(CMAKE_C_COMPILER_ID MATCHES "Clang" AND CMAKE_C_COMPILER_TARGET)
     string(APPEND _bearssl_cflags " --target=${CMAKE_C_COMPILER_TARGET}")
   endif()

@@ -5,7 +5,12 @@ edition = "2024"
 license = "MIT"
 links = "asciichat"
 repository = "https://github.com/zfogg/ascii-chat"
-description = "Render RGB frames with ascii-chat's native luminance and glyph renderers"
+rust-version = "1.88"
+description = "Rust bindings for ascii-chat's native rendering, media, and discovery SDK"
+
+[[example]]
+name = "ascii-chat-discovery-rs"
+path = "examples/ascii-chat-discovery-rs/main.rs"
 
 [dev-dependencies]
 clap = { version = "4.5", features = ["derive"] }

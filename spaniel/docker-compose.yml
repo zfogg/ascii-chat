@@ -3,7 +3,8 @@ services:
   spaniel:
     stop_grace_period: 2m
     labels:
-      wud.trigger.docker.local.enabled: "true"
+      wud.trigger.docker.automated.enabled: "true"
+      wud.watch.digest: "true"
     image: ${SPANIEL_IMAGE:-ghcr.io/zfogg/spaniel:latest}
     pull_policy: always
     restart: unless-stopped

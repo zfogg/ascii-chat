@@ -68,35 +68,24 @@ macro(_yyjson_build_from_submodule source_dir label)
 endmacro()
 
 function(configure_yyjson)
-  # iOS builds always use submodule source
-  if(PLATFORM_IOS)
+  # iOS, musl, and static macOS Release builds always use submodule source
+  # (Release binaries must not depend on the host Homebrew yyjson dylib).
+  if(
+    PLATFORM_IOS OR USE_MUSL OR
+    (APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS))
+    if(PLATFORM_IOS)
+      set(_yyjson_label "iOS")
+    elseif(USE_MUSL)
+      set(_yyjson_label "musl")
+    else()
+      set(_yyjson_label "macOS Release")
+    endif()
     message(
       STATUS
-        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (iOS)...")
-    set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
-    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "iOS")
-    return()
-  endif()
-
-  # Musl builds always use submodule source
-  if(USE_MUSL)
-    message(
-      STATUS
-        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (musl)...")
-    set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
-    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "musl")
-    return()
-  endif()
-
-  # Release binaries must not depend on the Homebrew yyjson dylib version
-  # installed on the build host.
-  if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
-    message(
-      STATUS
-        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (macOS Release)..."
+        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (${_yyjson_label})..."
     )
     set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
-    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "macOS Release")
+    _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "${_yyjson_label}")
     return()
   endif()
 

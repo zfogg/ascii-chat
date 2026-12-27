@@ -1,0 +1,6 @@
+{
+  "name": "ascii-chat-mcp",
+  "displayName": "ascii-chat MCP",
+  "version": "1.0.0",
+  "description": "Contains Spaniel, a small OTel collector tool you can use to build and debug; consult its dashboards, alerts, and telemetry data as you work. Also contains the ascii-chat MCP server, which can be used to test ascii-chat when the user asks for renderings or ASCII art of different settings or modes."
+}

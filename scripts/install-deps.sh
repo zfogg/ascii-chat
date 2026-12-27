@@ -152,6 +152,8 @@ cmake|cmake|cmake|cmake|cmake
 coreutils|coreutils|coreutils|coreutils|coreutils
 pkg-config|pkg-config|pkg-config|pkg-config|pkgconf
 llvm|llvm|@|clang clang-devel clang-tools-extra llvm llvm-devel lld lldb libcxx-devel libcxxabi-devel|clang llvm lldb lld libc++ libc++abi
+mold|@|mold|mold|mold
+wild|@|@|@|wild
 ccache|ccache|ccache|ccache|ccache
 sccache|sccache|sccache|sccache|sccache
 make|make|make|make|make
@@ -411,6 +413,88 @@ run_uv() {
 	run_as_user "$uv_path" "$@"
 }
 
+install_wild() {
+	if [[ $OSTYPE != linux* ]]; then
+		return 0
+	fi
+	if command -v ld.wild >/dev/null 2>&1 && ld.wild --version >/dev/null 2>&1; then
+		ld.wild --version
+		return 0
+	fi
+	local version="0.11.0" arch expected_sha url archive tmpdir
+	case "$(uname -m)" in
+	x86_64 | amd64)
+		arch="x86_64"
+		expected_sha="25012a78de164686f552b7703b5d0223adab4829c79cd1fb351108221d61c7d8"
+		;;
+	aarch64 | arm64)
+		arch="aarch64"
+		expected_sha="d8c77589f3024230bab58a7792abd4a3871cf097b2342004e1204850f1406071"
+		;;
+	*)
+		printf 'Skipping wild install: no prebuilt release for %s\n' "$(uname -m)" >&2
+		return 0
+		;;
+	esac
+	url="https://github.com/wild-linker/wild/releases/download/${version}/wild-linker-${version}-${arch}-unknown-linux-gnu.tar.gz"
+	tmpdir=$(mktemp -d)
+	archive="$tmpdir/wild.tar.gz"
+	curl -fsSL "$url" -o "$archive"
+	local actual_sha
+	actual_sha=$(sha256sum "$archive" | awk '{print $1}')
+	if [[ $actual_sha != "$expected_sha" ]]; then
+		rm -rf "$tmpdir"
+		die "wild tarball SHA256 mismatch: expected $expected_sha, got $actual_sha"
+		return 1
+	fi
+	tar -xzf "$archive" -C "$tmpdir"
+	run_system install -Dm755 "$tmpdir/wild-linker-${version}-${arch}-unknown-linux-gnu/wild" /usr/local/bin/wild
+	run_system ln -sf wild /usr/local/bin/ld.wild
+	rm -rf "$tmpdir"
+	/usr/local/bin/ld.wild --version
+}
+
+install_mold() {
+	if [[ $OSTYPE == darwin* ]]; then
+		if command -v ld64.mold >/dev/null 2>&1 && ld64.mold --version >/dev/null 2>&1; then
+			ld64.mold --version
+			return 0
+		fi
+		if [[ $(uname -m) != arm64 ]]; then
+			printf 'Skipping mold install: no prebuilt macOS %s release (will use lld -> ld)\n' "$(uname -m)" >&2
+			return 0
+		fi
+		local version="3.1.0" expected_sha="32602187f7f472116b528c996ff0f2b6ec86c0f63f2fc0aeb166e5006ac4ba30"
+		local url="https://github.com/rui314/mold/releases/download/v${version}/mold-${version}-arm64-macos.tar.gz"
+		local tmpdir archive actual_sha install_bin
+		tmpdir=$(mktemp -d)
+		archive="$tmpdir/mold.tar.gz"
+		curl -fsSL "$url" -o "$archive"
+		actual_sha=$(shasum -a 256 "$archive" | awk '{print $1}')
+		if [[ $actual_sha != "$expected_sha" ]]; then
+			rm -rf "$tmpdir"
+			die "mold macOS tarball SHA256 mismatch: expected $expected_sha, got $actual_sha"
+			return 1
+		fi
+		tar -xzf "$archive" -C "$tmpdir"
+		if command -v brew >/dev/null 2>&1; then
+			install_bin="$(brew --prefix)/bin"
+		else
+			install_bin="/usr/local/bin"
+		fi
+		mkdir -p "$install_bin"
+		install -m 755 "$tmpdir/mold-${version}-arm64-macos/bin/mold" "$install_bin/mold"
+		ln -sf mold "$install_bin/ld.mold"
+		ln -sf mold "$install_bin/ld64.mold"
+		rm -rf "$tmpdir"
+		"$install_bin/ld64.mold" --version
+	elif [[ $backend == brew ]]; then
+		install_native mold
+	else
+		return 0
+	fi
+}
+
 install_vite_plus() {
 	local install_workspace=$1
 	local load_vp='if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/vite-plus/env" ]; then . "${XDG_CONFIG_HOME:-$HOME/.config}/vite-plus/env"; fi'
@@ -535,6 +619,8 @@ HELP
 	for package in "${special_packages[@]}"; do
 		case $package in
 		llvm) install_apt_llvm ;;
+		mold) install_mold ;;
+		wild) install_wild ;;
 		uv) install_uv ;;
 		python)
 			install_uv

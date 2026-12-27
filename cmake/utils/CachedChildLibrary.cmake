@@ -54,6 +54,8 @@ function(
   set(_variables
       CMAKE_C_COMPILER
       CMAKE_C_COMPILER_TARGET
+      CMAKE_CXX_COMPILER
+      CMAKE_CXX_COMPILER_TARGET
       CMAKE_TOOLCHAIN_FILE
       CMAKE_SYSROOT
       CMAKE_OSX_ARCHITECTURES
@@ -68,6 +70,8 @@ function(
       CMAKE_C_FLAGS_RELEASE
       CMAKE_C_FLAGS_RELWITHDEBINFO
       CMAKE_C_FLAGS_MINSIZEREL
+      CMAKE_CXX_SCAN_FOR_MODULES
+      CMAKE_CXX_MODULE_STD
       CMAKE_MSVC_RUNTIME_LIBRARY
       CMAKE_MAKE_PROGRAM
       DEPENDENCY_CACHE_ROOT
@@ -78,22 +82,50 @@ function(
   if(WIN32)
     list(APPEND _variables ASCIICHAT_ENABLE_SANITIZERS)
   endif()
-  if(USE_MUSL)
-    # The musl toolchain resolves its target SDK before compiler detection,
-    # including when a dependency is configured as a separate child project.
-    list(
-      APPEND
-      _variables
-      DEPENDENCY_CACHE_SRC_DIR
-      DEPENDENCY_CACHE_BUILD_DIR
-      ASCIICHAT_MUSL_SYSROOT
-      CMAKE_SYSTEM_PROCESSOR
-      MUSL_TARGET
-      MUSL_INCLUDE_DIR
-      MUSL_LIBDIR
-      KERNEL_HEADERS_DIR
-      ALPINE_LIBCXX_INCLUDE_DIR)
+  include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../toolchains/MuslFlags.cmake")
+  asciichat_musl_cmake_args(_asciichat_linker_and_musl_vars)
+  # Only forward WILD linker settings when the child's compiler pair actually
+  # supports them (Clang, or GCC >= 16). Wrapper compilers such as scan-build's
+  # c++-analyzer (which may delegate to older g++) must not receive Clang-only
+  # --ld-path=wild flags.
+  if(CMAKE_LINKER_TYPE STREQUAL "WILD")
+    set(_child_wild_ok TRUE)
+    if(
+      NOT
+      CMAKE_C_COMPILER_ID
+      MATCHES
+      "Clang"
+      AND
+      NOT
+      (CMAKE_C_COMPILER_ID STREQUAL "GNU"
+                AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "16"))
+      set(_child_wild_ok FALSE)
+    endif()
+    if(
+      CMAKE_CXX_COMPILER_LOADED
+      AND
+      NOT
+      CMAKE_CXX_COMPILER_ID
+      MATCHES
+      "Clang"
+      AND
+      NOT
+      (CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+                AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "16"))
+      set(_child_wild_ok FALSE)
+    endif()
+    if(NOT _child_wild_ok)
+      list(
+        REMOVE_ITEM
+        _asciichat_linker_and_musl_vars
+        CMAKE_LINKER_TYPE
+        CMAKE_C_USING_LINKER_WILD
+        CMAKE_CXX_USING_LINKER_WILD
+        CMAKE_C_USING_LINKER_MODE
+        CMAKE_CXX_USING_LINKER_MODE)
+    endif()
   endif()
+  list(APPEND _variables ${_asciichat_linker_and_musl_vars})
   if(
     name
     STREQUAL
@@ -296,17 +328,7 @@ function(
     list(APPEND _variables CATCH2_INTEGRATION_ID CATCH2_CACHE_SHARED)
   endif()
   if(name STREQUAL "x265")
-    list(
-      APPEND
-      _variables
-      DEPENDENCY_CACHE_SRC_DIR
-      DEPENDENCY_CACHE_BUILD_DIR
-      MUSL_TARGET
-      MUSL_INCLUDE_DIR
-      MUSL_LIBDIR
-      KERNEL_HEADERS_DIR
-      CMAKE_INSTALL_PREFIX
-      X265_PATCH_ID)
+    list(APPEND _variables CMAKE_INSTALL_PREFIX X265_PATCH_ID)
   endif()
   if(name STREQUAL "libwebsockets")
     list(
@@ -390,6 +412,7 @@ function(
       LIBPLATFORM_UTF8PROC_ARCHIVE
       LIBPLATFORM_UTF8PROC_SOURCE_DIR
       ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY
+      NDEBUG
       LIBPLATFORM_CACHE_MUSL
       LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE
       LIBPLATFORM_MUSL_EXECINFO_INCLUDE
@@ -466,7 +489,8 @@ function(
       LIBFLAGS_CYAML_SOURCE_DIR
       LIBFLAGS_PCRE2_INCLUDE_DIRS
       LIBFLAGS_YYJSON_INCLUDE_DIRS
-      LIBPLATFORM_UTF8PROC_SOURCE_DIR)
+      LIBPLATFORM_UTF8PROC_SOURCE_DIR
+      NDEBUG)
   endif()
   if(name STREQUAL "libsodium-bcrypt-pbkdf")
     list(APPEND _variables BCRYPT_COMPAT_INCLUDE_DIR BCRYPT_SODIUM_INCLUDE_DIRS

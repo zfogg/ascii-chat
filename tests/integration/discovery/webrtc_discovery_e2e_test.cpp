@@ -323,6 +323,8 @@ TEST_CASE("webrtc_discovery_e2e/full_connection_flow",
       "discovery-service",
       "--port",
       port_str,
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       test_db_path,
       "--status-screen=false", // Disable UI for clean log parsing

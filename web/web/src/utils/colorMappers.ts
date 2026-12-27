@@ -3,7 +3,7 @@ import {
   colorFilterValues,
   ColorMode as WasmColorMode,
   colorModeValues,
-} from "@ascii-chat/shared/wasm";
+} from "ascii-chat/wasm";
 import type { ColorFilter, ColorMode } from "../components";
 
 /**

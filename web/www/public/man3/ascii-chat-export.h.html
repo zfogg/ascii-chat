@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>export.h(3)</title>
   </head>
@@ -73,10 +45,12 @@
           <p class="Pp">
             <br />
             <br />
-            int <b>gpg_get_public_key</b> (const char *key_id, <b>uint8_t</b>
-            *public_key_out, char *keygrip_out)
+            <b>asciichat_error_t</b> <b>gpg_get_public_key</b> (const char
+            *key_id,
+            <b>uint8_t</b> *public_key_out, char *keygrip_out)
             <br />
-            Get public key from GPG keyring by key ID.
+            Resolve a local OpenPGP signing key and optionally get its agent
+            keygrip.
             <br />
             <br />
           </p>
@@ -87,9 +61,38 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">GPG public key export interface.</p>
+        <p class="Pp">
+          Retrieves raw Ed25519 public keys and agent keygrips from local
+          OpenPGP certificates for authentication and signing. RNP reads the
+          GnuPG public store in place and can select a signing subkey from a
+          certificate.
+        </p>
         <p class="Pp"></p>
+        <p class="Pp"><b>Calling gpg_get_public_key()</b></p>
+        <div class="Bd-indent">
+          Pass an 8- or 16-digit hexadecimal key ID or a full version 4
+          fingerprint for the local certificate. Use the fingerprint for
+          identity pinning, where short IDs may be ambiguous. Supply 32 bytes
+          for the raw Ed25519 public key and, if requesting an agent keygrip, at
+          least 41 bytes for its hexadecimal characters and NUL terminator.
+        </div>
         <p class="Pp"></p>
+        <pre>uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+char keygrip[MAX_GPG_KEYGRIP_LEN];
+asciichat_error_t result = gpg_get_public_key(
+<br/>
+    &quot;55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4&quot;, public_key, keygrip);</pre>
+        <p class="Pp">
+          On success the same signing key supplies both outputs. Pass its
+          keygrip to <b>gpg_agent_sign()</b> when using an agent, or its raw
+          public bytes to <b>gpg_verify_signature()</b> when verifying a raw
+          signature.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">October 2025</div>
         <p class="Pp">Definition in file <b>export.h</b>.</p>
       </section>
       <section class="Sh">
@@ -101,7 +104,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

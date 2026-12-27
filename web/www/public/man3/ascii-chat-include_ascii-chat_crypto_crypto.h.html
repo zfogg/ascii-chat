@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>crypto.h(3)</title>
   </head>
@@ -72,7 +44,8 @@
           <p class="Pp">
             struct <b>crypto_context_t</b>
             <br />
-            Cryptographic context structure.
+            Endpoint cryptographic state for handshake, packet protection,
+            authentication, and rekeying.
             <br />
           </p>
         </section>
@@ -90,17 +63,14 @@
             <br />
             #define <b>SSH_KEY_PUBLIC_KEY_SIZE</b> 32
             <br />
-            #define <b>SSH_KEY_HEADER_SIZE</b> (<b>SSH_KEY_TYPE_LENGTH_SIZE</b>
-            + <b>SSH_KEY_TYPE_STRING_SIZE</b> +
-            <b>SSH_KEY_PUBLIC_KEY_LENGTH_SIZE</b> +
-            <b>SSH_KEY_PUBLIC_KEY_SIZE</b>)
+            #define <b>SSH_KEY_HEADER_SIZE</b>
             <br />
             #define <b>CRYPTO_KEY_SIZE</b> 32
             <br />
             Ed25519 key size in bytes. #define <b>CRYPTO_FINGERPRINT_SIZE</b> 32
             <br />
-            Ed25519 key fingerprint size in bytes. #define
-            <b>SSH_KEY_PERMISSIONS_MASK</b>
+            Ed25519 key fingerprint size in bytes. #define <b
+            >SSH_KEY_PERMISSIONS_MASK</b>
             (S_IRWXG | S_IRWXO)
             <br />
             #define <b>SSH_KEY_RECOMMENDED_PERMISSIONS</b> 0600
@@ -113,9 +83,9 @@
             <br />
             #define <b>CRYPTO_MAX_PLAINTEXT_SIZE</b> ((size_t)1024 * 1024)
             <br />
-            Maximum plaintext size (1MB). #define
-            <b>CRYPTO_MAX_CIPHERTEXT_SIZE</b> (<b>CRYPTO_MAX_PLAINTEXT_SIZE</b>
-            + <b>CRYPTO_MAC_SIZE</b>)
+            Maximum plaintext size (1MB). #define <b
+            >CRYPTO_MAX_CIPHERTEXT_SIZE</b>
+            (<b>CRYPTO_MAX_PLAINTEXT_SIZE</b> + <b>CRYPTO_MAC_SIZE</b>)
             <br />
             Maximum ciphertext size (plaintext + MAC, ~1MB + 16 bytes).
             <br />
@@ -166,7 +136,8 @@
           <p class="Pp">
             typedef struct crypto_context_t <b>crypto_context_t</b>
             <br />
-            Cryptographic context structure.
+            Endpoint cryptographic state for handshake, packet protection,
+            authentication, and rekeying.
             <br />
           </p>
         </section>
@@ -177,20 +148,19 @@
           <br />
           <p class="Pp">
             enum <b>crypto_result_t</b> { <b>CRYPTO_OK</b> = 0,
-            <b>CRYPTO_ERROR_INIT_FAILED</b> = -1,
-            <b>CRYPTO_ERROR_INVALID_PARAMS</b> = -2,
-            <b>CRYPTO_ERROR_MEMORY</b> = -3, <b>CRYPTO_ERROR_LIBSODIUM</b> = -4,
+            <b>CRYPTO_ERROR_INIT_FAILED</b> = -1, <b
+            >CRYPTO_ERROR_INVALID_PARAMS</b> = -2, <b>CRYPTO_ERROR_MEMORY</b> =
+            -3, <b>CRYPTO_ERROR_LIBSODIUM</b> = -4,
             <b>CRYPTO_ERROR_KEY_GENERATION</b> = -5,
-            <b>CRYPTO_ERROR_PASSWORD_DERIVATION</b> = -6,
-            <b>CRYPTO_ERROR_ENCRYPTION</b> = -7,
-            <b>CRYPTO_ERROR_DECRYPTION</b> = -8,
-            <b>CRYPTO_ERROR_INVALID_MAC</b> = -9,
+            <b>CRYPTO_ERROR_PASSWORD_DERIVATION</b>, <b
+            >CRYPTO_ERROR_ENCRYPTION</b> = -7, <b>CRYPTO_ERROR_DECRYPTION</b> =
+            -8, <b>CRYPTO_ERROR_INVALID_MAC</b>,
             <b>CRYPTO_ERROR_BUFFER_TOO_SMALL</b> = -10,
             <b>CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE</b> = -11,
-            <b>CRYPTO_ERROR_NONCE_EXHAUSTED</b> = -12,
-            <b>CRYPTO_ERROR_REKEY_IN_PROGRESS</b> = -13,
-            <b>CRYPTO_ERROR_REKEY_FAILED</b> = -14,
-            <b>CRYPTO_ERROR_REKEY_RATE_LIMITED</b> = -15 }
+            <b>CRYPTO_ERROR_NONCE_EXHAUSTED</b>, <b
+            >CRYPTO_ERROR_REKEY_IN_PROGRESS</b> = -13, <b
+            >CRYPTO_ERROR_REKEY_FAILED</b> = -14,
+            <b>CRYPTO_ERROR_REKEY_RATE_LIMITED</b> }
             <br />
             Cryptographic operation result codes.
             <br />
@@ -211,14 +181,13 @@
             <b>crypto_init_with_password</b> (<b>crypto_context_t</b> *ctx,
             const char *password)
             <br />
-            Initialize with password-based encryption. void
-            <b>crypto_destroy</b> (<b>crypto_context_t</b>
-            *ctx)
+            Initialize with password-based encryption. void <b
+            >crypto_destroy</b>
+            (<b>crypto_context_t</b> *ctx)
             <br />
-            Cleanup crypto context with secure memory wiping.
-            <b>crypto_result_t</b> <b>crypto_generate_keypair</b> (<b
-            >crypto_context_t</b>
-            *ctx)
+            Cleanup crypto context with secure memory wiping. <b
+            >crypto_result_t</b>
+            <b>crypto_generate_keypair</b> (<b>crypto_context_t</b> *ctx)
             <br />
             Generate new X25519 key pair for key exchange.
             <br />
@@ -237,14 +206,13 @@
             <b>crypto_context_t</b> *ctx, <b>uint8_t</b> *public_key_out)
             <br />
             Get public key for sending to peer (step 1 of handshake).
-            <b>crypto_result_t</b> <b>crypto_set_peer_public_key</b> (<b
-            >crypto_context_t</b>
-            *ctx, const <b>uint8_t</b> *peer_public_key)
+            <b>crypto_result_t</b> <b>crypto_set_peer_public_key</b>
+            (<b>crypto_context_t</b> *ctx, const <b>uint8_t</b>
+            *peer_public_key)
             <br />
             Set peer's public key and compute shared secret (step 2 of
-            handshake).
-            <b>bool</b> <b>crypto_is_ready</b> (const
-            <b>crypto_context_t</b> *ctx)
+            handshake). bool
+            <b>crypto_is_ready</b> (const <b>crypto_context_t</b> *ctx)
             <br />
             Check if key exchange is complete and ready for encryption.
             <br />
@@ -267,9 +235,9 @@
             <b>crypto_derive_password_key</b> (<b>crypto_context_t</b> *ctx,
             const char *password)
             <br />
-            Derive key from password using Argon2id. <b>bool</b>
-            <b>crypto_verify_password</b> (const <b>crypto_context_t</b> *ctx,
-            const char *password)
+            Derive key from password using Argon2id. bool <b
+            >crypto_verify_password</b>
+            (const <b>crypto_context_t</b> *ctx, const char *password)
             <br />
             Verify password matches stored salt/key. <b>crypto_result_t</b>
             <b>crypto_derive_password_encryption_key</b> (const char *password,
@@ -290,17 +258,16 @@
             <br />
             <br />
             <b>crypto_result_t</b> <b>crypto_encrypt</b> (<b
-            >crypto_context_t</b>
-            *ctx, const <b>uint8_t</b> *plaintext, size_t plaintext_len,
-            <b>uint8_t</b>
+            >crypto_context_t</b> *ctx, const <b>uint8_t</b> *plaintext, size_t
+            plaintext_len, <b>uint8_t</b>
             *ciphertext_out, size_t ciphertext_out_size, size_t
             *ciphertext_len_out)
             <br />
             Encrypt data using XSalsa20-Poly1305. <b>crypto_result_t</b>
-            <b>crypto_decrypt</b> (<b>crypto_context_t</b> *ctx, const
-            <b>uint8_t</b> *ciphertext, size_t ciphertext_len,
-            <b>uint8_t</b> *plaintext_out, size_t plaintext_out_size, size_t
-            *plaintext_len_out)
+            <b>crypto_decrypt</b> (<b>crypto_context_t</b> *ctx, const <b
+            >uint8_t</b>
+            *ciphertext, size_t ciphertext_len, <b>uint8_t</b> *plaintext_out,
+            size_t plaintext_out_size, size_t *plaintext_len_out)
             <br />
             Decrypt data using XSalsa20-Poly1305.
             <br />
@@ -313,17 +280,18 @@
             const char * <b>crypto_result_to_string</b> (<b>crypto_result_t</b>
             result)
             <br />
-            Convert crypto result to human-readable string. void
-            <b>crypto_get_status</b> (const <b>crypto_context_t</b> *ctx, char
-            *status_buffer, size_t buffer_size)
+            Convert crypto result to human-readable string. void <b
+            >crypto_get_status</b>
+            (const <b>crypto_context_t</b> *ctx, char *status_buffer, size_t
+            buffer_size)
             <br />
-            Get crypto context status information for debugging. <b>bool</b>
+            Get crypto context status information for debugging. bool
             <b>crypto_secure_compare</b> (const <b>uint8_t</b> *lhs, const
             <b>uint8_t</b> *rhs, size_t len)
             <br />
-            Secure constant-time comparison of byte arrays.
-            <b>crypto_result_t</b> <b>crypto_random_bytes</b> (<b>uint8_t</b>
-            *buffer, size_t len)
+            Secure constant-time comparison of byte arrays. <b
+            >crypto_result_t</b>
+            <b>crypto_random_bytes</b> (<b>uint8_t</b> *buffer, size_t len)
             <br />
             Generate cryptographically secure random bytes.
             <br />
@@ -343,23 +311,25 @@
             <br />
             Generate random nonce for authentication. <b>crypto_result_t</b>
             <b>crypto_compute_hmac</b> (<b>crypto_context_t</b> *ctx, const
-            <b>uint8_t</b> key[32], const <b>uint8_t</b> data[32],
-            <b>uint8_t</b>
+            <b>uint8_t</b> key[32], const <b>uint8_t</b> data[32], <b
+            >uint8_t</b>
             hmac[32])
             <br />
             Compute HMAC-SHA256 for fixed 32-byte data. <b>crypto_result_t</b>
             <b>crypto_compute_hmac_ex</b> (const <b>crypto_context_t</b> *ctx,
-            const <b>uint8_t</b> key[32], const <b>uint8_t</b> *data, size_t
-            data_len, <b>uint8_t</b> hmac[32])
+            const
+            <b>uint8_t</b> key[32], const <b>uint8_t</b> *data, size_t data_len,
+            <b>uint8_t</b> hmac[32])
             <br />
-            Compute HMAC-SHA256 for variable-length data. <b>bool</b>
-            <b>crypto_verify_hmac</b> (const <b>uint8_t</b> key[32], const
-            <b>uint8_t</b> data[32], const <b>uint8_t</b> expected_hmac[32])
+            Compute HMAC-SHA256 for variable-length data. bool <b
+            >crypto_verify_hmac</b>
+            (const <b>uint8_t</b> key[32], const <b>uint8_t</b> data[32], const
+            <b>uint8_t</b> expected_hmac[32])
             <br />
-            Verify HMAC-SHA256 for fixed 32-byte data. <b>bool</b>
-            <b>crypto_verify_hmac_ex</b> (const <b>uint8_t</b> key[32], const
-            <b>uint8_t</b> *data, size_t data_len, const <b>uint8_t</b>
-            expected_hmac[32])
+            Verify HMAC-SHA256 for fixed 32-byte data. bool <b
+            >crypto_verify_hmac_ex</b>
+            (const <b>uint8_t</b> key[32], const <b>uint8_t</b> *data, size_t
+            data_len, const <b>uint8_t</b> expected_hmac[32])
             <br />
             Verify HMAC-SHA256 for variable-length data.
             <br />
@@ -375,27 +345,29 @@
             <br />
             <br />
             <b>crypto_result_t</b> <b>crypto_compute_auth_response</b> (const
-            <b>crypto_context_t</b> *ctx, const <b>uint8_t</b> nonce[32],
-            <b>uint8_t</b>
+            <b>crypto_context_t</b> *ctx, const <b>uint8_t</b> nonce[32], <b
+            >uint8_t</b>
             hmac_out[32])
             <br />
-            Compute authentication response HMAC bound to DH shared_secret.
-            <b>bool</b> <b>crypto_verify_auth_response</b> (const
-            <b>crypto_context_t</b> *ctx, const <b>uint8_t</b> nonce[32], const
-            <b>uint8_t</b> expected_hmac[32])
+            Compute authentication response HMAC bound to DH shared_secret. bool
+            <b>crypto_verify_auth_response</b> (const <b>crypto_context_t</b>
+            *ctx, const <b>uint8_t</b> nonce[32], const <b>uint8_t</b>
+            expected_hmac[32])
             <br />
             Verify authentication response HMAC bound to DH shared_secret.
-            <b>crypto_result_t</b> <b>crypto_create_auth_challenge</b> (const
-            <b>crypto_context_t</b> *ctx, <b>uint8_t</b> *packet_out, size_t
+            <b>crypto_result_t</b> <b>crypto_create_auth_challenge</b>
+            (<b>crypto_context_t</b> *ctx, <b>uint8_t</b> *packet_out, size_t
             packet_size, size_t *packet_len_out)
             <br />
             Create authentication challenge packet. <b>crypto_result_t</b>
             <b>crypto_process_auth_challenge</b> (<b>crypto_context_t</b> *ctx,
-            const <b>uint8_t</b> *packet, size_t packet_len)
+            const
+            <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process authentication challenge packet. <b>crypto_result_t</b>
             <b>crypto_process_auth_response</b> (<b>crypto_context_t</b> *ctx,
-            const <b>uint8_t</b> *packet, size_t packet_len)
+            const
+            <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process authentication response packet.
             <br />
@@ -414,22 +386,24 @@
             <b>crypto_context_t</b> *ctx, <b>uint8_t</b> *packet_out, size_t
             packet_size, size_t *packet_len_out)
             <br />
-            Create public key packet for network transmission.
-            <b>crypto_result_t</b> <b>crypto_process_public_key_packet</b> (<b
-            >crypto_context_t</b>
-            *ctx, const <b>uint8_t</b> *packet, size_t packet_len)
+            Create public key packet for network transmission. <b
+            >crypto_result_t</b>
+            <b>crypto_process_public_key_packet</b> (<b>crypto_context_t</b>
+            *ctx, const
+            <b>uint8_t</b> *packet, size_t packet_len)
             <br />
             Process received public key packet from peer. <b>crypto_result_t</b>
             <b>crypto_create_encrypted_packet</b> (<b>crypto_context_t</b> *ctx,
-            const <b>uint8_t</b> *data, size_t data_len,
-            <b>uint8_t</b> *packet_out, size_t packet_size, size_t
-            *packet_len_out)
+            const
+            <b>uint8_t</b> *data, size_t data_len, <b>uint8_t</b> *packet_out,
+            size_t packet_size, size_t *packet_len_out)
             <br />
-            Create encrypted data packet for network transmission.
-            <b>crypto_result_t</b> <b>crypto_process_encrypted_packet</b> (<b
-            >crypto_context_t</b>
-            *ctx, const <b>uint8_t</b> *packet, size_t packet_len,
-            <b>uint8_t</b> *data_out, size_t data_size, size_t *data_len_out)
+            Create encrypted data packet for network transmission. <b
+            >crypto_result_t</b>
+            <b>crypto_process_encrypted_packet</b> (<b>crypto_context_t</b>
+            *ctx, const
+            <b>uint8_t</b> *packet, size_t packet_len, <b>uint8_t</b> *data_out,
+            size_t data_size, size_t *data_len_out)
             <br />
             Process received encrypted packet from peer.
             <br />
@@ -444,33 +418,35 @@
           <p class="Pp">
             <br />
             <br />
-            <b>asciichat_error_t</b> <b>crypto_compute_password_hmac</b> (<b
-            >crypto_context_t</b>
-            *ctx, const <b>uint8_t</b> *password_key, const
-            <b>uint8_t</b> *nonce, const <b>uint8_t</b> *shared_secret,
-            <b>uint8_t</b>
+            <b>asciichat_error_t</b> <b>crypto_compute_password_hmac</b>
+            (<b>crypto_context_t</b> *ctx, const <b>uint8_t</b> *password_key,
+            const
+            <b>uint8_t</b> *nonce, const <b>uint8_t</b> *shared_secret, <b
+            >uint8_t</b>
             *hmac_out)
             <br />
-            Compute password-based HMAC for authentication.
-            <b>asciichat_error_t</b> <b>crypto_verify_peer_signature</b> (const
-            <b>uint8_t</b> *peer_public_key, const
-            <b>uint8_t</b> *ephemeral_key, size_t ephemeral_key_size, const
+            Compute password-based HMAC for authentication. <b
+            >asciichat_error_t</b>
+            <b>crypto_verify_peer_signature</b> (const <b>uint8_t</b>
+            *peer_public_key, const <b>uint8_t</b> *ephemeral_key, size_t
+            ephemeral_key_size, const
             <b>uint8_t</b> *signature)
             <br />
             Verify peer's signature on ephemeral key. <b>asciichat_error_t</b>
-            <b>crypto_sign_ephemeral_key</b> (const
-            <b>private_key_t</b> *private_key, const
-            <b>uint8_t</b> *ephemeral_key, size_t ephemeral_key_size,
+            <b>crypto_sign_ephemeral_key</b> (const <b>private_key_t</b>
+            *private_key, const <b>uint8_t</b> *ephemeral_key, size_t
+            ephemeral_key_size,
             <b>uint8_t</b> *signature_out)
             <br />
-            Sign ephemeral key with private key. void
-            <b>crypto_combine_auth_data</b> (const <b>uint8_t</b> *hmac, const
-            <b>uint8_t</b> *challenge_nonce, <b>uint8_t</b> *combined_out)
+            Sign ephemeral key with private key. void <b
+            >crypto_combine_auth_data</b>
+            (const <b>uint8_t</b> *hmac, const <b>uint8_t</b> *challenge_nonce,
+            <b>uint8_t</b> *combined_out)
             <br />
             Combine HMAC and challenge nonce for transmission. void
-            <b>crypto_extract_auth_data</b> (const
-            <b>uint8_t</b> *combined_data, <b>uint8_t</b> *hmac_out,
-            <b>uint8_t</b> *challenge_out)
+            <b>crypto_extract_auth_data</b> (const <b>uint8_t</b>
+            *combined_data,
+            <b>uint8_t</b> *hmac_out, <b>uint8_t</b> *challenge_out)
             <br />
             Extract HMAC and challenge nonce from combined data.
             <br />
@@ -490,9 +466,9 @@
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            Test environment detection: If CRITERION_TEST or TESTING environment
-            variable is set, rekey thresholds are reduced to 30 seconds / 1000
-            packets for faster testing.
+            Test environment detection: If TESTING environment variable is set,
+            rekey thresholds are reduced to 30 seconds / 1000 packets for faster
+            testing.
             <p class="Pp"></p>
             <p class="Pp">Rekeying flow:</p>
             <dl class="Bl-tag">
@@ -503,8 +479,8 @@
               </dd>
               <dt>2.</dt>
               <dd>
-                Responder processes request, calls
-                <b>crypto_rekey_process_request()</b>, sends REKEY_RESPONSE
+                Responder processes request, calls <b
+                >crypto_rekey_process_request()</b>, sends REKEY_RESPONSE
               </dd>
               <dt>3.</dt>
               <dd>
@@ -532,8 +508,9 @@
             #define <b>REKEY_MIN_INTERVAL</b> (3LL * <b>NS_PER_SEC_INT</b>)
             <br />
             Minimum time interval between rekey requests (3 seconds in
-            nanoseconds for testing, 60 for production). #define
-            <b>REKEY_DEFAULT_TIME_THRESHOLD</b> (3600LL * <b>NS_PER_SEC_INT</b>)
+            nanoseconds for testing, 60 for production). #define <b
+            >REKEY_DEFAULT_TIME_THRESHOLD</b>
+            (3600LL * <b>NS_PER_SEC_INT</b>)
             <br />
             Default rekey time threshold (1 hour in nanoseconds). #define
             <b>REKEY_DEFAULT_PACKET_THRESHOLD</b> 1000000
@@ -551,37 +528,37 @@
             <b>REKEY_MIN_REQUEST_INTERVAL</b> (60LL * <b>NS_PER_SEC_INT</b>)
             <br />
             Minimum interval between rekey requests (60 seconds in nanoseconds,
-            DDoS protection).
-            <b>bool</b> <b>crypto_should_rekey</b> (const
-            <b>crypto_context_t</b> *ctx)
+            DDoS protection). bool <b>crypto_should_rekey</b> (const <b
+            >crypto_context_t</b>
+            *ctx)
             <br />
             Check if rekeying should be triggered based on time or packet count
-            thresholds.
-            <b>crypto_result_t</b> <b>crypto_rekey_init</b> (<b
-            >crypto_context_t</b>
-            *ctx)
+            thresholds. <b>crypto_result_t</b> <b>crypto_rekey_init</b>
+            (<b>crypto_context_t</b> *ctx)
             <br />
-            Initiate rekeying by generating new ephemeral keys.
-            <b>crypto_result_t</b> <b>crypto_rekey_process_request</b> (<b
-            >crypto_context_t</b>
-            *ctx, const <b>uint8_t</b> *peer_new_public_key)
+            Initiate rekeying by generating new ephemeral keys. <b
+            >crypto_result_t</b>
+            <b>crypto_rekey_process_request</b> (<b>crypto_context_t</b> *ctx,
+            const
+            <b>uint8_t</b> *peer_new_public_key)
             <br />
-            Process REKEY_REQUEST from peer (responder side).
-            <b>crypto_result_t</b> <b>crypto_rekey_process_response</b> (<b
-            >crypto_context_t</b>
-            *ctx, const <b>uint8_t</b> *peer_new_public_key)
+            Process REKEY_REQUEST from peer (responder side). <b
+            >crypto_result_t</b>
+            <b>crypto_rekey_process_response</b> (<b>crypto_context_t</b> *ctx,
+            const
+            <b>uint8_t</b> *peer_new_public_key)
             <br />
-            Process REKEY_RESPONSE from peer (initiator side).
-            <b>crypto_result_t</b> <b>crypto_rekey_commit</b> (<b
-            >crypto_context_t</b>
-            *ctx)
+            Process REKEY_RESPONSE from peer (initiator side). <b
+            >crypto_result_t</b>
+            <b>crypto_rekey_commit</b> (<b>crypto_context_t</b> *ctx)
             <br />
             Commit to new keys after successful REKEY_COMPLETE. void
             <b>crypto_rekey_abort</b> (<b>crypto_context_t</b> *ctx)
             <br />
-            Abort rekeying and fallback to old keys. void
-            <b>crypto_get_rekey_status</b> (const <b>crypto_context_t</b> *ctx,
-            char *status_buffer, size_t buffer_size)
+            Abort rekeying and fallback to old keys. void <b
+            >crypto_get_rekey_status</b>
+            (const <b>crypto_context_t</b> *ctx, char *status_buffer, size_t
+            buffer_size)
             <br />
             Get the current rekeying state for debugging/logging.
             <br />
@@ -597,7 +574,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

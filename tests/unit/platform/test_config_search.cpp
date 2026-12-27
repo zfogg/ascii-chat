@@ -35,8 +35,9 @@ TEST_CASE("platform_config_search/list_cleanup_with_entries",
   config_file_list_t list = {0};
   list.capacity = 2;
   list.count = 2;
-  list.files =
-      SAFE_MALLOC(sizeof(config_file_result_t) * 2, config_file_result_t *);
+  list.files = static_cast<config_file_result_t *>(
+      calloc(list.capacity, sizeof(*list.files)));
+  REQUIRE(list.files != nullptr);
 
   // Allocate paths for cleanup testing
   list.files[0].path = platform_strdup("/test/path1");
@@ -63,8 +64,8 @@ TEST_CASE("platform_config_search/basic_allocation",
   // Test basic allocation of an empty result list
   config_file_list_t list = {0};
   list.capacity = 1;
-  list.files =
-      SAFE_MALLOC(sizeof(config_file_result_t), config_file_result_t *);
+  list.files = static_cast<config_file_result_t *>(
+      calloc(list.capacity, sizeof(*list.files)));
   list.count = 0;
 
   REQUIRE((list.files) != nullptr);

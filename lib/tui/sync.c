@@ -296,7 +296,8 @@ static void *sync_collect_main(void *unused) {
                 r->cycle |= waits[j].cycle;
               }
             }
-            if (previous >= 0) {
+            if (previous >= 0 && previous < (int)(sizeof(g_sync_samples) /
+                                                  sizeof(g_sync_samples[0]))) {
               const sync_sample_t *old = &g_sync_samples[previous];
               double seconds = (double)(now - old->sampled_ns) / NS_PER_SEC_INT;
               for (size_t j = 0; j < old->count; ++j) {
@@ -459,8 +460,8 @@ static void sync_write_line(const char *text, int columns, bool newline,
   size_t used = 0;
   int visible = 0;
   const char *prefix = "\033[0m";
-  memcpy(output, prefix, strlen(prefix));
   used = strlen(prefix);
+  memcpy(output, prefix, used + 1);
   for (size_t i = 0; text[i] && used + 16 < sizeof(output);) {
     if (text[i] == '\033' && text[i + 1] == '[') {
       output[used++] = text[i++];
@@ -490,8 +491,9 @@ static void sync_write_line(const char *text, int columns, bool newline,
     return;
   }
   const char *suffix = newline ? "\033[0m\033[K\r\n" : "\033[0m\033[K";
-  memcpy(output + used, suffix, strlen(suffix));
-  used += strlen(suffix);
+  size_t suffix_len = strlen(suffix);
+  memcpy(output + used, suffix, suffix_len + 1);
+  used += suffix_len;
   sync_write(output, used);
 }
 

@@ -50,14 +50,20 @@ function(configure_msvc_pre_project)
     "C:/Program Files/Microsoft Visual Studio/*/*/VC/Tools/MSVC/*/bin/Host${_msvc_host_arch}/${_msvc_target_arch}/cl.exe"
     "C:/Program Files (x86)/Microsoft Visual Studio/*/*/VC/Tools/MSVC/*/bin/Host${_msvc_host_arch}/${_msvc_target_arch}/cl.exe"
   )
-  if(NOT _cl_candidates)
+  if(CMAKE_C_COMPILER)
+    find_program(_requested_cl NAMES "${CMAKE_C_COMPILER}")
+  endif()
+  if(_requested_cl)
+    set(_cl "${_requested_cl}")
+  elseif(_cl_candidates)
+    list(SORT _cl_candidates COMPARE NATURAL ORDER DESCENDING)
+    list(GET _cl_candidates 0 _cl)
+  else()
     message(
       FATAL_ERROR
         "MSVC was selected but cl.exe was not found. Install the Visual C++ workload."
     )
   endif()
-  list(SORT _cl_candidates COMPARE NATURAL ORDER DESCENDING)
-  list(GET _cl_candidates 0 _cl)
   get_filename_component(_msvc_bin "${_cl}" DIRECTORY)
   get_filename_component(_msvc_host "${_msvc_bin}" DIRECTORY)
   get_filename_component(_msvc_bin_root "${_msvc_host}" DIRECTORY)
@@ -69,8 +75,14 @@ function(configure_msvc_pre_project)
   find_file(_link link.exe PATHS "${_msvc_bin}" NO_DEFAULT_PATH REQUIRED)
   find_file(_lib lib.exe PATHS "${_msvc_bin}" NO_DEFAULT_PATH REQUIRED)
   find_file(_dumpbin dumpbin.exe PATHS "${_msvc_bin}" NO_DEFAULT_PATH REQUIRED)
-  set(CMAKE_C_COMPILER "${_cl}" CACHE FILEPATH "MSVC C compiler" FORCE)
-  set(CMAKE_CXX_COMPILER "${_cl}" CACHE FILEPATH "MSVC C++ compiler" FORCE)
+  if(NOT CMAKE_C_COMPILER
+     OR (CMAKE_C_COMPILER MATCHES "^cl([.]exe)?$" AND NOT _requested_cl))
+    set(CMAKE_C_COMPILER "${_cl}" CACHE FILEPATH "MSVC C compiler" FORCE)
+  endif()
+  if(NOT CMAKE_CXX_COMPILER
+     OR (CMAKE_CXX_COMPILER MATCHES "^cl([.]exe)?$" AND NOT _requested_cl))
+    set(CMAKE_CXX_COMPILER "${_cl}" CACHE FILEPATH "MSVC C++ compiler" FORCE)
+  endif()
   # CMake's stock MSVC Debug flags add /RTC1, which conflicts with the
   # optimized SIMD translation units used by ascii-chat.
   set(CMAKE_C_FLAGS_DEBUG "/Od" CACHE STRING "MSVC Debug C flags" FORCE)

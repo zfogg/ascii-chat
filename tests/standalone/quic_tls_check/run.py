@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory(prefix="ascii-chat-quic-tls-") as temporary:
                 "-G",
                 "Ninja",
                 f"-DCMAKE_C_COMPILER={args.cc}",
+                "-DCMAKE_C_COMPILER_LAUNCHER=",
             ],
             capture_output=True,
             text=True,

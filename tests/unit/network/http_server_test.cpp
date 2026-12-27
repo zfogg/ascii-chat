@@ -162,6 +162,19 @@ TEST_CASE("http_server/dispatches_http3_request_contract",
   http_server_destroy(&server);
 }
 
+TEST_CASE("http_server/destroys_initialized_server_without_starting",
+          "[http_server] [unit]") {
+  http_server_t *server = nullptr;
+  const http_server_config_t config = {.bind_address = "127.0.0.1",
+                                       .enable_http1 = true,
+                                       .max_connections = 1,
+                                       .max_request_body_bytes = 1024,
+                                       .on_request = request};
+  REQUIRE(http_server_init(&server, &config) == ASCIICHAT_OK);
+  http_server_destroy(&server);
+  REQUIRE(server == nullptr);
+}
+
 TEST_CASE("http_server/rejects_http3_body_over_configured_limit",
           "[http_server] [unit]") {
   http_server_t *server = NULL;

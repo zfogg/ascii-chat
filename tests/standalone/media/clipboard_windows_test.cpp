@@ -21,8 +21,8 @@ static int format_paths(const char *const *paths, size_t count, char *output,
 }
 
 struct ClipboardFormatter {
-  ClipboardFormatter() { platform_clipboard_set_path_formatter(format_paths); }
-  ~ClipboardFormatter() { platform_clipboard_set_path_formatter(nullptr); }
+  ClipboardFormatter() { clipboard_fixture_set_path_formatter(format_paths); }
+  ~ClipboardFormatter() { clipboard_fixture_set_path_formatter(nullptr); }
 };
 
 TEST_CASE("Windows clipboard reads text and file drops",
@@ -30,14 +30,14 @@ TEST_CASE("Windows clipboard reads text and file drops",
   char output[1024];
   SECTION("Unicode text") {
     clipboard_fixture_set(L"https://example.com/video.mp4", 0);
-    REQUIRE(platform_clipboard_read(output, sizeof(output)) == 0);
+    REQUIRE(clipboard_fixture_read(output, sizeof(output)) == 0);
     CHECK(std::string_view(output) == "https://example.com/video.mp4");
   }
   SECTION("File drops delegate UTF-8 path formatting") {
     const ClipboardFormatter formatter;
     const unsigned int count = GENERATE(1U, 2U);
     clipboard_fixture_set(L"C:\\Videos\\caf\u00e9 movie.mp4", count);
-    REQUIRE(platform_clipboard_read(output, sizeof(output)) == 0);
+    REQUIRE(clipboard_fixture_read(output, sizeof(output)) == 0);
     const std::string_view result(output);
     CHECK(result.substr(0, result.find('\n')) ==
           "\"C:\\Videos\\caf\xc3\xa9 movie.mp4\"");
@@ -45,11 +45,11 @@ TEST_CASE("Windows clipboard reads text and file drops",
   }
   SECTION("Insufficient output capacity") {
     clipboard_fixture_set(L"C:\\Videos\\caf\u00e9 movie.mp4", 0);
-    CHECK(platform_clipboard_read(output, 4) != 0);
+    CHECK(clipboard_fixture_read(output, 4) != 0);
   }
   SECTION("Empty clipboard") {
     clipboard_fixture_set(nullptr, 0);
-    CHECK(platform_clipboard_read(output, sizeof(output)) != 0);
+    CHECK(clipboard_fixture_read(output, sizeof(output)) != 0);
   }
   CHECK(clipboard_fixture_closed());
 }

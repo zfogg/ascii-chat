@@ -7,12 +7,12 @@
 #include <string.h>
 TEST_CASE("common_parsers/levenshtein_handles_utf8_and_invalid_inputs",
           "[common_parsers] [unit]") {
-  REQUIRE((levenshtein("kitten", "sitting")) == (3));
-  REQUIRE((levenshtein("café", "cafe")) == (1));
-  REQUIRE((levenshtein("界é", "界")) == (1));
-  REQUIRE((levenshtein("", "abc")) == (3));
-  REQUIRE((levenshtein(NULL, "abc")) == (SIZE_MAX));
-  REQUIRE((levenshtein("\xff", "abc")) == (SIZE_MAX));
+  REQUIRE((asciichat_levenshtein("kitten", "sitting")) == (3));
+  REQUIRE((asciichat_levenshtein("café", "cafe")) == (1));
+  REQUIRE((asciichat_levenshtein("界é", "界")) == (1));
+  REQUIRE((asciichat_levenshtein("", "abc")) == (3));
+  REQUIRE((asciichat_levenshtein(NULL, "abc")) == (SIZE_MAX));
+  REQUIRE((asciichat_levenshtein("\xff", "abc")) == (SIZE_MAX));
 }
 
 TEST_CASE("common_parsers/"

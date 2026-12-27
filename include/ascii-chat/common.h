@@ -111,7 +111,7 @@ extern "C" {
 #endif
 #endif
 
-ASCIICHAT_API ASCIICHAT_NORETURN void
+ASCIICHAT_NORETURN ASCIICHAT_API void
 asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line,
                              const char *function, const char *format, ...);
 

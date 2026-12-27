@@ -148,8 +148,8 @@ static uint32_t temporal_blend_color(uint32_t previous, uint32_t current,
                                      unsigned weight) {
   uint32_t result = 0;
   for (unsigned shift = 0; shift <= 16; shift += 8) {
-    unsigned old_channel = (previous >> shift) & 255;
-    unsigned new_channel = (current >> shift) & 255;
+    unsigned old_channel = (previous >> shift) & 255U;
+    unsigned new_channel = (current >> shift) & 255U;
     result |=
         (uint32_t)((old_channel * (256 - weight) + new_channel * weight + 128) /
                    256)
@@ -220,11 +220,11 @@ static void emit_color(outbuf_t *out, ascii_color_t mode, bool background,
                        int value) {
   if (mode == ASCII_COLOR_TRUE) {
     if (background)
-      emit_set_truecolor_bg(out, (uint8_t)(value >> 16), (uint8_t)(value >> 8),
-                            (uint8_t)value);
+      emit_set_truecolor_bg(out, (uint8_t)((uint32_t)value >> 16U),
+                            (uint8_t)((uint32_t)value >> 8U), (uint8_t)value);
     else
-      emit_set_truecolor_fg(out, (uint8_t)(value >> 16), (uint8_t)(value >> 8),
-                            (uint8_t)value);
+      emit_set_truecolor_fg(out, (uint8_t)((uint32_t)value >> 16U),
+                            (uint8_t)((uint32_t)value >> 8U), (uint8_t)value);
   } else if (mode == ASCII_COLOR_256) {
     if (background)
       emit_set_256_color_bg(out, (uint8_t)value);
@@ -241,10 +241,10 @@ static void emit_color(outbuf_t *out, ascii_color_t mode, bool background,
 static size_t glyph_bytes(uint32_t key) {
   uint8_t first;
   memcpy(&first, &key, 1);
-  return first < 128              ? 1
-         : (first & 0xe0) == 0xc0 ? 2
-         : (first & 0xf0) == 0xe0 ? 3
-                                  : 4;
+  return first < 128                              ? 1
+         : ((unsigned int)first & 0xe0U) == 0xc0U ? 2
+         : ((unsigned int)first & 0xf0U) == 0xe0U ? 3
+                                                  : 4;
 }
 
 static void emit_prepared_row(outbuf_t *out, ascii_color_t mode,
@@ -326,8 +326,8 @@ char *ascii_render(const image_t *image, const char *palette,
         for (int x = 0; x < image->w; ++x) {
           uint32_t pixel = frame.packed[x];
           frame.index[x] = rgb_to_16color_dithered(
-              (int)(pixel >> 16), (int)((pixel >> 8) & 255), (int)(pixel & 255),
-              x, y, image->w, image->h, errors);
+              (int)(pixel >> 16U), (int)((pixel >> 8U) & 255U),
+              (int)(pixel & 255U), x, y, image->w, image->h, errors);
         }
       } else
         ops->quantize(frame.packed, frame.index, frame.width,
@@ -459,9 +459,10 @@ void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
         if (cell->glyph != glyph) {
           // Only nearby brightness bins can win the hysteresis test. Searching
           // outward avoids scanning the entire 64-entry palette for every cell.
-          unsigned bin = luma >> 2;
+          unsigned bin = (unsigned int)luma >> 2U;
           int best_delta = (int)luma - ((int)bin * 4 + 2);
-          uint64_t best_error = (uint64_t)(best_delta * best_delta);
+          uint64_t best_error =
+              (uint64_t)((int64_t)best_delta * (int64_t)best_delta);
           uint64_t margin = best_error / 8 + 128;
           for (unsigned distance = 1; distance < 64; ++distance) {
             bool found = false;
@@ -471,7 +472,7 @@ void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
                   frame->table[index] != cell->glyph)
                 continue;
               int delta = (int)luma - (index * 4 + 2);
-              uint64_t error = (uint64_t)(delta * delta);
+              uint64_t error = (uint64_t)((int64_t)delta * (int64_t)delta);
               if (error <= best_error || error - best_error <= margin)
                 glyph = cell->glyph;
               found = true;
@@ -479,7 +480,8 @@ void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
             // Bins farther than this cannot fall within the error margin.
             int nearest_delta = (int)distance * 4 - 3;
             if (found ||
-                (uint64_t)(nearest_delta * nearest_delta) > best_error + margin)
+                (uint64_t)((int64_t)nearest_delta * (int64_t)nearest_delta) >
+                    best_error + margin)
               break;
           }
         }
@@ -491,9 +493,9 @@ void ascii_frame_emit_row(ascii_frame_t *frame, ascii_color_t mode,
       cell->valid = true;
       if (background)
         frame->luma[x] =
-            (uint8_t)((77u * (color >> 16) + 150u * ((color >> 8) & 255) +
-                       29u * (color & 255) + 128u) >>
-                      8);
+            (uint8_t)((77u * (color >> 16U) + 150u * ((color >> 8U) & 255U) +
+                       29u * (color & 255U) + 128u) >>
+                      8U);
     }
     if (!frame->dithered && (mode == ASCII_COLOR_16 || mode == ASCII_COLOR_256))
       ops->quantize(frame->packed, frame->index, frame->width,
@@ -586,9 +588,9 @@ void ascii_frame_emit_halfrow(ascii_frame_t *frame, ascii_color_t mode,
       for (size_t half = 0; half < (has_bottom ? 2u : 1u); ++half) {
         uint32_t color = *pixels[half];
         uint8_t luma =
-            (uint8_t)((76u * (color >> 16) + 150u * ((color >> 8) & 255) +
-                       29u * (color & 255)) >>
-                      8);
+            (uint8_t)((76u * (color >> 16U) + 150u * ((color >> 8U) & 255U) +
+                       29u * (color & 255U)) >>
+                      8U);
         uint8_t samples[16];
         memset(samples, luma, sizeof(samples));
         ascii_temporal_cell_t *cell =
@@ -667,9 +669,9 @@ static uint32_t glyph_key(int index) {
   if (index < GLYPH_ASCII_COUNT)
     return (uint32_t)(index + 32);
   uint32_t cp = 0x2580u + (uint32_t)(index - GLYPH_ASCII_COUNT);
-  const uint8_t bytes[4] = {(uint8_t)(0xe0u | (cp >> 12)),
-                            (uint8_t)(0x80u | ((cp >> 6) & 63)),
-                            (uint8_t)(0x80u | (cp & 63)), 0};
+  const uint8_t bytes[4] = {(uint8_t)(0xe0u | (cp >> 12U)),
+                            (uint8_t)(0x80u | ((cp >> 6U) & 63U)),
+                            (uint8_t)(0x80u | (cp & 63U)), 0};
   uint32_t key = 0;
   memcpy(&key, bytes, sizeof(key));
   return key;
@@ -721,7 +723,7 @@ static uint32_t glyph_foreground(const glyph_candidate_t *glyph,
     for (int c = 0; c < 3; ++c)
       channels[c] = (channels[c] * target + peak / 2) / peak;
   }
-  return (channels[0] << 16) | (channels[1] << 8) | channels[2];
+  return (channels[0] << 16U) | (channels[1] << 8U) | channels[2];
 }
 
 char *ascii_render_glyph_match(const image_t *image, ascii_color_t mode,
@@ -763,6 +765,11 @@ char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t mode,
     for (const uint8_t *p = (const uint8_t *)palette; *p;) {
       size_t length = 1;
       int index = glyph_palette_index(p, &length);
+      if (index < 0 || index >= GLYPH_COUNT) {
+        SET_ERRNO(ERROR_INVALID_PARAM,
+                  "Glyph palette contains an unsupported character");
+        return NULL;
+      }
       if (!allowed[index]) {
         allowed[index] = true;
         candidates[candidate_count++] = index;
@@ -824,7 +831,9 @@ char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t mode,
           int red = (a.r + b.r + c.r + d.r) / 4;
           int green = (a.g + b.g + c.g + d.g) / 4;
           int blue = (a.b + b.b + c.b + d.b) / 4;
-          uint8_t luma = (uint8_t)((77 * red + 150 * green + 29 * blue) >> 8);
+          uint8_t luma =
+              (uint8_t)((unsigned int)(77 * red + 150 * green + 29 * blue) >>
+                        8U);
           patch[i] = (uint8_t)(luma + (luma * (255 - luma) + 256) / 512);
           samples[0][i] = (int16_t)red;
           samples[1][i] = (int16_t)green;
@@ -889,8 +898,8 @@ char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t mode,
         }
       }
       uint32_t rgb = glyph_foreground(&glyphs[best], samples, sums);
-      uint32_t bg_rgb = ((uint32_t)(sums[0] / 128) << 16) |
-                        ((uint32_t)(sums[1] / 128) << 8) |
+      uint32_t bg_rgb = ((uint32_t)(sums[0] / 128) << 16U) |
+                        ((uint32_t)(sums[1] / 128) << 8U) |
                         (uint32_t)(sums[2] / 128);
       uint32_t selected = glyphs[best].key;
       if (previous) {
@@ -935,9 +944,10 @@ char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t mode,
       frame.glyph[x] = selected;
       frame.packed[x] = rgb;
       frame.index[x] = bg_rgb;
-      frame.luma[x] = (uint8_t)((77 * ((rgb >> 16) & 255) +
-                                 150 * ((rgb >> 8) & 255) + 29 * (rgb & 255)) >>
-                                8);
+      frame.luma[x] =
+          (uint8_t)((77U * ((rgb >> 16U) & 255U) + 150U * ((rgb >> 8U) & 255U) +
+                     29U * (rgb & 255U)) >>
+                    8U);
     }
     if (background && mode != ASCII_COLOR_NONE) {
       if (mode == ASCII_COLOR_TRUE) {

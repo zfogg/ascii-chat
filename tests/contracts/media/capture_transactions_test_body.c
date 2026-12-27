@@ -13,6 +13,27 @@ static bool fail_source, source_sets_error, fail_video, fail_camera,
     camera_available, has_audio;
 static int stop_failure_at, start_failure_at, stop_calls, start_calls;
 static unsigned source_destroys, loader_starts, join_failures;
+static unsigned mutex_calls, mutex_failure_at, seek_calls;
+static bool fail_context_allocation, fail_tracker_allocation, fail_loader_start;
+static asciichat_error_t seek_result;
+static void *transaction_malloc(size_t size) {
+  return fail_tracker_allocation ? NULL : SAFE_MALLOC(size, void *);
+}
+static void *transaction_calloc(size_t count, size_t size) {
+  return fail_context_allocation ? NULL : SAFE_CALLOC(count, size, void *);
+}
+static int transaction_mutex(mutex_t *mutex, const char *name) {
+  ++mutex_calls;
+  return mutex_calls == mutex_failure_at ? ERROR_THREAD
+                                         : mutex_init(mutex, name);
+}
+static asciichat_error_t transaction_seek(media_source_t *source,
+                                          double position) {
+  REQUIRE((source) != NULL);
+  REQUIRE(asciichat_test_approx(position, 0.5));
+  ++seek_calls;
+  return seek_result;
+}
 static media_source_t *camera_source;
 static void *(*loader_worker)(void *);
 static void *loader_arg;
@@ -80,6 +101,8 @@ static int transaction_thread_create(platform_thread_t *thread,
   (void)thread;
   (void)name;
   ++loader_starts;
+  if (fail_loader_start)
+    return -1;
   loader_worker = worker;
   loader_arg = arg;
   return 0;
@@ -93,28 +116,24 @@ static int transaction_thread_join(platform_thread_t *thread, void **result) {
   }
   return 0;
 }
-#define media_source_create transaction_source_create
-#define media_source_create_interruptible                                      \
-  transaction_source_create_interruptible
-#define media_source_destroy transaction_source_destroy
-#define media_source_start_video transaction_video_start
-#define media_source_has_audio transaction_has_audio
-#define media_source_read_audio transaction_audio_read
-#define audio_stop_duplex transaction_audio_stop
-#define audio_start_duplex transaction_audio_start
-#define platform_thread_create transaction_thread_create
-#define thread_join transaction_thread_join
 #include "../../../src/common/session/capture.c"
-#undef media_source_create
-#undef media_source_create_interruptible
-#undef media_source_destroy
-#undef media_source_start_video
-#undef media_source_has_audio
-#undef media_source_read_audio
-#undef audio_stop_duplex
-#undef audio_start_duplex
-#undef platform_thread_create
-#undef thread_join
+
+static const capture_ops_t fake_capture_ops = {
+    .malloc_fn = transaction_malloc,
+    .calloc_fn = transaction_calloc,
+    .mutex_init = transaction_mutex,
+    .source_create = transaction_source_create,
+    .source_create_interruptible = transaction_source_create_interruptible,
+    .source_destroy = transaction_source_destroy,
+    .source_start_video = transaction_video_start,
+    .source_has_audio = transaction_has_audio,
+    .source_read_audio = transaction_audio_read,
+    .source_seek = transaction_seek,
+    .audio_stop_duplex = transaction_audio_stop,
+    .audio_start_duplex = transaction_audio_start,
+    .thread_create = transaction_thread_create,
+    .thread_join = transaction_thread_join,
+};
 
 static char first_path[PLATFORM_MAX_PATH_LENGTH],
     second_path[PLATFORM_MAX_PATH_LENGTH];
@@ -137,6 +156,7 @@ static void transaction_file(char *path, rgb_pixel_t color) {
   REQUIRE((fclose(file)) == (0));
 }
 void media_capture_transactions_test_transaction_setup(void) {
+  g_capture_ops = &fake_capture_ops;
   log_init(NULL, LOG_DEV, false, false);
   log_set_terminal_output(false);
   errno_suppress(true);
@@ -153,8 +173,12 @@ void media_capture_transactions_test_transaction_setup(void) {
   transaction_file(second_path, (rgb_pixel_t){0, 0, 255});
 }
 void media_capture_transactions_test_transaction_teardown(void) {
+  g_capture_ops = &g_default_capture_ops;
   stop_failure_at = start_failure_at = 0;
   join_failures = 0;
+  mutex_calls = mutex_failure_at = seek_calls = 0;
+  fail_context_allocation = fail_tracker_allocation = fail_loader_start = false;
+  seek_result = ASCIICHAT_OK;
   if (current) {
     session_capture_set_audio_context(current, NULL);
     session_capture_destroy(current);
@@ -386,4 +410,84 @@ void capture_transactions_test_file_audio_selection_and_bounded_reads_use_the_se
     REQUIRE(asciichat_test_approx(samples[i], 0.25f));
   REQUIRE((session_capture_read_audio(current, NULL, 32)) == (0));
   REQUIRE((session_capture_read_audio(current, samples, 0)) == (0));
+}
+
+void capture_transactions_test_partial_lock_and_tracker_failures_release_resources_and_allow_fresh_initialization(
+    void) {
+  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE,
+                                     .path = first_path};
+  fail_context_allocation = true;
+  REQUIRE((session_capture_create(&config)) == NULL);
+  REQUIRE((mutex_calls) == (0));
+  fail_context_allocation = false;
+  for (unsigned stage = 1; stage <= 2; ++stage) {
+    mutex_calls = 0;
+    mutex_failure_at = stage;
+    REQUIRE((session_capture_create(&config)) == NULL);
+    REQUIRE((mutex_calls) == (stage));
+    REQUIRE((source_destroys) == (0));
+  }
+  mutex_failure_at = 0;
+  fail_tracker_allocation = true;
+  REQUIRE((session_capture_create(&config)) == NULL);
+  REQUIRE((source_destroys) == (1));
+  fail_tracker_allocation = false;
+  current = session_capture_create(&config);
+  REQUIRE((current) != NULL);
+  REQUIRE(session_capture_is_valid(current));
+}
+
+void capture_transactions_test_initial_seek_is_best_effort_and_success_resets_frame_timing(
+    void) {
+  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE,
+                                     .path = first_path,
+                                     .initial_seek_timestamp = 0.5};
+  seek_result = ERROR_MEDIA_SEEK;
+  current = session_capture_create(&config);
+  REQUIRE((current) != NULL);
+  REQUIRE((seek_calls) == (1));
+  session_capture_destroy(current);
+  current = NULL;
+  CLEAR_ERRNO_ALL();
+  seek_result = ASCIICHAT_OK;
+  current = session_capture_create(&config);
+  REQUIRE((current) != NULL);
+  REQUIRE((seek_calls) == (2));
+  REQUIRE((current->frame_count) == (0));
+  REQUIRE((current->start_time_ns) > (0));
+}
+
+void capture_transactions_test_failed_loader_start_leaves_current_media_usable_and_later_open_can_retry(
+    void) {
+  open_first();
+  media_source_t *previous = current->source;
+  uint64_t epoch = session_capture_source_epoch(current);
+  fail_loader_start = true;
+  REQUIRE((session_capture_open_media(current, second_path)) == (ERROR_THREAD));
+  REQUIRE((current->source) == (previous));
+  REQUIRE(!(current->loader_created));
+  REQUIRE((session_capture_source_epoch(current)) == (epoch));
+  fail_loader_start = false;
+  CLEAR_ERRNO_ALL();
+  pending_replacement();
+  capture_commit_media(current);
+  REQUIRE((current->source) != (previous));
+  REQUIRE((session_capture_source_epoch(current)) == (epoch + 1));
+}
+
+void capture_transactions_test_failed_loader_join_retains_capture_for_a_later_cleanup_attempt(
+    void) {
+  open_first();
+  pending_replacement();
+  unsigned before = source_destroys;
+  join_failures = 1;
+  session_capture_destroy(current);
+  REQUIRE((source_destroys) == (before));
+  REQUIRE(current->loader_created);
+  REQUIRE((current->source) != NULL);
+  REQUIRE((current->loaded_source) != NULL);
+  REQUIRE(atomic_load_bool(&current->load_cancel));
+  session_capture_destroy(current);
+  current = NULL;
+  REQUIRE((source_destroys) == (before + 2));
 }

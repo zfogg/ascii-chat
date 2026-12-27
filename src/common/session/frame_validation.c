@@ -96,10 +96,10 @@ validate_contract(const char *text, size_t length, uint32_t width,
     unsigned char c = (unsigned char)text[i];
     if (c == 0x1b) {
       size_t start = i;
-      if (length - i < 3 || text[++i] != '[')
+      if (length - i < 3 || text[i + 1] != '[')
         return SET_ERRNO(ERROR_INVALID_FRAME,
                          "Unsupported frame escape at byte %zu", start);
-      ++i;
+      i += 2;
       uint32_t params[FRAME_SGR_PARAMETER_CAPACITY] = {0};
       size_t count = 1;
       while (i < length &&
@@ -145,8 +145,12 @@ validate_contract(const char *text, size_t length, uint32_t width,
                        start);
     }
     if (c == '\r' || c == '\n') {
-      if (c == '\r' && (i + 1 == length || text[++i] != '\n'))
-        return SET_ERRNO(ERROR_INVALID_FRAME, "Bare carriage return in frame");
+      if (c == '\r') {
+        if (i + 1 == length || text[i + 1] != '\n')
+          return SET_ERRNO(ERROR_INVALID_FRAME,
+                           "Bare carriage return in frame");
+        ++i;
+      }
       if (ended_row || col != width || row >= height)
         return SET_ERRNO(ERROR_INVALID_FRAME,
                          "Frame row %u has %u cells, expected %u", row + 1, col,

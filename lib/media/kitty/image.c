@@ -59,10 +59,10 @@ asciichat_error_t kitty_image_write(FILE *stream, const uint8_t *rgba,
                 rgba[(index / row_bytes) * (size_t)pitch + index % row_bytes]
             << (16 - 8 * j);
       }
-      packet[used++] = alphabet[(triple >> 18) & 63];
-      packet[used++] = alphabet[(triple >> 12) & 63];
-      packet[used++] = available > 1 ? alphabet[(triple >> 6) & 63] : '=';
-      packet[used++] = available > 2 ? alphabet[triple & 63] : '=';
+      packet[used++] = alphabet[(triple >> 18U) & 63U];
+      packet[used++] = alphabet[(triple >> 12U) & 63U];
+      packet[used++] = available > 1 ? alphabet[(triple >> 6U) & 63U] : '=';
+      packet[used++] = available > 2 ? alphabet[triple & 63U] : '=';
     }
     packet[used++] = '\033';
     packet[used++] = '\\';

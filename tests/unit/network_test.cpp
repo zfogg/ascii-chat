@@ -51,9 +51,8 @@ int parse_size_message(const char *message, unsigned short *width,
   return -1;
 }
 
-static int create_test_socket(void) {
-  return static_cast<int>(
-      socket_create("network-test", AF_INET, SOCK_STREAM, 0));
+static socket_t create_test_socket(void) {
+  return socket_create("network-test", AF_INET, SOCK_STREAM, 0);
 }
 
 // =============================================================================
@@ -189,37 +188,37 @@ TEST_CASE("network/invalid_socket_operations", "[network] [unit]") {
 // =============================================================================
 
 TEST_CASE("network/set_socket_timeout_valid", "[network] [unit]") {
-  int sockfd = create_test_socket();
-  REQUIRE((sockfd) >= (0));
+  socket_t sockfd = create_test_socket();
+  REQUIRE((sockfd) != (INVALID_SOCKET_VALUE));
 
   int result = set_socket_timeout(sockfd, 1ULL * NS_PER_SEC_INT);
   REQUIRE((result) == (0));
 
-  close(sockfd);
+  socket_close(sockfd);
 }
 
 // Replaced by parameterized test: invalid_socket_operations
 
 TEST_CASE("network/set_socket_keepalive_valid", "[network] [unit]") {
-  int sockfd = create_test_socket();
-  REQUIRE((sockfd) >= (0));
+  socket_t sockfd = create_test_socket();
+  REQUIRE((sockfd) != (INVALID_SOCKET_VALUE));
 
   int result = set_socket_keepalive(sockfd);
   REQUIRE((result) == (0));
 
-  close(sockfd);
+  socket_close(sockfd);
 }
 
 // Replaced by parameterized test: invalid_socket_operations
 
 TEST_CASE("network/set_socket_nonblocking_valid", "[network] [unit]") {
-  int sockfd = create_test_socket();
-  REQUIRE((sockfd) >= (0));
+  socket_t sockfd = create_test_socket();
+  REQUIRE((sockfd) != (INVALID_SOCKET_VALUE));
 
   int result = set_socket_nonblocking(sockfd);
   REQUIRE((result) == (0));
 
-  close(sockfd);
+  socket_close(sockfd);
 }
 
 // Replaced by parameterized test: invalid_socket_operations

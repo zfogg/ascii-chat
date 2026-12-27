@@ -2,14 +2,7 @@ import { chromium } from "@playwright/test";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash, X509Certificate } from "node:crypto";
 import { createSocket } from "node:dgram";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-} from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer as createTcp } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -162,9 +155,9 @@ const participants = [];
 try {
   const deadline = Date.now() + 20000;
   while (
-    !logs.includes("Server accepting connections") &&
-    server.exitCode === null &&
-    Date.now() < deadline
+    !logs.includes("Server accepting connections")
+    && server.exitCode === null
+    && Date.now() < deadline
   ) {
     await new Promise((r) => setTimeout(r, 50));
   }
@@ -242,8 +235,8 @@ try {
   for (const { logFile } of participants) {
     const clientLog = readFileSync(logFile, "utf8");
     if (
-      !clientLog.includes("using native QUIC") ||
-      !clientLog.includes("Server identity key verified against --server-key")
+      !clientLog.includes("using native QUIC")
+      || !clientLog.includes("Server identity key verified against --server-key")
     ) {
       throw new Error("native participant did not use authenticated QUIC");
     }
@@ -270,9 +263,7 @@ try {
       try {
         await Promise.race([
           wt.ready,
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("timeout")), 8000),
-          ),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000)),
         ]);
         wt.close();
         return false;
@@ -297,9 +288,7 @@ try {
       try {
         await Promise.race([
           wt.ready,
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("timeout")), 8000),
-          ),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000)),
         ]);
         wt.close();
         return false;
@@ -321,9 +310,7 @@ try {
       try {
         await Promise.race([
           wt.ready,
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("timeout")), 8000),
-          ),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000)),
         ]);
         wt.close();
         return false;
@@ -350,8 +337,7 @@ try {
           });
         }
       };
-      const { WebTransportClientSession } =
-        await import("/src/network/WebTransportClientSession.ts");
+      const { WebTransportClientSession } = await import("/src/network/WebTransportClientSession.ts");
       const {
         buildCapabilitiesPacket,
         buildStreamStartPacket,
@@ -391,18 +377,16 @@ try {
         await session.connect();
         await Promise.race([
           ready,
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("handshake timeout")), 15000),
-          ),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("handshake timeout")), 15000)),
         ]);
         session.sendPacket(5000, buildCapabilitiesPacket(40, 12));
         session.sendPacket(5005, buildStreamStartPacket(false));
         session.sendPacket(5001, new Uint8Array());
         const until = Date.now() + 8000;
         while (
-          !packets.includes(5002) &&
-          !states.includes(4) &&
-          Date.now() < until
+          !packets.includes(5002)
+          && !states.includes(4)
+          && Date.now() < until
         ) {
           await new Promise((r) => setTimeout(r, 25));
         }
@@ -425,12 +409,12 @@ try {
         const mediaUntil = Date.now() + (rekeyTest ? 100000 : 1500);
         const epochs = [session.getCryptoEpoch()];
         while (
-          Date.now() < mediaUntil &&
-          (!rekeyTest ||
-            session.getCryptoEpoch() < 2 ||
-            !byEpoch[2]?.audio ||
-            !byEpoch[2]?.visual ||
-            !byEpoch[2]?.pong)
+          Date.now() < mediaUntil
+          && (!rekeyTest
+            || session.getCryptoEpoch() < 2
+            || !byEpoch[2]?.audio
+            || !byEpoch[2]?.visual
+            || !byEpoch[2]?.pong)
         ) {
           if (states.includes(4)) {
             throw new Error("Disconnected during live rekey");
@@ -445,12 +429,12 @@ try {
           throw new Error(`Two live rotations did not complete: ${epochs}`);
         }
         if (
-          rekeyTest &&
-          [0, 1, 2].some(
+          rekeyTest
+          && [0, 1, 2].some(
             (epoch) =>
-              !byEpoch[epoch]?.audio ||
-              !byEpoch[epoch]?.visual ||
-              !byEpoch[epoch]?.pong,
+              !byEpoch[epoch]?.audio
+              || !byEpoch[epoch]?.visual
+              || !byEpoch[epoch]?.pong,
           )
         ) {
           throw new Error(
@@ -482,8 +466,8 @@ try {
     throw new Error("native participant left while browser was connected");
   }
   if (
-    rekeyTest &&
-    participants.some(
+    rekeyTest
+    && participants.some(
       ({ logFile }) =>
         !readFileSync(logFile, "utf8").includes(
           "Rekey committed successfully (rekey #2,",
@@ -506,8 +490,8 @@ try {
       ].map((match) => match[1]),
     );
     if (
-      [...nativeIngress].every((id) => laterIngress.has(id)) &&
-      participants.every((p, i) => p.outputBytes > outputBefore[i])
+      [...nativeIngress].every((id) => laterIngress.has(id))
+      && participants.every((p, i) => p.outputBytes > outputBefore[i])
     ) {
       break;
     }
@@ -524,8 +508,8 @@ try {
     ].map((match) => match[1]),
   );
   if (
-    ![...nativeIngress].every((id) => laterIngress.has(id)) ||
-    !participants.every((p, i) => p.outputBytes > outputBefore[i])
+    ![...nativeIngress].every((id) => laterIngress.has(id))
+    || !participants.every((p, i) => p.outputBytes > outputBefore[i])
   ) {
     throw new Error(
       "native call did not continue exchanging media after browser left",
@@ -544,8 +528,8 @@ try {
   }
   const closeDeadline = Date.now() + 8000;
   while (
-    !logs.includes(`Removing client ${browserClient} - marking inactive`) &&
-    Date.now() < closeDeadline
+    !logs.includes(`Removing client ${browserClient} - marking inactive`)
+    && Date.now() < closeDeadline
   ) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
@@ -566,28 +550,25 @@ try {
         mode,
       }) => {
         const Original = globalThis.WebTransport;
-        globalThis.WebTransport =
-          mode !== "blocked"
-            ? undefined
-            : class extends Original {
-                constructor(url, options) {
-                  super(url, {
-                    ...options,
-                    serverCertificateHashes: [
-                      { algorithm: "sha-256", value: new Uint8Array(hash) },
-                    ],
-                  });
-                }
-              };
-        const { WebTransportFallbackSession } =
-          await import("/src/network/WebTransportFallbackSession.ts");
+        globalThis.WebTransport = mode !== "blocked"
+          ? undefined
+          : class extends Original {
+            constructor(url, options) {
+              super(url, {
+                ...options,
+                serverCertificateHashes: [
+                  { algorithm: "sha-256", value: new Uint8Array(hash) },
+                ],
+              });
+            }
+          };
+        const { WebTransportFallbackSession } = await import("/src/network/WebTransportFallbackSession.ts");
         const session = new WebTransportFallbackSession(
           {
             serverUrl: `https://127.0.0.1:${mode === "blocked" ? blockedPort : udpPort}/acip`,
             cryptoOptions: {
               password: "test-password",
-              expectedServerPublicKeyText:
-                mode === "wrong-key" ? wrongPublicKey : serverPublicKey,
+              expectedServerPublicKeyText: mode === "wrong-key" ? wrongPublicKey : serverPublicKey,
             },
           },
           `wss://127.0.0.1:${wsPort}`,
@@ -614,11 +595,10 @@ try {
               setTimeout(
                 () => reject(new Error("fallback handshake timeout")),
                 15000,
-              ),
+              )
             ),
           ]);
-          const { buildCapabilitiesPacket, buildStreamStartPacket } =
-            await import("/src/network/packetBuilders.ts");
+          const { buildCapabilitiesPacket, buildStreamStartPacket } = await import("/src/network/packetBuilders.ts");
           session.sendPacket(5000, buildCapabilitiesPacket(40, 12));
           session.sendPacket(5005, buildStreamStartPacket(false));
           session.sendPacket(5001, new Uint8Array());
@@ -667,9 +647,7 @@ try {
     "SERVER ERRORS",
     logs
       .split("\n")
-      .filter((line) =>
-        /ERROR|WARN|disconnect|handshake|Invalid|invalid/i.test(line),
-      )
+      .filter((line) => /ERROR|WARN|disconnect|handshake|Invalid|invalid/i.test(line))
       .slice(-80)
       .join("\n"),
   );

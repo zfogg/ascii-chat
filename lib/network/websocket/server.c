@@ -291,7 +291,8 @@ static void websocket_close_connection(struct lws *wsi,
   // Try to extract close code from 'in' parameter if available
   uint16_t close_code = 0;
   if (in && len >= 2) {
-    close_code = (uint16_t)((uint8_t *)in)[0] << 8 | ((uint8_t *)in)[1];
+    close_code = (uint16_t)(((unsigned int)((uint8_t *)in)[0] << 8U) |
+                            (unsigned int)((uint8_t *)in)[1]);
     log_debug("[LWS_CALLBACK_CLOSED] Close frame received with code=%u "
               "(1000=normal, 1001=going away, 1006=abnormal, "
               "1009=message too big)",

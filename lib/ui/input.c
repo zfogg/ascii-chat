@@ -18,7 +18,7 @@ asciichat_error_t ui_input_render(frame_buffer_t *buffer, int row, int col,
                                   size_t cursor, bool preserve_quotes) {
   if (!buffer || !text || row < 1 || col < 1 || width < 5 || height < 1 ||
       cursor > strlen(text) || !utf8_is_valid(text) ||
-      (cursor && ((unsigned char)text[cursor] & 0xc0) == 0x80))
+      (cursor && ((unsigned char)text[cursor] & 0xc0u) == 0x80u))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid input field text, cursor or geometry");
   int lines = 1;
@@ -94,7 +94,7 @@ void ui_input_edit_key(char *buffer, size_t capacity, size_t *length,
   if (!buffer || !capacity || !length || !position || *length >= capacity ||
       *position > *length || strnlen(buffer, capacity) != *length ||
       !utf8_is_valid(buffer) ||
-      (*position && ((unsigned char)buffer[*position] & 0xc0) == 0x80)) {
+      (*position && ((unsigned char)buffer[*position] & 0xc0u) == 0x80u)) {
     SET_ERRNO(ERROR_INVALID_PARAM,
               "Invalid line editor storage, UTF-8 or cursor");
     return;
@@ -114,7 +114,7 @@ asciichat_error_t ui_input_insert(char *buffer, size_t capacity, size_t *length,
   if (!buffer || !length || !cursor || !text || *length >= capacity ||
       *cursor > *length || strnlen(buffer, capacity) != *length ||
       !utf8_is_valid(text) || !utf8_is_valid(buffer) ||
-      (*cursor && ((unsigned char)buffer[*cursor] & 0xc0) == 0x80))
+      (*cursor && ((unsigned char)buffer[*cursor] & 0xc0u) == 0x80u))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid input insertion storage, text or cursor");
   size_t bytes = strlen(text);
@@ -122,6 +122,8 @@ asciichat_error_t ui_input_insert(char *buffer, size_t capacity, size_t *length,
     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
                      "Input insertion exceeds field capacity");
   memmove(buffer + *cursor + bytes, buffer + *cursor, *length - *cursor + 1);
+  // Tail and NUL already shifted by memmove.
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result)
   memcpy(buffer + *cursor, text, bytes);
   *cursor += bytes;
   *length += bytes;

@@ -13,6 +13,25 @@ from ascii_chat_tests.render import ensure_can_render as make_render_assertion
 
 def pytest_addoption(parser):
     parser.addoption(
+        "--help-screenshot-mode",
+        action="append",
+        choices=(
+            "global",
+            "server",
+            "client",
+            "mirror",
+            "discovery-service",
+            "api-server",
+            "mcp-server",
+        ),
+        help="Help page to capture (repeatable; defaults to global help)",
+    )
+    parser.addoption(
+        "--help-screenshot-dir",
+        type=Path,
+        help="Directory for help screenshots (defaults to pytest's artifact directory)",
+    )
+    parser.addoption(
         "--ascii-chat-binary",
         "--binary",
         dest="ascii_chat_binary",

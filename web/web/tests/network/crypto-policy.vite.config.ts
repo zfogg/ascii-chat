@@ -1,9 +1,10 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite-plus";
+import { defaultClientConditions, defineConfig } from "vite-plus";
 
 // Keep dependency discovery and hot reload from navigating live handshake tests.
 export default defineConfig({
   resolve: {
+    conditions: ["ascii-chat-source", ...defaultClientConditions],
     alias: {
       "@ascii-chat/shared": fileURLToPath(
         new URL("../../../packages/shared/src", import.meta.url),

@@ -43,6 +43,8 @@ add_library(cxx-probe OBJECT probe.cpp)
 ''')
             environment = os.environ.copy()
             environment.pop("CCACHE_DISABLE", None)
+            environment.pop("CMAKE_C_COMPILER_LAUNCHER", None)
+            environment.pop("CMAKE_CXX_COMPILER_LAUNCHER", None)
             environment.update(
                 CCACHE_DIR=str(source / "cache"),
                 CCACHE_STATSLOG=str(source / "stats.log"),

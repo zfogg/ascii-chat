@@ -46,6 +46,7 @@ set(WHITELISTED_PATHS
     "llvm-project/libcxxabi/"
     "llvm-project/libcxx/"
     "llvm-project/libunwind/"
+    "/llvm-project/clang"
     # User home paths from static library __FILE__ macros (llvm, libc++,
     # libunwind)
     # These come from system /usr/local/lib/ paths and are expected in release

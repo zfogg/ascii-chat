@@ -347,7 +347,7 @@ TEST_CASE("crypto_https_keys/parse_ssh_keys_only_newlines",
 // GPG Key Parsing Tests
 // =============================================================================
 
-TEST_CASE("crypto_https_keys/parse_gpg_keys_valid",
+TEST_CASE("crypto_https_keys/parse_gpg_keys_rejects_expired_certificate",
           "[crypto_https_keys] [unit]") {
   // Use the real expired test key fixture
   const char *response =
@@ -371,19 +371,9 @@ TEST_CASE("crypto_https_keys/parse_gpg_keys_valid",
   asciichat_error_t result = parse_gpg_keys_from_response(
       response, strlen(response), &keys, &num_keys, 10);
 
-  REQUIRE((result) == (ASCIICHAT_OK));
-  REQUIRE((num_keys) == (1));
-  REQUIRE((keys) != nullptr);
-  // The function returns "gpg:FINGERPRINT" format, not the armored text
-  REQUIRE((keys[0]) != nullptr);
-  REQUIRE(strncmp(keys[0], "gpg:", 4) == 0);
-  REQUIRE(strlen(keys[0]) > 4);
-
-  // Cleanup
-  for (size_t i = 0; i < num_keys; i++) {
-    SAFE_FREE(keys[i]);
-  }
-  SAFE_FREE(keys);
+  REQUIRE(result == ERROR_CRYPTO_KEY);
+  CHECK(num_keys == 0);
+  CHECK(keys == nullptr);
 }
 
 TEST_CASE("crypto_https_keys/parse_gpg_keys_null_response",

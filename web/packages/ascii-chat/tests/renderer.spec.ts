@@ -1,6 +1,8 @@
 /// <reference types="node" />
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 test("renderer WASM does not embed oversized zero-filled buffers", () => {
   const wasm = readFileSync("dist/renderer.wasm");
@@ -54,13 +56,14 @@ test("native audio visualizations honor palettes and color modes", async ({ page
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
-    const { createRenderer, ColorMode, RenderMode } = await import(url);
+    const { createRenderer, ColorMode, paletteTypes, RenderMode, TextRenderer } = await import(url);
     const renderer = await createRenderer();
     try {
       renderer.configure({
         waveform: true,
-        palette_type: 6,
+        palette_type: paletteTypes.custom,
         palette_custom: "▓",
+        renderer: TextRenderer.Glyph,
       });
       renderer.submitAudio(
         Float32Array.from({ length: 8192 }, (_, i) => Math.sin(i * 0.1)),
@@ -81,12 +84,19 @@ test("native audio visualizations honor palettes and color modes", async ({ page
         render_mode: RenderMode.Background,
       });
       frames["background"] = renderer.renderAudio(40, 20);
+      renderer.configure({
+        fft: true,
+        color_mode: ColorMode.None,
+        render_mode: RenderMode.Foreground,
+      });
+      frames["fft"] = renderer.renderAudio(40, 20);
       return frames;
     } finally {
       renderer.dispose();
     }
   });
   expect(result.None).toContain("▓");
+  expect(result.fft).toContain("▓");
   expect(result.None).not.toContain("\x1b[");
   expect(result.Ansi16).toMatch(/\[(3|9)\d+m/);
   expect(result.Ansi256).toContain("\x1b[38;5;");
@@ -387,22 +397,16 @@ test("shared rendering constants match the native definitions", async ({ page })
     ),
     "utf8",
   );
-  const palette = readFileSync(
-    new URL(
-      "../../../../include/ascii-chat/video/ascii/palette.h",
-      import.meta.url,
-    ),
-    "utf8",
+  const artifacts = resolve(
+    fileURLToPath(new URL("../../../../", import.meta.url)),
+    process.env.ASCII_CHAT_WASM_ARTIFACT_DIR ?? "build/web",
   );
-  const options = readFileSync(
-    new URL(
-      "../../../../lib/options/options.h",
-      import.meta.url,
-    ),
+  const palette = readFileSync(
+    resolve(artifacts, "raplace/generated/ascii-chat/options/value.h"),
     "utf8",
   );
   const render = readFileSync(
-    new URL("../../../../include/ascii-chat/video/ascii/render/render.h", import.meta.url),
+    new URL("../../../../include/ascii-chat/video/ascii/render/types.h", import.meta.url),
     "utf8",
   );
   await page.goto("/");
@@ -460,19 +464,16 @@ test("shared rendering constants match the native definitions", async ({ page })
       nativeNumber(render, "ASCII_RENDERER_" + key.toUpperCase()),
     );
   }
-  const paletteLimit = options.match(
+  const paletteLimit = palette.match(
     /#define\s+OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE\s+(\d+)/,
   );
   if (!paletteLimit) throw new Error("Missing native palette buffer size");
   expect(values.MAX_CUSTOM_PALETTE_BYTES).toBe(Number(paletteLimit[1]) - 1);
   for (const [key, value] of Object.entries(values.defaultPalettes)) {
-    const match = palette.match(
-      new RegExp(
-        "#define PALETTE_CHARS_" + key.toUpperCase() + "\\s+\"([^\"]*)\"",
-      ),
-    );
-    if (!match) throw new Error("Missing native palette " + key);
-    expect(value).toBe(match[1]);
+    const prefix = "#define ASCIICHAT_PALETTE_CHARS_" + key.toUpperCase() + " ";
+    const definition = palette.split("\n").find((line) => line.startsWith(prefix));
+    if (!definition) throw new Error("Missing native palette " + key);
+    expect(value).toBe(JSON.parse(definition.slice(prefix.length)));
   }
 });
 
@@ -480,16 +481,16 @@ test("palette length matches the native UTF-8 limit", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
-    const { createRenderer } = await import(url);
+    const { createRenderer, MAX_CUSTOM_PALETTE_BYTES: limit } = await import(url);
     const renderer = await createRenderer();
     try {
-      renderer.options.palette("custom", "x".repeat(255));
+      renderer.options.palette("custom", "x".repeat(limit));
       const saved = renderer.options.read();
       const errors = [];
       for (const palette of [
-        "x".repeat(256),
-        "🌈".repeat(64),
-        "x".repeat(1025),
+        "x".repeat(limit + 1),
+        "🌈".repeat(Math.floor(limit / 4) + 1),
+        "x".repeat(limit + 770),
       ]) {
         try {
           renderer.options.palette("custom", palette);
@@ -498,12 +499,12 @@ test("palette length matches the native UTF-8 limit", async ({ page }) => {
           errors.push(String(error));
         }
       }
-      return { saved, after: renderer.options.read(), errors };
+      return { limit, saved, after: renderer.options.read(), errors };
     } finally {
       renderer.dispose();
     }
   });
-  expect(result.saved.values.palette_custom).toHaveLength(255);
+  expect(result.saved.values.palette_custom).toHaveLength(result.limit);
   expect(result.after).toEqual(result.saved);
   expect(
     result.errors.every((error: string) => error.includes("Custom palette")),

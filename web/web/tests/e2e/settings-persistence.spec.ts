@@ -1,21 +1,16 @@
-import {
-  blockExternalRequests,
-  expect,
-  type Page,
-  test,
-} from "./browser-fixture";
+import { blockExternalRequests, expect, type Page, test } from "./browser-fixture";
 
 async function colorControl(page: Page) {
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const button = page.getByRole("button", { name: "Settings", exact: true, includeHidden: true });
+  await expect(button).toHaveAttribute("aria-expanded", /true|false/);
+  if (await button.getAttribute("aria-expanded") === "false") await button.click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
   return page.locator("select").filter({
-    has: page.locator('option[value="truecolor"]'),
+    has: page.locator("option[value=\"truecolor\"]"),
   });
 }
 
-test("render settings survive reload and a copied URL in a fresh context", async ({
-  page,
-  browser,
-}) => {
+test("render settings survive reload and a copied URL in a fresh context", async ({ page, browser }) => {
   await page.goto("/mirror?unrelated=kept");
   const color = await colorControl(page);
   await color.selectOption("none");

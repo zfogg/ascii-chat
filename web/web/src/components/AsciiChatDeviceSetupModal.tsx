@@ -1,5 +1,6 @@
-import { DeviceSetupModal as SharedDeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
-import { useCallback, useRef } from "react";
+import { AsciiChatDeviceSetupModal as SharedAsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
+import { AsciiChatContext } from "ascii-chat/react";
+import { type SetStateAction, useCallback, useContext, useLayoutEffect, useRef } from "react";
 import { cameraExposurePreference } from "../hooks/useCameraExposure";
 import { useUrlState } from "../hooks/useUrlState";
 import { useVideoEncodings } from "../hooks/useVideoEncodings";
@@ -14,16 +15,32 @@ function clearCameraIndex() {
   url.searchParams.delete("videoDeviceIndex");
   window.history.replaceState(window.history.state, "", url);
 }
-export function DeviceSetupModal({
+export function AsciiChatDeviceSetupModal({
   open,
   onClose,
 }: {
   open: boolean;
   onClose: () => void;
 }) {
-  const [preferences, setPreferences] = useUrlState(
+  const context = useContext(AsciiChatContext);
+  const [urlPreferences, setUrlPreferences] = useUrlState(
     "mediaDevices",
     getStoredMediaDevicePreferences,
+  );
+  const preferences = context?.devicePreferences ?? urlPreferences;
+  const setDevicePreferences = context?.setDevicePreferences;
+  const preferencesRef = useRef(preferences);
+  useLayoutEffect(() => {
+    preferencesRef.current = preferences;
+  }, [preferences]);
+  const setPreferences = useCallback(
+    (action: SetStateAction<typeof preferences>) => {
+      const next = typeof action === "function" ? action(preferencesRef.current) : action;
+      preferencesRef.current = next;
+      setUrlPreferences(next);
+      setDevicePreferences?.(next);
+    },
+    [setDevicePreferences, setUrlPreferences],
   );
   const committed = useRef(getMediaDevicePreferences());
   const cameraSearch = useRef(window.location.search);
@@ -33,8 +50,7 @@ export function DeviceSetupModal({
     return committed.current;
   }, []);
   const savePreferences = useCallback(
-    (next: typeof preferences) =>
-      saveMediaDevicePreferences(next, committed.current),
+    (next: typeof preferences) => saveMediaDevicePreferences(next, committed.current),
     [],
   );
   const resolveCamera = useCallback(
@@ -44,7 +60,7 @@ export function DeviceSetupModal({
   );
   const videoEncodings = useVideoEncodings();
   return (
-    <SharedDeviceSetupModal
+    <SharedAsciiChatDeviceSetupModal
       open={open}
       onClose={onClose}
       preferences={preferences}

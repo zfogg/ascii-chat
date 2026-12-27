@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "cache": "ASCIICHAT_DEPS_CACHE_DIR",
+  "cache": "DEPENDENCY_CACHE_BUILD_DIR",
   "dependencies": {
     "systemd": {
       "source": "systemd-256.9",
-      "cache": "systemd-256.9",
+      "cache": "systemd",
       "target": "asciichat-systemd",
       "providers": { "musl": "source", "other": "system" },
       "exceptions": ["ios"]
     },
     "recast": {
       "source": "git submodule",
-      "cache": "recast-host-llvm23",
-      "target": "asciichat-recast-native",
+      "cache": "host-tools/recast",
+      "target": "recast-native",
       "role": "host-tool"
     },
     "openssl": {
@@ -25,11 +25,11 @@
     "libplatform": { "source": "git submodule", "cache": "libplatform", "target": "asciichat-libplatform" },
     "libflags": {
       "source": "git submodule",
-      "cache": "libflags-src-${CMAKE_BUILD_TYPE}",
+      "cache": "libflags",
       "target": "asciichat-libflags"
     },
     "gotel": { "source": "git submodule", "cache": "gotel", "target": "asciichat-gotel" },
-    "utf8proc": { "source": "git submodule", "cache": "deps/ascii-chat-deps/utf8proc", "target": "asciichat-utf8proc" },
+    "utf8proc": { "source": "git submodule", "cache": "utf8proc", "target": "asciichat-utf8proc" },
     "zstd": { "source": "zstd-1.5.7", "cache": "zstd", "target": "asciichat-zstd" },
     "libsodium": { "source": "libsodium-1.0.20", "cache": "libsodium", "target": "asciichat-libsodium" },
     "portaudio": {
@@ -44,10 +44,10 @@
     "zlib": { "source": "zlib-1.3.1", "cache": "zlib", "target": "asciichat-zlib" },
     "ngtcp2": { "source": "ngtcp2", "cache": "ngtcp2", "target": "asciichat-ngtcp2" },
     "nghttp3": { "source": "nghttp3", "cache": "nghttp3", "target": "asciichat-nghttp3" },
-    "libdatachannel": { "source": "git submodule", "cache": "libdatachannel", "target": "asciichat-libdatachannel" },
+    "libdatachannel": { "source": "libdatachannel", "cache": "libdatachannel", "target": "asciichat-libdatachannel" },
     "libwebsockets": { "source": "libwebsockets", "cache": "libwebsockets", "target": "asciichat-libwebsockets" },
     "miniupnpc": { "source": "miniupnpc", "cache": "miniupnpc", "target": "asciichat-miniupnpc" },
-    "sqlite3": { "source": "sqlite3", "cache": "sqlite3", "target": "asciichat-sqlite3" },
+    "sqlite3": { "source": "sqlite3mc", "cache": "sqlite3mc", "target": "asciichat-sqlite3" },
     "pcre2": { "source": "pcre2", "cache": "pcre2", "target": "asciichat-pcre2" },
     "icu": { "source": "icu", "cache": "icu", "target": "asciichat-icu", "role": "host-and-target" },
     "yyjson": { "source": "git submodule", "cache": "yyjson", "target": "asciichat-yyjson" },
@@ -61,6 +61,6 @@
     "libvterm": { "source": "libvterm", "cache": "libvterm", "target": "asciichat-libvterm" },
     "rnnoise": { "source": "git submodule", "cache": "rnnoise", "target": "asciichat-rnnoise" },
     "webrtc-aec3": { "source": "webrtc-aec3", "cache": "webrtc-aec3", "target": "asciichat-webrtc-aec3" },
-    "catch2": { "source": "catch2", "cache": "catch2", "target": "asciichat-catch2", "role": "test-only" }
+    "catch2": { "source": "catch2", "cache": "catch2", "target": "Catch2::Catch2", "role": "test-only" }
   }
 }

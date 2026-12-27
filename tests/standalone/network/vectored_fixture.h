@@ -149,7 +149,7 @@ static inline asciichat_error_t assembled_send(socket_t sock,
 }
 
 static inline void roundtrip(size_t len, bool encrypted, size_t iterations,
-                             bool baseline) {
+                             bool baseline, bool zerocopy) {
   socket_t sockets[2];
   pair(sockets);
   int small = 4096;
@@ -162,7 +162,7 @@ static inline void roundtrip(size_t len, bool encrypted, size_t iterations,
   acip_transport_t *receiver = acip_tcp_transport_create(
       "vector-recv", sockets[1], encrypted ? &b : NULL);
   VECTORED_REQUIRE(sender && receiver);
-  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(sender, true) ==
+  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(sender, zerocopy) ==
                    ASCIICHAT_OK);
   uint8_t *payload = (uint8_t *)buffer_alloc(NULL, len ? len : 1);
   VECTORED_REQUIRE(payload);
@@ -250,15 +250,16 @@ static inline void deadline_and_validation(void) {
   pair(sockets);
   size_t sent = 123;
   socket_buffer_t invalid = {NULL, 1};
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) ==
-                   ERROR_INVALID_PARAM);
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) == -1);
   VECTORED_REQUIRE(sent == 0);
-  CLEAR_ERRNO_ALL();
   invalid = (socket_buffer_t){"x", SIZE_MAX};
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) ==
-                   ERROR_INVALID_PARAM);
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1,
-                                &sent) == ERROR_INVALID_PARAM);
+  sent = 123;
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) == -1);
+  VECTORED_REQUIRE(sent == 0);
+  sent = 123;
+  VECTORED_REQUIRE(
+      socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1, &sent) == -1);
+  VECTORED_REQUIRE(sent == 0);
   int small = 1024;
   VECTORED_REQUIRE(socket_setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &small,
                                      sizeof(small)) == 0);
@@ -270,14 +271,13 @@ static inline void deadline_and_validation(void) {
   memset(data, 0x5a, len);
   socket_buffer_t slices[] = {{data, 17}, {data + 17, len - 17}};
   uint64_t before = time_get_ns();
-  asciichat_error_t blocked = ASCIICHAT_OK;
-  for (size_t i = 0; i < 64 && blocked == ASCIICHAT_OK; ++i)
-    blocked = (asciichat_error_t)socket_sendv_all(sockets[0], slices, 2,
-                                                  50 * NS_PER_MS_INT);
-  VECTORED_REQUIRE(blocked != ASCIICHAT_OK);
+  int blocked = 0;
+  for (size_t i = 0; i < 64 && blocked == 0; ++i)
+    blocked = socket_sendv_all(sockets[0], slices, 2, 50 * NS_PER_MS_INT);
+  VECTORED_REQUIRE(blocked == -1);
   VECTORED_REQUIRE(time_get_ns() - before < 2 * NS_PER_SEC_INT);
-  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) !=
-                   ASCIICHAT_OK);
+  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) ==
+                   -1);
   buffer_release(data);
   socket_close(sockets[0]);
   socket_close(sockets[1]);

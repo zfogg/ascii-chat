@@ -111,8 +111,8 @@ function(configure_libsodium_bcrypt_pbkdf)
       libsodium-bcrypt-pbkdf
       libsodium-bcrypt-pbkdf
       _bcrypt_binary)
-    if(LIBSODIUM_BUILD_TARGET AND TARGET "${LIBSODIUM_BUILD_TARGET}")
-      add_dependencies(libsodium-bcrypt-pbkdf-build "${LIBSODIUM_BUILD_TARGET}")
+    if(TARGET libsodium-build)
+      add_dependencies(libsodium-bcrypt-pbkdf-build libsodium-build)
     endif()
   endif()
 endfunction()
@@ -123,7 +123,7 @@ if(PLATFORM_IOS)
     STATUS
       "Configuring ${BoldBlue}libsodium-bcrypt-pbkdf${ColorReset} from source (iOS cross-compile)..."
   )
-  include(ExternalProject)
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
 
   set(LIBSODIUM_BCRYPT_PBKDF_PREFIX
       "${IOS_DEPS_CACHE_DIR}/libsodium-bcrypt-pbkdf")
@@ -139,21 +139,12 @@ if(PLATFORM_IOS)
         "  libsodium-bcrypt-pbkdf library not found in cache, will build from source"
     )
 
-    # Get iOS SDK path
-    if(BUILD_IOS_SIM)
-      execute_process(
-        COMMAND xcrun --sdk iphonesimulator --show-sdk-path
-        OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
-    else()
-      execute_process(
-        COMMAND xcrun --sdk iphoneos --show-sdk-path
-        OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
-    endif()
+    asciichat_ios_prepare_env(_bcrypt_ios)
 
     set(DEP_DIR "${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}")
 
     externalproject_add(
-      libsodium-bcrypt-pbkdf-ios
+      libsodium-bcrypt-pbkdf-build
       SOURCE_DIR "${DEP_DIR}"
       BUILD_IN_SOURCE TRUE
       CONFIGURE_COMMAND ""
@@ -161,17 +152,15 @@ if(PLATFORM_IOS)
         ${CMAKE_COMMAND}
         -E
         env
-        "CC=clang"
-        "AR=ar"
-        "OBJCOPY=/usr/local/opt/llvm/bin/llvm-objcopy"
-        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch ${IOS_ARCH} ${IOS_MIN_VERSION_FLAG}"
+        "CC=${CMAKE_C_COMPILER}"
+        "AR=${CMAKE_AR}"
+        "CFLAGS=-fPIC ${_bcrypt_ios_FLAGS}"
         HAVE_EXPLICIT_BZERO=0
         make
         clean
         lib
         "NO_REDEFINE_SYM=1"
-        "CC=clang -isysroot ${IOS_SDK_PATH} -arch ${IOS_ARCH} ${IOS_MIN_VERSION_FLAG}"
-        "OBJCOPY=/usr/local/opt/llvm/bin/llvm-objcopy"
+        "CC=${CMAKE_C_COMPILER} ${_bcrypt_ios_FLAGS}"
       INSTALL_COMMAND
         ${CMAKE_COMMAND} -E make_directory
         "${LIBSODIUM_BCRYPT_PBKDF_PREFIX}/lib"
@@ -191,9 +180,15 @@ if(PLATFORM_IOS)
       STATUS
         "  ${BoldBlue}libsodium-bcrypt-pbkdf${ColorReset} library found in iOS cache: ${BoldMagenta}${LIBSODIUM_BCRYPT_PBKDF_LIBRARY}${ColorReset}"
     )
+    add_custom_target(libsodium-bcrypt-pbkdf-build)
+  endif()
+
+  if(TARGET libsodium-build)
+    add_dependencies(libsodium-bcrypt-pbkdf-build libsodium-build)
   endif()
 
   # Create imported target for iOS
+  file(MAKE_DIRECTORY "${LIBSODIUM_BCRYPT_PBKDF_INCLUDE_DIR}")
   if(NOT TARGET libsodium-bcrypt-pbkdf)
     add_library(libsodium-bcrypt-pbkdf STATIC IMPORTED GLOBAL)
     set_target_properties(
@@ -205,9 +200,7 @@ if(PLATFORM_IOS)
   if(NOT TARGET asciichat::libsodium-bcrypt-pbkdf)
     add_library(asciichat::libsodium-bcrypt-pbkdf ALIAS libsodium-bcrypt-pbkdf)
   endif()
-  if(TARGET libsodium-bcrypt-pbkdf-ios)
-    add_dependencies(libsodium-bcrypt-pbkdf libsodium-bcrypt-pbkdf-ios)
-  endif()
+  add_dependencies(libsodium-bcrypt-pbkdf libsodium-bcrypt-pbkdf-build)
 
   message(
     STATUS

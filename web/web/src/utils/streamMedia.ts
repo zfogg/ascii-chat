@@ -1,11 +1,7 @@
 import wasmURL from "@ffmpeg/core/wasm?url";
 import coreURL from "@ffmpeg/core?url";
-import {
-  bufferedAhead,
-  type MediaProbe,
-  nativeAudioSupported,
-  startupBuffer,
-} from "./mediaBuffer";
+import { bufferedAhead, type MediaProbe, nativeAudioSupported, startupBuffer } from "./mediaBuffer";
+import type { MediaSubtitle, SubtitleReceiver } from "./mediaSubtitles";
 import { MAX_MEDIA_FILE_SIZE } from "./mediaUpload";
 import { playMedia } from "./playMedia";
 
@@ -24,6 +20,7 @@ export function streamMedia(
   allowNative: boolean,
   onPaused: (paused: boolean) => void,
   onError: (error: unknown) => void,
+  subtitles?: SubtitleReceiver,
 ): Promise<StreamPlayback | File | null> {
   const videoCodec = "avc1.42C02A";
   if (file.size > MAX_MEDIA_FILE_SIZE) {
@@ -39,8 +36,8 @@ export function streamMedia(
     return Promise.resolve(file);
   }
   if (
-    typeof MediaSource === "undefined" ||
-    !MediaSource.isTypeSupported(`video/mp4; codecs="${videoCodec},mp4a.40.2"`)
+    typeof MediaSource === "undefined"
+    || !MediaSource.isTypeSupported(`video/mp4; codecs="${videoCodec},mp4a.40.2"`)
   ) {
     return Promise.resolve(null);
   }
@@ -83,8 +80,7 @@ export function streamMedia(
       if (!settled) reject(error);
       else onError(error);
     };
-    const abort = () =>
-      fail(new DOMException("Playback cancelled", "AbortError"));
+    const abort = () => fail(new DOMException("Playback cancelled", "AbortError"));
     signal.addEventListener("abort", abort, { once: true });
     const play = () => {
       void video.play().catch((error: unknown) => {
@@ -156,10 +152,10 @@ export function streamMedia(
       const target = finished
         ? 0
         : startupBuffer(
-            Math.max(0, duration - video.currentTime),
-            end,
-            elapsed,
-          );
+          Math.max(0, duration - video.currentTime),
+          end,
+          elapsed,
+        );
       if (!finished) {
         status(
           `${buffering ? "Buffering" : "Converting"}: ${ahead.toFixed(1)}s ready${
@@ -196,10 +192,10 @@ export function streamMedia(
     };
     const pump = () => {
       if (
-        stopped ||
-        !buffer ||
-        buffer.updating ||
-        media.readyState !== "open"
+        stopped
+        || !buffer
+        || buffer.updating
+        || media.readyState !== "open"
       ) {
         return;
       }
@@ -209,9 +205,9 @@ export function streamMedia(
           queue.shift();
         } catch (error) {
           if (
-            error instanceof DOMException &&
-            error.name === "QuotaExceededError" &&
-            video.currentTime > 15
+            error instanceof DOMException
+            && error.name === "QuotaExceededError"
+            && video.currentTime > 15
           ) {
             buffer.remove(0, video.currentTime - 10);
           } else fail(error);
@@ -254,12 +250,12 @@ export function streamMedia(
       },
       { signal: listeners.signal },
     );
-    worker.onerror = (event) =>
-      fail(new Error(event.message || "Video converter failed."));
+    worker.onerror = (event) => fail(new Error(event.message || "Video converter failed."));
     worker.onmessage = (
       event: MessageEvent<{
         type: "probe" | "encoding" | "data" | "done" | "error";
         probe: MediaProbe;
+        subtitles: MediaSubtitle[];
         data: Uint8Array<ArrayBuffer>;
         message: string;
       }>,
@@ -271,6 +267,7 @@ export function streamMedia(
         return;
       }
       if (message.type === "probe") {
+        subtitles?.ready(message.subtitles);
         if (allowNative && nativeAudioSupported(message.probe)) {
           cleanup();
           resolve(file);
@@ -331,6 +328,6 @@ export function streamMedia(
       }
     };
     status("Loading video converter...");
-    worker.postMessage({ type: "load", file, coreURL, wasmURL });
+    worker.postMessage({ type: "load", file, coreURL, wasmURL, subtitleLocale: subtitles?.locale });
   });
 }

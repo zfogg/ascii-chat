@@ -1,22 +1,21 @@
-import { useCanvasCapture } from "@ascii-chat/shared/hooks";
-import {
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { drawFaceFollow } from "../../../packages/shared/src/capture/faceFollow";
-import type { BinarySettingsConfig } from "../components";
+import { drawFaceFollow } from "ascii-chat/capture/faceFollow";
+import { useCanvasCapture } from "ascii-chat/video";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import type { AsciiChatSettingsState } from "../components";
 import { createGifPlayer } from "../utils/gifPlayer";
+import type { MediaSubtitle } from "../utils/mediaSubtitles";
 import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";
 import { playMedia } from "../utils/playMedia";
 import type { StreamPlayback } from "../utils/streamMedia";
 import type { MediaSource } from "./useClientLike";
 import { MediaSourceType } from "./useClientLike";
 
+type AttachFileCaptions = (video: HTMLVideoElement) => { ready: Promise<void>; dispose: () => void } | undefined;
+
 interface Options {
-  settings?: BinarySettingsConfig;
+  attachFileCaptions?: AttachFileCaptions | undefined;
+  subtitleLocale?: string;
+  settings?: AsciiChatSettingsState;
   videoRef: RefObject<HTMLVideoElement | null>;
   captureWidth?: number;
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -29,6 +28,8 @@ interface Options {
 
 /** One owner for file URLs, pending loads, GIF timing, and audible video playback. */
 export function useMirrorFile({
+  attachFileCaptions,
+  subtitleLocale,
   settings,
   videoRef,
   captureWidth = 640,
@@ -39,6 +40,7 @@ export function useMirrorFile({
   setMediaSource,
   setError,
 }: Options) {
+  const [subtitles, setSubtitles] = useState<MediaSubtitle[]>([]);
   const [fileName, setFileName] = useState("");
   const [revision, setRevision] = useState(0);
   const [kind, setKind] = useState<"video" | "gif" | "image" | null>(null);
@@ -53,6 +55,15 @@ export function useMirrorFile({
   const owner = useRef<AbortController | null>(null);
   const streaming = useRef<StreamPlayback | null>(null);
   const release = useRef<(() => void) | null>(null);
+  const activeVideo = useRef<HTMLVideoElement | null>(null);
+  const captionTap = useRef<ReturnType<AttachFileCaptions>>(undefined);
+  const attachCaptions = useRef<AttachFileCaptions | undefined>(undefined);
+  useEffect(() => {
+    attachCaptions.current = attachFileCaptions;
+    captionTap.current?.dispose();
+    const video = activeVideo.current;
+    captionTap.current = video ? attachFileCaptions?.(video) : undefined;
+  }, [attachFileCaptions]);
   const picture = useRef<((elapsed: number) => CanvasImageSource) | null>(null);
   const clock = useRef({ start: 0, elapsed: 0, paused: false });
   const { captureFrame: capture } = useCanvasCapture(
@@ -64,6 +75,9 @@ export function useMirrorFile({
   const dispose = useCallback(() => {
     owner.current?.abort();
     owner.current = null;
+    activeVideo.current = null;
+    captionTap.current?.dispose();
+    captionTap.current = undefined;
     streaming.current = null;
     suspended.current = false;
     release.current?.();
@@ -79,6 +93,7 @@ export function useMirrorFile({
     setLoading(false);
     setEnded(false);
     setKind(null);
+    setSubtitles([]);
     setFileName("");
     setStatus("");
   }, [dispose, cancelStart, stopWebcam]);
@@ -93,6 +108,12 @@ export function useMirrorFile({
       const controller = new AbortController();
       owner.current = controller;
       const { signal } = controller;
+      const subtitleSource = subtitleLocale === undefined ? undefined : {
+        locale: subtitleLocale,
+        ready(tracks: MediaSubtitle[]) {
+          if (!signal.aborted) setSubtitles(tracks);
+        },
+      };
       setError("");
       setLoading(true);
       setStatus("Opening media...");
@@ -118,9 +139,8 @@ export function useMirrorFile({
       try {
         let width: number, height: number;
         const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
-        const isImage =
-          file.type.startsWith("image/") ||
-          /\.(png|jpe?g|webp|avif|bmp)$/i.test(file.name);
+        const isImage = file.type.startsWith("image/")
+          || /\.(png|jpe?g|webp|avif|bmp)$/i.test(file.name);
         if (isGif) {
           const data = await file.arrayBuffer();
           if (signal.aborted) return;
@@ -142,6 +162,11 @@ export function useMirrorFile({
           video.muted = false;
           video.volume = 1;
           video.playsInline = true;
+          // Arm the audio tap before any native or transcoded playback starts.
+          activeVideo.current = video;
+          captionTap.current = attachCaptions.current?.(video);
+          await captionTap.current?.ready;
+          if (signal.aborted) return;
           video.src = url;
           const { transcodeMedia } = await import("../utils/transcodeMedia");
           if (signal.aborted) return;
@@ -163,14 +188,14 @@ export function useMirrorFile({
                 setError(String(error));
               }
             },
+            subtitleSource,
           );
           if (signal.aborted) return;
           if (progressive && !(progressive instanceof Blob)) {
             streaming.current = progressive;
           } else {
-            const prepared =
-              progressive ??
-              (await transcodeMedia(file, signal, setStatus, allowNative));
+            const prepared = progressive
+              ?? (await transcodeMedia(file, signal, setStatus, allowNative, subtitleSource));
             if (signal.aborted) return;
             if (prepared !== file) {
               URL.revokeObjectURL(url);
@@ -182,9 +207,9 @@ export function useMirrorFile({
             } catch (error) {
               if (signal.aborted) return;
               if (
-                prepared !== file ||
-                !(error instanceof DOMException) ||
-                error.name !== "NotSupportedError"
+                prepared !== file
+                || !(error instanceof DOMException)
+                || error.name !== "NotSupportedError"
               ) {
                 throw error;
               }
@@ -201,12 +226,13 @@ export function useMirrorFile({
                     setError(String(error));
                   }
                 },
+                subtitleSource,
               );
               if (signal.aborted) return;
               if (fallback && !(fallback instanceof Blob)) {
                 streaming.current = fallback;
               } else {
-                const converted = await transcodeMedia(file, signal, setStatus);
+                const converted = await transcodeMedia(file, signal, setStatus, false, subtitleSource);
                 if (signal.aborted) return;
                 URL.revokeObjectURL(url);
                 url = URL.createObjectURL(converted);
@@ -253,15 +279,18 @@ export function useMirrorFile({
         if (signal.aborted) return;
         stop();
         setError(
-          `Cannot play "${file.name}". ${String(
-            error,
-          )} Try a browser-supported video such as MP4 (H.264/AAC) or WebM, or a GIF, PNG, or JPEG image.`,
+          `Cannot play "${file.name}". ${
+            String(
+              error,
+            )
+          } Try a browser-supported video such as MP4 (H.264/AAC) or WebM, or a GIF, PNG, or JPEG image.`,
         );
       } finally {
         if (!signal.aborted) setLoading(false);
       }
     },
     [
+      subtitleLocale,
       stop,
       videoRef,
       canvasRef,
@@ -278,8 +307,7 @@ export function useMirrorFile({
     const ctx = canvas?.getContext("2d", { willReadFrequently: true });
     if (!canvas || !ctx) return null;
     const timing = clock.current;
-    const elapsed =
-      timing.elapsed + (timing.paused ? 0 : performance.now() - timing.start);
+    const elapsed = timing.elapsed + (timing.paused ? 0 : performance.now() - timing.start);
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     drawFaceFollow(ctx, picture.current(elapsed), canvas);
@@ -381,6 +409,7 @@ export function useMirrorFile({
     stop,
     captureFrame,
     fileName,
+    subtitles,
     revision,
     kind,
     loading,

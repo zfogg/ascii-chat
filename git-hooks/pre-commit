@@ -37,7 +37,7 @@ if [ -n "$staged_acmr" ]; then
 		# Fast path: not a path-only commit and staged files match working tree.
 		xargs -0 dprint fmt --allow-no-files --incremental=false -- <"$staged_z"
 		if ! xargs -0 git diff --quiet -- <"$staged_z" 2>/dev/null; then
-			xargs -0 git add -- <"$staged_z"
+			xargs -0 git add -u -- <"$staged_z"
 		fi
 	else
 		# Safe path: preserve unstaged edits and handle path-only commits via snapshot.

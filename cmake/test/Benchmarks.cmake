@@ -20,6 +20,25 @@ set(benchmark_cmake_args
     -DCMAKE_EXE_LINKER_FLAGS:STRING=
     -DCMAKE_SHARED_LINKER_FLAGS:STRING=)
 
+# Forward CMAKE_LINKER_TYPE (and custom WILD vars) only when the user
+# explicitly selected a linker. An auto-selected Debug linker such as WILD must
+# not lock the Release (ThinLTO) benchmark sub-build away from choosing an
+# LTO-compatible linker via cmake-utils + LtoLinker.cmake.
+set(_benchmark_forward_linker_vars CMAKE_UTILS_LINKER CMAKE_UTILS_LINKER_ORDER)
+if(
+  CMAKE_LINKER_TYPE AND NOT
+  (DEFINED CMAKE_UTILS_INTERNAL_LINKER_TYPE
+            AND CMAKE_LINKER_TYPE STREQUAL CMAKE_UTILS_INTERNAL_LINKER_TYPE))
+  list(
+    APPEND
+    _benchmark_forward_linker_vars
+    CMAKE_LINKER_TYPE
+    CMAKE_C_USING_LINKER_WILD
+    CMAKE_CXX_USING_LINKER_WILD
+    CMAKE_C_USING_LINKER_MODE
+    CMAKE_CXX_USING_LINKER_MODE)
+endif()
+
 # Keep dependency and SDK selection from the host build. Release derives its
 # own cache directory under the shared root so it can coexist with Debug.
 foreach(
@@ -29,6 +48,7 @@ foreach(
   CMAKE_C_COMPILER
   CMAKE_CXX_COMPILER
   CMAKE_CXX_STANDARD
+  ${_benchmark_forward_linker_vars}
   CMAKE_TOOLCHAIN_FILE
   CMAKE_PREFIX_PATH
   CMAKE_OSX_ARCHITECTURES

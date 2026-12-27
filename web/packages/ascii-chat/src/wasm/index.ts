@@ -8,8 +8,9 @@ export {
   paletteName,
   paletteTypes,
   TextRenderer,
-} from "@ascii-chat/shared/wasm/options";
-export type { SessionUiEvent } from "../components/AsciiRenderer/types";
+} from "../options.js";
+export type { AsciiChatOptions } from "../options.js";
+export type { SessionUiEvent } from "../react-renderer/types.js";
 export {
   configureWasmSeed,
   createWasmModule,
@@ -18,9 +19,9 @@ export {
   getWasmSeed,
   setWasmSeedPolicy,
   type WasmSeedTarget,
-} from "./assetUrl";
-export type { WasmCapabilityManifest } from "./assetUrl";
-export type { ClientLikeKind } from "./assetUrl";
+} from "../util/wasm.js";
+export type { WasmCapabilityManifest } from "../util/wasm.js";
+export type { ClientLikeKind } from "../util/wasm.js";
 export type {
   AudioProcessorBinding,
   AudioSessionBinding,
@@ -30,8 +31,8 @@ export type {
   DiscoveryBinding,
   HandoffBinding,
   OpusCodecBinding,
-} from "./generated/client-bindings";
-export type { MainModule as ClientWasmBindings } from "./generated/client-bindings";
+} from "./generated/client-bindings.js";
+export type { MainModule as ClientWasmBindings } from "./generated/client-bindings.js";
 export {
   adoptMirrorWasmModule,
   cleanupMirrorWasm,
@@ -49,7 +50,7 @@ export {
   resetRenderStabilizer,
   submitAudioVisualizationSamples,
   transformCaptureRgba,
-} from "./mirror";
+} from "./mirror.js";
 export type {
   AudioVisualizationFrameOptions,
   AudioVisualizationMode,
@@ -57,9 +58,9 @@ export type {
   EmscriptenModuleFactory,
   MirrorModule,
   Palette,
-} from "./mirror";
-export { installPacketTypes, PacketType } from "./protocol";
-export type { PacketType as PacketTypeValue, PacketTypes } from "./protocol";
+} from "./mirror.js";
+export { installPacketTypes, PacketType } from "./protocol.js";
+export type { PacketType as PacketTypeValue, PacketTypes } from "./protocol.js";
 
-export { runtimeOptions, RuntimeOptionsStore } from "./common/runtimeOptions";
-export type { RuntimeOptionsModule, RuntimeSnapshot, RuntimeValues } from "./common/runtimeOptions";
+export { runtimeOptions, RuntimeOptionsStore } from "./common/runtimeOptions.js";
+export type { RuntimeOptionsModule, RuntimeSnapshot } from "./common/runtimeOptions.js";

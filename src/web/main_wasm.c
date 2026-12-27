@@ -1,5 +1,6 @@
 /**
- * @file main_wasm.c
+ * @file
+ * @ingroup wasm_bindings
  * @brief WASM entry point that initializes the module without running a
  * blocking loop
  *

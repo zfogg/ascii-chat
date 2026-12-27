@@ -258,9 +258,8 @@ backend_failure_detail(asciichat_errno_scope_t scope,
       continue;
     if (frames[i].error_id != next)
       continue;
-    if (!detail.has_system_error && !detail.has_wsa_error)
-      detail = frames[i];
-    else if (frames[i].has_system_error || frames[i].has_wsa_error)
+    if ((!detail.has_system_error && !detail.has_wsa_error) ||
+        frames[i].has_system_error || frames[i].has_wsa_error)
       detail = frames[i];
     next = frames[i].cause_id;
   }
@@ -695,7 +694,7 @@ static asciichat_error_t outbound_submitv(acip_transport_t *transport,
       flags = buffers[1].data;
     if (!flags)
       return SET_ERRNO(ERROR_INVALID_FRAME, "Missing encoded frame flags");
-    info.keyframe = (*flags & 1) != 0;
+    info.keyframe = (*flags & 1U) != 0;
   }
   acip_outbound_t *out = transport->outbound;
   mutex_lock(&out->mutex);

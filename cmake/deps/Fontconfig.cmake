@@ -22,60 +22,13 @@ endif()
 if(PLATFORM_IOS OR USE_MUSL)
   find_program(GPERF_EXECUTABLE NAMES gperf REQUIRED)
   include(${CMAKE_CURRENT_LIST_DIR}/Expat.cmake)
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
   set(FONTCONFIG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/fontconfig/install")
   set(_asciichat_fontconfig_include_dirs "${FONTCONFIG_PREFIX}/include")
   file(MAKE_DIRECTORY "${_asciichat_fontconfig_include_dirs}")
   set(_expat_prefix "${ASCIICHAT_EXPAT_PREFIX}")
-  set(_fontconfig_cflags
-      "-fPIC -I${_expat_prefix}/include -I${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
-  )
-  set(_fontconfig_host)
   set(FONTCACHE_BUILD "")
-  if(PLATFORM_IOS)
-    set(_fontconfig_cc "${CMAKE_C_COMPILER}")
-    string(TOLOWER "${CMAKE_OSX_SYSROOT}" _fontconfig_sysroot)
-    if(BUILD_IOS_SIM OR _fontconfig_sysroot MATCHES "iphonesimulator")
-      set(_fontconfig_sdk iphonesimulator)
-      set(_fontconfig_min_flag -mios-simulator-version-min)
-    else()
-      set(_fontconfig_sdk iphoneos)
-      set(_fontconfig_min_flag -miphoneos-version-min)
-    endif()
-    execute_process(
-      COMMAND xcrun --sdk "${_fontconfig_sdk}" --show-sdk-path
-      OUTPUT_VARIABLE _fontconfig_sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
-      COMMAND_ERROR_IS_FATAL ANY)
-    set(_fontconfig_arch "${CMAKE_OSX_ARCHITECTURES}")
-    if(NOT _fontconfig_arch)
-      set(_fontconfig_arch arm64)
-    endif()
-    list(LENGTH _fontconfig_arch _fontconfig_arch_count)
-    if(NOT _fontconfig_arch_count EQUAL 1)
-      message(
-        FATAL_ERROR "iOS fontconfig requires one target architecture per cache")
-    endif()
-    if(CMAKE_OSX_DEPLOYMENT_TARGET)
-      set(_fontconfig_min_version "${CMAKE_OSX_DEPLOYMENT_TARGET}")
-    else()
-      set(_fontconfig_min_version 16.0)
-    endif()
-    string(
-      APPEND _fontconfig_cflags
-      " -isysroot ${_fontconfig_sdk_path} -arch ${_fontconfig_arch} ${_fontconfig_min_flag}=${_fontconfig_min_version}"
-    )
-    if(_fontconfig_arch STREQUAL "arm64")
-      set(_fontconfig_host --host=aarch64-apple-darwin)
-    else()
-      set(_fontconfig_host "--host=${_fontconfig_arch}-apple-darwin")
-    endif()
-  else()
-    set(_fontconfig_host "--host=${MUSL_TARGET}")
-    set(_fontconfig_cc "${ASCIICHAT_CLANG_EXECUTABLE}")
-    string(APPEND _fontconfig_cflags
-           " ${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG}")
-  endif()
-  set(_fontconfig_ldflags
-      "-L${_expat_prefix}/lib -L${ASCIICHAT_FREETYPE_PREFIX}/lib")
+  set(_fc_extra_ldflags)
   if(APPLE AND TARGET freetype)
     # FreeType can use Apple's HVF library, but its installed pkg-config
     # file does not expose that private link requirement to Autotools.
@@ -83,15 +36,27 @@ if(PLATFORM_IOS OR USE_MUSL)
                         INTERFACE_LINK_LIBRARIES)
     foreach(_fontconfig_library IN LISTS _fontconfig_freetype_link)
       if(IS_ABSOLUTE "${_fontconfig_library}")
-        string(APPEND _fontconfig_ldflags " ${_fontconfig_library}")
+        list(APPEND _fc_extra_ldflags "${_fontconfig_library}")
       endif()
     endforeach()
   endif()
-  if(USE_MUSL)
-    # Autoconf puts LDFLAGS before conftest.c. LLD can resolve backward
-    # references to musl and compiler-rt even from later static archives.
-    string(APPEND _fontconfig_ldflags " -fuse-ld=lld ${MUSL_DEP_LDFLAGS}")
+  set(_fc_ld_arg)
+  if(_fc_extra_ldflags)
+    set(_fc_ld_arg EXTRA_LDFLAGS ${_fc_extra_ldflags})
   endif()
+  asciichat_external_prepare_env(
+    _fc_env
+    USE_WRAPPER
+    SINGLE_ARCH
+    INCLUDE_DIRS
+    "${_expat_prefix}/include"
+    "${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
+    LIB_DIRS
+    "${_expat_prefix}/lib"
+    "${ASCIICHAT_FREETYPE_PREFIX}/lib"
+    EXTRA_CFLAGS
+    -fPIC
+    ${_fc_ld_arg})
   dependency_cache_declare(
     fontconfig
     URL
@@ -125,12 +90,11 @@ if(PLATFORM_IOS OR USE_MUSL)
   set(FONTCACHE_PREFIX "${FONTCONFIG_PREFIX}")
   set(FONTCACHE_EXPAT_PREFIX "${_expat_prefix}")
   set(FONTCACHE_FREETYPE_PREFIX "${ASCIICHAT_FREETYPE_PREFIX}")
-  set(FONTCACHE_CC "${_fontconfig_cc}")
-  set(FONTCACHE_CFLAGS "${_fontconfig_cflags}")
-  set(FONTCACHE_LDFLAGS "${_fontconfig_ldflags}")
+  set(FONTCACHE_CC "${_fc_env_CC}")
+  set(FONTCACHE_CFLAGS "${_fc_env_CFLAGS}")
+  set(FONTCACHE_LDFLAGS "${_fc_env_LDFLAGS}")
   set(FONTCACHE_GPERF "${GPERF_EXECUTABLE}")
-  set(FONTCACHE_HOST "${_fontconfig_host}")
-  set(FONTCACHE_MUSL "${USE_MUSL}")
+  set(FONTCACHE_HOST "${_fc_env_HOST}")
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" FONTCACHE_INTEGRATION_ID)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   asciichat_cached_child_library(

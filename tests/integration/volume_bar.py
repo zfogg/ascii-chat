@@ -187,6 +187,8 @@ def network_smoke(binary, media, artifacts, directory):
                     "--websocket-port",
                     str(acds_ws),
                     "--status-screen=false",
+                    "--database-password",
+                    "FixtureOnly!7ChaCha",
                     "--database",
                     str(Path(directory) / "acds.db"),
                 ],

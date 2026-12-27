@@ -293,8 +293,8 @@ static void render_mdns_selection(terminal_size_t size, const void *data) {
   }
   ui_selectable_list_t list = snapshot->list;
   ui_selectable_list_keep_visible(&list, snapshot->count, available);
-  int first = list.first_visible;
-  for (int i = first; i < snapshot->count && i < first + available; ++i) {
+  int first = list.first_visible > 0 ? list.first_visible : 0;
+  for (int i = first; i < snapshot->count && i - first < available; ++i) {
     char line[TUI_MDNS_LINE_BUFFER_SIZE], clipped[TUI_MDNS_CLIPPED_BUFFER_SIZE];
     const char *address = ui_mdns_get_best_address(&snapshot->servers[i]);
     snprintf(line, sizeof(line), "%s [%d] %s (%s%s%s:%u)",

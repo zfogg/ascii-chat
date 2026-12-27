@@ -1,23 +1,24 @@
-import type { RuntimeValues } from "@ascii-chat/shared/wasm";
+import { buildCapabilitiesPacket, buildStreamStartPacket, ClientConnection, parseAsciiFrame } from "ascii-chat/network";
+import { type AsciiFrame, FrameFlags, parseRenderDimensions } from "ascii-chat/network/AsciiFrameParser";
+import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
+import { clientEndpoint } from "ascii-chat/network/clientEndpoint";
+import { RenderSettingsControl, SETTINGS_ACK } from "ascii-chat/network/RenderSettings";
+import type { ClientSession } from "ascii-chat/network/Transport";
+import { parseVideoUploadTarget } from "ascii-chat/network/VideoUploadTarget";
+import { type DiscoveryOptions, WebRTCSession } from "ascii-chat/network/WebRTCSession";
+import { WebTransportClientSession } from "ascii-chat/network/WebTransportClientSession";
+import { WebTransportFallbackSession } from "ascii-chat/network/WebTransportFallbackSession";
+import type { AsciiChatOptions } from "ascii-chat/wasm";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
-import {
-  buildCapabilitiesPacket,
-  buildStreamStartPacket,
-  ClientConnection,
-  parseAsciiFrame,
-} from "../network";
-import type { AsciiFrame } from "../network/AsciiFrameParser";
-import { BrowserHostSession } from "../network/BrowserHostSession";
-import { clientEndpoint } from "../network/clientEndpoint";
-import { RenderSettingsControl, SETTINGS_ACK } from "../network/RenderSettings";
-import type { ClientSession } from "../network/Transport";
-import { type DiscoveryOptions, WebRTCSession } from "../network/WebRTCSession";
-import { WebTransportClientSession } from "../network/WebTransportClientSession";
-import { WebTransportFallbackSession } from "../network/WebTransportFallbackSession";
+import type { AsciiChatSettingsState, AsciiRendererHandle } from "../components";
 import type { ClientCryptoOptions } from "../wasm/client";
-import { ConnectionState, PacketType } from "../wasm/client";
+import {
+  ConnectionState,
+  PacketType,
+  supportsOrderedRenderDimensions,
+  supportsVideoUploadTarget,
+} from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 const STATE_NAMES: Record<number, string> = {
@@ -47,7 +48,7 @@ interface UseClientConnectionOptions {
   serverUrl: string;
   fallbackWebSocketUrl?: string;
   terminalDimensions: { cols: number; rows: number };
-  settings: BinarySettingsConfig;
+  settings: AsciiChatSettingsState;
   rendererRef: React.RefObject<AsciiRendererHandle | null>;
   frameQueueRef: React.MutableRefObject<AsciiFrame[]>;
   uniqueReceivedFramesRef: React.MutableRefObject<Record<string, number>>;
@@ -101,14 +102,13 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   const [renderSettingsStatus, setRenderSettingsStatus] = useState("");
   const renderControl = useRef<RenderSettingsControl | null>(null);
   const renderTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const sendRenderSettings = useCallback((values: RuntimeValues) => {
+  const sendRenderSettings = useCallback((values: AsciiChatOptions) => {
     if (!renderControl.current) return false;
     renderControl.current.send(values);
     setRenderSettingsStatus("Applying rendering settings…");
     if (renderTimeout.current) clearTimeout(renderTimeout.current);
     renderTimeout.current = setTimeout(
-      () =>
-        setRenderSettingsStatus("The server did not confirm these settings."),
+      () => setRenderSettingsStatus("The server did not confirm these settings."),
       5000,
     );
     return true;
@@ -164,32 +164,35 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
         const conn: ClientSession = discovery
           ? new (discovery.createSession ? BrowserHostSession : WebRTCSession)(
-              { ...discovery, onProgress: setStatus },
+            { ...discovery, onProgress: setStatus },
+            width,
+            height,
+          )
+          : (() => {
+            const endpoint = clientEndpoint(serverUrl);
+            const directOptions = {
+              serverUrl: endpoint.url,
+              ...(applicationEncryption === undefined
+                ? {}
+                : { applicationEncryption }),
+              ...(cryptoOptions ? { cryptoOptions } : {}),
               width,
               height,
-            )
-          : (() => {
-              const endpoint = clientEndpoint(serverUrl);
-              const directOptions = {
-                serverUrl: endpoint.url,
-                ...(applicationEncryption === undefined
-                  ? {}
-                  : { applicationEncryption }),
-                ...(cryptoOptions ? { cryptoOptions } : {}),
-                width,
-                height,
-              };
-              if (endpoint.mode !== "websocket") {
-                return endpoint.mode === "auto" && fallbackWebSocketUrl
-                  ? new WebTransportFallbackSession(
-                      directOptions,
-                      fallbackWebSocketUrl,
-                    )
-                  : new WebTransportClientSession(directOptions);
-              }
-              return new ClientConnection(directOptions);
-            })();
+            };
+            if (endpoint.mode !== "websocket") {
+              return endpoint.mode === "auto" && fallbackWebSocketUrl
+                ? new WebTransportFallbackSession(
+                  directOptions,
+                  fallbackWebSocketUrl,
+                )
+                : new WebTransportClientSession(directOptions);
+            }
+            return new ClientConnection(directOptions);
+          })();
 
+        let pendingDimensions: ReturnType<typeof parseRenderDimensions>;
+        let receivedDimensions: ReturnType<typeof parseRenderDimensions>;
+        let renderEpoch = conn.videoUploadEpoch;
         attempt = conn;
         clientRef.current = conn;
 
@@ -198,12 +201,14 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         conn.onStateChange((state) => {
           if (clientRef.current !== conn) return;
           if (
-            state === ConnectionState.DISCONNECTED &&
-            autoReconnectEnabledRef.current
+            state === ConnectionState.DISCONNECTED
+            && autoReconnectEnabledRef.current
           ) {
             state = ConnectionState.ERROR;
           }
           if (state === ConnectionState.CONNECTING) {
+            pendingDimensions = receivedDimensions = undefined;
+            delete conn.videoUploadTarget;
             renderControl.current = new RenderSettingsControl(conn);
             if (renderTimeout.current) clearTimeout(renderTimeout.current);
             setRenderSettingsStatus("");
@@ -216,6 +221,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
           setStatus(stateName);
 
           if (state === ConnectionState.CONNECTED) {
+            conn.requiresVideoUploadTarget = !discovery && supportsVideoUploadTarget();
             reconnectAttemptRef.current = 0;
             console.log(
               "[Client] CONNECTED state reached, attempting to send CLIENT_CAPABILITIES and STREAM_START",
@@ -236,10 +242,9 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
             // Send terminal capabilities after handshake
             // Use renderer dimensions if available, otherwise use defaults
-            const dims =
-              rendererDims && rendererDims.cols > 0
-                ? rendererDims
-                : { cols: 80, rows: 40 };
+            const dims = rendererDims && rendererDims.cols > 0
+              ? rendererDims
+              : { cols: 80, rows: 40 };
             console.log(
               `[Client] Using dimensions for capabilities: ${dims.cols}x${dims.rows}`,
             );
@@ -261,6 +266,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
                   settings.matrixRain,
                   conn.videoCodecCapabilities,
                   settings.renderMode,
+                  conn.requiresVideoUploadTarget,
+                  supportsOrderedRenderDimensions(),
                 );
                 console.log(
                   `[Client] Payload size: ${capsPayload.length} bytes`,
@@ -302,9 +309,32 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
         conn.onPacketReceived((parsed, decryptedPayload) => {
           if (clientRef.current !== conn) return;
+          if (renderEpoch !== conn.videoUploadEpoch) {
+            renderEpoch = conn.videoUploadEpoch;
+            pendingDimensions = receivedDimensions = undefined;
+          }
+          const expectedDimensions = pendingDimensions ?? receivedDimensions;
+          pendingDimensions = undefined;
+          if (parsed.type === PacketType.RENDER_DIMENSIONS) {
+            pendingDimensions = parseRenderDimensions(decryptedPayload);
+            return;
+          }
+          if (parsed.type === PacketType.VIDEO_UPLOAD_TARGET) {
+            const target = parseVideoUploadTarget(decryptedPayload);
+            const current = conn.videoUploadTarget;
+            if (
+              target
+              && (!current
+                || current.epoch !== conn.videoUploadEpoch
+                || target.generation > current.target.generation)
+            ) {
+              conn.videoUploadTarget = { target, epoch: conn.videoUploadEpoch };
+            }
+            return;
+          }
           if (
-            parsed.type === PacketType.AUDIO_BATCH ||
-            parsed.type === PacketType.AUDIO_OPUS_BATCH
+            parsed.type === PacketType.AUDIO_BATCH
+            || parsed.type === PacketType.AUDIO_OPUS_BATCH
           ) {
             onAudioPacket?.(parsed.type, decryptedPayload);
           }
@@ -333,6 +363,16 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
             try {
               const frame = parseAsciiFrame(decryptedPayload);
+              if (
+                (frame.header.flags & FrameFlags.ORDERED_DIMENSIONS)
+                && (expectedDimensions?.width !== frame.header.width
+                  || expectedDimensions.height !== frame.header.height)
+              ) {
+                return;
+              }
+              // Carry validated geometry on the individual queued frame, so
+              // presentation never sees a resize ahead of the frame it belongs to.
+              if (frame.header.flags & FrameFlags.ORDERED_DIMENSIONS) receivedDimensions = frame.header;
               // Track unique frames at reception (for measuring actual frames from server)
               const frameHash = hashFrame(frame.ansiString);
               const previousFrameHash = receivedFrameHashRef.current;
@@ -344,8 +384,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
                 uniqueReceivedFrameCountRef.current++;
                 uniqueReceivedFrameOrderRef.current.push(frameHash);
                 if (uniqueReceivedFrameOrderRef.current.length > 256) {
-                  const expiredHash =
-                    uniqueReceivedFrameOrderRef.current.shift();
+                  const expiredHash = uniqueReceivedFrameOrderRef.current.shift();
                   if (expiredHash !== undefined) {
                     delete uniqueReceivedFramesRef.current[expiredHash];
                   }
@@ -366,14 +405,12 @@ export function useClientConnection(options: UseClientConnectionOptions) {
               }
 
               window.__clientFrameMetrics = {
-                lastRenderedFrame:
-                  window.__clientFrameMetrics?.lastRenderedFrame ?? "",
+                lastRenderedFrame: window.__clientFrameMetrics?.lastRenderedFrame ?? "",
                 rendered: frameCountRef.current,
                 received: receivedFrameCountRef.current,
                 changedReceived: changedReceivedFrameCountRef.current,
                 queueDepth: frameQueueRef.current.length,
-                uniqueRendered:
-                  window.__clientFrameMetrics?.uniqueRendered ?? 0,
+                uniqueRendered: window.__clientFrameMetrics?.uniqueRendered ?? 0,
                 frameHashes: uniqueReceivedFramesRef.current,
               };
             } catch (err) {
@@ -449,8 +486,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   // Retry transient failures both before and after the first connection.
   useEffect(() => {
     if (
-      connectionState !== ConnectionState.ERROR ||
-      !autoReconnectEnabledRef.current
+      connectionState !== ConnectionState.ERROR
+      || !autoReconnectEnabledRef.current
     ) {
       return;
     }

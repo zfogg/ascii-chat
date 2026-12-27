@@ -151,7 +151,8 @@ const CipherDescriptor asciichat_xchacha20_cipher = {
 #include <stdlib.h>
 #include <string.h>
 
-#define DATABASE_OPEN_FLAGS (SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_NOFOLLOW)
+#define DATABASE_OPEN_FLAGS                                                    \
+  ((unsigned int)SQLITE_OPEN_FULLMUTEX | (unsigned int)SQLITE_OPEN_NOFOLLOW)
 
 static int configure_cipher(sqlite3 *db, bool legacy) {
   const char *name = legacy ? "chacha20" : "xchacha20";
@@ -167,7 +168,8 @@ static int configure_cipher(sqlite3 *db, bool legacy) {
 
 static int open_encrypted(const char *path, const char *password, size_t size,
                           int flags, bool legacy, sqlite3 **db) {
-  int result = sqlite3_open_v2(path, db, flags | DATABASE_OPEN_FLAGS, NULL);
+  int result = sqlite3_open_v2(
+      path, db, (int)((unsigned int)flags | DATABASE_OPEN_FLAGS), NULL);
   if (result == SQLITE_OK)
     result = configure_cipher(*db, legacy);
   if (result == SQLITE_OK)
@@ -209,9 +211,11 @@ static int copy_database(sqlite3 *source, const char *destination,
                          const char *password, size_t size, sqlite3 **copy) {
   const int flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE;
   int result =
-      password ? open_encrypted(destination, password, size, flags, true, copy)
-               : sqlite3_open_v2(destination, copy, DATABASE_OPEN_FLAGS | flags,
-                                 NULL);
+      password
+          ? open_encrypted(destination, password, size, flags, true, copy)
+          : sqlite3_open_v2(destination, copy,
+                            (int)(DATABASE_OPEN_FLAGS | (unsigned int)flags),
+                            NULL);
   if (result != SQLITE_OK)
     return result;
   sqlite3_backup *backup = sqlite3_backup_init(*copy, "main", source, "main");
@@ -351,12 +355,13 @@ asciichat_error_t database_migrate(const char *path, const char *password,
                      "exists. Verify its contents before retrying");
 
   sqlite3 *source = NULL, *backup = NULL, *staged = NULL;
-  int result =
-      plaintext
-          ? sqlite3_open_v2(path, &source,
-                            DATABASE_OPEN_FLAGS | SQLITE_OPEN_READWRITE, NULL)
-          : open_encrypted(path, password, size, SQLITE_OPEN_READWRITE, true,
-                           &source);
+  int result = plaintext
+                   ? sqlite3_open_v2(path, &source,
+                                     (int)(DATABASE_OPEN_FLAGS |
+                                           (unsigned int)SQLITE_OPEN_READWRITE),
+                                     NULL)
+                   : open_encrypted(path, password, size, SQLITE_OPEN_READWRITE,
+                                    true, &source);
   if (!plaintext && result != SQLITE_OK)
     return SET_ERRNO(ERROR_CONFIG,
                      "Migration requires a plaintext or legacy ChaCha20 "

@@ -1,3 +1,4 @@
+#include "server/main.h"
 #include "server/stream.h"
 #include "session/frame_validation.h"
 #include <ascii-chat/util/endian.h>
@@ -5,6 +6,7 @@
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/rgba/video_frame.h>
 #include <catch2/catch_test_macros.hpp>
+#include <memory>
 #include <options/rcu.h>
 #include <string.h>
 
@@ -31,6 +33,7 @@ static void setup(void) {
     values->height = 24;
     values->fps = 30;
     values->color_mode = TERM_COLOR_NONE;
+    values->renderer = ASCII_RENDERER_LUMINANCE;
     values->palette_type = PALETTE_CUSTOM;
     SAFE_STRNCPY(values->palette_custom, "#@", sizeof(values->palette_custom));
     REQUIRE((acip_render_settings_prepare(&client->render_settings, values)) ==
@@ -61,10 +64,18 @@ static void teardown(void) {
     mutex_destroy(&client->client_state_mutex);
   }
   rwlock_destroy(&g_client_manager_rwlock);
+  g_client_manager_rwlock_initialized = false;
   options_state_destroy();
   CLEAR_ERRNO_ALL();
   log_destroy();
+  std::destroy_at(&g_client_manager);
+  std::construct_at(&g_client_manager);
 }
+
+struct ServerStreamFixture {
+  ServerStreamFixture() { setup(); }
+  ~ServerStreamFixture() { teardown(); }
+};
 static void publish(int source, uint32_t width, uint32_t height,
                     unsigned char intensity) {
   client_info_t *client = &g_client_manager.clients[source];
@@ -113,9 +124,11 @@ static size_t cells(const char *frame, char wanted) {
   return count;
 }
 
-TEST_CASE("server_stream/"
-          "latest_frame_is_reusable_and_source_bytes_remain_owned_by_buffer",
-          "[server_stream] [contract]") {
+TEST_CASE_METHOD(
+    ServerStreamFixture,
+    "server_stream/"
+    "latest_frame_is_reusable_and_source_bytes_remain_owned_by_buffer",
+    "[server_stream] [contract]") {
   publish(0, 16, 8, 255);
   size_t size;
   bool changed;
@@ -142,9 +155,10 @@ TEST_CASE("server_stream/"
   SAFE_FREE(second);
 }
 
-TEST_CASE("server_stream/"
-          "multiple_aspect_ratios_reach_grid_and_leaving_changes_layout",
-          "[server_stream] [contract]") {
+TEST_CASE_METHOD(ServerStreamFixture,
+                 "server_stream/"
+                 "multiple_aspect_ratios_reach_grid_and_leaving_changes_layout",
+                 "[server_stream] [contract]") {
   publish(0, 32, 8, 0);
   publish(1, 8, 32, 255);
   REQUIRE(any_clients_sending_video());
@@ -173,8 +187,10 @@ TEST_CASE("server_stream/"
   REQUIRE((sources) == (0));
 }
 
-TEST_CASE("server_stream/malformed_or_unannounced_frames_are_not_rendered",
-          "[server_stream] [contract]") {
+TEST_CASE_METHOD(
+    ServerStreamFixture,
+    "server_stream/malformed_or_unannounced_frames_are_not_rendered",
+    "[server_stream] [contract]") {
   size_t size;
   bool changed;
   int sources;
@@ -202,7 +218,8 @@ TEST_CASE("server_stream/malformed_or_unannounced_frames_are_not_rendered",
   REQUIRE((size) == (0));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    ServerStreamFixture,
     "server_stream/missing_capabilities_or_target_rejects_render_then_recovers",
     "[server_stream] [contract]") {
   publish(0, 8, 8, 255);
@@ -237,6 +254,7 @@ static void stream_settings(client_info_t *client, bool rain, int width,
   v->height = height;
   v->fps = 30;
   v->color_mode = TERM_COLOR_NONE;
+  v->renderer = ASCII_RENDERER_LUMINANCE;
   v->palette_type = PALETTE_CUSTOM;
   SAFE_STRNCPY(v->palette_custom, palette, sizeof(v->palette_custom));
   v->matrix_rain = rain;
@@ -244,9 +262,11 @@ static void stream_settings(client_info_t *client, bool rain, int width,
           (ASCIICHAT_OK));
   SAFE_FREE(v);
 }
-TEST_CASE("server_stream/"
-          "matrix_rain_rebuilds_for_dimensions_and_is_released_when_disabled",
-          "[server_stream] [contract]") {
+TEST_CASE_METHOD(
+    ServerStreamFixture,
+    "server_stream/"
+    "matrix_rain_rebuilds_for_dimensions_and_is_released_when_disabled",
+    "[server_stream] [contract]") {
   publish(0, 16, 8, 120);
   client_info_t *client = &g_client_manager.clients[0];
   size_t size;
@@ -273,10 +293,11 @@ TEST_CASE("server_stream/"
   REQUIRE((session_frame_validate(frame, size, 40, 12)) == (ASCIICHAT_OK));
   SAFE_FREE(frame);
 }
-TEST_CASE("server_stream/"
-          "wide_palette_normalization_keeps_every_row_at_the_recipients_"
-          "display_width",
-          "[server_stream] [contract]") {
+TEST_CASE_METHOD(ServerStreamFixture,
+                 "server_stream/"
+                 "wide_palette_normalization_keeps_every_row_at_the_recipients_"
+                 "display_width",
+                 "[server_stream] [contract]") {
   publish(0, 16, 8, 120);
   client_info_t *client = &g_client_manager.clients[0];
   stream_settings(client, false, 40, 12, "界é");
@@ -290,10 +311,12 @@ TEST_CASE("server_stream/"
   REQUIRE((sources) == (1));
   SAFE_FREE(frame);
 }
-TEST_CASE("server_stream/"
-          "three_sources_use_multiple_grid_cells_and_dimension_rejections_do_"
-          "not_consume_frames",
-          "[server_stream] [contract]") {
+TEST_CASE_METHOD(
+    ServerStreamFixture,
+    "server_stream/"
+    "three_sources_use_multiple_grid_cells_and_dimension_rejections_do_"
+    "not_consume_frames",
+    "[server_stream] [contract]") {
   publish(0, 16, 8, 0);
   publish(1, 8, 16, 255);
   publish(2, 16, 16, 120);

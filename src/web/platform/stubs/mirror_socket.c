@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
+ */
+
 #include <libplatform/question.h>
 #include <libplatform/socket.h>
 
@@ -22,3 +32,5 @@ const char *socket_get_error_string(void) { return "Socket error"; }
 int socket_get_last_error(void) { return 0; }
 
 bool platform_is_interactive(void) { return false; }
+
+/** @} */

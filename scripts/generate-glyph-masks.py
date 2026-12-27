@@ -2,13 +2,19 @@
 """Generate the experimental glyph matcher's coverage atlas.
 
 Run with Pillow installed and the DejaVu Sans Mono 2.37 TTF:
-  uv run --frozen python scripts/generate_glyph_masks.py path/to/DejaVuSansMono.ttf > lib/video/ascii/glyph_masks.h
+  uv run --frozen python scripts/generate-glyph-masks.py path/to/DejaVuSansMono.ttf > lib/video/ascii/glyph_masks.h
 """
 
-import sys
+import argparse
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("font", type=Path, help="path to DejaVu Sans Mono 2.37")
+args = parser.parse_args()
+
 from PIL import Image, ImageDraw, ImageFont
 
-font = ImageFont.truetype(sys.argv[1], 24)
+font = ImageFont.truetype(str(args.font), 24)
 print("""/* Coverage masks generated from DejaVu Sans Mono 2.37 at 24 px.
  * See DEJAVU-LICENSE for the font license. */
 #pragma once
@@ -20,9 +26,9 @@ fine_masks = []
 for codepoint in range(32, 127):
     image = Image.new("L", (14, 29))
     ImageDraw.Draw(image).text((0, 0), chr(codepoint), font=font, fill=255)
-    fine_masks.append(list(image.resize((8, 8), Image.Resampling.LANCZOS).getdata()))
+    fine_masks.append(list(image.resize((8, 8), Image.Resampling.LANCZOS).tobytes()))
     image = image.resize((4, 4), Image.Resampling.LANCZOS)
-    values = list(image.getdata())
+    values = list(image.tobytes())
     max_sum = max(max_sum, sum(values))
     print("  {" + ",".join(map(str, values)) + "},")
 print("};")

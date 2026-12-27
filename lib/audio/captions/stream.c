@@ -79,7 +79,8 @@ void caption_stream_feed(caption_stream_t *stream,
   float power = 0.0f;
   for (size_t i = 0; i < CAPTION_FRAME_SAMPLES; ++i)
     power += samples[i] * samples[i];
-  const bool voiced = power >= CAPTION_SPEECH_POWER * CAPTION_FRAME_SAMPLES;
+  const size_t frame_samples = CAPTION_FRAME_SAMPLES;
+  const bool voiced = power >= CAPTION_SPEECH_POWER * (float)frame_samples;
 
   if (voiced) {
     stream->last_speech = stream->samples_seen;

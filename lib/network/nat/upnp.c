@@ -96,7 +96,8 @@ static asciichat_error_t upnp_try_map_port(nat_upnp_context_t *ctx) {
     return SET_ERRNO(ERROR_NETWORK,
                      "UPnP: no gateway discovered (unsupported or disabled)");
   }
-#ifdef MINIUPNPC_GETVALIDIGD_7ARG
+#if defined(MINIUPNPC_GETVALIDIGD_7ARG) ||                                     \
+    (defined(MINIUPNPC_API_VERSION) && MINIUPNPC_API_VERSION >= 18)
   int result =
       UPNP_GetValidIGD(devices, &urls, &data, lan_address, sizeof(lan_address),
                        external_address, sizeof(external_address));

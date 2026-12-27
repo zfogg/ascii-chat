@@ -179,4 +179,8 @@ jobs:
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_C_FLAGS='-std=c2x -Wformat -Wformat-security -Werror=format-security' -DBUILD_TESTS=OFF
-          scan-build cmake --build build || true
+          SCAN_CC="$(grep -m1 '^CMAKE_C_COMPILER:' build/CMakeCache.txt | cut -d= -f2-)"
+          SCAN_CXX="$(grep -m1 '^CMAKE_CXX_COMPILER:' build/CMakeCache.txt | cut -d= -f2-)"
+          SCAN_CC="${SCAN_CC:-$(command -v clang)}"
+          SCAN_CXX="${SCAN_CXX:-$(command -v clang++)}"
+          scan-build --use-cc="$SCAN_CC" --use-c++="$SCAN_CXX" cmake --build build || true

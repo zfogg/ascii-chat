@@ -7,6 +7,34 @@ add_library(libplatform::libplatform ALIAS libplatform)
 if(LIBFLAGS_PLATFORM_STATIC)
   target_compile_definitions(libplatform INTERFACE PLATFORM_STATIC)
 endif()
+if(EXISTS
+   "${LIBFLAGS_LIBPLATFORM_SOURCE_DIR}/include/libplatform/abi_config.h.in")
+  set(_libflags_effective_c_flags "${CMAKE_C_FLAGS}")
+  if(CMAKE_BUILD_TYPE)
+    string(TOUPPER "${CMAKE_BUILD_TYPE}" _libflags_build_type_upper)
+    if(DEFINED CMAKE_C_FLAGS_${_libflags_build_type_upper})
+      string(APPEND _libflags_effective_c_flags
+             " ${CMAKE_C_FLAGS_${_libflags_build_type_upper}}")
+    endif()
+  endif()
+  if(NDEBUG
+     OR _libflags_effective_c_flags MATCHES "(^|[ \t])[-/]DNDEBUG([= \t]|$)")
+    set(LIBPLATFORM_DEBUG_SYNC 0)
+  else()
+    set(LIBPLATFORM_DEBUG_SYNC 1)
+  endif()
+  configure_file(
+    "${LIBFLAGS_LIBPLATFORM_SOURCE_DIR}/include/libplatform/abi_config.h.in"
+    "${CMAKE_BINARY_DIR}/generated/include/libplatform/abi_config.h"
+    @ONLY)
+  target_include_directories(
+    libplatform
+    BEFORE
+    INTERFACE "${CMAKE_BINARY_DIR}/generated/include")
+  unset(_libflags_effective_c_flags)
+  unset(_libflags_build_type_upper)
+  unset(LIBPLATFORM_DEBUG_SYNC)
+endif()
 if(ASCIICHAT_CACHED_LIBRARY_SHARED)
   # libflags is not sanitizer-instrumented in the parent build. Keep its TOML
   # implementation in this child graph rather than linking the application's
@@ -48,6 +76,9 @@ include("${LIBFLAGS_SOURCE_DIR}/cmake/LibflagsTarget.cmake")
 add_subdirectory("${LIBFLAGS_SOURCE_DIR}/lib" upstream EXCLUDE_FROM_ALL)
 if(LIBFLAGS_PLATFORM_STATIC)
   target_compile_definitions(libflags PRIVATE PLATFORM_STATIC)
+endif()
+if(NDEBUG)
+  target_compile_definitions(libflags PRIVATE NDEBUG)
 endif()
 if(UNIX AND NOT EMSCRIPTEN)
   target_link_libraries(libflags PRIVATE m)

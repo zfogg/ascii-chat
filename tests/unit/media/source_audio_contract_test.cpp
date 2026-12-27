@@ -65,7 +65,16 @@ static void teardown(void) {
   options_state_destroy();
   log_destroy();
 }
-TEST_CASE(
+
+namespace {
+struct source_audio_contract_fixture {
+  source_audio_contract_fixture() { setup(); }
+  ~source_audio_contract_fixture() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    source_audio_contract_fixture,
     "source_audio_contract/"
     "local_path_url_probe_preserves_preexisting_errors_without_adding_one",
     "[source_audio_contract] [unit]") {
@@ -92,9 +101,10 @@ static void read_samples(float expected) {
   for (size_t i = 0; i < 128; ++i)
     REQUIRE((samples[i]) == Catch::Approx(expected));
 }
-TEST_CASE("source_audio_contract/"
-          "paused_audio_is_silent_and_does_not_advance_the_source",
-          "[source_audio_contract] [unit]") {
+TEST_CASE_METHOD(source_audio_contract_fixture,
+                 "source_audio_contract/"
+                 "paused_audio_is_silent_and_does_not_advance_the_source",
+                 "[source_audio_contract] [unit]") {
   REQUIRE((media_source_get_type(source)) == (MEDIA_SOURCE_FILE));
   REQUIRE(media_source_has_audio(source));
   REQUIRE(!(media_source_uses_webcam(source)));
@@ -113,7 +123,8 @@ TEST_CASE("source_audio_contract/"
   media_source_toggle_pause(source);
   REQUIRE(!(media_source_is_paused(source)));
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    source_audio_contract_fixture,
     "source_audio_contract/"
     "seeking_clears_stale_playback_audio_and_rewind_recovers_first_samples",
     "[source_audio_contract] [unit]") {
@@ -132,7 +143,8 @@ TEST_CASE(
   read_samples(.25f);
   REQUIRE((media_source_seek(source, -1)) == (ERROR_INVALID_PARAM));
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    source_audio_contract_fixture,
     "source_audio_contract/eof_and_looping_deliver_the_original_audio_again",
     "[source_audio_contract] [unit]") {
   size_t total = 0;
@@ -157,7 +169,8 @@ static bool cancel_open(void *context) {
   ++*(unsigned *)context;
   return true;
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    source_audio_contract_fixture,
     "source_audio_contract/"
     "cancelled_and_invalid_source_creation_fail_without_disturbing_playback",
     "[source_audio_contract] [unit]") {
@@ -181,8 +194,10 @@ TEST_CASE(
   REQUIRE((media_source_read_audio(NULL, NULL, 0)) == (0));
 }
 
-TEST_CASE("source_audio_contract/audio_visualizations_do_not_require_a_webcam",
-          "[source_audio_contract] [unit]") {
+TEST_CASE_METHOD(
+    source_audio_contract_fixture,
+    "source_audio_contract/audio_visualizations_do_not_require_a_webcam",
+    "[source_audio_contract] [unit]") {
   REQUIRE((options_set_bool("test_pattern", false)) == (ASCIICHAT_OK));
   const char *visualizations[] = {"waveform", "fft"};
   for (size_t i = 0; i < 2; ++i) {
@@ -195,9 +210,11 @@ TEST_CASE("source_audio_contract/audio_visualizations_do_not_require_a_webcam",
   }
 }
 
-TEST_CASE("source_audio_contract/"
-          "live_audio_visualizations_create_frames_without_opening_a_camera",
-          "[source_audio_contract] [unit]") {
+TEST_CASE_METHOD(
+    source_audio_contract_fixture,
+    "source_audio_contract/"
+    "live_audio_visualizations_create_frames_without_opening_a_camera",
+    "[source_audio_contract] [unit]") {
   REQUIRE((options_set_bool("test_pattern", false)) == (ASCIICHAT_OK));
   const char *visualizations[] = {"waveform", "fft"};
   for (size_t i = 0; i < 2; ++i) {

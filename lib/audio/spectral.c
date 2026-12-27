@@ -150,6 +150,9 @@ static float detect_pitch(spectral_processor_t *p) {
   int last = n / 2;
   if (last > p->config.sample_rate / 70)
     last = p->config.sample_rate / 70;
+  if (n <= 0 || n > SPECTRAL_MAX_SIZE || first < 0 || last < first ||
+      last > SPECTRAL_MAX_SIZE / 2)
+    return 0;
   float correlation[SPECTRAL_MAX_SIZE / 2 + 1] = {0};
   double mean = 0, power = 0;
   for (int i = 0; i < n; ++i)
@@ -196,7 +199,7 @@ static void correct_pitch(spectral_processor_t *p) {
   memset(p->shifted_magnitude, 0, sizeof(p->shifted_magnitude));
   memset(p->shifted_frequency, 0, sizeof(p->shifted_frequency));
   for (int k = 0; k <= n / 2; ++k) {
-    double phase = atan2(p->frequency[k][1], p->frequency[k][0]);
+    double phase = atan2f(p->frequency[k][1], p->frequency[k][0]);
     double expected = two_pi * k * hop / n;
     double delta = remainder(phase - p->previous_phase[k] - expected, two_pi);
     p->previous_phase[k] = phase;

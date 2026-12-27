@@ -207,13 +207,13 @@ ui_session_action_t ui_session_input(ui_session_t *s, keyboard_key_t key) {
     s->help = false;
     action = UI_ACTION_HELP;
   }
-  s->dirty |= action != UI_ACTION_NONE;
+  s->dirty = s->dirty || action != UI_ACTION_NONE;
   return action;
 }
 
 int ui_session_select_screen(uint32_t visible_screens) {
   for (int screen = UI_SCREEN_COUNT - 1; screen >= 0; --screen)
-    if (visible_screens & (1u << screen))
+    if (visible_screens & (1u << (unsigned int)screen))
       return screen;
   return -1;
 }
@@ -416,15 +416,15 @@ const char *ui_session_tick(ui_session_t *s, uint64_t now_ns) {
   if (!s->dirty && !s->show_logs && !s->help && !s->loading &&
       !s->reconnecting && s->active == UI_SCREEN_MEDIA)
     return NULL;
-  uint32_t visible = 1u << UI_SCREEN_MEDIA;
+  uint32_t visible = 1u << (unsigned int)UI_SCREEN_MEDIA;
   if (s->loading)
-    visible |= 1u << UI_SCREEN_SPLASH;
+    visible |= 1u << (unsigned int)UI_SCREEN_SPLASH;
   if (s->reconnecting)
-    visible |= 1u << UI_SCREEN_RECONNECT;
+    visible |= 1u << (unsigned int)UI_SCREEN_RECONNECT;
   if (s->show_logs)
-    visible |= 1u << UI_SCREEN_LOGS;
+    visible |= 1u << (unsigned int)UI_SCREEN_LOGS;
   if (s->help)
-    visible |= 1u << UI_SCREEN_HELP;
+    visible |= 1u << (unsigned int)UI_SCREEN_HELP;
   ui_session_view_t view = {.screen = ui_session_select_screen(visible),
                             .minimum = {1, 1},
                             .clear = !s->help,

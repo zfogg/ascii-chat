@@ -9,7 +9,15 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-TEST_CASE(
+namespace {
+struct RestoredFixture_discovery_negotiate_test_cpp {
+  RestoredFixture_discovery_negotiate_test_cpp() { setup(); }
+  ~RestoredFixture_discovery_negotiate_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_discovery_negotiate_test_cpp,
     "negotiate/initialization_copies_identity_and_discards_previous_election",
     "[negotiate] [unit]") {
   uint8_t session[16] = {1, 2}, participant[16] = {3, 4};
@@ -34,8 +42,9 @@ TEST_CASE(
   negotiate_init(NULL, session, participant, true);
 }
 
-TEST_CASE("negotiate/incomplete_observations_cannot_publish_a_host",
-          "[negotiate] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_discovery_negotiate_test_cpp,
+                 "negotiate/incomplete_observations_cannot_publish_a_host",
+                 "[negotiate] [unit]") {
   REQUIRE((negotiate_determine_result(NULL)) == (ERROR_INVALID_PARAM));
   for (unsigned flags = 0; flags < 3; ++flags) {
     negotiate_ctx_t context;
@@ -49,9 +58,11 @@ TEST_CASE("negotiate/incomplete_observations_cannot_publish_a_host",
   }
 }
 
-TEST_CASE("negotiate/"
-          "elected_endpoint_uses_public_address_mapping_and_connection_type",
-          "[negotiate] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_discovery_negotiate_test_cpp,
+    "negotiate/"
+    "elected_endpoint_uses_public_address_mapping_and_connection_type",
+    "[negotiate] [unit]") {
   for (unsigned host_is_local = 0; host_is_local < 2; ++host_is_local) {
     for (unsigned kind = 0; kind < 3; ++kind) {
       negotiate_ctx_t context;
@@ -79,10 +90,11 @@ TEST_CASE("negotiate/"
   }
 }
 
-TEST_CASE("negotiate/"
-          "equal_quality_peers_choose_the_initiator_and_local_host_has_"
-          "loopback_fallback",
-          "[negotiate] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_discovery_negotiate_test_cpp,
+                 "negotiate/"
+                 "equal_quality_peers_choose_the_initiator_and_local_host_has_"
+                 "loopback_fallback",
+                 "[negotiate] [unit]") {
   for (unsigned initiator = 0; initiator < 2; ++initiator) {
     negotiate_ctx_t context;
     negotiate_init(&context, NULL, NULL, initiator);

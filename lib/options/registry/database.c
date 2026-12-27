@@ -80,7 +80,7 @@ bool options_database_password_scrub(int argc, char **argv) {
 
     const size_t size = strlen(value);
     if (!found && size > 0 && size <= PASSWORD_POLICY_MAX_BYTES) {
-      memcpy(cli_password, value, size);
+      memcpy(cli_password, value, size + 1);
       cli_password_size = size;
     } else {
       valid = false;

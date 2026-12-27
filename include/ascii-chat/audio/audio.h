@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file audio.h
- * @brief 🔊 Audio Capture and Playback Interface for ascii-chat
+ * @file
  * @ingroup audio
+ */
+
+/**
+ * @brief 🔊 Audio Capture and Playback Interface for ascii-chat
  * @addtogroup audio
  * @{
  *
@@ -59,13 +62,12 @@
  * @date October 2025
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/audio/format.h>
 #include <libplatform/atomic.h>
 #include <stdbool.h>
 #ifdef __EMSCRIPTEN__
 #include <ascii-chat/wasm/stubs/portaudio.h>
-#elif defined(PLATFORM_IOS)
-#include <ascii-chat/audio/ios_portaudio.h>
 #else
 #include <portaudio.h>
 #endif
@@ -236,7 +238,7 @@ typedef struct {
  *
  * @ingroup audio
  */
-asciichat_error_t audio_init(audio_context_t *ctx);
+ASCIICHAT_API asciichat_error_t audio_init(audio_context_t *ctx);
 
 /**
  * @brief Destroy audio context and clean up resources
@@ -251,7 +253,7 @@ asciichat_error_t audio_init(audio_context_t *ctx);
  *
  * @ingroup audio
  */
-void audio_destroy(audio_context_t *ctx);
+ASCIICHAT_API void audio_destroy(audio_context_t *ctx);
 
 /**
  * @brief Terminate PortAudio and free all device resources
@@ -263,7 +265,7 @@ void audio_destroy(audio_context_t *ctx);
  * @note This is only needed if you want to ensure all memory is freed at exit.
  *       In normal operation, the OS will clean up when the process terminates.
  */
-void audio_terminate_portaudio_final(void);
+ASCIICHAT_API void audio_terminate_portaudio_final(void);
 
 /**
  * @brief Set audio pipeline for echo cancellation
@@ -280,7 +282,7 @@ void audio_terminate_portaudio_final(void);
  *
  * @ingroup audio
  */
-void audio_set_pipeline(audio_context_t *ctx, void *pipeline);
+ASCIICHAT_API void audio_set_pipeline(audio_context_t *ctx, void *pipeline);
 
 /** @} */
 
@@ -316,7 +318,7 @@ void audio_set_pipeline(audio_context_t *ctx, void *pipeline);
  *
  * @ingroup audio
  */
-asciichat_error_t audio_start_duplex(audio_context_t *ctx);
+ASCIICHAT_API asciichat_error_t audio_start_duplex(audio_context_t *ctx);
 
 /**
  * @brief Stop full-duplex audio
@@ -330,7 +332,7 @@ asciichat_error_t audio_start_duplex(audio_context_t *ctx);
  *
  * @ingroup audio
  */
-asciichat_error_t audio_stop_duplex(audio_context_t *ctx);
+ASCIICHAT_API asciichat_error_t audio_stop_duplex(audio_context_t *ctx);
 
 /** @} */
 
@@ -359,8 +361,9 @@ asciichat_error_t audio_stop_duplex(audio_context_t *ctx);
  *
  * @ingroup audio
  */
-asciichat_error_t audio_read_samples(audio_context_t *ctx, float *buffer,
-                                     int num_samples);
+ASCIICHAT_API asciichat_error_t audio_read_samples(audio_context_t *ctx,
+                                                   float *buffer,
+                                                   int num_samples);
 
 /**
  * @brief Write audio samples to playback buffer
@@ -382,8 +385,9 @@ asciichat_error_t audio_read_samples(audio_context_t *ctx, float *buffer,
  *
  * @ingroup audio
  */
-asciichat_error_t audio_write_samples(audio_context_t *ctx, const float *buffer,
-                                      int num_samples);
+ASCIICHAT_API asciichat_error_t audio_write_samples(audio_context_t *ctx,
+                                                    const float *buffer,
+                                                    int num_samples);
 
 /** @} */
 
@@ -427,7 +431,9 @@ asciichat_error_t audio_set_realtime_priority(void);
  * @{
  */
 
-/** @brief Maximum length of audio device name */
+/** @brief Maximum length of audio device name
+ * @ingroup audio
+ */
 #define AUDIO_DEVICE_NAME_MAX 256
 
 /**
@@ -470,8 +476,8 @@ typedef struct {
  *
  * @ingroup audio
  */
-asciichat_error_t audio_list_input_devices(audio_device_info_t **out_devices,
-                                           unsigned int *out_count);
+ASCIICHAT_API asciichat_error_t audio_list_input_devices(
+    audio_device_info_t **out_devices, unsigned int *out_count);
 
 /**
  * @brief List available audio output devices (speakers)
@@ -505,7 +511,7 @@ asciichat_error_t audio_list_output_devices(audio_device_info_t **out_devices,
  *
  * @ingroup audio
  */
-void audio_free_device_list(audio_device_info_t *devices);
+ASCIICHAT_API void audio_free_device_list(audio_device_info_t *devices);
 
 /** @} */
 
@@ -536,9 +542,8 @@ void audio_free_device_list(audio_device_info_t *devices);
  *
  * @ingroup audio
  */
-asciichat_error_t audio_dequantize_samples(const uint8_t *samples_ptr,
-                                           uint32_t total_samples,
-                                           float *out_samples);
+ASCIICHAT_API asciichat_error_t audio_dequantize_samples(
+    const uint8_t *samples_ptr, uint32_t total_samples, float *out_samples);
 
 /** @} */
 
@@ -565,13 +570,13 @@ asciichat_error_t audio_dequantize_samples(const uint8_t *samples_ptr,
  *
  * @ingroup audio
  */
-audio_ring_buffer_t *audio_ring_buffer_create(void);
+ASCIICHAT_API audio_ring_buffer_t *audio_ring_buffer_create(void);
 /** Allocate an explicitly formatted mono/stereo queue. */
-audio_ring_buffer_t *audio_ring_buffer_create_format(unsigned channels,
-                                                     bool capture);
+ASCIICHAT_API audio_ring_buffer_t *
+audio_ring_buffer_create_format(unsigned channels, bool capture);
 /** Set initial 20-160 ms target before starting producer/consumer threads. */
-void audio_ring_buffer_set_jitter_target(audio_ring_buffer_t *rb,
-                                         uint32_t samples);
+ASCIICHAT_API void audio_ring_buffer_set_jitter_target(audio_ring_buffer_t *rb,
+                                                       uint32_t samples);
 
 /**
  * @brief Create a new audio ring buffer for capture (without jitter buffering)
@@ -589,7 +594,7 @@ void audio_ring_buffer_set_jitter_target(audio_ring_buffer_t *rb,
  *
  * @ingroup audio
  */
-audio_ring_buffer_t *audio_ring_buffer_create_for_capture(void);
+ASCIICHAT_API audio_ring_buffer_t *audio_ring_buffer_create_for_capture(void);
 
 /**
  * @brief Destroy an audio ring buffer
@@ -602,7 +607,7 @@ audio_ring_buffer_t *audio_ring_buffer_create_for_capture(void);
  *
  * @ingroup audio
  */
-void audio_ring_buffer_destroy(audio_ring_buffer_t *rb);
+ASCIICHAT_API void audio_ring_buffer_destroy(audio_ring_buffer_t *rb);
 
 /**
  * @brief Register audio ring buffer atomic fields for debug tracking
@@ -639,8 +644,8 @@ void audio_ring_buffer_unregister_atomics(audio_ring_buffer_t *rb);
  *
  * @ingroup audio
  */
-void audio_ring_buffer_clear(audio_ring_buffer_t *rb);
-ASCIICHAT_API void audio_ring_buffer_discard_pending(audio_ring_buffer_t *rb);
+ASCIICHAT_API void audio_ring_buffer_clear(audio_ring_buffer_t *rb);
+void audio_ring_buffer_discard_pending(audio_ring_buffer_t *rb);
 
 /**
  * @brief Write audio samples to ring buffer
@@ -661,8 +666,9 @@ ASCIICHAT_API void audio_ring_buffer_discard_pending(audio_ring_buffer_t *rb);
  *
  * @ingroup audio
  */
-asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb,
-                                          const float *data, int samples);
+ASCIICHAT_API asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb,
+                                                        const float *data,
+                                                        int samples);
 
 /**
  * @brief Read audio samples from ring buffer
@@ -684,8 +690,8 @@ asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb,
  *
  * @ingroup audio
  */
-size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data,
-                              size_t samples);
+ASCIICHAT_API size_t audio_ring_buffer_read(audio_ring_buffer_t *rb,
+                                            float *data, size_t samples);
 
 /**
  * @brief Peek at available samples without consuming them (for AEC3 render
@@ -719,7 +725,7 @@ size_t audio_ring_buffer_peek(audio_ring_buffer_t *rb, float *data,
  *
  * @ingroup audio
  */
-size_t audio_ring_buffer_available_read(audio_ring_buffer_t *rb);
+ASCIICHAT_API size_t audio_ring_buffer_available_read(audio_ring_buffer_t *rb);
 
 /**
  * @brief Get number of sample slots available for writing
@@ -839,8 +845,8 @@ typedef struct {
  *
  * @ingroup audio
  */
-asciichat_error_t audio_parse_batch_header(const void *data, size_t len,
-                                           audio_batch_info_t *out_batch);
+ASCIICHAT_API asciichat_error_t audio_parse_batch_header(
+    const void *data, size_t len, audio_batch_info_t *out_batch);
 
 /**
  * @brief Validate audio batch parameters for sanity
@@ -902,7 +908,7 @@ bool audio_is_supported_sample_rate(uint32_t sample_rate);
  *
  * @ingroup audio
  */
-void audio_flush_playback_buffers(audio_context_t *ctx);
+ASCIICHAT_API void audio_flush_playback_buffers(audio_context_t *ctx);
 
 /**
  * @brief Determine if microphone should be enabled based on audio source
@@ -943,8 +949,8 @@ void audio_flush_playback_buffers(audio_context_t *ctx);
  *
  * @ingroup audio
  */
-bool audio_should_enable_microphone(audio_capture_source_t source,
-                                    bool has_media_audio);
+ASCIICHAT_API bool audio_should_enable_microphone(audio_capture_source_t source,
+                                                  bool has_media_audio);
 
 #ifdef __cplusplus
 }

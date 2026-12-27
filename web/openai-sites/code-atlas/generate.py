@@ -1,19 +1,51 @@
 from pathlib import Path
-import re, json, subprocess, collections, bisect
+import re, json, subprocess, collections, bisect, os, sys
+from hashlib import sha256
 from guides import make_guides
 
 C_EXTENSIONS = {".c", ".cpp", ".m"}
 root = Path(__file__).resolve().parents[3]
 out = Path(__file__).parent / "dist"
-paths = []
-for folder in ["src", "lib", "web/web/src", "web/packages/shared/src"]:
-    for p in (root / folder).rglob("*"):
-        if (
-            p.suffix in [".c", ".cpp", ".m", ".ts", ".tsx", ".js"]
-            and not any(x in p.parts for x in ["dist", "node_modules", "test", "tests"])
-            and not re.search(r"\.(test|spec)\.", p.name)
-        ):
-            paths.append(p)
+source_files = (
+    subprocess.check_output(
+        [
+            "git",
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "-z",
+            "--",
+            "src",
+            "lib",
+            "web/web/src",
+            "web/packages/shared/src",
+            "web/packages/ascii-chat/src",
+            "web/packages/ascii-chat/native",
+        ],
+        cwd=root,
+    )
+    .decode("utf8")
+    .split("\0")
+)
+paths = [
+    root / path
+    for path in sorted(set(source_files))
+    if Path(path).suffix in [".c", ".cpp", ".m", ".ts", ".tsx", ".js"]
+    and not any(
+        x in Path(path).parts for x in ["dist", "node_modules", "test", "tests"]
+    )
+    and not re.search(r"\.(test|spec)\.", Path(path).name)
+    and (root / path).is_file()
+]
+
+if sys.argv[1:] == ["--cache-key"]:
+    digest = sha256(sys.version.encode())
+    for p in paths:
+        digest.update(p.relative_to(root).as_posix().encode() + b"\0")
+        digest.update(sha256(p.read_bytes()).digest())
+    print(digest.hexdigest())
+    sys.exit()
 
 
 def reference_text(text, clean, match):
@@ -251,7 +283,7 @@ for v in views:
         assert any(x["id"] == related for x in views)
 
 summary = {
-    "web/packages/shared/src/components/AsciiRenderer/useAsciiRendererHandle.ts": "Owns the Embind UI session and connects React rendering and browser input to C.",
+    "web/packages/ascii-chat/src/react-renderer/useAsciiRendererHandle.ts": "Owns the Embind UI session and connects React rendering and browser input to C.",
     "src/main.c": "Executable entry point: process initialization, options, and mode dispatch.",
     "src/common/session/client_like.c": "Shared lifecycle for native mirror, client, and discovery: initialize display/capture/audio, run session attempts, then clean up.",
     "src/common/session/capture.c": "Shared native capture context and media-source integration.",
@@ -263,9 +295,9 @@ summary = {
     "lib/tui/session.c": "Nonblocking C UI state and rendering driven by host ticks and input.",
     "src/web/bindings/session_ui.cpp": "Binds owned C UI sessions, string inputs, and rendered frame output to JavaScript.",
     "web/web/src/pages/Mirror.tsx": "Composes browser media sources, WASM initialization, settings, the frame loop, and AsciiRenderer.",
-    "web/packages/shared/src/hooks/useMirrorRenderLoop.ts": "Schedules browser frame conversion and forwards output to the renderer.",
-    "web/web/src/network/ClientConnection.ts": "Browser connection state and transport integration with the C/WASM client.",
-    "web/packages/shared/src/wasm/mirror.ts": "TypeScript interface and memory marshalling for the mirror WASM module.",
+    "web/packages/ascii-chat/src/video/useMirrorRenderLoop.ts": "Schedules browser frame conversion and forwards output to the renderer.",
+    "web/packages/ascii-chat/src/network/ClientConnection.ts": "Browser connection state and transport integration with the C/WASM client.",
+    "web/packages/ascii-chat/src/wasm/mirror.ts": "TypeScript interface and memory marshalling for the mirror WASM module.",
 }
 for n in nodes:
     n["description"] = summary.get(
@@ -276,7 +308,12 @@ for n in nodes:
         + str(Path(n["id"]).parent).replace("\\", "/")
         + ". Select a symbol or connection to inspect the source evidence.",
     )
-sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+sha = (
+    os.environ.get("ASCII_CHAT_BUILD_COMMIT")
+    or subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True
+    ).strip()
+)
 data = {
     "sha": sha,
     "nodes": nodes,

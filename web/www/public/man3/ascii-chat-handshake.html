@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>handshake(3)</title>
   </head>
@@ -58,11 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">handshake - Handshake Module</p>
+        <p class="Pp">handshake - Handshake Protocol</p>
         <p class="Pp">
           <br />
-          - &#x1F91D; Cryptographic handshake implementation for key exchange
-          and authentication
+          - Authenticated key exchange and connection setup.
         </p>
         <p class="Pp"></p>
       </section>
@@ -81,8 +52,7 @@
             Client-side handshake protocol implementation. file <b>common.c</b>
             <br />
             Common handshake functions: initialization, cleanup, encryption,
-            rekeying. file
-            <b>server.c</b>
+            rekeying. file <b>server.c</b>
             <br />
             Server-side handshake protocol implementation. file <b>client.h</b>
             <br />
@@ -109,6 +79,22 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>HANDSHAKE_NONCE_PACKET_CAPACITY</b> 256
+            <br />
+            #define <b>CRYPTO_HANDSHAKE_SERVER_HEX_IDENTITY_BUFFER_SIZE</b> 65
+            <br />
+            #define <b
+            >CRYPTO_HANDSHAKE_COMMON_EXPECTED_SERVER_KEY_BUFFER_SIZE</b> 256
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Typedefs">
             <a class="permalink" href="#Typedefs">Typedefs</a>
           </h2>
@@ -130,10 +116,146 @@
             enum <b>crypto_handshake_state_t</b> {
             <b>CRYPTO_HANDSHAKE_DISABLED</b> = 0, <b>CRYPTO_HANDSHAKE_INIT</b>,
             <b>CRYPTO_HANDSHAKE_KEY_EXCHANGE</b>,
-            <b>CRYPTO_HANDSHAKE_AUTHENTICATING</b>,
-            <b>CRYPTO_HANDSHAKE_READY</b>, <b>CRYPTO_HANDSHAKE_FAILED</b> }
+            <b>CRYPTO_HANDSHAKE_AUTHENTICATING</b>, <b
+            >CRYPTO_HANDSHAKE_READY</b>,
+            <b>CRYPTO_HANDSHAKE_FAILED</b> }
             <br />
             Cryptographic handshake state enumeration.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Client_Handshake_Protocol">
+            <a class="permalink" href="#Client_Handshake_Protocol"
+            >Client Handshake Protocol</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b>
+            <b>crypto_handshake_client_key_exchange</b>
+            (<b>crypto_handshake_context_t</b> *ctx, <b>acip_transport_t</b>
+            *transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> *payload,
+            size_t payload_len)
+            <br />
+            Client: Process server's public key and send our public key.
+            <b>asciichat_error_t</b> <b
+            >crypto_handshake_client_auth_response</b>
+            (<b>crypto_handshake_context_t</b> *ctx, <b>acip_transport_t</b>
+            *transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> *payload,
+            size_t payload_len)
+            <br />
+            Client: Process auth challenge and send response. <b
+            >asciichat_error_t</b>
+            <b>crypto_handshake_client_complete</b> (<b
+            >crypto_handshake_context_t</b>
+            *ctx, <b>acip_transport_t</b> *transport, <b>packet_type_t</b>
+            packet_type, const <b>uint8_t</b> *payload, size_t payload_len)
+            <br />
+            Client: Wait for handshake complete confirmation.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Common_Handshake_Functions">
+            <a class="permalink" href="#Common_Handshake_Functions"
+            >Common Handshake Functions</a>
+          </h2>
+          <p class="Pp">
+            This is the handoff point for crypto handshake context. Callers fill
+            crypto_ctx, state, is_server, password_failure before passing it on;
+            consumers read the values during the operation and return ownership
+            only where the member contract explicitly says they do.
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_handshake_init</b> (const char
+            *name,
+            <b>crypto_handshake_context_t</b> *ctx, bool is_server)
+            <br />
+            Initialize named crypto handshake context. <b>asciichat_error_t</b>
+            <b>crypto_handshake_set_parameters</b> (<b
+            >crypto_handshake_context_t</b>
+            *ctx, const <b>crypto_parameters_packet_t</b> *params)
+            <br />
+            Set crypto parameters from <b>crypto_parameters_packet_t</b>.
+            <b>asciichat_error_t</b> <b
+            >crypto_handshake_validate_packet_size</b> (const
+            <b>crypto_handshake_context_t</b> *ctx, <b>uint16_t</b> packet_type,
+            size_t packet_size)
+            <br />
+            Validate crypto packet size based on session parameters.
+            <b>asciichat_error_t</b> <b>crypto_handshake_init_with_password</b>
+            (const char *name, <b>crypto_handshake_context_t</b> *ctx, bool
+            is_server, const char *password)
+            <br />
+            Initialize named crypto handshake context with password
+            authentication. void
+            <b>crypto_handshake_destroy</b> (<b>crypto_handshake_context_t</b>
+            *ctx)
+            <br />
+            Cleanup crypto handshake context with secure memory wiping. bool
+            <b>crypto_handshake_is_ready</b> (const <b
+            >crypto_handshake_context_t</b>
+            *ctx)
+            <br />
+            Check if handshake is complete and encryption is ready. const
+            <b>crypto_context_t</b> * <b>crypto_handshake_get_context</b> (const
+            <b>crypto_handshake_context_t</b> *ctx)
+            <br />
+            Get the crypto context for encryption/decryption.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Server_Handshake_Protocol">
+            <a class="permalink" href="#Server_Handshake_Protocol"
+            >Server Handshake Protocol</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b>
+            <b>crypto_handshake_server_send_parameters</b>
+            (<b>crypto_handshake_context_t</b> *ctx, <b>acip_transport_t</b>
+            *transport)
+            <br />
+            Server: Send CRYPTO_PARAMETERS and set handshake context sizes.
+            <b>asciichat_error_t</b> <b>crypto_handshake_server_start</b>
+            (<b>crypto_handshake_context_t</b> *ctx, <b>acip_transport_t</b>
+            *transport)
+            <br />
+            Server: Start crypto handshake by sending public key. <b
+            >asciichat_error_t</b>
+            <b>crypto_handshake_server_auth_challenge</b>
+            (<b>crypto_handshake_context_t</b> *ctx, <b>acip_transport_t</b>
+            *transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> *payload,
+            size_t payload_len)
+            <br />
+            Server: Process client's public key and send auth challenge.
+            <b>asciichat_error_t</b> <b>crypto_handshake_server_complete</b>
+            (<b>crypto_handshake_context_t</b> *ctx, <b>acip_transport_t</b>
+            *transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> *payload,
+            size_t payload_len)
+            <br />
+            Server: Process auth response and complete handshake.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Authentication_Requirement_Flags">
+            <a class="permalink" href="#Authentication_Requirement_Flags"
+            >Authentication Requirement Flags</a>
+          </h2>
+          <p class="Pp">
+            Flags sent in AUTH_CHALLENGE packet to indicate server requirements.
+            <br />
+            #define <b>AUTH_REQUIRE_PASSWORD</b> 0x01
+            <br />
+            Server requires password authentication. #define
+            <b>AUTH_REQUIRE_CLIENT_KEY</b> 0x02
+            <br />
+            Server requires client key authentication (whitelist).
             <br />
           </p>
         </section>
@@ -143,1041 +265,106 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F91D; Cryptographic handshake implementation for key exchange and
-          authentication
-        </p>
-        <p class="Pp">Crypto Handshake README</p>
-        <p class="Pp">
-          The cryptographic handshake protocol establishes secure, authenticated
-          connections between ascii-chat clients and servers. The handshake
-          implements mutual authentication, key exchange, and session
-          establishment with perfect forward secrecy.
-        </p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Overview">
-          <a class="permalink" href="#Overview">Overview</a>
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
         </h1>
-        <p class="Pp">
-          The handshake protocol manages the complete security setup for each
-          connection:
-        </p>
-        <dl class="Bl-tag">
-          <dt>1.</dt>
-          <dd>
-            <b>Capabilities negotiation</b>: Client and server agree on
-            cryptographic algorithms
-          </dd>
-          <dt>2.</dt>
-          <dd>
-            <b>Parameters negotiation</b>: Algorithm-specific sizes and
-            configuration
-          </dd>
-          <dt>3.</dt>
-          <dd>
-            <b>Key exchange</b>: Diffie-Hellman key exchange establishes shared
-            secret
-          </dd>
-          <dt>4.</dt>
-          <dd>
-            <b>Authentication</b>: Password or client key authentication proves
-            identity
-          </dd>
-          <dt>5.</dt>
-          <dd>
-            <b>Session establishment</b>: Encryption keys derived and encryption
-            enabled
-          </dd>
-        </dl>
-        <p class="Pp"><b>Implementation</b>: lib/crypto/handshake.c/h</p>
-        <p class="Pp"></p>
-        <p class="Pp"><b>Key Features</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Perfect forward secrecy via ephemeral X25519 key exchange</li>
-          <li>Mutual authentication (client and server both prove identity)</li>
-          <li>Password-based or SSH key-based authentication</li>
-          <li>Server identity verification via known_hosts (TOFU)</li>
-          <li>Client whitelisting for access control</li>
-          <li>Session rekeying for long-lived connections</li>
-          <li>State machine with strict validation</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Handshake_Sequence">
-          <a class="permalink" href="#Handshake_Sequence">Handshake Sequence</a>
-        </h1>
-        <p class="Pp">The complete handshake follows this sequence:</p>
         <section class="Ss">
-          <h2 class="Ss" id="Phase_0:_Algorithm_Negotiation">
-            <a class="permalink" href="#Phase_0:_Algorithm_Negotiation"
-            >Phase 0: Algorithm Negotiation</a>
+          <h2 class="Ss" id="_define_AUTH_REQUIRE_CLIENT_KEY___0x02">
+            <a class="permalink" href="#_define_AUTH_REQUIRE_CLIENT_KEY___0x02"
+            >#define AUTH_REQUIRE_CLIENT_KEY 0x02</a>
           </h2>
-          <p class="Pp"><b>Client &#x2192; Server: CRYPTO_CAPABILITIES</b></p>
-          <ul class="Bl-bullet">
-            <li>
-              Client advertises supported algorithms (key exchange,
-              authentication, cipher)
-            </li>
-            <li>Client specifies preferred algorithms</li>
-            <li>Client indicates whether server verification is required</li>
-          </ul>
-          <p class="Pp"><b>Server &#x2192; Client: CRYPTO_PARAMETERS</b></p>
-          <ul class="Bl-bullet">
-            <li>Server selects algorithms based on client capabilities</li>
-            <li>
-              Server provides algorithm-specific sizes (key sizes, signature
-              sizes, etc.)
-            </li>
-            <li>Server indicates whether verification is enabled</li>
-          </ul>
-          <p class="Pp"><b>Packet Formats</b>:</p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint16_t supported_kex_algorithms;    // Supported KEX algorithms (bitmask)
-<br/>
-    uint16_t supported_auth_algorithms;   // Supported auth algorithms (bitmask)
-<br/>
-    uint16_t supported_cipher_algorithms; // Supported cipher algorithms (bitmask)
-<br/>
-    uint8_t requires_verification;        // Whether server verification required
-<br/>
-    uint8_t preferred_kex;                // Preferred KEX algorithm
-<br/>
-    uint8_t preferred_auth;               // Preferred auth algorithm
-<br/>
-    uint8_t preferred_cipher;             // Preferred cipher algorithm
-} crypto_capabilities_packet_t;
-typedef struct {
-<br/>
-    uint8_t selected_kex;          // Which KEX algorithm (KEX_ALGO_*)
-<br/>
-    uint8_t selected_auth;         // Which auth algorithm (AUTH_ALGO_*)
-<br/>
-    uint8_t selected_cipher;       // Which cipher algorithm (CIPHER_ALGO_*)
-<br/>
-    uint8_t verification_enabled;  // Whether server verification enabled
-<br/>
-    uint16_t kex_public_key_size;  // e.g., 32 for X25519
-<br/>
-    uint16_t auth_public_key_size; // e.g., 32 for Ed25519
-<br/>
-    uint16_t signature_size;       // e.g., 64 for Ed25519
-<br/>
-    uint16_t shared_secret_size;   // e.g., 32 for X25519
-<br/>
-    uint8_t nonce_size;            // e.g., 24 for XSalsa20
-<br/>
-    uint8_t mac_size;              // e.g., 16 for Poly1305
-<br/>
-    uint8_t hmac_size;             // e.g., 32 for HMAC-SHA256
-} crypto_parameters_packet_t;
-</pre>
-          <p class="Pp"><b>Current Algorithms</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Key Exchange: X25519 (Curve25519 Diffie-Hellman)</li>
-            <li>Authentication: Ed25519 (Edwards-curve signatures)</li>
-            <li>Cipher: XSalsa20-Poly1305 (authenticated encryption)</li>
-          </ul>
           <p class="Pp">
-            <b>Future-Proofing</b>: The negotiation protocol supports
-            post-quantum algorithms. Future versions can add Kyber (key
-            exchange), Dilithium (signatures), and hybrid modes (classical +
-            post-quantum) without breaking compatibility.
+            #include &lt;<b
+            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>44</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_handshake_client_auth_response()</b>, and
+            <b>crypto_handshake_server_auth_challenge()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Phase_1:_Key_Exchange_Init_(Server_">
-            <a class="permalink" href="#Phase_1:_Key_Exchange_Init_(Server_"
-            >Phase 1: Key Exchange Init (Server &#x2192; Client)</a>
+          <h2 class="Ss" id="_define_AUTH_REQUIRE_PASSWORD___0x01">
+            <a class="permalink" href="#_define_AUTH_REQUIRE_PASSWORD___0x01"
+            >#define AUTH_REQUIRE_PASSWORD 0x01</a>
           </h2>
-          <p class="Pp"><b>Server sends: CRYPTO_KEY_EXCHANGE_INIT</b></p>
-          <p class="Pp"></p>
           <p class="Pp">
-            The server sends its ephemeral public key and optionally its
-            identity key:
+            #include &lt;<b
+            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Simple Format</b> (no server identity key):</p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint8_t ephemeral_public_key[32];  // X25519 DH public key
-} key_exchange_init_simple_t;
-</pre>
           <p class="Pp">
-            <b>Authenticated Format</b> (server has identity key):
+            Definition at line <b>42</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint8_t ephemeral_public_key[32];  // X25519 DH public key
-<br/>
-    uint8_t identity_public_key[32];   // Ed25519 identity key
-<br/>
-    uint8_t signature[64];              // Ed25519 signature of ephemeral key
-} key_exchange_init_authenticated_t;
-</pre>
-          <p class="Pp"><b>Client Processing</b>:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Extract ephemeral public key (always present)</dd>
-            <dt>2.</dt>
-            <dd>If identity key present:</dd>
-            <dt>&#x2022;</dt>
-            <dd>Verify signature proves server has identity private key</dd>
-            <dt>&#x2022;</dt>
-            <dd>Check against --server-key if provided (must match)</dd>
-            <dt>&#x2022;</dt>
-            <dd>Check against known_hosts file (TOFU verification)</dd>
-            <dt>&#x2022;</dt>
-            <dd>If first connection: prompt user to save to known_hosts</dd>
-            <dt>3.</dt>
-            <dd>Generate client's ephemeral keypair</dd>
-            <dt>4.</dt>
-            <dd>
-              Compute shared secret: shared_secret = X25519(client_private,
-              server_public)
-            </dd>
-          </dl>
           <p class="Pp">
-            <b>Security Note</b>: The signature cryptographically binds the
-            ephemeral key to the identity key, preventing man-in-the-middle
-            attacks. An attacker cannot replace the ephemeral key without also
-            possessing the identity private key.
+            Referenced by <b>crypto_handshake_client_auth_response()</b>, and
+            <b>crypto_handshake_server_auth_challenge()</b>.
           </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Phase_2:_Key_Exchange_Response_(Client_">
-            <a class="permalink" href="#Phase_2:_Key_Exchange_Response_(Client_"
-            >Phase 2: Key Exchange Response (Client &#x2192; Server)</a>
-          </h2>
-          <p class="Pp"><b>Client sends: CRYPTO_KEY_EXCHANGE_RESP</b></p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            The client responds with its ephemeral public key and optionally its
-            identity key:
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Simple Format</b> (no client identity key):</p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint8_t ephemeral_public_key[32];  // X25519 DH public key
-} key_exchange_response_simple_t;
-</pre>
-          <p class="Pp">
-            <b>Authenticated Format</b> (client has identity key):
-          </p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint8_t ephemeral_public_key[32];  // X25519 DH public key
-<br/>
-    uint8_t identity_public_key[32];   // Ed25519 identity key
-<br/>
-    uint8_t signature[64];              // Ed25519 signature of ephemeral key
-} key_exchange_response_authenticated_t;
-</pre>
-          <p class="Pp"><b>Server Processing</b>:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Extract client's ephemeral public key (always present)</dd>
-            <dt>2.</dt>
-            <dd>If identity key present:</dd>
-            <dt>&#x2022;</dt>
-            <dd>Verify signature proves client has identity private key</dd>
-            <dt>&#x2022;</dt>
-            <dd>Check against --client-keys whitelist if provided</dd>
-            <dt>&#x2022;</dt>
-            <dd>Reject if whitelist enabled and client not found</dd>
-            <dt>3.</dt>
-            <dd>
-              Compute shared secret: shared_secret = X25519(server_private,
-              client_public)
-            </dd>
-          </dl>
-          <p class="Pp"><b>At this point both sides have</b>:</p>
-          <ul class="Bl-bullet">
-            <li>&#x2705; Ephemeral Diffie-Hellman shared secret (32 bytes)</li>
-            <li>&#x2705; Peer's identity public key (if authenticated mode)</li>
-            <li>&#x2705; Verified peer's identity (signature verification)</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Phase_3:_Authentication_Challenge_(Server_">
-            <a
-              class="permalink"
-              href="#Phase_3:_Authentication_Challenge_(Server_"
-            >Phase 3: Authentication Challenge (Server &#x2192; Client)</a>
-          </h2>
-          <p class="Pp"><b>Server sends: CRYPTO_AUTH_CHALLENGE</b></p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            The server sends an authentication challenge with flags indicating
-            requirements:
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint8_t nonce[32];  // Random challenge nonce
-<br/>
-    uint8_t flags;      // Authentication requirement flags
-} auth_challenge_packet_t;</pre>
-          <p class="Pp"><b>Flags</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>AUTH_REQUIRE_PASSWORD</b> (0x01)<b>: Server requires password
-                authentication</b>
-            </li>
-            <li>
-              <b>AUTH_REQUIRE_CLIENT_KEY</b> (0x02)<b>: Server requires client
-                key authentication (whitelist)</b>
-            </li>
-          </ul>
-          <p class="Pp"><b>Client Processing</b>:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Extract challenge nonce (32 random bytes)</dd>
-            <dt>2.</dt>
-            <dd>
-              Determine authentication method based on flags and client
-              configuration
-            </dd>
-            <dt>3.</dt>
-            <dd>Prepare authentication response:</dd>
-            <dt>&#x2022;</dt>
-            <dd>
-              <b>Password mode</b>: HMAC(password_key, nonce || shared_secret)
-              where password_key = Argon2id(password, salt) (derived from
-              password)
-            </dd>
-            <dt>&#x2022;</dt>
-            <dd>
-              <b>Client key mode</b>: HMAC(shared_secret, nonce) if no password,
-              otherwise still use password_key for HMAC
-            </dd>
-            <dt>4.</dt>
-            <dd>
-              Bind authentication to shared secret to prevent replay attacks
-            </dd>
-          </dl>
-          <p class="Pp">
-            <b>Security Note</b>: Authentication is bound to the DH shared
-            secret. This prevents an attacker from replaying authentication
-            responses without knowing the shared secret, even if they
-            intercepted the initial key exchange packets.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Phase_4:_Authentication_Response_(Client_">
-            <a
-              class="permalink"
-              href="#Phase_4:_Authentication_Response_(Client_"
-            >Phase 4: Authentication Response (Client &#x2192; Server)</a>
-          </h2>
-          <p class="Pp"><b>Client sends: CRYPTO_AUTH_RESPONSE</b></p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            The client sends an HMAC proving knowledge of the password or shared
-            secret:
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint8_t hmac[32];  // HMAC-SHA256 of challenge nonce
-} auth_response_packet_t;</pre>
-          <p class="Pp"><b>Server Processing</b>:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Extract HMAC from response</dd>
-            <dt>2.</dt>
-            <dd>Recompute expected HMAC using same method as client:</dd>
-            <dt>&#x2022;</dt>
-            <dd>
-              <b>Password mode</b>: HMAC(password_key, nonce || shared_secret)
-            </dd>
-            <dt>&#x2022;</dt>
-            <dd><b>No password</b>: HMAC(shared_secret, nonce)</dd>
-            <dt>3.</dt>
-            <dd>Constant-time compare with received HMAC</dd>
-            <dt>4.</dt>
-            <dd>If HMAC matches:</dd>
-            <dt>&#x2022;</dt>
-            <dd>If client sent identity key: Verify client is in whitelist</dd>
-            <dt>&#x2022;</dt>
-            <dd>Proceed to handshake completion</dd>
-            <dt>5.</dt>
-            <dd>
-              If HMAC mismatch: Send CRYPTO_AUTH_FAILED and terminate handshake
-            </dd>
-          </dl>
-          <p class="Pp">
-            <b>HMAC Binding</b>: The HMAC includes both the challenge nonce AND
-            the shared secret. This ensures that:
-          </p>
-          <ul class="Bl-bullet">
-            <li>
-              Authentication cannot be replayed by an attacker who doesn't know
-              the shared secret
-            </li>
-            <li>
-              Even if an attacker intercepts the challenge, they cannot forge a
-              response
-            </li>
-            <li>
-              The authentication is cryptographically bound to this specific
-              session
-            </li>
-          </ul>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="Phase_5:_Server_Authentication_(Optional_-_Server_"
+            id="_define_CRYPTO_HANDSHAKE_COMMON_EXPECTED_SERVER_KEY_BUFFER_SIZE___256"
           >
             <a
               class="permalink"
-              href="#Phase_5:_Server_Authentication_(Optional_-_Server_"
-            >Phase 5: Server Authentication (Optional - Server &#x2192;
-              Client)</a>
+              href="#_define_CRYPTO_HANDSHAKE_COMMON_EXPECTED_SERVER_KEY_BUFFER_SIZE___256"
+            >#define CRYPTO_HANDSHAKE_COMMON_EXPECTED_SERVER_KEY_BUFFER_SIZE
+              256</a>
           </h2>
-          <p class="Pp"><b>Server sends: CRYPTO_SERVER_AUTH_RESP</b></p>
-          <p class="Pp"></p>
           <p class="Pp">
-            If client requested server verification, server proves knowledge of
-            shared secret:
+            #include &lt;<b
+            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-    uint8_t hmac[32];  // HMAC-SHA256 of client's challenge nonce || shared_secret
-} server_auth_response_packet_t;</pre>
-          <p class="Pp"><b>Client Processing</b>:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Extract server's HMAC</dd>
-            <dt>2.</dt>
-            <dd>
-              Recompute expected HMAC: HMAC(shared_secret,
-              client_challenge_nonce || shared_secret)
-            </dd>
-            <dt>3.</dt>
-            <dd>Constant-time compare with received HMAC</dd>
-            <dt>4.</dt>
-            <dd>
-              If HMAC matches: Server has proven knowledge of shared secret
-              (mutual authentication)
-            </dd>
-            <dt>5.</dt>
-            <dd>If HMAC mismatch: Reject connection (possible MITM attack)</dd>
-          </dl>
           <p class="Pp">
-            <b>Mutual Authentication</b>: This phase ensures both parties have
-            proven knowledge of the shared secret. Combined with the identity
-            key signatures in phase 1/2, this provides strong mutual
-            authentication: server identity (Ed25519 signature) + shared secret
-            (HMAC).
+            Definition at line <b>9</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Phase_6:_Handshake_Complete_(Server_">
-            <a class="permalink" href="#Phase_6:_Handshake_Complete_(Server_"
-            >Phase 6: Handshake Complete (Server &#x2192; Client)</a>
-          </h2>
-          <p class="Pp"><b>Server sends: CRYPTO_HANDSHAKE_COMPLETE</b></p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Empty packet (0 bytes payload) indicating handshake is complete:
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"></p>
-          <pre>
-// Packet type: PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE
-// Payload: Empty (0 bytes)</pre>
-          <p class="Pp"><b>Both Sides</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              &#x2705; Handshake state transitions to
-              <b>CRYPTO_HANDSHAKE_READY</b><b></b>
-            </li>
-            <li>&#x2705; Session encryption keys derived from shared secret</li>
-            <li>
-              &#x2705; All subsequent packets encrypted with XSalsa20-Poly1305
-            </li>
-            <li>
-              &#x2705; Nonce counters initialized for send/receive directions
-            </li>
-          </ul>
-          <p class="Pp"><b>After Completion</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              All application packets (video, audio, control) are wrapped in
-              <b>PACKET_TYPE_ENCRYPTED</b><b></b>
-            </li>
-            <li>
-              Handshake packets are NEVER encrypted (they use
-              packet_is_handshake_type() check)
-            </li>
-            <li>
-              Encryption is automatic via <b>send_packet_secure()</b><b>
-                /
-              </b><b>receive_packet_secure()</b><b></b>
-            </li>
-          </ul>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="State_Machine">
-          <a class="permalink" href="#State_Machine">State Machine</a>
-        </h1>
-        <p class="Pp">
-          The handshake follows a strict state machine with validation at each
-          transition:
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"><b>Handshake States</b>:</p>
-        <p class="Pp"></p>
-        <pre>typedef enum {
-<br/>
-    CRYPTO_HANDSHAKE_DISABLED = 0,   // No encryption (handshake disabled)
-<br/>
-    CRYPTO_HANDSHAKE_INIT,           // Initial state (ready to start handshake)
-<br/>
-    CRYPTO_HANDSHAKE_KEY_EXCHANGE,   // DH key exchange in progress
-<br/>
-    CRYPTO_HANDSHAKE_AUTHENTICATING, // Authentication challenge/response
-<br/>
-    CRYPTO_HANDSHAKE_READY,          // Handshake complete, encryption ready
-<br/>
-    CRYPTO_HANDSHAKE_FAILED          // Handshake failed (cannot recover)
-} crypto_handshake_state_t;
-</pre>
-        <p class="Pp"><b>State Transitions</b>:</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <pre>
-DISABLED &#x2192; INIT (crypto_handshake_init)
-INIT &#x2192; KEY_EXCHANGE (crypto_handshake_server_start / crypto_handshake_client_key_exchange)
-KEY_EXCHANGE &#x2192; AUTHENTICATING (crypto_handshake_server_auth_challenge / crypto_handshake_client_auth_response)
-AUTHENTICATING &#x2192; READY (crypto_handshake_server_complete / crypto_handshake_client_complete)
-ANY &#x2192; FAILED (on error)</pre>
-        <p class="Pp">
-          <b>State Validation</b>: All handshake functions validate current
-          state before proceeding. Invalid state transitions return
-          <b>ERROR_INVALID_STATE</b><b>. This prevents:</b>
-        </p>
-        <ul class="Bl-bullet">
-          <li>Out-of-order packet processing</li>
-          <li>Race conditions in concurrent handshakes</li>
-          <li>Protocol violations</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Authentication_Methods">
-          <a class="permalink" href="#Authentication_Methods"
-          >Authentication Methods</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="Password_Authentication">
-            <a class="permalink" href="#Password_Authentication"
-            >Password Authentication</a>
+          <h2
+            class="Ss"
+            id="_define_CRYPTO_HANDSHAKE_SERVER_HEX_IDENTITY_BUFFER_SIZE___65"
+          >
+            <a
+              class="permalink"
+              href="#_define_CRYPTO_HANDSHAKE_SERVER_HEX_IDENTITY_BUFFER_SIZE___65"
+            >#define CRYPTO_HANDSHAKE_SERVER_HEX_IDENTITY_BUFFER_SIZE 65</a>
           </h2>
           <p class="Pp">
-            Password-based authentication uses Argon2id key derivation:
+            #include &lt;<b>lib/crypto/handshake/server.c</b>&gt;<b></b>
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Key Derivation</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Server/client both derive password_key from password using libsodium
-uint8_t password_key[32];
-uint8_t salt[ARGON2ID_SALT_SIZE];  // 32-byte salt
-// Salt is deterministic: &quot;ascii-chat-password-salt-v1&quot; zero-padded to 32 bytes
-memset(salt, 0, sizeof(salt));
-memcpy(salt, &quot;ascii-chat-password-salt-v1&quot;, 27);
-crypto_pwhash(
-<br/>
-    password_key, 32,
-<br/>
-    password, strlen(password),
-<br/>
-    salt,
-<br/>
-    crypto_pwhash_OPSLIMIT_INTERACTIVE,  // ~0.1 seconds on modern CPU
-<br/>
-    crypto_pwhash_MEMLIMIT_INTERACTIVE,  // ~64 MB memory
-<br/>
-    crypto_pwhash_ALG_DEFAULT            // Argon2id
-);
-</pre>
-          <p class="Pp"><b>Authentication</b>:</p>
-          <p class="Pp"></p>
-          <pre>
-// Client computes HMAC
-uint8_t input[64];
-memcpy(input, nonce, 32);              // Challenge nonce
-memcpy(input + 32, shared_secret, 32); // DH shared secret
-uint8_t hmac[32];
-crypto_generichash_state state;
-crypto_generichash_init(&amp;state, password_key, 32, 32);
-crypto_generichash_update(&amp;state, input, 64);
-crypto_generichash_final(&amp;state, hmac, 32);
-</pre>
-          <p class="Pp"><b>Security Properties</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Password is never transmitted over the network</li>
-            <li>
-              Argon2id provides strong key derivation (resistant to GPU/ASIC
-              attacks)
-            </li>
-            <li>
-              HMAC binding to shared secret prevents offline password guessing
-            </li>
-            <li>Salt prevents rainbow table attacks</li>
-          </ul>
+          <p class="Pp">
+            Definition at line <b>13</b> of file
+            <b>lib/crypto/handshake/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_handshake_server_start()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Client_Key_Authentication">
-            <a class="permalink" href="#Client_Key_Authentication"
-            >Client Key Authentication</a>
+          <h2 class="Ss" id="_define_HANDSHAKE_NONCE_PACKET_CAPACITY___256">
+            <a
+              class="permalink"
+              href="#_define_HANDSHAKE_NONCE_PACKET_CAPACITY___256"
+            >#define HANDSHAKE_NONCE_PACKET_CAPACITY 256</a>
           </h2>
           <p class="Pp">
-            SSH Ed25519 key-based authentication for client identity:
+            #include &lt;<b>lib/crypto/handshake/client.c</b>&gt;<b></b>
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Key Exchange</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              Client sends Ed25519 identity public key in
-              CRYPTO_KEY_EXCHANGE_RESP
-            </li>
-            <li>
-              Client signs ephemeral X25519 public key with Ed25519 private key
-            </li>
-            <li>
-              Server verifies signature and checks client key against whitelist
-            </li>
-          </ul>
-          <p class="Pp"><b>Whitelist Checking</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Server checks client key against whitelist
-bool client_authorized = false;
-for (size_t i = 0; i &lt; num_whitelisted_clients; i++) {
-<br/>
-    if (memcmp(client_identity_key, whitelist[i].public_key, 32) == 0) {
-<br/>
-        client_authorized = true;
-<br/>
-        break;
-<br/>
-    }
-}
-if (!client_authorized &amp;&amp; require_client_auth) {
-<br/>
-    return SET_ERRNO(ERROR_CRYPTO_HANDSHAKE,
-<br/>
-                     &quot;Client not in whitelist&quot;);
-}
-</pre>
-          <p class="Pp"><b>Security Properties</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Client identity proven via Ed25519 signature</li>
-            <li>Server maintains whitelist for access control</li>
-            <li>
-              Forward secrecy maintained (ephemeral keys still used for
-              encryption)
-            </li>
-            <li>
-              Identity key never used for encryption (separation of identity and
-              encryption)
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Server_Identity_Verification">
-            <a class="permalink" href="#Server_Identity_Verification"
-            >Server Identity Verification</a>
-          </h2>
           <p class="Pp">
-            Server identity verification via known_hosts (TOFU - Trust On First
-            Use):
+            Definition at line <b>13</b> of file
+            <b>lib/crypto/handshake/client.c</b>.
           </p>
-          <p class="Pp"></p>
           <p class="Pp">
-            <b>Known Hosts File</b>: ~/.config/ascii-chat/known_hosts Format:
-            IP_address public_key timestamp
+            Referenced by <b>crypto_handshake_client_auth_response()</b>.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Verification Flow</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Client receives server identity key in CRYPTO_KEY_EXCHANGE_INIT
-if (server_has_identity_key) {
-<br/>
-    // Check against --server-key if provided
-<br/>
-    if (expected_server_key &amp;&amp;
-<br/>
-        memcmp(server_identity_key, expected_server_key, 32) != 0) {
-<br/>
-        return ERROR_CRYPTO_HANDSHAKE;  // Key mismatch
-<br/>
-    }
-<br/>
-
-<br/>
-    // Check known_hosts
-<br/>
-    char known_hosts_path[256];
-<br/>
-    snprintf(known_hosts_path, sizeof(known_hosts_path),
-<br/>
-             &quot;%s/.config/ascii-chat/known_hosts&quot;, getenv(&quot;HOME&quot;));
-<br/>
-
-<br/>
-    if (known_hosts_has_entry(known_hosts_path, server_ip, server_port)) {
-<br/>
-        // Known server - verify key matches
-<br/>
-        uint8_t saved_key[32];
-<br/>
-        known_hosts_get_key(known_hosts_path, server_ip, server_port, saved_key);
-<br/>
-        if (memcmp(server_identity_key, saved_key, 32) != 0) {
-<br/>
-            return ERROR_CRYPTO_KNOWN_HOSTS;  // Key changed - possible MITM!
-<br/>
-        }
-<br/>
-    } else {
-<br/>
-        // First connection - prompt user
-<br/>
-        printf(&quot;The authenticity of server %s:%d can't be established.\n&quot;
-<br/>
-               &quot;Server's Ed25519 key fingerprint is:\n&quot;
-<br/>
-               &quot;%s\n&quot;
-<br/>
-               &quot;Are you sure you want to continue connecting? (yes/no) &quot;,
-<br/>
-               server_ip, server_port, key_fingerprint);
-<br/>
-        // Save to known_hosts if user confirms
-<br/>
-        known_hosts_add_entry(known_hosts_path, server_ip, server_port,
-<br/>
-                             server_identity_key);
-<br/>
-    }
-}
-</pre>
-          <p class="Pp"><b>Security Properties</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              TOFU model: Trust server on first connection, verify on subsequent
-            </li>
-            <li>
-              Detects MITM attacks if server key changes between connections
-            </li>
-            <li>User confirmation required for first connection</li>
-            <li>
-              Manual server key verification via --server-key overrides TOFU
-            </li>
-          </ul>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Session_Rekeying">
-          <a class="permalink" href="#Session_Rekeying">Session Rekeying</a>
-        </h1>
-        <p class="Pp">
-          ascii-chat implements periodic session rekeying to provide forward
-          secrecy within long-lived connections. After the initial handshake,
-          the system performs new Diffie-Hellman key exchanges to rotate
-          encryption keys.
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"><b>Rekeying Triggers</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            <b>Time threshold</b>: Rekey after 1 hour of active connection
-          </li>
-          <li>
-            <b>Packet count threshold</b>: Rekey after 1 million encrypted
-            packets
-          </li>
-          <li>Whichever comes first triggers rekeying</li>
-        </ul>
-        <p class="Pp"><b>Rekeying Protocol</b>:</p>
-        <p class="Pp"></p>
-        <p class="Pp">
-          The rekeying flow uses a 3-packet handshake similar to the initial key
-          exchange:
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <pre>Initiator                         Responder
-<br/>
-   |                                  |
-<br/>
-   |--- CRYPTO_REKEY_REQUEST --------&gt;|
-<br/>
-   |    [new_ephemeral_pk[32]]        |
-<br/>
-   |                                  | Generate new ephemeral keypair
-<br/>
-   |                                  | Compute temp_shared_secret
-<br/>
-   |                                  |
-<br/>
-   |&lt;-- CRYPTO_REKEY_RESPONSE --------|
-<br/>
-   |    [new_ephemeral_pk[32]]        |
-<br/>
-   |                                  |
-<br/>
-   | Compute temp_shared_secret       |
-<br/>
-   |                                  |
-<br/>
-   |--- CRYPTO_REKEY_COMPLETE -------&gt;|
-<br/>
-   |    [empty, encrypted with NEW key]|
-<br/>
-   |                                  | Decrypt with temp_shared_secret
-<br/>
-   |                                  | If successful, commit to new key
-<br/>
-   |                                  |
-<br/>
-   | &#x2705; Commit to new key             | &#x2705; Commit to new key</pre>
-        <p class="Pp"><b>Key Commitment</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            Old keys remain active until CRYPTO_REKEY_COMPLETE is verified
-          </li>
-          <li>This ensures no service interruption during rekeying</li>
-          <li>
-            REKEY_COMPLETE packet is encrypted with NEW shared secret to prove
-            both sides computed the same secret
-          </li>
-          <li>
-            Once verified, both sides replace shared_key with temp_shared_key
-          </li>
-          <li>Old keys are securely zeroed from memory</li>
-        </ul>
-        <p class="Pp"><b>Security Benefits</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Limits exposure if encryption key is compromised</li>
-          <li>Periodic key rotation maintains forward secrecy</li>
-          <li>Old session data cannot be decrypted with new keys</li>
-          <li>Automatic rekeying requires no user intervention</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Security_Considerations">
-          <a class="permalink" href="#Security_Considerations"
-          >Security Considerations</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="Forward_Secrecy">
-            <a class="permalink" href="#Forward_Secrecy">Forward Secrecy</a>
-          </h2>
-          <p class="Pp"><b>Perfect Forward Secrecy</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Each connection uses unique ephemeral X25519 keypairs</li>
-            <li>Shared secret is computed fresh for each session</li>
-            <li>Ephemeral keys are destroyed after handshake completion</li>
-            <li>
-              Compromising identity keys does NOT reveal past session keys
-            </li>
-            <li>
-              Recorded traffic cannot be decrypted even if identity keys are
-              later compromised
-            </li>
-          </ul>
-          <p class="Pp"><b>Why This Matters</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              Long-term identity keys may be compromised months or years later
-            </li>
-            <li>
-              Forward secrecy ensures past conversations remain confidential
-            </li>
-            <li>Each session is cryptographically isolated</li>
-            <li>Regular rekeying limits exposure for long-lived connections</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="MITM_Protection">
-            <a class="permalink" href="#MITM_Protection">MITM Protection</a>
-          </h2>
-          <p class="Pp"><b>Identity Key Signatures</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              Server signs ephemeral key with identity key (if --key provided)
-            </li>
-            <li>
-              Client signs ephemeral key with identity key (if --key provided)
-            </li>
-            <li>Signatures prove ownership of identity keys</li>
-            <li>
-              Attacker cannot forge signatures without identity private keys
-            </li>
-          </ul>
-          <p class="Pp"><b>Known Hosts Verification</b>:</p>
-          <ul class="Bl-bullet">
-            <li>First connection: User confirms server identity (TOFU)</li>
-            <li>
-              Subsequent connections: Automatic verification against known_hosts
-            </li>
-            <li>Key changes detected (possible MITM attack)</li>
-            <li>
-              Manual verification via --server-key provides stronger guarantee
-            </li>
-          </ul>
-          <p class="Pp"><b>HMAC Binding</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Authentication responses are bound to DH shared secret</li>
-            <li>
-              Attacker cannot replay authentication without knowing shared
-              secret
-            </li>
-            <li>
-              Prevents authentication bypass even if challenge is intercepted
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Replay_Protection">
-            <a class="permalink" href="#Replay_Protection">Replay Protection</a>
-          </h2>
-          <p class="Pp"><b>Challenge Nonces</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Server generates random 32-byte nonce for each handshake</li>
-            <li>Nonce is unique per handshake attempt</li>
-            <li>
-              Authentication responses cannot be replayed to different
-              challenges
-            </li>
-          </ul>
-          <p class="Pp"><b>Shared Secret Binding</b>:</p>
-          <ul class="Bl-bullet">
-            <li>HMAC includes both nonce AND shared secret</li>
-            <li>
-              Even if nonce is reused (shouldn't happen), attacker needs shared
-              secret
-            </li>
-            <li>Prevents replay attacks across different sessions</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Timing_Attack_Resistance">
-            <a class="permalink" href="#Timing_Attack_Resistance"
-            >Timing Attack Resistance</a>
-          </h2>
-          <p class="Pp"><b>Constant-Time Operations</b>:</p>
-          <ul class="Bl-bullet">
-            <li>HMAC comparison uses constant-time memcmp</li>
-            <li>Key comparisons use constant-time sodium_memcmp</li>
-            <li>No data-dependent branches in crypto operations</li>
-            <li>Resistant to timing side-channel attacks</li>
-          </ul>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Usage_Examples">
-          <a class="permalink" href="#Usage_Examples">Usage Examples</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="Server-Side_Handshake">
-            <a class="permalink" href="#Server-Side_Handshake"
-            >Server-Side Handshake</a>
-          </h2>
-          <pre>// Initialize server handshake context
-crypto_handshake_context_t ctx;
-asciichat_error_t err = crypto_handshake_init(&amp;ctx, true);  // is_server = true
-if (err != ASCIICHAT_OK) {
-<br/>
-    return err;
-}
-// Load server identity key (optional)
-if (server_key_file) {
-<br/>
-    ed25519_key_t server_key;
-<br/>
-    err = load_ssh_key(server_key_file, &amp;server_key, NULL);
-<br/>
-    if (err == ASCIICHAT_OK) {
-<br/>
-        memcpy(ctx.server_public_key, server_key.public_key, 32);
-<br/>
-        memcpy(ctx.server_private_key, server_key.private_key, 32);
-<br/>
-        sodium_memzero(&amp;server_key, sizeof(server_key));
-<br/>
-    }
-}
-// Load client whitelist (optional)
-if (client_keys_file) {
-<br/>
-    err = load_client_keys(client_keys_file, &amp;ctx.client_whitelist,
-<br/>
-                           &amp;ctx.num_whitelisted_clients);
-<br/>
-    if (err == ASCIICHAT_OK) {
-<br/>
-        ctx.require_client_auth = true;
-<br/>
-    }
-}
-// Set password (optional)
-if (password) {
-<br/>
-    strncpy(ctx.password, password, sizeof(ctx.password) - 1);
-<br/>
-    ctx.has_password = true;
-}
-// Wait for client capabilities
-packet_envelope_t envelope;
-packet_recv_result_t result = receive_packet_secure(client_socket, NULL, false,
-<br/>
-                                                      &amp;envelope);
-if (result != PACKET_RECV_SUCCESS ||
-<br/>
-    envelope.type != PACKET_TYPE_CRYPTO_CAPABILITIES) {
-<br/>
-    return ERROR_CRYPTO_HANDSHAKE;
-}
-// Process capabilities and set parameters
-crypto_parameters_packet_t params = {
-<br/>
-    .selected_kex = KEX_ALGO_X25519,
-<br/>
-    .selected_auth = AUTH_ALGO_ED25519,
-<br/>
-    .selected_cipher = CIPHER_ALGO_XSALSA20_POLY1305,
-<br/>
-    .kex_public_key_size = 32,
-<br/>
-    .auth_public_key_size = 32,
-<br/>
-    .signature_size = 64,
-<br/>
-    .shared_secret_size = 32,
-<br/>
-    .nonce_size = 24,
-<br/>
-    .mac_size = 16,
-<br/>
-    .hmac_size = 32
-};
-err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
         </section>
       </section>
       <section class="Sh">
@@ -1198,12 +385,9 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
           </h2>
           <p class="Pp">
             #include &lt;<b
-            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Cryptographic handshake context structure. Manages the complete
-            handshake state for a single connection, including key exchange,
-            authentication, and connection metadata.
+            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b>Manages the
+              complete handshake state for a single connection, including key
+              exchange, authentication, and connection metadata.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
@@ -1251,17 +435,14 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_">enum <b
-              >crypto_handshake_state_t</b></a>
+            <a class="permalink" href="#enum_">enum
+              <b>crypto_handshake_state_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b
-            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Cryptographic handshake state enumeration. Represents the current
-            state of the handshake protocol. Handshake follows a strict state
-            machine - invalid transitions return errors.
+            >include/ascii-chat/crypto/handshake/common.h</b>&gt;<b>Represents
+              the current state of the handshake protocol. Handshake follows a
+              strict state machine - invalid transitions return errors.</b>
           </p>
           <p class="Pp">
             <b>Enumerator</b>
@@ -1306,20 +487,2904 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
             <dd>Handshake failed (cannot recover)</dd>
           </dl>
           <p class="Pp">
-            Definition at line <b>46</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>56</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
-          <pre>
-46              {
-47   CRYPTO_HANDSHAKE_DISABLED = 0,
-48   CRYPTO_HANDSHAKE_INIT,
-49   CRYPTO_HANDSHAKE_KEY_EXCHANGE,
-50   CRYPTO_HANDSHAKE_AUTHENTICATING,
-51   CRYPTO_HANDSHAKE_READY,
-52   CRYPTO_HANDSHAKE_FAILED
-53 } crypto_handshake_state_t;</pre>
+          <pre>56              {
+57   CRYPTO_HANDSHAKE_DISABLED = 0,
+58   CRYPTO_HANDSHAKE_INIT,
+59   CRYPTO_HANDSHAKE_KEY_EXCHANGE,
+60   CRYPTO_HANDSHAKE_AUTHENTICATING,
+61   CRYPTO_HANDSHAKE_READY,
+62   CRYPTO_HANDSHAKE_FAILED
+63 } crypto_handshake_state_t;</pre>
           <pre></pre>
           <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_client_auth_response (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
+            size_t payload_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context (must be in
+            CRYPTO_HANDSHAKE_KEY_EXCHANGE state)
+            <br />
+            <i>transport</i> ACIP transport to send on
+            <br />
+            <i>packet_type</i> Packet type received (should be
+            PACKET_TYPE_CRYPTO_AUTH_CHALLENGE or
+            PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE)
+            <br />
+            <i>payload</i> Received packet payload
+            <br />
+            <i>payload_len</i> Length of received payload
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Client processes server's AUTH_CHALLENGE packet and sends
+            AUTH_RESPONSE. Generates HMAC bound to shared secret using password
+            or client key.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Packet must be received by ACIP handler before calling this function
+            <p class="Pp"></p>
+            <p class="Pp">
+              State transition: CRYPTO_HANDSHAKE_KEY_EXCHANGE -&gt;
+              CRYPTO_HANDSHAKE_AUTHENTICATING
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>707</b> of file
+            <b>lib/crypto/handshake/client.c</b>.
+          </p>
+          <pre>709                                                                            {
+710   ASCII_OTEL_SCOPE(CRYPTO_HANDSHAKE_CLIENT_AUTH_RESPONSE);
+711   if (!ctx || ctx-&gt;state != CRYPTO_HANDSHAKE_KEY_EXCHANGE) {
+712     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid state: ctx=%p, state=%d&quot;,
+713                      ctx, ctx ? (int)ctx-&gt;state : -1);
+714   }
+715   if (!transport) {
+716     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;transport is NULL&quot;);
+717   }
+718
+719   // Note: Packet already received by ACIP handler
+720   int result;
+721
+722   // If server sent HANDSHAKE_COMPLETE, authentication was skipped (client has
+723   // no key)
+724   if (packet_type == PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE) {
+725     ctx-&gt;state = CRYPTO_HANDSHAKE_READY;
+726     ctx-&gt;crypto_ctx.handshake_complete =
+727         true; // Mark crypto context as ready for rekeying
+728     log_debug(
+729         &quot;Crypto handshake completed successfully (no authentication required)&quot;);
+730     return ASCIICHAT_OK;
+731   }
+732
+733   // If server sent AUTH_FAILED, client is not authorized
+734   if (packet_type == PACKET_TYPE_CRYPTO_AUTH_FAILED) {
+735     return SET_ERRNO(
+736         ERROR_CRYPTO,
+737         &quot;Server rejected authentication - client key not authorized&quot;);
+738   }
+739
+740   // Otherwise, verify packet type is AUTH_CHALLENGE
+741   if (packet_type != PACKET_TYPE_CRYPTO_AUTH_CHALLENGE) {
+742     return SET_ERRNO(
+743         ERROR_NETWORK_PROTOCOL,
+744         &quot;Expected AUTH_CHALLENGE, HANDSHAKE_COMPLETE, or AUTH_FAILED, &quot;
+745         &quot;got packet type %d&quot;,
+746         packet_type);
+747   }
+748
+749   // Validate packet size using session parameters
+750   asciichat_error_t validation_result = crypto_handshake_validate_packet_size(
+751       ctx, PACKET_TYPE_CRYPTO_AUTH_CHALLENGE, payload_len);
+752   if (validation_result != ASCIICHAT_OK) {
+753     return validation_result;
+754   }
+755
+756   // Parse auth requirement flags
+757   uint8_t auth_flags = payload[0];
+758
+759   // Copy nonce to local buffer before freeing payload
+760   // Use auth_challenge_size since that's what the server sent
+761   // Note: auth_challenge_size is uint8_t (max 255), buffer is 256 bytes, so
+762   // always sufficient
+763   uint8_t nonce_buffer[HANDSHAKE_NONCE_PACKET_CAPACITY];
+764   memcpy(nonce_buffer, payload + 1, ctx-&gt;crypto_ctx.auth_challenge_size);
+765   const uint8_t *nonce = nonce_buffer;
+766
+767   log_debug(&quot;Server auth requirements: password=%s, client_key=%s&quot;,
+768             (auth_flags &amp; AUTH_REQUIRE_PASSWORD) ? &quot;required&quot; : &quot;no&quot;,
+769             (auth_flags &amp; AUTH_REQUIRE_CLIENT_KEY) ? &quot;required&quot; : &quot;no&quot;);
+770
+771   // Check if we can satisfy the server's authentication requirements
+772   bool has_password = ctx-&gt;crypto_ctx.has_password;
+773   bool has_client_key = (ctx-&gt;client_private_key.type == KEY_TYPE_ED25519);
+774   bool password_required = (auth_flags &amp; AUTH_REQUIRE_PASSWORD);
+775   bool client_key_required = (auth_flags &amp; AUTH_REQUIRE_CLIENT_KEY);
+776
+777   // Provide specific error messages based on what's missing
+778   if (password_required &amp;&amp; !has_password) {
+779     if (client_key_required &amp;&amp; !has_client_key) {
+780       return SET_ERRNO(
+781           ERROR_CRYPTO,
+782           &quot;Server requires both password and client key authentication. Please &quot;
+783           &quot;provide --password and --key to authenticate&quot;);
+784     }
+785     // Prompt for password interactively
+786     if (ctx-&gt;defer_password_prompt) {
+787       ctx-&gt;password_failure = AUTH_FAIL_PASSWORD_REQUIRED;
+788       return deferred_password_error(&quot;Server requires a password&quot;);
+789     }
+790     char prompted_password[PASSWORD_BUFFER_SIZE];
+791     if (prompt_password(&quot;Server password required - please enter password:&quot;,
+792                         prompted_password, sizeof(prompted_password)) != 0) {
+793       return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read password&quot;);
+794     }
+795
+796     // Derive password key from prompted password
+797     log_debug(&quot;Deriving key from prompted password&quot;);
+798     crypto_result_t crypto_result =
+799         crypto_derive_password_key(&amp;ctx-&gt;crypto_ctx, prompted_password);
+800     sodium_memzero(prompted_password, sizeof(prompted_password));
+801
+802     if (crypto_result != CRYPTO_OK) {
+803       return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to derive password key: %s&quot;,
+804                        crypto_result_to_string(crypto_result));
+805     }
+806
+807     // Mark that password auth is now available
+808     ctx-&gt;crypto_ctx.has_password = true;
+809     has_password = true; // Update flag for logic below
+810   }
+811
+812   // Authentication response priority:
+813   // NOTE: Identity verification happens during KEY_EXCHANGE phase, not
+814   // AUTH_RESPONSE!
+815   // 1. If server requires password &#x2192; MUST send HMAC (hmac_size bytes), error if
+816   // no password
+817   // 2. Else if server requires identity (whitelist) &#x2192; MUST send Ed25519
+818   // signature (signature_size bytes), error if no key
+819   // 3. Else if client has password &#x2192; send HMAC (optional password auth)
+820   // 4. Else if client has SSH key &#x2192; send Ed25519 signature (optional identity
+821   // proof)
+822   // 5. Else &#x2192; no authentication available
+823
+824   // Clean up payload before any early returns
+825   if (password_required) {
+826     // Server requires password - HIGHEST PRIORITY
+827     // (Identity was already verified in KEY_EXCHANGE phase if whitelist is
+828     // enabled)
+829     if (!has_password) {
+830       return SET_ERRNO(ERROR_CRYPTO,
+831                        &quot;Server requires password authentication\n&quot;
+832                        &quot;Please provide --password for this server&quot;);
+833     }
+834
+835     result =
+836         send_password_auth_response(ctx, transport, nonce, &quot;required password&quot;);
+837     if (result != ASCIICHAT_OK) {
+838       SET_ERRNO(ERROR_NETWORK, &quot;Failed to send password auth response&quot;);
+839       return result;
+840     }
+841   } else if (client_key_required) {
+842     // Server requires client key (whitelist) - SECOND PRIORITY
+843     if (!has_client_key) {
+844       return SET_ERRNO(ERROR_CRYPTO,
+845                        &quot;Server requires client key authentication (whitelist)\n&quot;
+846                        &quot;Please provide --key with your authorized Ed25519 key&quot;);
+847     }
+848
+849     result =
+850         send_key_auth_response(ctx, transport, nonce, &quot;required client key&quot;);
+851     if (result != ASCIICHAT_OK) {
+852       SET_ERRNO(ERROR_NETWORK, &quot;Failed to send key auth response&quot;);
+853       return result;
+854     }
+855   } else if (has_password) {
+856     // No server requirements, but client has password &#x2192; send HMAC + client
+857     // nonce (optional)
+858     result =
+859         send_password_auth_response(ctx, transport, nonce, &quot;optional password&quot;);
+860     if (result != ASCIICHAT_OK) {
+861       SET_ERRNO(ERROR_NETWORK, &quot;Failed to send password auth response&quot;);
+862       return result;
+863     }
+864   } else if (has_client_key) {
+865     // No server requirements, but client has SSH key &#x2192; send Ed25519 signature +
+866     // client nonce (optional)
+867     result = send_key_auth_response(ctx, transport, nonce, &quot;optional identity&quot;);
+868     if (result != ASCIICHAT_OK) {
+869       SET_ERRNO(ERROR_NETWORK, &quot;Failed to send key auth response&quot;);
+870       return result;
+871     }
+872   } else {
+873     // No authentication method available
+874     // Continue without authentication (server will decide if this is
+875     // acceptable)
+876     log_debug(&quot;No authentication credentials provided - continuing without &quot;
+877               &quot;authentication&quot;);
+878   }
+879
+880   ctx-&gt;state = CRYPTO_HANDSHAKE_AUTHENTICATING;
+881
+882   return ASCIICHAT_OK;
+883 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>, <b>ASCIICHAT_OK</b>,
+            <b>crypto_context_t::auth_challenge_size</b>,
+            <b>AUTH_FAIL_PASSWORD_REQUIRED</b>, <b>AUTH_REQUIRE_CLIENT_KEY</b>,
+            <b>AUTH_REQUIRE_PASSWORD</b>,
+            <b>crypto_handshake_context_t::client_private_key</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_derive_password_key()</b>, <b
+            >CRYPTO_HANDSHAKE_AUTHENTICATING</b>,
+            <b>crypto_handshake_client_auth_response()</b>,
+            <b>CRYPTO_HANDSHAKE_KEY_EXCHANGE</b>, <b>CRYPTO_HANDSHAKE_READY</b>,
+            <b>crypto_handshake_validate_packet_size()</b>, <b>CRYPTO_OK</b>,
+            <b>crypto_result_to_string()</b>,
+            <b>crypto_handshake_context_t::defer_password_prompt</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_INVALID_PARAM</b>, <b
+            >ERROR_INVALID_STATE</b>,
+            <b>ERROR_NETWORK</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>crypto_context_t::handshake_complete</b>,
+            <b>HANDSHAKE_NONCE_PACKET_CAPACITY</b>,
+            <b>crypto_context_t::has_password</b>, <b>KEY_TYPE_ED25519</b>,
+            <b>log_debug</b>, <b>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b>,
+            <b>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE</b>, <b
+            >PASSWORD_BUFFER_SIZE</b>,
+            <b>crypto_handshake_context_t::password_failure</b>,
+            <b>prompt_password()</b>, <b>SET_ERRNO</b>,
+            <b>crypto_handshake_context_t::state</b>, and
+            <b>private_key_t::type</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_handshake_receive()</b>,
+            <b>acip_security_receive()</b>, <b
+            >client_handle_auth_challenge()</b>, and
+            <b>crypto_handshake_client_auth_response()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_client_complete (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
+            size_t payload_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context (must be in
+            CRYPTO_HANDSHAKE_AUTHENTICATING state)
+            <br />
+            <i>transport</i> ACIP transport (unused, for consistency)
+            <br />
+            <i>packet_type</i> Packet type received (should be
+            PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP or
+            PACKET_TYPE_CRYPTO_AUTH_FAILED)
+            <br />
+            <i>payload</i> Received packet payload
+            <br />
+            <i>payload_len</i> Length of received payload
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Client processes server's SERVER_AUTH_RESP or AUTH_FAILED packet.
+            After receiving, handshake is complete and encryption is ready.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Packet must be received by ACIP handler before calling this function
+            <p class="Pp"></p>
+            <p class="Pp">
+              State transition: CRYPTO_HANDSHAKE_AUTHENTICATING -&gt;
+              CRYPTO_HANDSHAKE_READY
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>885</b> of file
+            <b>lib/crypto/handshake/client.c</b>.
+          </p>
+          <pre>887                                                                            {
+888   ASCII_OTEL_SCOPE(CRYPTO_HANDSHAKE_CLIENT_COMPLETE);
+889   // Accept both KEY_EXCHANGE and AUTHENTICATING states for simple mode
+890   // compatibility In simple mode, server skips AUTH_CHALLENGE and sends
+891   // HANDSHAKE_COMPLETE directly
+892   if (!ctx || (ctx-&gt;state != CRYPTO_HANDSHAKE_KEY_EXCHANGE &amp;&amp;
+893                ctx-&gt;state != CRYPTO_HANDSHAKE_AUTHENTICATING)) {
+894     SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid state: ctx=%p, state=%d&quot;, ctx,
+895               ctx ? (int)ctx-&gt;state : -1);
+896     return ERROR_INVALID_STATE;
+897   }
+898   if (!transport) {
+899     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;transport is NULL&quot;);
+900   }
+901
+902   // Note: Packet already received by ACIP handler
+903   (void)
+904       transport; // Unused parameter (this function only receives, doesn't send)
+905
+906   // Check packet type
+907   if (packet_type == PACKET_TYPE_CRYPTO_AUTH_FAILED) {
+908     // Parse the auth failure packet to get specific reasons
+909     if (payload_len &gt;= sizeof(auth_failure_packet_t)) {
+910       auth_failure_packet_t *failure = (auth_failure_packet_t *)payload;
+911       const uint8_t password_flags =
+912           AUTH_FAIL_PASSWORD_REQUIRED | AUTH_FAIL_PASSWORD_INCORRECT;
+913       if (ctx-&gt;defer_password_prompt &amp;&amp; failure-&gt;reason_flags &amp;&amp;
+914           !(failure-&gt;reason_flags &amp; ~password_flags)) {
+915         ctx-&gt;password_failure = failure-&gt;reason_flags;
+916         return deferred_password_error(&quot;Server rejected password&quot;);
+917       }
+918       NOTICE(DANGER, &quot;AUTHENTICATION REJECTED&quot;,
+919              &quot;%s%s%s%s%sConnection rejected.&quot;,
+920              failure-&gt;reason_flags &amp; AUTH_FAIL_PASSWORD_INCORRECT
+921                  ? &quot;Incorrect password.\n&quot;
+922                  : &quot;&quot;,
+923              failure-&gt;reason_flags &amp; AUTH_FAIL_PASSWORD_REQUIRED
+924                  ? &quot;Password required: use --password.\n&quot;
+925                  : &quot;&quot;,
+926              failure-&gt;reason_flags &amp; AUTH_FAIL_CLIENT_KEY_REQUIRED
+927                  ? &quot;Client identity required: use --key.\n&quot;
+928                  : &quot;&quot;,
+929              failure-&gt;reason_flags &amp; AUTH_FAIL_CLIENT_KEY_REJECTED
+930                  ? &quot;Client key is not authorized by the server.\n&quot;
+931                  : &quot;&quot;,
+932              failure-&gt;reason_flags &amp; AUTH_FAIL_SIGNATURE_INVALID
+933                  ? &quot;Client signature verification failed.\n&quot;
+934                  : &quot;&quot;);
+935       SET_ERRNO(ERROR_CRYPTO_AUTH, &quot;Server rejected authentication:&quot;);
+936
+937       if (failure-&gt;reason_flags &amp; AUTH_FAIL_PASSWORD_INCORRECT) {
+938         SET_ERRNO(ERROR_CRYPTO_AUTH, &quot;  - Incorrect password&quot;);
+939       }
+940       if (failure-&gt;reason_flags &amp; AUTH_FAIL_PASSWORD_REQUIRED) {
+941         SET_ERRNO(ERROR_CRYPTO_AUTH,
+942                   &quot;  - Server requires a password (use --password)&quot;);
+943       }
+944       if (failure-&gt;reason_flags &amp; AUTH_FAIL_CLIENT_KEY_REQUIRED) {
+945         SET_ERRNO(ERROR_CRYPTO_AUTH,
+946                   &quot;  - Server requires a whitelisted client key (use --key &quot;
+947                   &quot;with your SSH key)&quot;);
+948       }
+949       if (failure-&gt;reason_flags &amp; AUTH_FAIL_CLIENT_KEY_REJECTED) {
+950         SET_ERRNO(ERROR_CRYPTO_AUTH,
+951                   &quot;  - Your client key is not in the server's whitelist&quot;);
+952       }
+953       if (failure-&gt;reason_flags &amp; AUTH_FAIL_SIGNATURE_INVALID) {
+954         SET_ERRNO(ERROR_CRYPTO_AUTH,
+955                   &quot;  - Client signature verification failed&quot;);
+956       }
+957
+958       // Provide helpful guidance
+959       if (failure-&gt;reason_flags &amp;
+960           (AUTH_FAIL_PASSWORD_INCORRECT | AUTH_FAIL_CLIENT_KEY_REQUIRED)) {
+961         if ((failure-&gt;reason_flags &amp; AUTH_FAIL_PASSWORD_INCORRECT) &amp;&amp;
+962             (failure-&gt;reason_flags &amp; AUTH_FAIL_CLIENT_KEY_REQUIRED)) {
+963           SET_ERRNO(ERROR_CRYPTO_AUTH,
+964                     &quot;Hint: Server requires BOTH correct password AND &quot;
+965                     &quot;whitelisted key&quot;);
+966         } else if (failure-&gt;reason_flags &amp; AUTH_FAIL_PASSWORD_INCORRECT) {
+967           SET_ERRNO(ERROR_CRYPTO_AUTH,
+968                     &quot;Hint: Check your password and try again&quot;);
+969         } else if (failure-&gt;reason_flags &amp; AUTH_FAIL_CLIENT_KEY_REQUIRED) {
+970           SET_ERRNO(ERROR_CRYPTO_AUTH,
+971                     &quot;Hint: Provide your SSH key with --key ~/.ssh/id_ed25519&quot;);
+972         } else if (failure-&gt;reason_flags &amp; AUTH_FAIL_CLIENT_KEY_REJECTED) {
+973           SET_ERRNO(
+974               ERROR_CRYPTO_AUTH,
+975               &quot;Hint: Your key needs to be added to the server's whitelist&quot;);
+976         }
+977       }
+978     } else {
+979       NOTICE(DANGER, &quot;AUTHENTICATION REJECTED&quot;,
+980              &quot;Server rejected authentication (no details &quot;
+981              &quot;provided).\nConnection rejected.&quot;);
+982       SET_ERRNO(ERROR_CRYPTO_AUTH,
+983                 &quot;Server rejected authentication (no details provided)&quot;);
+984     }
+985     return SET_ERRNO(
+986         ERROR_CRYPTO_AUTH,
+987         &quot;Server authentication failed - incorrect HMAC&quot;); // Special code for
+988                                                           // auth failure - do
+989                                                           // not retry
+990   }
+991
+992   // Handle no-auth flow: server sends HANDSHAKE_COMPLETE directly
+993   if (packet_type == PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE) {
+994     ctx-&gt;state = CRYPTO_HANDSHAKE_READY;
+995     ctx-&gt;crypto_ctx.handshake_complete = true;
+996     log_info(&quot;Handshake complete (no authentication required)&quot;);
+997     return ASCIICHAT_OK;
+998   }
+999
+1000   // Handle with-auth flow: server sends SERVER_AUTH_RESP after authentication
+1001   if (packet_type != PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP) {
+1002     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+1003                      &quot;Expected HANDSHAKE_COMPLETE, SERVER_AUTH_RESPONSE, or &quot;
+1004                      &quot;AUTH_FAILED, got packet type %d&quot;,
+1005                      packet_type);
+1006   }
+1007
+1008   // Verify server's HMAC for mutual authentication
+1009   // Use ctx-&gt;crypto_ctx.hmac_size (negotiated during handshake) rather than
+1010   // SERVER_AUTH_RESPONSE_SIZE constant
+1011   if (payload_len != ctx-&gt;crypto_ctx.hmac_size) {
+1012     return SET_ERRNO(
+1013         ERROR_NETWORK_PROTOCOL,
+1014         &quot;Invalid SERVER_AUTH_RESPONSE size: %zu bytes (expected %u)&quot;,
+1015         payload_len, ctx-&gt;crypto_ctx.hmac_size);
+1016   }
+1017
+1018   // Verify server's HMAC (binds to DH shared_secret to prevent MITM)
+1019   if (!crypto_verify_auth_response(&amp;ctx-&gt;crypto_ctx,
+1020                                    ctx-&gt;client_challenge_nonce, payload)) {
+1021     NOTICE(DANGER, &quot;SERVER AUTHENTICATION FAILED&quot;,
+1022            &quot;The server returned an incorrect HMAC. This may indicate a &quot;
+1023            &quot;man-in-the-middle attack.\nConnection rejected.&quot;);
+1024     return SET_ERRNO(
+1025         ERROR_CRYPTO_AUTH,
+1026         &quot;Server authentication failed - incorrect HMAC&quot;); // Authentication
+1027                                                           // failure - do not
+1028                                                           // retry
+1029   }
+1030   ctx-&gt;state = CRYPTO_HANDSHAKE_READY;
+1031   ctx-&gt;crypto_ctx.handshake_complete = true;
+1032   log_info(&quot;Server authentication successful - mutual authentication complete&quot;);
+1033
+1034   return ASCIICHAT_OK;
+1035 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>, <b>ASCIICHAT_OK</b>,
+            <b>AUTH_FAIL_CLIENT_KEY_REJECTED</b>, <b
+            >AUTH_FAIL_CLIENT_KEY_REQUIRED</b>,
+            <b>AUTH_FAIL_PASSWORD_INCORRECT</b>, <b
+            >AUTH_FAIL_PASSWORD_REQUIRED</b>,
+            <b>AUTH_FAIL_SIGNATURE_INVALID</b>,
+            <b>crypto_handshake_context_t::client_challenge_nonce</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>CRYPTO_HANDSHAKE_AUTHENTICATING</b>,
+            <b>crypto_handshake_client_complete()</b>,
+            <b>CRYPTO_HANDSHAKE_KEY_EXCHANGE</b>, <b>CRYPTO_HANDSHAKE_READY</b>,
+            <b>crypto_verify_auth_response()</b>,
+            <b>crypto_handshake_context_t::defer_password_prompt</b>,
+            <b>ERROR_CRYPTO_AUTH</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>crypto_context_t::handshake_complete</b>,
+            <b>crypto_context_t::hmac_size</b>, <b>log_info</b>, <b>NOTICE</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b>,
+            <b>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE</b>,
+            <b>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP</b>,
+            <b>crypto_handshake_context_t::password_failure</b>,
+            <b>auth_failure_packet_t::reason_flags</b>, <b>SET_ERRNO</b>, and
+            <b>crypto_handshake_context_t::state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_handshake_receive()</b>,
+            <b>acip_security_receive()</b>, <b
+            >client_handle_handshake_complete()</b>, and <b
+            >crypto_handshake_client_complete()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_client_key_exchange (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
+            size_t payload_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context (must be in CRYPTO_HANDSHAKE_INIT
+            state)
+            <br />
+            <i>transport</i> ACIP transport to send on
+            <br />
+            <i>packet_type</i> Packet type received (should be
+            PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT)
+            <br />
+            <i>payload</i> Received packet payload
+            <br />
+            <i>payload_len</i> Length of received payload
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Client processes server's KEY_EXCHANGE_INIT packet and responds with
+            KEY_EXCHANGE_RESP. Supports both simple and authenticated formats.
+            Verifies server signature if present.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Packet must be received by ACIP handler before calling this function
+            <p class="Pp"></p>
+            <p class="Pp">
+              State transition: CRYPTO_HANDSHAKE_INIT -&gt;
+              CRYPTO_HANDSHAKE_KEY_EXCHANGE
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>53</b> of file
+            <b>lib/crypto/handshake/client.c</b>.
+          </p>
+          <pre>55                                                                            {
+56   ASCII_OTEL_SCOPE(CRYPTO_HANDSHAKE_CLIENT_KEY_EXCHANGE);
+57   if (!ctx || ctx-&gt;state != CRYPTO_HANDSHAKE_INIT) {
+58     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid state: ctx=%p, state=%d&quot;,
+59                      (void *)ctx, ctx ? (int)ctx-&gt;state : -1);
+60   }
+61   if (!transport) {
+62     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;transport is NULL&quot;);
+63   }
+64
+65   // Note: Packet already received by ACIP handler
+66   int result;
+67
+68   // Verify packet type
+69   if (packet_type != PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT) {
+70     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+71                      &quot;Expected KEY_EXCHANGE_INIT, got packet type %d&quot;,
+72                      packet_type);
+73   }
+74
+75   log_debug(&quot;CLIENT_KEY_EXCHANGE: Received packet with payload_len=%zu, &quot;
+76             &quot;kex_size=%u, auth_size=%u, sig_size=%u&quot;,
+77             payload_len, ctx-&gt;crypto_ctx.public_key_size,
+78             ctx-&gt;crypto_ctx.auth_public_key_size,
+79             ctx-&gt;crypto_ctx.signature_size);
+80
+81   // Check payload size - only authenticated format supported
+82   // Authenticated: public_key_size + auth_public_key_size + signature_size
+83   // bytes
+84   size_t expected_auth_size = ctx-&gt;crypto_ctx.public_key_size +
+85                               ctx-&gt;crypto_ctx.auth_public_key_size +
+86                               ctx-&gt;crypto_ctx.signature_size;
+87
+88   // Use the crypto context's public key size to ensure compatibility.
+89   size_t key_size = sizeof(ctx-&gt;crypto_ctx.public_key);
+90   SAFE_MALLOC_DEFER_FREE(server_ephemeral_key, key_size, uint8_t *);
+91   if (!server_ephemeral_key) {
+92     return SET_ERRNO(ERROR_MEMORY,
+93                      &quot;Failed to allocate memory for server ephemeral key&quot;);
+94   }
+95   size_t identity_size = ctx-&gt;crypto_ctx.auth_public_key_size;
+96   size_t signature_size = ctx-&gt;crypto_ctx.signature_size;
+97   SAFE_MALLOC_DEFER_FREE(server_identity_key, identity_size, uint8_t *);
+98   SAFE_MALLOC_DEFER_FREE(server_signature, signature_size, uint8_t *);
+99
+100   if (!server_identity_key || !server_signature) {
+101     return SET_ERRNO(
+102         ERROR_MEMORY,
+103         &quot;Failed to allocate memory for server identity key or signature&quot;);
+104   }
+105
+106   // Validate packet size using session parameters
+107   asciichat_error_t validation_result = crypto_handshake_validate_packet_size(
+108       ctx, PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, payload_len);
+109   if (validation_result != ASCIICHAT_OK) {
+110     return validation_result;
+111   }
+112
+113   // Check if server is using authenticated format (includes signature)
+114   // Must have signature_size &gt; 0 to distinguish from simple ephemeral-only
+115   // format This covers both cases:
+116   // 1. With identity key: ephemeral + identity + signature
+117   // 2. Without identity key but with signature: ephemeral + 0 + signature
+118   if (ctx-&gt;crypto_ctx.signature_size &gt; 0 &amp;&amp; payload_len == expected_auth_size) {
+119     // Authenticated format:
+120     // [ephemeral:public_key_size][identity:auth_public_key_size][signature:signature_size]
+121     log_debug(&quot;Received authenticated KEY_EXCHANGE_INIT (%zu bytes)&quot;,
+122               expected_auth_size);
+123     memcpy(server_ephemeral_key, payload, ctx-&gt;crypto_ctx.public_key_size);
+124     memcpy(server_identity_key, payload + ctx-&gt;crypto_ctx.public_key_size,
+125            ctx-&gt;crypto_ctx.auth_public_key_size);
+126     memcpy(server_signature,
+127            payload + ctx-&gt;crypto_ctx.public_key_size +
+128                ctx-&gt;crypto_ctx.auth_public_key_size,
+129            ctx-&gt;crypto_ctx.signature_size);
+130
+131     // Server is using client authentication
+132     ctx-&gt;server_uses_client_auth = true;
+133
+134     // DEBUG: Print identity key received
+135     char hex_id[HEX_STRING_SIZE_32];
+136     for (int i = 0; i &lt; ED25519_PUBLIC_KEY_SIZE; i++) {
+137       safe_snprintf(hex_id + i * 2, 3, &quot;%02x&quot;, server_identity_key[i]);
+138     }
+139     hex_id[HEX_STRING_SIZE_32 - 1] = '\0';
+140     log_debug(&quot;Received identity key: %s&quot;, hex_id);
+141
+142     // DEBUG: Print ephemeral key and signature
+143     char hex_eph[HEX_STRING_SIZE_32];
+144     for (int i = 0; i &lt; ED25519_PUBLIC_KEY_SIZE; i++) {
+145       safe_snprintf(hex_eph + i * 2, 3, &quot;%02x&quot;, server_ephemeral_key[i]);
+146     }
+147     hex_eph[HEX_STRING_SIZE_32 - 1] = '\0';
+148     log_debug(&quot;Received ephemeral key: %s&quot;, hex_eph);
+149
+150     char hex_sig[HEX_STRING_SIZE_64];
+151     for (int i = 0; i &lt; ED25519_SIGNATURE_SIZE; i++) {
+152       safe_snprintf(hex_sig + i * 2, 3, &quot;%02x&quot;, server_signature[i]);
+153     }
+154     hex_sig[HEX_STRING_SIZE_64 - 1] = '\0';
+155     log_debug(&quot;Received signature: %s&quot;, hex_sig);
+156
+157     const char *openpgp_key_reference = NULL;
+158     if (!ctx-&gt;verify_server_key) {
+159       log_info(
+160           &quot;Skipping server signature verification (no --server-key specified)&quot;);
+161       NOTICE(DANGER, &quot;UNVERIFIED SERVER IDENTITY&quot;,
+162              &quot;Connection is encrypted but server identity is NOT verified &quot;
+163              &quot;(vulnerable to MITM)&quot;);
+164     }
+165
+166     // Verify server identity against a browser-provided raw key before falling
+167     // back to the native file, URL, and key-list parser.
+168     if (ctx-&gt;verify_server_key &amp;&amp; ctx-&gt;expected_server_key_bytes_set) {
+169       if (sodium_memcmp(server_identity_key, ctx-&gt;expected_server_key_bytes,
+170                         ED25519_PUBLIC_KEY_SIZE) != 0) {
+171         NOTICE(DANGER, &quot;SERVER IDENTITY KEY MISMATCH&quot;,
+172                &quot;The server key does not match the browser verification &quot;
+173                &quot;key.\nConnection rejected.&quot;);
+174         return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+175                          &quot;Server identity key does not match the active &quot;
+176                          &quot;browser verification key&quot;);
+177       }
+178       log_info(&quot;Server identity key verified against active browser key&quot;);
+179     } else if (ctx-&gt;verify_server_key &amp;&amp; strlen(ctx-&gt;expected_server_key) &gt; 0) {
+180       // Parse ALL expected server keys (github:/gitlab: may have multiple keys)
+181       public_key_t expected_keys[MAX_CLIENTS];
+182       size_t num_expected_keys = 0;
+183       if (parse_public_keys(ctx-&gt;expected_server_key, expected_keys,
+184                             &amp;num_expected_keys, MAX_CLIENTS) != 0 ||
+185           num_expected_keys == 0) {
+186         return SET_ERRNO(ERROR_CONFIG,
+187                          &quot;Failed to parse expected server key: %s. Check that &quot;
+188                          &quot;--server-key value is valid (ssh-ed25519 &quot;
+189                          &quot;format, github:username, or hex)&quot;,
+190                          ctx-&gt;expected_server_key);
+191       }
+192
+193       // Compare server's IDENTITY key against ALL expected keys (match any one)
+194       // This supports users with multiple SSH keys (e.g., different machines)
+195       bool key_matched = false;
+196       for (size_t i = 0; i &lt; num_expected_keys; i++) {
+197         if (sodium_memcmp(server_identity_key, expected_keys[i].key,
+198                           ED25519_PUBLIC_KEY_SIZE) == 0) {
+199           key_matched = true;
+200           if (expected_keys[i].type == KEY_TYPE_GPG)
+201             openpgp_key_reference = ctx-&gt;expected_server_key;
+202           log_debug(&quot;Server identity key matched expected key %zu/%zu&quot;, i + 1,
+203                     num_expected_keys);
+204           break;
+205         }
+206       }
+207
+208       if (!key_matched) {
+209         NOTICE(DANGER, &quot;SERVER IDENTITY KEY MISMATCH&quot;,
+210                &quot;The server key does not match --server-key: %s.\n&quot;
+211                &quot;Possible man-in-the-middle attack. Do not connect until the &quot;
+212                &quot;server identity is verified.&quot;,
+213                ctx-&gt;expected_server_key);
+214         return SET_ERRNO(
+215             ERROR_CRYPTO,
+216             &quot;Server identity key mismatch - potential MITM attack! &quot;
+217             &quot;Expected key(s) from: %s (checked %zu keys), Server presented a &quot;
+218             &quot;different key &quot;
+219             &quot;than specified with --server-key, DO NOT CONNECT to this &quot;
+220             &quot;server - likely man-in-the-middle attack!&quot;,
+221             ctx-&gt;expected_server_key, num_expected_keys);
+222       }
+223       log_info(&quot;Server identity key verified against --server-key (%zu key(s) &quot;
+224                &quot;checked)&quot;,
+225                num_expected_keys);
+226     }
+227
+228     // The matched key type selects the additional OpenPGP challenge encoding.
+229     // Public keys loaded by URL or from a file work the same as local key IDs.
+230     if (ctx-&gt;verify_server_key &amp;&amp;
+231         ed25519_verify_signature(server_identity_key, server_ephemeral_key,
+232                                  ctx-&gt;crypto_ctx.public_key_size,
+233                                  server_signature,
+234                                  openpgp_key_reference) != ASCIICHAT_OK) {
+235       NOTICE(DANGER, &quot;SERVER SIGNATURE INVALID&quot;,
+236              &quot;The server identity signature could not be verified.\n&quot;
+237              &quot;Possible man-in-the-middle attack. Connection rejected.&quot;);
+238       return SET_ERRNO(
+239           ERROR_CRYPTO_VERIFICATION,
+240           &quot;Server identity signature does not match its ephemeral key&quot;);
+241     }
+242
+243     // Note: Server IP resolution now handled by caller (TCP transport layer)
+244     // For WebSocket/WebRTC transports, server_ip should be set by the transport
+245     // before handshake begins. TCP clients will use the legacy wrapper which
+246     // handles this.
+247     if (ctx-&gt;server_ip[0] == '\0') {
+248       log_debug(&quot;Server IP not set - skipping known_hosts verification &quot;
+249                 &quot;(non-TCP transport)&quot;);
+250     } else {
+251       log_debug(&quot;Server IP already set: %s&quot;, ctx-&gt;server_ip);
+252     }
+253
+254     // Check known_hosts for this server (if we have server IP and port)
+255     // Check if known_hosts verification should be skipped
+256     bool skip_known_hosts = false;
+257     const char *env_skip =
+258         platform_getenv(&quot;ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK&quot;);
+259     if (env_skip &amp;&amp; strcmp(env_skip, STR_ONE) == 0) {
+260       log_warn(&quot;Skipping known_hosts checking for authenticated connection &quot;
+261                &quot;(ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK=1)&quot;);
+262       skip_known_hosts = true;
+263     }
+264 #ifndef NDEBUG
+265     // In debug builds, also skip for Claude Code (LLM automation can't do
+266     // interactive prompts)
+267     else if (platform_getenv(&quot;CLAUDECODE&quot;)) {
+268       log_warn(&quot;Skipping known_hosts checking (CLAUDECODE set in debug build)&quot;);
+269       skip_known_hosts = true;
+270     }
+271 #endif
+272
+273     if (!ctx-&gt;addressless_transport &amp;&amp; !skip_known_hosts &amp;&amp;
+274         ctx-&gt;server_ip[0] != '\0' &amp;&amp; ctx-&gt;server_port &gt; 0) {
+275       uint8_t stored_key[ED25519_PUBLIC_KEY_SIZE];
+276       bool has_stored_key = false;
+277       asciichat_error_t known_host_result = check_known_host_with_key(
+278           ctx-&gt;server_ip, ctx-&gt;server_port, server_identity_key, stored_key,
+279           &amp;has_stored_key);
+280       if (known_host_result == ERROR_CRYPTO_VERIFICATION) {
+281         // Key mismatch - MITM attack detected! Prompt user for confirmation
+282         log_error(&quot;SECURITY: Server key does NOT match known_hosts entry!\n&quot;
+283                   &quot;This indicates a possible man-in-the-middle attack!&quot;);
+284         if (!display_mitm_warning(ctx-&gt;server_ip, ctx-&gt;server_port,
+285                                   has_stored_key ? stored_key : NULL,
+286                                   server_identity_key)) {
+287           // User declined to continue - ABORT connection for security
+288
+289           return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+290                            &quot;SECURITY: Connection aborted - server key mismatch &quot;
+291                            &quot;(possible MITM attack)&quot;);
+292         }
+293         // User accepted the risk - continue with connection
+294         NOTICE(DANGER, &quot;HOST KEY CHANGE ACCEPTED&quot;,
+295                &quot;SECURITY WARNING: User accepted MITM risk - continuing with &quot;
+296                &quot;connection&quot;);
+297       } else if (known_host_result == ASCIICHAT_OK) {
+298         // Unknown host (first connection) - prompt user to verify fingerprint
+299         if (!prompt_unknown_host(ctx-&gt;server_ip, ctx-&gt;server_port,
+300                                  server_identity_key)) {
+301           // User declined to add host - ABORT connection
+302
+303           return SET_ERRNO(ERROR_CRYPTO,
+304                            &quot;User declined to verify unknown host&quot;);
+305         }
+306
+307         // User accepted - add to known_hosts
+308         if (add_known_host(ctx-&gt;server_ip, ctx-&gt;server_port,
+309                            server_identity_key) != ASCIICHAT_OK) {
+310           return SET_ERRNO(
+311               ERROR_CONFIG,
+312               &quot;CRITICAL SECURITY ERROR: Failed to create known_hosts &quot;
+313               &quot;file! This is a security vulnerability - the &quot;
+314               &quot;program cannot track known hosts. Please check file &quot;
+315               &quot;permissions and ensure the program can write to: %s&quot;,
+316               get_known_hosts_path());
+317         }
+318         log_debug(&quot;Server host added to known_hosts successfully&quot;);
+319       } else if (known_host_result == 1) {
+320         // Key matches - connection is secure!
+321         log_info(
+322             &quot;Server host key verified from known_hosts - connection secure&quot;);
+323       } else {
+324         // Unexpected error code from check_known_host
+325
+326         return SET_ERRNO(
+327             known_host_result,
+328             &quot;SECURITY: known_hosts verification failed with error code %d&quot;,
+329             known_host_result);
+330       }
+331     }
+332     public_key_t identity = {.type = KEY_TYPE_ED25519};
+333     memcpy(identity.key, server_identity_key, sizeof(identity.key));
+334     key_identity_announce(ctx-&gt;verify_server_key
+335                               ? &quot;VERIFIED SERVER PUBLIC IDENTITY&quot;
+336                               : &quot;UNVERIFIED SERVER PUBLIC IDENTITY&quot;,
+337                           &amp;identity);
+338   } else if (payload_len == ctx-&gt;crypto_ctx.public_key_size) {
+339     if (ctx-&gt;verify_server_key) {
+340       return SET_ERRNO(ERROR_CRYPTO_AUTH,
+341                        &quot;Server omitted the required identity key&quot;);
+342     }
+343     // Simple format: just ephemeral key (no identity key)
+344     log_debug(&quot;Received simple KEY_EXCHANGE_INIT (%zu bytes) - server has no &quot;
+345               &quot;identity key&quot;,
+346               payload_len);
+347     memcpy(server_ephemeral_key, payload, ctx-&gt;crypto_ctx.public_key_size);
+348
+349     // Clear identity key and signature for simple format
+350     memset(server_identity_key, 0, ctx-&gt;crypto_ctx.auth_public_key_size);
+351     memset(server_signature, 0, ctx-&gt;crypto_ctx.signature_size);
+352
+353     // Server is not using client authentication in simple mode
+354     ctx-&gt;server_uses_client_auth = false;
+355
+356     log_debug(&quot;Received ephemeral key (simple format)&quot;);
+357
+358     if (!ctx-&gt;addressless_transport) {
+359       // SECURITY: For servers without identity keys, we implement a different
+360       // security model:
+361       // 1. Verify IP address matches known_hosts entry
+362       // 2. Always require user confirmation (no silent connections)
+363       // 3. Store server fingerprint for future verification
+364
+365       if (ctx-&gt;server_ip[0] == '\0' || ctx-&gt;server_port &lt;= 0) {
+366         return SET_ERRNO(ERROR_CRYPTO,
+367                          &quot;Server IP or port not set, cannot check known_hosts&quot;);
+368       }
+369
+370       // Check if this server was previously connected to (IP verification)
+371       bool skip_known_hosts = false;
+372       asciichat_error_t known_host_result = ASCIICHAT_OK;
+373       const char *env_skip_known_hosts_checking =
+374           platform_getenv(&quot;ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK&quot;);
+375       if (env_skip_known_hosts_checking &amp;&amp;
+376           strcmp(env_skip_known_hosts_checking, STR_ONE) == 0) {
+377         log_warn(
+378             &quot;Skipping known_hosts checking. This is a security vulnerability.&quot;);
+379         skip_known_hosts = true;
+380       }
+381 #ifndef NDEBUG
+382       // In debug builds, also skip for Claude Code (LLM automation can't do
+383       // interactive prompts)
+384       else if (platform_getenv(&quot;CLAUDECODE&quot;)) {
+385         log_warn(
+386             &quot;Skipping known_hosts checking (CLAUDECODE set in debug build).&quot;);
+387         skip_known_hosts = true;
+388       }
+389 #endif
+390       else {
+391         known_host_result =
+392             check_known_host_no_identity(ctx-&gt;server_ip, ctx-&gt;server_port);
+393       }
+394
+395       if (skip_known_hosts || known_host_result == 1) {
+396         // Server IP is known and verified - allow connection without warnings
+397         log_info(&quot;SECURITY: Server IP %s:%u is known (no-identity entry found) &quot;
+398                  &quot;- connection verified&quot;,
+399                  ctx-&gt;server_ip, ctx-&gt;server_port);
+400       } else if (known_host_result == ASCIICHAT_OK) {
+401         // Server IP is unknown - require user confirmation
+402         NOTICE(DANGER, &quot;UNVERIFIED SERVER IDENTITY&quot;,
+403                &quot;SECURITY: Unknown server IP %s:%u with no identity key\n&quot;
+404                &quot;This connection is vulnerable to man-in-the-middle attacks\n&quot;
+405                &quot;Anyone can intercept your connection and read your data&quot;,
+406                ctx-&gt;server_ip, ctx-&gt;server_port);
+407
+408         if (!prompt_unknown_host_no_identity(ctx-&gt;server_ip,
+409                                              ctx-&gt;server_port)) {
+410           return SET_ERRNO(ERROR_CRYPTO, &quot;User declined to connect to unknown &quot;
+411                                          &quot;server without identity key&quot;);
+412         }
+413
+414         // User accepted - add to known_hosts as no-identity entry
+415         // For servers without identity keys, pass zero key to indicate
+416         // no-identity
+417         uint8_t zero_key[ZERO_KEY_SIZE] = {0};
+418         if (add_known_host(ctx-&gt;server_ip, ctx-&gt;server_port, zero_key) !=
+419             ASCIICHAT_OK) {
+420           return SET_ERRNO(
+421               ERROR_CONFIG,
+422               &quot;CRITICAL SECURITY ERROR: Failed to create known_hosts &quot;
+423               &quot;file! This is a security vulnerability - the &quot;
+424               &quot;program cannot track known hosts. Please check file &quot;
+425               &quot;permissions and ensure the program can write to: %s&quot;,
+426               get_known_hosts_path());
+427         }
+428         log_debug(&quot;Server host added to known_hosts successfully&quot;);
+429       } else if (known_host_result == ERROR_CRYPTO_VERIFICATION) {
+430         // Server previously had identity key but now has none - potential
+431         // security issue
+432         NOTICE(DANGER, &quot;SERVER IDENTITY REMOVED&quot;,
+433                &quot;SECURITY: Server previously had identity key but now has none &quot;
+434                &quot;- potential security issue&quot;);
+435
+436         return SET_ERRNO(
+437             ERROR_CRYPTO_VERIFICATION,
+438             &quot;Server key configuration changed - potential security issue&quot;);
+439       } else {
+440         // Other error checking known_hosts (e.g., ERROR_INVALID_PARAM)
+441
+442         return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to verify server IP address&quot;);
+443       }
+444     }
+445   } else {
+446     return SET_ERRNO(
+447         ERROR_NETWORK_PROTOCOL,
+448         &quot;Invalid KEY_EXCHANGE_INIT size: %zu bytes (expected %zu or &quot;
+449         &quot;%zu). This indicates: Protocol violation &quot;
+450         &quot;or incompatible server version, Potential man-in-the-middle &quot;
+451         &quot;attack, Network corruption&quot;,
+452         payload_len, expected_auth_size, ctx-&gt;crypto_ctx.public_key_size);
+453     // retry
+454   }
+455
+456   // Set peer's public key (EPHEMERAL X25519) - this also derives the shared
+457   // secret
+458   crypto_result_t crypto_result =
+459       crypto_set_peer_public_key(&amp;ctx-&gt;crypto_ctx, server_ephemeral_key);
+460   if (crypto_result != CRYPTO_OK) {
+461     return SET_ERRNO(
+462         ERROR_CRYPTO,
+463         &quot;Failed to set peer public key and derive shared secret: %s&quot;,
+464         crypto_result_to_string(crypto_result));
+465   }
+466
+467   // Determine if client has an identity key
+468   bool client_has_identity_key =
+469       (ctx-&gt;client_private_key.type == KEY_TYPE_ED25519);
+470
+471   // Send authenticated response if server has identity key
+472   // (auth_public_key_size &gt; 0) OR if server requires client authentication
+473   // (require_client_auth) Note: server_uses_client_auth is set when server has
+474   // identity key, but we should send authenticated response when server has
+475   // identity key regardless of client auth requirement
+476   bool server_has_identity = (ctx-&gt;crypto_ctx.auth_public_key_size &gt; 0 &amp;&amp;
+477                               ctx-&gt;crypto_ctx.signature_size &gt; 0);
+478   bool server_requires_auth = server_has_identity || ctx-&gt;require_client_auth;
+479
+480   if (server_requires_auth || client_has_identity_key) {
+481     // Send authenticated packet:
+482     // [ephemeral:kex_size][identity:auth_size][signature:sig_size][gpg_key_id_len:1][gpg_key_id:0-16]
+483     // Use Ed25519 sizes since client has Ed25519 key
+484     size_t ed25519_pubkey_size =
+485         ED25519_PUBLIC_KEY_SIZE; // Ed25519 public key is always 32 bytes
+486     size_t ed25519_sig_size =
+487         ED25519_SIGNATURE_SIZE; // Ed25519 signature is always 64 bytes
+488     size_t response_size = ctx-&gt;crypto_ctx.public_key_size +
+489                            ed25519_pubkey_size + ed25519_sig_size;
+490
+491     // Check if client has a GPG key ID to send
+492     uint8_t gpg_key_id_len = 0;
+493     if (ctx-&gt;client_gpg_key_id[0] != '\0') {
+494       gpg_key_id_len = (uint8_t)strlen(ctx-&gt;client_gpg_key_id);
+495       if (gpg_key_id_len &gt; 40) {
+496         gpg_key_id_len = 40; // Truncate to max length (full fingerprint)
+497       }
+498       response_size += 1 + gpg_key_id_len; // 1 byte for length + key ID
+499     } else {
+500       response_size += 1; // Just the length byte (0)
+501     }
+502
+503     SAFE_MALLOC_DEFER_FREE(key_response, response_size, uint8_t *);
+504     defer(sodium_memzero(key_response, response_size));
+505     size_t offset = 0;
+506
+507     // Copy ephemeral key
+508     memcpy(key_response + offset, ctx-&gt;crypto_ctx.public_key,
+509            ctx-&gt;crypto_ctx.public_key_size); // X25519 ephemeral for encryption
+510     offset += ctx-&gt;crypto_ctx.public_key_size;
+511
+512     if (client_has_identity_key) {
+513       // Client has identity key - send it with signature
+514       memcpy(key_response + offset, ctx-&gt;client_private_key.public_key,
+515              ed25519_pubkey_size); // Ed25519 identity
+516       offset += ed25519_pubkey_size;
+517
+518       // Sign ephemeral key with client identity key
+519       if (ed25519_sign_message(
+520               &amp;ctx-&gt;client_private_key, ctx-&gt;crypto_ctx.public_key,
+521               ctx-&gt;crypto_ctx.public_key_size, key_response + offset) != 0) {
+522         return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to sign client ephemeral key&quot;);
+523       }
+524       offset += ed25519_sig_size;
+525     } else {
+526       // Client has no identity key - send null identity and null signature
+527       memset(key_response + offset, 0, ed25519_pubkey_size); // Null identity
+528       offset += ed25519_pubkey_size;
+529       memset(key_response + offset, 0, ed25519_sig_size); // Null signature
+530       offset += ed25519_sig_size;
+531     }
+532
+533     // Append GPG key ID length
+534     key_response[offset] = gpg_key_id_len;
+535     offset += 1;
+536
+537     // Append GPG key ID if present
+538     if (gpg_key_id_len &gt; 0) {
+539       memcpy(key_response + offset, ctx-&gt;client_gpg_key_id, gpg_key_id_len);
+540       offset += gpg_key_id_len;
+541       log_debug(&quot;Including client GPG key ID in KEY_EXCHANGE_RESPONSE: %.*s&quot;,
+542                 gpg_key_id_len, ctx-&gt;client_gpg_key_id);
+543     }
+544
+545     result = packet_send_via_transport(transport,
+546                                        PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP,
+547                                        key_response, response_size, 0);
+548     if (result != 0) {
+549       return SET_ERRNO(ERROR_NETWORK,
+550                        &quot;Failed to send KEY_EXCHANGE_RESPONSE packet&quot;);
+551     }
+552
+553   } else {
+554     // Send X25519 encryption key only to server (no identity key)
+555     // Format: [X25519 pubkey (kex_size)] = kex_size bytes total
+556     result = packet_send_via_transport(
+557         transport, PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP,
+558         ctx-&gt;crypto_ctx.public_key, ctx-&gt;crypto_ctx.public_key_size, 0);
+559     if (result != 0) {
+560       return SET_ERRNO(ERROR_NETWORK,
+561                        &quot;Failed to send KEY_EXCHANGE_RESPONSE packet&quot;);
+562     }
+563   }
+564
+565   ctx-&gt;state = CRYPTO_HANDSHAKE_KEY_EXCHANGE;
+566
+567   return ASCIICHAT_OK;
+568 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>add_known_host()</b>,
+            <b>crypto_handshake_context_t::addressless_transport</b>,
+            <b>ASCII_OTEL_SCOPE</b>, <b>ASCIICHAT_OK</b>,
+            <b>crypto_context_t::auth_public_key_size</b>,
+            <b>check_known_host_no_identity()</b>, <b
+            >check_known_host_with_key()</b>,
+            <b>crypto_handshake_context_t::client_gpg_key_id</b>,
+            <b>crypto_handshake_context_t::client_private_key</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_handshake_client_key_exchange()</b>, <b
+            >CRYPTO_HANDSHAKE_INIT</b>,
+            <b>CRYPTO_HANDSHAKE_KEY_EXCHANGE</b>,
+            <b>crypto_handshake_validate_packet_size()</b>, <b>CRYPTO_OK</b>,
+            <b>crypto_result_to_string()</b>, <b
+            >crypto_set_peer_public_key()</b>,
+            <b>display_mitm_warning()</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ed25519_sign_message()</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>ed25519_verify_signature()</b>, <b>ERROR_CONFIG</b>, <b
+            >ERROR_CRYPTO</b>,
+            <b>ERROR_CRYPTO_AUTH</b>, <b>ERROR_CRYPTO_VERIFICATION</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >ERROR_MEMORY</b>,
+            <b>ERROR_NETWORK</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>crypto_handshake_context_t::expected_server_key</b>,
+            <b>crypto_handshake_context_t::expected_server_key_bytes</b>,
+            <b>crypto_handshake_context_t::expected_server_key_bytes_set</b>,
+            <b>get_known_hosts_path()</b>, <b>HEX_STRING_SIZE_32</b>,
+            <b>HEX_STRING_SIZE_64</b>, <b>public_key_t::key</b>,
+            <b>key_identity_announce()</b>, <b>KEY_TYPE_ED25519</b>,
+            <b>KEY_TYPE_GPG</b>, <b>log_debug</b>, <b>log_error</b>, <b
+            >log_info</b>,
+            <b>log_warn</b>, <b>MAX_CLIENTS</b>, <b>NOTICE</b>,
+            <b>packet_send_via_transport()</b>,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT</b>,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP</b>, <b
+            >parse_public_keys()</b>,
+            <b>platform_getenv()</b>, <b>prompt_unknown_host()</b>,
+            <b>prompt_unknown_host_no_identity()</b>,
+            <b>crypto_context_t::public_key</b>, <b
+            >private_key_t::public_key</b>,
+            <b>crypto_context_t::public_key_size</b>,
+            <b>crypto_handshake_context_t::require_client_auth</b>,
+            <b>SAFE_MALLOC_DEFER_FREE</b>, <b
+            >crypto_handshake_context_t::server_ip</b>,
+            <b>crypto_handshake_context_t::server_port</b>,
+            <b>crypto_handshake_context_t::server_uses_client_auth</b>,
+            <b>SET_ERRNO</b>, <b>crypto_context_t::signature_size</b>,
+            <b>crypto_handshake_context_t::state</b>, <b>STR_ONE</b>,
+            <b>private_key_t::type</b>,
+            <b>crypto_handshake_context_t::verify_server_key</b>, and
+            <b>ZERO_KEY_SIZE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_handshake_receive()</b>,
+            <b>acip_security_receive()</b>, <b
+            >client_handle_key_exchange_init()</b>, and <b
+            >crypto_handshake_client_key_exchange()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_crypto_handshake_destroy_(">
+            <a class="permalink" href="#void_crypto_handshake_destroy_("
+            >void crypto_handshake_destroy (<b>crypto_handshake_context_t</b> *
+              ctx)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/common.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>ctx</i> Handshake context to cleanup</div>
+          <p class="Pp">
+            Definition at line <b>358</b> of file
+            <b>crypto/handshake/common.c</b>.
+          </p>
+          <pre>358                                                                {
+359   if (!ctx)
+360     return;
+361
+362   // Cleanup core crypto context
+363   crypto_destroy(&amp;ctx-&gt;crypto_ctx);
+364
+365   // Zero out sensitive data
+366   sodium_memzero(ctx, sizeof(crypto_handshake_context_t));
+367 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_destroy()</b>, and <b>crypto_handshake_destroy()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_cleanup()</b>,
+            <b>browser_client_cleanup()</b>, <b
+            >browser_client_generate_keypair()</b>,
+            <b>client_cleanup()</b>, <b>client_generate_keypair()</b>,
+            <b>client_handle_crypto_parameters()</b>,
+            <b>client_handle_key_exchange_init()</b>, and
+            <b>crypto_handshake_destroy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_">
+            <a class="permalink" href="#const_"
+            >const
+              <b>crypto_context_t</b> * crypto_handshake_get_context (const
+              <b>crypto_handshake_context_t</b> * ctx)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/common.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>ctx</i> Handshake context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Pointer to crypto context, or NULL if ctx is NULL
+          </div>
+          <p class="Pp">
+            Definition at line <b>379</b> of file
+            <b>crypto/handshake/common.c</b>.
+          </p>
+          <pre>379                                                                     {
+380   if (!ctx || !crypto_handshake_is_ready(ctx))
+381     return NULL;
+382   return &amp;ctx-&gt;crypto_ctx;
+383 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_handshake_get_context()</b>, and
+            <b>crypto_handshake_is_ready()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>crypto_handshake_get_context()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_init (const char * name,
+            <b>crypto_handshake_context_t</b> * ctx, bool is_server)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/common.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>name</i> Debug name for the crypto context (typically
+            &quot;crypto_client_&lt;id&gt;&quot;)
+            <br />
+            <i>ctx</i> Handshake context to initialize (must not be NULL)
+            <br />
+            <i>is_server</i> True if this is the server side, false for client
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            The context is automatically registered with the debug naming
+            system.
+          </p>
+          <p class="Pp">
+            Definition at line <b>31</b> of file
+            <b>crypto/handshake/common.c</b>.
+          </p>
+          <pre>33                                                         {
+34   if (!name) {
+35     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Crypto context name is required&quot;);
+36   }
+37
+38   if (!ctx) {
+39     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters: ctx=%p&quot;, ctx);
+40   }
+41
+42   // Register crypto context with debug naming system
+43   NAMED_REGISTER_CRYPTO_CONTEXT(ctx, name, NULL);
+44
+45   // Zero out the context
+46   memset(ctx, 0, sizeof(crypto_handshake_context_t));
+47
+48   // Initialize core crypto context
+49   crypto_result_t result = crypto_init(&amp;ctx-&gt;crypto_ctx);
+50   if (result != CRYPTO_OK) {
+51     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to initialize crypto context: %s&quot;,
+52                      crypto_result_to_string(result));
+53   }
+54
+55   ctx-&gt;state = CRYPTO_HANDSHAKE_INIT;
+56   ctx-&gt;is_server = is_server;
+57   ctx-&gt;crypto_ctx.server_role = is_server;
+58   ctx-&gt;crypto_ctx.server_role_known = true;
+59   ctx-&gt;verify_server_key = false;
+60   ctx-&gt;require_client_auth = false;
+61   ctx-&gt;server_uses_client_auth =
+62       false; // Set to true only if authenticated packet received
+63
+64   // Load server keys if this is a server
+65   if (is_server) {
+66     log_dev(&quot;Server crypto handshake initialized (ephemeral keys)&quot;);
+67   } else {
+68     log_dev(&quot;Client crypto handshake initialized&quot;);
+69   }
+70
+71   return ASCIICHAT_OK;
+72 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>, <b
+            >CRYPTO_HANDSHAKE_INIT</b>,
+            <b>crypto_handshake_init()</b>, <b>crypto_init()</b>, <b
+            >CRYPTO_OK</b>,
+            <b>crypto_result_to_string()</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >crypto_handshake_context_t::is_server</b>,
+            <b>log_dev</b>, <b>NAMED_REGISTER_CRYPTO_CONTEXT</b>,
+            <b>crypto_handshake_context_t::require_client_auth</b>,
+            <b>crypto_context_t::server_role</b>,
+            <b>crypto_context_t::server_role_known</b>,
+            <b>crypto_handshake_context_t::server_uses_client_auth</b>,
+            <b>SET_ERRNO</b>, <b>crypto_handshake_context_t::state</b>, and
+            <b>crypto_handshake_context_t::verify_server_key</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_init_options()</b>,
+            <b>browser_client_generate_keypair()</b>, <b
+            >browser_session_create()</b>,
+            <b>client_generate_keypair()</b>, <b
+            >client_handle_crypto_parameters()</b>,
+            <b>client_handle_key_exchange_init()</b>, <b
+            >crypto_handshake_init()</b>, and <b>discovery_session_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_init_with_password (const
+            char * name, <b>crypto_handshake_context_t</b> * ctx, bool
+            is_server, const char * password)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/common.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>name</i> Debug name for the crypto context (typically
+            &quot;crypto_client_&lt;id&gt;&quot;)
+            <br />
+            <i>ctx</i> Handshake context to initialize (must not be NULL)
+            <br />
+            <i>is_server</i> True if this is the server side, false for client
+            <br />
+            <i>password</i> Password for authentication (must meet length
+            requirements)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            The context is automatically registered with the debug naming
+            system.
+          </p>
+          <p class="Pp">
+            Definition at line <b>314</b> of file
+            <b>crypto/handshake/common.c</b>.
+          </p>
+          <pre>316                                                                           {
+317   if (!name) {
+318     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Crypto context name is required&quot;);
+319   }
+320
+321   if (!ctx || !password) {
+322     return SET_ERRNO(ERROR_INVALID_PARAM,
+323                      &quot;Invalid parameters: ctx=%p, password=%p&quot;, ctx, password);
+324   }
+325
+326   // Register crypto context with debug naming system
+327   NAMED_REGISTER_CRYPTO_CONTEXT(ctx, name, NULL);
+328
+329   // Zero out the context
+330   memset(ctx, 0, sizeof(crypto_handshake_context_t));
+331
+332   // Initialize core crypto context with password
+333   crypto_result_t result =
+334       crypto_init_with_password(&amp;ctx-&gt;crypto_ctx, password);
+335   if (result != CRYPTO_OK) {
+336     return SET_ERRNO(ERROR_CRYPTO,
+337                      &quot;Failed to initialize crypto context with password: %s&quot;,
+338                      crypto_result_to_string(result));
+339   }
+340
+341   ctx-&gt;state = CRYPTO_HANDSHAKE_INIT;
+342   ctx-&gt;is_server = is_server;
+343   ctx-&gt;crypto_ctx.server_role = is_server;
+344   ctx-&gt;crypto_ctx.server_role_known = true;
+345   ctx-&gt;verify_server_key = false;
+346   ctx-&gt;require_client_auth = false;
+347   ctx-&gt;server_uses_client_auth =
+348       false; // Set to true only if authenticated packet received
+349   ctx-&gt;has_password = true;
+350
+351   // Store password temporarily (will be cleared after key derivation)
+352   SAFE_STRNCPY(ctx-&gt;password, password, sizeof(ctx-&gt;password) - 1);
+353
+354   return ASCIICHAT_OK;
+355 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>, <b
+            >CRYPTO_HANDSHAKE_INIT</b>,
+            <b>crypto_handshake_init_with_password()</b>,
+            <b>crypto_init_with_password()</b>, <b>CRYPTO_OK</b>,
+            <b>crypto_result_to_string()</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >crypto_handshake_context_t::has_password</b>,
+            <b>crypto_handshake_context_t::is_server</b>,
+            <b>NAMED_REGISTER_CRYPTO_CONTEXT</b>,
+            <b>crypto_handshake_context_t::password</b>,
+            <b>crypto_handshake_context_t::require_client_auth</b>, <b
+            >SAFE_STRNCPY</b>,
+            <b>crypto_context_t::server_role</b>,
+            <b>crypto_context_t::server_role_known</b>,
+            <b>crypto_handshake_context_t::server_uses_client_auth</b>,
+            <b>SET_ERRNO</b>, <b>crypto_handshake_context_t::state</b>, and
+            <b>crypto_handshake_context_t::verify_server_key</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_init_options()</b>,
+            <b>browser_session_create()</b>, and
+            <b>crypto_handshake_init_with_password()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_crypto_handshake_is_ready_(const_">
+            <a class="permalink" href="#bool_crypto_handshake_is_ready_(const_"
+            >bool crypto_handshake_is_ready (const <b
+              >crypto_handshake_context_t</b> * ctx)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/common.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>ctx</i> Handshake context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if handshake is complete and encryption is ready, false
+            otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>370</b> of file
+            <b>crypto/handshake/common.c</b>.
+          </p>
+          <pre>370                                                                       {
+371   if (!ctx)
+372     return false;
+373   return ctx-&gt;state == CRYPTO_HANDSHAKE_READY &amp;&amp;
+374          crypto_is_ready(&amp;ctx-&gt;crypto_ctx);
+375 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_handshake_is_ready()</b>, <b>CRYPTO_HANDSHAKE_READY</b>,
+            <b>crypto_is_ready()</b>, and <b
+            >crypto_handshake_context_t::state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_handshake_get_context()</b>, and
+            <b>crypto_handshake_is_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_server_auth_challenge (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
+            size_t payload_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context (must be in
+            CRYPTO_HANDSHAKE_KEY_EXCHANGE state)
+            <br />
+            <i>transport</i> ACIP transport to send on
+            <br />
+            <i>packet_type</i> Packet type received (should be
+            PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP or
+            PACKET_TYPE_CRYPTO_NO_ENCRYPTION)
+            <br />
+            <i>payload</i> Received packet payload
+            <br />
+            <i>payload_len</i> Length of received payload
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Server processes client's KEY_EXCHANGE_RESP packet and sends
+            AUTH_CHALLENGE. Computes shared secret and generates authentication
+            challenge nonce.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Packet must be received by ACIP handler before calling this function
+            <p class="Pp"></p>
+            <p class="Pp">
+              State transition: CRYPTO_HANDSHAKE_KEY_EXCHANGE -&gt;
+              CRYPTO_HANDSHAKE_AUTHENTICATING
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>212</b> of file
+            <b>lib/crypto/handshake/server.c</b>.
+          </p>
+          <pre>214                                                                            {
+215   ASCII_OTEL_SCOPE(CRYPTO_HANDSHAKE_SERVER_AUTH_CHALLENGE);
+216   if (!ctx || ctx-&gt;state != CRYPTO_HANDSHAKE_KEY_EXCHANGE) {
+217     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid state: ctx=%p, state=%d&quot;,
+218                      ctx, ctx ? (int)ctx-&gt;state : -1);
+219   }
+220   if (!transport) {
+221     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;transport is NULL&quot;);
+222   }
+223
+224   // Note: Packet already received by ACIP handler
+225   int result;
+226
+227   // Check if client sent NO_ENCRYPTION response
+228   if (packet_type == PACKET_TYPE_CRYPTO_NO_ENCRYPTION) {
+229
+230     // Send AUTH_FAILED to inform client (though they already know)
+231     auth_failure_packet_t failure = {0};
+232     failure.reason_flags =
+233         0; // No specific auth failure, just encryption mismatch
+234     int send_result =
+235         packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_AUTH_FAILED,
+236                                   &amp;failure, sizeof(failure), 0);
+237     if (send_result != 0) {
+238       return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send AUTH_FAILED packet&quot;);
+239     }
+240
+241     return SET_ERRNO(
+242         ERROR_CRYPTO,
+243         &quot;SECURITY: Client sent NO_ENCRYPTION response - encryption mode &quot;
+244         &quot;mismatch. Server requires encryption, but &quot;
+245         &quot;client has --no-encrypt. Use matching encryption settings on &quot;
+246         &quot;both client and server&quot;);
+247   }
+248
+249   // Verify packet type
+250   if (packet_type != PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP) {
+251     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+252                      &quot;Expected KEY_EXCHANGE_RESPONSE, got packet type %d&quot;,
+253                      packet_type);
+254   }
+255
+256   // Verify payload size - client can send either simple or authenticated format
+257   // Simple: kex_public_key_size bytes
+258   // Authenticated: public_key_size + client_auth_key_size + client_sig_size
+259   // bytes
+260   size_t simple_size = ctx-&gt;crypto_ctx.public_key_size;
+261   // Ed25519 public key is always 32 bytes
+262   // Ed25519 signature is always 64 bytes
+263   size_t authenticated_size = ctx-&gt;crypto_ctx.public_key_size +
+264                               ED25519_PUBLIC_KEY_SIZE + ED25519_SIGNATURE_SIZE;
+265
+266   bool client_sent_identity = false;
+267   const size_t identity_size = ED25519_PUBLIC_KEY_SIZE;
+268   const size_t signature_size = ED25519_SIGNATURE_SIZE;
+269   SAFE_MALLOC_DEFER_FREE(client_ephemeral_key, simple_size, uint8_t *);
+270   SAFE_MALLOC_DEFER_FREE(client_identity_key, identity_size, uint8_t *);
+271   SAFE_MALLOC_DEFER_FREE(client_signature, signature_size, uint8_t *);
+272
+273   if (!client_ephemeral_key || !client_identity_key || !client_signature) {
+274     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate memory for client keys&quot;);
+275   }
+276
+277   // Validate packet size using session parameters
+278   asciichat_error_t validation_result = crypto_handshake_validate_packet_size(
+279       ctx, PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP, payload_len);
+280   if (validation_result != ASCIICHAT_OK) {
+281     // Payload ownership remains with caller
+282
+283     return validation_result;
+284   }
+285
+286   // Handle both authenticated and non-authenticated responses
+287   // authenticated_size is now a minimum - packet may be larger with GPG key ID
+288   if (payload_len &gt;= authenticated_size) {
+289     // Authenticated format (may have optional GPG key ID):
+290     // [ephemeral:kex_size][identity:auth_size][signature:sig_size][gpg_key_id_len:1][gpg_key_id:0-16]
+291     memcpy(client_ephemeral_key, payload, ctx-&gt;crypto_ctx.public_key_size);
+292     memcpy(client_identity_key, payload + ctx-&gt;crypto_ctx.public_key_size,
+293            ED25519_PUBLIC_KEY_SIZE);
+294     memcpy(client_signature,
+295            payload + ctx-&gt;crypto_ctx.public_key_size + ED25519_PUBLIC_KEY_SIZE,
+296            ED25519_SIGNATURE_SIZE);
+297     client_sent_identity = true;
+298     ctx-&gt;client_sent_identity = true;
+299
+300     // Extract GPG key ID if present
+301     const char *client_gpg_key_id = NULL;
+302     char gpg_key_id_buffer[GPG_FINGERPRINT_HEX_BUFFER_SIZE] = {0};
+303     size_t gpg_offset = ctx-&gt;crypto_ctx.public_key_size +
+304                         ED25519_PUBLIC_KEY_SIZE + ED25519_SIGNATURE_SIZE;
+305     if (payload_len &gt; gpg_offset) {
+306       uint8_t gpg_key_id_len = payload[gpg_offset];
+307       if (gpg_key_id_len &gt; 0 &amp;&amp; gpg_key_id_len &lt;= 40 &amp;&amp;
+308           payload_len &gt;= gpg_offset + 1 + gpg_key_id_len) {
+309         memcpy(gpg_key_id_buffer, payload + gpg_offset + 1, gpg_key_id_len);
+310         gpg_key_id_buffer[gpg_key_id_len] = '\0';
+311         client_gpg_key_id = gpg_key_id_buffer;
+312         log_debug(&quot;Extracted client GPG key ID from KEY_EXCHANGE_RESPONSE: %s&quot;,
+313                   client_gpg_key_id);
+314       }
+315     }
+316
+317     // Check if client sent a null identity key (all zeros)
+318     bool client_has_null_identity = true;
+319     for (size_t i = 0; i &lt; ED25519_PUBLIC_KEY_SIZE; i++) {
+320       if (client_identity_key[i] != 0) {
+321         client_has_null_identity = false;
+322         break;
+323       }
+324     }
+325
+326     if (client_has_null_identity) {
+327       // Client has no identity key - this is allowed for servers without client
+328       // authentication
+329       log_debug(
+330           &quot;Client sent null identity key - no client authentication required&quot;);
+331       client_sent_identity = false;
+332       ctx-&gt;client_sent_identity = false;
+333       NOTICE(WARNING, &quot;UNVERIFIED CLIENT IDENTITY&quot;,
+334              &quot;Client connected without identity authentication&quot;);
+335     } else {
+336       // Client has a real identity key
+337       // If server didn't specify --client-keys, skip signature verification
+338       // (server doesn't care about client identity verification)
+339       if (!ctx-&gt;require_client_auth) {
+340         log_info(&quot;Skipping client signature verification (no --client-keys &quot;
+341                  &quot;specified)&quot;);
+342         NOTICE(WARNING, &quot;UNVERIFIED CLIENT IDENTITY&quot;,
+343                &quot;Connection is encrypted but client identity is NOT verified&quot;);
+344       } else {
+345         // Verify client's signature
+346         log_debug(&quot;Verifying client's signature&quot;);
+347         // Pass client's GPG key ID if available
+348         if (ed25519_verify_signature(client_identity_key, client_ephemeral_key,
+349                                      ctx-&gt;crypto_ctx.public_key_size,
+350                                      client_signature,
+351                                      client_gpg_key_id) != 0) {
+352           // Send AUTH_FAILED with specific reason
+353           auth_failure_packet_t failure = {0};
+354           failure.reason_flags = AUTH_FAIL_SIGNATURE_INVALID;
+355           int send_result = packet_send_via_transport(
+356               transport, PACKET_TYPE_CRYPTO_AUTH_FAILED, &amp;failure,
+357               sizeof(failure), 0);
+358           if (send_result != 0) {
+359             return SET_ERRNO(ERROR_NETWORK,
+360                              &quot;Failed to send AUTH_FAILED packet&quot;);
+361           }
+362
+363           return SET_ERRNO(
+364               ERROR_CRYPTO,
+365               &quot;Client signature verification FAILED - rejecting connection&quot;);
+366         }
+367       }
+368     }
+369
+370     // Store the verified client identity for whitelist checking (only if client
+371     // has identity)
+372     if (client_sent_identity) {
+373       ctx-&gt;client_ed25519_key.type = KEY_TYPE_ED25519;
+374       memcpy(ctx-&gt;client_ed25519_key.key, client_identity_key,
+375              ctx-&gt;crypto_ctx.public_key_size);
+376     }
+377   } else if (payload_len == simple_size) {
+378     // Non-authenticated format: [ephemeral:public_key_size] only
+379     log_debug(&quot;Client sent non-authenticated response (%zu bytes)&quot;,
+380               payload_len);
+381     memcpy(client_ephemeral_key, payload, ctx-&gt;crypto_ctx.public_key_size);
+382     client_sent_identity = false;
+383     ctx-&gt;client_sent_identity = false;
+384     NOTICE(WARNING, &quot;UNVERIFIED CLIENT IDENTITY&quot;,
+385            &quot;Client connected without identity authentication&quot;);
+386   } else {
+387     // Payload ownership remains with caller
+388
+389     return SET_ERRNO(
+390         ERROR_NETWORK_PROTOCOL,
+391         &quot;Invalid client key response size: %zu bytes (expected %zu for &quot;
+392         &quot;authenticated or %zu for simple)&quot;,
+393         payload_len, authenticated_size, simple_size);
+394   }
+395
+396   // Extract pointers for compatibility with existing code
+397   const uint8_t *client_x25519 = client_ephemeral_key;
+398   const uint8_t *client_ed25519 =
+399       client_sent_identity ? client_identity_key : NULL;
+400
+401   // Check client Ed25519 key against whitelist if client provided one and
+402   // whitelist is enabled
+403   if (client_sent_identity &amp;&amp; ctx-&gt;require_client_auth &amp;&amp;
+404       ctx-&gt;client_whitelist &amp;&amp; ctx-&gt;num_whitelisted_clients &gt; 0) {
+405     bool key_found = false;
+406
+407     // Debug: print client's Ed25519 identity key
+408     char client_ed25519_hex[HEX_STRING_SIZE_32];
+409     for (int i = 0; i &lt; ED25519_PUBLIC_KEY_SIZE; i++) {
+410       safe_snprintf(client_ed25519_hex + i * 2, 3, &quot;%02x&quot;, client_ed25519[i]);
+411     }
+412     log_debug(&quot;Client Ed25519 identity key: %s&quot;, client_ed25519_hex);
+413
+414     // Compare against whitelist (direct Ed25519 comparison - no conversion!)
+415     for (size_t i = 0; i &lt; ctx-&gt;num_whitelisted_clients; i++) {
+416       // Debug: print whitelist Ed25519 key
+417       char whitelist_ed25519_hex[HEX_STRING_SIZE_32];
+418       for (int j = 0; j &lt; ED25519_PUBLIC_KEY_SIZE; j++) {
+419         safe_snprintf(whitelist_ed25519_hex + j * 2, 3, &quot;%02x&quot;,
+420                       ctx-&gt;client_whitelist[i].key[j]);
+421       }
+422       log_debug(&quot;Whitelist[%zu] Ed25519 key: %s&quot;, i, whitelist_ed25519_hex);
+423
+424       // Direct comparison of Ed25519 keys (constant-time to prevent timing
+425       // attacks)
+426       if (sodium_memcmp(client_ed25519, ctx-&gt;client_whitelist[i].key,
+427                         ED25519_PUBLIC_KEY_SIZE) == 0) {
+428         key_found = true;
+429         ctx-&gt;client_ed25519_key_verified = true;
+430
+431         // Store the client's Ed25519 key for signature verification
+432         memcpy(&amp;ctx-&gt;client_ed25519_key, &amp;ctx-&gt;client_whitelist[i],
+433                sizeof(public_key_t));
+434
+435         log_debug(&quot;Client Ed25519 key authorized (whitelist entry %zu)&quot;, i);
+436         if (strlen(ctx-&gt;client_whitelist[i].comment) &gt; 0) {
+437           log_info(&quot;Client identity: %s&quot;, ctx-&gt;client_whitelist[i].comment);
+438         }
+439         break;
+440       }
+441     }
+442
+443     if (!key_found) {
+444       SET_ERRNO(ERROR_CRYPTO_AUTH,
+445                 &quot;Client Ed25519 key not in whitelist - rejecting connection&quot;);
+446       // Don't send AUTH_FAILED here - wait until server_complete
+447       // Just mark that the key was rejected
+448       ctx-&gt;client_ed25519_key_verified = false;
+449     }
+450   } else if (client_sent_identity) {
+451     // No whitelist checking - just store the client's Ed25519 key for later
+452     // (Already stored at line 313-314, but keep this for clarity)
+453     // Discovery can require proof of identity without restricting which
+454     // identities may join. require_client_auth ensured that the signature was
+455     // verified above.
+456     ctx-&gt;client_ed25519_key_verified =
+457         ctx-&gt;require_client_auth &amp;&amp; ctx-&gt;allow_unlisted_client_identity;
+458   }
+459
+460   // Set peer's X25519 encryption key - this also derives the shared secret
+461   crypto_result_t crypto_result =
+462       crypto_set_peer_public_key(&amp;ctx-&gt;crypto_ctx, client_x25519);
+463   if (crypto_result != CRYPTO_OK) {
+464     return SET_ERRNO(
+465         ERROR_CRYPTO,
+466         &quot;Failed to set peer public key and derive shared secret: %s&quot;,
+467         crypto_result_to_string(crypto_result));
+468   }
+469
+470   // Do authentication challenge if client provided identity key OR server
+471   // requires password
+472   if (client_sent_identity || ctx-&gt;crypto_ctx.has_password ||
+473       ctx-&gt;require_client_auth) {
+474     // Generate nonce and store it in the context
+475     crypto_result = crypto_generate_nonce(ctx-&gt;crypto_ctx.auth_nonce);
+476     if (crypto_result != CRYPTO_OK) {
+477       return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to generate nonce: %s&quot;,
+478                        crypto_result_to_string(crypto_result));
+479     }
+480
+481     // Prepare AUTH_CHALLENGE packet: 1 byte flags + auth_challenge_size byte
+482     // nonce
+483     size_t challenge_packet_size =
+484         AUTH_CHALLENGE_FLAGS_SIZE + ctx-&gt;crypto_ctx.auth_challenge_size;
+485     uint8_t challenge_packet[1 + HMAC_SHA256_SIZE]; // Maximum size buffer
+486     uint8_t auth_flags = 0;
+487
+488     // Set flags based on server requirements
+489     if (ctx-&gt;crypto_ctx.has_password) {
+490       auth_flags |= AUTH_REQUIRE_PASSWORD;
+491     }
+492     if (ctx-&gt;require_client_auth) {
+493       auth_flags |= AUTH_REQUIRE_CLIENT_KEY;
+494     }
+495
+496     challenge_packet[0] = auth_flags;
+497     memcpy(challenge_packet + 1, ctx-&gt;crypto_ctx.auth_nonce,
+498            ctx-&gt;crypto_ctx.auth_challenge_size);
+499
+500     // Send AUTH_CHALLENGE with flags + nonce (challenge_packet_size bytes)
+501     result =
+502         packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_AUTH_CHALLENGE,
+503                                   challenge_packet, challenge_packet_size, 0);
+504     if (result != 0) {
+505       return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send AUTH_CHALLENGE packet&quot;);
+506     }
+507
+508     ctx-&gt;state = CRYPTO_HANDSHAKE_AUTHENTICATING;
+509   } else {
+510     // No authentication needed - skip to completion
+511     log_debug(
+512         &quot;Skipping authentication (no password and client has no identity key)&quot;);
+513
+514     // Send HANDSHAKE_COMPLETE immediately
+515     result = packet_send_via_transport(
+516         transport, PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE, NULL, 0, 0);
+517     if (result != 0) {
+518       return SET_ERRNO(ERROR_NETWORK,
+519                        &quot;Failed to send HANDSHAKE_COMPLETE packet&quot;);
+520     }
+521
+522     ctx-&gt;state = CRYPTO_HANDSHAKE_READY;
+523     ctx-&gt;crypto_ctx.handshake_complete =
+524         true; // Mark crypto context as ready for rekeying
+525     log_debug(&quot;Crypto handshake completed successfully (no authentication)&quot;);
+526   }
+527
+528   return ASCIICHAT_OK;
+529 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References
+            <b>crypto_handshake_context_t::allow_unlisted_client_identity</b>,
+            <b>ASCII_OTEL_SCOPE</b>, <b>ASCIICHAT_OK</b>,
+            <b>AUTH_CHALLENGE_FLAGS_SIZE</b>,
+            <b>crypto_context_t::auth_challenge_size</b>,
+            <b>AUTH_FAIL_SIGNATURE_INVALID</b>, <b
+            >crypto_context_t::auth_nonce</b>,
+            <b>AUTH_REQUIRE_CLIENT_KEY</b>, <b>AUTH_REQUIRE_PASSWORD</b>,
+            <b>crypto_handshake_context_t::client_ed25519_key</b>,
+            <b>crypto_handshake_context_t::client_ed25519_key_verified</b>,
+            <b>crypto_handshake_context_t::client_sent_identity</b>,
+            <b>crypto_handshake_context_t::client_whitelist</b>,
+            <b>public_key_t::comment</b>, <b
+            >crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_generate_nonce()</b>, <b
+            >CRYPTO_HANDSHAKE_AUTHENTICATING</b>,
+            <b>CRYPTO_HANDSHAKE_KEY_EXCHANGE</b>, <b>CRYPTO_HANDSHAKE_READY</b>,
+            <b>crypto_handshake_server_auth_challenge()</b>,
+            <b>crypto_handshake_validate_packet_size()</b>, <b>CRYPTO_OK</b>,
+            <b>crypto_result_to_string()</b>, <b
+            >crypto_set_peer_public_key()</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>ed25519_verify_signature()</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_CRYPTO_AUTH</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>, <b
+            >ERROR_NETWORK</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b
+            >GPG_FINGERPRINT_HEX_BUFFER_SIZE</b>,
+            <b>crypto_context_t::handshake_complete</b>,
+            <b>crypto_context_t::has_password</b>, <b>HEX_STRING_SIZE_32</b>,
+            <b>HMAC_SHA256_SIZE</b>, <b>public_key_t::key</b>, <b
+            >KEY_TYPE_ED25519</b>,
+            <b>log_debug</b>, <b>log_info</b>, <b>NOTICE</b>,
+            <b>crypto_handshake_context_t::num_whitelisted_clients</b>,
+            <b>packet_send_via_transport()</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b>,
+            <b>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE</b>,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP</b>,
+            <b>PACKET_TYPE_CRYPTO_NO_ENCRYPTION</b>,
+            <b>crypto_context_t::public_key_size</b>,
+            <b>auth_failure_packet_t::reason_flags</b>,
+            <b>crypto_handshake_context_t::require_client_auth</b>,
+            <b>SAFE_MALLOC_DEFER_FREE</b>, <b>SET_ERRNO</b>,
+            <b>crypto_handshake_context_t::state</b>, and <b
+            >public_key_t::type</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_receive()</b>,
+            <b>crypto_handshake_server_auth_challenge()</b>, and
+            <b>network_negotiation_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_server_complete (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport,
+            <b>packet_type_t</b> packet_type, const <b>uint8_t</b> * payload,
+            size_t payload_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context (must be in
+            CRYPTO_HANDSHAKE_AUTHENTICATING state)
+            <br />
+            <i>transport</i> ACIP transport to send on
+            <br />
+            <i>packet_type</i> Packet type received (should be
+            PACKET_TYPE_CRYPTO_AUTH_RESPONSE)
+            <br />
+            <i>payload</i> Received packet payload
+            <br />
+            <i>payload_len</i> Length of received payload
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Server processes client's AUTH_RESPONSE packet and sends
+            SERVER_AUTH_RESP. Verifies authentication HMAC or signature and
+            completes handshake.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Packet must be received by ACIP handler before calling this function
+            <p class="Pp"></p>
+            <p class="Pp">
+              State transition: CRYPTO_HANDSHAKE_AUTHENTICATING -&gt;
+              CRYPTO_HANDSHAKE_READY
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>531</b> of file
+            <b>lib/crypto/handshake/server.c</b>.
+          </p>
+          <pre>533                                                                            {
+534   ASCII_OTEL_SCOPE(CRYPTO_HANDSHAKE_SERVER_COMPLETE);
+535   if (!ctx || ctx-&gt;state != CRYPTO_HANDSHAKE_AUTHENTICATING) {
+536     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid state: ctx=%p, state=%d&quot;,
+537                      ctx, ctx ? (int)ctx-&gt;state : -1);
+538   }
+539   if (!transport) {
+540     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;transport is NULL&quot;);
+541   }
+542
+543   // Note: Packet already received by ACIP handler
+544   int result;
+545
+546   // Verify packet type
+547   if (packet_type != PACKET_TYPE_CRYPTO_AUTH_RESPONSE) {
+548     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+549                      &quot;Expected AUTH_RESPONSE, got packet type %d&quot;, packet_type);
+550   }
+551
+552   // Verify password if required
+553   if (ctx-&gt;crypto_ctx.has_password) {
+554     // Validate packet size using session parameters
+555     asciichat_error_t validation_result = crypto_handshake_validate_packet_size(
+556         ctx, PACKET_TYPE_CRYPTO_AUTH_RESPONSE, payload_len);
+557     if (validation_result != ASCIICHAT_OK) {
+558       return validation_result;
+559     }
+560
+561     // Ensure shared secret is derived before password verification
+562     // This is critical for password HMAC verification which binds to the shared
+563     // secret
+564     if (!ctx-&gt;crypto_ctx.key_exchange_complete) {
+565       SET_ERRNO(ERROR_CRYPTO,
+566                 &quot;Password authentication failed - key exchange not complete&quot;);
+567
+568       // Send AUTH_FAILED with specific reason
+569       auth_failure_packet_t failure = {0};
+570       failure.reason_flags = AUTH_FAIL_PASSWORD_INCORRECT;
+571       if (ctx-&gt;require_client_auth) {
+572         failure.reason_flags |= AUTH_FAIL_CLIENT_KEY_REQUIRED;
+573       }
+574       packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_AUTH_FAILED,
+575                                 &amp;failure, sizeof(failure), 0);
+576       return ERROR_NETWORK;
+577     }
+578
+579     // Verify password HMAC (binds to DH shared_secret to prevent MITM)
+580     log_debug(
+581         &quot;Verifying password HMAC: has_password=%d, key_exchange_complete=%d&quot;,
+582         ctx-&gt;crypto_ctx.has_password, ctx-&gt;crypto_ctx.key_exchange_complete);
+583     if (!payload) {
+584       SET_ERRNO(ERROR_INVALID_PARAM,
+585                 &quot;Payload is NULL in password authentication&quot;);
+586       return ERROR_CRYPTO;
+587     }
+588     if (!crypto_verify_auth_response(&amp;ctx-&gt;crypto_ctx,
+589                                      ctx-&gt;crypto_ctx.auth_nonce, payload)) {
+590       log_debug(&quot;Password HMAC verification failed&quot;);
+591       // Enhanced error message when both password and whitelist are required
+592       if (ctx-&gt;require_client_auth) {
+593         SET_ERRNO(ERROR_CRYPTO,
+594                   &quot;Password authentication failed - incorrect password (server &quot;
+595                   &quot;also requires whitelisted client key)&quot;);
+596       } else {
+597         SET_ERRNO(ERROR_CRYPTO,
+598                   &quot;Password authentication failed - incorrect password&quot;);
+599       }
+600
+601       // Send AUTH_FAILED with specific reason
+602       auth_failure_packet_t failure = {0};
+603       failure.reason_flags = AUTH_FAIL_PASSWORD_INCORRECT;
+604       if (ctx-&gt;require_client_auth) {
+605         failure.reason_flags |= AUTH_FAIL_CLIENT_KEY_REQUIRED;
+606       }
+607       packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_AUTH_FAILED,
+608                                 &amp;failure, sizeof(failure), 0);
+609       return ERROR_NETWORK;
+610     }
+611
+612     // Extract client challenge nonce for mutual authentication
+613     // Use ctx-&gt;crypto_ctx.hmac_size and ctx-&gt;crypto_ctx.auth_challenge_size
+614     // (negotiated during handshake)
+615     memcpy(ctx-&gt;client_challenge_nonce, payload + ctx-&gt;crypto_ctx.hmac_size,
+616            ctx-&gt;crypto_ctx.auth_challenge_size);
+617     log_info(&quot;Password authentication successful&quot;);
+618   } else {
+619     // Ed25519 signature auth (payload format: signature + client_nonce +
+620     // gpg_key_id_len + gpg_key_id)
+621     size_t expected_min_signature_size = ctx-&gt;crypto_ctx.signature_size +
+622                                          ctx-&gt;crypto_ctx.auth_challenge_size +
+623                                          1; // +1 for gpg_key_id_len byte
+624     size_t expected_password_size =
+625         ctx-&gt;crypto_ctx.hmac_size + ctx-&gt;crypto_ctx.auth_challenge_size;
+626     if (!payload) {
+627       SET_ERRNO(ERROR_INVALID_PARAM,
+628                 &quot;Payload is NULL in signature authentication&quot;);
+629       return ERROR_CRYPTO;
+630     }
+631     if (payload_len &gt;= expected_min_signature_size) {
+632       // Signature + client nonce + optional GPG key ID - VERIFY the signature
+633       // on the challenge nonce
+634       const uint8_t *signature = payload;
+635       const uint8_t *client_nonce = payload + ctx-&gt;crypto_ctx.signature_size;
+636
+637       // Extract GPG key ID if present
+638       size_t gpg_offset =
+639           ctx-&gt;crypto_ctx.signature_size + ctx-&gt;crypto_ctx.auth_challenge_size;
+640       uint8_t gpg_key_id_len = payload[gpg_offset];
+641       const char *client_gpg_key_id = NULL;
+642       char gpg_key_id_buffer[GPG_FINGERPRINT_HEX_BUFFER_SIZE] = {0};
+643
+644       if (gpg_key_id_len &gt; 0 &amp;&amp; gpg_key_id_len &lt;= 40) {
+645         // Validate packet has enough bytes for GPG key ID
+646         if (payload_len &gt;= gpg_offset + 1 + gpg_key_id_len) {
+647           memcpy(gpg_key_id_buffer, payload + gpg_offset + 1, gpg_key_id_len);
+648           gpg_key_id_buffer[gpg_key_id_len] = '\0';
+649           client_gpg_key_id = gpg_key_id_buffer;
+650           log_debug(&quot;Extracted client GPG key ID from AUTH_RESPONSE: %s&quot;,
+651                     client_gpg_key_id);
+652         }
+653       }
+654
+655       // Actually verify the Ed25519/GPG signature on the challenge nonce
+656       // This was missing, allowing authentication bypass
+657       if (ctx-&gt;client_ed25519_key_verified) {
+658         // Use unified verification function that handles both Ed25519 and GPG
+659         // keys This matches the KEY_EXCHANGE verification path
+660         log_debug(&quot;Verifying %s signature on challenge nonce&quot;,
+661                   ctx-&gt;client_ed25519_key.type == KEY_TYPE_GPG ? &quot;GPG&quot;
+662                                                                : &quot;Ed25519&quot;);
+663
+664         asciichat_error_t verify_result = ed25519_verify_signature(
+665             ctx-&gt;client_ed25519_key.key, ctx-&gt;crypto_ctx.auth_nonce,
+666             ctx-&gt;crypto_ctx.auth_challenge_size, signature,
+667             client_gpg_key_id // GPG key ID for fallback verification
+668         );
+669
+670         if (verify_result != ASCIICHAT_OK) {
+671           auth_failure_packet_t failure = {0};
+672           failure.reason_flags = AUTH_FAIL_CLIENT_KEY_REJECTED;
+673           SET_ERRNO(ERROR_CRYPTO_AUTH,
+674                     &quot;%s signature verification failed on challenge nonce&quot;,
+675                     ctx-&gt;client_ed25519_key.type == KEY_TYPE_GPG ? &quot;GPG&quot;
+676                                                                  : &quot;Ed25519&quot;);
+677           packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_AUTH_FAILED,
+678                                     &amp;failure, sizeof(failure), 0);
+679           return ERROR_CRYPTO_AUTH;
+680         }
+681         log_debug(&quot;%s signature on challenge nonce verified successfully&quot;,
+682                   ctx-&gt;client_ed25519_key.type == KEY_TYPE_GPG ? &quot;GPG&quot;
+683                                                                : &quot;Ed25519&quot;);
+684       }
+685
+686       memcpy(ctx-&gt;client_challenge_nonce, client_nonce,
+687              ctx-&gt;crypto_ctx.auth_challenge_size);
+688     } else if (payload_len == expected_password_size) {
+689       // Just client nonce (legacy or password-only mode without password
+690       // enabled) Use ctx-&gt;crypto_ctx.hmac_size and
+691       // ctx-&gt;crypto_ctx.auth_challenge_size (negotiated during handshake)
+692       memcpy(ctx-&gt;client_challenge_nonce, payload + ctx-&gt;crypto_ctx.hmac_size,
+693              ctx-&gt;crypto_ctx.auth_challenge_size);
+694     } else {
+695       // Validate packet size using session parameters
+696       asciichat_error_t validation_result =
+697           crypto_handshake_validate_packet_size(
+698               ctx, PACKET_TYPE_CRYPTO_AUTH_RESPONSE, payload_len);
+699       if (validation_result != ASCIICHAT_OK) {
+700         return validation_result;
+701       }
+702     }
+703   }
+704
+705   // Verify client key if required (whitelist)
+706   if (ctx-&gt;require_client_auth) {
+707     if (!ctx-&gt;client_ed25519_key_verified) {
+708       // Send AUTH_FAILED with specific reason
+709       auth_failure_packet_t failure = {0};
+710
+711       // Check if client provided a key but it wasn't in whitelist
+712       if (ctx-&gt;client_sent_identity) {
+713         SET_ERRNO(ERROR_CRYPTO_AUTH, &quot;Client key authentication failed - your &quot;
+714                                      &quot;key is not in the server's whitelist&quot;);
+715         failure.reason_flags = AUTH_FAIL_CLIENT_KEY_REJECTED;
+716       } else {
+717         SET_ERRNO(
+718             ERROR_CRYPTO_AUTH,
+719             &quot;Client key authentication failed - client did not provide a key&quot;);
+720         failure.reason_flags = AUTH_FAIL_CLIENT_KEY_REQUIRED;
+721       }
+722
+723       if (ctx-&gt;crypto_ctx.has_password) {
+724         // Password was verified, but key was not
+725         SET_ERRNO(ERROR_CRYPTO_AUTH,
+726                   &quot;Note: Password was correct, but client key is required&quot;);
+727       }
+728       packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_AUTH_FAILED,
+729                                 &amp;failure, sizeof(failure), 0);
+730       return ERROR_NETWORK;
+731     }
+732     log_info(&quot;Client key authentication successful (whitelist verified)&quot;);
+733     if (strlen(ctx-&gt;client_ed25519_key.comment) &gt; 0) {
+734       log_info(&quot;Authenticated client: %s&quot;, ctx-&gt;client_ed25519_key.comment);
+735     }
+736   }
+737
+738   // Send SERVER_AUTH_RESPONSE with server's HMAC for mutual authentication
+739   // Bind to DH shared_secret to prevent MITM (even if attacker knows password)
+740   // Allocate buffer using negotiated hmac_size (should match AUTH_HMAC_SIZE)
+741   uint8_t server_hmac[HMAC_SHA256_SIZE]; // Maximum size, actual size is
+742                                          // ctx-&gt;hmac_size
+743   crypto_result_t crypto_result = crypto_compute_auth_response(
+744       &amp;ctx-&gt;crypto_ctx, ctx-&gt;client_challenge_nonce, server_hmac);
+745   if (crypto_result != CRYPTO_OK) {
+746     SET_ERRNO(ERROR_CRYPTO,
+747               &quot;Failed to compute server HMAC for mutual authentication: %s&quot;,
+748               crypto_result_to_string(crypto_result));
+749     return ERROR_NETWORK;
+750   }
+751
+752   log_debug(&quot;Sending SERVER_AUTH_RESPONSE packet with server HMAC (%u bytes) &quot;
+753             &quot;for mutual authentication&quot;,
+754             ctx-&gt;crypto_ctx.hmac_size);
+755   result =
+756       packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP,
+757                                 server_hmac, ctx-&gt;crypto_ctx.hmac_size, 0);
+758   if (result != ASCIICHAT_OK) {
+759     SET_ERRNO(ERROR_NETWORK, &quot;Failed to send SERVER_AUTH_RESPONSE packet&quot;);
+760     return ERROR_NETWORK;
+761   }
+762
+763   ctx-&gt;state = CRYPTO_HANDSHAKE_READY;
+764   ctx-&gt;crypto_ctx.handshake_complete = true;
+765   log_debug(&quot;Crypto handshake completed successfully (mutual authentication)&quot;);
+766
+767   return ASCIICHAT_OK;
+768 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>, <b>ASCIICHAT_OK</b>,
+            <b>crypto_context_t::auth_challenge_size</b>,
+            <b>AUTH_FAIL_CLIENT_KEY_REJECTED</b>, <b
+            >AUTH_FAIL_CLIENT_KEY_REQUIRED</b>,
+            <b>AUTH_FAIL_PASSWORD_INCORRECT</b>, <b
+            >crypto_context_t::auth_nonce</b>,
+            <b>crypto_handshake_context_t::client_challenge_nonce</b>,
+            <b>crypto_handshake_context_t::client_ed25519_key</b>,
+            <b>crypto_handshake_context_t::client_ed25519_key_verified</b>,
+            <b>crypto_handshake_context_t::client_sent_identity</b>,
+            <b>public_key_t::comment</b>, <b>crypto_compute_auth_response()</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>CRYPTO_HANDSHAKE_AUTHENTICATING</b>, <b
+            >CRYPTO_HANDSHAKE_READY</b>,
+            <b>crypto_handshake_server_complete()</b>,
+            <b>crypto_handshake_validate_packet_size()</b>, <b>CRYPTO_OK</b>,
+            <b>crypto_result_to_string()</b>, <b
+            >crypto_verify_auth_response()</b>,
+            <b>ed25519_verify_signature()</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_CRYPTO_AUTH</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_NETWORK</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b
+            >GPG_FINGERPRINT_HEX_BUFFER_SIZE</b>,
+            <b>crypto_context_t::handshake_complete</b>,
+            <b>crypto_context_t::has_password</b>, <b>HMAC_SHA256_SIZE</b>,
+            <b>crypto_context_t::hmac_size</b>, <b>public_key_t::key</b>,
+            <b>crypto_context_t::key_exchange_complete</b>, <b>KEY_TYPE_GPG</b>,
+            <b>log_debug</b>, <b>log_info</b>, <b
+            >packet_send_via_transport()</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_RESPONSE</b>,
+            <b>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP</b>,
+            <b>auth_failure_packet_t::reason_flags</b>,
+            <b>crypto_handshake_context_t::require_client_auth</b>, <b
+            >SET_ERRNO</b>,
+            <b>crypto_context_t::signature_size</b>,
+            <b>crypto_handshake_context_t::state</b>, and <b
+            >public_key_t::type</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_receive()</b>,
+            <b>crypto_handshake_server_complete()</b>, and
+            <b>network_negotiation_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_server_send_parameters (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context
+            <br />
+            <i>transport</i> ACIP transport to send on
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Must be called before <b>crypto_handshake_server_start()</b>. Builds
+            crypto parameters based on server state (identity key presence),
+            sends them to the client, and updates context sizes to match.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            TCP server path calls this indirectly via its own negotiation in
+            src/server/crypto.c (which customizes parameters based on client
+            capabilities). WebSocket and discovery-service paths call this
+            directly. &lt;X25519 key exchange (Curve25519)
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            &lt;Ed25519 authentication (Edwards-curve signatures)
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">&lt;No authentication (plaintext mode)</p>
+          <p class="Pp"></p>
+          <p class="Pp">&lt;XChaCha20-Poly1305 authenticated ACIP v3 records</p>
+          <p class="Pp"></p>
+          <p class="Pp">&lt;No encryption (plaintext mode)</p>
+          <p class="Pp">
+            Definition at line <b>35</b> of file
+            <b>lib/crypto/handshake/server.c</b>.
+          </p>
+          <pre>36                                                                      {
+37   if (!ctx || !transport) {
+38     return SET_ERRNO(ERROR_INVALID_PARAM,
+39                      &quot;Invalid parameters: ctx=%p, transport=%p&quot;, (void *)ctx,
+40                      (void *)transport);
+41   }
+42
+43   bool has_identity_key = (ctx-&gt;server_private_key.type == KEY_TYPE_ED25519);
+44
+45   crypto_parameters_packet_t params;
+46   memset(&amp;params, 0, sizeof(params));
+47
+48   params.selected_kex = KEX_ALGO_X25519;
+49   params.selected_auth = has_identity_key ? AUTH_ALGO_ED25519 : AUTH_ALGO_NONE;
+50   params.selected_cipher = ctx-&gt;crypto_ctx.encrypt_data
+51                                ? CIPHER_ALGO_XCHACHA20_POLY1305
+52                                : CIPHER_ALGO_NONE;
+53   params.verification_enabled = ctx-&gt;require_client_auth ? 1 : 0;
+54   params.kex_public_key_size = ctx-&gt;crypto_ctx.public_key_size;
+55   params.shared_secret_size = CRYPTO_SHARED_KEY_SIZE;
+56   params.nonce_size = XSALSA20_NONCE_SIZE;
+57   params.mac_size = POLY1305_MAC_SIZE;
+58   params.hmac_size = 32; // SHA256 output size
+59
+60   if (has_identity_key) {
+61     params.auth_public_key_size = ED25519_PUBLIC_KEY_SIZE;
+62     params.signature_size = ED25519_SIGNATURE_SIZE;
+63   }
+64
+65   // Set context sizes to match what we send (host byte order)
+66   crypto_handshake_set_parameters(ctx, &amp;params);
+67
+68   // Convert to network byte order for the wire
+69   params.kex_public_key_size = htons(params.kex_public_key_size);
+70   params.auth_public_key_size = htons(params.auth_public_key_size);
+71   params.signature_size = htons(params.signature_size);
+72   params.shared_secret_size = htons(params.shared_secret_size);
+73
+74   int result =
+75       packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_PARAMETERS,
+76                                 (uint8_t *)&amp;params, sizeof(params), 0);
+77   if (result != ASCIICHAT_OK) {
+78     return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send CRYPTO_PARAMETERS packet&quot;);
+79   }
+80
+81   log_debug(&quot;[HANDSHAKE] CRYPTO_PARAMETERS sent: auth=%s, cipher=%s&quot;,
+82             has_identity_key ? &quot;ED25519&quot; : &quot;NONE&quot;,
+83             ctx-&gt;crypto_ctx.encrypt_data ? &quot;XCHACHA20_POLY1305&quot; : &quot;NONE&quot;);
+84   return ASCIICHAT_OK;
+85 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>AUTH_ALGO_ED25519</b>,
+            <b>AUTH_ALGO_NONE</b>,
+            <b>crypto_parameters_packet_t::auth_public_key_size</b>,
+            <b>CIPHER_ALGO_NONE</b>, <b>CIPHER_ALGO_XCHACHA20_POLY1305</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_handshake_server_send_parameters()</b>,
+            <b>crypto_handshake_set_parameters()</b>, <b
+            >CRYPTO_SHARED_KEY_SIZE</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>crypto_context_t::encrypt_data</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK</b>, <b>crypto_parameters_packet_t::hmac_size</b>,
+            <b>KEX_ALGO_X25519</b>,
+            <b>crypto_parameters_packet_t::kex_public_key_size</b>,
+            <b>KEY_TYPE_ED25519</b>, <b>log_debug</b>,
+            <b>crypto_parameters_packet_t::mac_size</b>,
+            <b>crypto_parameters_packet_t::nonce_size</b>,
+            <b>packet_send_via_transport()</b>, <b
+            >PACKET_TYPE_CRYPTO_PARAMETERS</b>,
+            <b>POLY1305_MAC_SIZE</b>, <b>crypto_context_t::public_key_size</b>,
+            <b>crypto_handshake_context_t::require_client_auth</b>,
+            <b>crypto_parameters_packet_t::selected_auth</b>,
+            <b>crypto_parameters_packet_t::selected_cipher</b>,
+            <b>crypto_parameters_packet_t::selected_kex</b>,
+            <b>crypto_handshake_context_t::server_private_key</b>, <b
+            >SET_ERRNO</b>,
+            <b>crypto_parameters_packet_t::shared_secret_size</b>,
+            <b>crypto_parameters_packet_t::signature_size</b>,
+            <b>private_key_t::type</b>,
+            <b>crypto_parameters_packet_t::verification_enabled</b>, and
+            <b>XSALSA20_NONCE_SIZE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_receive()</b>,
+            <b>crypto_handshake_server_send_parameters()</b>, and
+            <b>network_negotiation_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_server_start (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context (must be in CRYPTO_HANDSHAKE_INIT
+            state)
+            <br />
+            <i>transport</i> ACIP transport to send on
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Server initiates handshake by sending KEY_EXCHANGE_INIT packet.
+            Supports both simple and authenticated formats based on server
+            identity key.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Packet formats:
+            <ul class="Bl-bullet">
+              <li>
+                Simple: [ephemeral_key:public_key_size] (when server has no
+                identity key)
+              </li>
+              <li>
+                Authenticated:
+                [ephemeral_key:public_key_size][identity_key:auth_public_key_size][signature:signature_size]
+                (when server has Ed25519 identity key)
+              </li>
+            </ul>
+            <p class="Pp">
+              State transition: CRYPTO_HANDSHAKE_INIT -&gt;
+              CRYPTO_HANDSHAKE_KEY_EXCHANGE
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>88</b> of file
+            <b>lib/crypto/handshake/server.c</b>.
+          </p>
+          <pre>89                                                                              {
+90   ASCII_OTEL_SCOPE(CRYPTO_HANDSHAKE_SERVER_START);
+91   log_debug(&quot;[HANDSHAKE_START] ctx=%p, transport=%p&quot;, (void *)ctx,
+92             (void *)transport);
+93
+94   if (!ctx || ctx-&gt;state != CRYPTO_HANDSHAKE_INIT) {
+95     log_error(&quot;[HANDSHAKE_START] FAILED: Invalid state - ctx=%p, state=%d&quot;,
+96               (void *)ctx, ctx ? (int)ctx-&gt;state : -1);
+97     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid state: ctx=%p, state=%d&quot;,
+98                      (void *)ctx, ctx ? (int)ctx-&gt;state : -1);
+99   }
+100   log_debug(
+101       &quot;[HANDSHAKE_START] State check OK: state=%d (CRYPTO_HANDSHAKE_INIT)&quot;,
+102       ctx-&gt;state);
+103
+104   int result;
+105
+106   // Caller is responsible for sending CRYPTO_PARAMETERS and calling
+107   // crypto_handshake_set_parameters() before this function. This function
+108   // only handles KEY_EXCHANGE_INIT.
+109
+110   // Calculate packet size based on negotiated crypto parameters
+111   size_t expected_packet_size = ctx-&gt;crypto_ctx.public_key_size +
+112                                 ctx-&gt;crypto_ctx.auth_public_key_size +
+113                                 ctx-&gt;crypto_ctx.signature_size;
+114
+115   log_debug(&quot;SERVER_KEY_EXCHANGE: kex_size=%u, auth_size=%u, sig_size=%u, &quot;
+116             &quot;expected_size=%zu&quot;,
+117             ctx-&gt;crypto_ctx.public_key_size,
+118             ctx-&gt;crypto_ctx.auth_public_key_size,
+119             ctx-&gt;crypto_ctx.signature_size, expected_packet_size);
+120
+121   // Check if we have an identity key to send authenticated packet
+122   if (ctx-&gt;server_private_key.type == KEY_TYPE_ED25519) {
+123     // Extended packet format:
+124     // [ephemeral_key:kex_size][identity_key:auth_size][signature:sig_size]
+125     uint8_t *extended_packet;
+126     extended_packet = SAFE_MALLOC(expected_packet_size, uint8_t *);
+127     if (!extended_packet) {
+128       return SET_ERRNO(ERROR_MEMORY,
+129                        &quot;Failed to allocate memory for extended packet&quot;);
+130     }
+131
+132     // Copy ephemeral public key
+133     memcpy(extended_packet, ctx-&gt;crypto_ctx.public_key,
+134            ctx-&gt;crypto_ctx.public_key_size);
+135
+136     // Copy identity public key
+137     memcpy(extended_packet + ctx-&gt;crypto_ctx.public_key_size,
+138            ctx-&gt;server_public_key.key, ctx-&gt;crypto_ctx.auth_public_key_size);
+139
+140     // DEBUG: Print identity key being sent
+141     char hex[HEX_STRING_SIZE_32];
+142     for (int i = 0; i &lt; ED25519_PUBLIC_KEY_SIZE; i++) {
+143       safe_snprintf(hex + i * 2, 3, &quot;%02x&quot;, ctx-&gt;server_public_key.key[i]);
+144     }
+145     hex[HEX_STRING_SIZE_32 - 1] = '\0';
+146
+147     // Sign the ephemeral key with our identity key
+148     log_debug(&quot;Signing ephemeral key with server identity key&quot;);
+149
+150     // Log key details in debug mode
+151     char hex_ephemeral[HEX_STRING_SIZE_32],
+152         hex_identity[CRYPTO_HANDSHAKE_SERVER_HEX_IDENTITY_BUFFER_SIZE];
+153     for (int i = 0; i &lt; 32; i++) {
+154       safe_snprintf(hex_ephemeral + i * 2, 3, &quot;%02x&quot;,
+155                     ctx-&gt;crypto_ctx.public_key[i]);
+156       safe_snprintf(hex_identity + i * 2, 3, &quot;%02x&quot;,
+157                     ctx-&gt;server_public_key.key[i]);
+158     }
+159     hex_ephemeral[64] = hex_identity[64] = '\0';
+160     log_debug(&quot;SERVER: Ephemeral key (32 bytes): %s&quot;, hex_ephemeral);
+161     log_debug(&quot;SERVER: Identity public key: %s&quot;, hex_identity);
+162
+163     if (ed25519_sign_message(&amp;ctx-&gt;server_private_key,
+164                              ctx-&gt;crypto_ctx.public_key,
+165                              ctx-&gt;crypto_ctx.public_key_size,
+166                              extended_packet + ctx-&gt;crypto_ctx.public_key_size +
+167                                  ctx-&gt;crypto_ctx.auth_public_key_size) != 0) {
+168       SAFE_FREE(extended_packet);
+169       return SET_ERRNO(ERROR_CRYPTO,
+170                        &quot;Failed to sign ephemeral key with identity key&quot;);
+171     }
+172
+173     log_debug(&quot;Sending authenticated KEY_EXCHANGE_INIT (%zu bytes: ephemeral + &quot;
+174               &quot;identity + signature)&quot;,
+175               expected_packet_size);
+176     log_debug(&quot;[HANDSHAKE_START] Calling packet_send_via_transport(type=%d, &quot;
+177               &quot;payload_len=%zu, 0)...&quot;,
+178               PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, expected_packet_size);
+179     result = packet_send_via_transport(
+180         transport, PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, extended_packet,
+181         expected_packet_size, 0);
+182     log_debug(&quot;[HANDSHAKE_START] packet_send_via_transport returned %d&quot;,
+183               result);
+184     SAFE_FREE(extended_packet);
+185   } else {
+186     // No identity key - send just the ephemeral key
+187     log_debug(
+188         &quot;Sending simple KEY_EXCHANGE_INIT (%zu bytes: ephemeral key only)&quot;,
+189         ctx-&gt;crypto_ctx.public_key_size);
+190     log_debug(&quot;[HANDSHAKE_START] Calling packet_send_via_transport(type=%d, &quot;
+191               &quot;payload_len=%zu, 0)...&quot;,
+192               PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT,
+193               ctx-&gt;crypto_ctx.public_key_size);
+194     result = packet_send_via_transport(
+195         transport, PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT,
+196         ctx-&gt;crypto_ctx.public_key, ctx-&gt;crypto_ctx.public_key_size, 0);
+197     log_debug(&quot;[HANDSHAKE_START] packet_send_via_transport returned %d&quot;,
+198               result);
+199   }
+200
+201   if (result != ASCIICHAT_OK) {
+202     log_error(&quot;[HANDSHAKE_START] FAILED: packet_send returned %d&quot;, result);
+203     return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send KEY_EXCHANGE_INIT packet&quot;);
+204   }
+205   log_debug(&quot;[HANDSHAKE_START] ===== SUCCESS: KEY_EXCHANGE_INIT sent =====&quot;);
+206
+207   ctx-&gt;state = CRYPTO_HANDSHAKE_KEY_EXCHANGE;
+208
+209   return ASCIICHAT_OK;
+210 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>, <b>ASCIICHAT_OK</b>,
+            <b>crypto_context_t::auth_public_key_size</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>, <b
+            >CRYPTO_HANDSHAKE_INIT</b>,
+            <b>CRYPTO_HANDSHAKE_KEY_EXCHANGE</b>,
+            <b>CRYPTO_HANDSHAKE_SERVER_HEX_IDENTITY_BUFFER_SIZE</b>,
+            <b>crypto_handshake_server_start()</b>, <b
+            >ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ed25519_sign_message()</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>, <b
+            >ERROR_NETWORK</b>,
+            <b>HEX_STRING_SIZE_32</b>, <b>public_key_t::key</b>,
+            <b>KEY_TYPE_ED25519</b>, <b>log_debug</b>, <b>log_error</b>,
+            <b>packet_send_via_transport()</b>,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT</b>,
+            <b>crypto_context_t::public_key</b>,
+            <b>crypto_context_t::public_key_size</b>, <b>SAFE_FREE</b>,
+            <b>SAFE_MALLOC</b>, <b
+            >crypto_handshake_context_t::server_private_key</b>,
+            <b>crypto_handshake_context_t::server_public_key</b>, <b
+            >SET_ERRNO</b>,
+            <b>crypto_context_t::signature_size</b>,
+            <b>crypto_handshake_context_t::state</b>, and
+            <b>private_key_t::type</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_receive()</b>,
+            <b>crypto_handshake_server_start()</b>, and
+            <b>network_negotiation_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_set_parameters (<b
+            >crypto_handshake_context_t</b> * ctx, const
+            <b>crypto_parameters_packet_t</b> * params)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/common.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context
+            <br />
+            <i>params</i> Negotiated crypto parameters (from capabilities
+            negotiation)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>76</b> of file
+            <b>crypto/handshake/common.c</b>.
+          </p>
+          <pre>77                                                                           {
+78   if (!ctx || !params) {
+79     return SET_ERRNO(ERROR_INVALID_PARAM,
+80                      &quot;Invalid parameters: ctx=%p, params=%p&quot;, ctx, params);
+81   }
+82
+83   if (params-&gt;selected_cipher != CIPHER_ALGO_NONE &amp;&amp;
+84       params-&gt;selected_cipher != CIPHER_ALGO_XCHACHA20_POLY1305)
+85     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+86                      &quot;ACIP protocol mismatch: unsupported record cipher&quot;);
+87   ctx-&gt;crypto_ctx.encrypt_data =
+88       params-&gt;selected_cipher == CIPHER_ALGO_XCHACHA20_POLY1305;
+89
+90   // Client receives network byte order and must convert
+91   // Server uses host byte order and must NOT convert
+92   if (ctx-&gt;is_server) {
+93     // Server: values are already in host byte order
+94     // Update crypto context with negotiated parameters directly
+95     ctx-&gt;crypto_ctx.public_key_size = params-&gt;kex_public_key_size;
+96     ctx-&gt;crypto_ctx.auth_public_key_size = params-&gt;auth_public_key_size;
+97     ctx-&gt;crypto_ctx.shared_key_size = params-&gt;shared_secret_size;
+98     ctx-&gt;crypto_ctx.signature_size = params-&gt;signature_size;
+99   } else {
+100     ctx-&gt;require_client_auth = params-&gt;verification_enabled != 0;
+101     // Client: convert from network byte order
+102     // Update crypto context with negotiated parameters directly
+103     ctx-&gt;crypto_ctx.public_key_size =
+104         NET_TO_HOST_U16(params-&gt;kex_public_key_size);
+105     ctx-&gt;crypto_ctx.auth_public_key_size =
+106         NET_TO_HOST_U16(params-&gt;auth_public_key_size);
+107     ctx-&gt;crypto_ctx.shared_key_size =
+108         NET_TO_HOST_U16(params-&gt;shared_secret_size);
+109     ctx-&gt;crypto_ctx.signature_size = NET_TO_HOST_U16(params-&gt;signature_size);
+110   }
+111   // Update crypto context with negotiated parameters directly
+112   ctx-&gt;crypto_ctx.nonce_size = params-&gt;nonce_size;
+113   ctx-&gt;crypto_ctx.mac_size = params-&gt;mac_size;
+114   ctx-&gt;crypto_ctx.hmac_size = params-&gt;hmac_size;
+115   ctx-&gt;crypto_ctx.auth_challenge_size =
+116       AUTH_CHALLENGE_SIZE; // Auth challenge size is fixed for now, could be
+117                            // negotiated later
+118   ctx-&gt;crypto_ctx.encryption_key_size =
+119       (uint8_t)ctx-&gt;crypto_ctx
+120           .shared_key_size; // Use shared key size as encryption key size
+121   ctx-&gt;crypto_ctx.private_key_size =
+122       ctx-&gt;crypto_ctx.public_key_size; // Same as public key for X25519
+123   ctx-&gt;crypto_ctx.salt_size = ARGON2ID_SALT_SIZE; // Salt size doesn't change
+124
+125   log_debug(&quot;Crypto parameters set: kex_key=%u, auth_key=%u, sig=%u, &quot;
+126             &quot;secret=%u, nonce=%u, mac=%u, hmac=%u&quot;,
+127             ctx-&gt;crypto_ctx.public_key_size,
+128             ctx-&gt;crypto_ctx.auth_public_key_size,
+129             ctx-&gt;crypto_ctx.signature_size, ctx-&gt;crypto_ctx.shared_key_size,
+130             ctx-&gt;crypto_ctx.nonce_size, ctx-&gt;crypto_ctx.mac_size,
+131             ctx-&gt;crypto_ctx.hmac_size);
+132
+133   return ASCIICHAT_OK;
+134 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ARGON2ID_SALT_SIZE</b>, <b>ASCIICHAT_OK</b>,
+            <b>AUTH_CHALLENGE_SIZE</b>, <b
+            >crypto_context_t::auth_challenge_size</b>,
+            <b>crypto_context_t::auth_public_key_size</b>,
+            <b>crypto_parameters_packet_t::auth_public_key_size</b>,
+            <b>CIPHER_ALGO_NONE</b>, <b>CIPHER_ALGO_XCHACHA20_POLY1305</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_handshake_set_parameters()</b>,
+            <b>crypto_context_t::encrypt_data</b>,
+            <b>crypto_context_t::encryption_key_size</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>crypto_context_t::hmac_size</b>,
+            <b>crypto_parameters_packet_t::hmac_size</b>,
+            <b>crypto_handshake_context_t::is_server</b>,
+            <b>crypto_parameters_packet_t::kex_public_key_size</b>, <b
+            >log_debug</b>,
+            <b>crypto_context_t::mac_size</b>,
+            <b>crypto_parameters_packet_t::mac_size</b>, <b>NET_TO_HOST_U16</b>,
+            <b>crypto_context_t::nonce_size</b>,
+            <b>crypto_parameters_packet_t::nonce_size</b>,
+            <b>crypto_context_t::private_key_size</b>,
+            <b>crypto_context_t::public_key_size</b>,
+            <b>crypto_handshake_context_t::require_client_auth</b>,
+            <b>crypto_context_t::salt_size</b>,
+            <b>crypto_parameters_packet_t::selected_cipher</b>, <b
+            >SET_ERRNO</b>,
+            <b>crypto_context_t::shared_key_size</b>,
+            <b>crypto_parameters_packet_t::shared_secret_size</b>,
+            <b>crypto_context_t::signature_size</b>,
+            <b>crypto_parameters_packet_t::signature_size</b>, and
+            <b>crypto_parameters_packet_t::verification_enabled</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_handshake_receive()</b>,
+            <b>acip_security_receive()</b>, <b
+            >client_handle_crypto_parameters()</b>,
+            <b>crypto_handshake_server_send_parameters()</b>, and
+            <b>crypto_handshake_set_parameters()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> crypto_handshake_validate_packet_size
+            (const <b>crypto_handshake_context_t</b> * ctx, <b>uint16_t</b>
+            packet_type, size_t packet_size)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/handshake/common.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Handshake context (must have parameters set)
+            <br />
+            <i>packet_type</i> Packet type to validate
+            <br />
+            <i>packet_size</i> Actual packet size received
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if valid, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>138</b> of file
+            <b>crypto/handshake/common.c</b>.
+          </p>
+          <pre>140                                                           {
+141   if (!ctx) {
+142     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters: ctx=%p&quot;, ctx);
+143   }
+144
+145   switch (packet_type) {
+146   case PACKET_TYPE_CRYPTO_CAPABILITIES:
+147     if (packet_size != sizeof(crypto_capabilities_packet_t)) {
+148       // Don't  return an error code, just set the errno and return the error
+149       // code
+150       return SET_ERRNO(
+151           ERROR_NETWORK_PROTOCOL,
+152           &quot;Invalid crypto capabilities packet size: %zu (expected %zu)&quot;,
+153           packet_size, sizeof(crypto_capabilities_packet_t));
+154     }
+155     break;
+156
+157   case PACKET_TYPE_CRYPTO_PARAMETERS:
+158     if (packet_size != sizeof(crypto_parameters_packet_t)) {
+159       return SET_ERRNO(
+160           ERROR_NETWORK_PROTOCOL,
+161           &quot;Invalid crypto parameters packet size: %zu (expected %zu)&quot;,
+162           packet_size, sizeof(crypto_parameters_packet_t));
+163     }
+164     break;
+165
+166   case PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT:
+167     // Server can send either:
+168     // 1. Simple format: kex_public_key_size (when server has no identity key)
+169     // 2. Authenticated format: kex_public_key_size + auth_public_key_size +
+170     // signature_size
+171     {
+172       size_t simple_size = ctx-&gt;crypto_ctx.public_key_size;
+173       size_t authenticated_size = ctx-&gt;crypto_ctx.public_key_size +
+174                                   ctx-&gt;crypto_ctx.auth_public_key_size +
+175                                   ctx-&gt;crypto_ctx.signature_size;
+176
+177       if (packet_size != simple_size &amp;&amp; packet_size != authenticated_size) {
+178         return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+179                          &quot;Invalid KEY_EXCHANGE_INIT size: %zu (expected %zu &quot;
+180                          &quot;for simple or %zu for authenticated: &quot;
+181                          &quot;kex=%u + auth=%u + sig=%u)&quot;,
+182                          packet_size, simple_size, authenticated_size,
+183                          ctx-&gt;crypto_ctx.public_key_size,
+184                          ctx-&gt;crypto_ctx.auth_public_key_size,
+185                          ctx-&gt;crypto_ctx.signature_size);
+186       }
+187     }
+188     break;
+189
+190   case PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP:
+191     // Client can send either:
+192     // 1. Simple format: kex_public_key_size (when server has no identity key)
+193     // 2. Authenticated format: kex_public_key_size + client_auth_key_size +
+194     // client_sig_size + [gpg_key_id_len:1] + [gpg_key_id:0-16]
+195     {
+196       size_t simple_size = ctx-&gt;crypto_ctx.public_key_size;
+197       // For authenticated format, use Ed25519 sizes since client has Ed25519
+198       // key
+199       size_t ed25519_auth_size =
+200           ED25519_PUBLIC_KEY_SIZE; // Ed25519 public key is always 32 bytes
+201       size_t ed25519_sig_size =
+202           ED25519_SIGNATURE_SIZE; // Ed25519 signature is always 64 bytes
+203       size_t authenticated_min_size = ctx-&gt;crypto_ctx.public_key_size +
+204                                       ed25519_auth_size + ed25519_sig_size;
+205       size_t authenticated_max_size =
+206           authenticated_min_size + 1 +
+207           40; // +1 for length, +40 for max GPG key ID
+208
+209       if (packet_size != simple_size &amp;&amp;
+210           (packet_size &lt; authenticated_min_size ||
+211            packet_size &gt; authenticated_max_size)) {
+212         return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+213                          &quot;Invalid KEY_EXCHANGE_RESP size: %zu (expected %zu &quot;
+214                          &quot;for simple or %zu-%zu for authenticated: &quot;
+215                          &quot;kex=%u + auth=%u + sig=%u + optional GPG key ID)&quot;,
+216                          packet_size, simple_size, authenticated_min_size,
+217                          authenticated_max_size,
+218                          ctx-&gt;crypto_ctx.public_key_size, ed25519_auth_size,
+219                          ed25519_sig_size);
+220       }
+221     }
+222     break;
+223
+224   case PACKET_TYPE_CRYPTO_AUTH_CHALLENGE:
+225     // Server sends: 1 byte auth_flags + auth_challenge_size byte nonce
+226     {
+227       size_t expected_size =
+228           AUTH_CHALLENGE_FLAGS_SIZE + ctx-&gt;crypto_ctx.auth_challenge_size;
+229       if (packet_size != expected_size) {
+230         return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+231                          &quot;Invalid AUTH_CHALLENGE size: %zu (expected %zu: &quot;
+232                          &quot;flags=%d + nonce=%u)&quot;,
+233                          packet_size, expected_size, AUTH_CHALLENGE_FLAGS_SIZE,
+234                          ctx-&gt;crypto_ctx.auth_challenge_size);
+235       }
+236     }
+237     break;
+238
+239   case PACKET_TYPE_CRYPTO_AUTH_RESPONSE:
+240     // Client sends: hmac_size + auth_challenge_size bytes client_nonce +
+241     // [gpg_key_id_len:1] + [gpg_key_id:0-40]
+242     {
+243       size_t min_size =
+244           ctx-&gt;crypto_ctx.hmac_size + ctx-&gt;crypto_ctx.auth_challenge_size;
+245       size_t max_size =
+246           min_size + 1 + 40; // +1 for length, +40 for max GPG key ID
+247       if (packet_size &lt; min_size || packet_size &gt; max_size) {
+248         return SET_ERRNO(
+249             ERROR_NETWORK_PROTOCOL,
+250             &quot;Invalid AUTH_RESPONSE size: %zu (expected %zu-%zu: hmac=%u + &quot;
+251             &quot;nonce=%u + optional GPG key ID)&quot;,
+252             packet_size, min_size, max_size, ctx-&gt;crypto_ctx.hmac_size,
+253             ctx-&gt;crypto_ctx.auth_challenge_size);
+254       }
+255     }
+256     break;
+257
+258   case PACKET_TYPE_CRYPTO_AUTH_FAILED:
+259     // Variable size - just check reasonable limits
+260     if (packet_size &gt; MAX_AUTH_FAILED_PACKET_SIZE) {
+261       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+262                        &quot;Invalid AUTH_FAILED size: %zu (max %d)&quot;, packet_size,
+263                        MAX_AUTH_FAILED_PACKET_SIZE);
+264     }
+265     break;
+266
+267   case PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP:
+268     // Server sends: hmac_size bytes
+269     if (packet_size != ctx-&gt;crypto_ctx.hmac_size) {
+270       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+271                        &quot;Invalid SERVER_AUTH_RESP size: %zu (expected %u)&quot;,
+272                        packet_size, ctx-&gt;crypto_ctx.hmac_size);
+273     }
+274     break;
+275
+276   case PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE:
+277     // Empty packet
+278     if (packet_size != 0) {
+279       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+280                        &quot;Invalid HANDSHAKE_COMPLETE size: %zu (expected 0)&quot;,
+281                        packet_size);
+282     }
+283     break;
+284
+285   case PACKET_TYPE_CRYPTO_NO_ENCRYPTION:
+286     // Empty packet
+287     if (packet_size != 0) {
+288       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+289                        &quot;Invalid NO_ENCRYPTION size: %zu (expected 0)&quot;,
+290                        packet_size);
+291     }
+292     break;
+293
+294   case PACKET_TYPE_ENCRYPTED:
+295     // Variable size - check reasonable limits
+296     if (packet_size &gt;
+297         MAX_ENCRYPTED_PACKET_SIZE) { // 64KB max for encrypted packets
+298       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+299                        &quot;Invalid ENCRYPTED size: %zu (max %d)&quot;, packet_size,
+300                        MAX_ENCRYPTED_PACKET_SIZE);
+301     }
+302     break;
+303
+304   default:
+305     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Unknown crypto packet type: %u&quot;,
+306                      packet_type);
+307   }
+308
+309   return ASCIICHAT_OK;
+310 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>AUTH_CHALLENGE_FLAGS_SIZE</b>,
+            <b>crypto_context_t::auth_challenge_size</b>,
+            <b>crypto_context_t::auth_public_key_size</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_handshake_validate_packet_size()</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>crypto_context_t::hmac_size</b>, <b
+            >MAX_AUTH_FAILED_PACKET_SIZE</b>,
+            <b>MAX_ENCRYPTED_PACKET_SIZE</b>, <b
+            >PACKET_TYPE_CRYPTO_AUTH_CHALLENGE</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_RESPONSE</b>,
+            <b>PACKET_TYPE_CRYPTO_CAPABILITIES</b>,
+            <b>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE</b>,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT</b>,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP</b>,
+            <b>PACKET_TYPE_CRYPTO_NO_ENCRYPTION</b>,
+            <b>PACKET_TYPE_CRYPTO_PARAMETERS</b>,
+            <b>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP</b>, <b
+            >PACKET_TYPE_ENCRYPTED</b>,
+            <b>crypto_context_t::public_key_size</b>, <b>SET_ERRNO</b>, and
+            <b>crypto_context_t::signature_size</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_handshake_client_auth_response()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>,
+            <b>crypto_handshake_server_auth_challenge()</b>,
+            <b>crypto_handshake_server_complete()</b>, and
+            <b>crypto_handshake_validate_packet_size()</b>.
+          </p>
         </section>
       </section>
       <section class="Sh">
@@ -1331,7 +3396,7 @@ err = crypto_handshake_set_parameters(&amp;ctx, &amp;params);</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

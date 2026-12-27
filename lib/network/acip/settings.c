@@ -34,7 +34,8 @@ void acip_render_settings_options(const acip_render_settings_t *state,
   SAFE_STRNCPY(values->palette_custom, state->caps.palette_custom,
                sizeof(values->palette_custom));
   values->palette_custom_set = values->palette_custom[0] != 0;
-  values->matrix_rain = (state->caps.capabilities & TERM_CAP_MATRIX_RAIN) != 0;
+  values->matrix_rain =
+      (state->caps.capabilities & (uint32_t)TERM_CAP_MATRIX_RAIN) != 0;
 }
 
 terminal_color_mode_t
@@ -84,7 +85,7 @@ acip_render_settings_prepare(acip_render_settings_t *candidate,
   SAFE_STRNCPY(next.caps.palette_custom, values->palette_custom,
                sizeof(next.caps.palette_custom));
   if (values->matrix_rain)
-    next.caps.capabilities |= TERM_CAP_MATRIX_RAIN;
+    next.caps.capabilities |= (uint32_t)TERM_CAP_MATRIX_RAIN;
   else
     next.caps.capabilities &= ~(uint32_t)TERM_CAP_MATRIX_RAIN;
   if (initialize_client_palette(next.caps.palette_type, values->palette_custom,
@@ -159,8 +160,8 @@ asciichat_error_t acip_render_settings_capabilities(
     values->palette_type = PALETTE_STANDARD;
   SAFE_STRNCPY(values->palette_custom, packet->palette_custom,
                sizeof(values->palette_custom));
-  values->matrix_rain =
-      (NET_TO_HOST_U32(packet->capabilities) & TERM_CAP_MATRIX_RAIN) != 0;
+  values->matrix_rain = (NET_TO_HOST_U32(packet->capabilities) &
+                         (uint32_t)TERM_CAP_MATRIX_RAIN) != 0;
   uint32_t flags = NET_TO_HOST_U32(packet->capabilities);
   values->renderer = (flags & TERM_CAP_GLYPH_RENDERER)
                          ? ASCII_RENDERER_GLYPH
@@ -210,6 +211,8 @@ asciichat_error_t acip_settings_encode(const acip_settings_header_t *header,
       HOST_TO_NET_U32(header->expected_revision),
       HOST_TO_NET_U32(header->revision), HOST_TO_NET_U32(header->status)};
   memcpy(buffer, fields, sizeof(fields));
+  // Wire packet JSON payload is length-delimited.
+  // NOLINTNEXTLINE(bugprone-not-null-terminated-result)
   memcpy(buffer + sizeof(fields), json, size);
   *length = sizeof(fields) + size;
   return ASCIICHAT_OK;

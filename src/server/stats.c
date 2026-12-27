@@ -1,6 +1,6 @@
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file server/stats.c
+ * @file
  * @ingroup server_stats
  * @brief 📊 Server performance monitoring: resource utilization tracking,
  * client metrics, and health reporting
@@ -130,6 +130,11 @@
  * @see main.c For statistics thread lifecycle management
  * @see buffer.c For memory utilization monitoring
  * @see packet_queue.c For queue performance metrics
+ */
+
+/**
+ * @weakgroup server_stats
+ * @{
  */
 
 #include "client.h"
@@ -487,3 +492,5 @@ void log_server_stats(void) {
            g_stats.avg_send_fps);
   mutex_unlock(&g_stats_mutex);
 }
+
+/** @} */

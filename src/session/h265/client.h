@@ -1,7 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file session/h265/client.h
+ * @file
+ * @ingroup session
  * @brief Client-side H.265 media capture and encoding pipeline
  *
  * The client encodes media from various sources into H.265 and sends
@@ -22,6 +28,10 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <stddef.h>
 #include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct h265_client_context h265_client_context_t;
 typedef struct h265_client_encoder h265_client_encoder_t;
@@ -109,3 +119,9 @@ void h265_client_request_keyframe(h265_client_context_t *ctx);
  */
 void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames,
                            uint64_t *keyframes, uint32_t *avg_bitrate);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

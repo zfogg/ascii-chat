@@ -148,12 +148,12 @@ bool ui_help_menu_render(frame_buffer_t *out, terminal_size_t size,
       const char *setting = m->settings[i];
       const char *end = setting[0] == '(' ? strchr(setting, ')') : NULL;
       if (end) {
-        char binding[UI_HELP_MENU_BINDING_BUFFER_SIZE],
-            styled[UI_HELP_MENU_STYLED_BUFFER_SIZE];
+        char binding[UI_HELP_MENU_BINDING_BUFFER_SIZE] = "",
+             styled[UI_HELP_MENU_STYLED_BUFFER_SIZE] = "";
         snprintf(binding, sizeof(binding), "%.*s", (int)(end + 1 - setting),
                  setting);
         ui_help_keys(styled, sizeof(styled), binding);
-        char values[UI_HELP_MENU_VALUES_BUFFER_SIZE];
+        char values[UI_HELP_MENU_VALUES_BUFFER_SIZE] = "";
         ui_text_values_style(values, sizeof(values), end + 1, LOG_COLOR_FATAL);
         size_t rhs_pos = 0;
         size_t styled_len = strlen(styled);

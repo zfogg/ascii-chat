@@ -106,6 +106,20 @@ bool utf8_ends_sentence(const char *text) {
   }
 }
 
+size_t utf8_boundary_after(const char *text, size_t length, size_t min_skip) {
+  if (!text || length == 0)
+    return 0;
+  size_t offset = 0;
+  while (offset < min_skip && offset < length) {
+    utf8proc_int32_t codepoint = 0;
+    const utf8proc_ssize_t step =
+        utf8proc_iterate((const utf8proc_uint8_t *)(text + offset),
+                         (utf8proc_ssize_t)(length - offset), &codepoint);
+    offset += step > 0 ? (size_t)step : 1;
+  }
+  return offset;
+}
+
 bool utf8_output_enabled(void) {
   utf8_setting_t setting = GET_OPTION(force_utf8);
   return setting == UTF8_SETTING_TRUE ||
@@ -237,7 +251,7 @@ bool utf8_is_ascii_only(const char *str) {
   // pattern) So if all bytes have high bit clear, it's guaranteed ASCII-only
   const unsigned char *p = (const unsigned char *)str;
   while (*p) {
-    if ((*p & ~0x7F) != 0) {
+    if (((unsigned int)*p & ~0x7FU) != 0) {
       return false; // Non-ASCII byte found (high bit set)
     }
     p++;
@@ -320,7 +334,9 @@ const char *utf8_strcasestr(const char *haystack, const char *needle) {
   // UTF8PROC_STABLE ensures stable output
   // UTF8PROC_COMPOSE normalizes composed characters
   utf8proc_option_t options =
-      UTF8PROC_CASEFOLD | UTF8PROC_STABLE | UTF8PROC_COMPOSE;
+      (utf8proc_option_t)((unsigned int)UTF8PROC_CASEFOLD |
+                          (unsigned int)UTF8PROC_STABLE |
+                          (unsigned int)UTF8PROC_COMPOSE);
 
   // Case-fold the needle (pattern to search for)
   utf8proc_uint8_t *needle_folded = NULL;

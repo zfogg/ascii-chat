@@ -64,9 +64,9 @@ password_policy_result_t password_validate(const char *password,
     const bool digit = category == UTF8PROC_CATEGORY_ND;
     const bool special =
         category >= UTF8PROC_CATEGORY_PC && category <= UTF8PROC_CATEGORY_SO;
-    upper |= category == UTF8PROC_CATEGORY_LU;
-    lower |= category == UTF8PROC_CATEGORY_LL;
-    only_digits_and_special &= digit || special;
+    upper = upper || category == UTF8PROC_CATEGORY_LU;
+    lower = lower || category == UTF8PROC_CATEGORY_LL;
+    only_digits_and_special = only_digits_and_special && (digit || special);
     if (digit)
       record_distinct(digits, &digit_count, cp);
     if (special)

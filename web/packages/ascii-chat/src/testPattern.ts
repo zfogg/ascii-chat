@@ -1,5 +1,5 @@
-import type { TestPatternBinding } from "./wasm/generated/mirror-bindings";
-import { getMirrorModule } from "./wasm/mirror";
+import type { TestPatternBinding } from "./wasm/generated/mirror-bindings.js";
+import { getMirrorModule } from "./wasm/mirror.js";
 
 export interface TestPatternVideoSource {
   stream: MediaStream;

@@ -86,6 +86,7 @@ fn cli_accepts_both_jpeg_spellings_and_mixed_case() {
 fn cli_rejects_invalid_arguments() {
     for arguments in [
         vec!["--encoding", "png"],
+        vec!["--encoding", "text"],
         vec!["--output-file"],
         vec!["--output-file", "ascii-cat", "--encoding", "webp"],
         vec!["--renderer", "missing"],
@@ -111,6 +112,8 @@ fn encoding_uses_the_final_extension_or_defaults_to_png() {
         ("ascii-cat.JPG", Encoding::Jpeg),
         ("ascii-cat.JpEg", Encoding::Jpeg),
         ("ascii-cat.GIF", Encoding::Gif),
+        ("ascii-cat.TxT", Encoding::Text),
+        ("ascii-cat.png.txt", Encoding::Text),
         ("photos.v1/ascii-cat", Encoding::Png),
         ("ascii-cat.png.gif", Encoding::Gif),
         ("ascii-cat photo.PnG", Encoding::Png),
@@ -126,17 +129,72 @@ fn explicit_encoding_overrides_supported_and_unknown_extensions() {
         "ascii-cat.png",
         "ascii-cat.JPG",
         "ascii-cat.gif",
+        "ascii-cat.txt",
         "ascii-cat.webp",
     ] {
-        for encoding in [Encoding::Png, Encoding::Jpeg, Encoding::Gif] {
+        for encoding in [Encoding::Png, Encoding::Jpeg, Encoding::Gif, Encoding::Text] {
             assert_eq!(
                 Encoding::for_path(Path::new(path), Some(encoding)).unwrap(),
                 encoding,
             );
         }
     }
-    for path in ["ascii-cat.txt", "ascii-cat.webp", "ascii-cat.png.backup"] {
+    for path in ["ascii-cat.webp", "ascii-cat.png.backup"] {
         assert!(Encoding::for_path(Path::new(path), None).is_err());
+    }
+}
+
+#[test]
+fn matching_encodings_and_extensionless_paths_are_quiet() {
+    for (name, encoding) in [
+        ("output.JPG", "jpeg"),
+        ("output.JPEG", "jpg"),
+        ("output.TxT", "text"),
+        ("output", "gif"),
+    ] {
+        let args = args(&["--output-file", name, "--encoding", encoding]);
+        let mut input = Cursor::new(b"n\n");
+        let mut stderr = Vec::new();
+        assert!(confirm_encoding(&args, true, &mut input, &mut stderr).unwrap());
+        assert_eq!(input.position(), 0);
+        assert!(stderr.is_empty());
+    }
+}
+
+#[test]
+fn mismatched_encodings_warn_without_reading_noninteractive_input() {
+    for name in ["output.txt", "output.unknown"] {
+        let args = args(&["--output-file", name, "--encoding", "png"]);
+        let mut input = Cursor::new(b"n\n");
+        let mut stderr = Vec::new();
+        assert!(confirm_encoding(&args, false, &mut input, &mut stderr).unwrap());
+        assert_eq!(input.position(), 0);
+        let warning = String::from_utf8(stderr).unwrap();
+        assert!(warning.starts_with("Warning: --encoding png"));
+        assert!(!warning.contains("[y/N]"));
+    }
+}
+
+#[test]
+fn interactive_mismatch_requires_an_explicit_yes() {
+    let args = args(&["--output-file", "output.png", "--encoding", "text"]);
+    for (response, expected) in [
+        ("y\n", true),
+        (" YES \n", true),
+        ("\n", false),
+        ("", false),
+        ("n\n", false),
+        ("maybe\n", false),
+    ] {
+        let mut stderr = Vec::new();
+        assert_eq!(
+            confirm_encoding(&args, true, &mut Cursor::new(response), &mut stderr).unwrap(),
+            expected,
+        );
+        let warning = String::from_utf8(stderr).unwrap();
+        assert!(warning.starts_with("Warning: --encoding text"));
+        assert!(warning.contains("Continue? [y/N]"));
+        assert_eq!(warning.contains("Cancelled."), !expected);
     }
 }
 
@@ -281,6 +339,7 @@ fn file_outputs_have_the_requested_bytes_and_rendered_pixels() {
         ("ascii-cat.jpeg.png", Some("gif"), GIF, ImageFormat::Gif),
         ("ascii-cat.unknown", Some("jpg"), JPEG, ImageFormat::Jpeg),
         ("ascii-cat.JPG", Some("png"), PNG, ImageFormat::Png),
+        ("output.txt", Some("png"), PNG, ImageFormat::Png),
     ] {
         let path = dir.path().join(name);
         std::fs::write(&path, b"replace me").unwrap();
@@ -317,9 +376,55 @@ fn file_outputs_have_the_requested_bytes_and_rendered_pixels() {
 }
 
 #[test]
+fn text_files_match_terminal_output_and_preserve_explicit_color() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = fixture(ImageFormat::Png);
+    for (name, encoding, color) in [
+        ("output.txt", None, false),
+        ("output", Some("text"), false),
+        ("output.jpg", Some("TeXt"), true),
+    ] {
+        let path = dir.path().join(name);
+        std::fs::write(&path, b"replace me").unwrap();
+        let mut arguments = vec![
+            "--columns",
+            "4",
+            "--rows",
+            "2",
+            "--renderer",
+            "luminance",
+            "--palette",
+            " @",
+        ];
+        if color {
+            arguments.push("--color");
+        }
+        let (url, server) = serve("200 OK", "", source.clone());
+        let mut expected = Vec::new();
+        run_ascii_cat(args(&arguments), &url, &mut expected).unwrap();
+        server.join().unwrap();
+        let text = std::str::from_utf8(&expected).unwrap();
+        assert!(text.ends_with('\n'));
+        assert_eq!(text.lines().count(), 2);
+        assert_eq!(text.contains("\x1b["), color);
+
+        arguments.extend(["--output-file", path.to_str().unwrap()]);
+        if let Some(encoding) = encoding {
+            arguments.extend(["--encoding", encoding]);
+        }
+        let (url, server) = serve("200 OK", "", source.clone());
+        let mut stdout = Vec::new();
+        run_ascii_cat(args(&arguments), &url, &mut stdout).unwrap();
+        server.join().unwrap();
+        assert!(stdout.is_empty());
+        assert_eq!(std::fs::read(path).unwrap(), expected);
+    }
+}
+
+#[test]
 fn bad_response_never_replaces_destination() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("existing.png");
+    let path = dir.path().join("existing.txt");
     std::fs::write(&path, b"keep this").unwrap();
     for (status, headers, body) in [
         ("404 Not Found", "", b"missing".to_vec()),

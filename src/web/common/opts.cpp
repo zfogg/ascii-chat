@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include "opts.h"
 #include <emscripten/bind.h>
 #include <optional>
@@ -112,3 +122,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_options) {
       .class_function("read", &OptionsBinding::read)
       .class_function("help", &OptionsBinding::help);
 }
+
+/** @} */

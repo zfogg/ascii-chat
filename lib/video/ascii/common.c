@@ -450,13 +450,13 @@ void build_utf8_luminance_cache(const char *ascii_chars,
   while (*p && char_count < 255) {
     char_infos[char_count].start = p;
 
-    if ((*p & 0xE0) == 0xC0) {
+    if (((unsigned int)(unsigned char)*p & 0xE0U) == 0xC0U) {
       char_infos[char_count].byte_len = 2;
       p += 2;
-    } else if ((*p & 0xF0) == 0xE0) {
+    } else if (((unsigned int)(unsigned char)*p & 0xF0U) == 0xE0U) {
       char_infos[char_count].byte_len = 3;
       p += 3;
-    } else if ((*p & 0xF8) == 0xF0) {
+    } else if (((unsigned int)(unsigned char)*p & 0xF8U) == 0xF0U) {
       char_infos[char_count].byte_len = 4;
       p += 4;
     } else {
@@ -509,13 +509,13 @@ void build_utf8_ramp64_cache(const char *ascii_chars, utf8_char_t cache64[64],
   while (*p && char_count < 255) {
     char_infos[char_count].start = p;
 
-    if ((*p & 0xE0) == 0xC0) {
+    if (((unsigned int)(unsigned char)*p & 0xE0U) == 0xC0U) {
       char_infos[char_count].byte_len = 2;
       p += 2;
-    } else if ((*p & 0xF0) == 0xE0) {
+    } else if (((unsigned int)(unsigned char)*p & 0xF0U) == 0xE0U) {
       char_infos[char_count].byte_len = 3;
       p += 3;
-    } else if ((*p & 0xF8) == 0xF0) {
+    } else if (((unsigned int)(unsigned char)*p & 0xF8U) == 0xF0U) {
       char_infos[char_count].byte_len = 4;
       p += 4;
     } else {
@@ -587,11 +587,11 @@ void simd_caches_destroy_all(void) {
 
   // Cleanup executes only on CPUs that can enter the corresponding object file.
 #if SIMD_SUPPORT_SSSE3
-  if (platform_cpu_features() & CPU_FEATURE_SSSE3)
+  if (platform_cpu_features() & (uint32_t)CPU_FEATURE_SSSE3)
     ssse3_caches_destroy();
 #endif
 #if SIMD_SUPPORT_SSE2
-  if (platform_cpu_features() & CPU_FEATURE_SSE2)
+  if (platform_cpu_features() & (uint32_t)CPU_FEATURE_SSE2)
     sse2_caches_destroy();
 #endif
 #if SIMD_SUPPORT_SVE

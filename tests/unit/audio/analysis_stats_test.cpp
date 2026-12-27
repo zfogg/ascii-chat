@@ -1,3 +1,4 @@
+#include "audio/media_clock.h"
 #include <ascii-chat/audio/analysis.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tests/logging.h>
@@ -82,4 +83,36 @@ TEST_CASE("analysis_stats/report_describes_silence_signal_and_echo_metrics",
   SAFE_FREE(text);
   fclose(stream);
   REQUIRE((platform_delete_temp_file(path)) == (0));
+}
+
+TEST_CASE("analysis_stats/media_clock_keeps_precision_past_the_old_wrap",
+          "[analysis_stats] [unit]") {
+  constexpr uint64_t seconds = 72 * 60 * 60;
+  constexpr uint64_t samples = seconds * 96000 + 3;
+  uint64_t timestamp = 0;
+  REQUIRE(audio_media_timestamp_ns(27, samples, &timestamp));
+  CHECK(timestamp == UINT64_C(259200000031277));
+  CHECK_FALSE(audio_media_timestamp_ns(UINT64_MAX - 5, 1, &timestamp));
+  CHECK_FALSE(audio_media_timestamp_ns(0, UINT64_MAX, &timestamp));
+  CHECK(timestamp == UINT64_C(259200000031277));
+}
+
+TEST_CASE("analysis_stats/a_sustained_tone_is_not_counted_as_a_short_beep",
+          "[analysis_stats] [unit]") {
+  REQUIRE(audio_analysis_init() == 0);
+  auto feed_tone = [](int sample_count) {
+    for (int i = 0; i < sample_count; ++i)
+      audio_analysis_track_received_sample(i % 48 < 24 ? 0.25f : -0.25f);
+    for (int i = 0; i < 960; ++i)
+      audio_analysis_track_received_sample(0.0f);
+  };
+  feed_tone(48000);
+  const auto long_tone_events =
+      audio_analysis_get_received_stats()->beep_events;
+  feed_tone(4800);
+  const auto short_tone_events =
+      audio_analysis_get_received_stats()->beep_events;
+  audio_analysis_destroy();
+  CHECK(long_tone_events == 0);
+  CHECK(short_tone_events == 1);
 }

@@ -151,19 +151,6 @@ function(configure_compiler_post_project)
           CACHE INTERNAL "Generated MinGW pthread compatibility header")
     endif()
   endif()
-  # Use CMake's launcher interface for every native compiler family.  This
-  # keeps ccache in the compile path without wrapping the compiler name and
-  # lets each preset retain its native compiler/tool suite.
-  if(ASCIICHAT_CCACHE_EXECUTABLE)
-    if(NOT CMAKE_C_COMPILER_LAUNCHER)
-      set(CMAKE_C_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}"
-          CACHE FILEPATH "C compiler cache launcher" FORCE)
-    endif()
-    if(NOT CMAKE_CXX_COMPILER_LAUNCHER)
-      set(CMAKE_CXX_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}"
-          CACHE FILEPATH "C++ compiler cache launcher" FORCE)
-    endif()
-  endif()
   asciichat_compiler_is(MSVC _asciichat_is_msvc)
   if(_asciichat_is_msvc)
     # MSVC's librarian creates the archive index itself.

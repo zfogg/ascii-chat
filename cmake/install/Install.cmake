@@ -295,6 +295,13 @@ install(
   COMPONENT Development
   FILES_MATCHING
   PATTERN "*.h")
+if(DEFINED ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H
+   AND EXISTS "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}")
+  install(
+    FILES "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}"
+    DESTINATION include/libplatform
+    COMPONENT Development)
+endif()
 
 # The public crypto headers include sodium.h. Self-contained static SDK
 # archives (Windows, macOS static Release, and Linux musl) ship the development
@@ -396,24 +403,71 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
     set(ASCIICHAT_SDK_ENABLE_IPO "${CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE}"
     )
   endif()
-  set(ASCIICHAT_MACOS_SDK_MODULES
-      libsodium
-      libzstd
-      portaudio-2.0
-      opus
-      libpcre2-8
-      libuv
-      miniupnpc
-      libwebsockets
-      fftw3
-      fftw3f
-      fontconfig
-      freetype2
-      openssl
-      zlib
-      libnghttp2
-      absl_base
-      absl_strings)
+  function(_asciichat_sdk_target_is_bundled out_var)
+    set(${out_var} FALSE PARENT_SCOPE)
+    foreach(_t IN LISTS ARGN)
+      if(TARGET "${_t}")
+        get_target_property(_sdk_arch "${_t}" INTERFACE_ASCIICHAT_SDK_ARCHIVES)
+        if(_sdk_arch)
+          set(${out_var} TRUE PARENT_SCOPE)
+          return()
+        endif()
+        get_target_property(_links "${_t}" INTERFACE_LINK_LIBRARIES)
+        if(_links)
+          foreach(_l IN LISTS _links)
+            if(TARGET "${_l}")
+              get_target_property(_l_arch "${_l}"
+                                  INTERFACE_ASCIICHAT_SDK_ARCHIVES)
+              if(_l_arch)
+                set(${out_var} TRUE PARENT_SCOPE)
+                return()
+              endif()
+            endif()
+          endforeach()
+        endif()
+      endif()
+    endforeach()
+  endfunction()
+
+  function(_asciichat_sdk_append_if_unbundled list_var module)
+    _asciichat_sdk_target_is_bundled(_is_bundled ${ARGN})
+    if(NOT _is_bundled)
+      list(APPEND ${list_var} "${module}")
+      set(${list_var} "${${list_var}}" PARENT_SCOPE)
+    endif()
+  endfunction()
+
+  set(ASCIICHAT_MACOS_SDK_MODULES)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libsodium
+                                     libsodium)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libzstd zstd)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES portaudio-2.0
+                                     portaudio)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES opus opus)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libpcre2-8
+                                     pcre2)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libuv libuv)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES miniupnpc
+                                     miniupnpc)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libwebsockets
+                                     libwebsockets websockets)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fftw3 fftw)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fftw3f
+                                     fftw-float fftw3f)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fontconfig
+                                     fontconfig)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES freetype2
+                                     freetype)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES openssl
+                                     OpenSSL::SSL OpenSSL::Crypto)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES zlib zlib
+                                     ZLIB::ZLIB)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libnghttp2
+                                     nghttp2)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_base
+                                     abseil absl::base)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_strings
+                                     abseil absl::strings)
   get_target_property(_sdk_ffmpeg_archives ffmpeg
                       INTERFACE_ASCIICHAT_SDK_ARCHIVES)
   if(NOT _sdk_ffmpeg_archives)
@@ -427,7 +481,8 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       libswresample)
   endif()
   if(USE_MIMALLOC)
-    list(APPEND ASCIICHAT_MACOS_SDK_MODULES mimalloc)
+    _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES mimalloc
+                                       mimalloc)
   endif()
   set(ASCIICHAT_MACOS_SDK_FRAMEWORKS
       Foundation
@@ -452,10 +507,16 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
   list(TRANSFORM ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES PREPEND "-l"
        OUTPUT_VARIABLE _sdk_pc_system_libraries)
   string(JOIN " " ASCIICHAT_MACOS_SDK_PC_LIBS ${_sdk_pc_system_libraries})
+  set(ASCIICHAT_SDK_LINKER_FLAG "")
+  if(CMAKE_LINKER_TYPE STREQUAL "LLD")
+    set(ASCIICHAT_SDK_LINKER_FLAG "-fuse-ld=lld")
+  elseif(CMAKE_LINKER_TYPE STREQUAL "MOLD")
+    set(ASCIICHAT_SDK_LINKER_FLAG "-fuse-ld=mold")
+  endif()
   if(ASCIICHAT_SDK_ENABLE_IPO)
     string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -flto=thin")
-    if(CMAKE_LINKER_TYPE STREQUAL "LLD")
-      string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -fuse-ld=lld")
+    if(ASCIICHAT_SDK_LINKER_FLAG)
+      string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " ${ASCIICHAT_SDK_LINKER_FLAG}")
     endif()
   endif()
   foreach(_framework IN LISTS ASCIICHAT_MACOS_SDK_FRAMEWORKS)
@@ -472,6 +533,14 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       COMPONENT Development)
   endforeach()
 elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  set(ASCIICHAT_SHARED_EXTRA_LIBS "")
+  if(TARGET libplatform)
+    get_target_property(_libplatform_pc_type libplatform TYPE)
+    if(_libplatform_pc_type STREQUAL "SHARED_LIBRARY")
+      set(ASCIICHAT_SHARED_EXTRA_LIBS " -lplatform")
+    endif()
+    unset(_libplatform_pc_type)
+  endif()
   # Configure shared library .pc file (simple - no transitive deps needed)
   configure_file(
     "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat.pc.in"
@@ -527,6 +596,14 @@ endif()
 
 # Install the relocatable ascii-chat CMake package.
 include(CMakePackageConfigHelpers)
+if(NOT DEFINED ASCIICHAT_SDK_LINKER_FLAG)
+  set(ASCIICHAT_SDK_LINKER_FLAG "")
+  if(CMAKE_LINKER_TYPE STREQUAL "LLD")
+    set(ASCIICHAT_SDK_LINKER_FLAG "-fuse-ld=lld")
+  elseif(CMAKE_LINKER_TYPE STREQUAL "MOLD")
+    set(ASCIICHAT_SDK_LINKER_FLAG "-fuse-ld=mold")
+  endif()
+endif()
 set(ASCIICHAT_SDK_RUNTIME_PATHS "${CMAKE_BUILD_RPATH}")
 list(REMOVE_ITEM ASCIICHAT_SDK_RUNTIME_PATHS "${CMAKE_BINARY_DIR}"
      "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")

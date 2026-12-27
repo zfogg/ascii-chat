@@ -51,7 +51,9 @@ function(asciichat_configure_rnp)
       SOURCE_SUBDIR
       header-only)
   endif()
-  if(NOT ASCIICHAT_RNP_CACHE_CHILD AND (NOT BUILD_SHARED_LIBS OR UNIX))
+  if(NOT ASCIICHAT_RNP_CACHE_CHILD)
+    # The child builds these dependencies later, but packaging needs their
+    # license texts during the parent configure.
     dependency_cache_populate(json-c)
     dependency_cache_populate(rnp)
     if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
@@ -72,7 +74,7 @@ function(asciichat_configure_rnp)
       endif()
     endif()
     set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
-    if(BUILD_SHARED_LIBS)
+    if(BUILD_SHARED_LIBS AND UNIX)
       # The cached libraries are also installed together. Their runtime
       # search path must work after they leave the cache directory.
       set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
@@ -93,108 +95,76 @@ function(asciichat_configure_rnp)
       _rnp_child_binary
       json-c
       sexpp)
-    foreach(_dependency IN ITEMS zlib-build bzip2-build openssl-musl)
+    foreach(_dependency IN ITEMS zlib-build bzip2-build openssl-build)
       if(TARGET ${_dependency})
         add_dependencies(rnp-build ${_dependency})
       endif()
     endforeach()
     foreach(_library IN ITEMS json-c sexpp)
-      if(BUILD_SHARED_LIBS)
+      if(BUILD_SHARED_LIBS AND WIN32)
         add_library(rnp-${_library} SHARED IMPORTED GLOBAL)
-        set(_rnp_dependency_path
+        set_target_properties(
+          rnp-${_library}
+          PROPERTIES
+            IMPORTED_LOCATION
+            "${_rnp_child_binary}/bin/${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+            IMPORTED_IMPLIB
+            "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_library}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+        )
+      elseif(BUILD_SHARED_LIBS)
+        add_library(rnp-${_library} SHARED IMPORTED GLOBAL)
+        set_target_properties(
+          rnp-${_library}
+          PROPERTIES
+            IMPORTED_LOCATION
             "${_rnp_child_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
         )
       else()
         add_library(rnp-${_library} STATIC IMPORTED GLOBAL)
-        set(_rnp_dependency_path
+        set_target_properties(
+          rnp-${_library}
+          PROPERTIES
+            IMPORTED_LOCATION
             "${_rnp_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
         )
       endif()
-      set_target_properties(
-        rnp-${_library}
-        PROPERTIES IMPORTED_LOCATION "${_rnp_dependency_path}")
       add_dependencies(rnp-${_library} rnp-build)
     endforeach()
-    set_target_properties(rnp PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
     target_include_directories(rnp INTERFACE "${_rnp_child_binary}/interface")
     target_include_directories(
       rnp-sexpp
       INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
-    if(NOT BUILD_SHARED_LIBS)
-      target_compile_definitions(rnp INTERFACE RNP_STATIC)
-    endif()
-    target_link_libraries(
-      rnp
-      INTERFACE rnp-json-c rnp-sexpp OpenSSL::Crypto ZLIB::ZLIB ${CMAKE_DL_LIBS}
-    )
-    if(TARGET BZip2::BZip2)
-      target_link_libraries(rnp INTERFACE BZip2::BZip2)
-    endif()
-    if(BUILD_SHARED_LIBS)
+    if(WIN32 AND BUILD_SHARED_LIBS)
+      target_link_libraries(rnp INTERFACE rnp-sexpp)
       install(
-        DIRECTORY "${_rnp_child_binary}/lib/"
-        DESTINATION lib
-        COMPONENT Runtime
-        FILES_MATCHING
-        PATTERN "*.so*"
-        PATTERN "*.dylib")
+        FILES "$<TARGET_FILE:rnp>" "$<TARGET_FILE:rnp-json-c>"
+        "$<TARGET_FILE:rnp-sexpp>"
+        DESTINATION bin
+        COMPONENT Runtime)
+    else()
+      set_target_properties(
+        rnp
+        PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+      if(NOT BUILD_SHARED_LIBS)
+        target_compile_definitions(rnp INTERFACE RNP_STATIC)
+      endif()
+      target_link_libraries(
+        rnp
+        INTERFACE
+          rnp-json-c rnp-sexpp OpenSSL::Crypto ZLIB::ZLIB ${CMAKE_DL_LIBS})
+      if(TARGET BZip2::BZip2)
+        target_link_libraries(rnp INTERFACE BZip2::BZip2)
+      endif()
+      if(BUILD_SHARED_LIBS)
+        install(
+          DIRECTORY "${_rnp_child_binary}/lib/"
+          DESTINATION lib
+          COMPONENT Runtime
+          FILES_MATCHING
+          PATTERN "*.so*"
+          PATTERN "*.dylib")
+      endif()
     endif()
-    return()
-  endif()
-  if(WIN32 AND BUILD_SHARED_LIBS AND NOT ASCIICHAT_RNP_CACHE_CHILD)
-    # The child builds these dependencies later, but packaging needs their
-    # license texts during the parent configure.
-    dependency_cache_populate(json-c)
-    dependency_cache_populate(rnp)
-    if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
-      dependency_cache_populate(dirent)
-    endif()
-    get_filename_component(
-      _rnp_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
-      ABSOLUTE)
-    include("${_rnp_repo}/cmake/utils/CachedChildLibrary.cmake")
-    set(ASCIICHAT_CACHED_LIBRARY_SHARED ON)
-    asciichat_cached_child_library(
-      rnp
-      "${_rnp_repo}/cmake/deps/rnp"
-      "${_rnp_repo}"
-      ASCIICHAT_RNP_REPO_ROOT
-      rnp-ready
-      rnp
-      rnp
-      _rnp_child_binary
-      json-c
-      sexpp)
-    add_library(rnp-json-c SHARED IMPORTED GLOBAL)
-    set_target_properties(
-      rnp-json-c
-      PROPERTIES
-        IMPORTED_LOCATION
-        "${_rnp_child_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
-        IMPORTED_IMPLIB
-        "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}json-c${CMAKE_IMPORT_LIBRARY_SUFFIX}"
-    )
-    add_dependencies(rnp-json-c rnp-build)
-    add_library(rnp-sexpp SHARED IMPORTED GLOBAL)
-    set_target_properties(
-      rnp-sexpp
-      PROPERTIES
-        IMPORTED_LOCATION
-        "${_rnp_child_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}"
-        IMPORTED_IMPLIB
-        "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}sexpp${CMAKE_IMPORT_LIBRARY_SUFFIX}"
-    )
-    add_dependencies(rnp-sexpp rnp-build)
-    target_include_directories(rnp INTERFACE "${_rnp_child_binary}/interface")
-    target_include_directories(
-      rnp-sexpp
-      INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
-    target_link_libraries(rnp INTERFACE rnp-sexpp)
-    install(
-      FILES "$<TARGET_FILE:rnp>" "$<TARGET_FILE:rnp-json-c>"
-      "$<TARGET_FILE:rnp-sexpp>"
-      DESTINATION bin
-      COMPONENT Runtime)
     return()
   endif()
   if(NOT DEFINED BUILD_STATIC_LIBS)
@@ -224,10 +194,6 @@ function(asciichat_configure_rnp)
     # These json-c probes can run as static-library checks without linking.
     # Only ELF targets can use the resulting shared-library linker flags.
     if(NOT CMAKE_EXECUTABLE_FORMAT STREQUAL "ELF")
-      set(BSYMBOLIC_WORKS FALSE)
-      set(VERSION_SCRIPT_WORKS FALSE)
-    elseif(APPLE)
-      # The static try-compile probe accepts flags the Mach-O linker rejects.
       set(BSYMBOLIC_WORKS FALSE)
       set(VERSION_SCRIPT_WORKS FALSE)
     endif()

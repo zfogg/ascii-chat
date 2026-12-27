@@ -55,29 +55,29 @@ static size_t base64_encode(const uint8_t *input, size_t input_len,
 
   // Process input in 3-byte chunks
   while (i + 2 < input_len) {
-    uint32_t triple = ((uint32_t)input[i] << 16) |
-                      ((uint32_t)input[i + 1] << 8) | (uint32_t)input[i + 2];
+    uint32_t triple = ((uint32_t)input[i] << 16U) |
+                      ((uint32_t)input[i + 1] << 8U) | (uint32_t)input[i + 2];
 
-    output[j++] = base64_table[(triple >> 18) & 0x3F];
-    output[j++] = base64_table[(triple >> 12) & 0x3F];
-    output[j++] = base64_table[(triple >> 6) & 0x3F];
-    output[j++] = base64_table[triple & 0x3F];
+    output[j++] = base64_table[(triple >> 18U) & 0x3FU];
+    output[j++] = base64_table[(triple >> 12U) & 0x3FU];
+    output[j++] = base64_table[(triple >> 6U) & 0x3FU];
+    output[j++] = base64_table[triple & 0x3FU];
 
     i += 3;
   }
 
   // Handle remaining bytes (1 or 2)
   if (i < input_len) {
-    uint32_t triple = (uint32_t)input[i] << 16;
+    uint32_t triple = (uint32_t)input[i] << 16U;
     if (i + 1 < input_len) {
-      triple |= (uint32_t)input[i + 1] << 8;
+      triple |= (uint32_t)input[i + 1] << 8U;
     }
 
-    output[j++] = base64_table[(triple >> 18) & 0x3F];
-    output[j++] = base64_table[(triple >> 12) & 0x3F];
+    output[j++] = base64_table[(triple >> 18U) & 0x3FU];
+    output[j++] = base64_table[(triple >> 12U) & 0x3FU];
 
     if (i + 1 < input_len) {
-      output[j++] = base64_table[(triple >> 6) & 0x3F];
+      output[j++] = base64_table[(triple >> 6U) & 0x3FU];
     } else {
       output[j++] = '=';
     }
@@ -130,8 +130,8 @@ static asciichat_error_t hmac_sha1(const uint8_t *data, size_t data_len,
 
   // Prepare ipad and opad (HMAC construction per RFC 2104)
   for (int i = 0; i < SHA1_BLOCK_LENGTH; i++) {
-    ipad[i] = key[i] ^ 0x36;
-    opad[i] = key[i] ^ 0x5c;
+    ipad[i] = (uint8_t)((unsigned int)key[i] ^ 0x36U);
+    opad[i] = (uint8_t)((unsigned int)key[i] ^ 0x5cU);
   }
 
   // Compute inner hash: H(ipad || message)

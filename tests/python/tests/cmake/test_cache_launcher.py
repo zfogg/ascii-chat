@@ -75,5 +75,13 @@ add_library(probe OBJECT probe.c probe.cpp)
                         self.assertEqual(launcher, "ccache")
                     else:
                         self.assertRegex(launcher, r"[/\\]sccache(?:\.exe)?$")
+                        self.assertNotIn("SCCACHE_BASEDIRS=", launcher)
+                        parts = launcher.split(";")
+                        cmake_invocations = sum(
+                            1
+                            for part in parts
+                            if Path(part).name.lower() in ("cmake", "cmake.exe")
+                        )
+                        self.assertLessEqual(cmake_invocations, 1)
                 if name in ("fresh", "legacy"):
                     subprocess.run(["cmake", "--build", str(build), "-v"], check=True)

@@ -685,7 +685,7 @@ static uint32_t apply_ipv4_mask(uint32_t ip, int prefix_len) {
   if (prefix_len >= 32) {
     return ip;
   }
-  uint32_t mask = ~((1U << (32 - prefix_len)) - 1);
+  uint32_t mask = ~((1U << (unsigned int)(32 - prefix_len)) - 1U);
   return ip & mask;
 }
 
@@ -705,7 +705,7 @@ static void apply_ipv6_mask(struct in6_addr *addr, int prefix_len) {
 
   // Mask the partial byte
   if (bits > 0 && bytes < 16) {
-    uint8_t mask = (uint8_t)(0xFF << (8 - bits));
+    uint8_t mask = (uint8_t)(0xFFU << (unsigned int)(8 - bits));
     addr->s6_addr[bytes] &= mask;
   }
 }
@@ -906,16 +906,16 @@ asciichat_error_t expand_ipv6(const char *ipv6, char *expanded_out,
   }
 
   // Format as full expanded form: xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx
-  size_t written = SAFE_SNPRINTF(expanded_out, out_size,
-                                 "%04x:%04x:%04x:%04x:%04x:%04x:%04x:%04x",
-                                 (addr.s6_addr[0] << 8) | addr.s6_addr[1],
-                                 (addr.s6_addr[2] << 8) | addr.s6_addr[3],
-                                 (addr.s6_addr[4] << 8) | addr.s6_addr[5],
-                                 (addr.s6_addr[6] << 8) | addr.s6_addr[7],
-                                 (addr.s6_addr[8] << 8) | addr.s6_addr[9],
-                                 (addr.s6_addr[10] << 8) | addr.s6_addr[11],
-                                 (addr.s6_addr[12] << 8) | addr.s6_addr[13],
-                                 (addr.s6_addr[14] << 8) | addr.s6_addr[15]);
+  size_t written = SAFE_SNPRINTF(
+      expanded_out, out_size, "%04x:%04x:%04x:%04x:%04x:%04x:%04x:%04x",
+      ((unsigned int)addr.s6_addr[0] << 8U) | (unsigned int)addr.s6_addr[1],
+      ((unsigned int)addr.s6_addr[2] << 8U) | (unsigned int)addr.s6_addr[3],
+      ((unsigned int)addr.s6_addr[4] << 8U) | (unsigned int)addr.s6_addr[5],
+      ((unsigned int)addr.s6_addr[6] << 8U) | (unsigned int)addr.s6_addr[7],
+      ((unsigned int)addr.s6_addr[8] << 8U) | (unsigned int)addr.s6_addr[9],
+      ((unsigned int)addr.s6_addr[10] << 8U) | (unsigned int)addr.s6_addr[11],
+      ((unsigned int)addr.s6_addr[12] << 8U) | (unsigned int)addr.s6_addr[13],
+      ((unsigned int)addr.s6_addr[14] << 8U) | (unsigned int)addr.s6_addr[15]);
 
   if (written >= out_size) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Output buffer too small");
@@ -1201,7 +1201,7 @@ int is_lan_ipv6(const char *ip) {
 
   // fc00::/7: Unique Local Addresses (ULA)
   // First byte should be 0xfc or 0xfd
-  if ((addr.s6_addr[0] & 0xFE) == 0xFC) {
+  if (((unsigned int)addr.s6_addr[0] & 0xFEU) == 0xFCU) {
     return 1;
   }
 
@@ -1362,7 +1362,8 @@ int is_link_local_ipv6(const char *ip) {
 
   // fe80::/10: Link-local addresses
   // First byte should be 0xfe, second byte & 0xc0 should be 0x80
-  if (addr.s6_addr[0] == 0xFE && (addr.s6_addr[1] & 0xC0) == 0x80) {
+  if (addr.s6_addr[0] == 0xFE &&
+      ((unsigned int)addr.s6_addr[1] & 0xC0U) == 0x80U) {
     return 1;
   }
 

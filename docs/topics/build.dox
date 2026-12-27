@@ -69,13 +69,44 @@
  * | `coverage` | Debug build with coverage instrumentation |
  * | `windows-debug`, `windows-release` | Windows/vcpkg configurations |
  *
+ * @section build_worktree_cache Compiler caching across Git worktrees
+ *
+ * With Ninja or Make and sccache 0.21 or later, `deps/cmake-utils/CacheLauncher.cmake`
+ * configures worktree sharing by default (`USE_SCCACHE_WORKTREE_SHARING=ON`).
+ * Its environment launcher passes the current checkout root in `SCCACHE_BASEDIRS`
+ * to each compiler invocation and disables sccache's direct mode
+ * (`USE_SCCACHE_WORKTREE_DIRECT_MODE=OFF`) so the compiler preprocesses headers
+ * in the current checkout before looking up an object. Each worktree still needs
+ * its own build directory. By default, cross-worktree sharing is disabled for
+ * `Debug`, `Dev`, `RelWithDebInfo`, and coverage builds so debug info keeps real
+ * checkout paths; pass `-DUSE_SCCACHE_REPRODUCIBLE_PATHS=ON` to enable compiler
+ * path mapping and share debug objects across worktrees.
+ *
+ * Fresh sccache builds default to disabling precompiled headers because
+ * Clang PCH arguments bypass sccache. An existing build directory retains
+ * its cached PCH setting. Reconfigure with `-DASCIICHAT_USE_PCH=OFF` to
+ * share objects from the targets that use PCH. Explicitly enabled PCH
+ * continues to work and those targets compile without sccache.
+ *
  * @section build_platforms Toolchains and platforms
  *
  * Clang, GCC, and MSVC (on Windows) are supported native toolchains, with Ninja
  * as the normal generator. `default` uses AUTO selection in the order Clang,
  * then GCC, then MSVC; use `default-clang`, `default-gcc`, or `default-msvc` to pin a
- * family. Keep separate build directories when switching compiler installations
- * or sanitizer runtimes.
+ * family. `CMAKE_UTILS_COMPILER` and `CMAKE_UTILS_BUILD_SYSTEM_ORDER` select
+ * a compiler or its fallback order. `CMAKE_UTILS_LINKER` selects `WILD`,
+ * `MOLD`, `GOLD`, `LLVM`, `GNU`, `MSVC`, `SYSTEM`, or `LD`; `CMAKE_LINKER_TYPE`
+ * can also select a supported CMake linker. On Linux (both glibc and musl), the
+ * default `CMAKE_UTILS_LINKER_ORDER` tries `WILD`, `MOLD`, `LLVM` (`ld.lld`),
+ * the compiler's matching linker, the platform linker, then `ld` (musl never
+ * selects `GOLD`). On macOS, the default order tries `MOLD` (`ld64.mold` on
+ * Apple Silicon), `LLVM` (`ld64.lld`), then Apple `ld`. On Windows, it uses
+ * `lld-link` or `link.exe`. The resolved linker, binary path, version, and
+ * IPO/LTO status are printed in the final CMake configuration summary and can
+ * be verified against generated Ninja rules with `scripts/verify-linker-ninja.py`.
+ * An explicit compiler, linker type, or toolchain takes precedence. Keep
+ * separate build directories when switching compiler installations or
+ * sanitizer runtimes.
  * The native @ref topic_recast "Recast transformer" requires LLVM 19 or newer,
  * its C++ development headers and libraries, and libclang. The dependency
  * installers provision these;
@@ -85,9 +116,19 @@
  * when it cannot discover libclang.
  *
  * Linux release builds can use `USE_MUSL=ON`; CMake exposes that option only on
- * Linux. The path needs musl-gcc, GCC as its underlying compiler, and LLD. macOS uses Clang, Apple
- * frameworks, and the configured Homebrew/system dependencies. Windows release
- * builds use the vcpkg configuration and static triplet selected by the preset.
+ * Linux. Musl builds produce fully static-PIE executables via
+ * `cmake/toolchains/Musl.cmake`, `cmake/toolchains/MuslFlags.cmake`, and
+ * `cmake/platform/Musl.cmake` (supporting Clang with Alpine `libc++`/compiler-rt
+ * as well as Alpine GCC, using the unified `wild -> mold -> lld -> bfd` linker
+ * selection). Musl-specific environment setup lives in
+ * `cmake/utils/MuslDep.cmake` (`asciichat_musl_prepare_env()`,
+ * `asciichat_musl_cmake_args()`, shared link-aware compiler wrappers
+ * `musl-cc.sh`/`musl-cxx.sh`, and `ASCIICHAT_MUSL_TOOLCHAIN_ID`), while
+ * source-built dependencies across platforms share the unified helper API in
+ * `cmake/utils/ExternalDep.cmake` (see @ref build_external_dep_helpers). macOS
+ * uses Clang, Apple frameworks, and the configured Homebrew/system dependencies.
+ * Windows release builds use the vcpkg configuration and static triplet
+ * selected by the preset.
  *
  * @section build_dependencies Dependencies and cache
  *
@@ -97,6 +138,38 @@
  * derived `FETCHCONTENT_BASE_DIR`. Keep caches outside disposable build trees.
  * Do not reuse dependency artifacts across incompatible SDKs, architectures,
  * compilers, or musl/glibc configurations.
+ *
+ * @subsection build_external_dep_helpers Unified external dependency helpers
+ *
+ * Source-built dependencies in `cmake/deps/` share the platform-agnostic helper
+ * layer in `cmake/utils/ExternalDep.cmake` so `USE_MUSL=ON`, `PLATFORM_IOS`,
+ * `EMSCRIPTEN`, and native Linux/macOS builds all go through one invocation and
+ * one canonical `<name>-build` target per dependency (rather than per-platform
+ * `<name>-musl` or `<name>-ios` duplicates):
+ *
+ * - `asciichat_ios_prepare_env()` resolves and caches the `xcrun` SDK path,
+ *   deployment target, architecture flags, and Autoconf `--host` triple for iOS
+ *   device and simulator builds.
+ * - `asciichat_external_prepare_env()` normalizes compiler and linker flags,
+ *   configures `PKG_CONFIG_DIRS` (appending or isolating via
+ *   `ISOLATE_PKG_CONFIG`), builds a `cmake -E env` prefix, and hashes all
+ *   toolchain and dependency inputs into a deterministic `CACHE_KEY`
+ *   (delegating to `cmake/utils/MuslDep.cmake` when `USE_MUSL=ON`).
+ * - `asciichat_external_autotools_project()` wraps a cache-checked
+ *   `ExternalProject_Add` with `<PREFIX>`, `<CC>`, `<CFLAGS>`, `<LDFLAGS>`,
+ *   `<LIBS>`, and `<HOST>` placeholder substitution, ready-stamp cache hits,
+ *   canonical `<name>-build` target creation, and optional `IMPORTED_TARGET`
+ *   registration. `asciichat_musl_autotools_project()` in
+ *   `cmake/utils/MuslDep.cmake` remains as a backwards-compatible wrapper
+ *   defaulting to `<name>-musl`.
+ *
+ * Gotel uses Sequel's C library. Native builds set `SEQUEL_BUILD_CXX=OFF`
+ * so Sequel's optional C++ facade adds no C++2d requirement.
+ *
+ * On Windows, Clang AddressSanitizer uses dependencies linked against the
+ * release DLL C runtime. `windows-debug` keeps those packages under
+ * `.deps-cache/vcpkg-windows-asan` and builds the application in Debug mode.
+ * Existing `vcpkg-windows-release` caches can still be reused by the toolchain.
  *
  * Git submodules are not required by the documentation-only project. Native
  * configuration may initialize declared submodules when a dependency or feature

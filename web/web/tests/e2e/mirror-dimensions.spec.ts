@@ -1,8 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-test("worker uses the same cell size when switching fonts", async ({
-  page,
-}) => {
+test("worker uses the same cell size when switching fonts", async ({ page }) => {
   await page.goto("/tests/e2e/raster-worker.html");
   await page.waitForFunction(() => "render" in window);
   for (const matrix of [false, true, false]) {
@@ -22,9 +20,7 @@ test("worker uses the same cell size when switching fonts", async ({
   }
 });
 
-test("Matrix and regular mode fit the same automatic grid", async ({
-  page,
-}) => {
+test("Matrix and regular mode fit the same automatic grid", async ({ page }) => {
   for (const viewport of [
     { width: 1280, height: 900 },
     { width: 1000, height: 750 },
@@ -54,7 +50,7 @@ test("Matrix and regular mode fit the same automatic grid", async ({
               if (pixels[i + 1]! > 12) lit++;
             }
             return lit;
-          }),
+          })
         )
         .toBeGreaterThan(1000);
       const grid = (await page.getByText(/^\d+x\d+$/).innerText())
@@ -79,7 +75,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
     waitUntil: "domcontentloaded",
   });
   await expect(
-    page.getByRole("button", { name: "Stop", exact: true }),
+    page.getByRole("button", { name: "Stop", exact: true, includeHidden: true }),
   ).toBeVisible();
 
   let matrix = false;
@@ -98,8 +94,8 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
             for (let i = 0; i < pixels.length; i += 4) {
               if (pixels[i + 1]! > 12) lit++;
               if (
-                pixels[i]! > pixels[i + 1]! + 3 ||
-                pixels[i + 2]! > pixels[i + 1]! + 3
+                pixels[i]! > pixels[i + 1]! + 3
+                || pixels[i + 2]! > pixels[i + 1]! + 3
               ) {
                 colored++;
               }
@@ -116,7 +112,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
               (canvas.width * scale) / rect.width,
               (canvas.height * scale) / rect.height,
             );
-          }, matrix),
+          }, matrix)
       )
       .toBeGreaterThan(0.94);
   };
@@ -124,7 +120,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
   await expectFullRaster();
   for (let attempt = 0; attempt < 2; attempt++) {
     matrix = true;
-    await page.getByRole("button", { name: "Animation", exact: true }).click();
+    await page.getByRole("switch", { name: "Animation", exact: true }).click();
     await expect(page).toHaveURL(/matrixRain=true/);
     await expectFullRaster();
     await page.setViewportSize({
@@ -132,13 +128,13 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
       height: 800 + attempt * 100,
     });
     await expectFullRaster();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await expectFullRaster();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expectFullRaster();
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("button", { name: "Stop", exact: true }),
+      page.getByRole("button", { name: "Stop", exact: true, includeHidden: true }),
     ).toBeVisible();
     await expectFullRaster();
     if (attempt === 1) {
@@ -147,7 +143,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
       });
     }
     await page
-      .getByRole("button", { name: "🟢 Animation", exact: true })
+      .getByRole("switch", { name: "Animation", exact: true })
       .click();
     matrix = false;
     await expectFullRaster();
@@ -184,7 +180,7 @@ test("Matrix renders its first row in a compact window after direct load", async
           if (green > 20) return y / canvas.height;
         }
         return 1;
-      }),
+      })
     )
     .toBeLessThan(0.1);
   expect(
@@ -210,15 +206,13 @@ async function canvasState(page: Page) {
       width: canvas.width,
       height: canvas.height,
       hash,
-      centered:
-        Math.abs(rect.x + rect.width / 2 - container.x - container.width / 2) <
-          1 &&
-        Math.abs(
+      centered: Math.abs(rect.x + rect.width / 2 - container.x - container.width / 2)
+          < 1
+        && Math.abs(
           rect.y + rect.height / 2 - container.y - container.height / 2,
         ) < 1,
-      fits:
-        rect.width <= container.width + 1 &&
-        rect.height <= container.height + 1,
+      fits: rect.width <= container.width + 1
+        && rect.height <= container.height + 1,
     };
   });
 }
@@ -236,7 +230,7 @@ for (const matrix of [false, true]) {
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     if (matrix) {
       await page
-        .getByRole("button", { name: "Animation", exact: true })
+        .getByRole("switch", { name: "Animation", exact: true })
         .click();
     }
     const fit = page.getByLabel("Content fit", { exact: true });
@@ -340,9 +334,9 @@ for (const matrix of [false, true]) {
     await height.fill("12");
     await expect(page.getByText("40x12", { exact: true })).toBeVisible();
     await page.reload({ waitUntil: "domcontentloaded" });
-    if (!(await width.isVisible())) {
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
-    }
+    const settingsButton = page.getByRole("button", { name: "Settings", exact: true, includeHidden: true });
+    await expect(settingsButton).toHaveAttribute("aria-expanded", /true|false/);
+    if (await settingsButton.getAttribute("aria-expanded") === "false") await settingsButton.click();
     await expect(width).toHaveValue("0");
     await expect(height).toHaveValue("0");
     await expect

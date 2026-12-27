@@ -39,9 +39,9 @@ struct acip_transport;
  */
 
 /** @brief Server requires password authentication */
-#define AUTH_REQUIRE_PASSWORD 0x01
+#define AUTH_REQUIRE_PASSWORD 0x01U
 /** @brief Server requires client key authentication (whitelist) */
-#define AUTH_REQUIRE_CLIENT_KEY 0x02
+#define AUTH_REQUIRE_CLIENT_KEY 0x02U
 
 /** @} */
 

@@ -84,17 +84,24 @@ if(NOT RECAST_NATIVE_BINARY
     8b395af3979a49fa1ae86c68cf507d17515c115f)
   dependency_cache_populate(recast_cmake_utils)
   set(_recast_host_link_flags)
+  if(
+    APPLE
+    AND
+    EXISTS
+    "/usr/bin/clang++"
+    AND
+    NOT
+    _recast_host_cxx
+    MATCHES
+    "^(/opt/homebrew|/usr/local)")
+    # Downloaded LLVM tarballs ship libclang.dylib linked against system libc++,
+    # while their static libc++.a conflicts if mixed; use AppleClang for recast.
+    set(_recast_host_cc "/usr/bin/clang")
+    set(_recast_host_cxx "/usr/bin/clang++")
+  endif()
+  asciichat_host_linker_cmake_args(_recast_host_linker_cmake_args)
   if(UNIX AND NOT APPLE)
     set(_recast_host_link_flags)
-    get_filename_component(_recast_host_llvm_bin "${_recast_host_cc}" DIRECTORY)
-    set(_recast_host_lld "${_recast_host_llvm_bin}/ld.lld")
-    if(NOT EXISTS "${_recast_host_lld}")
-      unset(_recast_host_lld CACHE)
-      find_program(_recast_host_lld NAMES ld.lld)
-    endif()
-    if(_recast_host_lld)
-      string(APPEND _recast_host_link_flags " -fuse-ld=${_recast_host_lld}")
-    endif()
     # Ubuntu's shared libLLVM exposes optional backends whose
     # dependencies are not encoded as transitive linker inputs.
     # Recast is a host tool, so link those host libraries explicitly;
@@ -134,6 +141,9 @@ if(NOT RECAST_NATIVE_BINARY
       endif()
     endforeach()
   endif()
+  if(APPLE)
+    string(APPEND _recast_host_link_flags " -lc++ -lc++abi")
+  endif()
   set(_recast_host_build_command "${CMAKE_COMMAND}" --build "<BINARY_DIR>"
       --target recast)
   set(_recast_llvm_args)
@@ -163,11 +173,12 @@ if(NOT RECAST_NATIVE_BINARY
       "-DCMAKE_C_COMPILER=${_recast_host_cc}"
       "-DCMAKE_CXX_COMPILER=${_recast_host_cxx}"
       "-DCMAKE_EXE_LINKER_FLAGS=${_recast_host_link_flags}"
+      ${_recast_host_linker_cmake_args}
       "-DRECAST_DEPS_CACHE_DIR:PATH=${DEPENDENCY_CACHE_ROOT}"
       "-DFETCHCONTENT_SOURCE_DIR_RECAST_CMAKE_UTILS:PATH=${_recast_cmake_utils_source}"
       "-DRECAST_LLVM_DEV_ROOT:PATH=${ASCIICHAT_LLVM_DEV_ROOT}"
       ${_recast_llvm_args}
-      -DASCIICHAT_RECAST_HOST_LINK_REV=4
+      -DASCIICHAT_RECAST_HOST_LINK_REV=7
       -DRECAST_BUILD_DOCS=OFF
       -DBUILD_TESTING=OFF
       -DRECAST_STATIC_LIBCLANG=OFF

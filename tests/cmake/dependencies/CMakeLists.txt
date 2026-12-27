@@ -10,13 +10,16 @@ option(BUILD_SHARED_LIBS "Exercise shared dependency targets" OFF)
 get_filename_component(
   ASCIICHAT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.."
   ABSOLUTE)
-if(NOT ASCIICHAT_DEPS_CACHE_DIR)
-  set(ASCIICHAT_DEPS_CACHE_DIR
-      "${ASCIICHAT_ROOT}/.deps-cache/source-dependencies"
+if(NOT DEPENDENCY_CACHE_DIR)
+  set(DEPENDENCY_CACHE_DIR "${ASCIICHAT_ROOT}/.deps-cache/source-dependencies"
       CACHE
         PATH "ascii-chat dependency cache for the standalone dependency fixture"
   )
 endif()
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
+include("${ASCIICHAT_ROOT}/deps/cmake-utils/DependencyCache.cmake")
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
   set(ASCIICHAT_TARGET_ARM64 TRUE)
   set(ENABLE_SIMD_NEON ON)

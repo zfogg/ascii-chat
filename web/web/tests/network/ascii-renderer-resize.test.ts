@@ -1,10 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import type {
-  AsciiRendererHandle,
-  SessionReconnectView,
-} from "../../../packages/shared/src/components/AsciiRenderer/types";
-import { useAsciiRendererHandle } from "../../../packages/shared/src/components/AsciiRenderer/useAsciiRendererHandle";
+import type { AsciiRendererHandle, SessionReconnectView } from "../../../packages/ascii-chat/src/react-renderer/types";
+import { useAsciiRendererHandle } from "../../../packages/ascii-chat/src/react-renderer/useAsciiRendererHandle";
 
 // C presentation behavior is exercised against real WASM in session-ui.spec.ts.
 // This test isolates canvas sizing and resize debounce.
@@ -31,7 +28,7 @@ class TestSessionUi {
 }
 
 vi.mock(
-  "../../../packages/shared/src/components/AsciiRenderer/RasterWorker",
+  "../../../packages/ascii-chat/src/react-renderer/RasterWorker",
   () => ({
     RasterWorker: class {
       previous = "";
@@ -73,10 +70,9 @@ it.each([false, true])(
           maybeHeight?: number,
         ) {
           void maybeHeight;
-          this.data =
-            dataOrWidth instanceof Uint8ClampedArray
-              ? dataOrWidth
-              : new Uint8ClampedArray(dataOrWidth * widthOrHeight * 4);
+          this.data = dataOrWidth instanceof Uint8ClampedArray
+            ? dataOrWidth
+            : new Uint8ClampedArray(dataOrWidth * widthOrHeight * 4);
         }
       },
     );
@@ -114,9 +110,7 @@ it.each([false, true])(
       onDimensionsChange: undefined,
     } as unknown as Parameters<typeof useAsciiRendererHandle>[0];
     const deleteUi = vi.spyOn(TestSessionUi.prototype, "delete");
-    const { result, unmount } = renderHook(() =>
-      useAsciiRendererHandle(params),
-    );
+    const { result, unmount } = renderHook(() => useAsciiRendererHandle(params));
     const handle = result.current;
     handle.updateDimensions(80, 24);
     expect(ref.current!.writeFrame("old", { cols: 80, rows: 24 })).toBe(true);

@@ -171,15 +171,22 @@ static backtrace_text_t g_trace;
 #endif
 
 static void sanitize(char *out, size_t capacity, const char *text) {
+  if (!out || capacity == 0)
+    return;
+  if (!text) {
+    out[0] = '\0';
+    return;
+  }
+  size_t len = strlen(text);
   size_t used = 0;
-  for (const unsigned char *p = (const unsigned char *)(text ? text : "");
-       *p && used + 1 < capacity; ++p) {
+  for (size_t i = 0; i < len && used + 1 < capacity; ++i) {
     // Messages may contain paths or remote text. Never interpret terminal
     // controls from them.
-    unsigned char c = *p;
-    if (c == 0xc2 && p[1] >= 0x80 && p[1] <= 0x9f) {
+    unsigned char c = (unsigned char)text[i];
+    if (c == 0xc2 && i + 1 < len && (unsigned char)text[i + 1] >= 0x80 &&
+        (unsigned char)text[i + 1] <= 0x9f) {
       out[used++] = '?';
-      ++p;
+      ++i;
       continue;
     }
     if (c == '\t')
@@ -205,45 +212,51 @@ static void wrap_body(const char *text, int width) {
   g_line_count = 1;
   g_lines[0] = 0;
   g_wrapped[0] = '\0';
-  while (*text && used + 256 < sizeof(g_wrapped) &&
+  if (!text)
+    return;
+  size_t len = strlen(text);
+  size_t pos = 0;
+  while (pos < len && used + 256 < sizeof(g_wrapped) &&
          g_line_count < ARRAY_SIZE(g_lines)) {
-    if (text[0] == '\033' && text[1] == '[') {
-      const char *end = text + 2;
-      while (*end && !(*end >= '@' && *end <= '~'))
-        ++end;
-      if (*end != 'm') {
+    const char *cur = text + pos;
+    size_t remaining = len - pos;
+    if (cur[0] == '\033' && remaining >= 2 && cur[1] == '[') {
+      size_t end_pos = pos + 2;
+      while (end_pos < len && !(text[end_pos] >= '@' && text[end_pos] <= '~'))
+        ++end_pos;
+      if (end_pos >= len || text[end_pos] != 'm') {
         // The formatter supplies SGR only. Ignore any unexpected control
         // sequence.
-        text = *end ? end + 1 : end;
+        pos = end_pos < len ? end_pos + 1 : end_pos;
         continue;
       }
-      size_t bytes = (size_t)(end + 1 - text);
-      append_bytes(&used, text, bytes);
+      size_t bytes = end_pos + 1 - pos;
+      append_bytes(&used, cur, bytes);
       if (bytes < sizeof(style)) {
-        memcpy(style, text, bytes);
+        memcpy(style, cur, bytes);
         style[bytes] = '\0';
       }
-      text = end + 1;
+      pos = end_pos + 1;
       continue;
     }
-    int bytes = utf8_next_char_bytes(text, strlen(text));
-    if (bytes <= 0)
+    int bytes = utf8_next_char_bytes(cur, remaining);
+    if (bytes <= 0 || (size_t)bytes > remaining)
       bytes = 1;
-    int columns = utf8_display_width_n(text, (size_t)bytes);
-    if (*text == '\n' || (cells && cells + columns > width)) {
+    int columns = utf8_display_width_n(cur, (size_t)bytes);
+    if (cur[0] == '\n' || (cells && cells + columns > width)) {
       if (style[0])
         append_bytes(&used, "\033[0m", 4);
       g_lines[g_line_count++] = used + 1;
       append_bytes(&used, "\n", 1);
       append_bytes(&used, style, strlen(style));
       cells = 0;
-      if (*text == '\n')
-        ++text;
+      if (cur[0] == '\n')
+        ++pos;
       continue;
     }
-    append_bytes(&used, text, (size_t)bytes);
+    append_bytes(&used, cur, (size_t)bytes);
     cells += MAX(columns, 0);
-    text += bytes;
+    pos += (size_t)bytes;
   }
 }
 

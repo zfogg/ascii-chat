@@ -82,8 +82,8 @@ function(build_llvm_tool)
   # ==========================================================================
   # Cache Directory Setup
   # ==========================================================================
-  if(ASCIICHAT_DEPS_CACHE_ROOT)
-    set(_cache_dir "${ASCIICHAT_DEPS_CACHE_ROOT}/${_TOOL_CACHE_DIR_NAME}")
+  if(DEPENDENCY_CACHE_ROOT)
+    set(_cache_dir "${DEPENDENCY_CACHE_ROOT}/${_TOOL_CACHE_DIR_NAME}")
   else()
     set(_cache_dir "${CMAKE_SOURCE_DIR}/.deps-cache/${_TOOL_CACHE_DIR_NAME}")
   endif()
@@ -209,8 +209,11 @@ function(build_llvm_tool)
     # ------------------------------------------------------------------
     # CMake Arguments for External Project
     # ------------------------------------------------------------------
-    set(_cmake_args -DCMAKE_CXX_COMPILER=${_cxx_compiler}
-        -DCMAKE_BUILD_TYPE=Release -DOUTPUT_DIR=${_build_dir})
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/HostTools.cmake")
+    asciichat_host_linker_cmake_args(_tool_host_linker_args)
+    set(_cmake_args
+        -DCMAKE_CXX_COMPILER=${_cxx_compiler} -DCMAKE_BUILD_TYPE=Release
+        -DOUTPUT_DIR=${_build_dir} ${_tool_host_linker_args})
 
     # Optionally pass llvm-config path
     if(_TOOL_PASS_LLVM_CONFIG AND ASCIICHAT_LLVM_CONFIG_EXECUTABLE)

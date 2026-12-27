@@ -1,6 +1,6 @@
 /**
- * @file strings/main.c
- * @ingroup tools
+ * @file
+ * @ingroup acds_strings
  * @brief TODO: Add Doxygen documentation for session string generation utility
  *
  * Command-line tool for generating memorable session identifiers
@@ -14,6 +14,11 @@
  * - Integration with ACDS
  */
 
+/**
+ * @weakgroup acds_strings
+ * @{
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +30,7 @@
 #include <ascii-chat/common/error_codes.h>
 #include <ascii-chat/discovery/adjectives.h>
 #include <ascii-chat/discovery/nouns.h>
+#include <ascii-chat/version.h>
 #include <sodium.h>
 
 #define SESSION_STRING_BUFFER_SIZE 40
@@ -39,11 +45,12 @@ int main(int argc, char *argv[]) {
       {"count", required_argument, 0, 'n'},
       {"dump-adjectives", no_argument, 0, 'a'},
       {"dump-nouns", no_argument, 0, 'o'},
+      {"version", no_argument, 0, 'v'},
       {"help", no_argument, 0, 'h'},
       {0, 0, 0, 0}};
 
   int opt;
-  while ((opt = getopt_long(argc, argv, "n:aoh", long_options, NULL)) != -1) {
+  while ((opt = getopt_long(argc, argv, "n:aovh", long_options, NULL)) != -1) {
     switch (opt) {
     case 'n':
       count = strtoll(optarg, NULL, 10);
@@ -54,6 +61,9 @@ int main(int argc, char *argv[]) {
     case 'o':
       dump_nouns = 1;
       break;
+    case 'v':
+      printf("ascii-chat-strings %s\n", ASCII_CHAT_VERSION_FULL);
+      return 0;
     case 'h':
       printf("Usage: ascii-chat-strings [OPTIONS]\n");
       printf(
@@ -63,6 +73,7 @@ int main(int argc, char *argv[]) {
              "(default: 1)\n");
       printf("  -a, --dump-adjectives    Dump adjectives list as JavaScript\n");
       printf("  -o, --dump-nouns         Dump nouns list as JavaScript\n");
+      printf("  -v, --version            Show the version\n");
       printf("  -h, --help               Show this help message\n");
       return 0;
     default:
@@ -109,3 +120,5 @@ int main(int argc, char *argv[]) {
 
   return 0;
 }
+
+/** @} */

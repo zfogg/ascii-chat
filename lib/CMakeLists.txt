@@ -614,9 +614,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # compiling.
   target_link_libraries(ascii-chat-runtime INTERFACE ffmpeg)
 endif()
-if(VTERM_MUSL_TARGET)
-  add_dependencies(ascii-chat-video ${VTERM_MUSL_TARGET})
-endif()
 
 # libvterm for terminal rendering in render-file
 target_link_libraries(ascii-chat-video PRIVATE vterm)
@@ -1216,8 +1213,9 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     target_compile_options(
       ascii-chat-shared
       PRIVATE -ftls-model=global-dynamic -fPIC)
-    # Force TLS model in ThinLTO optimizer - pass via linker plugin
-    if(ASCIICHAT_ENABLE_IPO)
+    # Force TLS model in ThinLTO optimizer - -Wl,-mllvm is LLD-only (wild
+    # rejects -mllvm).
+    if(ASCIICHAT_ENABLE_IPO AND CMAKE_LINKER_TYPE STREQUAL "LLD")
       target_link_options(
         ascii-chat-shared
         PRIVATE -Wl,-mllvm,-relocation-model=pic)
@@ -1609,21 +1607,18 @@ elseif(APPLE)
   endif()
 endif()
 
-# Create a custom target to actually build the archive
-# For musl builds, ensure all musl dependency targets are built first
-set(MUSL_DEPS "")
-if(USE_MUSL)
-  if(TARGET ffmpeg-musl)
-    list(APPEND MUSL_DEPS ffmpeg-musl)
+# Create a custom target to actually build the archive.
+# Ensure external dependency build targets are built first.
+set(_static_lib_external_deps "")
+foreach(_dep IN ITEMS ffmpeg-build openssl-build)
+  if(TARGET "${_dep}")
+    list(APPEND _static_lib_external_deps "${_dep}")
   endif()
-  if(TARGET openssl-musl)
-    list(APPEND MUSL_DEPS openssl-musl)
-  endif()
-endif()
+endforeach()
 
 add_custom_target(
   build-ascii-chat-static-lib
-  DEPENDS ${STATIC_LIB_OUTPUT} ${MUSL_DEPS})
+  DEPENDS ${STATIC_LIB_OUTPUT} ${_static_lib_external_deps})
 
 # Make the imported library depend on the build target
 add_dependencies(ascii-chat-static-lib build-ascii-chat-static-lib)

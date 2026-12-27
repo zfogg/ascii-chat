@@ -37,7 +37,6 @@
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Vcpkg.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/utils/SourceDependency.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/utils/MuslToolchainTarget.cmake)
 set(ASCIICHAT_MACOS_STATIC_SDK OFF)
 if(
   APPLE
@@ -142,9 +141,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Ctoon.cmake)
 # its FetchContent build tree.
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FreeType2.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Fontconfig.cmake)
-if(USE_MUSL)
-  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
-endif()
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Libplatform.cmake)
 
 # libflags consumes the application's selected PCRE2, yyjson, tomlc17, and
@@ -172,11 +169,6 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/X265.cmake)
 
 # FFmpeg - Media file decoding (includes HEVC codec support)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FFmpeg.cmake)
-
-# libexecinfo - Backtrace support (musl only)
-if(NOT USE_MUSL)
-  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
-endif()
 
 # Libvterm - Terminal emulation for render-file (depends on
 # FreeType2/Fontconfig)

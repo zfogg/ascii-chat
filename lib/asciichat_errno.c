@@ -200,7 +200,7 @@ const char *asciichat_error_format(const char *message,
                          ? length
                          : ASCIICHAT_ERRNO_MESSAGE_MAX - 1;
       // Do not cut a UTF-8 character in half when shortening the message.
-      while (limit && ((unsigned char)message[limit] & 0xc0) == 0x80)
+      while (limit && ((unsigned char)message[limit] & 0xc0u) == 0x80u)
         --limit;
       snprintf(output, sizeof(buffers[0]), "%.*s: %s", (int)limit, message,
                suffix);
@@ -217,7 +217,7 @@ static void registry_lock(void) {
 static void registry_unlock(void) { atomic_store_int_impl(&g_guard, 0); }
 
 static size_t bucket_for(uint64_t id) {
-  return (size_t)((id ^ (id >> 32)) % ERRNO_BUCKETS);
+  return (size_t)((id ^ (id >> 32u)) % ERRNO_BUCKETS);
 }
 
 static error_thread_t *find_thread(uint64_t id) {
@@ -423,10 +423,13 @@ static void push_context(asciichat_error_context_t *context) {
   // oldest frame when this thread reaches its depth limit or the pool fills.
   if ((thread->depth == ASCIICHAT_ERRNO_MAX_DEPTH ||
        (!has_reserved && g_free_head == NO_FRAME)) &&
-      thread->depth > 1) {
+      thread->depth > 1 && thread->top >= 0 &&
+      thread->top < ASCIICHAT_ERRNO_MAX_FRAMES) {
     int previous = NO_FRAME;
     int victim = thread->top;
-    while (g_frames[g_frames[victim].next].next != NO_FRAME) {
+    while (g_frames[victim].next >= 0 &&
+           g_frames[victim].next < ASCIICHAT_ERRNO_MAX_FRAMES &&
+           g_frames[g_frames[victim].next].next != NO_FRAME) {
       previous = victim;
       victim = g_frames[victim].next;
     }
@@ -445,6 +448,14 @@ static void push_context(asciichat_error_context_t *context) {
     index = reserved + 1;
   else {
     index = g_free_head;
+    if (index < 0 || index >= ASCIICHAT_ERRNO_MAX_FRAMES) {
+      ++g_stats.dropped_errors;
+      remember_locked(context, ASCIICHAT_ERRNO_OVERFLOW, context->created_ns);
+      if (!already_notified)
+        notify_locked(context);
+      registry_unlock();
+      return;
+    }
     g_free_head = g_frames[index].next;
   }
   g_frames[index].used = true;

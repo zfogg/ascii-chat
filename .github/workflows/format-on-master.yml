@@ -24,12 +24,12 @@ jobs:
           submodules: false
           persist-credentials: ${{ github.ref == 'refs/heads/master' }}
 
-      - name: Install latest dprint
+      - name: Install dprint
         shell: bash
         env:
           DPRINT_INSTALL: ${{ runner.temp }}/dprint
         run: |
-          curl --retry 3 -fsSL https://dprint.dev/install.sh | sh
+          bash scripts/install-deps.sh --package dprint
           echo "$DPRINT_INSTALL/bin" >> "$GITHUB_PATH"
 
       - name: Format repository and push changes on master

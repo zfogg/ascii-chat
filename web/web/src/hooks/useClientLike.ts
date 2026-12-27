@@ -1,6 +1,6 @@
-import { useCanvasCapture } from "@ascii-chat/shared/hooks";
+import { useCanvasCapture } from "ascii-chat/video";
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
-import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState, AsciiRendererHandle } from "../components";
 import { useAutoGridSize } from "./useAutoGridSize";
 import { useRenderSettings } from "./useRenderSettings";
 import { useUrlState } from "./useUrlState";
@@ -49,9 +49,9 @@ export interface UseClientLikeReturn {
   wasmError: string;
   showSettings: boolean;
   setShowSettings: (show: boolean) => void;
-  settings: BinarySettingsConfig;
-  setSettings: (settings: BinarySettingsConfig) => void;
-  receiveSettings: (settings: BinarySettingsConfig) => void;
+  settings: AsciiChatSettingsState;
+  setSettings: (settings: AsciiChatSettingsState) => void;
+  receiveSettings: (settings: AsciiChatSettingsState) => void;
 
   // Hooks
   captureFrame: (drawVideo?: boolean) => {
@@ -73,8 +73,7 @@ export interface UseClientLikeReturn {
 export function useClientLike(
   options: UseClientLikeOptions,
 ): UseClientLikeReturn {
-  const { initWasm, isWasmReady, setWasmDimensions, onDimensionsChange } =
-    options;
+  const { initWasm, isWasmReady, setWasmDimensions, onDimensionsChange } = options;
 
   // Refs
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -126,9 +125,9 @@ export function useClientLike(
   // Update WASM terminal dimensions when terminal size changes
   useEffect(() => {
     if (
-      isWasmReady() &&
-      terminalDimensions.cols > 0 &&
-      terminalDimensions.rows > 0
+      isWasmReady()
+      && terminalDimensions.cols > 0
+      && terminalDimensions.rows > 0
     ) {
       try {
         setWasmDimensions(terminalDimensions.cols, terminalDimensions.rows);

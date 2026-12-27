@@ -1,25 +1,20 @@
 # =============================================================================
 # musl libc Configuration Module
 # =============================================================================
-# This module handles musl libc configuration for Linux builds, providing
-# both pre-project() compiler setup and post-project() linker configuration.
-#
-# Functions:
-#   - configure_musl_pre_project(): Sets up compiler before project()
-#   - configure_musl_post_project(): Sets up linker flags after project()
-#
-# Prerequisites:
-#   - configure_musl_pre_project() must run before project()
-#   - configure_musl_post_project() must run after project()
-# =============================================================================
-
-# =============================================================================
-# Part 1: Pre-project() Configuration (Compiler Setup)
-# =============================================================================
-# This section must run before project() to set CMAKE_C_COMPILER
+# Single authority for Linux musl libc configuration:
+#   - configure_musl_pre_project():  Declares USE_MUSL and wires the toolchain
+#   - asciichat_musl_stage_kernel_headers(): Stages Linux UAPI kernel headers
+#   - asciichat_musl_generate_wrappers():    Generates shared musl-cc/cxx.sh
+#   - configure_musl_post_project(): Finalizes SDK paths, runtimes, linker,
+#                                    flags, wrappers, and cache identity
+#   - link_alpine_libcxx():          Links static musl C++ runtime to exes
 # =============================================================================
 
 include(CMakeDependentOption)
+
+# =============================================================================
+# Part 1: Pre-project() Configuration
+# =============================================================================
 
 function(configure_musl_pre_project BUILD_TYPE_PARAM)
   set(_default OFF)
@@ -32,35 +27,267 @@ function(configure_musl_pre_project BUILD_TYPE_PARAM)
   endif()
 
   cmake_dependent_option(
-    USE_MUSL "Build against musl libc with Clang" ${_default}
+    USE_MUSL "Build against musl libc (static-PIE)" ${_default}
     "CMAKE_HOST_SYSTEM_NAME STREQUAL Linux" OFF)
-  if(USE_MUSL AND NOT CMAKE_UTILS_LINKER_ORDER)
-    set(CMAKE_UTILS_LINKER_ORDER "MATCHING;SYSTEM;LD"
-        CACHE
-          STRING "Musl linker preference (avoid gold --no-dynamic-linker)" FORCE
-    )
-  endif()
   if(USE_MUSL AND NOT CMAKE_TOOLCHAIN_FILE)
     get_filename_component(
       _musl_toolchain
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../toolchains/Musl.cmake"
       ABSOLUTE)
     set(CMAKE_TOOLCHAIN_FILE "${_musl_toolchain}"
-        CACHE FILEPATH "Clang musl toolchain" FORCE)
+        CACHE FILEPATH "musl static-PIE toolchain" FORCE)
   endif()
 endfunction()
 
 # =============================================================================
-# Part 2: Post-project() Configuration (Linker Setup)
+# Part 2: Reusable SDK Staging Helpers
 # =============================================================================
-# This section must run after project() to configure linker flags
+
+# Stage Linux kernel UAPI headers (needed for ALSA, V4L2, etc.) once into the
+# shared dependency source cache so musl builds never search host /usr/include.
+function(asciichat_musl_stage_kernel_headers)
+  set(_kernel_dir "${DEPENDENCY_CACHE_SRC_DIR}/linux-headers")
+  set(KERNEL_HEADERS_DIR "${_kernel_dir}"
+      CACHE PATH "Staged Linux kernel headers for musl" FORCE)
+
+  set(_found FALSE)
+  foreach(
+    _header_path
+    IN
+    ITEMS
+    "/usr/include/linux"
+    "/usr/include/x86_64-linux-gnu/asm"
+    "/usr/include/aarch64-linux-gnu/asm"
+    "/usr/include/asm"
+    "/usr/include/asm-generic")
+    if(EXISTS "${_header_path}")
+      set(_found TRUE)
+      break()
+    endif()
+  endforeach()
+
+  if(NOT _found)
+    message(
+      WARNING
+        "Kernel headers not found in common locations. Install linux-libc-dev or kernel-headers package."
+    )
+    return()
+  endif()
+
+  file(MAKE_DIRECTORY "${_kernel_dir}")
+  file(LOCK "${_kernel_dir}/.populate.lock" GUARD FUNCTION TIMEOUT 1200)
+  if(NOT EXISTS "${_kernel_dir}/.complete")
+    message(STATUS "Copying kernel headers to ${_kernel_dir}...")
+
+    if(EXISTS "/usr/include/linux")
+      file(COPY "/usr/include/linux" DESTINATION "${_kernel_dir}")
+    endif()
+
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
+      set(_asm_arch_path "/usr/include/aarch64-linux-gnu/asm")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64|AMD64")
+      set(_asm_arch_path "/usr/include/x86_64-linux-gnu/asm")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "i686|i386")
+      set(_asm_arch_path "/usr/include/i386-linux-gnu/asm")
+    else()
+      set(_asm_arch_path "")
+    endif()
+
+    if(_asm_arch_path AND EXISTS "${_asm_arch_path}")
+      file(COPY "${_asm_arch_path}" DESTINATION "${_kernel_dir}")
+    elseif(EXISTS "/usr/include/asm")
+      file(COPY "/usr/include/asm" DESTINATION "${_kernel_dir}")
+    else()
+      message(
+        STATUS
+          "No arch-specific asm headers found, creating symlink to asm-generic")
+      file(CREATE_LINK "${_kernel_dir}/asm-generic" "${_kernel_dir}/asm"
+           SYMBOLIC)
+    endif()
+
+    if(EXISTS "/usr/include/asm-generic")
+      file(COPY "/usr/include/asm-generic" DESTINATION "${_kernel_dir}")
+    endif()
+
+    file(WRITE "${_kernel_dir}/.complete" "kernel headers staged\n")
+    message(STATUS "Kernel headers copied successfully")
+  else()
+    message(
+      STATUS
+        "Using cached ${BoldBlue}kernel headers${ColorReset} from ${BoldMagenta}${_kernel_dir}${ColorReset}"
+    )
+  endif()
+endfunction()
+
+# Shell-quote each token in a CMake-parsed flag string for safe embedding into
+# a POSIX /bin/sh wrapper script.
+function(_asciichat_musl_shell_quote_flags flag_string out_var)
+  separate_arguments(_tokens UNIX_COMMAND "${flag_string}")
+  set(_quoted "")
+  foreach(_tok IN LISTS _tokens)
+    string(REPLACE "'" "'\"'\"'" _esc "${_tok}")
+    string(APPEND _quoted " '${_esc}'")
+  endforeach()
+  set(${out_var} "${_quoted}" PARENT_SCOPE)
+endfunction()
+
+# Write a file only when its contents differ (preserving mtime for build
+# caches).
+function(_asciichat_musl_write_exec_if_changed path content)
+  set(_existing "")
+  if(EXISTS "${path}")
+    file(READ "${path}" _existing)
+  endif()
+  if(NOT _existing STREQUAL content)
+    get_filename_component(_dir "${path}" DIRECTORY)
+    file(MAKE_DIRECTORY "${_dir}")
+    file(WRITE "${path}" "${content}")
+  endif()
+  file(
+    CHMOD
+    "${path}"
+    PERMISSIONS
+    OWNER_READ
+    OWNER_WRITE
+    OWNER_EXECUTE
+    GROUP_READ
+    GROUP_EXECUTE
+    WORLD_READ
+    WORLD_EXECUTE)
+endfunction()
+
+# Generate ONE shared pair of link-aware compiler wrappers (musl-cc.sh and
+# musl-cxx.sh) for non-CMake dependencies (Autotools, GMP, x264, Fontconfig,
+# libgpg-error, etc.) whose configure link probes ignore $LDFLAGS/$LIBS or fail
+# with shell-quoted flag strings.
+function(asciichat_musl_generate_wrappers)
+  if(NOT DEPENDENCY_CACHE_BUILD_DIR)
+    return()
+  endif()
+  set(_wrapper_dir "${DEPENDENCY_CACHE_BUILD_DIR}/musl-toolchain")
+  file(MAKE_DIRECTORY "${_wrapper_dir}")
+
+  asciichat_musl_target_flag(_target_flag)
+  set(_target_quoted "")
+  if(_target_flag)
+    _asciichat_musl_shell_quote_flags("${_target_flag}" _target_quoted)
+  endif()
+
+  set(_linker_quoted "")
+  if(ASCIICHAT_LINKER_FLAG)
+    _asciichat_musl_shell_quote_flags("${ASCIICHAT_LINKER_FLAG}" _linker_quoted)
+  endif()
+
+  asciichat_musl_link_flags(_exe_link _shared_link _c_std_libs _cxx_std_libs
+                            INCLUDE_LINKER_FLAG)
+  _asciichat_musl_shell_quote_flags("${_exe_link}" _exe_link_quoted)
+
+  # Runtime libraries placed AFTER user objects/libs in link mode.
+  _asciichat_musl_is_gcc(_is_gcc)
+  set(_c_tail_raw "-Wl,--start-group")
+  set(_cxx_tail_raw "-Wl,--start-group")
+  if(_is_gcc)
+    if(MUSL_LIBSTDCPP_PATH)
+      string(APPEND _cxx_tail_raw " \"${MUSL_LIBSTDCPP_PATH}\"")
+    endif()
+    if(MUSL_LIBSUPCXX_PATH)
+      string(APPEND _cxx_tail_raw " \"${MUSL_LIBSUPCXX_PATH}\"")
+    endif()
+    if(ALPINE_LIBUNWIND_STATIC)
+      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBUNWIND_STATIC}\"")
+    endif()
+    if(MUSL_LIBGCC_PATH)
+      string(APPEND _c_tail_raw " \"${MUSL_LIBGCC_PATH}\"")
+      string(APPEND _cxx_tail_raw " \"${MUSL_LIBGCC_PATH}\"")
+    endif()
+  else()
+    if(ALPINE_LIBCXX_STATIC)
+      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBCXX_STATIC}\"")
+    endif()
+    if(ALPINE_LIBCXXABI_STATIC)
+      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBCXXABI_STATIC}\"")
+    endif()
+    if(ALPINE_LIBUNWIND_STATIC)
+      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBUNWIND_STATIC}\"")
+    endif()
+    if(MUSL_COMPILER_RT_PATH)
+      string(APPEND _c_tail_raw " \"${MUSL_COMPILER_RT_PATH}\"")
+      string(APPEND _cxx_tail_raw " \"${MUSL_COMPILER_RT_PATH}\"")
+    endif()
+  endif()
+  string(
+    APPEND _c_tail_raw " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
+  string(APPEND _cxx_tail_raw
+         " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
+  _asciichat_musl_shell_quote_flags("${_c_tail_raw}" _c_tail_quoted)
+  _asciichat_musl_shell_quote_flags("${_cxx_tail_raw}" _cxx_tail_quoted)
+
+  string(REPLACE "'" "'\"'\"'" _cc_esc "${CMAKE_C_COMPILER}")
+  string(REPLACE "'" "'\"'\"'" _cxx_esc "${CMAKE_CXX_COMPILER}")
+
+  foreach(_lang IN ITEMS c cxx)
+    if(_lang STREQUAL "c")
+      set(_comp_esc "${_cc_esc}")
+      set(_tail_quoted "${_c_tail_quoted}")
+      set(_out_path "${_wrapper_dir}/musl-cc.sh")
+      set(_out_var ASCIICHAT_MUSL_CC_WRAPPER)
+    else()
+      set(_comp_esc "${_cxx_esc}")
+      set(_tail_quoted "${_cxx_tail_quoted}")
+      set(_out_path "${_wrapper_dir}/musl-cxx.sh")
+      set(_out_var ASCIICHAT_MUSL_CXX_WRAPPER)
+    endif()
+
+    set(_script
+        "#!/bin/sh
+set -eu
+is_compile=0
+has_nostdlib=0
+has_linker=0
+for arg in \"\$@\"; do
+  case \"\$arg\" in
+    -c|-E|-S|-M|-MM|--version|-v|-dumpversion|-dumpmachine|-print-*)
+      is_compile=1
+      ;;
+    -nostdlib)
+      has_nostdlib=1
+      ;;
+    -fuse-ld=*|--ld-path=*)
+      has_linker=1
+      ;;
+  esac
+done
+if [ \"\$is_compile\" -eq 1 ]; then
+  exec '${_comp_esc}'${_target_quoted} \"\$@\"
+fi
+if [ \"\$has_nostdlib\" -eq 1 ]; then
+  if [ \"\$has_linker\" -eq 1 ]; then
+    exec '${_comp_esc}'${_target_quoted} \"\$@\"${_tail_quoted}
+  fi
+  exec '${_comp_esc}'${_target_quoted}${_linker_quoted} \"\$@\"${_tail_quoted}
+fi
+exec '${_comp_esc}'${_target_quoted}${_exe_link_quoted} \"\$@\"${_tail_quoted}
+")
+    _asciichat_musl_write_exec_if_changed("${_out_path}" "${_script}")
+    set(${_out_var} "${_out_path}"
+        CACHE FILEPATH "Shared link-aware musl ${_lang} wrapper" FORCE)
+  endforeach()
+endfunction()
+
+# =============================================================================
+# Part 3: Post-project() Configuration
 # =============================================================================
 
 function(configure_musl_post_project)
-  include("${CMAKE_SOURCE_DIR}/cmake/utils/MuslToolchainTarget.cmake")
   if(NOT USE_MUSL)
     return()
   endif()
+  include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../toolchains/MuslFlags.cmake")
+
+  # Re-run linker resolution post-project so ASCIICHAT_LINKER_* cache variables
+  # reflect the final compiler/linker choice.
+  asciichat_musl_select_linker()
+
   if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     execute_process(
       COMMAND "${CMAKE_C_COMPILER}" -print-libgcc-file-name
@@ -71,58 +298,13 @@ function(configure_musl_post_project)
         FATAL_ERROR
           "GCC musl runtime archive was not found: ${MUSL_LIBGCC_PATH}")
     endif()
+    set(MUSL_LIBGCC_PATH "${MUSL_LIBGCC_PATH}"
+        CACHE FILEPATH "GCC libgcc.a runtime archive for musl" FORCE)
   endif()
 
-  # Set musl dependency cache directories for ExternalProject builds
-  # ASCIICHAT_DEPS_CACHE_MUSL is NOT set in CMakeLists.txt because USE_MUSL
-  # isn't defined until Musl.cmake is included (after the cache dir setup)
-  # So we set it here to ensure it's properly configured
-
-  # First validate that ASCIICHAT_DEPS_CACHE_DIR is properly set
-  if(
-    NOT
-    ASCIICHAT_DEPS_CACHE_DIR
-    OR
-    ASCIICHAT_DEPS_CACHE_DIR
-    STREQUAL
-    ""
-    OR
-    ASCIICHAT_DEPS_CACHE_DIR
-    MATCHES
-    "^/[^/]*$")
-    message(
-      FATAL_ERROR
-        "ASCIICHAT_DEPS_CACHE_DIR is invalid for musl builds: '${ASCIICHAT_DEPS_CACHE_DIR}'\n"
-        "This would create directories at root /. Please report this bug.")
-  endif()
-
-  if(NOT ASCIICHAT_DEPS_CACHE_MUSL OR ASCIICHAT_DEPS_CACHE_MUSL STREQUAL "")
-    set(ASCIICHAT_DEPS_CACHE_MUSL "${ASCIICHAT_DEPS_CACHE_DIR}/musl"
-        CACHE PATH "Dependency cache for musl builds" FORCE)
-  endif()
-
-  # Validate musl cache dir
-  if(ASCIICHAT_DEPS_CACHE_MUSL MATCHES "^/[^/]*$"
-     OR ASCIICHAT_DEPS_CACHE_MUSL STREQUAL "/musl")
-    message(
-      FATAL_ERROR
-        "ASCIICHAT_DEPS_CACHE_MUSL is invalid: '${ASCIICHAT_DEPS_CACHE_MUSL}'\n"
-        "ASCIICHAT_DEPS_CACHE_DIR: '${ASCIICHAT_DEPS_CACHE_DIR}'\n"
-        "This would create directories at root /. Please report this bug.")
-  endif()
-
-  set(MUSL_DEPS_DIR_STATIC "${ASCIICHAT_DEPS_CACHE_MUSL}"
-      CACHE PATH "Musl-specific dependencies cache for static builds" FORCE)
-  message(
-    STATUS
-      "${BoldBlue}Musl${ColorReset} dependency cache directory: ${BoldMagenta}${MUSL_DEPS_DIR_STATIC}${ColorReset}"
-  )
-
-  # Use -static-pie flag to build fully static PIE binaries with musl
-  # Combines static linking with Position Independent Executable for security
-  # (ASLR)
-  # Using clang directly with musl for proper static-PIE support.
-  # See: https://github.com/rust-lang/rust/issues/95926
+  # Legacy alias preserved for callers/tests inspecting MUSL_DEPS_DIR_STATIC.
+  set(MUSL_DEPS_DIR_STATIC "${DEPENDENCY_CACHE_BUILD_DIR}"
+      CACHE PATH "Musl dependency build directory" FORCE)
 
   if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
     execute_process(
@@ -143,21 +325,21 @@ function(configure_musl_post_project)
           FILEPATH
           "Clang compiler-rt builtins archive for musl static executables" FORCE
     )
+    if(NOT CMAKE_C_COMPILER_TARGET STREQUAL MUSL_TARGET)
+      message(
+        FATAL_ERROR
+          "The musl compiler toolchain was not loaded. Configure a fresh build tree with cmake --fresh."
+      )
+    endif()
   endif()
 
-  if(CMAKE_C_COMPILER_ID STREQUAL "Clang"
-     AND NOT CMAKE_C_COMPILER_TARGET STREQUAL MUSL_TARGET)
-    message(
-      FATAL_ERROR
-        "The musl compiler toolchain was not loaded. Configure a fresh build tree with cmake --fresh."
-    )
-  endif()
+  # Stage Linux kernel headers once before synthesizing final compile flags.
+  asciichat_musl_stage_kernel_headers()
+
   target_compile_definitions(project-options INTERFACE USE_MUSL)
   target_compile_options(project-options INTERFACE -U_FORTIFY_SOURCE)
 
-  # Compiler target, CRT startup files and search boundaries belong to the
-  # toolchain.
-  # Retention and hardening are policy for our own binaries and libraries.
+  # Retention and hardening policy for static-PIE musl binaries.
   target_link_options(
     project-options
     INTERFACE
@@ -165,18 +347,17 @@ function(configure_musl_post_project)
       "LINKER:--undefined=ascii_chat_comment_string"
       "LINKER:--undefined=ascii_chat_version_string" "LINKER:-z,relro"
       "LINKER:-z,now")
+  if(ASCIICHAT_LINKER_TYPE STREQUAL "WILD" OR CMAKE_LINKER_TYPE STREQUAL "WILD")
+    # wild omits NT_GNU_BUILD_ID by default unless requested explicitly.
+    target_link_options(project-options INTERFACE "LINKER:--build-id=sha1")
+  endif()
 
-  # Detect LLVM runtime libraries location
-  # For musl builds, we need libc++ compiled WITHOUT glibc fortify functions.
-  # Ubuntu's libc++ is compiled with -D_FORTIFY_SOURCE=2, causing runtime
-  # issues.
-  #
-  # Solution: Download pre-built libc++ from Alpine Linux (uses musl natively)
-  set(ALPINE_LIBCXX_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libcxx")
-  set(ALPINE_VERSION "3.21") # Alpine Linux version
+  # Download/reuse musl-native libc++, libc++abi, libunwind from Alpine Linux
+  # (avoids Ubuntu/glibc fortify ABI mismatches).
+  set(ALPINE_LIBCXX_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libcxx")
+  set(ALPINE_VERSION "3.21")
   set(ALPINE_MIRROR "https://dl-cdn.alpinelinux.org/alpine")
 
-  # Map CMake architecture to Alpine package architecture
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
     set(ALPINE_ARCH "x86_64")
   elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
@@ -189,99 +370,51 @@ function(configure_musl_post_project)
         "Unsupported architecture for Alpine libc++: ${CMAKE_SYSTEM_PROCESSOR}")
   endif()
 
-  if(NOT EXISTS "${ALPINE_LIBCXX_DIR}/libc++.a")
+  file(MAKE_DIRECTORY "${ALPINE_LIBCXX_DIR}")
+  file(LOCK "${ALPINE_LIBCXX_DIR}/.populate.lock" GUARD FUNCTION TIMEOUT 1200)
+  if(
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++abi.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libunwind.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
     message(STATUS "Downloading musl-compatible libc++ from Alpine Linux...")
-    file(MAKE_DIRECTORY "${ALPINE_LIBCXX_DIR}")
-
-    # Download libc++ static package from Alpine
-    set(LIBCXX_STATIC_PKG "libc++-static-19.1.4-r1.apk")
-    set(LIBCXX_STATIC_URL
-        "${ALPINE_MIRROR}/v${ALPINE_VERSION}/main/${ALPINE_ARCH}/${LIBCXX_STATIC_PKG}"
-    )
-
-    message(STATUS "  Downloading ${LIBCXX_STATIC_URL}")
-    file(
-      DOWNLOAD "${LIBCXX_STATIC_URL}"
-      "${ALPINE_LIBCXX_DIR}/${LIBCXX_STATIC_PKG}" STATUS DOWNLOAD_STATUS
-      SHOW_PROGRESS)
-
-    list(GET DOWNLOAD_STATUS 0 STATUS_CODE)
-    if(NOT STATUS_CODE EQUAL 0)
-      list(GET DOWNLOAD_STATUS 1 ERROR_MSG)
-      message(FATAL_ERROR "Failed to download Alpine libc++: ${ERROR_MSG}")
-    endif()
-
-    # Download llvm-libunwind-static package from Alpine (required for exception
-    # handling)
-    set(LIBUNWIND_STATIC_PKG "llvm-libunwind-static-19.1.4-r1.apk")
-    set(LIBUNWIND_STATIC_URL
-        "${ALPINE_MIRROR}/v${ALPINE_VERSION}/main/${ALPINE_ARCH}/${LIBUNWIND_STATIC_PKG}"
-    )
-
-    message(STATUS "  Downloading ${LIBUNWIND_STATIC_URL}")
-    file(
-      DOWNLOAD "${LIBUNWIND_STATIC_URL}"
-      "${ALPINE_LIBCXX_DIR}/${LIBUNWIND_STATIC_PKG}" STATUS DOWNLOAD_STATUS
-      SHOW_PROGRESS)
-
-    list(GET DOWNLOAD_STATUS 0 STATUS_CODE)
-    if(NOT STATUS_CODE EQUAL 0)
-      list(GET DOWNLOAD_STATUS 1 ERROR_MSG)
-      message(FATAL_ERROR "Failed to download Alpine libunwind: ${ERROR_MSG}")
-    endif()
-
-    # Download libc++-dev package from Alpine (contains headers for C++
-    # compilation)
-    # This is CRITICAL: C++ code must be compiled with matching headers and
-    # libraries
-    # to avoid ABI mismatches (e.g., pthread_cond_clockwait, __hash_memory)
-    set(LIBCXX_DEV_PKG "libc++-dev-19.1.4-r1.apk")
-    set(LIBCXX_DEV_URL
-        "${ALPINE_MIRROR}/v${ALPINE_VERSION}/main/${ALPINE_ARCH}/${LIBCXX_DEV_PKG}"
-    )
-
-    message(STATUS "  Downloading ${LIBCXX_DEV_URL}")
-    file(DOWNLOAD "${LIBCXX_DEV_URL}" "${ALPINE_LIBCXX_DIR}/${LIBCXX_DEV_PKG}"
-         STATUS DOWNLOAD_STATUS SHOW_PROGRESS)
-
-    list(GET DOWNLOAD_STATUS 0 STATUS_CODE)
-    if(NOT STATUS_CODE EQUAL 0)
-      list(GET DOWNLOAD_STATUS 1 ERROR_MSG)
-      message(FATAL_ERROR "Failed to download Alpine libc++-dev: ${ERROR_MSG}")
-    endif()
-
-    # Extract .apk files (they're tar.gz archives)
-    execute_process(
-      COMMAND ${CMAKE_COMMAND} -E tar xzf "${LIBCXX_STATIC_PKG}"
-      WORKING_DIRECTORY "${ALPINE_LIBCXX_DIR}"
-      RESULT_VARIABLE EXTRACT_RESULT)
-    if(NOT EXTRACT_RESULT EQUAL 0)
-      message(FATAL_ERROR "Failed to extract Alpine libc++ package")
-    endif()
-
-    execute_process(
-      COMMAND ${CMAKE_COMMAND} -E tar xzf "${LIBUNWIND_STATIC_PKG}"
-      WORKING_DIRECTORY "${ALPINE_LIBCXX_DIR}"
-      RESULT_VARIABLE EXTRACT_RESULT)
-    if(NOT EXTRACT_RESULT EQUAL 0)
-      message(FATAL_ERROR "Failed to extract Alpine libunwind package")
-    endif()
-
-    execute_process(
-      COMMAND ${CMAKE_COMMAND} -E tar xzf "${LIBCXX_DEV_PKG}"
-      WORKING_DIRECTORY "${ALPINE_LIBCXX_DIR}"
-      RESULT_VARIABLE EXTRACT_RESULT)
-    if(NOT EXTRACT_RESULT EQUAL 0)
-      message(FATAL_ERROR "Failed to extract Alpine libc++-dev package")
-    endif()
-
+    foreach(_apk IN ITEMS "libc++-static-19.1.4-r1.apk"
+            "llvm-libunwind-static-19.1.4-r1.apk" "libc++-dev-19.1.4-r1.apk")
+      set(_url "${ALPINE_MIRROR}/v${ALPINE_VERSION}/main/${ALPINE_ARCH}/${_apk}"
+      )
+      message(STATUS "  Downloading ${_url}")
+      file(DOWNLOAD "${_url}" "${ALPINE_LIBCXX_DIR}/${_apk}" STATUS _dl_status
+           SHOW_PROGRESS)
+      list(GET _dl_status 0 _dl_code)
+      if(NOT _dl_code EQUAL 0)
+        list(GET _dl_status 1 _dl_err)
+        message(FATAL_ERROR "Failed to download Alpine ${_apk}: ${_dl_err}")
+      endif()
+      execute_process(
+        COMMAND "${CMAKE_COMMAND}" -E tar xzf "${_apk}"
+        WORKING_DIRECTORY "${ALPINE_LIBCXX_DIR}"
+        RESULT_VARIABLE _extract_rc)
+      if(NOT _extract_rc EQUAL 0)
+        message(FATAL_ERROR "Failed to extract Alpine ${_apk}")
+      endif()
+    endforeach()
     message(
       STATUS
         "  Extracted Alpine libc++, libunwind, and headers to ${ALPINE_LIBCXX_DIR}"
     )
   endif()
 
-  # Check if Alpine libs were successfully extracted
   if(EXISTS "${ALPINE_LIBCXX_DIR}/usr/lib/libc++.a"
      AND EXISTS "${ALPINE_LIBCXX_DIR}/usr/lib/libc++abi.a")
     set(LIBCXX_PATH "${ALPINE_LIBCXX_DIR}/usr/lib/libc++.a")
@@ -289,141 +422,18 @@ function(configure_musl_post_project)
     if(EXISTS "${ALPINE_LIBCXX_DIR}/usr/lib/libunwind.a")
       set(LIBUNWIND_PATH "${ALPINE_LIBCXX_DIR}/usr/lib/libunwind.a")
     endif()
-    # Set include path for libc++ headers (from libc++-dev package)
     if(EXISTS "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
       set(ALPINE_LIBCXX_INCLUDE_DIR "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1"
-          CACHE PATH "Alpine libc++ headers")
+          CACHE PATH "Alpine libc++ headers" FORCE)
       message(STATUS "  Alpine libc++ headers: ${ALPINE_LIBCXX_INCLUDE_DIR}")
-      # The toolchain is initialized before the Alpine runtime cache is
-      # staged, so its bootstrap flags may contain the host libc++ path.
-      # Remove it once the target headers are available; mixing the host
-      # and musl libc++ trees breaks libc math-header feature macros.
-      string(REGEX REPLACE "[ ]*-isystem[ ]+/usr/include/c\\+\\+/v1" ""
-             CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-      # The initial toolchain pass may have used the old fallback flag
-      # before the musl headers were staged.  Do not leave that weaker
-      # search mode in the cache: it permits Clang to append host
-      # multiarch C headers after the musl include directory.
-      string(
-        REPLACE "-idirafter ${MUSL_INCLUDE_DIR}"
-        "-nostdlibinc -isystem ${MUSL_INCLUDE_DIR}" CMAKE_CXX_FLAGS
-        "${CMAKE_CXX_FLAGS}")
-      # libc++ uses include_next for the C-library wrappers.  Put its
-      # headers before musl's explicit C headers and disable Clang's
-      # implicit host include search so include_next cannot reach glibc.
-      string(REGEX REPLACE "-nostdlibinc[ ]*-isystem[ ]*${MUSL_INCLUDE_DIR}" ""
-             CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-      string(REGEX REPLACE "-nostdinc\\+\\+" "" CMAKE_CXX_FLAGS
-             "${CMAKE_CXX_FLAGS}")
-      execute_process(
-        COMMAND "${CMAKE_CXX_COMPILER}" -print-resource-dir
-        OUTPUT_VARIABLE
-          _asciichat_clang_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
-      string(REGEX REPLACE "[ ]*-isystem[ ]+[^ ]*/lib/clang/[0-9.]+/include" ""
-             CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-      string(
-        APPEND CMAKE_CXX_FLAGS
-        " -nostdinc -isystem ${ALPINE_LIBCXX_INCLUDE_DIR} -isystem ${_asciichat_clang_resource_dir}/include -isystem ${MUSL_INCLUDE_DIR}"
-      )
-      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}"
-          CACHE STRING "C++ compiler flags" FORCE)
     endif()
     set(LLVM_RUNTIME_SOURCE "Alpine Linux (musl-native)")
-    set(_asciichat_libcxx_found TRUE)
   else()
-    set(_asciichat_libcxx_found FALSE)
+    message(
+      FATAL_ERROR
+        "Alpine musl libc++ archives are missing in ${ALPINE_LIBCXX_DIR}")
   endif()
 
-  # Fallback: Search for system libc++ (may have fortify issues)
-  if(NOT _asciichat_libcxx_found)
-    message(
-      WARNING "Alpine libc++ download failed, falling back to system libraries")
-    # Check multiple possible installation paths in priority order:
-    # 1. Git-compiled LLVM in /usr/local (all three libs together)
-    # 2. System packages in /usr/lib (unversioned)
-    # 3. LLVM-versioned packages in /usr/lib/llvm-*/lib
-    # 4. Debian/Ubuntu multiarch in /usr/lib/x86_64-linux-gnu
-    if(
-      EXISTS
-      "/usr/local/lib/x86_64-unknown-linux-gnu/libc++.a"
-      AND
-      EXISTS
-      "/usr/local/lib/x86_64-unknown-linux-gnu/libc++abi.a"
-      AND
-      EXISTS
-      "/usr/local/lib/x86_64-unknown-linux-gnu/libunwind.a")
-      set(LIBCXX_PATH "/usr/local/lib/x86_64-unknown-linux-gnu/libc++.a")
-      set(LIBCXXABI_PATH "/usr/local/lib/x86_64-unknown-linux-gnu/libc++abi.a")
-      set(LIBUNWIND_PATH "/usr/local/lib/x86_64-unknown-linux-gnu/libunwind.a")
-      set(LLVM_RUNTIME_SOURCE "local LLVM installation")
-    elseif(EXISTS "/usr/lib/libc++.a" AND EXISTS "/usr/lib/libc++abi.a")
-      set(LIBCXX_PATH "/usr/lib/libc++.a")
-      set(LIBCXXABI_PATH "/usr/lib/libc++abi.a")
-      # System libunwind might not exist - not required for basic C++ support
-      if(EXISTS "/usr/lib/libunwind.a")
-        set(LIBUNWIND_PATH "/usr/lib/libunwind.a")
-      else()
-        # Try to find libunwind from packages
-        find_library(LIBUNWIND_PATH NAMES unwind)
-        if(NOT LIBUNWIND_PATH)
-          message(
-            WARNING "libunwind.a not found - exception handling may not work")
-        endif()
-      endif()
-      set(LLVM_RUNTIME_SOURCE "system packages")
-    else()
-      # Try to find versioned LLVM packages (e.g., libc++-21-dev on Ubuntu)
-      # Check /usr/lib/llvm-*/lib for LLVM package installations
-      file(GLOB LLVM_LIB_DIRS "/usr/lib/llvm-*/lib")
-      list(SORT LLVM_LIB_DIRS)
-      list(REVERSE LLVM_LIB_DIRS) # Prefer higher versions
-
-      set(_asciichat_libcxx_found FALSE)
-      foreach(LLVM_DIR ${LLVM_LIB_DIRS})
-        if(EXISTS "${LLVM_DIR}/libc++.a" AND EXISTS "${LLVM_DIR}/libc++abi.a")
-          set(LIBCXX_PATH "${LLVM_DIR}/libc++.a")
-          set(LIBCXXABI_PATH "${LLVM_DIR}/libc++abi.a")
-          if(EXISTS "${LLVM_DIR}/libunwind.a")
-            set(LIBUNWIND_PATH "${LLVM_DIR}/libunwind.a")
-          endif()
-          set(LLVM_RUNTIME_SOURCE "LLVM versioned packages (${LLVM_DIR})")
-          set(_asciichat_libcxx_found TRUE)
-          break()
-        endif()
-      endforeach()
-
-      # If not found in LLVM dirs, try multiarch paths (Debian/Ubuntu)
-      if(NOT _asciichat_libcxx_found)
-        file(GLOB MULTIARCH_LIBCXX "/usr/lib/x86_64-linux-gnu/libc++*.a")
-        file(GLOB MULTIARCH_LIBCXXABI "/usr/lib/x86_64-linux-gnu/libc++abi*.a")
-        list(SORT MULTIARCH_LIBCXX)
-        list(SORT MULTIARCH_LIBCXXABI)
-        list(REVERSE MULTIARCH_LIBCXX) # Prefer higher versions
-        list(REVERSE MULTIARCH_LIBCXXABI)
-
-        if(MULTIARCH_LIBCXX AND MULTIARCH_LIBCXXABI)
-          list(GET MULTIARCH_LIBCXX 0 LIBCXX_PATH)
-          list(GET MULTIARCH_LIBCXXABI 0 LIBCXXABI_PATH)
-          find_library(LIBUNWIND_PATH NAMES unwind)
-          if(NOT LIBUNWIND_PATH)
-            message(
-              WARNING "libunwind.a not found - exception handling may not work")
-          endif()
-          set(LLVM_RUNTIME_SOURCE "multiarch packages (${LIBCXX_PATH})")
-          set(_asciichat_libcxx_found TRUE)
-        endif()
-      endif()
-
-      if(NOT _asciichat_libcxx_found)
-        message(
-          FATAL_ERROR
-            "LLVM runtime libraries not found. Install:\n"
-            "  Ubuntu/Debian: sudo apt-get install libc++-dev libc++abi-dev\n"
-            "  Arch Linux: sudo pacman -S libc++ libc++abi\n"
-            "  Fedora: sudo dnf install libcxx-devel libcxxabi-devel")
-      endif()
-    endif() # if(EXISTS "/usr/local/lib/...)
-  endif() # Alpine fallback
   message(STATUS "Using LLVM runtime libraries (${LLVM_RUNTIME_SOURCE}):")
   message(STATUS "  libc++: ${LIBCXX_PATH}")
   message(STATUS "  libc++abi: ${LIBCXXABI_PATH}")
@@ -431,11 +441,8 @@ function(configure_musl_post_project)
     message(STATUS "  libunwind: ${LIBUNWIND_PATH}")
   endif()
 
-  # Store Alpine libc++ paths for static executable linking
-  # NOTE: Do NOT use link_libraries() here - it applies globally to ALL targets
-  # including shared libraries. Alpine libc++ lacks -fPIC and cannot be used in
-  # shared libraries. Instead, we store paths in cache variables and provide a
-  # helper function to link them to static executables.
+  # Store Alpine libc++ paths for static executable linking via
+  # link_alpine_libcxx().
   set(ALPINE_LIBCXX_STATIC "${LIBCXX_PATH}"
       CACHE FILEPATH "Alpine libc++ for static executables" FORCE)
   set(ALPINE_LIBCXXABI_STATIC "${LIBCXXABI_PATH}"
@@ -446,10 +453,10 @@ function(configure_musl_post_project)
   endif()
 
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set(_alpine_libstdcxx_dir "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libstdcxx")
+    set(_alpine_libstdcxx_dir "${DEPENDENCY_CACHE_SRC_DIR}/libstdcxx")
     set(_alpine_libstdcxx_version "14.2.0-r4")
     set(_alpine_libstdcxx_base
-        "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64")
+        "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/${ALPINE_ARCH}")
     set(_alpine_libstdcxx_apk
         "${_alpine_libstdcxx_dir}/libstdc++-dev-${_alpine_libstdcxx_version}.apk"
     )
@@ -475,7 +482,6 @@ function(configure_musl_post_project)
       execute_process(
         COMMAND "${CMAKE_COMMAND}" -E tar xzf "${_alpine_libstdcxx_apk}"
         WORKING_DIRECTORY "${_alpine_libstdcxx_dir}"
-        RESULT_VARIABLE _alpine_libstdcxx_extract_code
         COMMAND_ERROR_IS_FATAL ANY)
     endif()
     set(MUSL_LIBSTDCPP_PATH "${_alpine_libstdcxx_archive}"
@@ -500,10 +506,39 @@ function(configure_musl_post_project)
     endif()
   endif()
 
-  # Define helper function to link Alpine libc++ to static executables
-  # Usage: link_alpine_libcxx(target_name)
-  # Always uses PRIVATE keyword signature (modern CMake best practice)
-  # Uses LINKER: syntax for proper linker directive handling
+  # Cleanly replace bootstrap toolchain flags with the finalized flags now that
+  # kernel headers and Alpine C++ headers are staged (idempotent across
+  # reconfigures; zero regex surgery).
+  asciichat_musl_compile_flags(_final_c_flags _final_cxx_flags)
+  set(_updated_c_flags "${CMAKE_C_FLAGS}")
+  set(_updated_cxx_flags "${CMAKE_CXX_FLAGS}")
+  if(ASCIICHAT_MUSL_APPLIED_C_FLAGS)
+    string(REPLACE "${ASCIICHAT_MUSL_APPLIED_C_FLAGS}" "" _updated_c_flags
+           "${_updated_c_flags}")
+  endif()
+  if(ASCIICHAT_MUSL_APPLIED_CXX_FLAGS)
+    string(REPLACE "${ASCIICHAT_MUSL_APPLIED_CXX_FLAGS}" "" _updated_cxx_flags
+           "${_updated_cxx_flags}")
+  endif()
+  string(REPLACE "${_final_c_flags}" "" _updated_c_flags "${_updated_c_flags}")
+  string(REPLACE "${_final_cxx_flags}" "" _updated_cxx_flags
+         "${_updated_cxx_flags}")
+  string(APPEND _updated_c_flags " ${_final_c_flags}")
+  string(APPEND _updated_cxx_flags " ${_final_cxx_flags}")
+  string(STRIP "${_updated_c_flags}" _updated_c_flags)
+  string(STRIP "${_updated_cxx_flags}" _updated_cxx_flags)
+  set(ASCIICHAT_MUSL_APPLIED_C_FLAGS "${_final_c_flags}"
+      CACHE INTERNAL "Final musl C flags applied to CMAKE_C_FLAGS" FORCE)
+  set(ASCIICHAT_MUSL_APPLIED_CXX_FLAGS "${_final_cxx_flags}"
+      CACHE INTERNAL "Final musl C++ flags applied to CMAKE_CXX_FLAGS" FORCE)
+  set(CMAKE_C_FLAGS "${_updated_c_flags}" CACHE STRING "C compiler flags" FORCE)
+  set(CMAKE_CXX_FLAGS "${_updated_cxx_flags}"
+      CACHE STRING "C++ compiler flags" FORCE)
+  set(CMAKE_C_FLAGS "${_updated_c_flags}" PARENT_SCOPE)
+  set(CMAKE_CXX_FLAGS "${_updated_cxx_flags}" PARENT_SCOPE)
+
+  # Define helper function to link Alpine libc++/libstdc++ to static
+  # executables.
   function(link_alpine_libcxx TARGET_NAME)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
       target_link_libraries(
@@ -514,21 +549,17 @@ function(configure_musl_post_project)
       return()
     endif()
     if(ALPINE_LIBCXX_STATIC AND ALPINE_LIBCXXABI_STATIC)
-      # Link libc++ and libc++abi using explicit linker directives
-      # The LINKER: prefix ensures CMake processes this as a linker flag
+      # Keep both archives whole on CMake 3.30 as well as newer versions.
       target_link_libraries(
         ${TARGET_NAME}
         PRIVATE
-          "LINKER:--whole-archive" "${ALPINE_LIBCXX_STATIC}"
-          "${ALPINE_LIBCXXABI_STATIC}" "LINKER:--no-whole-archive")
+          "$<LINK_LIBRARY:WHOLE_ARCHIVE,${ALPINE_LIBCXX_STATIC},${ALPINE_LIBCXXABI_STATIC}>"
+      )
       if(ALPINE_LIBUNWIND_STATIC)
         target_link_libraries(
           ${TARGET_NAME}
           PRIVATE "${ALPINE_LIBUNWIND_STATIC}")
       endif()
-      # Alpine's musl-compatible AArch64 libgcc provides the quad
-      # conversion and outlined-atomic helpers required by the static
-      # dependencies without introducing glibc-only runtime symbols.
       if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|ARM64")
         target_link_libraries(${TARGET_NAME} PRIVATE "${MUSL_COMPILER_RT_PATH}")
       endif()
@@ -539,72 +570,42 @@ function(configure_musl_post_project)
   endfunction()
 
   # Search the target runtime after all application and dependency archives.
-  # GCC uses libgcc.a; Clang uses compiler-rt builtins and must never inherit
-  # GCC's runtime archive or the dynamically named gcc_s unwinder.
-  if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
-    set(ASCIICHAT_COMPILER_RT_BUILTINS "${MUSL_COMPILER_RT_PATH}")
-    if(NOT EXISTS "${ASCIICHAT_COMPILER_RT_BUILTINS}")
-      message(
-        FATAL_ERROR
-          "Clang compiler-rt builtins archive was not found under ${_asciichat_clang_resource_dir}/lib/linux"
-      )
-    endif()
-    set(CMAKE_C_STANDARD_LIBRARIES
-        "\"${ASCIICHAT_COMPILER_RT_BUILTINS}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\""
-        PARENT_SCOPE)
-    set(CMAKE_CXX_STANDARD_LIBRARIES
-        "\"${ASCIICHAT_COMPILER_RT_BUILTINS}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\""
-        PARENT_SCOPE)
-    message(
-      STATUS
-        "Using Clang compiler-rt builtins: ${ASCIICHAT_COMPILER_RT_BUILTINS}")
-  else()
-    set(CMAKE_C_STANDARD_LIBRARIES
-        "\"${MUSL_LIBGCC_PATH}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\""
-        PARENT_SCOPE)
-    set(CMAKE_CXX_STANDARD_LIBRARIES
-        "\"${MUSL_LIBGCC_PATH}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\""
-        PARENT_SCOPE)
-  endif()
+  asciichat_musl_link_flags(_final_exe_link _final_shared_link _final_c_std_libs
+                            _final_cxx_std_libs)
+  set(CMAKE_C_STANDARD_LIBRARIES "${_final_c_std_libs}" PARENT_SCOPE)
+  set(CMAKE_CXX_STANDARD_LIBRARIES "${_final_c_std_libs}" PARENT_SCOPE)
+  set(CMAKE_C_STANDARD_LIBRARIES "${_final_c_std_libs}")
+  set(CMAKE_CXX_STANDARD_LIBRARIES "${_final_c_std_libs}")
 
-  # Disable fortify source for our code (musl doesn't support it)
-  # Note: We now use Alpine's musl-native libc++ which doesn't have fortify
-  # calls
-  target_compile_options(project-options INTERFACE -U_FORTIFY_SOURCE)
+  # Generate ONE shared link-aware compiler wrapper pair for all external deps.
+  asciichat_musl_generate_wrappers()
 
-  # Disable precompiled headers
+  # Canonical toolchain cache identity shared by all musl external deps.
+  string(
+    SHA256 _musl_toolchain_id
+    "${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_ID}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_CXX_COMPILER}|${MUSL_TARGET}|${MUSL_INCLUDE_DIR}|${MUSL_LIBDIR}|${KERNEL_HEADERS_DIR}|${ALPINE_LIBCXX_INCLUDE_DIR}|${ASCIICHAT_LINKER_TYPE}|${ASCIICHAT_LINKER_FLAG}|${_final_c_flags}|${_final_cxx_flags}|${_final_exe_link}|${_final_c_std_libs}|${CMAKE_BUILD_TYPE}"
+  )
+  string(SUBSTRING "${_musl_toolchain_id}" 0 16 _musl_toolchain_id)
+  set(ASCIICHAT_MUSL_TOOLCHAIN_ID "${_musl_toolchain_id}"
+      CACHE INTERNAL "Canonical musl toolchain cache key" FORCE)
+
+  # Disable precompiled headers for musl builds.
   set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON
       CACHE BOOL "Disable PCH for musl" FORCE)
 
   message(
     STATUS
-      "${BoldBlue}musl${ColorReset} C library enabled (static linking with ${BoldCyan}clang${ColorReset})"
+      "${BoldBlue}musl${ColorReset} C library enabled (static-PIE with ${BoldCyan}${CMAKE_C_COMPILER_ID}${ColorReset}, linker: ${BoldCyan}${ASCIICHAT_LINKER_NAME}${ColorReset})"
   )
-  message(
-    STATUS
-      "Using Clang compiler-rt for musl: ${BoldMagenta}${MUSL_COMPILER_RT_PATH}${ColorReset}"
-  )
-  message(STATUS "")
-  message(
-    STATUS
-      "NOTE: Static linking enabled - will build static dependencies with musl")
-
-  # Include ExternalProject module for building dependencies
-  include(ExternalProject)
-
-  # Extract real compiler path (skip ccache if present)
-  if(CMAKE_C_COMPILER MATCHES "ccache")
-    # CMAKE_C_COMPILER may include a compiler launcher; extract the real
-    # compiler.
-    string(REGEX REPLACE ".* " "" MUSL_CC "${CMAKE_C_COMPILER}")
-  else()
-    set(MUSL_CC "${CMAKE_C_COMPILER}")
+  if(MUSL_COMPILER_RT_PATH)
+    message(
+      STATUS
+        "Using Clang compiler-rt for musl: ${BoldMagenta}${MUSL_COMPILER_RT_PATH}${ColorReset}"
+    )
+  elseif(MUSL_LIBGCC_PATH)
+    message(
+      STATUS
+        "Using GCC libgcc for musl: ${BoldMagenta}${MUSL_LIBGCC_PATH}${ColorReset}"
+    )
   endif()
-  message(
-    STATUS
-      "Using compiler for ${BoldBlue}musl${ColorReset} dependencies: ${BoldCyan}${MUSL_CC}${ColorReset}"
-  )
-
-  # Musl dependency ordering is provided by the canonical asciichat-* targets.
 endfunction()
-

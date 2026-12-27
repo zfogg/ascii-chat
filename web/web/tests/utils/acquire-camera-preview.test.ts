@@ -1,5 +1,5 @@
+import { reportCameraTrack } from "ascii-chat/capture/cameraRate";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { reportCameraTrack } from "../../../packages/shared/src/capture/cameraRate";
 import { acquireCameraPreview } from "../../src/utils/acquireCameraPreview";
 
 afterEach(() => {

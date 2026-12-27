@@ -6,6 +6,7 @@ import pytest
 Requires the same pyte + pywinpty/pexpect dependencies as terminal_ui.py.
 Run: uv run --frozen python -m pytest tests/python/tests/integration/titles --ascii-chat-binary build/bin/ascii-chat.exe
 """
+from ascii_chat_tests.brand import MOTTO_LOWER
 from ascii_chat_tests.cli import cli_command
 
 import os
@@ -72,7 +73,7 @@ def test_terminal_titles(binary, tmp_path):
             base = "🔠 ascii-chat • mirror" if unicode else ""
             term = terminal("unicode" if unicode else "ascii", mirror(unicode))
             if unicode:
-                first = term.expect_title("🔠 ascii-chat • video chat in your terminal")
+                first = term.expect_title(f"🔠 ascii-chat • {MOTTO_LOWER}")
                 later = term.expect_title(base)
                 assert later - first >= 2.6, "Startup title ended too early"
             else:

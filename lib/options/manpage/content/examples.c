@@ -28,13 +28,13 @@ typedef struct {
 } mode_bit_name_t;
 
 static const mode_bit_name_t mode_bit_names[] = {
-    {(1 << 0), "server"},            // MODE_SERVER
-    {(1 << 1), "client"},            // MODE_CLIENT
-    {(1 << 2), "mirror"},            // MODE_MIRROR
-    {(1 << 3), "discovery-service"}, // MODE_DISCOVERY_SERVICE
+    {(1U << 0U), "server"},            // MODE_SERVER
+    {(1U << 1U), "client"},            // MODE_CLIENT
+    {(1U << 2U), "mirror"},            // MODE_MIRROR
+    {(1U << 3U), "discovery-service"}, // MODE_DISCOVERY_SERVICE
     {OPTION_MODE_MCP_SERVER, "mcp-server"},
-    {(1 << 4), NULL}, // MODE_DISCOVERY (no mode prefix)
-    {0, NULL}         // Terminator
+    {(1U << 4U), NULL}, // MODE_DISCOVERY (no mode prefix)
+    {0, NULL}           // Terminator
 };
 
 /**
@@ -50,7 +50,7 @@ static const mode_bit_name_t mode_bit_names[] = {
 static const char **get_all_mode_names_from_bitmask(uint32_t mode_bitmask,
                                                     size_t *count) {
   // Skip binary-only examples (OPTION_MODE_BINARY = 0x100)
-  if (mode_bitmask & 0x100 && !(mode_bitmask & 0x1F)) {
+  if ((mode_bitmask & 0x100U) && !(mode_bitmask & 0x1FU)) {
     *count = 0;
     return NULL; // Binary-level example, no mode name
   }

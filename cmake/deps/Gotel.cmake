@@ -18,7 +18,7 @@ endif()
 asciichat_cached_source_copy(
   _asciichat_gotel_source "${_asciichat_gotel_repo}/deps/ascii-chat-deps/gotel"
   gotel)
-set(_asciichat_sequel_revision 0a45141f713f9df9cca57c3811bf236ad3f1b2ba)
+set(_asciichat_sequel_revision 27a13152f69de7ac004e1485c85669f88be5160e)
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12
        _asciichat_sequel_revision_short)
 
@@ -128,8 +128,8 @@ if(_asciichat_cached_gotel)
     _gotel_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   add_dependencies(gotel-build sqlite3mc-build utf8proc-build pcre2)
-  if(TARGET openssl-musl)
-    add_dependencies(gotel-build openssl-musl)
+  if(TARGET openssl-build)
+    add_dependencies(gotel-build openssl-build)
   endif()
   add_library(gotel::gotel ALIAS gotel)
   if(BUILD_TESTS)
@@ -266,6 +266,41 @@ if(_asciichat_cached_gotel)
     )
     set(_gotel_nghttp2_build "${_gotel_child_binary}/dependencies/nghttp2/gotel"
     )
+    if(NOT EXISTS "${_gotel_nghttp2_source}/CMakeLists.txt")
+      find_package(Git QUIET)
+      if(GIT_EXECUTABLE)
+        set(_nghttp2_repo "https://github.com/nghttp2/nghttp2.git")
+        set(_nghttp2_tag "43b29f991403b5419dd0bea2840581078ead9bf8")
+        foreach(_attempt 1 2 3 4 5)
+          file(REMOVE_RECURSE "${_gotel_nghttp2_source}")
+          execute_process(
+            COMMAND
+              "${GIT_EXECUTABLE}" clone --no-checkout "${_nghttp2_repo}"
+              "${_gotel_nghttp2_source}"
+            RESULT_VARIABLE _clone_rc)
+          if(_clone_rc EQUAL 0)
+            execute_process(
+              COMMAND
+                "${GIT_EXECUTABLE}" -C "${_gotel_nghttp2_source}" checkout
+                --detach "${_nghttp2_tag}"
+              RESULT_VARIABLE _checkout_rc)
+            if(_checkout_rc EQUAL 0
+               AND EXISTS "${_gotel_nghttp2_source}/CMakeLists.txt")
+              break()
+            endif()
+          endif()
+          file(REMOVE_RECURSE "${_gotel_nghttp2_source}")
+          if(_attempt LESS 5)
+            math(EXPR _delay "1 << ${_attempt}")
+            message(
+              WARNING
+                "nghttp2 clone attempt ${_attempt}/5 failed (rc=${_clone_rc}); retrying in ${_delay}s..."
+            )
+            execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep "${_delay}")
+          endif()
+        endforeach()
+      endif()
+    endif()
     if(EXISTS "${_gotel_nghttp2_source}/CMakeLists.txt")
       dependency_cache_declare(
         gotel_nghttp2 SOURCE_DIR "${_gotel_nghttp2_source}" BINARY_DIR

@@ -1,9 +1,13 @@
 #include "clipboard_windows_fixture.h"
+#define platform_clipboard_read clipboard_fixture_read
+#define platform_clipboard_set_path_formatter                                  \
+  clipboard_fixture_set_path_formatter
 #include <libplatform/clipboard.h>
-#include <shellapi.h>
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>
+// shellapi.h requires the Windows base declarations above.
+#include <shellapi.h>
 
 static bool opened, invalid_access;
 static UINT file_count;

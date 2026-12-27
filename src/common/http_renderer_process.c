@@ -158,9 +158,11 @@ void http_renderer_process(http_renderer_process_request_t *r,
   w.output.data = w.errors.data = w.timer.data = w.process.data = &w;
   uv_stdio_container_t streams[3] = {0};
   streams[0].flags = UV_IGNORE;
-  streams[1].flags = UV_CREATE_PIPE | UV_WRITABLE_PIPE;
+  streams[1].flags = (uv_stdio_flags)((unsigned int)UV_CREATE_PIPE |
+                                      (unsigned int)UV_WRITABLE_PIPE);
   streams[1].data.stream = (uv_stream_t *)&w.output;
-  streams[2].flags = UV_CREATE_PIPE | UV_WRITABLE_PIPE;
+  streams[2].flags = (uv_stdio_flags)((unsigned int)UV_CREATE_PIPE |
+                                      (unsigned int)UV_WRITABLE_PIPE);
   streams[2].data.stream = (uv_stream_t *)&w.errors;
   // Only runtime essentials are inherited; user config, ASCII_CHAT_* and
   // credentials are excluded.

@@ -53,11 +53,11 @@ static void emit_color(outbuf_t *out, ascii_color_t mode, bool background,
                        int value) {
   if (mode == ASCII_COLOR_TRUE) {
     if (background)
-      emit_set_truecolor_bg(out, (uint8_t)(value >> 16), (uint8_t)(value >> 8),
-                            (uint8_t)value);
+      emit_set_truecolor_bg(out, (uint8_t)((uint32_t)value >> 16U),
+                            (uint8_t)((uint32_t)value >> 8U), (uint8_t)value);
     else
-      emit_set_truecolor_fg(out, (uint8_t)(value >> 16), (uint8_t)(value >> 8),
-                            (uint8_t)value);
+      emit_set_truecolor_fg(out, (uint8_t)((uint32_t)value >> 16U),
+                            (uint8_t)((uint32_t)value >> 8U), (uint8_t)value);
   } else if (mode == ASCII_COLOR_256) {
     if (background)
       emit_set_256_color_bg(out, (uint8_t)value);
@@ -74,10 +74,10 @@ static void emit_color(outbuf_t *out, ascii_color_t mode, bool background,
 static size_t glyph_bytes(uint32_t key) {
   uint8_t first;
   memcpy(&first, &key, sizeof(first));
-  return first < 128              ? 1
-         : (first & 0xe0) == 0xc0 ? 2
-         : (first & 0xf0) == 0xe0 ? 3
-                                  : 4;
+  return first < 128                              ? 1
+         : ((unsigned int)first & 0xe0U) == 0xc0U ? 2
+         : ((unsigned int)first & 0xf0U) == 0xe0U ? 3
+                                                  : 4;
 }
 
 void ascii_emit_prepared_row(outbuf_t *out, ascii_color_t mode,

@@ -22,13 +22,9 @@ export default function Navigation() {
   }, [mobileMenuOpen]);
 
   const getDesktopNavLinkClass = (paths: string | string[]): string => {
-    const active = Array.isArray(paths)
-      ? paths.some((p) => isActive(p))
-      : isActive(paths);
+    const active = Array.isArray(paths) ? paths.some((p) => isActive(p)) : isActive(paths);
     return `transition-colors py-1 px-2 rounded ${
-      active
-        ? "text-fuchsia-400 bg-gray-800 font-semibold"
-        : "text-gray-400 hover:text-fuchsia-300"
+      active ? "text-fuchsia-400 bg-gray-800 font-semibold" : "text-gray-400 hover:text-fuchsia-300"
     }`;
   };
 
@@ -36,9 +32,7 @@ export default function Navigation() {
     if (!paths) {
       return "block py-3 px-4 transition-colors rounded text-gray-400 hover:text-fuchsia-300 hover:bg-gray-800/50";
     }
-    const active = Array.isArray(paths)
-      ? paths.some((p) => isActive(p))
-      : isActive(paths);
+    const active = Array.isArray(paths) ? paths.some((p) => isActive(p)) : isActive(paths);
     return `block py-3 px-4 transition-colors rounded ${
       active
         ? "text-fuchsia-400 bg-gray-800 font-semibold"
@@ -51,7 +45,15 @@ export default function Navigation() {
     {
       to: "/docs",
       label: "Docs",
-      paths: ["/docs", "/docs/", "/crypto", "/docs/architecture", "/docs/mcp"],
+      paths: [
+        "/docs",
+        "/docs/",
+        "/crypto",
+        "/docs/architecture",
+        "/docs/network",
+        "/docs/http-server",
+        "/docs/mcp",
+      ],
     },
     { to: "/man1", label: "ascii-chat(1)", paths: "/man1" },
     { to: "/man5", label: "ascii-chat(5)", paths: "/man5" },
@@ -70,20 +72,11 @@ export default function Navigation() {
   return (
     <>
       {/* Mobile menu backdrop */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-40 md:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
+      {mobileMenuOpen && <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />}
       <nav className="border-b border-gray-800 bg-gray-950/50 backdrop-blur-sm fixed top-0 left-0 right-0 z-50 w-full">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center justify-between">
-            <TrackedLink
-              to="/"
-              label="Nav - Logo"
-              className="text-xl sm:text-2xl font-bold"
-            >
+            <TrackedLink to="/" label="Nav - Logo" className="text-xl sm:text-2xl font-bold">
               <span className="text-cyan-400">ascii</span>
               <span className="text-purple-400">-</span>
               <span className="text-teal-400">chat</span>
@@ -126,12 +119,7 @@ export default function Navigation() {
               aria-label="Toggle menu"
               aria-expanded={mobileMenuOpen}
             >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {mobileMenuOpen
                   ? (
                     <path

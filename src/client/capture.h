@@ -170,6 +170,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Initialize capture subsystem
  *
@@ -365,5 +369,9 @@ void *capture_get_media_source(void);
 
 struct session_capture_ctx;
 struct session_capture_ctx *capture_get_context(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup main
+ */
+
+/**
+ * @weakgroup main
+ * @{
+ */
+
 #include "windows_service.h"
 
 #include <ascii-chat/common.h>
@@ -122,3 +132,5 @@ int windows_service_dispatch(int argc, char **argv, int (*run)(int, char **),
   }
   return service_exit_code;
 }
+
+/** @} */

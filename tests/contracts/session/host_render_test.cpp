@@ -15,9 +15,7 @@
 #include <libplatform/filesystem.h>
 #include <sstream>
 
-extern "C" {
 #include "session/protocol.h"
-}
 #include <ascii-chat/common.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/endian.h>

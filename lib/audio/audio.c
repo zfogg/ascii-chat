@@ -1005,7 +1005,7 @@ static PaError audio_open_device(PaStream **stream, PaStreamParameters *input,
       continue;
     bool duplicate = false;
     for (size_t j = 0; j < i; j++)
-      duplicate |= candidates[j] == channels;
+      duplicate = duplicate || candidates[j] == channels;
     if (duplicate)
       continue;
     params->channelCount = channels;
@@ -1454,7 +1454,8 @@ size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data,
     double error = ((double)available - rb->jitter_target_samples) /
                    (AUDIO_SAMPLE_RATE * rb->channels);
     double correction = fmax(-0.001, fmin(0.001, error * 0.02));
-    rb->jitter_drift_phase += correction * (samples / rb->channels);
+    size_t frames = samples / rb->channels;
+    rb->jitter_drift_phase += correction * (double)frames;
     if (rb->jitter_drift_phase >= 1.0) {
       consumed += rb->channels;
       rb->jitter_drift_phase -= 1.0;
@@ -1506,8 +1507,8 @@ size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data,
                               : (size_t)crossfade_remaining;
 
     for (size_t i = 0; i < fade_samples; i++) {
-      float fade_factor = (float)((fade_start + i) / (size_t)rb->channels + 1) /
-                          (float)AUDIO_CROSSFADE_SAMPLES;
+      size_t frame = (fade_start + i) / (size_t)rb->channels;
+      float fade_factor = (float)(frame + 1) / (float)AUDIO_CROSSFADE_SAMPLES;
       data[i] *= fade_factor;
     }
 
@@ -1523,10 +1524,12 @@ size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data,
     size_t max_fade_samples = (size_t)AUDIO_CROSSFADE_SAMPLES * rb->channels;
     size_t fade_samples =
         to_read < max_fade_samples ? to_read : max_fade_samples;
-    for (size_t i = 0; i < fade_samples; ++i)
+    size_t fade_frames = fade_samples / rb->channels;
+    for (size_t i = 0; i < fade_samples; ++i) {
+      size_t remaining_frames = (fade_samples - i - 1) / rb->channels;
       data[to_read - fade_samples + i] *=
-          (float)((fade_samples - i - 1) / rb->channels) /
-          (float)(fade_samples / rb->channels);
+          (float)remaining_frames / (float)fade_frames;
+    }
   }
 
   // Save last sample for potential fade-out

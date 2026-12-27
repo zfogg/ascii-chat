@@ -16,8 +16,8 @@ COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
 ENV RUSTUP_HOME=/opt/raplace-rustup
 ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
-# Existing dependency images may predate the required ICU hostname support.
-RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libfftw3-dev && \
+# Existing dependency images may predate ICU, FFTW, and fast linkers.
+RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libfftw3-dev mold && \
     rm -rf /var/lib/apt/lists/*
 
 # Ensure we have the environment set (inherited from deps image)

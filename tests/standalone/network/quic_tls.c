@@ -2284,7 +2284,7 @@ int main(int argc, char **argv) {
 
   quic_tls_t *server = NULL, *client = NULL, *untrusted = NULL,
              *wrong_alpn = NULL;
-  CHECK(quic_tls_server_create("acip/1", argv[1], argv[2], &server) ==
+  CHECK(quic_tls_server_create("acip/1", argv[1], argv[2], NULL, &server) ==
         ASCIICHAT_OK);
   CHECK(quic_tls_client_create("acip/1", argv[1], &client) == ASCIICHAT_OK);
   CHECK(quic_tls_client_create("acip/1", argv[3], &untrusted) == ASCIICHAT_OK);
@@ -2332,7 +2332,7 @@ int main(int argc, char **argv) {
   quic_network_server_test(argv[1], argv[2], false);
 
   quic_tls_t *invalid = (quic_tls_t *)server;
-  CHECK((quic_tls_server_create("acip/1", argv[1], argv[4], &invalid) ==
+  CHECK((quic_tls_server_create("acip/1", argv[1], argv[4], NULL, &invalid) ==
              ERROR_CRYPTO &&
          !invalid));
   invalid = (quic_tls_t *)server;
@@ -2342,7 +2342,7 @@ int main(int argc, char **argv) {
   CHECK((quic_tls_client_create("", argv[1], &invalid) == ERROR_INVALID_PARAM &&
          !invalid));
   invalid = (quic_tls_t *)server;
-  CHECK((quic_tls_server_create("acip/1", NULL, argv[2], &invalid) ==
+  CHECK((quic_tls_server_create("acip/1", NULL, argv[2], NULL, &invalid) ==
              ERROR_INVALID_PARAM &&
          !invalid));
   invalid = (quic_tls_t *)server;

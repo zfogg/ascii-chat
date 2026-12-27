@@ -438,8 +438,8 @@ asciichat_error_t session_host_receive_packet(session_host_t *host,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid discovery video access unit size");
     const uint8_t *bytes = data;
-    const uint32_t width = ((uint32_t)bytes[1] << 8) | bytes[2],
-                   height = ((uint32_t)bytes[3] << 8) | bytes[4];
+    const uint32_t width = ((uint32_t)bytes[1] << 8U) | (uint32_t)bytes[2],
+                   height = ((uint32_t)bytes[3] << 8U) | (uint32_t)bytes[4];
     const video_codec_t codec = ptype == PACKET_TYPE_IMAGE_FRAME_H264
                                     ? VIDEO_CODEC_H264
                                     : VIDEO_CODEC_H265;
@@ -949,7 +949,7 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
       const char *output = grid->frame;
       size_t output_size = grid->size;
       if (recipient) {
-        if (caps.capabilities & TERM_CAP_MATRIX_RAIN) {
+        if (caps.capabilities & (uint32_t)TERM_CAP_MATRIX_RAIN) {
           if (recipient->rain && (recipient->rain->num_columns != width ||
                                   recipient->rain->num_rows != height)) {
             digital_rain_destroy(recipient->rain);
@@ -984,7 +984,7 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
         acip_render_settings_t rendering = recipient->rendering;
         rendering.caps = caps;
         SAFE_STRNCPY(rendering.palette, palette, sizeof(rendering.palette));
-        uint32_t effects = (caps.capabilities & TERM_CAP_MATRIX_RAIN)
+        uint32_t effects = (caps.capabilities & (uint32_t)TERM_CAP_MATRIX_RAIN)
                                ? FRAME_RENDER_CONTRACT_RAIN
                                : 0;
         if (count > 1)
