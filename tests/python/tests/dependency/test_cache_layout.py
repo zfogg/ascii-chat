@@ -2471,3 +2471,78 @@ int lws_posix_probe(siginfo_t *si, char *buf, size_t len) {
         capture_output=True,
         text=True,
     )
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or not Path("/usr/include/linux/types.h").exists()
+    or not shutil.which("clang"),
+    reason="requires Linux kernel headers and Clang",
+)
+def test_libassuan_musl_passes_isolated_gpgrt_config(tmp_path):
+    """libassuan musl builds must pin GPGRT_CONFIG to the staged libgpg-error prefix, never host /usr/bin/gpgrt-config."""
+    fake_musl_inc = tmp_path / "fake-musl" / "include"
+    fake_musl_lib = tmp_path / "fake-musl" / "lib"
+    fake_musl_inc.mkdir(parents=True)
+    fake_musl_lib.mkdir(parents=True)
+    (fake_musl_inc / "stdlib.h").write_text(
+        "/* synthetic musl header */\n", encoding="utf-8"
+    )
+    (fake_musl_lib / "libc.a").write_bytes(b"!<arch>\n")
+
+    gpg_prefix = tmp_path / "fake-gpg-error"
+    (gpg_prefix / "include").mkdir(parents=True)
+    (gpg_prefix / "lib" / "pkgconfig").mkdir(parents=True)
+    (gpg_prefix / "bin").mkdir(parents=True)
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(libassuan_gpgrt_fixture NONE)
+set(USE_MUSL ON)
+set(CMAKE_BUILD_TYPE Release)
+set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "cache/src").as_posix()}")
+set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "cache/build").as_posix()}")
+set(MUSL_DEPS_DIR_STATIC "{(tmp_path / "cache/build").as_posix()}")
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_C_COMPILER "{shutil.which("clang")}")
+set(CMAKE_CXX_COMPILER "{shutil.which("clang++") or shutil.which("clang")}")
+set(CMAKE_C_COMPILER_ID Clang)
+set(CMAKE_CXX_COMPILER_ID Clang)
+set(MUSL_INCLUDE_DIR "{fake_musl_inc.as_posix()}")
+set(MUSL_LIBDIR "{fake_musl_lib.as_posix()}")
+set(MUSL_TARGET x86_64-linux-musl)
+set(MUSL_COMPILER_RT_PATH /tmp/fake-compiler-rt.a)
+set(ASCIICHAT_LINKER_TYPE LLD)
+set(ASCIICHAT_LINKER_FLAG -fuse-ld=lld)
+set(ASCIICHAT_LINKER_NAME lld)
+add_library(libgpg-error INTERFACE)
+add_custom_target(libgpg-error-build)
+set(LIBGPG_ERROR_PREFIX "{gpg_prefix.as_posix()}")
+set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-build)
+include("{ROOT.as_posix()}/cmake/deps/Libassuan.cmake")
+file(WRITE "${{CMAKE_BINARY_DIR}}/assuan_build_dir.txt" "${{LIBASSUAN_BUILD_DIR}}")
+''',
+        encoding="utf-8",
+    )
+
+    build = tmp_path / "build"
+    subprocess.run(
+        ["cmake", "-G", "Ninja", "-S", str(proj), "-B", str(build)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assuan_build_dir = Path(
+        (build / "assuan_build_dir.txt").read_text(encoding="utf-8").strip()
+    )
+    configure_script = (
+        assuan_build_dir / "stamps" / "libassuan-build-configure-Release.cmake"
+    )
+    assert configure_script.is_file(), f"Missing {configure_script}"
+    text = configure_script.read_text(encoding="utf-8")
+    assert f"GPGRT_CONFIG={gpg_prefix.as_posix()}/bin/gpgrt-config" in text
+    assert f"PKG_CONFIG_LIBDIR={gpg_prefix.as_posix()}/lib/pkgconfig" in text
+    assert "PKG_CONFIG_PATH=" in text
+    assert f"--with-libgpg-error-prefix={gpg_prefix.as_posix()}" in text

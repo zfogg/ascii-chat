@@ -100,7 +100,9 @@ if(
     ARCHIVES
     libgpg-error.a
     READY_FILES
-    include/gpg-error.h)
+    include/gpg-error.h
+    bin/gpgrt-config
+    lib/pkgconfig/gpg-error.pc)
 
   set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-build)
   return()

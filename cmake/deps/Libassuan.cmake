@@ -109,6 +109,8 @@ if(
     "${LIBGPG_ERROR_PREFIX}/lib"
     PKG_CONFIG_DIRS
     "${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
+    EXTRA_ENV
+    "GPGRT_CONFIG=${LIBGPG_ERROR_PREFIX}/bin/gpgrt-config"
     ${_libassuan_depends}
     CACHE_INPUTS
     "${_libassuan_script_id}"
