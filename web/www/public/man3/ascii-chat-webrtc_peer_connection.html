@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>webrtc_peer_connection(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">webrtc_peer_connection - WebRTC peer connection state.</p>
+        <p class="Pp">
+          webrtc_peer_connection - WebRTC data channel for sending/receiving
+          messages.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -75,28 +50,25 @@
             <br />
             Owned UDP mapping. <b>socket_t</b> <b>port_reservation</b>
             <br />
-            Held until ICE starts binding. <b>asciichat_thread_t</b>
-            <b>mapping_thread</b>
+            Held until ICE starts binding. platform_thread_t <b
+            >mapping_thread</b>
             <br />
-            <b>atomic_t</b> <b>mapping_stop</b>
+            atomic_t <b>mapping_stop</b>
             <br />
-            <b>bool</b> <b>mapping_thread_started</b>
+            bool <b>mapping_thread_started</b>
             <br />
             int <b>rtc_id</b>
             <br />
-            libdatachannel peer connection ID <b>webrtc_config_t</b>
-            <b>config</b>
+            libdatachannel peer connection ID <b>webrtc_config_t</b> <b
+            >config</b>
             <br />
-            Configuration with callbacks. <b>atomic_t</b> <b>state</b>
+            Configuration with callbacks. atomic_t <b>state</b>
             <br />
-            Current connection state. <b>atomic_t</b> <b>gathering_state</b>
+            Current connection state. atomic_t <b>gathering_state</b>
             <br />
-            Current ICE gathering state. <b>atomic_t</b>
-            <b>gathering_start_time_ms</b>
+            Current ICE gathering state. atomic_t <b>gathering_start_time_ms</b>
             <br />
-            When gathering started (platform_get_time_ms).
-            <b>webrtc_data_channel_t</b> *
-            <b>dc</b>
+            <b>webrtc_data_channel_t</b> * <b>dc</b>
             <br />
             Primary data channel (if created/received).
             <br />
@@ -108,13 +80,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WebRTC peer connection state.</p>
+        <p class="Pp">WebRTC peer connection state</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Represents a WebRTC peer-to-peer connection using libdatachannel.
           Manages ICE state, connection state, and data channels.
         </p>
         <p class="Pp">
-          Definition at line <b>58</b> of file
+          Definition at line <b>66</b> of file
           <b>lib/network/webrtc/webrtc.c</b>.
         </p>
       </section>
@@ -127,9 +100,8 @@
           <h2 class="Ss">
             <b>webrtc_config_t</b> webrtc_peer_connection::config
           </h2>
-          <p class="Pp">Configuration with callbacks.</p>
           <p class="Pp">
-            Definition at line <b>65</b> of file
+            Definition at line <b>73</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
           <p class="Pp">
@@ -142,25 +114,30 @@
           <h2 class="Ss">
             <b>webrtc_data_channel_t</b>* webrtc_peer_connection::dc
           </h2>
-          <p class="Pp">Primary data channel (if created/received).</p>
           <p class="Pp">
-            Definition at line <b>69</b> of file
+            Definition at line <b>78</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>webrtc_close_peer_connection()</b>,
-            <b>webrtc_create_datachannel()</b>,
-            <b>webrtc_create_peer_connection()</b>, and
-            <b>webrtc_set_remote_description()</b>.
+            <b>webrtc_create_datachannel()</b>, <b
+            >webrtc_create_peer_connection()</b>, and <b
+            >webrtc_set_remote_description()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> webrtc_peer_connection::gathering_start_time_ms
+          <h2
+            class="Ss"
+            id="atomic_t_webrtc_peer_connection::gathering_start_time_ms"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_webrtc_peer_connection::gathering_start_time_ms"
+            >atomic_t webrtc_peer_connection::gathering_start_time_ms</a>
           </h2>
-          <p class="Pp">When gathering started (platform_get_time_ms).</p>
+          <p class="Pp">When gathering started (platform_get_time_ms)</p>
           <p class="Pp">
-            Definition at line <b>68</b> of file
+            Definition at line <b>76</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
           <p class="Pp">
@@ -169,12 +146,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> webrtc_peer_connection::gathering_state
+          <h2 class="Ss" id="atomic_t_webrtc_peer_connection::gathering_state">
+            <a
+              class="permalink"
+              href="#atomic_t_webrtc_peer_connection::gathering_state"
+            >atomic_t webrtc_peer_connection::gathering_state</a>
           </h2>
-          <p class="Pp">Current ICE gathering state.</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file
+            Definition at line <b>75</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
           <p class="Pp">
@@ -187,36 +166,50 @@
           <h2 class="Ss">
             <b>nat_upnp_context_t</b>* webrtc_peer_connection::mapping
           </h2>
-          <p class="Pp">Owned UDP mapping.</p>
           <p class="Pp">
-            Definition at line <b>59</b> of file
+            Definition at line <b>67</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> webrtc_peer_connection::mapping_stop
+          <h2 class="Ss" id="atomic_t_webrtc_peer_connection::mapping_stop">
+            <a
+              class="permalink"
+              href="#atomic_t_webrtc_peer_connection::mapping_stop"
+            >atomic_t webrtc_peer_connection::mapping_stop</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>62</b> of file
+            Definition at line <b>70</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> webrtc_peer_connection::mapping_thread
+          <h2
+            class="Ss"
+            id="platform_thread_t_webrtc_peer_connection::mapping_thread"
+          >
+            <a
+              class="permalink"
+              href="#platform_thread_t_webrtc_peer_connection::mapping_thread"
+            >platform_thread_t webrtc_peer_connection::mapping_thread</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file
+            Definition at line <b>69</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> webrtc_peer_connection::mapping_thread_started
+          <h2
+            class="Ss"
+            id="bool_webrtc_peer_connection::mapping_thread_started"
+          >
+            <a
+              class="permalink"
+              href="#bool_webrtc_peer_connection::mapping_thread_started"
+            >bool webrtc_peer_connection::mapping_thread_started</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>63</b> of file
+            Definition at line <b>71</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
         </section>
@@ -224,9 +217,8 @@
           <h2 class="Ss">
             <b>socket_t</b> webrtc_peer_connection::port_reservation
           </h2>
-          <p class="Pp">Held until ICE starts binding.</p>
           <p class="Pp">
-            Definition at line <b>60</b> of file
+            Definition at line <b>68</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
           <p class="Pp">
@@ -238,26 +230,28 @@
             <a class="permalink" href="#int_webrtc_peer_connection::rtc_id"
             >int webrtc_peer_connection::rtc_id</a>
           </h2>
-          <p class="Pp">libdatachannel peer connection ID</p>
           <p class="Pp">
-            Definition at line <b>64</b> of file
+            Definition at line <b>72</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>webrtc_add_remote_candidate()</b>,
-            <b>webrtc_close_peer_connection()</b>,
-            <b>webrtc_create_datachannel()</b>, <b>webrtc_create_offer()</b>,
-            <b>webrtc_create_peer_connection()</b>, <b>webrtc_get_rtc_id()</b>,
-            <b>webrtc_peer_connection_close()</b>,
+            <b>webrtc_close_peer_connection()</b>, <b
+            >webrtc_create_datachannel()</b>,
+            <b>webrtc_create_offer()</b>, <b
+            >webrtc_create_peer_connection()</b>,
+            <b>webrtc_get_rtc_id()</b>, <b>webrtc_peer_connection_close()</b>,
             <b>webrtc_peer_connection_destroy()</b>, and
             <b>webrtc_set_remote_description()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> webrtc_peer_connection::state</h2>
-          <p class="Pp">Current connection state.</p>
+          <h2 class="Ss" id="atomic_t_webrtc_peer_connection::state">
+            <a class="permalink" href="#atomic_t_webrtc_peer_connection::state"
+            >atomic_t webrtc_peer_connection::state</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>66</b> of file
+            Definition at line <b>74</b> of file
             <b>lib/network/webrtc/webrtc.c</b>.
           </p>
           <p class="Pp">
@@ -276,7 +270,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

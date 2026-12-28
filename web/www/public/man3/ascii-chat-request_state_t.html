@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>request_state_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">request_state_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">request_state_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">request_state_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int32_t <b>stream_id</b>
+            <br />
+            char * <b>method</b>
+            <br />
+            char * <b>path</b>
+            <br />
+            char * <b>body</b>
+            <br />
+            size_t <b>body_length</b>
+            <br />
+            size_t <b>body_capacity</b>
+            <br />
+            <b>http2_header_t</b> <b>headers</b> [64u]
+            <br />
+            char * <b>header_names</b> [64u]
+            <br />
+            char * <b>header_values</b> [64u]
+            <br />
+            size_t <b>header_count</b>
+            <br />
+            bool <b>dispatched</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>21</b> of file <b>http2.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="char*_request_state_t::body">
+            <a class="permalink" href="#char*_request_state_t::body"
+            >char* request_state_t::body</a>
+          </h2>
+          <p class="Pp">Definition at line <b>25</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_request_state_t::body_capacity">
+            <a class="permalink" href="#size_t_request_state_t::body_capacity"
+            >size_t request_state_t::body_capacity</a>
+          </h2>
+          <p class="Pp">Definition at line <b>27</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_request_state_t::body_length">
+            <a class="permalink" href="#size_t_request_state_t::body_length"
+            >size_t request_state_t::body_length</a>
+          </h2>
+          <p class="Pp">Definition at line <b>26</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_request_state_t::dispatched">
+            <a class="permalink" href="#bool_request_state_t::dispatched"
+            >bool request_state_t::dispatched</a>
+          </h2>
+          <p class="Pp">Definition at line <b>32</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_request_state_t::header_count">
+            <a class="permalink" href="#size_t_request_state_t::header_count"
+            >size_t request_state_t::header_count</a>
+          </h2>
+          <p class="Pp">Definition at line <b>31</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char*_request_state_t::header_names_64u_">
+            <a
+              class="permalink"
+              href="#char*_request_state_t::header_names_64u_"
+            >char* request_state_t::header_names[64u]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>29</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char*_request_state_t::header_values_64u_">
+            <a
+              class="permalink"
+              href="#char*_request_state_t::header_values_64u_"
+            >char* request_state_t::header_values[64u]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>30</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http2_header_t</b> request_state_t::headers[64u]
+          </h2>
+          <p class="Pp">Definition at line <b>28</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char*_request_state_t::method">
+            <a class="permalink" href="#char*_request_state_t::method"
+            >char* request_state_t::method</a>
+          </h2>
+          <p class="Pp">Definition at line <b>23</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char*_request_state_t::path">
+            <a class="permalink" href="#char*_request_state_t::path"
+            >char* request_state_t::path</a>
+          </h2>
+          <p class="Pp">Definition at line <b>24</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int32_t_request_state_t::stream_id">
+            <a class="permalink" href="#int32_t_request_state_t::stream_id"
+            >int32_t request_state_t::stream_id</a>
+          </h2>
+          <p class="Pp">Definition at line <b>22</b> of file <b>http2.c</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

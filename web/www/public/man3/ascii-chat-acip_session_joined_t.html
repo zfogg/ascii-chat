@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_session_joined_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_session_joined_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_session_joined_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_session_joined_t - SESSION_JOINED
+          (PACKET_TYPE_ACIP_SESSION_JOINED) - Session join response.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>success</b>
+            <br />
+            0 = failed, 1 = joined <b>uint8_t</b> <b>error_code</b>
+            <br />
+            Error code if success == 0. char <b>error_message</b>
+            [<b>ACIP_ERROR_MESSAGE_SIZE</b>]
+            <br />
+            Human-readable error. <b>uint8_t</b> <b>participant_id</b> [16]
+            <br />
+            if success == 1) <b>uint8_t</b> <b>session_id</b> [16]
+            <br />
+            Session UUID. <b>uint8_t</b> <b>initiator_id</b> [16]
+            <br />
+            settings) <b>uint8_t</b> <b>host_established</b>
+            <br />
+            <b>uint8_t</b> <b>host_id</b> [16]
+            <br />
+            host_established == 1) <b>uint8_t</b> <b>peer_count</b>
+            <br />
+            Number of other participants to negotiate with. <b>uint8_t</b>
+            <b>session_type</b>
+            <br />
+            <b>acds_session_type_t</b>: 0=DIRECT_TCP, 1=WEBRTC char <b
+            >server_address</b>
+            [<b>ACIP_ADDRESS_SIZE</b>]
+            <br />
+            <b>uint16_t</b> <b>server_port</b>
+            <br />
+            Port number for client connection. char <b>turn_username</b>
+            [<b>ACIP_TURN_AUTH_SIZE</b>]
+            <br />
+            char <b>turn_password</b> [<b>ACIP_PASSWORD_SIZE</b>]
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Direction: Discovery Server -&gt; Client</p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Packet_Format_(Variable_Length)">
+            <a class="permalink" href="#Packet_Format_(Variable_Length)"
+            >Packet Format (Variable Length)</a>
+          </h2>
+          <pre>Offset  Size  Field                  Value/Description
+------  ----  -----                  -----------------
+0       1     success                0=failed, 1=joined
+1       1     error_code             Error code if success=0
+2       128   error_message          Human-readable error (null-terminated)
+130     16    participant_id         Client's new UUID (if success=1)
+146     16    session_id             Session UUID
+162     16    initiator_id           Session creator's UUID
+178     1     host_established       0=negotiate, 1=host exists
+179     16    host_id                Host's UUID (if host_established=1)
+195     1     peer_count             Number of peers (if host_established=0)
+196     N*16  peer_ids[]             Variable: peer UUIDs (N*16 bytes)
+(196+N*16)   1 session_type          0=DIRECT_TCP, 1=WEBRTC (if success=1)
+(197+N*16)   64 server_address       Host IP/hostname (if success=1)
+(261+N*16)   2 server_port           Host TCP port (if success=1)
+(263+N*16)   128 turn_username       TURN auth user (if session_type=WEBRTC)
+(391+N*16)   128 turn_password       TURN auth pass (if session_type=WEBRTC)
+------
+Total: 519+ bytes (variable based on peer_count)</pre>
+          <p class="Pp">
+            <b>CRITICAL SECURITY</b>: Server connection information (IP/port) is
+            ONLY revealed after successful authentication (password verification
+            or identity verification). This prevents IP address leakage to
+            unauthenticated clients who only know the session string.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>HOST NEGOTIATION</b>: When host_established == 0, the joiner must
+            negotiate with existing peers to determine who becomes the host.
+            When host_established == 1, the joiner can connect directly to the
+            established host.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>TURN Credentials</b>: RFC 5766 time-limited credentials for NAT
+            traversal. Format: &quot;timestamp:keyed-session-digest&quot; and
+            HMAC-SHA1(secret, username).
+          </p>
+          <p class="Pp">Definition at line <b>485</b> of file <b>acds.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_joined_t::error_code</h2>
+          <p class="Pp">Definition at line <b>487</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>,
+            <b>acds_session_join()</b>, and <b>database_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_session_joined_t::error_message_">
+            <a
+              class="permalink"
+              href="#char_acip_session_joined_t::error_message_"
+            >char acip_session_joined_t::error_message[<b
+              >ACIP_ERROR_MESSAGE_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>488</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>,
+            <b>acds_session_join()</b>, and <b>database_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_joined_t::host_established
+          </h2>
+          <p class="Pp">
+            0 = no host yet (negotiate), 1 = host exists (connect directly)
+          </p>
+          <p class="Pp">Definition at line <b>497</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_joined_t::host_id[16]</h2>
+          <p class="Pp">Host's participant ID (valid if</p>
+          <p class="Pp">Definition at line <b>499</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_joined_t::initiator_id[16]
+          </h2>
+          <p class="Pp">Who created the session (controls</p>
+          <p class="Pp">Definition at line <b>493</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_joined_t::participant_id[16]
+          </h2>
+          <p class="Pp">UUID for this participant (valid</p>
+          <p class="Pp">Definition at line <b>490</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_leave()</b>, and
+            <b>acds_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_joined_t::peer_count</h2>
+          <p class="Pp">Definition at line <b>504</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_session_joined_t::server_address_">
+            <a
+              class="permalink"
+              href="#char_acip_session_joined_t::server_address_"
+            >char acip_session_joined_t::server_address[<b
+              >ACIP_ADDRESS_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">IPv4/IPv6 address or hostname (null-terminated)</p>
+          <p class="Pp">Definition at line <b>510</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>, and
+            <b>acds_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> acip_session_joined_t::server_port</h2>
+          <p class="Pp">Definition at line <b>512</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_session_join()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_joined_t::session_id[16]
+          </h2>
+          <p class="Pp">Definition at line <b>492</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_leave()</b>, and
+            <b>acds_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_joined_t::session_type</h2>
+          <p class="Pp">Definition at line <b>509</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>, and
+            <b>acds_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_joined_t::success</h2>
+          <p class="Pp">Definition at line <b>486</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>,
+            <b>acds_session_join()</b>, <b>acip_send_session_joined()</b>, and
+            <b>database_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_session_joined_t::turn_password_">
+            <a
+              class="permalink"
+              href="#char_acip_session_joined_t::turn_password_"
+            >char acip_session_joined_t::turn_password[<b
+              >ACIP_PASSWORD_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">Base64-encoded HMAC-SHA1(secret, username)</p>
+          <p class="Pp">Definition at line <b>519</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_protocol_receive()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_session_joined_t::turn_username_">
+            <a
+              class="permalink"
+              href="#char_acip_session_joined_t::turn_username_"
+            >char acip_session_joined_t::turn_username[<b
+              >ACIP_TURN_AUTH_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">Format: &quot;{timestamp}:{session digest}&quot;</p>
+          <p class="Pp">Definition at line <b>517</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_protocol_receive()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

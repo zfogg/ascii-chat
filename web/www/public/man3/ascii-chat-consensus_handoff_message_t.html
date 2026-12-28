@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>consensus_handoff_message_t(3)</title>
   </head>
@@ -102,7 +74,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>29</b> of file <b>handoff.h</b>.</p>
+        <p class="Pp">Definition at line <b>45</b> of file <b>handoff.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -114,12 +86,12 @@
             <b>uint8_t</b> consensus_handoff_message_t::capabilities
           </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file <b>handoff.h</b>.
+            Definition at line <b>53</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_handoff_decode()</b>,
-            <b>consensus_handoff_encode()</b>,
-            <b>consensus_handoff_receive()</b>, and
+            <b>consensus_handoff_encode()</b>, <b
+            >consensus_handoff_receive()</b>, and
             <b>consensus_handoff_tick()</b>.
           </p>
         </section>
@@ -128,26 +100,24 @@
             <b>uint32_t</b> consensus_handoff_message_t::generation
           </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>handoff.h</b>.
+            Definition at line <b>49</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>browser_handoff_decode()</b>,
-            <b>consensus_handoff_decode()</b>,
-            <b>consensus_handoff_encode()</b>,
-            <b>consensus_handoff_receive()</b>, and
+            Referenced by <b>consensus_handoff_decode()</b>,
+            <b>consensus_handoff_encode()</b>, <b
+            >consensus_handoff_receive()</b>, and
             <b>consensus_handoff_tick()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> consensus_handoff_message_t::kind</h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>handoff.h</b>.
+            Definition at line <b>46</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>browser_handoff_decode()</b>,
-            <b>consensus_handoff_decode()</b>,
-            <b>consensus_handoff_encode()</b>,
-            <b>consensus_handoff_receive()</b>, and
+            Referenced by <b>consensus_handoff_decode()</b>,
+            <b>consensus_handoff_encode()</b>, <b
+            >consensus_handoff_receive()</b>, and
             <b>consensus_handoff_tick()</b>.
           </p>
         </section>
@@ -156,7 +126,7 @@
             <b>uint8_t</b> consensus_handoff_message_t::nat_tier
           </h2>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>handoff.h</b>.
+            Definition at line <b>54</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_handoff_decode()</b>,
@@ -170,25 +140,24 @@
             consensus_handoff_message_t::participant[<b>SESSION_ID_SIZE</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>handoff.h</b>.
+            Definition at line <b>48</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>browser_handoff_decode()</b>,
-            <b>browser_handoff_encode()</b>, <b>consensus_handoff_decode()</b>,
-            <b>consensus_handoff_encode()</b>,
-            <b>consensus_handoff_receive()</b>, and
+            Referenced by <b>consensus_handoff_decode()</b>,
+            <b>consensus_handoff_encode()</b>, <b
+            >consensus_handoff_receive()</b>, and
             <b>consensus_handoff_tick()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> consensus_handoff_message_t::port</h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>handoff.h</b>.
+            Definition at line <b>55</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_handoff_decode()</b>,
-            <b>consensus_handoff_encode()</b>,
-            <b>consensus_handoff_receive()</b>, and
+            <b>consensus_handoff_encode()</b>, <b
+            >consensus_handoff_receive()</b>, and
             <b>consensus_handoff_tick()</b>.
           </p>
         </section>
@@ -197,7 +166,7 @@
             <b>uint32_t</b> consensus_handoff_message_t::rtt_ms
           </h2>
           <p class="Pp">
-            Definition at line <b>36</b> of file <b>handoff.h</b>.
+            Definition at line <b>52</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_handoff_decode()</b>, and
@@ -209,13 +178,12 @@
             <b>uint32_t</b> consensus_handoff_message_t::sequence
           </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>handoff.h</b>.
+            Definition at line <b>50</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>browser_handoff_decode()</b>,
-            <b>consensus_handoff_decode()</b>,
-            <b>consensus_handoff_encode()</b>,
-            <b>consensus_handoff_receive()</b>, and
+            Referenced by <b>consensus_handoff_decode()</b>,
+            <b>consensus_handoff_encode()</b>, <b
+            >consensus_handoff_receive()</b>, and
             <b>consensus_handoff_tick()</b>.
           </p>
         </section>
@@ -225,13 +193,12 @@
             consensus_handoff_message_t::session[<b>SESSION_ID_SIZE</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>handoff.h</b>.
+            Definition at line <b>47</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>browser_handoff_encode()</b>,
-            <b>consensus_handoff_decode()</b>,
-            <b>consensus_handoff_encode()</b>,
-            <b>consensus_handoff_receive()</b>, and
+            Referenced by <b>consensus_handoff_decode()</b>,
+            <b>consensus_handoff_encode()</b>, <b
+            >consensus_handoff_receive()</b>, and
             <b>consensus_handoff_tick()</b>.
           </p>
         </section>
@@ -240,7 +207,7 @@
             <b>uint32_t</b> consensus_handoff_message_t::upload_kbps
           </h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file <b>handoff.h</b>.
+            Definition at line <b>51</b> of file <b>handoff.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_handoff_decode()</b>, and
@@ -258,7 +225,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

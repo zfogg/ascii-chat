@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>browser_client_packet_result_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">browser_client_packet_result_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">browser_client_packet_result_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">browser_client_packet_result_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/browser/client.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>packet_header_t</b> <b>header</b>
+            <br />
+            bool <b>encrypted</b>
+            <br />
+            bool <b>handshake</b>
+            <br />
+            bool <b>consumed</b>
+            <br />
+            size_t <b>payload_length</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>59</b> of file
+          <b>include/ascii-chat/network/browser/client.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_browser_client_packet_result_t::consumed">
+            <a
+              class="permalink"
+              href="#bool_browser_client_packet_result_t::consumed"
+            >bool browser_client_packet_result_t::consumed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>64</b> of file
+            <b>include/ascii-chat/network/browser/client.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_receive_packet()</b>, and
+            <b>ClientSessionBinding::process()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_browser_client_packet_result_t::encrypted">
+            <a
+              class="permalink"
+              href="#bool_browser_client_packet_result_t::encrypted"
+            >bool browser_client_packet_result_t::encrypted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file
+            <b>include/ascii-chat/network/browser/client.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_receive_packet()</b>, and
+            <b>ClientSessionBinding::process()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_browser_client_packet_result_t::handshake">
+            <a
+              class="permalink"
+              href="#bool_browser_client_packet_result_t::handshake"
+            >bool browser_client_packet_result_t::handshake</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>63</b> of file
+            <b>include/ascii-chat/network/browser/client.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_receive_packet()</b>, and
+            <b>ClientSessionBinding::process()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>packet_header_t</b>
+            browser_client_packet_result_t::header
+          </h2>
+          <p class="Pp">
+            Wire header in network byte order, valid when handshake is false.
+          </p>
+          <p class="Pp">
+            Definition at line <b>61</b> of file
+            <b>include/ascii-chat/network/browser/client.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_receive_packet()</b>, and
+            <b>ClientSessionBinding::process()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="size_t_browser_client_packet_result_t::payload_length"
+          >
+            <a
+              class="permalink"
+              href="#size_t_browser_client_packet_result_t::payload_length"
+            >size_t browser_client_packet_result_t::payload_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>65</b> of file
+            <b>include/ascii-chat/network/browser/client.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_receive_packet()</b>, and
+            <b>ClientSessionBinding::process()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

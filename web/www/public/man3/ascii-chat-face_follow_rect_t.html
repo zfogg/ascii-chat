@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>face_follow_rect_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">face_follow_rect_t</p>
+        <p class="Pp">
+          face_follow_rect_t - When code needs to work with face follow
+          detection, it keeps box, confidence here instead of scattering it
+          across globals. Initialization establishes the handles and sizes;
+          teardown must release any allocation, lock, thread, or callback
+          context recorded in those fields.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -93,8 +72,16 @@
         <p class="Pp">
           Normalized coordinates in the original, unmirrored source.
         </p>
+        <p class="Pp"></p>
         <p class="Pp">
-          Definition at line <b>17</b> of file <b>face_follow.h</b>.
+          For face follow rect, this is the live record that ties
+          <b>x</b><b>, </b><b>y</b><b>, </b><b>w</b><b>, </b><b>h</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>39</b> of file <b>face_follow.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -108,12 +95,11 @@
             >float face_follow_rect_t::h</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>face_follow.h</b>.
+            Definition at line <b>40</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_observe()</b>, <b>face_follow_tick()</b>, and
-            <b>face_web_tick()</b>.
+            <b>face_follow_observe()</b>, and <b>face_follow_tick()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -122,12 +108,11 @@
             >float face_follow_rect_t::w</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>face_follow.h</b>.
+            Definition at line <b>40</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_observe()</b>, <b>face_follow_tick()</b>, and
-            <b>face_web_tick()</b>.
+            <b>face_follow_observe()</b>, and <b>face_follow_tick()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -136,12 +121,11 @@
             >float face_follow_rect_t::x</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>face_follow.h</b>.
+            Definition at line <b>40</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_observe()</b>, <b>face_follow_tick()</b>, and
-            <b>face_web_tick()</b>.
+            <b>face_follow_observe()</b>, and <b>face_follow_tick()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -150,12 +134,11 @@
             >float face_follow_rect_t::y</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>face_follow.h</b>.
+            Definition at line <b>40</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_observe()</b>, <b>face_follow_tick()</b>, and
-            <b>face_web_tick()</b>.
+            <b>face_follow_observe()</b>, and <b>face_follow_tick()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -169,7 +152,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

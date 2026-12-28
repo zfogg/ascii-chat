@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>manpage_resources_t(3)</title>
   </head>
@@ -82,9 +54,9 @@
             <br />
             Content sections file (.1.content). size_t <b>content_len</b>
             <br />
-            Length of content_sections. <b>bool</b> <b>is_embedded</b>
+            Length of content_sections. bool <b>is_embedded</b>
             <br />
-            True if resources from embedded binary. <b>bool</b> <b>allocated</b>
+            True if resources from embedded binary. bool <b>allocated</b>
             <br />
             True if resources were allocated (need freeing).
             <br />
@@ -96,13 +68,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Man page resource container.</p>
+        <p class="Pp">Man page resource container</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Holds loaded man page resources with metadata about their origin and
           lifecycle management.
         </p>
         <p class="Pp">
-          Definition at line <b>22</b> of file <b>resources.h</b>.
+          Definition at line <b>32</b> of file <b>resources.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -111,10 +84,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> manpage_resources_t::allocated</h2>
-          <p class="Pp">True if resources were allocated (need freeing).</p>
+          <h2 class="Ss" id="bool_manpage_resources_t::allocated">
+            <a class="permalink" href="#bool_manpage_resources_t::allocated"
+            >bool manpage_resources_t::allocated</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>resources.h</b>.
+            Definition at line <b>38</b> of file <b>resources.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>manpage_resources_destroy()</b>, and
@@ -126,9 +101,8 @@
             <a class="permalink" href="#size_t_manpage_resources_t::content_len"
             >size_t manpage_resources_t::content_len</a>
           </h2>
-          <p class="Pp">Length of content_sections.</p>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>resources.h</b>.
+            Definition at line <b>36</b> of file <b>resources.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>manpage_resources_destroy()</b>, and
@@ -142,9 +116,8 @@
               href="#const_char*_manpage_resources_t::content_sections"
             >const char* manpage_resources_t::content_sections</a>
           </h2>
-          <p class="Pp">Content sections file (.1.content).</p>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>resources.h</b>.
+            Definition at line <b>35</b> of file <b>resources.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>manpage_resources_destroy()</b>, and
@@ -152,10 +125,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> manpage_resources_t::is_embedded</h2>
-          <p class="Pp">True if resources from embedded binary.</p>
+          <h2 class="Ss" id="bool_manpage_resources_t::is_embedded">
+            <a class="permalink" href="#bool_manpage_resources_t::is_embedded"
+            >bool manpage_resources_t::is_embedded</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>resources.h</b>.
+            Definition at line <b>37</b> of file <b>resources.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>manpage_resources_destroy()</b>, and
@@ -169,14 +144,13 @@
               href="#const_char*_manpage_resources_t::template_content"
             >const char* manpage_resources_t::template_content</a>
           </h2>
-          <p class="Pp">Template file content (.1.in).</p>
           <p class="Pp">
-            Definition at line <b>23</b> of file <b>resources.h</b>.
+            Definition at line <b>33</b> of file <b>resources.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>manpage_resources_destroy()</b>,
-            <b>manpage_resources_is_valid()</b>,
-            <b>manpage_resources_load()</b>, and
+            <b>manpage_resources_is_valid()</b>, <b
+            >manpage_resources_load()</b>, and
             <b>options_config_generate_manpage_merged()</b>.
           </p>
         </section>
@@ -187,9 +161,8 @@
               href="#size_t_manpage_resources_t::template_len"
             >size_t manpage_resources_t::template_len</a>
           </h2>
-          <p class="Pp">Length of template_content.</p>
           <p class="Pp">
-            Definition at line <b>24</b> of file <b>resources.h</b>.
+            Definition at line <b>34</b> of file <b>resources.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>manpage_resources_destroy()</b>,
@@ -208,7 +181,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

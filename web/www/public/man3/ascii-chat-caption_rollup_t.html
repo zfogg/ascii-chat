@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>caption_rollup_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">caption_rollup_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">caption_rollup_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">caption_rollup_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/audio/captions/rollup.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            char <b>rows</b> [2][62 *4+1]
+            <br />
+            int <b>columns</b>
+            <br />
+            int <b>row</b>
+            <br />
+            bool <b>sentence_ended</b>
+            <br />
+            bool <b>has_next</b>
+            <br />
+            bool <b>read_failed</b>
+            <br />
+            <b>uint64_t</b> <b>last_end_ms</b>
+            <br />
+            FILE * <b>words</b>
+            <br />
+            <b>caption_rollup_word_t</b> <b>next</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>22</b> of file <b>rollup.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_caption_rollup_t::columns">
+            <a class="permalink" href="#int_caption_rollup_t::columns"
+            >int caption_rollup_t::columns</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>24</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_caption_rollup_t::has_next">
+            <a class="permalink" href="#bool_caption_rollup_t::has_next"
+            >bool caption_rollup_t::has_next</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>rollup.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_rollup_advance()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> caption_rollup_t::last_end_ms</h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>rollup.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_rollup_advance()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>caption_rollup_word_t</b> caption_rollup_t::next
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>rollup.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_rollup_advance()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_caption_rollup_t::read_failed">
+            <a class="permalink" href="#bool_caption_rollup_t::read_failed"
+            >bool caption_rollup_t::read_failed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_caption_rollup_t::row">
+            <a class="permalink" href="#int_caption_rollup_t::row"
+            >int caption_rollup_t::row</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>25</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_caption_rollup_t::rows_2__62_*4+1_">
+            <a class="permalink" href="#char_caption_rollup_t::rows_2__62_*4+1_"
+            >char caption_rollup_t::rows[2][62 *4+1]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>23</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_caption_rollup_t::sentence_ended">
+            <a class="permalink" href="#bool_caption_rollup_t::sentence_ended"
+            >bool caption_rollup_t::sentence_ended</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>26</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="FILE*_caption_rollup_t::words">
+            <a class="permalink" href="#FILE*_caption_rollup_t::words"
+            >FILE* caption_rollup_t::words</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>30</b> of file <b>rollup.h</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

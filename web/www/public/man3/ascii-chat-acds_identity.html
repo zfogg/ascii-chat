@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_identity(3)</title>
   </head>
@@ -58,26 +30,487 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acds_identity - ACDS Identity</p>
-        <p class="Pp">
-          <br />
-          - &#x1F511; Ed25519 identity key management
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">acds_identity - Acds_identity</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>identity.c</b>
+            <br />
+            Identity key management implementation. file <b>key_set.c</b>
+            <br />
+            file <b>identity.h</b>
+            <br />
+            Identity key management for discovery server. file <b>key_set.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>acds_create_key_set_t</b>
+            <br />
+            The useful part of acds create key set is in <b>request</b><b>,
+            </b><b>count</b><b>: together they describe what is pending, who
+              owns it, and how much data is valid. Keep the object with its
+              parent operation and use the parent cleanup path. request and
+              reserved_string are adjacent to preserve the legacy trailing name.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>acds_identity_generate</b>
+            (<b>uint8_t</b> public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], <b
+            >uint8_t</b>
+            secret_key[<b>ED25519_PRIVATE_KEY_SIZE</b>])
+            <br />
+            Generate new Ed25519 keypair. <b>asciichat_error_t</b>
+            <b>acds_identity_load</b> (const char *path, <b>uint8_t</b>
+            public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], <b>uint8_t</b>
+            secret_key[<b>ED25519_PRIVATE_KEY_SIZE</b>])
+            <br />
+            Load an identity from a file or inline private-key armor.
+            <b>asciichat_error_t</b> <b>acds_identity_validate</b> (const char
+            *<b>source</b>)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_identity_save</b> (const char
+            *path, const
+            <b>uint8_t</b> public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], const
+            <b>uint8_t</b> secret_key[<b>ED25519_PRIVATE_KEY_SIZE</b>])
+            <br />
+            Save identity to file. void <b>acds_identity_fingerprint</b> (const
+            <b>uint8_t</b> public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], char
+            fingerprint[<b>HEX_STRING_SIZE_32</b>])
+            <br />
+            Compute SHA256 fingerprint of public key. <b>asciichat_error_t</b>
+            <b>acds_identity_default_path</b> (char *path_out, size_t path_size)
+            <br />
+            Get default identity file path for current platform. <b
+            >asciichat_error_t</b>
+            <b>acds_create_key_set_collect</b> (<b>acds_create_key_set_t</b>
+            *set, const
+            <b>acip_session_create_t</b> *req, bool require_identity, bool
+            *complete)
+            <br />
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F511; Ed25519 identity key management</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_create_key_set_collect (<b
+            >acds_create_key_set_t</b> * set, const <b>acip_session_create_t</b>
+            * req, bool require_identity, bool * complete)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/key_set.c</b>&gt;<b>Validate order,
+              bounds, deduplication and individual possession proofs. Errors
+              clear the sequence. complete is true only when every key is
+              present.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>16</b> of file <b>key_set.c</b>.
+          </p>
+          <pre>19                                                               {
+20   if (!set || !req || !complete)
+21     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing create sequence parameters&quot;);
+22   *complete = false;
+23   size_t total = req-&gt;total_keys ? req-&gt;total_keys : 1;
+24   if (total &gt; MAX_SESSION_KEYS || req-&gt;key_index &gt;= total ||
+25       req-&gt;key_index != set-&gt;count || (!req-&gt;total_keys &amp;&amp; set-&gt;count) ||
+26       (set-&gt;count &amp;&amp;
+27        (req-&gt;total_keys != set-&gt;request.total_keys ||
+28         req-&gt;capabilities != set-&gt;request.capabilities ||
+29         req-&gt;max_participants != set-&gt;request.max_participants)) ||
+30       req-&gt;reserved_string_len &gt;= ACIP_MAX_SESSION_STRING_LEN ||
+31       !memchr(req-&gt;server_address, '\0', sizeof(req-&gt;server_address)) ||
+32       (req-&gt;has_password &amp;&amp;
+33        !memchr(req-&gt;password_hash, '\0', sizeof(req-&gt;password_hash)))) {
+34     memset(set, 0, sizeof(*set));
+35     return SET_ERRNO(ERROR_INVALID_PARAM,
+36                      &quot;Malformed or out-of-order create sequence&quot;);
+37   }
+38   for (size_t i = 0; i &lt; set-&gt;count; ++i) {
+39     if (memcmp(set-&gt;keys[i], req-&gt;identity_pubkey,
+40                sizeof(req-&gt;identity_pubkey)) == 0) {
+41       memset(set, 0, sizeof(*set));
+42       return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Duplicate Ed25519 identity&quot;);
+43     }
+44   }
+45   // Every member of a restricted set proves possession. Optional single-key
+46   // identity keeps its existing service-wide policy.
+47   if (require_identity || total &gt; 1) {
+48     if (!acds_validate_timestamp(req-&gt;timestamp, 300) ||
+49         acds_verify_session_create(req-&gt;identity_pubkey, req-&gt;timestamp,
+50                                    req-&gt;capabilities, req-&gt;max_participants,
+51                                    req-&gt;signature) != ASCIICHAT_OK) {
+52       memset(set, 0, sizeof(*set));
+53       return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+54                        &quot;Invalid create identity proof&quot;);
+55     }
+56   }
+57   if (!set-&gt;count) {
+58     memcpy(&amp;set-&gt;request, req, sizeof(*req));
+59     if (req-&gt;reserved_string_len)
+60       memcpy(set-&gt;reserved_string, req + 1, (size_t)req-&gt;reserved_string_len);
+61   }
+62   memcpy(set-&gt;keys[set-&gt;count++], req-&gt;identity_pubkey,
+63          sizeof(req-&gt;identity_pubkey));
+64   *complete = set-&gt;count == total;
+65   return ASCIICHAT_OK;
+66 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_validate_timestamp()</b>,
+            <b>acds_verify_session_create()</b>, <b
+            >ACIP_MAX_SESSION_STRING_LEN</b>,
+            <b>ASCIICHAT_OK</b>, <b>acip_session_create_t::capabilities</b>,
+            <b>acds_create_key_set_t::count</b>, <b
+            >ERROR_CRYPTO_VERIFICATION</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >acip_session_create_t::has_password</b>,
+            <b>acip_session_create_t::identity_pubkey</b>,
+            <b>acip_session_create_t::key_index</b>, <b
+            >acds_create_key_set_t::keys</b>,
+            <b>acip_session_create_t::max_participants</b>, <b
+            >MAX_SESSION_KEYS</b>,
+            <b>acip_session_create_t::password_hash</b>,
+            <b>acds_create_key_set_t::request</b>,
+            <b>acds_create_key_set_t::reserved_string</b>,
+            <b>acip_session_create_t::reserved_string_len</b>,
+            <b>acip_session_create_t::server_address</b>, <b>SET_ERRNO</b>,
+            <b>acip_session_create_t::signature</b>,
+            <b>acip_session_create_t::timestamp</b>, and
+            <b>acip_session_create_t::total_keys</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_identity_default_path (char *
+            path_out, size_t path_size)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/identity.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>path_out</i> Output buffer for path (should be at least 256
+            bytes)
+            <br />
+            <i>path_size</i> Size of output buffer
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">Returns:</p>
+          <ul class="Bl-bullet">
+            <li>Unix: ~/.config/ascii-chat/acds_identity</li>
+            <li>Windows: APPDATA%\ascii-chat\acds_identity</li>
+          </ul>
+          <p class="Pp">
+            Definition at line <b>205</b> of file <b>identity.c</b>.
+          </p>
+          <pre>205                                                                                {
+206   if (!path_out || path_size == 0) {
+207     return SET_ERRNO(ERROR_INVALID_PARAM,
+208                      &quot;path_out cannot be NULL and path_size must be &gt; 0&quot;);
+209   }
+210
+211   // Get platform-specific config directory (~/.config/ascii-chat/ or
+212   // %APPDATA%\ascii-chat\)
+213   char *config_dir = get_config_dir();
+214   if (!config_dir) {
+215     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to get config directory&quot;);
+216   }
+217
+218   // Append &quot;acds_identity&quot; to config directory
+219   int written =
+220       safe_snprintf(path_out, path_size, &quot;%sacds_identity&quot;, config_dir);
+221   free(config_dir);
+222
+223   if (written &lt; 0 || (size_t)written &gt;= path_size) {
+224     return SET_ERRNO(ERROR_CONFIG, &quot;Path buffer too small&quot;);
+225   }
+226
+227   return ASCIICHAT_OK;
+228 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>get_config_dir()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_identity_fingerprint_(const_">
+            <a class="permalink" href="#void_acds_identity_fingerprint_(const_"
+            >void acds_identity_fingerprint (const <b>uint8_t</b>
+              public_key[ED25519_PUBLIC_KEY_SIZE], char
+              fingerprint[HEX_STRING_SIZE_32])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/identity.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>public_key</i> 32-byte Ed25519 public key
+            <br />
+            <i>fingerprint</i> Output buffer for 65 bytes (64 hex chars + null
+            terminator)
+          </div>
+          <p class="Pp">
+            Definition at line <b>183</b> of file <b>identity.c</b>.
+          </p>
+          <pre>185                                           {
+186   if (!public_key || !fingerprint) {
+187     log_error(&quot;NULL parameters&quot;);
+188     return;
+189   }
+190
+191   // Compute SHA256 hash of public key
+192   uint8_t hash[crypto_hash_sha256_BYTES];
+193   if (key_fingerprint_digest(public_key, hash) != ASCIICHAT_OK) {
+194     fingerprint[0] = '\0';
+195     return;
+196   }
+197
+198   // Convert to hex string
+199   for (int i = 0; i &lt; 32; i++) {
+200     safe_snprintf(&amp;fingerprint[i * 2], 3, &quot;%02x&quot;, hash[i]);
+201   }
+202   fingerprint[64] = '\0';
+203 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>HEX_STRING_SIZE_32</b>, <b>key_fingerprint_digest()</b>, and
+            <b>log_error</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_identity_generate (<b>uint8_t</b>
+            public_key[ED25519_PUBLIC_KEY_SIZE], <b>uint8_t</b>
+            secret_key[ED25519_PRIVATE_KEY_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/identity.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>public_key</i> Output buffer for 32-byte public key
+            <br />
+            <i>secret_key</i> Output buffer for 64-byte secret key
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>identity.c</b>.
+          </p>
+          <pre>32                                                                      {
+33   if (!public_key || !secret_key) {
+34     return SET_ERRNO(ERROR_INVALID_PARAM,
+35                      &quot;public_key and secret_key cannot be NULL&quot;);
+36   }
+37
+38   // Generate Ed25519 keypair using libsodium
+39   if (crypto_sign_keypair(public_key, secret_key) != 0) {
+40     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to generate Ed25519 keypair&quot;);
+41   }
+42
+43   log_debug(&quot;Generated new Ed25519 identity keypair&quot;);
+44   return ASCIICHAT_OK;
+45 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PRIVATE_KEY_SIZE</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_debug</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_identity_load (const char * path,
+            <b>uint8_t</b> public_key[ED25519_PUBLIC_KEY_SIZE], <b>uint8_t</b>
+            secret_key[ED25519_PRIVATE_KEY_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/identity.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>path</i> File path or inline OpenSSH/OpenPGP private key
+            <br />
+            <i>public_key</i> Output buffer for 32-byte public key
+            <br />
+            <i>secret_key</i> Output buffer for 64-byte secret key
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_CONFIG if file doesn't exist
+          </div>
+          <p class="Pp">
+            Definition at line <b>117</b> of file <b>identity.c</b>.
+          </p>
+          <pre>119                                                                  {
+120   return load_identity(path, public_key, secret_key, false);
+121 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ED25519_PRIVATE_KEY_SIZE</b>, and
+            <b>ED25519_PUBLIC_KEY_SIZE</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_identity_save (const char * path,
+            const <b>uint8_t</b> public_key[ED25519_PUBLIC_KEY_SIZE], const <b
+            >uint8_t</b>
+            secret_key[ED25519_PRIVATE_KEY_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/identity.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>path</i> Path to identity file
+            <br />
+            <i>public_key</i> 32-byte public key
+            <br />
+            <i>secret_key</i> 64-byte secret key
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>133</b> of file <b>identity.c</b>.
+          </p>
+          <pre>135                                                                        {
+136   if (!path || !public_key || !secret_key) {
+137     return SET_ERRNO(ERROR_INVALID_PARAM,
+138                      &quot;path, public_key, and secret_key cannot be NULL&quot;);
+139   }
+140
+141   // Extract directory path and create all parent directories
+142   char dir_path[PLATFORM_MAX_PATH_LENGTH];
+143   SAFE_STRNCPY(dir_path, path, sizeof(dir_path));
+144
+145   // Find last directory separator
+146   char *last_sep = strrchr(dir_path, '/');
+147   if (!last_sep) {
+148     last_sep = strrchr(dir_path, '\\');
+149   }
+150
+151   if (last_sep) {
+152     *last_sep = '\0';
+153
+154     // Create directory recursively (mkdir -p equivalent)
+155     asciichat_error_t result = platform_mkdir_recursive(dir_path, 0700);
+156     if (result != ASCIICHAT_OK) {
+157       return result;
+158     }
+159   }
+160
+161   // Open file for writing (mode 0600 = owner read/write only)
+162   int fd =
+163       platform_open(&quot;identity_file&quot;, path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+164   if (fd &lt; 0) {
+165     return SET_ERRNO_SYS(ERROR_CONFIG, &quot;Failed to create identity file: %s&quot;,
+166                          path);
+167   }
+168
+169   // Write secret key (64 bytes)
+170   ssize_t written = write(fd, secret_key, 64);
+171   close(fd);
+172
+173   if (written != 64) {
+174     return SET_ERRNO(ERROR_CONFIG,
+175                      &quot;Failed to write identity file (wrote %zd/64 bytes): %s&quot;,
+176                      written, path);
+177   }
+178
+179   log_info(&quot;Saved identity to %s&quot;, path);
+180   return ASCIICHAT_OK;
+181 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PRIVATE_KEY_SIZE</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_info</b>,
+            <b>platform_mkdir_recursive()</b>, <b>platform_open()</b>,
+            <b>SAFE_STRNCPY</b>, <b>SET_ERRNO</b>, and <b>SET_ERRNO_SYS</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_identity_validate (const char *
+            source)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/identity.c</b>&gt;<b>Validate a
+              discovery identity without prompting for a passphrase.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>123</b> of file <b>identity.c</b>.
+          </p>
+          <pre>123                                                              {
+124   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+125   uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE];
+126   asciichat_error_t result =
+127       load_identity(source, public_key, secret_key, true);
+128   sodium_memzero(secret_key, sizeof(secret_key));
+129   return result;
+130 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ED25519_PRIVATE_KEY_SIZE</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, and <b>source</b>.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -88,7 +521,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

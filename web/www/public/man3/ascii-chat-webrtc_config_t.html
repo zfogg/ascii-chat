@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>webrtc_config_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">webrtc_config_t - WebRTC configuration.</p>
+        <p class="Pp">
+          webrtc_config_t - ICE, signaling, DataChannel, and callback settings
+          for a WebRTC peer.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -76,8 +51,8 @@
           <p class="Pp">
             const char * <b>bind_address</b>
             <br />
-            Optional local interface address for ICE sockets.
-            <b>stun_server_t</b> *
+            Optional local interface address for ICE sockets. <b
+            >stun_server_t</b> *
             <b>stun_servers</b>
             <br />
             Array of STUN servers. size_t <b>stun_count</b>
@@ -86,39 +61,36 @@
             <br />
             Array of TURN servers. size_t <b>turn_count</b>
             <br />
-            Number of TURN servers. <b>bool</b> <b>relay_only</b>
+            Number of TURN servers. bool <b>relay_only</b>
             <br />
-            Restrict ICE to TURN relay candidates. const char *
-            <b>turn_username</b>
+            Restrict ICE to TURN relay candidates. const char * <b
+            >turn_username</b>
             <br />
-            Optional credential override, including full ACDS usernames. const
-            char *
-            <b>turn_credential</b>
+            const char * <b>turn_credential</b>
             <br />
             Optional credential override. <b>webrtc_state_callback_t</b>
             <b>on_state_change</b>
             <br />
-            <b>webrtc_gathering_state_callback_t</b>
-            <b>on_gathering_state_change</b>
+            <b>webrtc_gathering_state_callback_t</b> <b
+            >on_gathering_state_change</b>
             <br />
-            <b>webrtc_local_description_callback_t</b>
-            <b>on_local_description</b>
+            <b>webrtc_local_description_callback_t</b> <b
+            >on_local_description</b>
             <br />
             <b>webrtc_local_candidate_callback_t</b> <b>on_local_candidate</b>
             <br />
             <b>webrtc_datachannel_open_callback_t</b> <b>on_datachannel_open</b>
             <br />
-            <b>webrtc_datachannel_message_callback_t</b>
-            <b>on_datachannel_message</b>
+            <b>webrtc_datachannel_message_callback_t</b> <b
+            >on_datachannel_message</b>
             <br />
-            <b>webrtc_datachannel_error_callback_t</b>
-            <b>on_datachannel_error</b>
+            <b>webrtc_datachannel_error_callback_t</b> <b
+            >on_datachannel_error</b>
             <br />
             void * <b>user_data</b>
             <br />
-            Passed to all callbacks. <b>bool</b> <b>port_forwarding</b>
+            Passed to all callbacks. bool <b>port_forwarding</b>
             <br />
-            Opt-in UDP mapping before ICE gathering (native peers only).
             <br />
           </p>
         </section>
@@ -128,9 +100,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WebRTC configuration.</p>
         <p class="Pp">
-          Definition at line <b>128</b> of file
+          The configuration supplies optional STUN/TURN servers and credentials,
+          relay-only and port-forwarding policy, and callbacks for ICE, SDP,
+          state, and DataChannel events. Server lists and <b>user_data</b><b>
+            are borrowed by the peer while it is alive.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>149</b> of file
           <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
         </p>
       </section>
@@ -146,9 +123,8 @@
               href="#const_char*_webrtc_config_t::bind_address"
             >const char* webrtc_config_t::bind_address</a>
           </h2>
-          <p class="Pp">Optional local interface address for ICE sockets.</p>
           <p class="Pp">
-            Definition at line <b>129</b> of file
+            Definition at line <b>151</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -161,7 +137,7 @@
             webrtc_config_t::on_datachannel_error
           </h2>
           <p class="Pp">
-            Definition at line <b>145</b> of file
+            Definition at line <b>168</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
         </section>
@@ -171,7 +147,7 @@
             webrtc_config_t::on_datachannel_message
           </h2>
           <p class="Pp">
-            Definition at line <b>144</b> of file
+            Definition at line <b>167</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">Referenced by <b>webrtc_create_datachannel()</b>.</p>
@@ -182,7 +158,7 @@
             webrtc_config_t::on_datachannel_open
           </h2>
           <p class="Pp">
-            Definition at line <b>143</b> of file
+            Definition at line <b>166</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
         </section>
@@ -192,7 +168,7 @@
             webrtc_config_t::on_gathering_state_change
           </h2>
           <p class="Pp">
-            Definition at line <b>140</b> of file
+            Definition at line <b>163</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
         </section>
@@ -202,7 +178,7 @@
             webrtc_config_t::on_local_candidate
           </h2>
           <p class="Pp">
-            Definition at line <b>142</b> of file
+            Definition at line <b>165</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
         </section>
@@ -212,34 +188,40 @@
             webrtc_config_t::on_local_description
           </h2>
           <p class="Pp">
-            Definition at line <b>141</b> of file
+            Definition at line <b>164</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>webrtc_state_callback_t</b> webrtc_config_t::on_state_change
+            <b>webrtc_state_callback_t</b>
+            webrtc_config_t::on_state_change
           </h2>
           <p class="Pp">
-            Definition at line <b>139</b> of file
+            Definition at line <b>162</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> webrtc_config_t::port_forwarding</h2>
+          <h2 class="Ss" id="bool_webrtc_config_t::port_forwarding">
+            <a class="permalink" href="#bool_webrtc_config_t::port_forwarding"
+            >bool webrtc_config_t::port_forwarding</a>
+          </h2>
           <p class="Pp">
-            Opt-in UDP mapping before ICE gathering (native peers only).
+            Opt-in UDP mapping before ICE gathering (native peers only)
           </p>
           <p class="Pp">
-            Definition at line <b>148</b> of file
+            Definition at line <b>171</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> webrtc_config_t::relay_only</h2>
-          <p class="Pp">Restrict ICE to TURN relay candidates.</p>
+          <h2 class="Ss" id="bool_webrtc_config_t::relay_only">
+            <a class="permalink" href="#bool_webrtc_config_t::relay_only"
+            >bool webrtc_config_t::relay_only</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>134</b> of file
+            Definition at line <b>156</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -251,9 +233,8 @@
             <a class="permalink" href="#size_t_webrtc_config_t::stun_count"
             >size_t webrtc_config_t::stun_count</a>
           </h2>
-          <p class="Pp">Number of STUN servers.</p>
           <p class="Pp">
-            Definition at line <b>131</b> of file
+            Definition at line <b>153</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -264,9 +245,8 @@
           <h2 class="Ss">
             <b>stun_server_t</b>* webrtc_config_t::stun_servers
           </h2>
-          <p class="Pp">Array of STUN servers.</p>
           <p class="Pp">
-            Definition at line <b>130</b> of file
+            Definition at line <b>152</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -278,9 +258,8 @@
             <a class="permalink" href="#size_t_webrtc_config_t::turn_count"
             >size_t webrtc_config_t::turn_count</a>
           </h2>
-          <p class="Pp">Number of TURN servers.</p>
           <p class="Pp">
-            Definition at line <b>133</b> of file
+            Definition at line <b>155</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -294,9 +273,8 @@
               href="#const_char*_webrtc_config_t::turn_credential"
             >const char* webrtc_config_t::turn_credential</a>
           </h2>
-          <p class="Pp">Optional credential override.</p>
           <p class="Pp">
-            Definition at line <b>136</b> of file
+            Definition at line <b>159</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -307,9 +285,8 @@
           <h2 class="Ss">
             <b>turn_server_t</b>* webrtc_config_t::turn_servers
           </h2>
-          <p class="Pp">Array of TURN servers.</p>
           <p class="Pp">
-            Definition at line <b>132</b> of file
+            Definition at line <b>154</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -324,10 +301,10 @@
             >const char* webrtc_config_t::turn_username</a>
           </h2>
           <p class="Pp">
-            Optional credential override, including full ACDS usernames.
+            Optional credential override, including full ACDS usernames
           </p>
           <p class="Pp">
-            Definition at line <b>135</b> of file
+            Definition at line <b>157</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">
@@ -339,9 +316,8 @@
             <a class="permalink" href="#void*_webrtc_config_t::user_data"
             >void* webrtc_config_t::user_data</a>
           </h2>
-          <p class="Pp">Passed to all callbacks.</p>
           <p class="Pp">
-            Definition at line <b>147</b> of file
+            Definition at line <b>170</b> of file
             <b>include/ascii-chat/network/webrtc/webrtc.h</b>.
           </p>
           <p class="Pp">Referenced by <b>webrtc_get_user_data()</b>.</p>
@@ -357,7 +333,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

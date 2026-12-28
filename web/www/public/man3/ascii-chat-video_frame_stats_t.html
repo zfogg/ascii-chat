@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>video_frame_stats_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">video_frame_stats_t - Frame statistics structure.</p>
+        <p class="Pp">
+          video_frame_stats_t - Counters and timing measurements used to monitor
+          frame delivery and quality.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -76,14 +51,14 @@
           <p class="Pp">
             <b>uint64_t</b> <b>total_frames</b>
             <br />
-            Total frames received since creation. <b>uint64_t</b>
-            <b>dropped_frames</b>
+            Total frames received since creation. <b>uint64_t</b> <b
+            >dropped_frames</b>
             <br />
-            Total frames dropped (due to buffer full or errors). float
-            <b>drop_rate</b>
+            Total frames dropped (due to buffer full or errors). float <b
+            >drop_rate</b>
             <br />
-            Frame drop rate (dropped_frames / total_frames, 0.0-1.0).
-            <b>uint64_t</b>
+            Frame drop rate (dropped_frames / total_frames, 0.0-1.0). <b
+            >uint64_t</b>
             <b>avg_decode_time_ns</b>
             <br />
             Average frame decode time in nanoseconds. <b>uint64_t</b>
@@ -99,14 +74,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Frame statistics structure.</p>
         <p class="Pp">
           Contains aggregated statistics for video frame quality monitoring.
           Used for adaptive streaming quality control based on performance
           metrics.
         </p>
         <p class="Pp">
-          Definition at line <b>235</b> of file <b>video_frame.h</b>.
+          Definition at line <b>257</b> of file <b>video_frame.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -118,9 +92,8 @@
           <h2 class="Ss">
             <b>uint64_t</b> video_frame_stats_t::avg_decode_time_ns
           </h2>
-          <p class="Pp">Average frame decode time in nanoseconds.</p>
           <p class="Pp">
-            Definition at line <b>243</b> of file <b>video_frame.h</b>.
+            Definition at line <b>265</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">Referenced by <b>video_frame_get_stats()</b>.</p>
         </section>
@@ -128,9 +101,8 @@
           <h2 class="Ss">
             <b>uint64_t</b> video_frame_stats_t::avg_render_time_ns
           </h2>
-          <p class="Pp">Average frame render time in nanoseconds.</p>
           <p class="Pp">
-            Definition at line <b>245</b> of file <b>video_frame.h</b>.
+            Definition at line <b>267</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">Referenced by <b>video_frame_get_stats()</b>.</p>
         </section>
@@ -140,10 +112,7 @@
             >float video_frame_stats_t::drop_rate</a>
           </h2>
           <p class="Pp">
-            Frame drop rate (dropped_frames / total_frames, 0.0-1.0).
-          </p>
-          <p class="Pp">
-            Definition at line <b>241</b> of file <b>video_frame.h</b>.
+            Definition at line <b>263</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">Referenced by <b>video_frame_get_stats()</b>.</p>
         </section>
@@ -151,17 +120,15 @@
           <h2 class="Ss">
             <b>uint64_t</b> video_frame_stats_t::dropped_frames
           </h2>
-          <p class="Pp">Total frames dropped (due to buffer full or errors).</p>
           <p class="Pp">
-            Definition at line <b>239</b> of file <b>video_frame.h</b>.
+            Definition at line <b>261</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">Referenced by <b>video_frame_get_stats()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> video_frame_stats_t::total_frames</h2>
-          <p class="Pp">Total frames received since creation.</p>
           <p class="Pp">
-            Definition at line <b>237</b> of file <b>video_frame.h</b>.
+            Definition at line <b>259</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">Referenced by <b>video_frame_get_stats()</b>.</p>
           <p class="Pp"></p>
@@ -176,7 +143,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

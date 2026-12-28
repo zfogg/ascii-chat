@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_protocol_media_t(3)</title>
   </head>
@@ -71,22 +43,22 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b>(*) <b>on_frame</b> (const
+            <b>asciichat_error_t</b>(* <b>on_frame</b> )(const
             <b>ascii_frame_packet_t</b> *header, const char *text, void *<b
             >context</b>)
             <br />
-            <b>asciichat_error_t</b>(*) <b>on_samples</b> (const float *samples,
+            <b>asciichat_error_t</b>(* <b>on_samples</b> )(const float *samples,
             size_t count, void *<b>context</b>)
             <br />
-            <b>asciichat_error_t</b>(*) <b>decode_opus</b> (const void *data,
+            <b>asciichat_error_t</b>(* <b>decode_opus</b> )(const void *data,
             size_t length, float *samples, size_t capacity, size_t *decoded,
             void *<b>context</b>)
             <br />
-            void(*) <b>on_audio_packet</b> (size_t length, void *<b>context</b>)
+            void(* <b>on_audio_packet</b> )(size_t length, void *<b>context</b>)
             <br />
             void * <b>context</b>
             <br />
-            <b>bool</b> <b>terminal_output</b>
+            bool <b>terminal_output</b>
             <br />
             <b>buffer_workspace_t</b> * <b>frame_workspace</b>
             <br />
@@ -100,7 +72,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>10</b> of file
+          Definition at line <b>26</b> of file
           <b>src/common/session/protocol.h</b>.
         </p>
       </section>
@@ -115,20 +87,19 @@
             >void* session_protocol_media_t::context</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file
+            Definition at line <b>35</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*)
-            session_protocol_media_t::decode_opus(const void *data, size_t
-            length, float *samples, size_t capacity, size_t *decoded, void *<b
-            >context</b>)
+            <b>asciichat_error_t</b>(* session_protocol_media_t::decode_opus)
+            (const void *data, size_t length, float *samples, size_t capacity,
+            size_t *decoded, void *<b>context</b>)
           </h2>
           <p class="Pp">
-            Definition at line <b>13</b> of file
+            Definition at line <b>31</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
@@ -137,55 +108,57 @@
             <b>buffer_workspace_t</b>* session_protocol_media_t::frame_workspace
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file
+            Definition at line <b>38</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="void(*)_session_protocol_media_t::on_audio_packet(size_t_length,_void_*"
+            id="void(*_session_protocol_media_t::on_audio_packet)_(size_t_length,_void_*"
           >
             <a
               class="permalink"
-              href="#void(*)_session_protocol_media_t::on_audio_packet(size_t_length,_void_*"
-            >void(*) session_protocol_media_t::on_audio_packet(size_t length,
+              href="#void(*_session_protocol_media_t::on_audio_packet)_(size_t_length,_void_*"
+            >void(* session_protocol_media_t::on_audio_packet) (size_t length,
               void *<b>context</b>)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file
+            Definition at line <b>34</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) session_protocol_media_t::on_frame(const
-            <b>ascii_frame_packet_t</b> *header, const char *text, void *<b
-            >context</b>)
+            <b>asciichat_error_t</b>(* session_protocol_media_t::on_frame)
+            (const <b>ascii_frame_packet_t</b> *header, const char *text, void
+            *<b>context</b>)
           </h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file
+            Definition at line <b>27</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*)
-            session_protocol_media_t::on_samples(const float *samples, size_t
-            count, void *<b>context</b>)
+            <b>asciichat_error_t</b>(* session_protocol_media_t::on_samples)
+            (const float *samples, size_t count, void *<b>context</b>)
           </h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file
+            Definition at line <b>29</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_protocol_media_t::terminal_output
+          <h2 class="Ss" id="bool_session_protocol_media_t::terminal_output">
+            <a
+              class="permalink"
+              href="#bool_session_protocol_media_t::terminal_output"
+            >bool session_protocol_media_t::terminal_output</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file
+            Definition at line <b>36</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp"></p>
@@ -200,7 +173,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

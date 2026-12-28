@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_query::LLDBController(3)</title>
   </head>
@@ -79,8 +51,8 @@
             <br />
             <b>LLDBController</b> (const LLDBController &amp;)=delete
             <br />
-            <b>LLDBController</b> &amp; <b>operator=</b> (const
-            <b>LLDBController</b>
+            <b>LLDBController</b> &amp; <b>operator=</b> (const <b
+            >LLDBController</b>
             &amp;)=delete
             <br />
             <b>LLDBController</b> (LLDBController &amp;&amp;)=delete
@@ -88,44 +60,41 @@
             <b>LLDBController</b> &amp; <b>operator=</b> (<b>LLDBController</b>
             &amp;&amp;)=delete
             <br />
-            <b>bool</b> <b>initialize</b> ()
+            bool <b>initialize</b> ()
             <br />
-            Initialize LLDB. Must be called before any other methods. void
-            <b>shutdown</b>
+            Initialize LLDB. Must be called before any other methods. void <b
+            >shutdown</b>
             ()
             <br />
-            Shutdown LLDB and release resources. <b>bool</b>
-            <b>attach</b> (pid_t pid)
+            Shutdown LLDB and release resources. bool <b>attach</b> (pid_t pid)
             <br />
-            Attach to a process by PID. <b>bool</b> <b>attachByName</b> (const
-            std::string &amp;process_name, <b>bool</b> wait_for=<b>false</b>)
+            Attach to a process by PID. bool <b>attachByName</b> (const
+            std::string &amp;process_name, bool wait_for=false)
             <br />
             Attach to a process by name. void <b>detach</b> ()
             <br />
-            Detach from the current process. <b>bool</b> <b>isAttached</b> ()
-            const
+            Detach from the current process. bool <b>isAttached</b> () const
             <br />
             Check if attached to a process. pid_t <b>targetPid</b> () const
             <br />
-            Get the PID of the attached process. std::string
-            <b>targetName</b> () const
+            Get the PID of the attached process. std::string <b>targetName</b>
+            () const
             <br />
-            Get the name of the attached process. <b>bool</b> <b>stop</b> ()
+            Get the name of the attached process. bool <b>stop</b> ()
             <br />
-            Stop the target process. <b>bool</b> <b>resume</b> ()
+            Stop the target process. bool <b>resume</b> ()
             <br />
-            Resume the target process. <b>bool</b> <b>stepInto</b> ()
+            Resume the target process. bool <b>stepInto</b> ()
             <br />
-            Single step the current thread (step into). <b>bool</b>
-            <b>stepOver</b> ()
+            Single step the current thread (step into). bool <b>stepOver</b> ()
             <br />
-            Step over the current line. <b>bool</b> <b>stepOut</b> ()
+            Step over the current line. bool <b>stepOut</b> ()
             <br />
-            Step out of the current function. <b>ProcessState</b>
-            <b>state</b> () const
+            Step out of the current function. <b>ProcessState</b> <b>state</b>
+            () const
             <br />
-            Get the current process state. const std::string &amp;
-            <b>lastError</b> () const
+            Get the current process state. const std::string &amp; <b
+            >lastError</b> () const
             <br />
             Get the last error message. std::vector&lt; <b>ThreadInfo</b> &gt;
             <b>getThreads</b> () const
@@ -133,35 +102,35 @@
             Get list of all threads. std::optional&lt; <b>ThreadInfo</b> &gt;
             <b>getSelectedThread</b> () const
             <br />
-            Get the currently selected thread. <b>bool</b>
-            <b>selectThread</b> (<b>uint64_t</b>
+            Get the currently selected thread. bool <b>selectThread</b> (<b
+            >uint64_t</b>
             thread_id)
             <br />
-            Select a thread by ID. std::vector&lt; <b>FrameInfo</b> &gt;
-            <b>getFrames</b> (<b>uint32_t</b>
-            max_frames=0) const
+            Select a thread by ID. std::vector&lt; <b>FrameInfo</b> &gt; <b
+            >getFrames</b>
+            (<b>uint32_t</b> max_frames=0) const
             <br />
-            Get stack frames for the selected thread. std::optional&lt;
-            <b>FrameInfo</b> &gt; <b>getFrame</b> (<b>uint32_t</b> frame_index)
-            const
+            Get stack frames for the selected thread. std::optional&lt; <b
+            >FrameInfo</b>
+            &gt; <b>getFrame</b> (<b>uint32_t</b> frame_index) const
             <br />
-            Get a specific frame by index. std::optional&lt;
-            <b>VariableInfo</b> &gt; <b>readVariable</b> (const std::string
-            &amp;name, <b>uint32_t</b> frame_index=0,
-            <b>uint32_t</b> expand_depth=0) const
+            Get a specific frame by index. std::optional&lt; <b>VariableInfo</b>
+            &gt;
+            <b>readVariable</b> (const std::string &amp;name, <b>uint32_t</b>
+            frame_index=0, <b>uint32_t</b> expand_depth=0) const
             <br />
-            Read a variable from the current frame. std::vector&lt;
-            <b>VariableInfo</b> &gt; <b>listVariables</b> (<b>uint32_t</b>
-            frame_index=0, <b>bool</b> include_args=<b>true</b>,
-            <b>bool</b> include_locals=<b>true</b>,
-            <b>bool</b> include_statics=<b>false</b>) const
+            Read a variable from the current frame. std::vector&lt; <b
+            >VariableInfo</b>
+            &gt; <b>listVariables</b> (<b>uint32_t</b> frame_index=0, bool
+            include_args=true, bool include_locals=true, bool
+            include_statics=false) const
             <br />
-            List all variables in scope at a frame. int32_t
-            <b>setBreakpoint</b> (const std::string &amp;file,
-            <b>uint32_t</b> line, const std::string &amp;condition='')
+            List all variables in scope at a frame. int32_t <b>setBreakpoint</b>
+            (const std::string &amp;file, <b>uint32_t</b> line, const
+            std::string &amp;condition='')
             <br />
-            Set a breakpoint at file:line. <b>bool</b>
-            <b>removeBreakpoint</b> (int32_t breakpoint_id)
+            Set a breakpoint at file:line. bool <b>removeBreakpoint</b> (int32_t
+            breakpoint_id)
             <br />
             Remove a breakpoint. std::vector&lt; <b>BreakpointInfo</b> &gt;
             <b>getBreakpoints</b> () const
@@ -169,13 +138,14 @@
             Get all breakpoints. std::optional&lt; <b>BreakpointInfo</b> &gt;
             <b>getBreakpoint</b> (int32_t breakpoint_id) const
             <br />
-            Get information about a specific breakpoint. <b>bool</b>
-            <b>waitForBreakpoint</b> (<b>uint32_t</b>
-            timeout_ms=0)
+            Get information about a specific breakpoint. bool <b
+            >waitForBreakpoint</b>
+            (<b>uint32_t</b> timeout_ms=0)
             <br />
-            Wait for any breakpoint to be hit. std::optional&lt;
-            <b>VariableInfo</b> &gt; <b>evaluateExpression</b> (const
-            std::string &amp;expression, <b>uint32_t</b> frame_index=0) const
+            Wait for any breakpoint to be hit. std::optional&lt; <b
+            >VariableInfo</b> &gt;
+            <b>evaluateExpression</b> (const std::string &amp;expression,
+            <b>uint32_t</b> frame_index=0) const
             <br />
             Evaluate an expression in the current context.
             <br />
@@ -187,13 +157,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">LLDB process controller.</p>
         <p class="Pp">
           Wraps LLDB's SB API to provide process attachment, breakpoint
           management, and variable inspection for the query tool.
         </p>
         <p class="Pp">
-          Definition at line <b>106</b> of file <b>lldb_controller.h</b>.
+          Definition at line <b>129</b> of file
+          <b>lldb_controller.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -210,10 +180,9 @@
               href="#ascii_query::LLDBController::LLDBController_()"
             >ascii_query::LLDBController::LLDBController () [default]</a>
           </h2>
-          <p class="Pp">References <b>LLDBController()</b>.</p>
           <p class="Pp">
             Referenced by <b>LLDBController()</b>, <b>LLDBController()</b>,
-            <b>LLDBController()</b>, <b>operator=()</b>, and <b>operator=()</b>.
+            <b>operator=()</b>, and <b>operator=()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -224,12 +193,10 @@
             >ascii_query::LLDBController::~LLDBController ()</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>45</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-39                                 {
-40   shutdown();
-41 }</pre>
+          <pre>45 { shutdown(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>shutdown()</b>.</p>
@@ -267,59 +234,71 @@
           >Member Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::attach (pid_t pid)
+          <h2
+            class="Ss"
+            id="bool_ascii_query::LLDBController::attach_(pid_t_pid)"
+          >
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::attach_(pid_t_pid)"
+            >bool ascii_query::LLDBController::attach (pid_t pid)</a>
           </h2>
-          <p class="Pp">Attach to a process by PID.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>pid</i> Process ID to attach to</div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true on success, false on failure</div>
           <p class="Pp">On success, the target process is stopped.</p>
           <p class="Pp">
-            Definition at line <b>108</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>112</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-108                                      {
-109   if (!initialized_) {
-110     setError(&quot;LLDB not initialized&quot;);
-111     return false;
-112   }
-113
-114   // Create an empty target - LLDB will fill it in when we attach
-115   lldb::SBError error;
-116   target_ = debugger_.CreateTarget(&quot;&quot;, &quot;&quot;, &quot;&quot;, false, error);
-117   if (!target_.IsValid()) {
-118     setError(&quot;Failed to create target: &quot; + std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
-119     return false;
-120   }
-121
-122   // Attach to process
-123   lldb::SBAttachInfo attach_info(pid);
-124   attach_info.SetListener(listener_);
-125
-126   process_ = target_.Attach(attach_info, error);
-127   if (!process_.IsValid() || error.Fail()) {
-128     setError(&quot;Failed to attach to PID &quot; + std::to_string(pid) + &quot;: &quot; +
-129              std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
-130     debugger_.DeleteTarget(target_);
-131     return false;
-132   }
-133
-134   clearError();
-135   return true;
-136 }</pre>
+          <pre>112                                      {
+113   if (!initialized_) {
+114     setError(&quot;LLDB not initialized&quot;);
+115     return false;
+116   }
+117
+118   // Create an empty target - LLDB will fill it in when we attach
+119   lldb::SBError error;
+120   target_ = debugger_.CreateTarget(&quot;&quot;, &quot;&quot;, &quot;&quot;, false, error);
+121   if (!target_.IsValid()) {
+122     setError(&quot;Failed to create target: &quot; + std::string(error.GetCString()
+123                                                            ? error.GetCString()
+124                                                            : &quot;unknown error&quot;));
+125     return false;
+126   }
+127
+128   // Attach to process
+129   lldb::SBAttachInfo attach_info(pid);
+130   attach_info.SetListener(listener_);
+131
+132   process_ = target_.Attach(attach_info, error);
+133   if (!process_.IsValid() || error.Fail()) {
+134     setError(
+135         &quot;Failed to attach to PID &quot; + std::to_string(pid) + &quot;: &quot; +
+136         std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
+137     debugger_.DeleteTarget(target_);
+138     return false;
+139   }
+140
+141   clearError();
+142   return true;
+143 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>main()</b>, and <b>operator=()</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::attachByName (const
-            std::string &amp; process_name, <b>bool</b> wait_for = <b
-            >false</b><b>)</b>
+          <h2
+            class="Ss"
+            id="bool_ascii_query::LLDBController::attachByName_(const_std::string_&amp;_process_name,_bool_wait_for_=_"
+          >
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::attachByName_(const_std::string_&amp;_process_name,_bool_wait_for_=_"
+            >bool ascii_query::LLDBController::attachByName (const std::string
+              &amp; process_name, bool wait_for = false)</a>
           </h2>
-          <p class="Pp">Attach to a process by name.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>process_name</i> Name of process to attach to
@@ -329,43 +308,46 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true on success, false on failure</div>
           <p class="Pp">
-            Definition at line <b>138</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>145</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-138                                                                               {
-139   if (!initialized_) {
-140     setError(&quot;LLDB not initialized&quot;);
-141     return false;
-142   }
-143
-144   // Create an empty target
-145   lldb::SBError error;
-146   target_ = debugger_.CreateTarget(&quot;&quot;, &quot;&quot;, &quot;&quot;, false, error);
-147   if (!target_.IsValid()) {
-148     setError(&quot;Failed to create target: &quot; + std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
+          <pre>146                                                  {
+147   if (!initialized_) {
+148     setError(&quot;LLDB not initialized&quot;);
 149     return false;
 150   }
 151
-152   // Attach by name
-153   lldb::SBAttachInfo attach_info;
-154   attach_info.SetExecutable(process_name.c_str());
-155   attach_info.SetWaitForLaunch(wait_for, false); // false = don't async
-156   attach_info.SetListener(listener_);
-157
-158   process_ = target_.Attach(attach_info, error);
-159   if (!process_.IsValid() || error.Fail()) {
-160     setError(&quot;Failed to attach to process '&quot; + process_name +
-161              &quot;': &quot; + std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
-162     debugger_.DeleteTarget(target_);
-163     return false;
-164   }
-165
-166   clearError();
-167   return true;
-168 }</pre>
+152   // Create an empty target
+153   lldb::SBError error;
+154   target_ = debugger_.CreateTarget(&quot;&quot;, &quot;&quot;, &quot;&quot;, false, error);
+155   if (!target_.IsValid()) {
+156     setError(&quot;Failed to create target: &quot; + std::string(error.GetCString()
+157                                                            ? error.GetCString()
+158                                                            : &quot;unknown error&quot;));
+159     return false;
+160   }
+161
+162   // Attach by name
+163   lldb::SBAttachInfo attach_info;
+164   attach_info.SetExecutable(process_name.c_str());
+165   attach_info.SetWaitForLaunch(wait_for, false); // false = don't async
+166   attach_info.SetListener(listener_);
+167
+168   process_ = target_.Attach(attach_info, error);
+169   if (!process_.IsValid() || error.Fail()) {
+170     setError(
+171         &quot;Failed to attach to process '&quot; + process_name + &quot;': &quot; +
+172         std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
+173     debugger_.DeleteTarget(target_);
+174     return false;
+175   }
+176
+177   clearError();
+178   return true;
+179 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>main()</b>, and <b>operator=()</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_query::LLDBController::detach_()">
@@ -374,33 +356,29 @@
               href="#void_ascii_query::LLDBController::detach_()"
             >void ascii_query::LLDBController::detach ()</a>
           </h2>
+          <p class="Pp">The target process continues running after detach.</p>
           <p class="Pp">
-            Detach from the current process. The target process continues
-            running after detach.
+            Definition at line <b>181</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>170</b> of file <b>lldb_controller.cpp</b>.
-          </p>
-          <pre>
-170                             {
-171   if (!isAttached()) {
-172     return;
-173   }
-174
-175   lldb::SBError error = process_.Detach();
-176   if (error.Fail()) {
-177     setError(&quot;Detach failed: &quot; + std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
-178   } else {
-179     clearError();
-180   }
-181 }</pre>
+          <pre>181                             {
+182   if (!isAttached()) {
+183     return;
+184   }
+185
+186   lldb::SBError error = process_.Detach();
+187   if (error.Fail()) {
+188     setError(&quot;Detach failed: &quot; + std::string(error.GetCString()
+189                                                  ? error.GetCString()
+190                                                  : &quot;unknown error&quot;));
+191   } else {
+192     clearError();
+193   }
+194 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>isAttached()</b>.</p>
-          <p class="Pp">
-            Referenced by <b>main()</b>, <b>operator=()</b>, and
-            <b>shutdown()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>main()</b>, and <b>shutdown()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -408,7 +386,6 @@
             ascii_query::LLDBController::evaluateExpression (const std::string
             &amp; expression, <b>uint32_t</b> frame_index = 0) const [nodiscard]
           </h2>
-          <p class="Pp">Evaluate an expression in the current context.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>expression</i> Expression to evaluate
@@ -420,34 +397,33 @@
             <b>VariableInfo</b> with result, or nullopt on failure
           </div>
           <p class="Pp">
-            Definition at line <b>619</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>648</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-620                                                                                            {
-621   lldb::SBFrame frame = getFrameInternal(frame_index);
-622   if (!frame.IsValid()) {
-623     return std::nullopt;
-624   }
-625
-626   lldb::SBExpressionOptions options;
-627   options.SetIgnoreBreakpoints(true);
-628   options.SetFetchDynamicValue(lldb::eDynamicDontRunTarget);
-629
-630   lldb::SBValue result = frame.EvaluateExpression(expression.c_str(), options);
-631   if (!result.IsValid()) {
-632     return std::nullopt;
-633   }
-634
-635   lldb::SBError error = result.GetError();
-636   if (error.Fail()) {
-637     return std::nullopt;
-638   }
-639
-640   return valueToInfo(result, 0);
-641 }</pre>
+          <pre>649                                                                {
+650   lldb::SBFrame frame = getFrameInternal(frame_index);
+651   if (!frame.IsValid()) {
+652     return std::nullopt;
+653   }
+654
+655   lldb::SBExpressionOptions options;
+656   options.SetIgnoreBreakpoints(true);
+657   options.SetFetchDynamicValue(lldb::eDynamicDontRunTarget);
+658
+659   lldb::SBValue result = frame.EvaluateExpression(expression.c_str(), options);
+660   if (!result.IsValid()) {
+661     return std::nullopt;
+662   }
+663
+664   lldb::SBError error = result.GetError();
+665   if (error.Fail()) {
+666     return std::nullopt;
+667   }
+668
+669   return valueToInfo(result, 0);
+670 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -455,7 +431,6 @@
             ascii_query::LLDBController::getBreakpoint (int32_t breakpoint_id)
             const [nodiscard]
           </h2>
-          <p class="Pp">Get information about a specific breakpoint.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>breakpoint_id</i> Breakpoint ID</div>
           <p class="Pp"><b>Returns</b></p>
@@ -463,67 +438,64 @@
             <b>BreakpointInfo</b> or nullopt if not found
           </div>
           <p class="Pp">
-            Definition at line <b>566</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>592</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-566                                                                                      {
-567   if (!target_.IsValid()) {
-568     return std::nullopt;
-569   }
-570
-571   lldb::SBBreakpoint bp = target_.FindBreakpointByID(static_cast&lt;lldb::break_id_t&gt;(breakpoint_id));
-572   if (!bp.IsValid()) {
-573     return std::nullopt;
-574   }
-575
-576   return breakpointToInfo(bp);
-577 }</pre>
+          <pre>592                                                          {
+593   if (!target_.IsValid()) {
+594     return std::nullopt;
+595   }
+596
+597   lldb::SBBreakpoint bp =
+598       target_.FindBreakpointByID(static_cast&lt;lldb::break_id_t&gt;(breakpoint_id));
+599   if (!bp.IsValid()) {
+600     return std::nullopt;
+601   }
+602
+603   return breakpointToInfo(bp);
+604 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             std::vector&lt; <b>BreakpointInfo</b> &gt;
             ascii_query::LLDBController::getBreakpoints () const [nodiscard]
           </h2>
-          <p class="Pp">Get all breakpoints.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Vector of <b>BreakpointInfo</b> structs</div>
           <p class="Pp">
-            Definition at line <b>546</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>571</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-546                                                                {
-547   std::vector&lt;BreakpointInfo&gt; result;
-548
-549   if (!target_.IsValid()) {
-550     return result;
-551   }
-552
-553   uint32_t num_breakpoints = target_.GetNumBreakpoints();
-554   result.reserve(num_breakpoints);
-555
-556   for (uint32_t i = 0; i &lt; num_breakpoints; i++) {
-557     lldb::SBBreakpoint bp = target_.GetBreakpointAtIndex(i);
-558     if (bp.IsValid()) {
-559       result.push_back(breakpointToInfo(bp));
-560     }
-561   }
-562
-563   return result;
-564 }</pre>
+          <pre>571                                                                {
+572   std::vector&lt;BreakpointInfo&gt; result;
+573
+574   if (!target_.IsValid()) {
+575     return result;
+576   }
+577
+578   uint32_t num_breakpoints = target_.GetNumBreakpoints();
+579   result.reserve(num_breakpoints);
+580
+581   for (uint32_t i = 0; i &lt; num_breakpoints; i++) {
+582     lldb::SBBreakpoint bp = target_.GetBreakpointAtIndex(i);
+583     if (bp.IsValid()) {
+584       result.push_back(breakpointToInfo(bp));
+585     }
+586   }
+587
+588   return result;
+589 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             std::optional&lt; <b>FrameInfo</b> &gt;
-            ascii_query::LLDBController::getFrame (<b>uint32_t</b>
-            frame_index) const [nodiscard]
+            ascii_query::LLDBController::getFrame (<b>uint32_t</b> frame_index)
+            const [nodiscard]
           </h2>
-          <p class="Pp">Get a specific frame by index.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>frame_index</i> Frame index (0 = innermost)
@@ -533,27 +505,25 @@
             <b>FrameInfo</b> or nullopt if index out of range
           </div>
           <p class="Pp">
-            Definition at line <b>438</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>455</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-438                                                                           {
-439   lldb::SBFrame frame = getFrameInternal(frame_index);
-440   if (!frame.IsValid()) {
-441     return std::nullopt;
-442   }
-443   return frameToInfo(frame);
-444 }</pre>
+          <pre>455                                                                           {
+456   lldb::SBFrame frame = getFrameInternal(frame_index);
+457   if (!frame.IsValid()) {
+458     return std::nullopt;
+459   }
+460   return frameToInfo(frame);
+461 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             std::vector&lt; <b>FrameInfo</b> &gt;
-            ascii_query::LLDBController::getFrames (<b>uint32_t</b>
-            max_frames = 0) const [nodiscard]
+            ascii_query::LLDBController::getFrames (<b>uint32_t</b> max_frames =
+            0) const [nodiscard]
           </h2>
-          <p class="Pp">Get stack frames for the selected thread.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>max_frames</i> Maximum number of frames to return (0 = all)
@@ -561,176 +531,177 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Vector of <b>FrameInfo</b> structs</div>
           <p class="Pp">
-            Definition at line <b>414</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>431</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-414                                                                         {
-415   std::vector&lt;FrameInfo&gt; result;
-416
-417   lldb::SBThread thread = getSelectedThreadInternal();
-418   if (!thread.IsValid()) {
-419     return result;
-420   }
-421
-422   uint32_t num_frames = thread.GetNumFrames();
-423   if (max_frames &gt; 0 &amp;&amp; num_frames &gt; max_frames) {
-424     num_frames = max_frames;
-425   }
-426
-427   result.reserve(num_frames);
-428   for (uint32_t i = 0; i &lt; num_frames; i++) {
-429     lldb::SBFrame frame = thread.GetFrameAtIndex(i);
-430     if (frame.IsValid()) {
-431       result.push_back(frameToInfo(frame));
-432     }
-433   }
-434
-435   return result;
-436 }</pre>
+          <pre>431                                                                         {
+432   std::vector&lt;FrameInfo&gt; result;
+433
+434   lldb::SBThread thread = getSelectedThreadInternal();
+435   if (!thread.IsValid()) {
+436     return result;
+437   }
+438
+439   uint32_t num_frames = thread.GetNumFrames();
+440   if (max_frames &gt; 0 &amp;&amp; num_frames &gt; max_frames) {
+441     num_frames = max_frames;
+442   }
+443
+444   result.reserve(num_frames);
+445   for (uint32_t i = 0; i &lt; num_frames; i++) {
+446     lldb::SBFrame frame = thread.GetFrameAtIndex(i);
+447     if (frame.IsValid()) {
+448       result.push_back(frameToInfo(frame));
+449     }
+450   }
+451
+452   return result;
+453 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             std::optional&lt; <b>ThreadInfo</b> &gt;
             ascii_query::LLDBController::getSelectedThread () const [nodiscard]
           </h2>
-          <p class="Pp">Get the currently selected thread.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">
             <b>ThreadInfo</b> or nullopt if no thread selected
           </div>
           <p class="Pp">
-            Definition at line <b>382</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>399</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-382                                                                 {
-383   lldb::SBThread thread = getSelectedThreadInternal();
-384   if (!thread.IsValid()) {
-385     return std::nullopt;
-386   }
-387   return threadToInfo(thread, true);
-388 }</pre>
+          <pre>399                                                                 {
+400   lldb::SBThread thread = getSelectedThreadInternal();
+401   if (!thread.IsValid()) {
+402     return std::nullopt;
+403   }
+404   return threadToInfo(thread, true);
+405 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             std::vector&lt; <b>ThreadInfo</b> &gt;
             ascii_query::LLDBController::getThreads () const [nodiscard]
           </h2>
-          <p class="Pp">Get list of all threads.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Vector of <b>ThreadInfo</b> structs</div>
           <p class="Pp">
-            Definition at line <b>355</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>372</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-355                                                        {
-356   std::vector&lt;ThreadInfo&gt; result;
-357
-358   if (!process_.IsValid()) {
-359     return result;
-360   }
-361
-362   // Sync state to ensure we have fresh thread info
-363   syncProcessState();
-364
-365   lldb::SBThread selected = process_.GetSelectedThread();
-366   uint64_t selected_id = selected.IsValid() ? selected.GetThreadID() : 0;
-367
-368   uint32_t num_threads = process_.GetNumThreads();
-369   result.reserve(num_threads);
-370
-371   for (uint32_t i = 0; i &lt; num_threads; i++) {
-372     lldb::SBThread thread = process_.GetThreadAtIndex(i);
-373     if (thread.IsValid()) {
-374       bool is_selected = (thread.GetThreadID() == selected_id);
-375       result.push_back(threadToInfo(thread, is_selected));
-376     }
+          <pre>372                                                        {
+373   std::vector&lt;ThreadInfo&gt; result;
+374
+375   if (!process_.IsValid()) {
+376     return result;
 377   }
 378
-379   return result;
-380 }</pre>
+379   // Sync state to ensure we have fresh thread info
+380   syncProcessState();
+381
+382   lldb::SBThread selected = process_.GetSelectedThread();
+383   uint64_t selected_id = selected.IsValid() ? selected.GetThreadID() : 0;
+384
+385   uint32_t num_threads = process_.GetNumThreads();
+386   result.reserve(num_threads);
+387
+388   for (uint32_t i = 0; i &lt; num_threads; i++) {
+389     lldb::SBThread thread = process_.GetThreadAtIndex(i);
+390     if (thread.IsValid()) {
+391       bool is_selected = (thread.GetThreadID() == selected_id);
+392       result.push_back(threadToInfo(thread, is_selected));
+393     }
+394   }
+395
+396   return result;
+397 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::initialize ()
+          <h2 class="Ss" id="bool_ascii_query::LLDBController::initialize_()">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::initialize_()"
+            >bool ascii_query::LLDBController::initialize ()</a>
           </h2>
-          <p class="Pp">
-            Initialize LLDB. Must be called before any other methods.
-          </p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true on success, false on failure</div>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>51</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-47                                 {
-48   if (initialized_) {
-49     return true;
-50   }
-51
-52   // Initialize LLDB
-53   lldb::SBDebugger::Initialize();
-54
-55   // Create debugger instance
-56   debugger_ = lldb::SBDebugger::Create(false); // false = no source manager
-57   if (!debugger_.IsValid()) {
-58     setError(&quot;Failed to create LLDB debugger instance&quot;);
-59     return false;
-60   }
-61
-62   // Don't echo commands
-63   debugger_.SetAsync(true);
-64
-65   // Create a listener for process events
-66   listener_ = debugger_.GetListener();
-67   if (!listener_.IsValid()) {
-68     setError(&quot;Failed to create LLDB listener&quot;);
-69     lldb::SBDebugger::Destroy(debugger_);
-70     return false;
-71   }
-72
-73   initialized_ = true;
-74   clearError();
-75   return true;
-76 }</pre>
+          <pre>51                                 {
+52   if (initialized_) {
+53     return true;
+54   }
+55
+56   // Initialize LLDB
+57   lldb::SBDebugger::Initialize();
+58
+59   // Create debugger instance
+60   debugger_ = lldb::SBDebugger::Create(false); // false = no source manager
+61   if (!debugger_.IsValid()) {
+62     setError(&quot;Failed to create LLDB debugger instance&quot;);
+63     return false;
+64   }
+65
+66   // Don't echo commands
+67   debugger_.SetAsync(true);
+68
+69   // Create a listener for process events
+70   listener_ = debugger_.GetListener();
+71   if (!listener_.IsValid()) {
+72     setError(&quot;Failed to create LLDB listener&quot;);
+73     lldb::SBDebugger::Destroy(debugger_);
+74     return false;
+75   }
+76
+77   initialized_ = true;
+78   clearError();
+79   return true;
+80 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>main()</b>, and <b>operator=()</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::isAttached () const
-            [nodiscard]
+          <h2
+            class="Ss"
+            id="bool_ascii_query::LLDBController::isAttached_()_const"
+          >
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::isAttached_()_const"
+            >bool ascii_query::LLDBController::isAttached () const
+              [nodiscard]</a>
           </h2>
-          <p class="Pp">Check if attached to a process.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if attached, false otherwise</div>
           <p class="Pp">
-            Definition at line <b>183</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>196</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-183                                       {
-184   if (!process_.IsValid()) {
-185     return false;
-186   }
-187
-188   lldb::StateType state = process_.GetState();
-189   return state != lldb::eStateInvalid &amp;&amp; state != lldb::eStateDetached &amp;&amp; state != lldb::eStateExited;
-190 }</pre>
+          <pre>196                                       {
+197   if (!process_.IsValid()) {
+198     return false;
+199   }
+200
+201   lldb::StateType state = process_.GetState();
+202   return state != lldb::eStateInvalid &amp;&amp; state != lldb::eStateDetached &amp;&amp;
+203          state != lldb::eStateExited;
+204 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>state()</b>.</p>
           <p class="Pp">
-            Referenced by <b>detach()</b>, <b>main()</b>, <b>operator=()</b>,
-            <b>resume()</b>, <b>shutdown()</b>, and <b>stop()</b>.
+            Referenced by <b>detach()</b>, <b>main()</b>, <b>resume()</b>,
+            <b>shutdown()</b>, and <b>stop()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -744,30 +715,24 @@
             >const std::string &amp; ascii_query::LLDBController::lastError ()
               const [nodiscard]</a>
           </h2>
-          <p class="Pp">Get the last error message.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Error message string</div>
           <p class="Pp">
-            Definition at line <b>347</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>366</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-347                                                  {
-348   return last_error_;
-349 }</pre>
+          <pre>366 { return last_error_; }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>main()</b>, and <b>operator=()</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             std::vector&lt; <b>VariableInfo</b> &gt;
             ascii_query::LLDBController::listVariables (<b>uint32_t</b>
-            frame_index = 0, <b>bool</b> include_args = <b>true</b><b>, </b><b
-            >bool</b><b> include_locals = </b><b>true</b><b>, </b><b>bool</b><b>
-              include_statics =
-            </b><b>false</b><b>) const</b> [nodiscard]<b></b>
+            frame_index = 0, bool include_args = true, bool include_locals =
+            true, bool include_statics = false) const [nodiscard]
           </h2>
-          <p class="Pp">List all variables in scope at a frame.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>frame_index</i> Which frame (0 = current)
@@ -781,35 +746,35 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Vector of <b>VariableInfo</b> structs</div>
           <p class="Pp">
-            Definition at line <b>482</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>502</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-483                                                                                     {
-484   std::vector&lt;VariableInfo&gt; result;
-485
-486   lldb::SBFrame frame = getFrameInternal(frame_index);
-487   if (!frame.IsValid()) {
-488     return result;
-489   }
-490
-491   lldb::SBValueList vars = frame.GetVariables(include_args, include_locals, include_statics,
-492                                               true); // true = in_scope_only
-493
-494   uint32_t num_vars = vars.GetSize();
-495   result.reserve(num_vars);
-496
-497   for (uint32_t i = 0; i &lt; num_vars; i++) {
-498     lldb::SBValue value = vars.GetValueAtIndex(i);
-499     if (value.IsValid()) {
-500       result.push_back(valueToInfo(value, 0)); // Don't expand by default
-501     }
-502   }
-503
-504   return result;
-505 }</pre>
+          <pre>503                                                                                {
+504   std::vector&lt;VariableInfo&gt; result;
+505
+506   lldb::SBFrame frame = getFrameInternal(frame_index);
+507   if (!frame.IsValid()) {
+508     return result;
+509   }
+510
+511   lldb::SBValueList vars =
+512       frame.GetVariables(include_args, include_locals, include_statics,
+513                          true); // true = in_scope_only
+514
+515   uint32_t num_vars = vars.GetSize();
+516   result.reserve(num_vars);
+517
+518   for (uint32_t i = 0; i &lt; num_vars; i++) {
+519     lldb::SBValue value = vars.GetValueAtIndex(i);
+520     if (value.IsValid()) {
+521       result.push_back(valueToInfo(value, 0)); // Don't expand by default
+522     }
+523   }
+524
+525   return result;
+526 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -821,31 +786,18 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>LLDBController</b> &amp; ascii_query::LLDBController::operator=
-            (<b>LLDBController</b>
-            &amp;&amp; ) [delete]
+            (<b>LLDBController</b> &amp;&amp; ) [delete]
           </h2>
-          <p class="Pp">
-            References <b>attach()</b>, <b>attachByName()</b>, <b>detach()</b>,
-            <b>evaluateExpression()</b>, <b>getBreakpoint()</b>,
-            <b>getBreakpoints()</b>, <b>getFrame()</b>, <b>getFrames()</b>,
-            <b>getSelectedThread()</b>, <b>getThreads()</b>,
-            <b>initialize()</b>, <b>isAttached()</b>, <b>lastError()</b>,
-            <b>listVariables()</b>, <b>LLDBController()</b>,
-            <b>readVariable()</b>, <b>removeBreakpoint()</b>, <b>resume()</b>,
-            <b>selectThread()</b>, <b>setBreakpoint()</b>, <b>shutdown()</b>,
-            <b>state()</b>, <b>stepInto()</b>, <b>stepOut()</b>,
-            <b>stepOver()</b>, <b>stop()</b>, <b>targetName()</b>,
-            <b>targetPid()</b>, and <b>waitForBreakpoint()</b>.
-          </p>
+          <p class="Pp">References <b>LLDBController()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             std::optional&lt; <b>VariableInfo</b> &gt;
             ascii_query::LLDBController::readVariable (const std::string &amp;
-            name, <b>uint32_t</b> frame_index = 0, <b>uint32_t</b> expand_depth
-            = 0) const [nodiscard]
+            name,
+            <b>uint32_t</b> frame_index = 0, <b>uint32_t</b> expand_depth = 0)
+            const [nodiscard]
           </h2>
-          <p class="Pp">Read a variable from the current frame.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>name</i> Variable name (supports dot notation for members)
@@ -860,49 +812,54 @@
             <b>VariableInfo</b> or nullopt if not found
           </div>
           <p class="Pp">
-            Definition at line <b>450</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>468</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-451                                                                                       {
-452   lldb::SBFrame frame = getFrameInternal(frame_index);
-453   if (!frame.IsValid()) {
-454     return std::nullopt;
-455   }
-456
-457   // Try to find the variable
-458   // First, check if it's a path expression (has dots or arrows)
-459   lldb::SBValue value;
-460
-461   if (name.find('.') != std::string::npos || name.find(&quot;-&gt;&quot;) != std::string::npos ||
-462       name.find('[') != std::string::npos) {
-463     // Path expression - use GetValueForVariablePath
-464     value = frame.GetValueForVariablePath(name.c_str());
-465   } else {
-466     // Simple name - try FindVariable first
-467     value = frame.FindVariable(name.c_str());
-468
-469     // If not found, try as a register
-470     if (!value.IsValid()) {
-471       value = frame.FindRegister(name.c_str());
-472     }
+          <pre>469                                                           {
+470   lldb::SBFrame frame = getFrameInternal(frame_index);
+471   if (!frame.IsValid()) {
+472     return std::nullopt;
 473   }
 474
-475   if (!value.IsValid()) {
-476     return std::nullopt;
-477   }
+475   // Try to find the variable
+476   // First, check if it's a path expression (has dots or arrows)
+477   lldb::SBValue value;
 478
-479   return valueToInfo(value, expand_depth);
-480 }</pre>
+479   if (name.find('.') != std::string::npos ||
+480       name.find(&quot;-&gt;&quot;) != std::string::npos ||
+481       name.find('[') != std::string::npos) {
+482     // Path expression - use GetValueForVariablePath
+483     value = frame.GetValueForVariablePath(name.c_str());
+484   } else {
+485     // Simple name - try FindVariable first
+486     value = frame.FindVariable(name.c_str());
+487
+488     // If not found, try as a register
+489     if (!value.IsValid()) {
+490       value = frame.FindRegister(name.c_str());
+491     }
+492   }
+493
+494   if (!value.IsValid()) {
+495     return std::nullopt;
+496   }
+497
+498   return valueToInfo(value, expand_depth);
+499 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::removeBreakpoint (int32_t
-            breakpoint_id)
+          <h2
+            class="Ss"
+            id="bool_ascii_query::LLDBController::removeBreakpoint_(int32_t_breakpoint_id)"
+          >
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::removeBreakpoint_(int32_t_breakpoint_id)"
+            >bool ascii_query::LLDBController::removeBreakpoint (int32_t
+              breakpoint_id)</a>
           </h2>
-          <p class="Pp">Remove a breakpoint.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>breakpoint_id</i> Breakpoint ID to remove
@@ -910,110 +867,115 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if breakpoint was found and removed</div>
           <p class="Pp">
-            Definition at line <b>531</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>555</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-531                                                            {
-532   if (!target_.IsValid()) {
-533     setError(&quot;No valid target&quot;);
-534     return false;
-535   }
-536
-537   bool result = target_.BreakpointDelete(static_cast&lt;lldb::break_id_t&gt;(breakpoint_id));
-538   if (!result) {
-539     setError(&quot;Failed to delete breakpoint &quot; + std::to_string(breakpoint_id));
-540   } else {
-541     clearError();
-542   }
-543   return result;
-544 }</pre>
+          <pre>555                                                            {
+556   if (!target_.IsValid()) {
+557     setError(&quot;No valid target&quot;);
+558     return false;
+559   }
+560
+561   bool result =
+562       target_.BreakpointDelete(static_cast&lt;lldb::break_id_t&gt;(breakpoint_id));
+563   if (!result) {
+564     setError(&quot;Failed to delete breakpoint &quot; + std::to_string(breakpoint_id));
+565   } else {
+566     clearError();
+567   }
+568   return result;
+569 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ascii_query::LLDBController::resume ()</h2>
-          <p class="Pp">Resume the target process.</p>
+          <h2 class="Ss" id="bool_ascii_query::LLDBController::resume_()">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::resume_()"
+            >bool ascii_query::LLDBController::resume ()</a>
+          </h2>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if resumed successfully</div>
           <p class="Pp">
-            Definition at line <b>255</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>272</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-255                             {
-256   if (!isAttached()) {
-257     setError(&quot;Not attached to a process&quot;);
-258     return false;
-259   }
-260
-261   // Sync state first
-262   syncProcessState();
-263
-264   // Check if already running
-265   lldb::StateType current = process_.GetState();
-266   if (current == lldb::eStateRunning || current == lldb::eStateStepping) {
-267     clearError();
-268     return true;
-269   }
-270
-271   lldb::SBError error = process_.Continue();
-272   if (error.Fail()) {
-273     setError(&quot;Failed to resume process: &quot; + std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
-274     return false;
-275   }
-276
-277   // Wait briefly for process to start running (async mode)
-278   // Note: We don't wait long because running is the target state
-279   waitForState(lldb::eStateRunning, 2);
+          <pre>272                             {
+273   if (!isAttached()) {
+274     setError(&quot;Not attached to a process&quot;);
+275     return false;
+276   }
+277
+278   // Sync state first
+279   syncProcessState();
 280
-281   clearError();
-282   return true;
-283 }</pre>
+281   // Check if already running
+282   lldb::StateType current = process_.GetState();
+283   if (current == lldb::eStateRunning || current == lldb::eStateStepping) {
+284     clearError();
+285     return true;
+286   }
+287
+288   lldb::SBError error = process_.Continue();
+289   if (error.Fail()) {
+290     setError(&quot;Failed to resume process: &quot; + std::string(error.GetCString()
+291                                                             ? error.GetCString()
+292                                                             : &quot;unknown error&quot;));
+293     return false;
+294   }
+295
+296   // Wait briefly for process to start running (async mode)
+297   // Note: We don't wait long because running is the target state
+298   waitForState(lldb::eStateRunning, 2);
+299
+300   clearError();
+301   return true;
+302 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>isAttached()</b>.</p>
           <p class="Pp">
-            Referenced by <b>main()</b>, <b>operator=()</b>, and
-            <b>waitForBreakpoint()</b>.
+            Referenced by <b>main()</b>, and <b>waitForBreakpoint()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::selectThread (<b
-            >uint64_t</b>
-            thread_id)
+          <h2 class="Ss" id="bool_ascii_query::LLDBController::selectThread_(">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::selectThread_("
+            >bool ascii_query::LLDBController::selectThread (<b>uint64_t</b>
+              thread_id)</a>
           </h2>
-          <p class="Pp">Select a thread by ID.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>thread_id</i> Thread ID to select</div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if thread was found and selected</div>
           <p class="Pp">
-            Definition at line <b>390</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>407</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-390                                                     {
-391   if (!process_.IsValid()) {
-392     setError(&quot;No valid process&quot;);
-393     return false;
-394   }
-395
-396   uint32_t num_threads = process_.GetNumThreads();
-397   for (uint32_t i = 0; i &lt; num_threads; i++) {
-398     lldb::SBThread thread = process_.GetThreadAtIndex(i);
-399     if (thread.IsValid() &amp;&amp; thread.GetThreadID() == thread_id) {
-400       process_.SetSelectedThread(thread);
-401       clearError();
-402       return true;
-403     }
-404   }
-405
-406   setError(&quot;Thread ID &quot; + std::to_string(thread_id) + &quot; not found&quot;);
-407   return false;
-408 }</pre>
+          <pre>407                                                     {
+408   if (!process_.IsValid()) {
+409     setError(&quot;No valid process&quot;);
+410     return false;
+411   }
+412
+413   uint32_t num_threads = process_.GetNumThreads();
+414   for (uint32_t i = 0; i &lt; num_threads; i++) {
+415     lldb::SBThread thread = process_.GetThreadAtIndex(i);
+416     if (thread.IsValid() &amp;&amp; thread.GetThreadID() == thread_id) {
+417       process_.SetSelectedThread(thread);
+418       clearError();
+419       return true;
+420     }
+421   }
+422
+423   setError(&quot;Thread ID &quot; + std::to_string(thread_id) + &quot; not found&quot;);
+424   return false;
+425 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -1024,10 +986,9 @@
               class="permalink"
               href="#int32_t_ascii_query::LLDBController::setBreakpoint_(const_std::string_&amp;_file,_"
             >int32_t ascii_query::LLDBController::setBreakpoint (const
-              std::string &amp; file, <b>uint32_t</b> line, const std::string
-              &amp; condition = '')</a>
+              std::string &amp; file,
+              <b>uint32_t</b> line, const std::string &amp; condition = '')</a>
           </h2>
-          <p class="Pp">Set a breakpoint at file:line.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>file</i> Source file path
@@ -1039,31 +1000,32 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Breakpoint ID, or -1 on failure</div>
           <p class="Pp">
-            Definition at line <b>511</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>532</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-511                                                                                                       {
-512   if (!target_.IsValid()) {
-513     setError(&quot;No valid target&quot;);
-514     return -1;
-515   }
-516
-517   lldb::SBBreakpoint bp = target_.BreakpointCreateByLocation(file.c_str(), line);
-518   if (!bp.IsValid()) {
-519     setError(&quot;Failed to create breakpoint at &quot; + file + &quot;:&quot; + std::to_string(line));
-520     return -1;
-521   }
-522
-523   if (!condition.empty()) {
-524     bp.SetCondition(condition.c_str());
-525   }
-526
-527   clearError();
-528   return static_cast&lt;int32_t&gt;(bp.GetID());
-529 }</pre>
+          <pre>533                                                                   {
+534   if (!target_.IsValid()) {
+535     setError(&quot;No valid target&quot;);
+536     return -1;
+537   }
+538
+539   lldb::SBBreakpoint bp =
+540       target_.BreakpointCreateByLocation(file.c_str(), line);
+541   if (!bp.IsValid()) {
+542     setError(&quot;Failed to create breakpoint at &quot; + file + &quot;:&quot; +
+543              std::to_string(line));
+544     return -1;
+545   }
+546
+547   if (!condition.empty()) {
+548     bp.SetCondition(condition.c_str());
+549   }
+550
+551   clearError();
+552   return static_cast&lt;int32_t&gt;(bp.GetID());
+553 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_query::LLDBController::shutdown_()">
@@ -1072,42 +1034,40 @@
               href="#void_ascii_query::LLDBController::shutdown_()"
             >void ascii_query::LLDBController::shutdown ()</a>
           </h2>
-          <p class="Pp">Shutdown LLDB and release resources.</p>
           <p class="Pp">
-            Definition at line <b>78</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>82</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-78                               {
-79   if (!initialized_) {
-80     return;
-81   }
-82
-83   // Detach if still attached
-84   if (isAttached()) {
-85     detach();
-86   }
-87
-88   // Delete target if valid
-89   if (target_.IsValid()) {
-90     debugger_.DeleteTarget(target_);
-91   }
-92
-93   // Destroy debugger
-94   if (debugger_.IsValid()) {
-95     lldb::SBDebugger::Destroy(debugger_);
-96   }
-97
-98   // Terminate LLDB
-99   lldb::SBDebugger::Terminate();
-100
-101   initialized_ = false;
-102 }</pre>
+          <pre>82                               {
+83   if (!initialized_) {
+84     return;
+85   }
+86
+87   // Detach if still attached
+88   if (isAttached()) {
+89     detach();
+90   }
+91
+92   // Delete target if valid
+93   if (target_.IsValid()) {
+94     debugger_.DeleteTarget(target_);
+95   }
+96
+97   // Destroy debugger
+98   if (debugger_.IsValid()) {
+99     lldb::SBDebugger::Destroy(debugger_);
+100   }
+101
+102   // Terminate LLDB
+103   lldb::SBDebugger::Terminate();
+104
+105   initialized_ = false;
+106 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>detach()</b>, and <b>isAttached()</b>.</p>
           <p class="Pp">
-            Referenced by <b>main()</b>, <b>operator=()</b>, and
-            <b>~LLDBController()</b>.
+            Referenced by <b>main()</b>, and <b>~LLDBController()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1115,38 +1075,37 @@
             <b>ProcessState</b> ascii_query::LLDBController::state () const
             [nodiscard]
           </h2>
-          <p class="Pp">Get the current process state.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent"><b>ProcessState</b> enum value</div>
           <p class="Pp">
-            Definition at line <b>321</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>340</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-321                                          {
-322   if (!process_.IsValid()) {
-323     return ProcessState::Invalid;
-324   }
-325
-326   lldb::StateType lldb_state = process_.GetState();
-327   switch (lldb_state) {
-328   case lldb::eStateInvalid:
-329     return ProcessState::Invalid;
-330   case lldb::eStateRunning:
-331   case lldb::eStateStepping:
-332     return ProcessState::Running;
-333   case lldb::eStateStopped:
-334   case lldb::eStateSuspended:
-335     return ProcessState::Stopped;
-336   case lldb::eStateExited:
-337     return ProcessState::Exited;
-338   case lldb::eStateCrashed:
-339     return ProcessState::Crashed;
-340   case lldb::eStateDetached:
-341     return ProcessState::Detached;
-342   default:
-343     return ProcessState::Invalid;
-344   }
-345 }</pre>
+          <pre>340                                          {
+341   if (!process_.IsValid()) {
+342     return ProcessState::Invalid;
+343   }
+344
+345   lldb::StateType lldb_state = process_.GetState();
+346   switch (lldb_state) {
+347   case lldb::eStateInvalid:
+348     return ProcessState::Invalid;
+349   case lldb::eStateRunning:
+350   case lldb::eStateStepping:
+351     return ProcessState::Running;
+352   case lldb::eStateStopped:
+353   case lldb::eStateSuspended:
+354     return ProcessState::Stopped;
+355   case lldb::eStateExited:
+356     return ProcessState::Exited;
+357   case lldb::eStateCrashed:
+358     return ProcessState::Crashed;
+359   case lldb::eStateDetached:
+360     return ProcessState::Detached;
+361   default:
+362     return ProcessState::Invalid;
+363   }
+364 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1156,138 +1115,147 @@
             <b>ascii_query::Stopped</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>isAttached()</b>, <b>main()</b>,
-            <b>operator=()</b>, and <b>waitForBreakpoint()</b>.
+            Referenced by <b>isAttached()</b>, <b>main()</b>, and
+            <b>waitForBreakpoint()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::stepInto ()
+          <h2 class="Ss" id="bool_ascii_query::LLDBController::stepInto_()">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::stepInto_()"
+            >bool ascii_query::LLDBController::stepInto ()</a>
           </h2>
-          <p class="Pp">Single step the current thread (step into).</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if step completed</div>
           <p class="Pp">
-            Definition at line <b>285</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>304</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-285                               {
-286   lldb::SBThread thread = getSelectedThreadInternal();
-287   if (!thread.IsValid()) {
-288     setError(&quot;No valid thread selected&quot;);
-289     return false;
-290   }
-291
-292   thread.StepInto();
-293   clearError();
-294   return true;
-295 }</pre>
+          <pre>304                               {
+305   lldb::SBThread thread = getSelectedThreadInternal();
+306   if (!thread.IsValid()) {
+307     setError(&quot;No valid thread selected&quot;);
+308     return false;
+309   }
+310
+311   thread.StepInto();
+312   clearError();
+313   return true;
+314 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::stepOut ()
+          <h2 class="Ss" id="bool_ascii_query::LLDBController::stepOut_()">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::stepOut_()"
+            >bool ascii_query::LLDBController::stepOut ()</a>
           </h2>
-          <p class="Pp">Step out of the current function.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if step completed</div>
           <p class="Pp">
-            Definition at line <b>309</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>328</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-309                              {
-310   lldb::SBThread thread = getSelectedThreadInternal();
-311   if (!thread.IsValid()) {
-312     setError(&quot;No valid thread selected&quot;);
-313     return false;
-314   }
-315
-316   thread.StepOut();
-317   clearError();
-318   return true;
-319 }</pre>
+          <pre>328                              {
+329   lldb::SBThread thread = getSelectedThreadInternal();
+330   if (!thread.IsValid()) {
+331     setError(&quot;No valid thread selected&quot;);
+332     return false;
+333   }
+334
+335   thread.StepOut();
+336   clearError();
+337   return true;
+338 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::stepOver ()
+          <h2 class="Ss" id="bool_ascii_query::LLDBController::stepOver_()">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::stepOver_()"
+            >bool ascii_query::LLDBController::stepOver ()</a>
           </h2>
-          <p class="Pp">Step over the current line.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if step completed</div>
           <p class="Pp">
-            Definition at line <b>297</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>316</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-297                               {
-298   lldb::SBThread thread = getSelectedThreadInternal();
-299   if (!thread.IsValid()) {
-300     setError(&quot;No valid thread selected&quot;);
-301     return false;
-302   }
-303
-304   thread.StepOver();
-305   clearError();
-306   return true;
-307 }</pre>
+          <pre>316                               {
+317   lldb::SBThread thread = getSelectedThreadInternal();
+318   if (!thread.IsValid()) {
+319     setError(&quot;No valid thread selected&quot;);
+320     return false;
+321   }
+322
+323   thread.StepOver();
+324   clearError();
+325   return true;
+326 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ascii_query::LLDBController::stop ()</h2>
-          <p class="Pp">Stop the target process.</p>
+          <h2 class="Ss" id="bool_ascii_query::LLDBController::stop_()">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::stop_()"
+            >bool ascii_query::LLDBController::stop ()</a>
+          </h2>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if stopped successfully</div>
           <p class="Pp">
-            Definition at line <b>217</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>231</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-217                           {
-218   if (!isAttached()) {
-219     setError(&quot;Not attached to a process&quot;);
-220     return false;
-221   }
-222
-223   // Sync state first to ensure we have the current process state
-224   syncProcessState();
-225
-226   // Check if already stopped
-227   lldb::StateType current = process_.GetState();
-228   if (current == lldb::eStateStopped || current == lldb::eStateSuspended) {
-229     clearError();
-230     return true;
-231   }
-232
-233   // Only try to stop if running
-234   if (current != lldb::eStateRunning &amp;&amp; current != lldb::eStateStepping) {
-235     setError(&quot;Process is not running (state: &quot; + std::to_string(static_cast&lt;int&gt;(current)) + &quot;)&quot;);
-236     return false;
-237   }
-238
-239   lldb::SBError error = process_.Stop();
-240   if (error.Fail()) {
-241     setError(&quot;Failed to stop process: &quot; + std::string(error.GetCString() ? error.GetCString() : &quot;unknown error&quot;));
-242     return false;
-243   }
-244
-245   // Wait for process to actually stop (async mode)
-246   if (!waitForState(lldb::eStateStopped, 5)) {
-247     setError(&quot;Timeout waiting for process to stop&quot;);
-248     return false;
-249   }
-250
-251   clearError();
-252   return true;
-253 }</pre>
+          <pre>231                           {
+232   if (!isAttached()) {
+233     setError(&quot;Not attached to a process&quot;);
+234     return false;
+235   }
+236
+237   // Sync state first to ensure we have the current process state
+238   syncProcessState();
+239
+240   // Check if already stopped
+241   lldb::StateType current = process_.GetState();
+242   if (current == lldb::eStateStopped || current == lldb::eStateSuspended) {
+243     clearError();
+244     return true;
+245   }
+246
+247   // Only try to stop if running
+248   if (current != lldb::eStateRunning &amp;&amp; current != lldb::eStateStepping) {
+249     setError(&quot;Process is not running (state: &quot; +
+250              std::to_string(static_cast&lt;int&gt;(current)) + &quot;)&quot;);
+251     return false;
+252   }
+253
+254   lldb::SBError error = process_.Stop();
+255   if (error.Fail()) {
+256     setError(&quot;Failed to stop process: &quot; + std::string(error.GetCString()
+257                                                           ? error.GetCString()
+258                                                           : &quot;unknown error&quot;));
+259     return false;
+260   }
+261
+262   // Wait for process to actually stop (async mode)
+263   if (!waitForState(lldb::eStateStopped, 5)) {
+264     setError(&quot;Timeout waiting for process to stop&quot;);
+265     return false;
+266   }
+267
+268   clearError();
+269   return true;
+270 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>isAttached()</b>.</p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -1300,31 +1268,30 @@
             >std::string ascii_query::LLDBController::targetName () const
               [nodiscard]</a>
           </h2>
-          <p class="Pp">Get the name of the attached process.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">
             Process name, or empty string if not attached
           </div>
           <p class="Pp">
-            Definition at line <b>199</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>213</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-199                                            {
-200   if (!target_.IsValid()) {
-201     return &quot;&quot;;
-202   }
-203
-204   lldb::SBFileSpec exe = target_.GetExecutable();
-205   if (!exe.IsValid()) {
-206     return &quot;&quot;;
-207   }
-208
-209   const char *filename = exe.GetFilename();
-210   return filename ? filename : &quot;&quot;;
-211 }</pre>
+          <pre>213                                            {
+214   if (!target_.IsValid()) {
+215     return &quot;&quot;;
+216   }
+217
+218   lldb::SBFileSpec exe = target_.GetExecutable();
+219   if (!exe.IsValid()) {
+220     return &quot;&quot;;
+221   }
+222
+223   const char *filename = exe.GetFilename();
+224   return filename ? filename : &quot;&quot;;
+225 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>main()</b>, and <b>operator=()</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -1337,30 +1304,33 @@
             >pid_t ascii_query::LLDBController::targetPid () const
               [nodiscard]</a>
           </h2>
-          <p class="Pp">Get the PID of the attached process.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">PID, or 0 if not attached</div>
           <p class="Pp">
-            Definition at line <b>192</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>206</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-192                                       {
-193   if (!process_.IsValid()) {
-194     return 0;
-195   }
-196   return static_cast&lt;pid_t&gt;(process_.GetProcessID());
-197 }</pre>
+          <pre>206                                       {
+207   if (!process_.IsValid()) {
+208     return 0;
+209   }
+210   return static_cast&lt;pid_t&gt;(process_.GetProcessID());
+211 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>main()</b>, and <b>operator=()</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::LLDBController::waitForBreakpoint (<b
-            >uint32_t</b>
-            timeout_ms = 0)
+          <h2
+            class="Ss"
+            id="bool_ascii_query::LLDBController::waitForBreakpoint_("
+          >
+            <a
+              class="permalink"
+              href="#bool_ascii_query::LLDBController::waitForBreakpoint_("
+            >bool ascii_query::LLDBController::waitForBreakpoint (<b
+              >uint32_t</b> timeout_ms = 0)</a>
           </h2>
-          <p class="Pp">Wait for any breakpoint to be hit.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>timeout_ms</i> Timeout in milliseconds (0 = no timeout)
@@ -1370,51 +1340,51 @@
             true if breakpoint was hit, false on timeout
           </div>
           <p class="Pp">
-            Definition at line <b>579</b> of file <b>lldb_controller.cpp</b>.
+            Definition at line <b>606</b> of file
+            <b>lldb_controller.cpp</b>.
           </p>
-          <pre>
-579                                                           {
-580   if (!process_.IsValid()) {
-581     setError(&quot;No valid process&quot;);
-582     return false;
-583   }
-584
-585   // First, resume the process if it's stopped
-586   if (state() == ProcessState::Stopped) {
-587     if (!resume()) {
-588       return false;
-589     }
-590   }
-591
-592   // Wait for process to stop
-593   lldb::SBEvent event;
-594   uint32_t timeout_sec = (timeout_ms + 999) / 1000; // Round up to seconds
-595
-596   while (true) {
-597     bool got_event = listener_.WaitForEvent(timeout_sec, event);
-598     if (!got_event) {
-599       setError(&quot;Timeout waiting for breakpoint&quot;);
-600       return false;
-601     }
-602
-603     lldb::StateType new_state = lldb::SBProcess::GetStateFromEvent(event);
-604     if (new_state == lldb::eStateStopped) {
-605       clearError();
-606       return true;
-607     } else if (new_state == lldb::eStateExited || new_state == lldb::eStateCrashed ||
-608                new_state == lldb::eStateDetached) {
-609       setError(&quot;Process exited/crashed while waiting for breakpoint&quot;);
-610       return false;
-611     }
-612   }
-613 }</pre>
+          <pre>606                                                           {
+607   if (!process_.IsValid()) {
+608     setError(&quot;No valid process&quot;);
+609     return false;
+610   }
+611
+612   // First, resume the process if it's stopped
+613   if (state() == ProcessState::Stopped) {
+614     if (!resume()) {
+615       return false;
+616     }
+617   }
+618
+619   // Wait for process to stop
+620   lldb::SBEvent event;
+621   uint32_t timeout_sec = (timeout_ms + 999) / 1000; // Round up to seconds
+622
+623   while (true) {
+624     bool got_event = listener_.WaitForEvent(timeout_sec, event);
+625     if (!got_event) {
+626       setError(&quot;Timeout waiting for breakpoint&quot;);
+627       return false;
+628     }
+629
+630     lldb::StateType new_state = lldb::SBProcess::GetStateFromEvent(event);
+631     if (new_state == lldb::eStateStopped) {
+632       clearError();
+633       return true;
+634     } else if (new_state == lldb::eStateExited ||
+635                new_state == lldb::eStateCrashed ||
+636                new_state == lldb::eStateDetached) {
+637       setError(&quot;Process exited/crashed while waiting for breakpoint&quot;);
+638       return false;
+639     }
+640   }
+641 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>resume()</b>, <b>state()</b>, and
             <b>ascii_query::Stopped</b>.
           </p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -1427,7 +1397,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

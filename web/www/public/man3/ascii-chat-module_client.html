@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>module_client(3)</title>
   </head>
@@ -76,33 +48,33 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>Audio Processing</b>
+            Client Audio
             <br />
-            &#x1F50A; Audio capture, playback, and sample processing
-            <b>Media Capture</b>
+            Client-side playback, audio queues, and mixing integration. Client
+            Media Capture
             <br />
-            &#x1F4F9; Webcam video capture and transmission to server
-            <b>Connection Management</b>
+            Client-side capture and media transmission. Client Connections
             <br />
-            &#x1F517; Server connection establishment, packet transmission, and
-            state tracking
-            <b>Cryptographic Operations</b>
+            Client connection ownership and transport lifecycle. Cryptographic
+            Operations
             <br />
             &#x1F510; Client-side cryptographic handshake and key management
-            <b>Terminal Display</b>
+            Terminal Display
             <br />
             &#x1F5A5;&#xFE0F; Terminal rendering, TTY management, and frame
-            output
-            <b>Connection Keepalive</b>
+            output Client Keepalive
             <br />
-            &#x1F493; Ping/pong keepalive and timeout detection
-            <b>Client Main Entry Point</b>
+            Client heartbeat and timeout handling. Client Entry Point
             <br />
-            &#x1F680; Main entry point and lifecycle orchestration for the
-            client application
-            <b>Client Handler</b>
+            Client startup and top-level lifecycle. Client Handler
             <br />
             &#x1F4E1; Client-side packet processing and data reception thread
+            Discovery Mode
+            <br />
+            Client-side discovery orchestration, session negotiation, and peer
+            transport setup. Mirror Mode
+            <br />
+            Local media capture, ASCII rendering, and interactive preview.
             <br />
           </p>
         </section>
@@ -113,1490 +85,1005 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          &#x1F4BB; Client application for connecting to servers and streaming
-          media
-        </p>
-        <p class="Pp">
           Client connection management, media capture, display rendering, and
-          reconnection logic. Overview of Client (src/client/*)
+          reconnection logic. Shared connection ownership
         </p>
+        <p class="Pp">
+          Migrated from docs/client-connection-lifecycle.md into the rendered
+          Doxygen topic set.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Overview">
-          <a class="permalink" href="#Overview">Overview</a>
+        <h1 class="Sh" id="Shared_connection_ownership">
+          <a class="permalink" href="#Shared_connection_ownership"
+          >Shared connection ownership</a>
         </h1>
         <p class="Pp">
-          The ascii-chat client is a real-time audio-video communication
-          terminal application that captures local media, encrypts, and
-          transmits to the server, while rendering remote participants as ASCII
-          art in the terminal.
+          <b>src/client/connection.c</b><b>
+            owns one native connection attempt, including dialing, handshake
+            state, transport/client handle, worker pool, outbound audio queue,
+            video encoder, audio pipeline, and protocol/snapshot state. Each
+            retry allocates a fresh owner. Capture devices, media sources,
+            terminal UI, and reconnect policy belong to the application and may
+            outlive an attempt. WebSocket clients also retain one application
+            runtime context: libwebsockets 4.5 tears down process TLS when its
+            last context is destroyed, so an application reference keeps TLS
+            alive across retries. It is released after the final connection and
+            application media cleanup. See
+          </b>the upstream TLS destructor<b>.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          The client executes multiple concurrent operations: webcam capture,
-          audio capture/playback, encryption, network transmission, frame
-          reception, and terminal rendering. These operations are coordinated
-          through a multithreaded architecture that maintains responsiveness
-          while handling network interruptions and media synchronization.
+          Startup moves from STARTING to RUNNING. Acquisition failures, peer
+          disconnects, and application shutdown all leave through
+          <b>client_connection_destroy()</b><b>. Startup records initialized
+            synchronization objects separately from workers so partial queue
+            initialization also unwinds. No &quot;all workers started&quot; flag
+            gates cleanup.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          The client automatically manages connection lifecycle including
-          authentication, connection establishment, automatic reconnection with
-          exponential backoff on network interruption, and graceful shutdown.
-          Error conditions such as network timeouts, packet loss, and device
-          failures are handled without requiring user intervention.
+          The reusable state machine lives in
+          <b>src/common/session/connection.c</b><b>. It owns startup/stop state
+            and the controlling-thread boundary, and enforces interruption,
+            joining, then release. Mode adapters supply resource-specific
+            operations. Native client attempts, discovery participants, and
+            discovery WebRTC media workers all use that sequence. Discovery
+            still coordinates signaling, host control, media transport
+            switching, and host migration.</b>
         </p>
         <p class="Pp"></p>
-        <p class="Pp"><b>Implementation</b>: src/client/*.c, src/client/*.h</p>
+        <p class="Pp">
+          Workers, ACIP callbacks, and crypto negotiation receive their
+          connection context explicitly. There is no current-connection
+          singleton or thread-local replacement. Each attempt holds its own
+          crypto callbacks and user data. Multiple owners can coexist on one
+          thread or in one program. Application media devices, capture, and
+          display are borrowed explicitly; applications must provide distinct
+          resources when running independent media sessions. The CLI still runs
+          one interactive session. Signal handlers publish exit/resize requests
+          without walking owners.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Shutdown publishes STOPPING, interrupts network I/O without taking the
+          send mutex, and wakes the audio sender before joining workers. Worker
+          join failure retains the owner and all dependencies; the controlling
+          thread keeps waiting before allowing application cleanup or reconnect.
+          Queue synchronization, encoders, audio pipeline, and crypto state are
+          released only after their users stop. The embedded connection handle
+          remains the sole transport/client owner throughout startup and
+          teardown.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The audio device context persists, but its pipeline and buffered
+          samples are reset for each connection. Snapshot teardown interrupts
+          I/O before joining capture. The former encoder flush allocated and
+          logged buffered output without transmitting it; teardown no longer
+          runs that operation concurrently with capture.
+        </p>
         <p class="Pp"></p>
         <section class="Ss">
-          <h2 class="Ss" id="Key_capabilities:">
-            <a class="permalink" href="#Key_capabilities:">Key capabilities:
-            </a>
+          <h2 class="Ss" id="Validation">
+            <a class="permalink" href="#Validation">Validation</a>
           </h2>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Automatic connection management</b>: Exponential backoff
-              reconnection prevents server spam
-            </li>
-            <li>
-              <b>Cross-platform video capture</b>: Supports system webcams on
-              macOS, Linux, Windows; test patterns available
-            </li>
-            <li>
-              <b>Audio I/O</b>: PortAudio for capture and playback with jitter
-              buffering
-            </li>
-            <li>
-              <b>Real-time frame rendering</b>: Terminal rendering pipeline for
-              immediate ASCII display
-            </li>
-            <li>
-              <b>Encryption by default</b>: End-to-end encryption using X25519
-              and ACIP v3 XChaCha20-Poly1305 records
-            </li>
-            <li>
-              <b>SSH key authentication</b>: Ed25519 key-based authentication
-              from existing SSH infrastructure
-            </li>
-            <li>
-              <b>Connection persistence</b>: Keepalive mechanism prevents idle
-              disconnects
-            </li>
-            <li>
-              <b>Network resilience</b>: Automatic reconnection on transport
-              failures
-            </li>
-            <li><b>Snapshot mode</b>: Single-frame capture for testing</li>
-          </ul>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Architecture">
-          <a class="permalink" href="#Architecture">Architecture</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="Threading_Model">
-            <a class="permalink" href="#Threading_Model">Threading Model</a>
-          </h2>
-          <p class="Pp">The client uses a modular threading architecture:</p>
+          <p class="Pp">Build with the default Debug preset and run:</p>
           <p class="Pp"></p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Main Thread</b>: Connection management, reconnection logic,
-              event coordination
-            </li>
-            <li>
-              <b>Data Reception Thread</b> (protocol.c): Handles incoming
-              packets from server
-            </li>
-            <li>
-              <b>Ping Thread</b> (<b>keepalive.c</b>): Sends keepalive pings
-              every 5 seconds
-            </li>
-            <li>
-              <b>Webcam Capture Thread</b> (capture.c): Captures and transmits
-              video frames
-            </li>
-            <li>
-              <b>Audio Capture Thread</b> (audio.c): Captures and transmits
-              audio data (optional)
-            </li>
-          </ul>
-          <p class="Pp"><b>Thread Lifecycle</b>:</p>
           <p class="Pp"></p>
-          <pre>// Connection established
-protocol_start_connection();  // Start data reception thread
-keepalive_start_thread();     // Start ping thread
-capture_start_thread();       // Start webcam capture thread
-if (opt_audio_enabled) {
-<br/>
-  audio_start_thread();       // Start audio capture thread
-}
-// Connection lost or shutdown
-capture_stop_thread();
-audio_stop_thread();
-keepalive_stop_thread();
-protocol_stop_connection();
-</pre>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="ACDS_Session_Discovery">
-            <a class="permalink" href="#ACDS_Session_Discovery"
-            >ACDS Session Discovery</a>
-          </h2>
+          <pre>uv run --frozen python -m pytest tests/python/tests/integration/client_connection --ascii-chat-binary build/bin/ascii-chat
+uv run --frozen python -m pytest tests/python/tests/integration/network/test_server_client_lifecycle.py --ascii-chat-binary build/bin/ascii-chat
+uv run --frozen python -m pytest tests/python/tests/integration/network --ascii-chat-binary build/bin/ascii-chat</pre>
           <p class="Pp">
-            Instead of connecting via IP addresses, the client can use
-            human-friendly session strings:
+            Use ascii-chat.exe on Windows. The new suite also registers as the
+            Debug CTest client-connection-lifecycle. It injects failures after
+            13 acquisition stages, repeats partial-startup failures in one
+            process, reconnects one live client three times over both TCP and
+            WebSocket, and races abrupt peer loss with local interrupt. It
+            verifies each attempt releases its workers and a fresh attempt
+            starts with empty protocol state. These cases use test video and
+            software test audio with playback disabled, exercising the audio
+            pipeline, capture, and sender without webcam or audio hardware.
           </p>
           <p class="Pp"></p>
-          <p class="Pp"></p>
-          <pre>
-# Connect using session string (via ACDS lookup)
-ascii-chat client happy-sunset-ocean
-# Connect with explicit ACDS server
-ascii-chat client happy-sunset-ocean --acds-server acds.example.com</pre>
-          <p class="Pp"><b>ACDS Connection Flow</b>:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Client sends ACIP_SESSION_LOOKUP to ACDS server</dd>
-            <dt>2.</dt>
-            <dd>
-              ACDS returns session info (capabilities, password requirement,
-              etc.)
-            </dd>
-            <dt>3.</dt>
-            <dd>
-              Client sends ACIP_SESSION_JOIN with credentials (if required)
-            </dd>
-            <dt>4.</dt>
-            <dd>ACDS returns server connection info:</dd>
-            <dt>&#x2022;</dt>
-            <dd>Direct TCP address/port (if server allows IP exposure)</dd>
-            <dt>&#x2022;</dt>
-            <dd>TURN credentials and STUN servers (for WebRTC fallback)</dd>
-            <dt>5.</dt>
-            <dd>Client attempts connection in priority order:</dd>
-            <dt>&#x2022;</dt>
-            <dd><b>Direct TCP</b> (lowest latency, if available)</dd>
-            <dt>&#x2022;</dt>
-            <dd><b>WebRTC P2P</b> via ICE/STUN (when direct fails)</dd>
-            <dt>&#x2022;</dt>
-            <dd><b>TURN relay</b> (always succeeds, higher latency)</dd>
-          </dl>
-          <p class="Pp"><b>Benefits of ACDS</b>:</p>
-          <ul class="Bl-bullet">
-            <li>No need to share IP addresses or configure port forwarding</li>
-            <li>Works behind NATs and firewalls automatically</li>
-            <li>
-              Human-friendly session strings (e.g.,
-              &quot;purple-mountain-lake&quot;)
-            </li>
-            <li>Graceful fallback from direct TCP to WebRTC to TURN relay</li>
-          </ul>
-          <p class="Pp"><b>See also</b></p>
-          <div class="Bd-indent">
-            <b>ACDS Overview</b> for complete discovery service documentation
-          </div>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Reconnection_Logic">
-            <a class="permalink" href="#Reconnection_Logic"
-            >Reconnection Logic</a>
-          </h2>
           <p class="Pp">
-            The client implements exponential backoff with jitter for
-            reconnection:
+            ASCII_CHAT_TEST_CLIENT_FAIL_STAGE selects an acquisition checkpoint
+            in Debug builds only. It has no effect in release builds.
           </p>
           <p class="Pp"></p>
-          <p class="Pp"><b>Retry Strategy</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Initial delay: 100ms</li>
-            <li>Linear growth: delay = 100ms + (200ms * (attempt - 1))</li>
-            <li>Maximum delay: 5 seconds</li>
-            <li>Jitter: Small random component to prevent thundering herd</li>
-          </ul>
-          <p class="Pp"><b>Reconnection Flow</b>:</p>
-          <p class="Pp"></p>
-          <pre>int reconnect_attempt = 1;
-while (!should_exit()) {
-<br/>
-  if (server_connection_establish(...) == 0) {
-<br/>
-    // Connection successful
-<br/>
-    reconnect_attempt = 1;
-<br/>
-    break;
-<br/>
-  }
-<br/>
-  // Linear backoff with cap at 5 seconds
-<br/>
-  int delay_ms = 100 + (200 * (reconnect_attempt - 1));
-<br/>
-  if (delay_ms &gt; 5000) delay_ms = 5000;
-<br/>
-  platform_sleep_usec(delay_ms * 1000);
-<br/>
-  reconnect_attempt++;
-}
-</pre>
-          <p class="Pp"><b>Connection Loss Detection</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Thread exit detection (data reception thread died)</li>
-            <li>Socket error detection (network errors during packet send)</li>
-            <li>Keepalive timeout (no pong response for 30 seconds)</li>
-          </ul>
+          <p class="Pp">
+            The Catch2-free session-connections test runs two live TCP owners
+            with blocked receive workers, stops one while checking that the
+            other keeps receiving, injects a failed join, checks
+            controlling-thread cleanup, and unwinds partial startup.
+            participant-media exercises discovery participant failures, repeated
+            media lifecycles, transport transfer, recovery, and host-control
+            preservation. discovery-session-process covers production discovery
+            state transitions. Discovery media teardown also retains its stack
+            dependencies until worker joins succeed; NAT-worker join failures
+            retain the discovery session for a safe retry.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Client_Application">
+            <a class="permalink" href="#Client_Application"
+            >Client Application</a>
+          </h2>
+          <p class="Pp">
+            The client is a composition of shared runtimes rather than a
+            collection of protocol-specific send threads. Options select media
+            and endpoint behavior; the session owns producers and the network
+            connection; the TUI presents snapshots.
+          </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Client_Modules">
-          <a class="permalink" href="#Client_Modules">Client Modules</a>
+        <h1 class="Sh" id="Layers">
+          <a class="permalink" href="#Layers">Layers</a>
         </h1>
+        <ul class="Bl-bullet">
+          <li>src/client/ orchestrates client mode and media producers.</li>
+          <li>
+            lib/network/ owns connections, transports, ACIP packets,
+            negotiation, and backpressure.
+          </li>
+          <li>
+            lib/media/, audio, and video modules capture/decode/encode media.
+          </li>
+          <li>
+            lib/tui/ and lib/ui/ present live state and handle interaction.
+          </li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Flow"><a class="permalink" href="#Flow">Flow</a></h1>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>Parse options and initialize platform/media capabilities.</dd>
+          <dt>2.</dt>
+          <dd>
+            Establish and authenticate one <b>network_connection_t</b><b>.</b>
+          </dd>
+          <dt>3.</dt>
+          <dd>Start capture/audio producers after the connection is ready.</dd>
+          <dt>4.</dt>
+          <dd>
+            Send through type-specific ACIP helpers and the shared scheduler.
+          </dd>
+          <dt>5.</dt>
+          <dd>Decode incoming ACIP media into playback/render snapshots.</dd>
+          <dt>6.</dt>
+          <dd>
+            Stop producers, close the connection, and restore the terminal in
+            order.
+          </dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Ownership_rules">
+          <a class="permalink" href="#Ownership_rules">Ownership rules</a>
+        </h1>
+        <p class="Pp">
+          The connection owns its transport and handshake state. Producers own
+          capture buffers until the send API returns; queued transports retain
+          their own copies. Borrowed receive payloads are valid only during the
+          packet callback. Client mode must not add a socket loop, global send
+          mutex, or unbounded media queue.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_client_main
+          <p class="Pp"></p>
+          <p class="Pp">topic_client_connection</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_client_capture</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_client_audio</p>
+        </div>
         <section class="Ss">
-          <h2 class="Ss" id="Main_Entry_Point">
-            <a class="permalink" href="#Main_Entry_Point">Main Entry Point</a>
+          <h2 class="Ss" id="Client_Audio">
+            <a class="permalink" href="#Client_Audio">Client Audio</a>
           </h2>
           <p class="Pp">
-            <b>File</b>: <b>src/client/main.c</b>, <b>src/client/main.h</b>
+            Client audio uses the common audio and ACIP layers. Capture produces
+            PCM or encoded audio batches; playback consumes received batches
+            through audio ring/jitter buffers and the platform output backend.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Command-line argument parsing</li>
-            <li>Platform and subsystem initialization</li>
-            <li>Connection establishment and reconnection orchestration</li>
-            <li>Signal handling (Ctrl+C for graceful shutdown)</li>
-            <li>Main event loop and thread coordination</li>
-            <li>Cleanup and resource deallocation</li>
-          </ul>
-          <p class="Pp"><b>Global State</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>g_should_exit</b><b>: Atomic boolean for shutdown
-                coordination</b>
-            </li>
-            <li>g_send_mutex: Global mutex protecting packet transmission</li>
-          </ul>
-          <p class="Pp"><b>Error Handling</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Returns 0 on success</li>
-            <li>Returns 1 on configuration/initialization errors</li>
-            <li>Returns 2 on connection errors (after max retries)</li>
-            <li>Returns 130 on SIGINT (Ctrl+C)</li>
-          </ul>
         </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Capture_and_send">
+          <a class="permalink" href="#Capture_and_send">Capture and send</a>
+        </h1>
+        <p class="Pp">
+          The capture path negotiates sample format, rate, and channels with the
+          active backend. It sends with <b>acip_send_audio_batch()</b><b>, the
+            Opus helpers, or another type-specific ACIP API through
+          </b><b>network_connection_transport()</b><b>. It does not call the
+            removed
+          </b>send_packet_to_server()<b> API.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Playback">
+          <a class="permalink" href="#Playback">Playback</a>
+        </h1>
+        <p class="Pp">
+          Incoming audio is validated by ACIP handlers, converted to the local
+          channel layout when necessary, and written to a bounded ring buffer.
+          The output callback reads from that buffer and fills underruns with
+          silence. Realtime callbacks must not allocate, log, block, or perform
+          network work.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Visualizations">
+          <a class="permalink" href="#Visualizations">Visualizations</a>
+        </h1>
+        <p class="Pp">
+          The shared visualization encoder applies the configured palette, color
+          mode, and foreground, background, or half-block rendering before
+          frames reach the browser. With the glyph renderer and the default
+          palette, the encoder keeps the waveform and FFT glyphs. Other palettes
+          map the occupied cells by brightness.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Waveform and FFT visualizations consume the selected audio source and
+          are controlled by TUI shortcuts. They are presentation consumers, not
+          a second capture or transport path.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_audio
+          <p class="Pp"></p>
+          <p class="Pp">topic_mixer</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_client_connection</p>
+        </div>
         <section class="Ss">
-          <h2 class="Ss" id="Server_Connection_Management">
-            <a class="permalink" href="#Server_Connection_Management"
-            >Server Connection Management</a>
+          <h2 class="Ss" id="Media_Capture">
+            <a class="permalink" href="#Media_Capture">Media Capture</a>
           </h2>
           <p class="Pp">
-            <b>File</b>: <b>src/client/server.c</b>, <b>src/client/server.h</b>
+            Capture is a producer in the session pipeline. It obtains frames
+            from the configured media input, applies the active image/codec
+            path, and sends through the client connection's ACIP transport. It
+            does not own a socket or framing loop.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>TCP socket creation and connection establishment</li>
-            <li>Address resolution (IPv4/IPv6)</li>
-            <li>Cryptographic handshake coordination</li>
-            <li>Thread-safe packet transmission (send_packet_to_server)</li>
-            <li>Connection state tracking</li>
-            <li>Socket cleanup and shutdown</li>
-          </ul>
-          <p class="Pp"><b>Connection State</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              g_connection_active: Atomic boolean indicating active connection
-            </li>
-            <li>
-              g_connection_lost: Atomic boolean indicating detected connection
-              loss
-            </li>
-            <li>g_sockfd: Socket file descriptor</li>
-            <li>g_client_id: Server-assigned client ID</li>
-            <li>g_server_ip: Resolved server IP address</li>
-          </ul>
-          <p class="Pp"><b>Thread Safety</b>:</p>
-          <ul class="Bl-bullet">
-            <li>All packet sends protected by g_send_mutex</li>
-            <li>Atomic operations for connection state flags</li>
-            <li>Socket FD checked before every send operation</li>
-          </ul>
-          <p class="Pp"><b>Key Functions</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Establish connection to server
-int server_connection_establish(const char *address, int port, int reconnect_attempt,
-<br/>
-                                bool first_connection, bool has_ever_connected);
-// Send packet to server (thread-safe)
-int send_packet_to_server(packet_type_t type, const void *data, size_t data_len,
-<br/>
-                         uint32_t client_id);
-// Check connection status
-bool server_connection_is_active();
-bool server_connection_was_lost();
-// Close connection gracefully
-void server_connection_close();
-</pre>
         </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Sources">
+          <a class="permalink" href="#Sources">Sources</a>
+        </h1>
+        <p class="Pp">
+          Inputs may be webcams, files, network media, test patterns, or other
+          FFmpeg sources selected by the options layer. Capability probing and
+          negotiated dimensions/FPS belong to the media input and encoder;
+          capture code must not assume a camera exists.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Sending">
+          <a class="permalink" href="#Sending">Sending</a>
+        </h1>
+        <p class="Pp">
+          Encoded video is handed to the transport through ACIP client send
+          helpers. The shared scheduler applies bounded admission and can drop
+          disposable visual media under pressure while preserving control
+          traffic. Producers must honor returned errors and stop cleanly during
+          shutdown.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Modes">
+          <a class="permalink" href="#Modes">Modes</a>
+        </h1>
+        <p class="Pp">
+          Snapshot and test-pattern modes support automation and systems without
+          camera hardware. Recording occurs in the media pipeline before
+          terminal presentation and is independent of TUI visibility.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_client_connection
+          <p class="Pp"></p>
+          <p class="Pp">topic_av</p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>src/client/capture.c</b></p>
+        </div>
         <section class="Ss">
-          <h2 class="Ss" id="Protocol_Handler">
-            <a class="permalink" href="#Protocol_Handler">Protocol Handler</a>
+          <h2 class="Ss" id="Client_Connection">
+            <a class="permalink" href="#Client_Connection">Client Connection</a>
           </h2>
           <p class="Pp">
-            <b>File</b>: src/client/protocol.c, src/client/protocol.h
+            The client owns one <b>network_connection_t</b><b>. Connection
+              selection and setup are shared with server and discovery code;
+              client-specific behavior is supplied through
+            </b><b>network_connection_callbacks_t</b><b> and ACIP handlers.</b>
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Data reception thread management</li>
-            <li>Incoming packet processing</li>
-            <li>Packet type dispatching</li>
-            <li>Frame rendering coordination</li>
-            <li>Connection loss detection</li>
-          </ul>
-          <p class="Pp"><b>Packet Types Handled</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>PACKET_TYPE_ASCII_FRAME</b><b>: ASCII frame from server
-                &#x2192; render to terminal</b>
-            </li>
-            <li>
-              <b>PACKET_TYPE_AUDIO_BATCH</b><b>: Batched audio samples &#x2192;
-                process for playback</b>
-            </li>
-            <li>
-              <b>PACKET_TYPE_PONG</b><b>: Ping response &#x2192; reset keepalive
-                timeout</b>
-            </li>
-            <li>
-              <b>PACKET_TYPE_CLEAR_CONSOLE</b><b>: Server command &#x2192; clear
-                terminal</b>
-            </li>
-            <li>
-              <b>PACKET_TYPE_SERVER_STATE</b><b>: Server state update &#x2192;
-                log info</b>
-            </li>
-          </ul>
-          <p class="Pp"><b>Data Reception Loop</b>:</p>
-          <p class="Pp"></p>
-          <pre>while (!should_exit() &amp;&amp; server_connection_is_active()) {
-<br/>
-  packet_header_t header;
-<br/>
-  // Receive and decrypt packet header
-<br/>
-  if (receive_packet(sockfd, crypto_ctx, &amp;header, &amp;payload, &amp;payload_len) &lt; 0) {
-<br/>
-    server_connection_lost();  // Detect connection loss
-<br/>
-    break;
-<br/>
-  }
-<br/>
-  // Dispatch to handler based on packet type
-<br/>
-  switch (header.type) {
-<br/>
-    case PACKET_TYPE_ASCII_FRAME:
-<br/>
-      display_render_frame(payload, is_snapshot);
-<br/>
-      break;
-<br/>
-    // ... other packet types ...
-<br/>
-  }
-<br/>
-  if (payload) free(payload);
-}
-</pre>
-          <p class="Pp"><b>Connection Loss Detection</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Socket errors during <b>receive_packet()</b><b></b></li>
-            <li>Socket closure by server</li>
-            <li>Decryption failures (corrupted stream)</li>
-            <li>Thread exit triggers <b>server_connection_lost()</b><b></b></li>
-          </ul>
         </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Video_Capture">
-            <a class="permalink" href="#Video_Capture">Video Capture</a>
-          </h2>
-          <p class="Pp">
-            <b>File</b>: <b>src/client/capture.c</b>,
-            <b>src/client/capture.h</b>
-          </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Establishment">
+          <a class="permalink" href="#Establishment">Establishment</a>
+        </h1>
+        <p class="Pp">
+          <b>network_connection_establish()</b><b>
+            opens the endpoint, prepares the selected transport, performs client
+            negotiation, and marks the connection ready.
+          </b><b>network_connection_open()</b><b>
+            selects TCP, WebSocket, QUIC, or another registered backend from the
+            endpoint form. The returned connection owns its transport and
+            handshake state.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Transport_boundary">
+          <a class="permalink" href="#Transport_boundary">Transport boundary</a>
+        </h1>
+        <p class="Pp">
+          Obtain delivery with <b>network_connection_transport()</b><b>. Send
+            media and control through type-specific ACIP helpers such as
+          </b><b>acip_send_image_frame()</b><b>,
+          </b><b>acip_send_audio_batch()</b><b>, and </b><b
+          >acip_send_ping()</b><b>. The shared outbound scheduler handles
+            admission, ordering, encryption, and backpressure. Client code must
+            not write a socket or create a second packet-send queue.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Callbacks_and_ownership">
+          <a class="permalink" href="#Callbacks_and_ownership"
+          >Callbacks and ownership</a>
+        </h1>
+        <p class="Pp">
+          Connection callbacks run serially outside backend event loops. Packet
+          payloads are borrowed until the packet callback returns. open installs
+          client state; closing stops producers; closed releases state after
+          callbacks and transport users drain. An open failure still receives
+          cleanup callbacks.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Shutdown_and_reconnect">
+          <a class="permalink" href="#Shutdown_and_reconnect"
+          >Shutdown and reconnect</a>
+        </h1>
+        <p class="Pp">
+          Request stop with <b>network_connection_request_stop()</b><b>, stop
+            capture/audio producers, let the controlling worker finish, and then
+            destroy the connection. Reconnect creates a new connection and
+            repeats TLS/ACIP negotiation; old transport state, queues, and
+            replay state are not reused.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_network
           <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Webcam capture thread management</li>
-            <li>Video frame capture at target FPS</li>
-            <li>Frame compression (optional)</li>
-            <li>Frame transmission to server</li>
-            <li>Snapshot mode coordination</li>
-          </ul>
-          <p class="Pp"><b>Platform Webcam Support</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>macOS</b>: AVFoundation (<b
-              >lib/video/webcam/macos/webcam_avfoundation.m</b>)
-            </li>
-            <li>
-              <b>Linux</b>: Video4Linux2 (<b
-              >lib/video/webcam/linux/webcam_v4l2.c</b>)
-            </li>
-            <li>
-              <b>Windows</b>: Media Foundation (<b
-              >lib/video/webcam/windows/webcam_mediafoundation.c</b>)
-            </li>
-          </ul>
-          <p class="Pp"><b>Capture Loop</b>:</p>
+          <p class="Pp">topic_client_main</p>
           <p class="Pp"></p>
-          <pre>while (!should_exit() &amp;&amp; server_connection_is_active()) {
-<br/>
-  video_frame_t *frame = webcam_capture();
-<br/>
-  if (!frame) {
-<br/>
-    // Webcam error or test pattern mode
-<br/>
-    continue;
-<br/>
-  }
-<br/>
-  // Optional compression
-<br/>
-  if (opt_compress) {
-<br/>
-    compressed_data = compress_frame(frame-&gt;data, frame-&gt;data_size, &amp;compressed_size);
-<br/>
-  }
-<br/>
-  // Send to server
-<br/>
-  send_packet_to_server(PACKET_TYPE_IMAGE_FRAME,
-<br/>
-                       compressed_data ? compressed_data : frame-&gt;data,
-<br/>
-                       compressed_data ? compressed_size : frame-&gt;data_size,
-<br/>
-                       g_client_id);
-<br/>
-  // Rate limiting (target FPS)
-<br/>
-  platform_sleep_usec(frame_interval_usec);
-<br/>
-  // Snapshot mode: exit after configured delay
-<br/>
-  if (opt_snapshot &amp;&amp; elapsed_time &gt; opt_snapshot_delay) {
-<br/>
-    break;
-<br/>
-  }
-}
-</pre>
-          <p class="Pp"><b>Snapshot Mode</b>:</p>
-          <ul class="Bl-bullet">
-            <li>--snapshot: Capture single frame and exit</li>
-            <li>
-              --snapshot-delay &lt;seconds&gt;: Capture for N seconds then exit
-            </li>
-            <li>Useful for testing without continuous streaming</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Terminal_Display">
-            <a class="permalink" href="#Terminal_Display">Terminal Display</a>
-          </h2>
-          <p class="Pp">
-            <b>File</b>: <b>src/client/display.c</b>,
-            <b>src/client/display.h</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Terminal initialization and configuration</li>
-            <li>TTY capability detection</li>
-            <li>ASCII frame rendering</li>
-            <li>Terminal reset and cleanup</li>
-            <li>Logging suppression for first frame</li>
-          </ul>
-          <p class="Pp"><b>TTY Handling</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Initialize display subsystem
-if (display_init() != 0) {
-<br/>
-  log_fatal(&quot;Failed to initialize display&quot;);
-<br/>
-  return 1;
-}
-// Check if stdout is a TTY
-if (!display_has_tty()) {
-<br/>
-  log_warn(&quot;stdout is not a TTY - frames may not render correctly&quot;);
-}
-// Render frame to terminal
-display_render_frame(ascii_frame_data, is_snapshot_frame);
-// Cleanup on exit
-display_cleanup();  // Restores terminal settings
-</pre>
-          <p class="Pp"><b>Terminal Capabilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Detects color support (24-bit true color, 256-color, ANSI)</li>
-            <li>Detects Unicode/UTF-8 support</li>
-            <li>Detects half-block character support</li>
-            <li>
-              Sends capabilities to server via
-              <b>PACKET_TYPE_CLIENT_CAPABILITIES</b><b></b>
-            </li>
-          </ul>
-          <p class="Pp"><b>First Frame Optimization</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Disables terminal logging before first frame render</li>
-            <li>Prevents log messages from corrupting display</li>
-            <li>Re-enables logging after first frame displayed</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Audio_Processing">
-            <a class="permalink" href="#Audio_Processing">Audio Processing</a>
-          </h2>
-          <p class="Pp">
-            <b>File</b>: <b>src/client/audio.c</b>, <b>src/client/audio.h</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>PortAudio initialization and configuration</li>
-            <li>Audio capture thread management</li>
-            <li>Audio sample capture and transmission</li>
-            <li>Received audio sample playback</li>
-            <li>Ring buffer management for audio jitter</li>
-          </ul>
-          <p class="Pp"><b>Audio Pipeline</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Initialize audio subsystem
-if (audio_client_init() != 0) {
-<br/>
-  log_error(&quot;Failed to initialize audio&quot;);
-<br/>
-  return -1;
-}
-// Start audio capture thread
-if (opt_audio_enabled) {
-<br/>
-  audio_start_thread();
-}
-// Audio capture loop (in thread)
-while (!should_exit() &amp;&amp; server_connection_is_active()) {
-<br/>
-  float samples[AUDIO_BATCH_SIZE];
-<br/>
-  if (audio_capture_samples(samples, AUDIO_BATCH_SIZE) &gt; 0) {
-<br/>
-    send_packet_to_server(PACKET_TYPE_AUDIO, samples,
-<br/>
-                         AUDIO_BATCH_SIZE * sizeof(float), g_client_id);
-<br/>
-  }
-}
-// Process received audio from server
-void audio_process_received_samples(const float *samples, int num_samples) {
-<br/>
-  audio_ringbuffer_write(samples, num_samples);  // Jitter buffering
-}
-</pre>
-          <p class="Pp"><b>Audio Configuration</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Sample rate: 44100 Hz</li>
-            <li>Channels: 1 (mono)</li>
-            <li>Format: 32-bit float</li>
-            <li>Batch size: 256 samples (~5.8ms at 44.1kHz)</li>
-            <li>Ring buffer: 8192 samples (~185ms jitter buffer)</li>
-          </ul>
-        </section>
+          <p class="Pp"><b>include/ascii-chat/network/connection.h</b></p>
+        </div>
         <section class="Ss">
           <h2 class="Ss" id="Connection_Keepalive">
             <a class="permalink" href="#Connection_Keepalive"
             >Connection Keepalive</a>
           </h2>
           <p class="Pp">
-            <b>File</b>: <b>src/client/keepalive.c</b>,
-            <b>src/client/keepalive.h</b>
+            Keepalive uses the shared ACIP control path. It sends
+            <b>acip_send_ping()</b><b>
+              on the connection transport and records matching pong packets
+              through protocol handlers. It does not write directly to a client
+              socket.</b>
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Ping thread management</li>
-            <li>Periodic ping packet transmission</li>
-            <li>Pong timeout detection</li>
-            <li>Connection liveness monitoring</li>
-          </ul>
-          <p class="Pp"><b>Keepalive Loop</b>:</p>
-          <p class="Pp"></p>
-          <pre>#define PING_INTERVAL_SEC 5
-#define PONG_TIMEOUT_SEC 30
-while (!should_exit() &amp;&amp; server_connection_is_active()) {
-<br/>
-  // Send ping packet
-<br/>
-  send_packet_to_server(PACKET_TYPE_PING, NULL, 0, g_client_id);
-<br/>
-  // Wait for ping interval
-<br/>
-  platform_sleep_usec(PING_INTERVAL_SEC * 1000000);
-<br/>
-  // Check pong timeout
-<br/>
-  time_t now = time(NULL);
-<br/>
-  if (now - last_pong_time &gt; PONG_TIMEOUT_SEC) {
-<br/>
-    log_warn(&quot;Pong timeout - connection may be dead&quot;);
-<br/>
-    server_connection_lost();
-<br/>
-    break;
-<br/>
-  }
-}
-</pre>
-          <p class="Pp"><b>Timeout Behavior</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Ping sent every 5 seconds</li>
-            <li>Pong expected within 30 seconds of last pong</li>
-            <li>Timeout triggers reconnection attempt</li>
-            <li>Prevents zombie connections from blocking resources</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Client_Cryptography">
-            <a class="permalink" href="#Client_Cryptography"
-            >Client Cryptography</a>
-          </h2>
-          <p class="Pp">
-            <b>File</b>: <b>src/client/crypto.c</b>, <b>src/client/crypto.h</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Responsibilities</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Client-side cryptographic handshake</li>
-            <li>SSH key loading and authentication</li>
-            <li>Known hosts verification</li>
-            <li>Server identity validation</li>
-            <li>Encryption context initialization</li>
-          </ul>
-          <p class="Pp"><b>Handshake Flow</b>:</p>
-          <p class="Pp"></p>
-          <pre>crypto_handshake_context_t crypto_ctx;
-// Perform client-side handshake
-crypto_handshake_result_t result =
-<br/>
-  perform_crypto_handshake_client(sockfd, &amp;crypto_ctx, opt_server_key,
-<br/>
-                                  server_ip, opt_client_key);
-switch (result) {
-<br/>
-  case HANDSHAKE_SUCCESS:
-<br/>
-    log_info(&quot;Secure connection established&quot;);
-<br/>
-    break;
-<br/>
-  case HANDSHAKE_WARNING_NO_CLIENT_AUTH:
-<br/>
-    log_warn(&quot;Server not verifying client identity&quot;);
-<br/>
-    break;
-<br/>
-  case HANDSHAKE_ERROR_AUTH_FAILED:
-<br/>
-    log_error(&quot;Client authentication failed&quot;);
-<br/>
-    return CONNECTION_ERROR_AUTH_FAILED;  // No retry
-<br/>
-  case HANDSHAKE_ERROR_HOST_KEY_FAILED:
-<br/>
-    log_error(&quot;Server host key verification failed&quot;);
-<br/>
-    return CONNECTION_ERROR_HOST_KEY_FAILED;  // No retry
-<br/>
-  default:
-<br/>
-    log_error(&quot;Handshake failed&quot;);
-<br/>
-    return CONNECTION_ERROR_GENERIC;  // Allow retry
-}
-</pre>
-          <p class="Pp"><b>Keys Module</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Client keys loaded from --client-key path</li>
-            <li>
-              Server keys loaded from --server-key path or fetched via HTTPS
-            </li>
-            <li>Known hosts stored in ~/.ascii-chat/known_hosts</li>
-            <li>SSH/GPG agent integration (Only tested on UNIX for now)</li>
-            <li>
-              Password-protected key support via $ASCII_CHAT_KEY_PASSWORD
-              environment variable or ssh-agent or gpg-agent usage
-            </li>
-          </ul>
-          <p class="Pp"><b>Note</b></p>
-          <div class="Bd-indent">
-            <b>SSH Key Support</b>: The client supports native encrypted SSH key
-            decryption using bcrypt_pbkdf (libsodium-bcrypt-pbkdf) + BearSSL
-            AES-256-CTR. No external tools required. Alternatively, use
-            ssh-agent or gpg-agent for agent-based password-free authentication
-            (see lib/crypto/ssh and lib/crypto/gpg for implementation).
-          </div>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Command-Line_Options">
-          <a class="permalink" href="#Command-Line_Options"
-          >Command-Line Options</a>
-        </h1>
-        <p class="Pp"><b>Connection Options</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            [address][:port] or [session_string] (positional): Server
-            address/port OR ACDS session string
-          </li>
-          <li>
-            --port &lt;port&gt;: Server port (default: 27224) - conflicts with
-            port in positional argument
-          </li>
-        </ul>
-        <p class="Pp"><b>ACDS Options</b> (for session string connections):</p>
-        <ul class="Bl-bullet">
-          <li>
-            --acds-server &lt;address&gt;: ACDS discovery server address
-            (default: auto-detect)
-          </li>
-          <li>
-            --acds-port &lt;port&gt;: ACDS discovery server port (default:
-            27225)
-          </li>
-        </ul>
-        <p class="Pp"><b>Media Options</b>:</p>
-        <ul class="Bl-bullet">
-          <li>--audio: Enable audio capture and playback</li>
-          <li>--webcam-index &lt;N&gt;: Select webcam device index</li>
-          <li>--webcam-flip: Flip webcam video vertically</li>
-          <li>--test-pattern: Use test pattern instead of webcam</li>
-        </ul>
-        <p class="Pp"><b>Display Options</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            --width &lt;N&gt;: Terminal width (auto-detected if not specified)
-          </li>
-          <li>
-            --height &lt;N&gt;: Terminal height (auto-detected if not specified)
-          </li>
-          <li>
-            --color: Enable color output (auto-detected from terminal caps)
-          </li>
-          <li>--stretch: Stretch frames ignoring aspect ratio</li>
-          <li>
-            --half-block: Use half-block rendering for 2x vertical resolution
-          </li>
-          <li>
-            --palette &lt;name&gt;: Select ASCII palette (default:
-            auto-detected)
-          </li>
-        </ul>
-        <p class="Pp"><b>Cryptography Options</b>:</p>
-        <ul class="Bl-bullet">
-          <li>--client-key &lt;path&gt;: Client SSH key for authentication</li>
-          <li>
-            --server-key &lt;path|url&gt;: Server SSH public key for
-            verification
-          </li>
-        </ul>
-        <dl class="Bl-tag">
-          <dt>&#x2022;</dt>
-          <dd>Path: ~/.ssh/server_id_ed25519.pub</dd>
-          <dt>&#x2022;</dt>
-          <dd>URL: github:username or gitlab:username</dd>
-        </dl>
-        <dl class="Bl-tag">
-          <dt>&#x2022;</dt>
-          <dd>
-            environment variable ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK: Set
-            to1 to skip server host key verification (DANGEROUS!)
-          </dd>
-        </dl>
-        <p class="Pp"><b>Testing Options</b>:</p>
-        <ul class="Bl-bullet">
-          <li>--snapshot: Capture single frame and exit</li>
-          <li>
-            --snapshot-delay &lt;seconds&gt;: Capture for N seconds then exit
-          </li>
-          <li>--log-file &lt;path&gt;: Log to file instead of stderr</li>
-        </ul>
-        <p class="Pp"><b>Configuration Options</b>:</p>
-        <ul class="Bl-bullet">
-          <li>--config &lt;path&gt;: Load options from TOML config file</li>
-          <li>
-            --config-create &lt;path&gt;: Generate default config file and exit
-          </li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Error_Handling_and_Exit_Codes">
-          <a class="permalink" href="#Error_Handling_and_Exit_Codes"
-          >Error Handling and Exit Codes</a>
+        <h1 class="Sh" id="Deadlines">
+          <a class="permalink" href="#Deadlines">Deadlines</a>
         </h1>
         <p class="Pp">
-          The client uses the standard ascii-chat error code system defined in
-          <b>asciichat_error_t</b>. For a complete reference of all exit codes,
-          see <b>Exit Codes</b>.
+          Connection establishment, partial-packet, idle, and cancellation
+          deadlines belong to the connection/backend. Keepalive observes those
+          states and requests shutdown or reconnect when the session is no
+          longer usable; it must not add an independent blocking receive loop.
         </p>
         <p class="Pp"></p>
-        <p class="Pp"><b>Common Client Exit Codes</b>:</p>
-        <ul class="Bl-bullet">
-          <li>ASCIICHAT_OK (0): Successful execution</li>
-          <li>ERROR_USAGE: Invalid command-line arguments</li>
-          <li>ERROR_CONFIG: Configuration error</li>
-          <li>ERROR_WEBCAM: Webcam initialization failed</li>
-          <li>ERROR_AUDIO: Audio device error</li>
-          <li>ERROR_NETWORK_CONNECT: Cannot connect to server</li>
-          <li>ERROR_CRYPTO_HANDSHAKE: Handshake failed</li>
-          <li>ERROR_AUTH: Authentication failed</li>
-          <li>ERROR_SIGNAL_INTERRUPT: Interrupted by signal (Ctrl+C)</li>
-        </ul>
+        <p class="Pp">
+          WebSocket connections also use transport-level PING/PONG: each side
+          sends a ping after 30 seconds without a validity confirmation and
+          allows another 30 seconds for a response before closing the
+          connection. This accommodates temporarily delayed event loops while
+          still detecting unresponsive peers.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Shutdown">
+          <a class="permalink" href="#Shutdown">Shutdown</a>
+        </h1>
+        <p class="Pp">
+          A timeout stops media producers first, requests the connection worker
+          to stop, and lets the normal closing/closed callbacks release state.
+          Reconnect starts a fresh transport and handshake rather than reusing a
+          stale timer or queue.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp"><b>See also</b></p>
         <div class="Bd-indent">
-          <b>Exit Codes</b> for complete exit code reference
+          topic_client_connection
           <p class="Pp"></p>
-          <p class="Pp">
-            <b>asciichat_error_t</b> for the full enum definition
-          </p>
+          <p class="Pp">topic_network</p>
         </div>
-        <p class="Pp"><b>Error Categories</b>:</p>
-        <p class="Pp"></p>
-        <p class="Pp"><b>Configuration Errors</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Invalid command-line arguments (ERROR_USAGE)</li>
-          <li>Missing or invalid config file (ERROR_CONFIG)</li>
-          <li>
-            Webcam initialization failure (ERROR_WEBCAM, ERROR_WEBCAM_IN_USE)
-          </li>
-          <li>Audio initialization failure (ERROR_AUDIO)</li>
-          <li>Display initialization failure (ERROR_TERMINAL)</li>
-        </ul>
-        <p class="Pp"><b>Connection Errors</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Network unreachable (ERROR_NETWORK_CONNECT)</li>
-          <li>Connection refused (ERROR_NETWORK_CONNECT)</li>
-          <li>DNS resolution failure (ERROR_NETWORK_CONNECT)</li>
-          <li>Authentication failure (ERROR_AUTH, ERROR_CRYPTO_HANDSHAKE)</li>
-          <li>
-            Host key verification failure (ERROR_CRYPTO_KEY, ERROR_UNAUTHORIZED)
-          </li>
-          <li>Handshake timeout (ERROR_NETWORK_TIMEOUT)</li>
-        </ul>
-        <p class="Pp"><b>Runtime Errors</b> (log and attempt reconnect):</p>
-        <ul class="Bl-bullet">
-          <li>Socket write error</li>
-          <li>Socket read error</li>
-          <li>Packet decryption failure</li>
-          <li>Frame corruption</li>
-          <li>Keepalive timeout</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Synchronization_and_Thread_Safety">
-          <a class="permalink" href="#Synchronization_and_Thread_Safety"
-          >Synchronization and Thread Safety</a>
-        </h1>
         <section class="Ss">
-          <h2 class="Ss" id="Global_State_Protection">
-            <a class="permalink" href="#Global_State_Protection"
-            >Global State Protection</a>
+          <h2 class="Ss" id="Client_Lifecycle">
+            <a class="permalink" href="#Client_Lifecycle">Client Lifecycle</a>
           </h2>
-          <p class="Pp"><b>Global Mutex</b> (g_send_mutex):</p>
-          <ul class="Bl-bullet">
-            <li>Protects ALL calls to send_packet_to_server()</li>
-            <li>Prevents interleaved packet transmission</li>
-            <li>Ensures packet atomicity on the wire</li>
-          </ul>
-          <p class="Pp"><b>Atomic Flags</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>g_should_exit</b><b>: Global shutdown coordination (checked by
-                all threads)</b>
-            </li>
-            <li>
-              g_connection_active: Connection status (set/checked atomically)
-            </li>
-            <li>
-              g_connection_lost: Connection loss detection (set by any thread)
-            </li>
-          </ul>
-          <p class="Pp"><b>Thread Exit Coordination</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Main thread signals shutdown
-signal_exit();  // Sets g_should_exit atomically
-// All threads check flag in main loop
-while (!should_exit() &amp;&amp; server_connection_is_active()) {
-<br/>
-  // Thread work...
-}
-// Main thread waits for clean exit
-capture_stop_thread();    // Signals thread to exit
-while (!capture_thread_exited()) {
-<br/>
-  platform_sleep_usec(10000);  // 10ms poll
-}
-</pre>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Common_Race_Conditions">
-            <a class="permalink" href="#Common_Race_Conditions"
-            >Common Race Conditions</a>
-          </h2>
-          <p class="Pp"><b>Socket FD Race</b>:</p>
-          <ul class="Bl-bullet">
-            <li><b>Problem</b>: Socket closed while thread tries to send</li>
-            <li>
-              <b>Solution</b>: Check <b>server_connection_is_active()</b><b>
-                before every send</b>
-            </li>
-            <li>
-              <b>Solution</b>: Hold g_send_mutex during entire send operation
-            </li>
-          </ul>
-          <p class="Pp"><b>Connection Loss Race</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Problem</b>: Multiple threads detect connection loss
-              simultaneously
-            </li>
-            <li>
-              <b>Solution</b>: <b>server_connection_lost()</b><b>
-                uses atomic compare-exchange</b>
-            </li>
-            <li><b>Solution</b>: Only first detection triggers reconnection</li>
-          </ul>
-          <p class="Pp"><b>Thread Exit Race</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Problem</b>: Main thread starts reconnection while threads
-              still cleaning up
-            </li>
-            <li>
-              <b>Solution</b>: Main thread polls *_thread_exited() before
-              reconnection
-            </li>
-            <li>
-              <b>Solution</b>: Threads set exit flag atomically before returning
-            </li>
-          </ul>
+          <p class="Pp">
+            The client entry point assembles options, platform/media subsystems,
+            the presentation layer, and one shared network connection. It
+            coordinates these owners; packet framing and backend I/O belong to
+            the network runtime.
+          </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Best_Practices">
-          <a class="permalink" href="#Best_Practices">Best Practices</a>
-        </h1>
-        <p class="Pp"><b>DO</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Always check <b>should_exit()</b><b> in thread main loops</b></li>
-          <li>
-            Always check <b>server_connection_is_active()</b><b>
-              before sending packets</b>
-          </li>
-          <li>Always hold g_send_mutex when calling send_packet_to_server()</li>
-          <li>Always wait for thread exit before reconnection</li>
-          <li>Always use atomic operations for connection state flags</li>
-          <li>Always cleanup resources in reverse initialization order</li>
-        </ul>
-        <p class="Pp"><b>DON'T</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Don't call send_packet_to_server() without g_send_mutex</li>
-          <li>Don't close socket while threads may be using it</li>
-          <li>Don't start reconnection without waiting for thread exit</li>
-          <li>Don't ignore return values from connection functions</li>
-          <li>Don't use blocking I/O without timeout checking</li>
-          <li>Don't assume terminal is TTY without checking</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Debugging_and_Troubleshooting">
-          <a class="permalink" href="#Debugging_and_Troubleshooting"
-          >Debugging and Troubleshooting</a>
-        </h1>
-        <p class="Pp"><b>Connection Issues</b>:</p>
-        <p class="Pp"></p>
-        <pre>
-# Enable debug logging
-LOG_LEVEL=0 ./bin/ascii-chat client --log-file=/tmp/client-debug.log
-# Test with snapshot mode (no continuous streaming)
-./bin/ascii-chat client --snapshot --snapshot-delay 5
-# Skip host key verification (testing only!)
-export ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK=1
-./bin/ascii-chat client
-</pre>
-        <p class="Pp"><b>Webcam Issues</b>:</p>
-        <p class="Pp"></p>
-        <pre>
-# List available webcams
-./bin/ascii-chat client --webcam-index -1  # Will list and exit
-# Use specific webcam
-./bin/ascii-chat client --webcam-index 1
-# Use test pattern instead of webcam
-./bin/ascii-chat client --test-pattern
-</pre>
-        <p class="Pp"><b>Audio Issues</b>:</p>
-        <p class="Pp"></p>
-        <pre>
-# List audio devices
-./bin/ascii-chat client \c --audio --log-level 0  # Check PortAudio logs
-# Disable audio if causing issues
-./bin/ascii-chat client  # Audio disabled by default
-</pre>
-        <p class="Pp"><b>Display Issues</b>:</p>
-        <p class="Pp"></p>
-        <pre>
-# Check terminal capabilities
-LOG_LEVEL=0 ./bin/ascii-chat client --log-file=/tmp/caps.log
-grep &quot;Terminal capabilities&quot; /tmp/caps.log
-# Force specific dimensions
-./bin/ascii-chat client --width 80 --height 24
-# Try different palette
-./bin/ascii-chat client --palette simple
-</pre>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Client_State_Machine">
-          <a class="permalink" href="#Client_State_Machine"
-          >Client State Machine</a>
+        <h1 class="Sh" id="Startup">
+          <a class="permalink" href="#Startup">Startup</a>
         </h1>
         <p class="Pp">
-          The client implements a robust state machine that handles connection
-          lifecycle, reconnection logic, and thread coordination across multiple
-          concurrent operations.
+          Startup parses options, initializes logging and platform services,
+          prepares capture/audio as requested, starts terminal presentation when
+          interactive, and establishes the endpoint.
+          <b>network_connection_establish()</b><b>
+            performs backend selection and ACIP negotiation before producers
+            publish.</b>
         </p>
-        <section class="Ss">
-          <h2 class="Ss" id="Connection_States">
-            <a class="permalink" href="#Connection_States">Connection States</a>
-          </h2>
-          <p class="Pp"><b>State Diagram</b>:</p>
-          <p class="Pp"></p>
-          <pre>
-*
-*                                 +---&gt; CONNECTED
-*                                 |        |
-*         START ---&gt; CONNECTING --+        |
-*                       |         |        |
-*                       |         +-&gt; RECONNECTING
-*                       |
-*                       +---&gt; FAILED (auth/host key)
-*
-*      CONNECTED/RECONNECTING ---&gt; (connection loss detected) ---&gt; CLEANUP
-*                                                                      |
-*      CLEANUP ---&gt; (threads joined) ---&gt; (user exit?) ---&gt; SHUTDOWN
-*                                                               |
-*                                              (retry?) ---&gt; CONNECTING
-* </pre>
-          <p class="Pp"><b>State Descriptions</b>:</p>
-          <ul class="Bl-bullet">
-            <li><b>START</b>: Initial state before connection attempt</li>
-            <li>
-              <b>CONNECTING</b>: Attempting to establish socket and handshake
-            </li>
-            <li>
-              <b>CONNECTED</b>: Active connection with all threads running
-            </li>
-            <li>
-              <b>RECONNECTING</b>: Connection lost, exponential backoff active,
-              preparing retry
-            </li>
-            <li>
-              <b>FAILED</b>: Fatal error (auth failed, host key verification
-              failed) - no retry
-            </li>
-            <li>
-              <b>CLEANUP</b>: Stopping threads and releasing resources after
-              connection loss
-            </li>
-            <li><b>SHUTDOWN</b>: Final cleanup and exit</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Session_State_Management">
-            <a class="permalink" href="#Session_State_Management"
-            >Session State Management</a>
-          </h2>
-          <p class="Pp">
-            Session state persists across reconnections to maintain coherent
-            behavior:
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"></p>
-          <pre>typedef struct {
-<br/>
-  connection_attempt_context_t connection_ctx;  // Fallback attempt context (TCP -&gt; STUN -&gt; TURN)
-<br/>
-  const char *discovered_address;               // Server IP discovered via LAN/ACDS
-<br/>
-  int discovered_port;                          // Server port
-<br/>
-  int reconnect_attempt;                        // Current retry attempt number
-<br/>
-  bool has_ever_connected;                      // Track if any connection succeeded
-} client_session_state_t;</pre>
-          <p class="Pp"><b>Session Lifecycle</b>:</p>
-          <ul class="Bl-bullet">
-            <li>reconnect_attempt = 0: First connection attempt</li>
-            <li>
-              has_ever_connected = <b>false</b><b>: No successful connection yet
-                (fresh session)</b>
-            </li>
-            <li>
-              <b>On connection success</b>: reconnect_attempt = 0 (reset),
-              has_ever_connected = <b>true</b><b> (set)</b>
-            </li>
-            <li>
-              <b>On connection loss</b>: reconnect_attempt++ (increment),
-              has_ever_connected remains true
-            </li>
-            <li><b>On fatal error</b>: State cleared, exit without retry</li>
-          </ul>
-          <p class="Pp">
-            <b>Fallback Connection Strategy</b>: The connection context
-            maintains state across fallback attempts:
-          </p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>
-              <b>Try Direct TCP</b>: connection_attempt_tcp(address, port)
-            </dd>
-            <dt>2.</dt>
-            <dd>
-              <b>Try STUN P2P</b>: connection_attempt_stun(address, port)
-              (WebRTC negotiation)
-            </dd>
-            <dt>3.</dt>
-            <dd>
-              <b>Try TURN Relay</b>: connection_attempt_turn(address, port)
-              (guaranteed success)
-            </dd>
-          </dl>
-          <p class="Pp">
-            Each stage reuses the same context, allowing the client to remember
-            which stages succeeded and avoid repeated failures in subsequent
-            reconnections.
-          </p>
-        </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Error_Recovery_Patterns">
-          <a class="permalink" href="#Error_Recovery_Patterns"
-          >Error Recovery Patterns</a>
+        <h1 class="Sh" id="Running_session">
+          <a class="permalink" href="#Running_session">Running session</a>
         </h1>
         <p class="Pp">
-          The client implements sophisticated error recovery with distinct
-          handling for different error classes:
+          Capture, audio, keepalive, and UI producers run independently. They
+          publish through subsystem APIs and the connection's
+          <b>acip_transport_t</b><b>; they do not coordinate by sharing a raw
+            socket. The TUI consumes snapshots separately.</b>
         </p>
-        <section class="Ss">
-          <h2 class="Ss" id="Fatal_Errors_(No_Recovery)">
-            <a class="permalink" href="#Fatal_Errors_(No_Recovery)"
-            >Fatal Errors (No Recovery)</a>
-          </h2>
-          <p class="Pp"><b>Error Codes</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>CONNECTION_ERROR_AUTH_FAILED</b> (-2)<b>: Client authentication
-                rejected by server</b>
-            </li>
-            <li>
-              <b>CONNECTION_ERROR_HOST_KEY_FAILED</b> (-3)<b>: Server host key
-                verification failed</b>
-            </li>
-          </ul>
-          <p class="Pp"><b>Recovery Pattern</b>:</p>
-          <p class="Pp"></p>
-          <pre>if (result == CONNECTION_ERROR_AUTH_FAILED ||
-<br/>
-    result == CONNECTION_ERROR_HOST_KEY_FAILED) {
-<br/>
-  // Fatal auth errors - inform user and exit
-<br/>
-  log_error(&quot;Authentication failed - cannot reconnect: %s&quot;, error_message);
-<br/>
-  return result;  // Exit immediately
-}
-</pre>
-          <p class="Pp">
-            <b>Why No Retry</b>: Retrying would be futile - the server has
-            explicitly rejected the client (auth failed) or the client cannot
-            trust the server identity (host key failed). User intervention
-            required (different password, updated host key, etc.).
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Transient_Errors_(With_Recovery)">
-            <a class="permalink" href="#Transient_Errors_(With_Recovery)"
-            >Transient Errors (With Recovery)</a>
-          </h2>
-          <p class="Pp"><b>Error Codes</b>:</p>
-          <dl class="Bl-tag">
-            <dt>&#x2022;</dt>
-            <dd>
-              <b>CONNECTION_ERROR_GENERIC</b> (-1)<b>: Network error (connection
-                refused, timeout, DNS failure)</b>
-            </dd>
-          </dl>
-          <p class="Pp"><b>Recovery Pattern</b>:</p>
-          <p class="Pp"></p>
-          <pre>if (result == CONNECTION_ERROR_GENERIC) {
-<br/>
-  // Transient errors recover with linear backoff
-<br/>
-  int delay_ms = 100 + (200 * (reconnect_attempt - 1));
-<br/>
-  if (delay_ms &gt; 5000) delay_ms = 5000;
-<br/>
-  platform_sleep_usec(delay_ms * 1000);
-<br/>
-  reconnect_attempt++;
-<br/>
-  continue;  // Try again
-}
-</pre>
-          <p class="Pp"><b>Backoff Strategy</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Initial delay: 100ms</li>
-            <li>Growth: +200ms per attempt</li>
-            <li>Cap: 5 seconds maximum</li>
-            <li><b>Attempt 1</b>: 100ms</li>
-            <li><b>Attempt 2</b>: 300ms</li>
-            <li><b>Attempt 3</b>: 500ms</li>
-            <li><b>Attempt 4+</b>: 5000ms (capped)</li>
-          </ul>
-          <p class="Pp">
-            <b>Why Linear Backoff</b>: Prevents thundering herd when server is
-            briefly down. Gives server time to recover from temporary issues
-            while not abandoning the client too quickly.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Runtime_Connection_Loss_(With_Recovery)">
-            <a class="permalink" href="#Runtime_Connection_Loss_(With_Recovery)"
-            >Runtime Connection Loss (With Recovery)</a>
-          </h2>
-          <p class="Pp"><b>Detection Triggers</b>:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Socket read error during <b>receive_packet()</b><b></b></dd>
-            <dt>2.</dt>
-            <dd>Socket write error during send_packet_to_server()</dd>
-            <dt>3.</dt>
-            <dd>Keepalive timeout (no pong for 30 seconds)</dd>
-            <dt>4.</dt>
-            <dd>Data reception thread exits unexpectedly</dd>
-          </dl>
-          <p class="Pp"><b>Recovery Pattern</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Thread A detects loss
-if (socket_error_detected) {
-<br/>
-  server_connection_lost();  // Atomic flag set
-}
-// Main thread detects loss
-while (server_connection_is_active()) {
-<br/>
-  if (protocol_connection_lost()) break;  // Lost detected
-<br/>
-  platform_sleep_usec(100000);  // 100ms poll
-}
-// Main thread recovers
-capture_stop_thread();
-audio_stop_thread();
-keepalive_stop_thread();
-protocol_stop_connection();  // Wait for threads
-server_connection_close();
-display_reset_for_new_connection();
-// Loop back to reconnect
-reconnect_attempt++;
-</pre>
-          <p class="Pp">
-            <b>Why This Works</b>: By coordinating thread shutdown and resource
-            cleanup in proper order, we ensure no race conditions during
-            reconnection. Each reconnection cycle is a clean restart of all
-            subsystems.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Resource_Cleanup_Order">
-            <a class="permalink" href="#Resource_Cleanup_Order"
-            >Resource Cleanup Order</a>
-          </h2>
-          <p class="Pp">
-            <b>Critical</b>: Resources must be cleaned up in reverse
-            initialization order to avoid use-after-free bugs:
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Initialization Order</b> (first &#x2192; last):</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Platform initialization</dd>
-            <dt>2.</dt>
-            <dd>Display initialization</dd>
-            <dt>3.</dt>
-            <dd>Capture initialization</dd>
-            <dt>4.</dt>
-            <dd>Audio initialization</dd>
-          </dl>
-          <p class="Pp"><b>Cleanup Order</b> (must be reversed):</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>Audio cleanup (stop playback)</dd>
-            <dt>2.</dt>
-            <dd>Capture cleanup (stop webcam)</dd>
-            <dt>3.</dt>
-            <dd>Display cleanup (restore terminal)</dd>
-            <dt>4.</dt>
-            <dd>Platform cleanup (close handles)</dd>
-          </dl>
-          <p class="Pp">
-            <b>Why Order Matters</b>: Display cleanup restores terminal state,
-            but if capture is still running and trying to use the terminal, we
-            get corruption. Platform cleanup closes OS handles that other
-            subsystems may still need.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            <b>Signal Handler Context</b>: The cleanup handler registered with
-            atexit() follows this order:
-          </p>
-          <p class="Pp"></p>
-          <pre>
-signal_exit();              // Stop all threads
-splash_intro_done();        // Stop splash animation
-protocol_stop_connection(); // Shut down socket, wait for threads
-thread_pool_destroy();      // Destroy worker pool
-app_client_destroy();       // Destroy client context
-server_connection_cleanup(); // Legacy cleanup
-capture_cleanup();          // Stop webcam
-audio_cleanup();            // Stop audio
-display_cleanup();          // Restore terminal
-buffer_system_cleanup(); // Free owned buffers
-platform_disable_keepawake();
-symbol_cache_destroy();
-errno_destroy();
-options_state_destroy();
-log_destroy();
-</pre>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Thread-Safe_Error_Detection">
-            <a class="permalink" href="#Thread-Safe_Error_Detection"
-            >Thread-Safe Error Detection</a>
-          </h2>
-          <p class="Pp">
-            <b>Connection Loss Detection</b> uses atomic operations to prevent
-            race conditions:
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"></p>
-          <pre>void server_connection_lost(void) {
-<br/>
-  // Atomic compare-exchange ensures only FIRST detector takes action
-<br/>
-  bool expected = true;
-<br/>
-  if (atomic_compare_exchange_strong(&amp;g_connection_active, &amp;expected, false)) {
-<br/>
-    // Only first thread to detect loss sets the flag
-<br/>
-    atomic_store(&amp;g_connection_lost, true);
-<br/>
-    log_warn(&quot;Connection lost detected by thread&quot;);
-<br/>
-  }
-}</pre>
-          <p class="Pp">
-            <b>Why Atomic CAS</b>: Multiple threads may detect loss
-            simultaneously (data thread, keepalive thread). Using
-            compare-exchange ensures only one thread triggers cleanup,
-            preventing double-cleanup race.
-          </p>
-        </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Known_Issues_and_Limitations">
-          <a class="permalink" href="#Known_Issues_and_Limitations"
-          >Known Issues and Limitations</a>
+        <h1 class="Sh" id="Reconnect">
+          <a class="permalink" href="#Reconnect">Reconnect</a>
         </h1>
-        <p class="Pp"><b>SSH Key Decryption</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            Native encrypted key support using bcrypt_pbkdf + BearSSL
-            AES-256-CTR
-          </li>
-          <li>No external tools (ssh-keygen) required</li>
-          <li>
-            Alternative: Use $SSH_AUTH_SOCK (ssh-agent) for password-free
-            authentication
-          </li>
-        </ul>
-        <p class="Pp"><b>IPv6 Connection Issues</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Some systems prioritize IPv6 but server only listens on IPv4</li>
-          <li>Workaround: Explicitly use IPv4 address</li>
-          <li>Example: ./bin/ascii-chat client 127.0.0.1</li>
-        </ul>
-        <p class="Pp"><b>Terminal Compatibility</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Some terminals don't support UTF-8 or half-block characters</li>
-          <li>Some terminals have incorrect TERM environment variable</li>
-          <li>Workaround: Use --palette simple for ASCII-only rendering</li>
-        </ul>
-        <p class="Pp"><b>Reconnection Behavior</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            Reconnection resets frame display (first frame optimization repeats)
-          </li>
-          <li>Brief flicker during reconnection is expected</li>
-          <li>Keepalive timeout (30s) may be too long for some use cases</li>
-        </ul>
+        <p class="Pp">
+          A recoverable transport loss stops producers, drains the old
+          connection, and creates a new connection with fresh transport and
+          security state. Fatal configuration, authentication, protocol, or
+          cancellation errors exit instead of being silently retried.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Shutdown~2">
+          <a class="permalink" href="#Shutdown~2">Shutdown</a>
+        </h1>
+        <p class="Pp">
+          SIGINT only requests exit. The owner stops producers, joins workers,
+          retires live TUI screens, restores the terminal, destroys the
+          connection, and releases media/platform resources in dependency order.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp"><b>See also</b></p>
         <div class="Bd-indent">
-          <b>src/client/main.c</b>
+          topic_client_connection
           <p class="Pp"></p>
-          <p class="Pp"><b>src/client/server.c</b></p>
+          <p class="Pp">topic_tui</p>
           <p class="Pp"></p>
-          <p class="Pp">src/client/protocol.c</p>
+          <p class="Pp">topic_network</p>
+        </div>
+        <section class="Ss">
+          <h2 class="Ss">Open media during a session</h2>
+          <p class="Pp">
+            Migrated from docs/live-media-input.md into the rendered Doxygen
+            topic set.
+          </p>
           <p class="Pp"></p>
-          <p class="Pp"><b>src/client/capture.c</b></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Open media during a session</h1>
+        <p class="Pp">In native mirror, client, and discovery sessions:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            Press <b>o</b> (or <b>Ctrl+O</b>) to open an editable path/URL
+            prompt.
+          </li>
+          <li>
+            Paste a URL or drop a file into the terminal to prefill that prompt.
+          </li>
+          <li>
+            Press <b>v</b> to prefill it from the clipboard, including a file
+            copied in Explorer or Finder.
+          </li>
+          <li>
+            Press <b>Enter</b> to load the source or <b>Escape</b> to cancel.
+          </li>
+        </ul>
+        <p class="Pp">
+          The current source stays active while the replacement loads. A failed
+          load retains the previous source. The centered editor and loading
+          panel share the animated rainbow splash header. The loading panel
+          remains until the new frame is ready, so the old source never flashes
+          back after submission. Escape cancels a pending load; an external URL
+          extractor may need to finish before another load can begin. Once
+          loaded, Space pauses playback, the left and right arrow keys seek, and
+          <b>[** switches between media and the webcam. **&lt;** and **&gt;</b>
+          open the previous/next artifact from the beginning. At the ends of the
+          list they do nothing. Finishing an artifact automatically opens the
+          next; <b>--loop</b> repeats a file-only playlist after the final
+          artifact. Network URLs cannot be looped because the resolver treats
+          them as live sources.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Drop additional files into the open prompt to append quoted paths on
+          separate lines. Explorer's trailing separator space is removed,
+          leaving the cursor directly after the closing quote. Enter plays the
+          complete list in order.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The prompt accepts local paths, quoted paths, shell-escaped spaces,
+          local file:// URIs, and URLs supported by the existing FFmpeg/yt-dlp
+          resolver. Pasted content is never executed as a shell command.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Bracketed paste is the reliable automatic path. Some terminals insert
+          dropped paths as ordinary keystrokes; complete path-shaped bursts are
+          recognized too. When a terminal splits those keystrokes across reads,
+          press
+          <b>o</b> before dropping the file so every character goes into the
+          prompt instead of session shortcuts.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Windows reads Unicode text and copied-file lists. macOS uses the
+          system pasteboard. Linux uses wl-paste from wl-clipboard or xclip,
+          including text/uri-list file selections. Clipboard access happens only
+          when <b>v</b>
+          is pressed. Multiple copied files become the same ordered playlist.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          CLI input uses the same playlist model. Repeat <b>--file</b> and
+          <b>--url</b> in playback order, including a mixture of both:
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>ascii-chat mirror --file &quot;first video.mp4&quot; --url &quot;https://example.com/second.webm&quot; --file &quot;third.mp4&quot;</pre>
+        <p class="Pp">More useful playlist shapes:</p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre># Start with a local clip, then continue with a live stream.
+ascii-chat mirror --file &quot;intro.mp4&quot; --url &quot;https://example.com/live.m3u8&quot;
+# A quoted Windows path and a file:// URI are both treated as local media.
+ascii-chat mirror --file 'C:\Videos\team demo.mp4' --file 'file:///tmp/outro.webm'
+# Read one media stream from a pipe. Stdin must be the only playlist item.
+ffmpeg -i camera.mkv -f matroska - | ascii-chat mirror --file -
+# Keep the complete playlist cycling after the final item.
+ascii-chat mirror --file intro.mp4 --file main.mp4 --file credits.mp4 --loop</pre>
+        <p class="Pp">
+          A playlist supports up to 64 artifacts, each up to 255 UTF-8 bytes;
+          the interactive editor accepts up to 8191 bytes of quoted text. Stdin
+          (--file -) must be the only artifact. A failed replacement preserves
+          the current source. The final artifact stays visible when playback
+          ends. Snapshots and recording keep their configured session duration;
+          skipping always opens a new decoder at the beginning.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Live input is polled independently of ASCII conversion. The FPS
+          overlay counts newly acquired and successfully presented frames,
+          including identical images; retained/paused redraws do not count.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Regression_checks">
+            <a class="permalink" href="#Regression_checks">Regression checks</a>
+          </h2>
+          <p class="Pp">
+            Run the native playlist smoke test against the rebuilt binary:
+          </p>
           <p class="Pp"></p>
-          <p class="Pp"><b>src/client/display.c</b></p>
           <p class="Pp"></p>
-          <p class="Pp"><b>src/client/audio.c</b></p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>src/client/keepalive.c</b></p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>src/client/crypto.c</b></p>
-          <p class="Pp"></p>
-          <p class="Pp">lib/crypto/handshake.h</p>
-          <p class="Pp"></p>
-          <p class="Pp">lib/crypto/keys/keys.h</p>
-          <p class="Pp"></p>
-          <p class="Pp">lib/video/webcam/webcam.h</p>
-          <p class="Pp"></p>
-          <p class="Pp">lib/platform/terminal.h</p>
+          <pre>uv run --frozen python tests/integration/media_playlist.py --binary build/bin/ascii-chat.exe --artifacts build/playlist-smoke
+uv run --frozen python tests/integration/media_responsiveness.py --binary build/bin/ascii-chat.exe --artifacts build/pattern-response
+uv run --frozen python tests/integration/media_responsiveness.py --binary build/bin/ascii-chat.exe --webcam --artifacts build/webcam-response</pre>
+          <p class="Pp">
+            Each responsiveness run renders for two minutes before measuring
+            three open-prompt responses, with a 250 ms limit. The playlist test
+            checks the rendered keyboard help, rainbow panels, cursor position,
+            repeated drops, sequential EOF playback, looping, and previous/next
+            restart behavior. These scripts require Python pyte, FFmpeg, and
+            pexpect on POSIX; Pillow optionally saves terminal screenshots.
+          </p>
           <p class="Pp"></p>
           <p class="Pp">
-            topic_acds For ACDS discovery service and
-            <b>Session Management Module</b> strings
+            On Windows, media_audio_continuity.py additionally requires NumPy
+            and PyAudioWPatch. Pass --binary, --<b>Media Sources and
+              Output</b><b>, and
+            </b>--artifacts<b>
+              to compare actual speaker loopback against an FFmpeg-decoded
+              reference. Captured audio stays in the local artifact
+              directory.</b>
           </p>
-        </div>
+          <p class="Pp"></p>
+          <p class="Pp">
+            To trace native frame freshness and verify the FPS overlay on every
+            complete terminal update, run:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/integration/live_frame_latency.py --binary build/bin/ascii-chat.exe --webcam --with-audio --duration 125 --check-input --artifacts build/live-frame-latency
+uv run --frozen python tests/integration/live_frame_latency.py --binary build/bin/ascii-chat.exe --webcam --fps 5 --duration 15 --artifacts build/throttled-camera
+uv run --frozen python tests/integration/frame_presentation.py --binary build/bin/ascii-chat.exe --artifacts build/frame-presentation</pre>
+          <p class="Pp">
+            The first check also measures o responsiveness after sustained
+            rendering. The throttled run checks that the camera backend discards
+            queued old samples instead of replaying them. On Windows,
+            CAMERA_FRAME logs include backlog relative to the fastest delivery
+            and the driver timestamp's frame age when the driver supplies it
+            (device_age_ms=-1 means unavailable). LIVE_FRAME separates
+            acquisition, queue wait, conversion, and publication; FRAME_PRESENT
+            measures submission through completed terminal output. These
+            software timings do not measure monitor scanout or the camera's
+            exposure time.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Native_terminal_backpressure_and_frame_tracing">
+            <a
+              class="permalink"
+              href="#Native_terminal_backpressure_and_frame_tracing"
+            >Native terminal backpressure and frame tracing</a>
+          </h2>
+          <p class="Pp">
+            A completed stdout write does not mean a terminal frontend has
+            displayed it. On a large terminal, each truecolor frame can be
+            hundreds of KB. Sending the next frame as soon as Windows accepts
+            the previous one lets a frontend accumulate old frames even when the
+            C capture and presentation queues keep only the latest frame.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The native presenter sends an OSC 11 read-only color query after a
+            fresh media frame. When the terminal supports this query, its reply
+            establishes that the frontend has consumed the preceding output.
+            Only one frame can await a reply; capture continues and replaces the
+            latest mailbox snapshot while presentation waits. Input and modal
+            screens remain responsive during that wait. FPS counts completed,
+            acknowledged fresh frames; retained redraws never count. Terminals
+            that do not answer the initial probe fall back to completed local
+            writes.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The counter's seven cells on the first row are reserved during every
+            media write. This keeps it visible while a terminal without
+            synchronized output support draws parts of a frame, rather than
+            erasing it and restoring it only after the art ends.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            With --log-level debug --log-file PATH, each frame now records
+            acquisition and copy timing (CAMERA_FRAME, CAMERA_COPY), pipeline
+            read/queue/conversion and publication (LIVE_FRAME), and completed
+            output (FRAME_PRESENT, including capture_to_stdout_ms, geometry,
+            composition, write, drain, dimensions and bytes). TERMINAL_ACK
+            separately records frontend response and capture-to-frontend age.
+            These measurements do not claim to measure monitor scanout.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The FPS check now uses a 286 by 73 terminal and checks intermediate
+            4 KB chunks, as well as complete frames and toggle-off behavior. The
+            frontend emulator replies after parsing output, so its own rendering
+            speed applies backpressure too:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/integration/frame_presentation.py --binary build/bin/ascii-chat.exe --artifacts build/frame-presentation
+uv run --frozen python tests/integration/terminal_backpressure.py --binary build/bin/ascii-chat.exe --artifacts build/terminal-backpressure</pre>
+          <p class="Pp">
+            The backpressure regression delays replies, holds one for 800 ms,
+            verifies that no additional media frame is queued, checks responsive
+            open-prompt input during the hold, and asserts that the FPS count
+            follows actual completed presentations.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Timing_a_native_webcam_preview">
+            <a class="permalink" href="#Timing_a_native_webcam_preview"
+            >Timing a native webcam preview</a>
+          </h2>
+          <p class="Pp">
+            For performance measurements, use an optimized build with symbols.
+            The default Debug configuration deliberately disables optimization
+            and inlining; it is useful for sanitizer checks, but adds
+            significant cost to per-cell ANSI generation.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake --preset default -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build --target ascii-chat
+build/bin/ascii-chat.exe --log-level debug --log-file build/frame-timings.log mirror --fps-counter
+uv run --frozen python tests/integration/frame_timing_report.py build/frame-timings.log</pre>
+          <p class="Pp">
+            Keep the terminal frontend, viewport size, render mode, color mode,
+            and machine load consistent when comparing runs. Measure the actual
+            frontend, rather than substituting a hidden console or timing writes
+            to a file. Compile before starting the measurement.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            ASCII_STAGE separates allocation, resize, glyph/ANSI generation, and
+            padding. FRAME_PRESENT includes the number of output chunks and the
+            longest chunk's write time. The presenter combines the frontend
+            query with the synchronized update's closing write; a supported
+            frontend's reply replaces the redundant local console flush. Each
+            media payload write is bounded to 64 KB so input can supersede an
+            update between chunks.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The report retains the original capture-request-to-terminal
+            measurement. It also joins frame IDs with camera sample timestamps
+            to report sample-arrival-to-terminal age and, where available,
+            camera-device-timestamp-to-terminal age. The latter includes the
+            device age reported by Media Foundation. Unknown device timestamps
+            are excluded. The coverage entry shows the capture interval retained
+            in the log; check it because automatic log rotation can discard the
+            start of a long run. These boundaries distinguish waiting for the
+            next capture from processing a captured sample; none measures
+            monitor scanout or independently verifies the camera's physical
+            exposure timestamp.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Recording session audio and ASCII video</h2>
+          <p class="Pp">
+            Migrated from docs/recording.md into the rendered Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Recording session audio and ASCII video</h1>
+        <p class="Pp">
+          --render-file recording.mp4 records the session's ASCII video and its
+          audio mix in client, discovery, and mirror modes. Mirror is a solo
+          session: it records local audio without playing the microphone back
+          through the speakers.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Local capture and media playback follow --audio-capture-source:
+        </p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            auto: file/URL audio when available, otherwise the microphone.
+          </li>
+          <li>mic: the microphone.</li>
+          <li><b>Media Sources and Output</b><b>: file/URL audio.</b></li>
+          <li>both: microphone and file/URL audio mixed together.</li>
+        </ul>
+        <p class="Pp">
+          Network sessions also record received participant audio. Speaker
+          playback remains separate from recording, so recording does not
+          consume playback or outgoing audio buffers. Local file audio plays
+          through the speakers in mirror mode; in a call it is sent to other
+          participants and included in the recording.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          When --file or --url contains only audio, the selected webcam supplies
+          the video. The webcam is opened when capture starts, rather than
+          during metadata probing. The file retains its usual pause, seek, and
+          loop controls. Without a usable webcam, capture reports an error
+          identifying the selected camera.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Examples:</p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>ascii-chat mirror --render-file solo.mp4
+ascii-chat mirror --file music.wav --render-file music-with-webcam.mp4
+ascii-chat client localhost --file clip.mp4 --render-file call.mp4
+ascii-chat client localhost --file music.wav --audio-capture-source both --render-file call.mp4</pre>
+        <p class="Pp">
+          Use --captions to paint captions into video frames. Use
+          --captions-file to stream an SRT beside a named video, or supply an
+          explicit path. An explicit subtitle path is required for stdout video.
+          See
+          <b>recorded subtitles</b> for details.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>ascii-chat mirror --file clip.mp4 --render-file call.mp4 --captions
+ascii-chat mirror --file clip.mp4 --render-file call.mp4 --captions-file
+ascii-chat mirror --file clip.mp4 --render-file=- --captions-file call.srt &gt; call.mp4</pre>
+        <p class="Pp">A few practical variations:</p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre># Record a local webcam preview with the default audio policy.
+ascii-chat mirror --render-file webcam-session.mp4
+# Record a test pattern without camera or microphone hardware.
+ascii-chat mirror --test-pattern --audio=false --render-file pattern.mp4
+# Record a remote call while also playing a local media source.
+ascii-chat client localhost --file backing-track.mp3 --audio-capture-source both \
+<br/>
+  --render-file call-with-track.mp4
+# Produce a terminal-readable snapshot instead of a video file.
+ascii-chat mirror --file clip.mp4 --snapshot --snapshot-delay 0 &gt; first-frame.txt</pre>
+        <p class="Pp">
+          Video containers such as MP4 and WebM support audio. Still images and
+          GIF do not.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Use --render-font default, --render-font matrix, or an absolute
+          font-file path to select the font for pixel output. Existing relative
+          font files are accepted too. Explicit font-file failures stop
+          rendering with an error rather than silently substituting the bundled
+          default. Family-name aliases retain the platform's normal
+          font-resolution policy.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Apple HVF fonts (OpenType/TrueType containers with hvgl outlines)
+          require FreeType 2.15 or newer built with HVF enabled, plus macOS 15.4
+          or iOS 18.4 or newer at runtime. Apple builds report the FreeType
+          capability at configuration time; source builds use FreeType 2.15.
+          Older FreeType packages or SDKs still support ordinary fonts and
+          reject unsupported HVF input at runtime. The iOS dependency can be
+          cross-built with Xcode's Clang and a recent iOS SDK while retaining an
+          older deployment target; HVF remains unavailable on older OS versions.
+          Windows, Linux, and browser builds do not support Apple HVF fonts and
+          report unsupported font formats. Ordinary TrueType/OpenType fonts and
+          the bundled fonts remain available on all platforms.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Audio is mixed at 48 kHz mono and clipped after summing inputs.
+          Temporary missing samples become silence, and subsequent samples
+          resume normally. Live video uses elapsed session time across source
+          changes and pauses. Stdin conversion retains frame-count timing.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The recording regression tests include PCM mixing, microphone and file
+          worker paths, independent playback/transmission queues, audio-only
+          webcam selection, mixed encoded audio, encoder-tail flushing, and live
+          frame timing. A separate mirror and two-client test checks the file
+          tone in mirror output, both input tones in each call output, and A/V
+          synchronization:
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>uv run --frozen python -m pytest tests/python/tests/integration/recording --ascii-chat-binary build/bin/ascii-chat</pre>
+        <section class="Ss">
+          <h2 class="Ss" id="Media_transition_behavior">
+            <a class="permalink" href="#Media_transition_behavior"
+            >Media transition behavior</a>
+          </h2>
+          <p class="Pp">
+            All native client, discovery and mirror sessions use the shared
+            capture/display pipeline. Browser mirror, client and discovery share
+            useSessionRecording, LocalRecording and the AudioPipeline recording
+            bus. Committed source changes do not create a new recording or reset
+            its session clock.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Input / transition Native sessions Browser sessions MCP render_file
+            Webcam + microphone Elapsed-time video; selected capture audio plus
+            received audio Displayed ASCII canvas; enabled local inputs plus
+            received audio One bounded render invocation; no live source
+            controls Local file / URL Shared FFmpeg/resolver and playlist
+            loader; failed/cancelled replacement keeps prior source Media
+            element capture feeds the stable recording bus; failed audio tap
+            replacement retains the old tap until finalization Uses the native
+            render path and reports tool/render errors Audio-only file / URL
+            Webcam supplies video; file pause/seek still applies File loader
+            currently requires a decodable video track; audio-only file import
+            remains unsupported Native fallback requires a camera unless a
+            waveform/FFT visualization is selected Test pattern / waveform / FFT
+            Elapsed session clock, including switching to media with a different
+            FPS Same displayed canvas and enabled audio graph as other sources
+            Only sources exposed by the tool schema; no interactive switching
+            Pause Retained video continues recording without advancing capture
+            freshness; media audio is silent Canvas remains visible and
+            recording clock runs; media element pause silences its tap No
+            interactive pause control Seek Decoder position changes; recording
+            timestamps remain monotonic Retains the element tap and encoder;
+            dynamic audio tracks reconnect to the same bus Initial seek, where
+            exposed, uses native options Successful source change Loader commits
+            video/audio together; recording stays open Canvas dimensions stay
+            fixed for export; audio graph changes independently of the encoder
+            Separate invocations produce separate outputs Failure / cancellation
+            Loader rollback retains current source; teardown drains accepted
+            recording frames and finalizes encoder Failed capture/start releases
+            owned resources; disconnect invalidates pending starts and finalizes
+            active recording; unmount discards export Bounded invocation
+            cleanup; no persistent recording owner
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Paused native recordings emit the last raster until recording ends,
+            even if playback never resumes. Their frame freshness counter
+            remains unchanged. At normal file EOF, native file recording still
+            finalizes rather than extending the last frame indefinitely. Stdin
+            retains its frame-count conversion semantics. Browser pause/seek
+            preserves the stable destination audio track so changing file tracks
+            does not end the encoder. A repeated source notification for the
+            same media element does not recapture or stop its tracks.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Browser exports remain bounded to ten minutes / 128 MiB, with a
+            ten-second finalization watchdog. Encoder failure produces an error
+            rather than a partial download; a subsequent recording starts with
+            fresh failure state. Browser source controls and native capture
+            policy are distinct host adapters around their shared session APIs;
+            MCP is a bounded render tool, not a live session controller.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Focused regression coverage:</p>
+          <p class="Pp"></p>
+          <ul class="Bl-bullet">
+            <li>
+              pytest tests/python/tests/integration/recording
+              --ascii-chat-binary BINARY --recording-transitions-only:
+              hardware-free paused-file finalization, synthetic A/V duration and
+              playlist source switching with both tones retained in one
+              recording.
+            </li>
+            <li>
+              tests/standalone/media/capture_open_test.c: retained paused
+              recording frames, seek while paused, unchanged freshness, and
+              existing load rollback/cancellation.
+            </li>
+            <li>
+              web/web/tests/network/audio-pipeline.test.ts: stable file tap
+              through pause, seek, dynamic audio track replacement and failed
+              replacement rollback.
+            </li>
+            <li>
+              web/web/tests/hooks/session-recording.test.tsx:
+              disconnect/reconnect during preparation cannot resurrect a stale
+              recording start.
+            </li>
+            <li>
+              web/web/tests/recording/local-recording.test.ts: final chunks,
+              watchdog, cancellation, limits and recovery after encoder failure.
+            </li>
+          </ul>
+          <p class="Pp">
+            Hardware-specific camera availability, public URL extraction, and
+            real browser codec output require their existing platform/browser
+            smoke tests; synthetic unit fixtures do not establish those claims.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -1607,7 +1094,7 @@ log_destroy();
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

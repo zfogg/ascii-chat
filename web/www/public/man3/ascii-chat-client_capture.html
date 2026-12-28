@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_capture(3)</title>
   </head>
@@ -58,10 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">client_capture - Media Capture</p>
+        <p class="Pp">client_capture - Client Media Capture</p>
         <p class="Pp">
           <br />
-          - &#x1F4F9; Webcam video capture and transmission to server
+          - Client-side capture and media transmission.
         </p>
         <p class="Pp"></p>
       </section>
@@ -85,6 +57,17 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTURE_TARGET_FPS</b> 6
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
@@ -92,21 +75,22 @@
           <p class="Pp">
             int <b>capture_init</b> ()
             <br />
-            Initialize capture subsystem. int <b>capture_start_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Initialize capture subsystem. int <b>capture_start_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Start capture thread. void <b>capture_stop_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Start capture thread. void <b>capture_stop_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Stop capture thread. <b>bool</b> <b>capture_thread_exited</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Stop capture thread. bool <b>capture_thread_exited</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Check if capture thread has exited. void <b>capture_cleanup</b> ()
             <br />
-            Cleanup capture subsystem.
+            Cleanup capture subsystem. void * <b>capture_get_media_source</b>
+            (void)
+            <br />
+            <b>session_capture_ctx_t</b> * <b>capture_get_context</b> (void)
+            <br />
             <br />
           </p>
         </section>
@@ -116,178 +100,26 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F4F9; Webcam video capture and transmission to server
-        </p>
-        <p class="Pp">Media Capture</p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Overview">
-          <a class="permalink" href="#Overview">Overview</a>
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
         </h1>
-        <p class="Pp">
-          The media capture subsystem manages webcam video capture, frame
-          compression, and transmission to the server. Supports
-          platform-specific webcam backends and test pattern mode for testing
-          without hardware.
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp">
-          <b>Implementation</b>: <b>src/client/capture.c</b>,
-          <b>src/client/capture.h</b>
-        </p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Platform_Support">
-          <a class="permalink" href="#Platform_Support">Platform Support</a>
-        </h1>
-        <p class="Pp"><b>Webcam Backends</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            <b>macOS</b>: AVFoundation (<b
-            >lib/video/webcam/macos/webcam_avfoundation.m</b>)
-          </li>
-          <li>
-            <b>Linux</b>: Video4Linux2 (<b
-            >lib/video/webcam/linux/webcam_v4l2.c</b>)
-          </li>
-          <li>
-            <b>Windows</b>: Media Foundation (<b
-            >lib/video/webcam/windows/webcam_mediafoundation.c</b>)
-          </li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Capture_Thread">
-          <a class="permalink" href="#Capture_Thread">Capture Thread</a>
-        </h1>
-        <pre>static void *capture_thread_func(void *arg)
-{
-<br/>
-  (void)arg;
-<br/>
-  // Calculate frame interval for target FPS
-<br/>
-  uint64_t frame_interval_usec = 1000000 / VIDEO_CAPTURE_FPS;
-<br/>
-  uint64_t start_time = get_monotonic_time_usec();
-<br/>
-  while (!should_exit() &amp;&amp; server_connection_is_active()) {
-<br/>
-    // Capture frame from webcam
-<br/>
-    video_frame_t *frame = webcam_capture();
-<br/>
-    if (!frame) {
-<br/>
-      platform_sleep_usec(frame_interval_usec);
-<br/>
-      continue;
-<br/>
-    }
-<br/>
-    // Optional compression
-<br/>
-    void *send_data = frame-&gt;data;
-<br/>
-    size_t send_size = frame-&gt;data_size;
-<br/>
-    void *compressed_data = NULL;
-<br/>
-    if (opt_compress) {
-<br/>
-      compressed_data = compress_frame(frame-&gt;data, frame-&gt;data_size, &amp;send_size);
-<br/>
-      if (compressed_data) {
-<br/>
-        send_data = compressed_data;
-<br/>
-      }
-<br/>
-    }
-<br/>
-    // Send frame to server
-<br/>
-    send_packet_to_server(PACKET_TYPE_IMAGE_FRAME, send_data, send_size,
-<br/>
-                         server_connection_get_client_id());
-<br/>
-    if (compressed_data) free(compressed_data);
-<br/>
-    if (frame-&gt;owns_data &amp;&amp; frame-&gt;data) free(frame-&gt;data);
-<br/>
-    free(frame);
-<br/>
-    // Rate limiting
-<br/>
-    platform_sleep_usec(frame_interval_usec);
-<br/>
-    // Snapshot mode: exit after delay
-<br/>
-    if (opt_snapshot) {
-<br/>
-      uint64_t elapsed = (get_monotonic_time_usec() - start_time) / 1000000;
-<br/>
-      if (elapsed &gt;= opt_snapshot_delay) {
-<br/>
-        signal_exit();
-<br/>
-        break;
-<br/>
-      }
-<br/>
-    }
-<br/>
-  }
-<br/>
-  atomic_store(&amp;g_capture_thread_exited, true);
-<br/>
-  return NULL;
-}</pre>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Snapshot_Mode">
-          <a class="permalink" href="#Snapshot_Mode">Snapshot Mode</a>
-        </h1>
-        <p class="Pp">
-          <b>Snapshot mode</b> (--snapshot, --snapshot-delay &lt;seconds&gt;):
-        </p>
-        <ul class="Bl-bullet">
-          <li>Useful for testing without continuous streaming</li>
-          <li>--snapshot: Capture single frame and exit</li>
-          <li>--snapshot-delay N: Capture for N seconds then exit</li>
-        </ul>
-        <p class="Pp"></p>
-        <pre>
-# Single frame test
-./bin/ascii-chat client --snapshot
-# 5-second test
-./bin/ascii-chat client --snapshot --snapshot-delay 5</pre>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Test_Pattern_Mode">
-          <a class="permalink" href="#Test_Pattern_Mode">Test Pattern Mode</a>
-        </h1>
-        <p class="Pp"><b>Test pattern mode</b> (--test-pattern):</p>
-        <ul class="Bl-bullet">
-          <li>Generates synthetic video frames without webcam hardware</li>
-          <li>Useful for testing on Windows or systems without webcam</li>
-          <li>Uses platform-specific test pattern generation</li>
-        </ul>
-        <p class="Pp"></p>
-        <pre>
-# Use test pattern instead of webcam
-./bin/ascii-chat client --test-pattern</pre>
-        <p class="Pp"><b>See also</b></p>
-        <div class="Bd-indent">
-          <b>src/client/capture.c</b>
-          <p class="Pp"></p>
-          <p class="Pp"><b>src/client/capture.h</b></p>
-          <p class="Pp"></p>
-          <p class="Pp">lib/video/webcam/webcam.h</p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Client Overview</b></p>
-        </div>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTURE_TARGET_FPS___6">
+            <a class="permalink" href="#_define_CAPTURE_TARGET_FPS___6"
+            >#define CAPTURE_TARGET_FPS 6</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/capture.c</b>&gt;<b>Fallback capture FPS
+              when no target was configured</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>161</b> of file <b>client/capture.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>capture_init()</b>.</p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
@@ -299,8 +131,10 @@
             <a class="permalink" href="#void_capture_cleanup_()"
             >void capture_cleanup ()</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
-          <p class="Pp">Cleanup capture subsystem. Cleanup capture subsystem</p>
+          <p class="Pp">
+            #include &lt;<b>src/client/capture.c</b>&gt;<b>Cleanup capture
+              subsystem</b>
+          </p>
           <p class="Pp"></p>
           <p class="Pp">
             Stops capture thread and cleans up media source resources. Called
@@ -309,8 +143,8 @@
           <p class="Pp"></p>
           <p class="Pp">
             Releases all platform resources associated with webcam access. This
-            must be called after
-            <b>capture_stop_thread()</b> and before process exit.
+            must be called after <b>capture_stop_thread()</b> and before process
+            exit.
           </p>
           <p class="Pp"></p>
           <p class="Pp">The cleanup process:</p>
@@ -334,33 +168,62 @@
             <b>capture_init</b> &quot;Initialize capture subsystem&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>545</b> of file <b>client/capture.c</b>.
+            Definition at line <b>618</b> of file <b>client/capture.c</b>.
           </p>
-          <pre>
-545                        {
-546
-547   // Destroy capture context
-548   if (g_capture_capture_ctx) {
-549     session_capture_destroy(g_capture_capture_ctx);
-550     g_capture_capture_ctx = NULL;
-551   }
-552 }</pre>
+          <pre>618                        {
+619
+620   // Destroy capture context
+621   if (g_capture_capture_ctx) {
+622     session_capture_destroy(g_capture_capture_ctx);
+623     g_capture_capture_ctx = NULL;
+624   }
+625 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_capture_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct_">
+            <a class="permalink" href="#struct_"
+            >struct
+              <b>session_capture_ctx</b> * capture_get_context (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>631</b> of file <b>client/capture.c</b>.
+          </p>
+          <pre>631                                                  {
+632   return g_capture_capture_ctx;
+633 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_*_capture_get_media_source_(void_)">
+            <a class="permalink" href="#void_*_capture_get_media_source_(void_)"
+            >void * capture_get_media_source (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>627</b> of file <b>client/capture.c</b>.
+          </p>
+          <pre>627                                      {
+628   return session_capture_get_media_source(g_capture_capture_ctx);
+629 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>capture_cleanup()</b>, and
-            <b>session_capture_destroy()</b>.
+            References <b>session_capture_get_media_source()</b>.
           </p>
-          <p class="Pp">Referenced by <b>capture_cleanup()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_capture_init_()">
             <a class="permalink" href="#int_capture_init_()"
             >int capture_init ()</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Initialize capture subsystem. Initialize capture subsystem
+            #include &lt;<b>src/client/capture.c</b>&gt;<b>Initialize capture
+              subsystem</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -490,96 +353,102 @@
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>403</b> of file <b>client/capture.c</b>.
+            Definition at line <b>466</b> of file <b>client/capture.c</b>.
           </p>
-          <pre>
-403                    {
-404   // Build capture configuration from options
-405   session_capture_config_t config = {0};
-406   const char *media_url = GET_OPTION(media_url);
-407   const char *media_file = GET_OPTION(media_file);
-408   bool media_from_stdin = GET_OPTION(media_from_stdin);
-409
-410   if (media_url &amp;&amp; media_url[0] != '\0') {
-411     // Network URL streaming (takes priority over --file)
-412     // Don't open webcam when streaming from URL
-413     config.type = MEDIA_SOURCE_FILE;
-414     config.path = media_url;
-415     config.loop = false; // Network URLs cannot be looped
-416     log_debug(&quot;Using network URL: %s (webcam disabled)&quot;, media_url);
-417   } else if (media_file &amp;&amp; media_file[0] != '\0') {
-418     // File or stdin streaming - don't open webcam
-419     config.type = media_from_stdin ? MEDIA_SOURCE_STDIN : MEDIA_SOURCE_FILE;
-420     config.path = media_file;
-421     config.loop = GET_OPTION(media_loop) &amp;&amp; !media_from_stdin;
-422     log_debug(&quot;Using media %s: %s (webcam disabled)&quot;, media_from_stdin ? &quot;stdin&quot; : &quot;file&quot;, media_file);
-423   } else if (GET_OPTION(test_pattern)) {
-424     // Test pattern mode - don't open real webcam
-425     config.type = MEDIA_SOURCE_TEST;
-426     config.path = NULL;
-427     log_debug(&quot;Using test pattern mode&quot;);
-428   } else {
-429     // Webcam mode (default)
-430     static char webcam_index_str[CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE];
-431     safe_snprintf(webcam_index_str, sizeof(webcam_index_str), &quot;%u&quot;, GET_OPTION(webcam_index));
-432     config.type = MEDIA_SOURCE_WEBCAM;
-433     config.path = webcam_index_str;
-434     log_debug(&quot;Using webcam device %u&quot;, GET_OPTION(webcam_index));
-435   }
-436   int configured_fps = GET_OPTION(fps);
-437   config.target_fps = configured_fps &gt; 0 ? (uint32_t)configured_fps : CAPTURE_TARGET_FPS;
-438   config.resize_for_network = true; // Client always resizes for network transmission
-439
-440   // Configure audio capture with fallback to microphone
-441   config.enable_audio = true;
-442   config.audio_fallback_to_mic = true;
-443   config.mic_audio_ctx = audio_get_context();
-444
-445   // Add seek timestamp if specified
-446   config.initial_seek_timestamp = GET_OPTION(media_seek_timestamp);
-447
-448   // Create capture context using session library
-449   asciichat_errno_scope_t create_scope = errno_checkpoint();
-450   g_capture_capture_ctx = session_capture_create(&amp;config);
-451   if (!g_capture_capture_ctx) {
-452     // Check if there's already an error set (e.g., ERROR_WEBCAM_IN_USE)
-453     asciichat_error_context_t failure;
-454     asciichat_error_t existing_error = errno_peek_since(create_scope, &amp;failure) ? failure.code : ASCIICHAT_OK;
-455     log_debug(&quot;session_capture_create failed %s&quot;, asciichat_error_format(NULL, existing_error));
-456     if (existing_error != ASCIICHAT_OK) {
-457       log_debug(&quot;Returning existing error %s&quot;, asciichat_error_format(NULL, existing_error));
-458       return existing_error;
-459     }
-460     SET_ERRNO(ERROR_MEDIA_INIT, &quot;Failed to initialize capture source&quot;);
-461     return -1;
-462   }
-463
-464   return 0;
-465 }</pre>
+          <pre>466                    {
+467   // Build capture configuration from options
+468   session_capture_config_t config = {0};
+469   const char *media_url = GET_OPTION(media_url);
+470   const char *media_file = GET_OPTION(media_file);
+471   bool media_from_stdin = GET_OPTION(media_from_stdin);
+472
+473   if (media_url &amp;&amp; media_url[0] != '\0') {
+474     // Network URL streaming (takes priority over --file)
+475     // Don't open webcam when streaming from URL
+476     config.type = MEDIA_SOURCE_FILE;
+477     config.path = media_url;
+478     config.loop = false; // Network URLs cannot be looped
+479     log_debug(&quot;Using network URL: %s (webcam disabled)&quot;, media_url);
+480   } else if (media_file &amp;&amp; media_file[0] != '\0') {
+481     // File or stdin streaming - don't open webcam
+482     config.type = media_from_stdin ? MEDIA_SOURCE_STDIN : MEDIA_SOURCE_FILE;
+483     config.path = media_file;
+484     config.loop = GET_OPTION(media_loop) &amp;&amp; !media_from_stdin;
+485     log_debug(&quot;Using media %s: %s (webcam disabled)&quot;,
+486               media_from_stdin ? &quot;stdin&quot; : &quot;file&quot;, media_file);
+487   } else if (GET_OPTION(test_pattern)) {
+488     // Test pattern mode - don't open real webcam
+489     config.type = MEDIA_SOURCE_TEST;
+490     config.path = NULL;
+491     log_debug(&quot;Using test pattern mode&quot;);
+492   } else {
+493     // Webcam mode (default)
+494     static char webcam_index_str[CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE];
+495     safe_snprintf(webcam_index_str, sizeof(webcam_index_str), &quot;%u&quot;,
+496                   GET_OPTION(webcam_index));
+497     config.type = MEDIA_SOURCE_WEBCAM;
+498     config.path = webcam_index_str;
+499     log_debug(&quot;Using webcam device %u&quot;, GET_OPTION(webcam_index));
+500   }
+501   int configured_fps = GET_OPTION(fps);
+502   config.target_fps =
+503       configured_fps &gt; 0 ? (uint32_t)configured_fps : CAPTURE_TARGET_FPS;
+504   config.resize_for_network =
+505       true; // Client always resizes for network transmission
+506
+507   // Configure audio capture with fallback to microphone
+508   config.enable_audio = true;
+509   config.audio_fallback_to_mic = true;
+510   config.mic_audio_ctx = audio_get_context();
+511
+512   // Add seek timestamp if specified
+513   config.initial_seek_timestamp = GET_OPTION(media_seek_timestamp);
+514
+515   // Create capture context using session library
+516   asciichat_errno_scope_t create_scope = errno_checkpoint();
+517   g_capture_capture_ctx = session_capture_create(&amp;config);
+518   if (!g_capture_capture_ctx) {
+519     // Check if there's already an error set (e.g., ERROR_WEBCAM_IN_USE)
+520     asciichat_error_context_t failure;
+521     asciichat_error_t existing_error =
+522         errno_peek_since(create_scope, &amp;failure) ? failure.code : ASCIICHAT_OK;
+523     log_debug(&quot;session_capture_create failed %s&quot;,
+524               asciichat_error_format(NULL, existing_error));
+525     if (existing_error != ASCIICHAT_OK) {
+526       log_debug(&quot;Returning existing error %s&quot;,
+527                 asciichat_error_format(NULL, existing_error));
+528       return existing_error;
+529     }
+530     SET_ERRNO(ERROR_MEDIA_INIT, &quot;Failed to initialize capture source&quot;);
+531     return -1;
+532   }
+533
+534   return 0;
+535 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
             <b>session_capture_config_t::audio_fallback_to_mic</b>,
-            <b>audio_get_context()</b>, <b>capture_init()</b>,
-            <b>CAPTURE_TARGET_FPS</b>,
+            <b>audio_get_context()</b>, <b>CAPTURE_TARGET_FPS</b>,
             <b>CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE</b>,
             <b>asciichat_error_context_t::code</b>,
-            <b>session_capture_config_t::enable_audio</b>,
-            <b>errno_checkpoint()</b>, <b>errno_peek_since()</b>,
-            <b>ERROR_MEDIA_INIT</b>, <b>GET_OPTION</b>,
-            <b>session_capture_config_t::initial_seek_timestamp</b>,
-            <b>log_debug</b>, <b>session_capture_config_t::loop</b>,
-            <b>MEDIA_SOURCE_FILE</b>, <b>MEDIA_SOURCE_STDIN</b>,
-            <b>MEDIA_SOURCE_TEST</b>, <b>MEDIA_SOURCE_WEBCAM</b>,
-            <b>session_capture_config_t::mic_audio_ctx</b>,
+            <b>session_capture_config_t::enable_audio</b>, <b
+            >errno_checkpoint()</b>,
+            <b>errno_peek_since()</b>, <b>ERROR_MEDIA_INIT</b>, <b
+            >GET_OPTION</b>,
+            <b>session_capture_config_t::initial_seek_timestamp</b>, <b
+            >log_debug</b>,
+            <b>session_capture_config_t::loop</b>, <b>MEDIA_SOURCE_FILE</b>,
+            <b>MEDIA_SOURCE_STDIN</b>, <b>MEDIA_SOURCE_TEST</b>,
+            <b>MEDIA_SOURCE_WEBCAM</b>, <b
+            >session_capture_config_t::mic_audio_ctx</b>,
             <b>session_capture_config_t::path</b>,
             <b>session_capture_config_t::resize_for_network</b>,
-            <b>safe_snprintf()</b>, <b>session_capture_create()</b>,
-            <b>SET_ERRNO</b>, <b>session_capture_config_t::target_fps</b>, and
+            <b>session_capture_create()</b>, <b>SET_ERRNO</b>,
+            <b>session_capture_config_t::target_fps</b>, and
             <b>session_capture_config_t::type</b>.
           </p>
-          <p class="Pp">Referenced by <b>capture_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_capture_start_thread_(">
@@ -587,8 +456,10 @@
             >int capture_start_thread (<b>client_connection_t</b> *
               connection)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
-          <p class="Pp">Start capture thread. Start capture thread</p>
+          <p class="Pp">
+            #include &lt;<b>src/client/capture.c</b>&gt;<b>Start capture
+              thread</b>
+          </p>
           <p class="Pp"></p>
           <p class="Pp">
             Creates and starts the webcam capture thread. Also sends stream
@@ -726,37 +597,36 @@
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>476</b> of file <b>client/capture.c</b>.
+            Definition at line <b>546</b> of file <b>client/capture.c</b>.
           </p>
-          <pre>
-476                                                           {
-477   if (!connection-&gt;capture_context)
-478     return 0;
-479   if (THREAD_IS_CREATED(connection-&gt;capture_thread_created)) {
-480     log_warn(&quot;Capture thread already created&quot;);
-481     return 0;
-482   }
-483
-484   // Start webcam capture thread
-485   atomic_store_bool(&amp;connection-&gt;capture_thread_exited, false);
-486   if (thread_pool_spawn(connection-&gt;client_worker_pool, webcam_capture_thread_func, connection, 2, &quot;webcam_capture&quot;) !=
-487       ASCIICHAT_OK) {
-488     SET_ERRNO(ERROR_THREAD, &quot;Webcam capture thread creation failed&quot;);
-489     LOG_ERRNO_IF_SET(&quot;Webcam capture thread creation failed&quot;);
-490     return -1;
-491   }
-492
-493   connection-&gt;capture_thread_created = true;
-494   log_debug(&quot;Webcam capture thread created successfully&quot;);
-495
-496   return 0;
-497 }</pre>
+          <pre>546                                                           {
+547   if (!connection-&gt;capture_context)
+548     return 0;
+549   if (THREAD_IS_CREATED(connection-&gt;capture_thread_created)) {
+550     log_warn(&quot;Capture thread already created&quot;);
+551     return 0;
+552   }
+553
+554   // Start webcam capture thread
+555   atomic_store_bool(&amp;connection-&gt;capture_thread_exited, false);
+556   if (thread_pool_spawn(connection-&gt;client_worker_pool,
+557                         webcam_capture_thread_func, connection, 2,
+558                         &quot;webcam_capture&quot;) != ASCIICHAT_OK) {
+559     SET_ERRNO(ERROR_THREAD, &quot;Webcam capture thread creation failed&quot;);
+560     LOG_ERRNO_IF_SET(&quot;Webcam capture thread creation failed&quot;);
+561     return -1;
+562   }
+563
+564   connection-&gt;capture_thread_created = true;
+565   log_debug(&quot;Webcam capture thread created successfully&quot;);
+566
+567   return 0;
+568 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ASCIICHAT_OK</b>, <b>atomic_store_bool()</b>,
+            References <b>ASCIICHAT_OK</b>,
             <b>client_connection::capture_context</b>,
-            <b>capture_start_thread()</b>,
             <b>client_connection::capture_thread_created</b>,
             <b>client_connection::capture_thread_exited</b>,
             <b>client_connection::client_worker_pool</b>, <b>ERROR_THREAD</b>,
@@ -764,10 +634,7 @@
             <b>SET_ERRNO</b>, <b>THREAD_IS_CREATED</b>, and
             <b>thread_pool_spawn()</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>capture_start_thread()</b>, and
-            <b>client_protocol_start()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>client_protocol_start()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_capture_stop_thread_(">
@@ -775,8 +642,10 @@
             >void capture_stop_thread (<b>client_connection_t</b> *
               connection)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
-          <p class="Pp">Stop capture thread. Stop capture thread</p>
+          <p class="Pp">
+            #include &lt;<b>src/client/capture.c</b>&gt;<b>Stop capture
+              thread</b>
+          </p>
           <p class="Pp"></p>
           <p class="Pp">
             Gracefully stops the capture thread and cleans up resources. Safe to
@@ -811,50 +680,48 @@
             <b>capture_start_thread</b> &quot;Start capture thread&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>506</b> of file <b>client/capture.c</b>.
+            Definition at line <b>577</b> of file <b>client/capture.c</b>.
           </p>
-          <pre>
-506                                                           {
-507   if (!connection)
-508     return;
-509   if (!THREAD_IS_CREATED(connection-&gt;capture_thread_created)) {
-510     return;
-511   }
-512
-513   // Wait for thread to exit gracefully
-514   int wait_count = 0;
-515   while (wait_count &lt; 20 &amp;&amp; !atomic_load_bool(&amp;connection-&gt;capture_thread_exited)) {
-516     platform_sleep_us(100 * US_PER_MS_INT); // 100ms
-517     wait_count++;
-518   }
-519
-520   if (!atomic_load_bool(&amp;connection-&gt;capture_thread_exited)) {
-521     log_warn(&quot;Capture thread not responding after 2 seconds - will be joined by thread pool&quot;);
-522   }
-523
-524   // Thread will be joined by thread_pool_stop_all() in client_connection_stop()
-525   connection-&gt;capture_thread_created = false;
-526 }</pre>
+          <pre>577                                                           {
+578   if (!connection)
+579     return;
+580   if (!THREAD_IS_CREATED(connection-&gt;capture_thread_created)) {
+581     return;
+582   }
+583
+584   // Wait for thread to exit gracefully
+585   int wait_count = 0;
+586   while (wait_count &lt; 20 &amp;&amp;
+587          !atomic_load_bool(&amp;connection-&gt;capture_thread_exited)) {
+588     platform_sleep_us(100 * US_PER_MS_INT); // 100ms
+589     wait_count++;
+590   }
+591
+592   if (!atomic_load_bool(&amp;connection-&gt;capture_thread_exited)) {
+593     log_warn(&quot;Capture thread not responding after 2 seconds - will be joined &quot;
+594              &quot;by thread pool&quot;);
+595   }
+596
+597   // Thread will be joined by thread_pool_stop_all() in client_connection_stop()
+598   connection-&gt;capture_thread_created = false;
+599 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_load_bool()</b>, <b>capture_stop_thread()</b>,
-            <b>client_connection::capture_thread_created</b>,
+            References <b>client_connection::capture_thread_created</b>,
             <b>client_connection::capture_thread_exited</b>, <b>log_warn</b>,
-            <b>platform_sleep_us()</b>, <b>THREAD_IS_CREATED</b>, and
-            <b>US_PER_MS_INT</b>.
+            <b>THREAD_IS_CREATED</b>, and <b>US_PER_MS_INT</b>.
           </p>
-          <p class="Pp">Referenced by <b>capture_stop_thread()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> capture_thread_exited (<b>client_connection_t</b> *
-            connection)
+          <h2 class="Ss" id="bool_capture_thread_exited_(">
+            <a class="permalink" href="#bool_capture_thread_exited_("
+            >bool capture_thread_exited (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/capture.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Check if capture thread has exited. Check if capture thread has
-            exited
+            #include &lt;<b>src/client/capture.c</b>&gt;<b>Check if capture
+              thread has exited</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Returns</b></p>
@@ -878,20 +745,16 @@
             <b>capture_stop_thread</b> &quot;Stop capture thread&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>534</b> of file <b>client/capture.c</b>.
+            Definition at line <b>607</b> of file <b>client/capture.c</b>.
           </p>
-          <pre>
-534                                                             {
-535   return atomic_load_bool(&amp;connection-&gt;capture_thread_exited);
-536 }</pre>
+          <pre>607                                                             {
+608   return atomic_load_bool(&amp;connection-&gt;capture_thread_exited);
+609 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_load_bool()</b>,
-            <b>capture_thread_exited()</b>, and
-            <b>client_connection::capture_thread_exited</b>.
+            References <b>client_connection::capture_thread_exited</b>.
           </p>
-          <p class="Pp">Referenced by <b>capture_thread_exited()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -903,7 +766,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

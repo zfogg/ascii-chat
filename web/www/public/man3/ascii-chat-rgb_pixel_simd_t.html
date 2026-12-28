@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>rgb_pixel_simd_t(3)</title>
   </head>
@@ -59,8 +31,11 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          rgb_pixel_simd_t - SIMD-aligned RGB pixel structure for optimal
-          NEON/AVX performance.
+          rgb_pixel_simd_t - rgb pixel is intentionally a small, concrete
+          record. Fields such as <b>r</b><b>, </b><b>g</b><b>, </b><b>b</b><b>
+            give callers the identity and current value they need. It is
+            normally borrowed from, or owned by, the surrounding
+            subsystem&#x2014;not independently managed.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -94,9 +69,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          SIMD-aligned RGB pixel structure for optimal NEON/AVX performance.
-        </p>
-        <p class="Pp">
           SIMD-optimized RGB pixel structure with 4-byte alignment for efficient
           vector operations. Includes padding byte to align to 16-byte boundary
           for optimal SIMD (NEON/AVX/SSE) performance.
@@ -115,7 +87,8 @@
           </p>
         </div>
         <p class="Pp">
-          Definition at line <b>104</b> of file <b>video/rgba/image.h</b>.
+          Definition at line <b>113</b> of file
+          <b>video/rgba/image.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -125,32 +98,30 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> rgb_pixel_simd_t::b</h2>
-          <p class="Pp">Blue color component (0-255).</p>
           <p class="Pp">
-            Definition at line <b>107</b> of file <b>video/rgba/image.h</b>.
+            Definition at line <b>116</b> of file
+            <b>video/rgba/image.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> rgb_pixel_simd_t::g</h2>
-          <p class="Pp">Green color component (0-255).</p>
           <p class="Pp">
-            Definition at line <b>106</b> of file <b>video/rgba/image.h</b>.
+            Definition at line <b>115</b> of file
+            <b>video/rgba/image.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> rgb_pixel_simd_t::padding</h2>
           <p class="Pp">
-            Padding byte to align to 4-byte boundary (SIMD alignment).
-          </p>
-          <p class="Pp">
-            Definition at line <b>108</b> of file <b>video/rgba/image.h</b>.
+            Definition at line <b>118</b> of file
+            <b>video/rgba/image.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> rgb_pixel_simd_t::r</h2>
-          <p class="Pp">Red color component (0-255).</p>
           <p class="Pp">
-            Definition at line <b>105</b> of file <b>video/rgba/image.h</b>.
+            Definition at line <b>114</b> of file
+            <b>video/rgba/image.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -164,7 +135,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

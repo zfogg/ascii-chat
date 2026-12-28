@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>sync_row_t(3)</title>
   </head>
@@ -110,9 +82,9 @@
             <br />
             unsigned <b>waiters</b>
             <br />
-            <b>bool</b> <b>cycle</b>
+            bool <b>cycle</b>
             <br />
-            <b>bool</b> <b>wait_known</b>
+            bool <b>wait_known</b>
             <br />
             <br />
           </p>
@@ -123,9 +95,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          Definition at line <b>62</b> of file <b>tui/sync.c</b>.
-        </p>
+        <p class="Pp">Definition at line <b>73</b> of file <b>sync.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -134,9 +104,7 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::actions</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -144,22 +112,19 @@
             <a class="permalink" href="#double_sync_row_t::change_rate"
             >double sync_row_t::change_rate</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>65</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>77</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::changes</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>sync.c</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> sync_row_t::cycle</h2>
-          <p class="Pp">
-            Definition at line <b>69</b> of file <b>tui/sync.c</b>.
-          </p>
+          <h2 class="Ss" id="bool_sync_row_t::cycle">
+            <a class="permalink" href="#bool_sync_row_t::cycle"
+            >bool sync_row_t::cycle</a>
+          </h2>
+          <p class="Pp">Definition at line <b>82</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -167,32 +132,24 @@
             <a class="permalink" href="#char_sync_row_t::file_160_"
             >char sync_row_t::file[160]</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>66</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>79</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::generation</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>sync.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="uintptr_t_sync_row_t::key">
             <a class="permalink" href="#uintptr_t_sync_row_t::key"
             >uintptr_t sync_row_t::key</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>63</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>74</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::last_ns</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -200,9 +157,7 @@
             <a class="permalink" href="#int_sync_row_t::line"
             >int sync_row_t::line</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>67</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>80</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -210,34 +165,26 @@
             <a class="permalink" href="#double_sync_row_t::lock_rate"
             >double sync_row_t::lock_rate</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>65</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>77</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::locks</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>sync.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_sync_row_t::name_256_">
             <a class="permalink" href="#char_sync_row_t::name_256_"
             >char sync_row_t::name[256]</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>66</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>78</b> of file <b>sync.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="uintptr_t_sync_row_t::owner">
             <a class="permalink" href="#uintptr_t_sync_row_t::owner"
             >uintptr_t sync_row_t::owner</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>63</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>74</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -245,18 +192,14 @@
             <a class="permalink" href="#double_sync_row_t::total_score"
             >double sync_row_t::total_score</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>65</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>77</b> of file <b>sync.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_sync_row_t::type_24_">
             <a class="permalink" href="#char_sync_row_t::type_24_"
             >char sync_row_t::type[24]</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>66</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>78</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -264,36 +207,29 @@
             <a class="permalink" href="#double_sync_row_t::unlock_rate"
             >double sync_row_t::unlock_rate</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>65</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>77</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::unlocks</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>sync.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::value</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> sync_row_t::wait_known</h2>
-          <p class="Pp">
-            Definition at line <b>69</b> of file <b>tui/sync.c</b>.
-          </p>
+          <h2 class="Ss" id="bool_sync_row_t::wait_known">
+            <a class="permalink" href="#bool_sync_row_t::wait_known"
+            >bool sync_row_t::wait_known</a>
+          </h2>
+          <p class="Pp">Definition at line <b>82</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> sync_row_t::wait_ns</h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>76</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -301,9 +237,7 @@
             <a class="permalink" href="#uintptr_t_sync_row_t::waiter"
             >uintptr_t sync_row_t::waiter</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>63</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>74</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
         </section>
         <section class="Ss">
@@ -311,9 +245,7 @@
             <a class="permalink" href="#unsigned_sync_row_t::waiters"
             >unsigned sync_row_t::waiters</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>68</b> of file <b>tui/sync.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>81</b> of file <b>sync.c</b>.</p>
           <p class="Pp">Referenced by <b>ui_sync_render()</b>.</p>
           <p class="Pp"></p>
         </section>
@@ -327,7 +259,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

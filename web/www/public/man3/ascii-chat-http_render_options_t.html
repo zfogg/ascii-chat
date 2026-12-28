@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_render_options_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_render_options_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_render_options_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_render_options_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/common/http_renderer.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int <b>width</b>
+            <br />
+            int <b>height</b>
+            <br />
+            int <b>color_mode</b>
+            <br />
+            int <b>render_mode</b>
+            <br />
+            int <b>renderer</b>
+            <br />
+            char <b>palette</b> [<b>OPTIONS_BUFF_SIZE</b>]
+            <br />
+            char <b>palette_chars</b> [<b>OPTIONS_BUFF_SIZE</b>]
+            <br />
+            char <b>render_theme</b> [<b>OPTIONS_BUFF_SIZE</b>]
+            <br />
+            int <b>render_font_size</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>58</b> of file <b>http_renderer.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_http_render_options_t::color_mode">
+            <a class="permalink" href="#int_http_render_options_t::color_mode"
+            >int http_render_options_t::color_mode</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_parse()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_http_render_options_t::height">
+            <a class="permalink" href="#int_http_render_options_t::height"
+            >int http_render_options_t::height</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_parse()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http_render_options_t::palette_">
+            <a class="permalink" href="#char_http_render_options_t::palette_"
+            >char http_render_options_t::palette[<b>OPTIONS_BUFF_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>60</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_parse()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http_render_options_t::palette_chars_">
+            <a
+              class="permalink"
+              href="#char_http_render_options_t::palette_chars_"
+            >char http_render_options_t::palette_chars[<b
+              >OPTIONS_BUFF_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_parse()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_http_render_options_t::render_font_size">
+            <a
+              class="permalink"
+              href="#int_http_render_options_t::render_font_size"
+            >int http_render_options_t::render_font_size</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>63</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_http_render_options_t::render_mode">
+            <a class="permalink" href="#int_http_render_options_t::render_mode"
+            >int http_render_options_t::render_mode</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http_render_options_t::render_theme_">
+            <a
+              class="permalink"
+              href="#char_http_render_options_t::render_theme_"
+            >char http_render_options_t::render_theme[<b
+              >OPTIONS_BUFF_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_http_render_options_t::renderer">
+            <a class="permalink" href="#int_http_render_options_t::renderer"
+            >int http_render_options_t::renderer</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_http_render_options_t::width">
+            <a class="permalink" href="#int_http_render_options_t::width"
+            >int http_render_options_t::width</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_parse()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

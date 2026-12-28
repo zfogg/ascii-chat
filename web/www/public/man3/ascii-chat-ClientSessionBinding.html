@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>ClientSessionBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">ClientSessionBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">ClientSessionBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">ClientSessionBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>ClientSessionBinding</b> (OptionsPatch options)
+            <br />
+            <b>~ClientSessionBinding</b> ()
+            <br />
+            <b>ClientSessionBinding</b> (const <b>ClientSessionBinding</b>
+            &amp;)=delete
+            <br />
+            <b>ClientSessionBinding</b> &amp; <b>operator=</b> (const
+            <b>ClientSessionBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            emscripten::val <b>protocolInfo</b> () const
+            <br />
+            emscripten::val <b>packetTypes</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            emscripten::val <b>snapshot</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            emscripten::val <b>process</b> (emscripten::val event)
+            <br />
+            emscripten::val <b>drainOutputs</b> ()
+            <br />
+            emscripten::val <b>processBatch</b> (emscripten::val events)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static int <b>errorAction</b> (int code)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>35</b> of file <b>networking.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="ClientSessionBinding::ClientSessionBinding_(OptionsPatch_options)"
+          >
+            <a
+              class="permalink"
+              href="#ClientSessionBinding::ClientSessionBinding_(OptionsPatch_options)"
+            >ClientSessionBinding::ClientSessionBinding (OptionsPatch options)
+              [inline], [explicit]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>41                                                       {
+42     transport_.reset(browser_transport_create());
+43     if (transport_) {
+44       result_ = browser_client_init(transport_.get());
+45       if (!result_)
+46         result_ = initial_options(options);
+47       else
+48         SET_ERRNO(ERROR_INIT, &quot;Browser client initialization failed&quot;);
+49     } else {
+50       result_ = SET_ERRNO(ERROR_MEMORY, &quot;Browser transport allocation failed&quot;);
+51     }
+52     if (result_ &amp;&amp; transport_)
+53       browser_client_cleanup(transport_.get());
+54     if (!result_) {
+55       owned_ = true;
+56     }
+57   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>browser_client_cleanup()</b>,
+            <b>browser_client_init()</b>, <b>browser_transport_create()</b>,
+            <b>ERROR_INIT</b>, <b>ERROR_MEMORY</b>, <b>initial_options()</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ClientSessionBinding()</b>, and
+            <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ClientSessionBinding::_ClientSessionBinding_()">
+            <a
+              class="permalink"
+              href="#ClientSessionBinding::_ClientSessionBinding_()"
+            >ClientSessionBinding::~ClientSessionBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>58</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>58 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="ClientSessionBinding::ClientSessionBinding_(const_"
+          >
+            <a
+              class="permalink"
+              href="#ClientSessionBinding::ClientSessionBinding_(const_"
+            >ClientSessionBinding::ClientSessionBinding (const <b
+              >ClientSessionBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>ClientSessionBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ClientSessionBinding::close_()">
+            <a class="permalink" href="#void_ClientSessionBinding::close_()"
+            >void ClientSessionBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>112</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>112                {
+113     if (!owned_)
+114       return;
+115     browser_client_cleanup(transport_.get());
+116     owned_ = false;
+117   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>browser_client_cleanup()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~ClientSessionBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_ClientSessionBinding::drainOutputs_()"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_ClientSessionBinding::drainOutputs_()"
+            >emscripten::val ClientSessionBinding::drainOutputs () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>414</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>414                                {
+415     emscripten::val response = result(0);
+416     int output_code = 0;
+417     response.set(&quot;outputs&quot;, browser_outputs(&amp;output_code));
+418     if (!response[&quot;code&quot;].as&lt;int&gt;() &amp;&amp; output_code)
+419       response.set(&quot;code&quot;, output_code);
+420     response.set(&quot;epoch&quot;, browser_transport_security_epoch(transport_.get()));
+421     response.set(&quot;queuedBytes&quot;,
+422                  browser_transport_queued_bytes(transport_.get()));
+423     response.set(&quot;acceptedPackets&quot;,
+424                  emscripten::val::global(&quot;BigInt&quot;)(std::to_string(
+425                      browser_transport_accepted_packets(transport_.get()))));
+426     response.set(&quot;droppedPackets&quot;,
+427                  emscripten::val::global(&quot;BigInt&quot;)(std::to_string(
+428                      browser_transport_dropped_packets(transport_.get()))));
+429     response.set(&quot;droppedBytes&quot;,
+430                  emscripten::val::global(&quot;BigInt&quot;)(std::to_string(
+431                      browser_transport_dropped_bytes(transport_.get()))));
+432     response.set(&quot;writable&quot;, browser_transport_writable(transport_.get(), 0));
+433     return response;
+434   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>browser_transport_accepted_packets()</b>,
+            <b>browser_transport_dropped_bytes()</b>,
+            <b>browser_transport_dropped_packets()</b>,
+            <b>browser_transport_queued_bytes()</b>,
+            <b>browser_transport_security_epoch()</b>, and
+            <b>browser_transport_writable()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>process()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_ClientSessionBinding::error_()_const">
+            <a
+              class="permalink"
+              href="#int_ClientSessionBinding::error_()_const"
+            >int ClientSessionBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>91</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>91 { return result_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_ClientSessionBinding::errorAction_(int_code)">
+            <a
+              class="permalink"
+              href="#int_ClientSessionBinding::errorAction_(int_code)"
+            >int ClientSessionBinding::errorAction (int code) [inline],
+              [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>37                                    {
+38     return static_cast&lt;int&gt;(
+39         network_error_action(static_cast&lt;asciichat_error_t&gt;(code)));
+40   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>network_error_action()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>ClientSessionBinding</b> &amp; ClientSessionBinding::operator=
+            (const <b>ClientSessionBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>ClientSessionBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_ClientSessionBinding::packetTypes_()_const"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_ClientSessionBinding::packetTypes_()_const"
+            >emscripten::val ClientSessionBinding::packetTypes () const
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>90</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>90 { return protocolInfo()[&quot;packetTypes&quot;]; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>protocolInfo()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_ClientSessionBinding::process_(emscripten::val_event)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_ClientSessionBinding::process_(emscripten::val_event)"
+            >emscripten::val ClientSessionBinding::process (emscripten::val
+              event) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>118</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>118                                              {
+119     if (!owned_)
+120       return result(
+121           SET_ERRNO(ERROR_INVALID_STATE, &quot;Client session is not initialized&quot;));
+122     const std::string type = event[&quot;type&quot;].as&lt;std::string&gt;();
+123     if (type == &quot;frame-validate&quot;) {
+124       const ClientBytes encoded(event[&quot;encoded&quot;]);
+125       const ClientBytes contract(event[&quot;contract&quot;]);
+126       const unsigned width = event[&quot;width&quot;].as&lt;unsigned&gt;();
+127       const unsigned height = event[&quot;height&quot;].as&lt;unsigned&gt;();
+128       const unsigned checksum = event[&quot;checksum&quot;].as&lt;unsigned&gt;();
+129       const unsigned flags = event[&quot;flags&quot;].as&lt;unsigned&gt;();
+130       const unsigned original_size = event[&quot;originalSize&quot;].as&lt;unsigned&gt;();
+131       const size_t input_size = encoded[&quot;length&quot;].as&lt;size_t&gt;();
+132       const size_t metadata_size = contract[&quot;length&quot;].as&lt;size_t&gt;();
+133       const bool compressed = (flags &amp; 2) != 0;
+134       emscripten::val response = result(0);
+135       if (!input_size || input_size &gt; PACKET_MAX_ASCII_FRAME_SIZE ||
+136           !original_size || original_size &gt; PACKET_MAX_ASCII_FRAME_SIZE ||
+137           metadata_size &gt; 275 || (!compressed &amp;&amp; input_size != original_size)) {
+138         response.set(&quot;code&quot;, static_cast&lt;int&gt;(SET_ERRNO(
+139                                  ERROR_INVALID_PARAM,
+140                                  &quot;Invalid encoded frame or metadata size&quot;)));
+141         response.set(&quot;ok&quot;, false);
+142         response.set(&quot;decodeFailed&quot;, false);
+143         response.set(&quot;bytes&quot;, binding_copy_output(nullptr, 0));
+144         return response;
+145       }
+146       auto input = binding_copy_input(encoded);
+147       auto metadata = binding_copy_input(contract);
+148       std::vector&lt;uint8_t&gt; decoded(compressed ? original_size : 0);
+149       const uint8_t *text = compressed ? decoded.data() : input.data();
+150       int code =
+151           compressed
+152               ? browser_client_decode_frame_data(input.data(), input.size(),
+153                                                  decoded.data(), decoded.size())
+154               : 0;
+155       const bool decode_failed = code != 0;
+156       if (!code)
+157         code = browser_client_validate_frame(
+158             transport_.get(), reinterpret_cast&lt;const char *&gt;(text),
+159             original_size, width, height, checksum, flags,
+160             metadata.empty() ? nullptr : metadata.data(), metadata.size());
+161       response.set(&quot;code&quot;, code);
+162       response.set(&quot;ok&quot;, code == 0);
+163       response.set(&quot;decodeFailed&quot;, decode_failed);
+164       response.set(&quot;bytes&quot;,
+165                    binding_copy_output(text, code == 0 ? original_size : 0));
+166       return response;
+167     }
+168     if (type == &quot;settings-receive&quot;) {
+169       auto input = binding_copy_input(event[&quot;payload&quot;]);
+170       const int code = browser_client_settings_receive(
+171           transport_.get(), input.data(), input.size());
+172       emscripten::val response = result(code);
+173       char *json = code == 0 ? browser_client_settings_values(transport_.get())
+174                              : nullptr;
+175       response.set(&quot;json&quot;, json ? emscripten::val(std::string(json))
+176                                 : emscripten::val::null());
+177       if (json)
+178         SAFE_FREE(json);
+179       return response;
+180     }
+181     if (type == &quot;settings-values&quot;) {
+182       emscripten::val response = result(0);
+183       char *json = browser_client_settings_values(transport_.get());
+184       response.set(&quot;json&quot;, json ? emscripten::val(std::string(json))
+185                                 : emscripten::val::null());
+186       if (json)
+187         SAFE_FREE(json);
+188       return response;
+189     }
+190     if (type == &quot;begin-handshake&quot;) {
+191       const bool discovery =
+192           !event[&quot;discovery&quot;].isUndefined() &amp;&amp; event[&quot;discovery&quot;].as&lt;bool&gt;();
+193       const int code =
+194           discovery ? static_cast&lt;int&gt;(browser_client_acds_handshake_begin(
+195                           transport_.get(), event[&quot;mode&quot;].as&lt;uint8_t&gt;()))
+196                     : static_cast&lt;int&gt;(
+197                           browser_client_handshake_begin(transport_.get()));
+198       return code ? result(code) : drainOutputs();
+199     }
+200     if (type == &quot;configure-crypto&quot;) {
+201       auto pass = binding_copy_input(event[&quot;password&quot;]);
+202       auto secret = binding_copy_input(event[&quot;identity&quot;]);
+203       auto key = binding_copy_input(event[&quot;expected&quot;]);
+204       int code;
+205       if ((secret.empty() || secret.size() == 64) &amp;&amp;
+206           (key.empty() || key.size() == 32)) {
+207         pass.push_back(0);
+208         code = browser_client_configure_crypto_options(
+209             transport_.get(),
+210             pass.size() &gt; 1 ? reinterpret_cast&lt;char *&gt;(pass.data()) : nullptr,
+211             secret.empty() ? nullptr : secret.data(),
+212             key.empty() ? nullptr : key.data());
+213       } else {
+214         code = SET_ERRNO(ERROR_INVALID_PARAM,
+215                          &quot;Invalid client identity or verification key length&quot;);
+216       }
+217       if (!pass.empty())
+218         sodium_memzero(pass.data(), pass.size());
+219       if (!secret.empty())
+220         sodium_memzero(secret.data(), secret.size());
+221       if (!key.empty())
+222         sodium_memzero(key.data(), key.size());
+223       return result(code);
+224     }
+225     if (type == &quot;transport-open&quot;) {
+226       browser_client_reset_handshake(transport_.get());
+227       browser_transport_set_state(transport_.get(),
+228                                   BROWSER_TRANSPORT_CONNECTING);
+229       return result(0);
+230     }
+231     if (type == &quot;transport-connected&quot;) {
+232       browser_transport_set_state(transport_.get(),
+233                                   BROWSER_TRANSPORT_CONNECTED);
+234       return result(0);
+235     }
+236     if (type == &quot;transport-closed&quot;) {
+237       browser_client_reset_handshake(transport_.get());
+238       browser_transport_set_state(transport_.get(),
+239                                   BROWSER_TRANSPORT_DISCONNECTED);
+240       return result(0);
+241     }
+242     if (type == &quot;snapshot&quot;)
+243       return snapshot();
+244     if (type == &quot;drain-outputs&quot;)
+245       return drainOutputs();
+246     if (type == &quot;state&quot;)
+247       return result(0);
+248     if (type == &quot;generate-keypair&quot;) {
+249       const int code = browser_client_generate_keypair(transport_.get());
+250       emscripten::val response = result(code);
+251       const uint8_t *key = browser_client_public_key_bytes(transport_.get());
+252       if (!code &amp;&amp; key) {
+253         std::array&lt;char, 65&gt; hex{};
+254         sodium_bin2hex(hex.data(), hex.size(), key, 32);
+255         response.set(&quot;publicKey&quot;, std::string(hex.data()));
+256       }
+257       return response;
+258     }
+259     if (type == &quot;send-packet&quot;) {
+260       const unsigned packet_type = event[&quot;packetType&quot;].as&lt;unsigned&gt;();
+261       const unsigned client_id = event[&quot;clientId&quot;].isUndefined()
+262                                      ? 0
+263                                      : event[&quot;clientId&quot;].as&lt;unsigned&gt;();
+264       const bool encrypt =
+265           !event[&quot;encrypt&quot;].isUndefined() &amp;&amp; event[&quot;encrypt&quot;].as&lt;bool&gt;();
+266       auto input = binding_copy_input(event[&quot;payload&quot;]);
+267       if (input.size() &gt; SIZE_MAX - sizeof(packet_header_t) - 512)
+268         return result(SET_ERRNO(ERROR_INVALID_PARAM,
+269                                 &quot;Browser client payload is too large&quot;));
+270       std::vector&lt;uint8_t&gt; output(input.size() + sizeof(packet_header_t) + 512);
+271       size_t output_length = 0;
+272       const int code = browser_client_send_packet(
+273           transport_.get(), packet_type, client_id, encrypt,
+274           input.empty() ? nullptr : input.data(), input.size(), output.data(),
+275           output.size(), &amp;output_length);
+276       if (!input.empty())
+277         sodium_memzero(input.data(), input.size());
+278       auto response = result(code);
+279       response.set(&quot;bytes&quot;, binding_copy_output(output.data(),
+280                                                 code ? 0 : output_length));
+281       return response;
+282     }
+283     if (type == &quot;receive-transport-packet&quot;) {
+284       if (event[&quot;packet&quot;].isUndefined() || event[&quot;packet&quot;].isNull())
+285         return result(
+286             SET_ERRNO(ERROR_INVALID_PARAM, &quot;Transport packet is required&quot;));
+287       auto input = binding_copy_input(event[&quot;packet&quot;]);
+288       if (input.size() &gt; SIZE_MAX - 128)
+289         return result(SET_ERRNO(ERROR_INVALID_PARAM,
+290                                 &quot;Browser client packet is too large&quot;));
+291       std::vector&lt;uint8_t&gt; payload(input.size() + 128);
+292       browser_client_packet_result_t packet{};
+293       const bool discovery =
+294           !event[&quot;discovery&quot;].isUndefined() &amp;&amp; event[&quot;discovery&quot;].as&lt;bool&gt;();
+295       const int code = browser_client_receive_packet(
+296           transport_.get(), discovery, input.data(), input.size(),
+297           payload.data(), payload.size(), &amp;packet);
+298       if (!input.empty())
+299         sodium_memzero(input.data(), input.size());
+300       if (code)
+301         return result(code);
+302       if (packet.handshake || packet.consumed)
+303         return drainOutputs();
+304       const packet_type_t packet_type =
+305           static_cast&lt;packet_type_t&gt;(NET_TO_HOST_U16(packet.header.type));
+306       auto response = result(0);
+307       response.set(&quot;packet&quot;, emscripten::val::object());
+308       response[&quot;packet&quot;].set(&quot;type&quot;, static_cast&lt;unsigned&gt;(packet_type));
+309       response[&quot;packet&quot;].set(&quot;length&quot;, NET_TO_HOST_U32(packet.header.length));
+310       response[&quot;packet&quot;].set(&quot;client_id&quot;,
+311                              NET_TO_HOST_U32(packet.header.client_id));
+312       response[&quot;packet&quot;].set(&quot;crc32&quot;, NET_TO_HOST_U32(packet.header.crc32));
+313       response.set(&quot;encrypted&quot;, packet.encrypted);
+314       response.set(&quot;kind&quot;, acip_is_media_packet(packet_type)       ? &quot;media&quot;
+315                            : acip_is_control_packet(packet_type)   ? &quot;control&quot;
+316                            : packet_is_handshake_type(packet_type) ? &quot;crypto&quot;
+317                            : acip_is_message_packet(packet_type)   ? &quot;message&quot;
+318                                                                    : &quot;unknown&quot;);
+319       response.set(&quot;payload&quot;,
+320                    binding_copy_output(payload.data(), packet.payload_length));
+321       if (!payload.empty())
+322         sodium_memzero(payload.data(), payload.size());
+323       return response;
+324     }
+325     if (type == &quot;resolve-crypto-policy&quot;) {
+326       const int mode = browser_client_resolve_crypto_policy(
+327           transport_.get(), event[&quot;wss&quot;].as&lt;bool&gt;(),
+328           event[&quot;encryption&quot;].as&lt;int&gt;());
+329       emscripten::val response = result(
+330           mode &lt; 0 ? SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid crypto policy&quot;)
+331                    : 0);
+332       response.set(&quot;mode&quot;, mode);
+333       return response;
+334     }
+335     if (type == &quot;configure-browser-capabilities&quot;) {
+336       browser_capabilities_.datagrams = event[&quot;datagrams&quot;].isUndefined()
+337                                             ? false
+338                                             : event[&quot;datagrams&quot;].as&lt;bool&gt;();
+339       const size_t max_datagram_payload =
+340           event[&quot;maxDatagramPayload&quot;].isUndefined()
+341               ? 0
+342               : event[&quot;maxDatagramPayload&quot;].as&lt;size_t&gt;();
+343       browser_capabilities_.max_datagram_payload =
+344           browser_capabilities_.datagrams ? max_datagram_payload : 0;
+345       browser_transport_set_capabilities(
+346           transport_.get(), browser_capabilities_.datagrams,
+347           browser_capabilities_.max_datagram_payload);
+348       emscripten::val response = result(0);
+349       response.set(&quot;capabilities&quot;, emscripten::val::object());
+350       response[&quot;capabilities&quot;].set(&quot;datagrams&quot;,
+351                                    browser_capabilities_.datagrams);
+352       response[&quot;capabilities&quot;].set(&quot;maxDatagramPayload&quot;,
+353                                    browser_capabilities_.max_datagram_payload);
+354       return response;
+355     }
+356     if (type == &quot;set-server&quot;) {
+357       const std::string host = event[&quot;host&quot;].as&lt;std::string&gt;();
+358       const int port = event[&quot;port&quot;].as&lt;int&gt;();
+359       if (host.empty() || port &lt;= 0 || port &gt; 65535)
+360         return result(SET_ERRNO(ERROR_INVALID_PARAM,
+361                                 &quot;Invalid client server address or port&quot;));
+362       return result(browser_client_set_server_address(transport_.get(),
+363                                                       host.c_str(), port));
+364     }
+365     if (type == &quot;quic-event&quot;) {
+366       const std::string operation = event[&quot;operation&quot;].as&lt;std::string&gt;();
+367       if (operation == &quot;init&quot;)
+368         return result(browser_transport_security_init(transport_.get()));
+369       if (operation == &quot;state&quot;) {
+370         emscripten::val response = result(0);
+371         response.set(&quot;epoch&quot;,
+372                      browser_transport_security_epoch(transport_.get()));
+373         return response;
+374       }
+375       if (operation == &quot;tick&quot;) {
+376         const int code = browser_transport_security_tick(transport_.get());
+377         emscripten::val response = drainOutputs();
+378         if (code &amp;&amp; response[&quot;code&quot;].as&lt;int&gt;() == 0)
+379           response.set(&quot;code&quot;, code);
+380         return response;
+381       }
+382       if (operation != &quot;seal&quot; &amp;&amp; operation != &quot;open&quot;)
+383         return result(SET_ERRNO(ERROR_INVALID_PARAM,
+384                                 &quot;Unknown QUIC operation: %s&quot;,
+385                                 operation.c_str()));
+386       if (event[&quot;packet&quot;].isUndefined() || event[&quot;packet&quot;].isNull() ||
+387           event[&quot;flow&quot;].isUndefined() || event[&quot;delivery&quot;].isUndefined())
+388         return result(
+389             SET_ERRNO(ERROR_INVALID_PARAM,
+390                       &quot;QUIC packet, flow, and delivery are required&quot;));
+391       auto input = binding_copy_input(event[&quot;packet&quot;]);
+392       const bool seal = operation == &quot;seal&quot;;
+393       std::vector&lt;uint8_t&gt; output(input.size() + (seal ? 94 : 0));
+394       size_t length = 0;
+395       uint64_t sequence = 0;
+396       const int code = browser_transport_security_packet(
+397           transport_.get(), seal, event[&quot;flow&quot;].as&lt;unsigned&gt;(),
+398           event[&quot;delivery&quot;].as&lt;unsigned&gt;(), input.data(), input.size(),
+399           output.data(), output.size(), &amp;length, &amp;sequence);
+400       emscripten::val response = result(code);
+401       response.set(&quot;bytes&quot;,
+402                    binding_copy_output(output.data(), code ? 0 : length));
+403       response.set(&quot;sequence&quot;,
+404                    emscripten::val::global(&quot;BigInt&quot;)(std::to_string(sequence)));
+405       if (!input.empty())
+406         sodium_memzero(input.data(), input.size());
+407       if (!output.empty())
+408         sodium_memzero(output.data(), output.size());
+409       return response;
+410     }
+411     return result(SET_ERRNO(ERROR_INVALID_PARAM,
+412                             &quot;Unknown browser client event: %s&quot;, type.c_str()));
+413   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>binding_copy_input()</b>,
+            <b>binding_copy_output()</b>, <b
+            >browser_client_acds_handshake_begin()</b>,
+            <b>browser_client_configure_crypto_options()</b>,
+            <b>browser_client_decode_frame_data()</b>,
+            <b>browser_client_generate_keypair()</b>,
+            <b>browser_client_handshake_begin()</b>,
+            <b>browser_client_public_key_bytes()</b>,
+            <b>browser_client_receive_packet()</b>,
+            <b>browser_client_reset_handshake()</b>,
+            <b>browser_client_resolve_crypto_policy()</b>,
+            <b>browser_client_send_packet()</b>,
+            <b>browser_client_set_server_address()</b>,
+            <b>browser_client_settings_receive()</b>,
+            <b>browser_client_settings_values()</b>,
+            <b>browser_client_validate_frame()</b>, <b
+            >BROWSER_TRANSPORT_CONNECTED</b>,
+            <b>BROWSER_TRANSPORT_CONNECTING</b>, <b
+            >BROWSER_TRANSPORT_DISCONNECTED</b>,
+            <b>browser_transport_security_epoch()</b>,
+            <b>browser_transport_security_init()</b>,
+            <b>browser_transport_security_packet()</b>,
+            <b>browser_transport_security_tick()</b>,
+            <b>browser_transport_set_capabilities()</b>,
+            <b>browser_transport_set_state()</b>, <b
+            >packet_header_t::client_id</b>,
+            <b>browser_client_packet_result_t::consumed</b>,
+            <b>packet_header_t::crc32</b>, <b>drainOutputs()</b>,
+            <b>browser_client_packet_result_t::encrypted</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>browser_client_packet_result_t::handshake</b>,
+            <b>browser_client_packet_result_t::header</b>, <b>height</b>,
+            <b>packet_header_t::length</b>, <b>max_datagram_payload</b>,
+            <b>NET_TO_HOST_U16</b>, <b>NET_TO_HOST_U32</b>,
+            <b>PACKET_MAX_ASCII_FRAME_SIZE</b>,
+            <b>browser_client_packet_result_t::payload_length</b>, <b
+            >SAFE_FREE</b>,
+            <b>SET_ERRNO</b>, <b>snapshot()</b>, <b>packet_header_t::type</b>,
+            and
+            <b>width</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>processBatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_ClientSessionBinding::processBatch_(emscripten::val_events)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_ClientSessionBinding::processBatch_(emscripten::val_events)"
+            >emscripten::val ClientSessionBinding::processBatch (emscripten::val
+              events) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>435</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>435                                                    {
+436     if (!owned_) {
+437       emscripten::val batch = emscripten::val::array();
+438       batch.call&lt;void&gt;(&quot;push&quot;,
+439                        result(SET_ERRNO(ERROR_INVALID_STATE,
+440                                         &quot;Client session is not initialized&quot;)));
+441       return batch;
+442     }
+443     const unsigned count = events[&quot;length&quot;].as&lt;unsigned&gt;();
+444     if (count &gt; 256) {
+445       emscripten::val batch = emscripten::val::array();
+446       batch.call&lt;void&gt;(
+447           &quot;push&quot;, result(SET_ERRNO(ERROR_INVALID_PARAM,
+448                                    &quot;Client event batch exceeds 256 events&quot;)));
+449       return batch;
+450     }
+451     emscripten::val batch = emscripten::val::array();
+452     for (unsigned index = 0; index &lt; count; ++index)
+453       batch.call&lt;void&gt;(&quot;push&quot;, process(events[index]));
+454     return batch;
+455   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>process()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_ClientSessionBinding::protocolInfo_()_const"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_ClientSessionBinding::protocolInfo_()_const"
+            >emscripten::val ClientSessionBinding::protocolInfo () const
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>62                                      {
+63     emscripten::val info = emscripten::val::object();
+64     info.set(&quot;protocolVersion&quot;, PROTOCOL_VERSION_MAJOR);
+65     info.set(&quot;protocolMinorVersion&quot;, PROTOCOL_VERSION_MINOR);
+66     info.set(&quot;protocolPatchVersion&quot;, PROTOCOL_VERSION_PATCH);
+67     info.set(&quot;connectionStates&quot;, emscripten::val::array());
+68     const char *states[] = {&quot;disconnected&quot;, &quot;connecting&quot;, &quot;handshake&quot;,
+69                             &quot;connected&quot;, &quot;error&quot;};
+70     for (unsigned index = 0; index &lt; 5; ++index)
+71       info[&quot;connectionStates&quot;].set(index, states[index]);
+72     info.set(&quot;cryptoModes&quot;, emscripten::val::object());
+73     info[&quot;cryptoModes&quot;].set(&quot;none&quot;, ACIP_CRYPTO_NONE);
+74     info[&quot;cryptoModes&quot;].set(&quot;auth&quot;, ACIP_CRYPTO_AUTH);
+75     info[&quot;cryptoModes&quot;].set(&quot;encrypt&quot;, ACIP_CRYPTO_ENCRYPT);
+76     info.set(&quot;packetTypes&quot;, emscripten::val::object());
+77 #define ASCIICHAT_BIND_PACKET(packet, value, legacy, client, server,           \
+78                               discovery)                                       \
+79   info[&quot;packetTypes&quot;].set(&amp;#packet[sizeof(&quot;PACKET_TYPE_&quot;) - 1],                \
+80                           static_cast&lt;unsigned&gt;(packet));
+81     ASCIICHAT_PACKET_ROUTES(ASCIICHAT_BIND_PACKET)
+82 #undef ASCIICHAT_BIND_PACKET
+83     info.set(&quot;browserCapabilities&quot;, emscripten::val::object());
+84     info[&quot;browserCapabilities&quot;].set(&quot;datagrams&quot;,
+85                                     browser_capabilities_.datagrams);
+86     info[&quot;browserCapabilities&quot;].set(&quot;maxDatagramPayload&quot;,
+87                                     browser_capabilities_.max_datagram_payload);
+88     return info;
+89   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_CRYPTO_AUTH</b>, <b>ACIP_CRYPTO_ENCRYPT</b>,
+            <b>ACIP_CRYPTO_NONE</b>, <b>ASCIICHAT_BIND_PACKET</b>, and
+            <b>ASCIICHAT_PACKET_ROUTES</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>packetTypes()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_ClientSessionBinding::snapshot_()_const"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_ClientSessionBinding::snapshot_()_const"
+            >emscripten::val ClientSessionBinding::snapshot () const
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>92</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>92                                  {
+93     if (!owned_)
+94       return result(
+95           SET_ERRNO(ERROR_INVALID_STATE, &quot;Client session is not initialized&quot;));
+96     emscripten::val response = result(0);
+97     response.set(&quot;ready&quot;, browser_client_ready(transport_.get()));
+98     response.set(&quot;queuedBytes&quot;,
+99                  browser_transport_queued_bytes(transport_.get()));
+100     response.set(&quot;acceptedPackets&quot;,
+101                  emscripten::val::global(&quot;BigInt&quot;)(std::to_string(
+102                      browser_transport_accepted_packets(transport_.get()))));
+103     response.set(&quot;droppedPackets&quot;,
+104                  emscripten::val::global(&quot;BigInt&quot;)(std::to_string(
+105                      browser_transport_dropped_packets(transport_.get()))));
+106     response.set(&quot;droppedBytes&quot;,
+107                  emscripten::val::global(&quot;BigInt&quot;)(std::to_string(
+108                      browser_transport_dropped_bytes(transport_.get()))));
+109     response.set(&quot;writable&quot;, browser_transport_writable(transport_.get(), 0));
+110     return response;
+111   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>browser_client_ready()</b>,
+            <b>browser_transport_accepted_packets()</b>,
+            <b>browser_transport_dropped_bytes()</b>,
+            <b>browser_transport_dropped_packets()</b>,
+            <b>browser_transport_queued_bytes()</b>,
+            <b>browser_transport_writable()</b>, <b>ERROR_INVALID_STATE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>process()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ClientSessionBinding::valid_()_const">
+            <a
+              class="permalink"
+              href="#bool_ClientSessionBinding::valid_()_const"
+            >bool ClientSessionBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file <b>networking.cpp</b>.
+          </p>
+          <pre>61 { return owned_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ClientSessionBinding::datagrams_=_false">
+            <a
+              class="permalink"
+              href="#bool_ClientSessionBinding::datagrams_=_false"
+            >bool ClientSessionBinding::datagrams = false</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>530</b> of file <b>networking.cpp</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="size_t_ClientSessionBinding::max_datagram_payload_=_0"
+          >
+            <a
+              class="permalink"
+              href="#size_t_ClientSessionBinding::max_datagram_payload_=_0"
+            >size_t ClientSessionBinding::max_datagram_payload = 0</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>531</b> of file <b>networking.cpp</b>.
+          </p>
+          <p class="Pp">Referenced by <b>process()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

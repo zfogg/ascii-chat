@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_crypto(3)</title>
   </head>
@@ -58,11 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server_crypto - Cryptographic Operations</p>
+        <p class="Pp">server_crypto - Server Cryptography</p>
         <p class="Pp">
           <br />
-          - &#x1F510; Per-client cryptographic handshake and session encryption
-          management
+          - Server-side handshake state and client-session cryptography.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,12 +47,601 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent"><b>Handshake Protocol</b></div>
+        <p class="Pp">Cryptographic Operations</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Overview">
+          <a class="permalink" href="#Overview">Overview</a>
+        </h1>
         <p class="Pp">
-          &#x1F510; Per-client cryptographic handshake and session encryption
-          management
+          The cryptographic operations module manages per-client cryptographic
+          handshakes, X25519 key exchange, session encryption, and client
+          authentication for the ascii-chat server. This module embodies the
+          security-first philosophy of ascii-chat, providing end-to-end
+          encryption with multiple authentication modes to ensure secure
+          multi-client video chat. The module integrates seamlessly with the
+          client lifecycle, performing cryptographic handshakes during
+          connection establishment and managing session encryption throughout
+          the client's connection.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>Implementation</b>: src/server/crypto.c, src/server/crypto.h
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>Key Responsibilities</b>:</p>
+        <ul class="Bl-bullet">
+          <li>
+            Initialize server crypto system and validate encryption
+            configuration
+          </li>
+          <li>Perform cryptographic handshake with each connecting client</li>
+          <li>
+            Manage per-client crypto contexts stored in <b>client_info_t</b>
+            structures
+          </li>
+          <li>
+            Provide encryption/decryption functions for secure packet
+            transmission
+          </li>
+          <li>
+            Support multiple authentication modes (password, SSH key,
+            passwordless)
+          </li>
+          <li>
+            Integrate with client whitelist for authenticated access control
+          </li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Cryptographic_Handshake_Architecture">
+          <a class="permalink" href="#Cryptographic_Handshake_Architecture"
+          >Cryptographic Handshake Architecture</a>
+        </h1>
+        <p class="Pp">
+          The cryptographic handshake follows a multi-phase protocol:
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Phase_0:_Protocol_Negotiation">
+            <a class="permalink" href="#Phase_0:_Protocol_Negotiation"
+            >Phase 0: Protocol Negotiation</a>
+          </h2>
+          <p class="Pp"><b>Step 0a: Receive Client Protocol Version</b></p>
+          <p class="Pp"></p>
+          <pre>// Receive client's protocol version
+protocol_version_packet_t client_version;
+result = receive_packet(socket, &amp;packet_type, &amp;payload, &amp;payload_len);
+if (packet_type != PACKET_TYPE_PROTOCOL_VERSION) {
+<br/>
+  return -1;  // Protocol mismatch
+}
+if (!client_version.supports_encryption) {
+<br/>
+  return -1;  // Client doesn't support encryption
+}
+</pre>
+          <p class="Pp"><b>Step 0b: Send Server Protocol Version</b></p>
+          <p class="Pp"></p>
+          <pre>// Send server's protocol version
+protocol_version_packet_t server_version = {0};
+server_version.protocol_version = htons(1);
+server_version.supports_encryption = 1;
+result = send_protocol_version_packet(socket, &amp;server_version);
+</pre>
+          <p class="Pp"><b>Step 0c: Receive Client Crypto Capabilities</b></p>
+          <p class="Pp"></p>
+          <pre>// Receive client's supported algorithms
+crypto_capabilities_packet_t client_caps;
+result = receive_packet(socket, &amp;packet_type, &amp;payload, &amp;payload_len);
+// Parse supported algorithms
+uint16_t supported_kex = ntohs(client_caps.supported_kex_algorithms);
+uint16_t supported_auth = ntohs(client_caps.supported_auth_algorithms);
+uint16_t supported_cipher = ntohs(client_caps.supported_cipher_algorithms);
+</pre>
+          <p class="Pp">
+            <b>Step 0d: Select Algorithms and Send Parameters</b>
+          </p>
+          <p class="Pp"></p>
+          <pre>// Select algorithms (currently only X25519 + Ed25519 + XChaCha20-Poly1305)
+crypto_parameters_packet_t server_params = {0};
+server_params.selected_kex = KEX_ALGO_X25519;
+server_params.selected_cipher = CIPHER_ALGO_XCHACHA20_POLY1305;
+// Select authentication algorithm based on server configuration
+if (g_server_encryption_enabled &amp;&amp; g_server_private_key.type == KEY_TYPE_ED25519) {
+<br/>
+  server_params.selected_auth = AUTH_ALGO_ED25519;
+}
+result = send_crypto_parameters_packet(socket, &amp;server_params);
+</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Phase_1:_Key_Exchange">
+            <a class="permalink" href="#Phase_1:_Key_Exchange"
+            >Phase 1: Key Exchange</a>
+          </h2>
+          <p class="Pp"><b>Step 1: Send Server's Ephemeral Public Key</b></p>
+          <p class="Pp"></p>
+          <pre>// Generate ephemeral key pair for this client session
+x25519_keypair_t ephemeral_keys;
+x25519_generate_keypair(&amp;ephemeral_keys);
+// Store ephemeral private key in client's crypto context
+client-&gt;crypto_ctx.ephemeral_private_key = ephemeral_keys.private_key;
+// Send ephemeral public key to client
+key_exchange_init_packet_t keyex_init = {0};
+memcpy(keyex_init.public_key, ephemeral_keys.public_key, X25519_PUBLIC_KEY_SIZE);
+// If server has identity key, sign the key exchange
+if (g_server_encryption_enabled &amp;&amp; g_server_private_key.type == KEY_TYPE_ED25519) {
+<br/>
+  ed25519_sign(&amp;keyex_init.signature, keyex_init.public_key,
+<br/>
+               X25519_PUBLIC_KEY_SIZE, &amp;g_server_private_key);
+<br/>
+  memcpy(keyex_init.identity_key, g_server_public_key, ED25519_PUBLIC_KEY_SIZE);
+}
+result = send_key_exchange_init_packet(socket, &amp;keyex_init);
+</pre>
+          <p class="Pp">
+            <b>Step 2: Receive Client's Public Key and Derive Shared Secret</b>
+          </p>
+          <p class="Pp"></p>
+          <pre>// Receive client's ephemeral public key
+key_exchange_response_packet_t client_keyex;
+result = receive_packet(socket, &amp;packet_type, &amp;payload, &amp;payload_len);
+// Derive shared secret using X25519 key exchange
+x25519_shared_secret_t shared_secret;
+x25519_derive_shared_secret(&amp;shared_secret, client_keyex.public_key,
+<br/>
+                            &amp;client-&gt;crypto_ctx.ephemeral_private_key);
+// Store shared secret in client's crypto context
+memcpy(client-&gt;crypto_ctx.shared_secret, shared_secret, X25519_SHARED_SECRET_SIZE);
+</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Phase_2:_Authentication">
+            <a class="permalink" href="#Phase_2:_Authentication"
+            >Phase 2: Authentication</a>
+          </h2>
+          <p class="Pp"><b>Step 2: Send Authentication Challenge</b></p>
+          <p class="Pp"></p>
+          <pre>// Receive client's public key and send auth challenge
+auth_request_packet_t auth_req;
+result = receive_packet(socket, &amp;packet_type, &amp;payload, &amp;payload_len);
+// If whitelist enabled, verify client's public key
+if (g_num_whitelisted_clients &gt; 0) {
+<br/>
+  bool client_in_whitelist = false;
+<br/>
+  for (size_t i = 0; i &lt; g_num_whitelisted_clients; i++) {
+<br/>
+    if (memcmp(auth_req.public_key, g_client_whitelist[i],
+<br/>
+               ED25519_PUBLIC_KEY_SIZE) == 0) {
+<br/>
+      client_in_whitelist = true;
+<br/>
+      break;
+<br/>
+    }
+<br/>
+  }
+<br/>
+  if (!client_in_whitelist) {
+<br/>
+    return -1;  // Client not in whitelist
+<br/>
+  }
+}
+// Generate authentication challenge
+auth_challenge_packet_t challenge;
+random_bytes(challenge.challenge, AUTH_CHALLENGE_SIZE);
+// Sign challenge with server's identity key (if available)
+if (g_server_encryption_enabled &amp;&amp; g_server_private_key.type == KEY_TYPE_ED25519) {
+<br/>
+  ed25519_sign(&amp;challenge.signature, challenge.challenge,
+<br/>
+               AUTH_CHALLENGE_SIZE, &amp;g_server_private_key);
+}
+result = send_auth_challenge_packet(socket, &amp;challenge);
+</pre>
+          <p class="Pp">
+            <b>Step 3: Receive Authentication Response and Complete
+              Handshake</b>
+          </p>
+          <p class="Pp"></p>
+          <pre>// Receive client's authentication response
+auth_response_packet_t auth_resp;
+result = receive_packet(socket, &amp;packet_type, &amp;payload, &amp;payload_len);
+// Verify client's signature on challenge
+if (!ed25519_verify(auth_resp.signature, challenge.challenge,
+<br/>
+                    AUTH_CHALLENGE_SIZE, auth_req.public_key)) {
+<br/>
+  return -1;  // Authentication failed
+}
+// Derive session encryption keys from shared secret
+derive_session_keys(&amp;client-&gt;crypto_ctx.session_keys, &amp;client-&gt;crypto_ctx.shared_secret);
+// Mark handshake as complete
+atomic_store(&amp;client-&gt;crypto_initialized, true);
+</pre>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Authentication_Modes">
+          <a class="permalink" href="#Authentication_Modes"
+          >Authentication Modes</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Password_Authentication">
+            <a class="permalink" href="#Password_Authentication"
+            >Password Authentication</a>
+          </h2>
+          <p class="Pp"><b>How It Works</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Uses Argon2id key derivation from shared password</li>
+            <li>Both server and client derive same key from password</li>
+            <li>No identity keys required (password-only mode)</li>
+            <li>Suitable for trusted networks or simple deployments</li>
+          </ul>
+          <p class="Pp"><b>Configuration</b>:</p>
+          <p class="Pp"></p>
+          <pre>// Set password via --password command-line option
+// Password is used for key derivation, not transmitted
+// Both server and client must use same password
+</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="SSH_Key_Authentication">
+            <a class="permalink" href="#SSH_Key_Authentication"
+            >SSH Key Authentication</a>
+          </h2>
+          <p class="Pp"><b>How It Works</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Server uses Ed25519 private key for identity verification</li>
+            <li>Client provides Ed25519 public key for authentication</li>
+            <li>Identity verification via known_hosts and whitelist</li>
+            <li>Strong authentication with cryptographic signatures</li>
+          </ul>
+          <p class="Pp"><b>Configuration</b>:</p>
+          <p class="Pp"></p>
+          <pre>// Server loads SSH key via --key option
+// Supports SSH Ed25519 key files
+// Supports gpg:keyid format for GPG keys (if GPG support enabled)
+// Client provides public key during handshake
+</pre>
+          <p class="Pp"><b>Key Loading</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Validates SSH key file format</li>
+            <li>
+              Native encrypted key support (bcrypt_pbkdf + BearSSL AES-256-CTR)
+            </li>
+            <li>Validates key type (Ed25519 required)</li>
+            <li>Loads private key for signing operations</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Passwordless_Mode">
+            <a class="permalink" href="#Passwordless_Mode">Passwordless Mode</a>
+          </h2>
+          <p class="Pp"><b>How It Works</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Ephemeral keys only (no long-term identity)</li>
+            <li>
+              Key exchange provides confidentiality but not authentication
+            </li>
+            <li>Suitable for trusted networks or testing</li>
+            <li>No identity verification performed</li>
+          </ul>
+          <p class="Pp"><b>Configuration</b>:</p>
+          <p class="Pp"></p>
+          <pre>// No --key or --password provided
+// Server runs in passwordless mode
+// Key exchange provides encryption but no authentication
+</pre>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Per-Client_Crypto_Contexts">
+          <a class="permalink" href="#Per-Client_Crypto_Contexts"
+          >Per-Client Crypto Contexts</a>
+        </h1>
+        <p class="Pp">
+          Each client has an independent crypto context stored in
+          <b>client_info_t</b>:
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
+        <pre>typedef struct {
+<br/>
+  // Key exchange state
+<br/>
+  x25519_private_key_t ephemeral_private_key;
+<br/>
+  x25519_shared_secret_t shared_secret;
+<br/>
+  // Session encryption keys
+<br/>
+  session_keys_t session_keys;
+<br/>
+  // Authentication state
+<br/>
+  ed25519_public_key_t client_public_key;
+<br/>
+  bool authenticated;
+<br/>
+  // Handshake state
+<br/>
+  handshake_state_t state;
+<br/>
+  bool initialized;
+} crypto_handshake_ctx_t;</pre>
+        <p class="Pp"><b>Context Lifecycle</b>:</p>
+        <ul class="Bl-bullet">
+          <li>Created during connection establishment</li>
+          <li>Initialized during cryptographic handshake</li>
+          <li>Used throughout client connection for encryption/decryption</li>
+          <li>Cleaned up on client disconnect</li>
+        </ul>
+        <p class="Pp"><b>Thread Safety</b>:</p>
+        <ul class="Bl-bullet">
+          <li>Each client has independent crypto context (no shared state)</li>
+          <li>Socket access protected by client_state_mutex</li>
+          <li>Per-client encryption/decryption operations are isolated</li>
+          <li>
+            Global server crypto state (g_server_private_key) read-only after
+            init
+          </li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Encryption_and_Decryption_Operations">
+          <a class="permalink" href="#Encryption_and_Decryption_Operations"
+          >Encryption and Decryption Operations</a>
+        </h1>
+        <p class="Pp">
+          For an encrypted session, the ACIP packet preparation layer hands the
+          complete inner packet to the shared record codec. The codec seals it
+          with XChaCha20-Poly1305, using the visible ACIP and ACR3 headers as
+          associated data. The receiver verifies the tag and checks the
+          authenticated sequence before dispatching the inner packet. See <b
+          >Records and replay</b>
+          for the wire layout and key rotation rules.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Client_Whitelist_Integration">
+          <a class="permalink" href="#Client_Whitelist_Integration"
+          >Client Whitelist Integration</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Whitelist_Loading">
+            <a class="permalink" href="#Whitelist_Loading">Whitelist Loading</a>
+          </h2>
+          <p class="Pp">
+            Client whitelist is loaded during server initialization:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>// Load client whitelist if provided
+if (strlen(opt_client_keys) &gt; 0) {
+<br/>
+  if (parse_client_keys(opt_client_keys, g_client_whitelist,
+<br/>
+                        &amp;g_num_whitelisted_clients, MAX_CLIENTS) != 0) {
+<br/>
+    return -1;  // Whitelist loading failed
+<br/>
+  }
+<br/>
+  log_info(&quot;Server will only accept %zu whitelisted clients&quot;,
+<br/>
+           g_num_whitelisted_clients);
+}</pre>
+          <p class="Pp"><b>Whitelist Format</b>:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Supports multiple key formats (SSH public keys, raw hex, etc.)
+            </li>
+            <li>Multiple keys can be provided (comma-separated)</li>
+            <li>Keys are validated during loading</li>
+            <li>Only Ed25519 keys are supported</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Whitelist_Verification">
+            <a class="permalink" href="#Whitelist_Verification"
+            >Whitelist Verification</a>
+          </h2>
+          <p class="Pp">
+            During handshake, client's public key is verified against whitelist:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>// Verify client's public key against whitelist
+if (g_num_whitelisted_clients &gt; 0) {
+<br/>
+  bool client_in_whitelist = false;
+<br/>
+  for (size_t i = 0; i &lt; g_num_whitelisted_clients; i++) {
+<br/>
+    if (memcmp(client_public_key, g_client_whitelist[i],
+<br/>
+               ED25519_PUBLIC_KEY_SIZE) == 0) {
+<br/>
+      client_in_whitelist = true;
+<br/>
+      break;
+<br/>
+    }
+<br/>
+  }
+<br/>
+  if (!client_in_whitelist) {
+<br/>
+    log_warn(&quot;Client public key not in whitelist - rejecting connection&quot;);
+<br/>
+    return -1;  // Authentication failed
+<br/>
+  }
+}</pre>
+          <p class="Pp"><b>Verification Behavior</b>:</p>
+          <ul class="Bl-bullet">
+            <li>If whitelist enabled, only whitelisted clients can connect</li>
+            <li>Clients not in whitelist are rejected during handshake</li>
+            <li>Detailed error logging for troubleshooting</li>
+            <li>Clean disconnect on whitelist rejection</li>
+          </ul>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Error_Handling">
+          <a class="permalink" href="#Error_Handling">Error Handling</a>
+        </h1>
+        <p class="Pp"><b>Handshake Errors</b>:</p>
+        <ul class="Bl-bullet">
+          <li>
+            Client disconnection during handshake: Logged and return error
+          </li>
+          <li>Protocol mismatch: Detailed error logging and disconnect</li>
+          <li>
+            Authentication failure: Logged and disconnect (whitelist rejection)
+          </li>
+          <li>Network errors: Detected and handled gracefully</li>
+          <li>Invalid packets: Validated before processing</li>
+        </ul>
+        <p class="Pp"><b>Encryption/Decryption Errors</b>:</p>
+        <ul class="Bl-bullet">
+          <li>Decryption failures: Logged and packet dropped</li>
+          <li>Encryption failures: Logged and connection marked lost</li>
+          <li>Key derivation failures: Handled gracefully</li>
+          <li>Session key errors: Clean disconnect</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Algorithm_Support">
+          <a class="permalink" href="#Algorithm_Support">Algorithm Support</a>
+        </h1>
+        <p class="Pp"><b>Current Algorithms</b>:</p>
+        <ul class="Bl-bullet">
+          <li><b>Key Exchange</b>: X25519 (Elliptic Curve Diffie-Hellman)</li>
+          <li>
+            <b>Session record cipher</b>: XChaCha20-Poly1305 with visible
+            headers as associated data
+          </li>
+          <li><b>Authentication</b>: Ed25519 (when server has identity key)</li>
+          <li>
+            <b>Key Derivation</b>: Argon2id (for password-based authentication)
+          </li>
+          <li>
+            <b>HMAC</b>: HMAC-SHA256 (for additional integrity protection)
+          </li>
+        </ul>
+        <p class="Pp"><b>Future Algorithm Support</b>:</p>
+        <ul class="Bl-bullet">
+          <li>Additional key exchange algorithms (ECDH-P256, etc.)</li>
+          <li>Additional cipher algorithms</li>
+          <li>Additional authentication algorithms (ECDSA, etc.)</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Integration_with_Other_Modules">
+          <a class="permalink" href="#Integration_with_Other_Modules"
+          >Integration with Other Modules</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Integration_with_client">
+            <a class="permalink" href="#Integration_with_client"
+            >Integration with client.c</a>
+          </h2>
+          <p class="Pp"><b>Called By</b>:</p>
+          <ul class="Bl-bullet">
+            <li>
+              add_client(): Performs cryptographic handshake during connection
+            </li>
+            <li>Handshake integrated into client connection flow</li>
+          </ul>
+          <p class="Pp"><b>Provides To</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Per-client crypto contexts</li>
+            <li>Encryption/decryption functions</li>
+            <li>Authentication verification</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Integration_with_protocol">
+            <a class="permalink" href="#Integration_with_protocol"
+            >Integration with protocol.c</a>
+          </h2>
+          <p class="Pp"><b>Used By</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Protocol handlers decrypt received packets</li>
+            <li>Packet encryption before transmission</li>
+            <li>Seamless integration with packet processing</li>
+          </ul>
+          <p class="Pp"><b>Provides To</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Packet encryption/decryption functions</li>
+            <li>Crypto context access</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Integration_with_main">
+            <a class="permalink" href="#Integration_with_main"
+            >Integration with main.c</a>
+          </h2>
+          <p class="Pp"><b>Called By</b>:</p>
+          <ul class="Bl-bullet">
+            <li>init_server_crypto(): Initializes server crypto system</li>
+            <li>Server key loading and validation</li>
+            <li>Whitelist loading and validation</li>
+          </ul>
+          <p class="Pp"><b>Provides To</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Global server crypto state</li>
+            <li>Server identity key</li>
+            <li>Client whitelist</li>
+          </ul>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Best_Practices">
+          <a class="permalink" href="#Best_Practices">Best Practices</a>
+        </h1>
+        <p class="Pp"><b>DO</b>:</p>
+        <ul class="Bl-bullet">
+          <li>Always validate packets before processing</li>
+          <li>Use per-client crypto contexts (no shared state)</li>
+          <li>Check crypto_initialized before encryption/decryption</li>
+          <li>
+            Handle errors gracefully without disconnecting clients unnecessarily
+          </li>
+          <li>Log detailed errors for troubleshooting</li>
+        </ul>
+        <p class="Pp"><b>DON'T</b>:</p>
+        <ul class="Bl-bullet">
+          <li>Don't share crypto contexts between clients</li>
+          <li>Don't skip packet validation</li>
+          <li>Don't ignore encryption/decryption errors</li>
+          <li>Don't expose private keys in logs</li>
+          <li>Don't skip whitelist verification when enabled</li>
+        </ul>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          src/server/crypto.c
+          <p class="Pp"></p>
+          <p class="Pp">src/server/crypto.h</p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Server Overview</b></p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Client Management</b></p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_crypto</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_handshake</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_keys</p>
+        </div>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -92,7 +652,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

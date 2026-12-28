@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>named_entry(3)</title>
   </head>
@@ -98,9 +70,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Registry entry for uthash.</p>
         <p class="Pp">
-          Definition at line <b>64</b> of file <b>debug/named.c</b>.
+          Definition at line <b>73</b> of file <b>debug/named.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -114,7 +85,7 @@
             >char* named_entry::file</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>70</b> of file <b>debug/named.c</b>.
+            Definition at line <b>79</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_describe()</b>, <b>named_destroy()</b>, and
@@ -127,7 +98,7 @@
             >char* named_entry::format_spec</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>69</b> of file <b>debug/named.c</b>.
+            Definition at line <b>78</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_destroy()</b>,
@@ -142,7 +113,7 @@
             >char* named_entry::func</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>72</b> of file <b>debug/named.c</b>.
+            Definition at line <b>81</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_describe()</b>, <b>named_destroy()</b>, and
@@ -152,7 +123,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> named_entry::generation</h2>
           <p class="Pp">
-            Definition at line <b>66</b> of file <b>debug/named.c</b>.
+            Definition at line <b>75</b> of file <b>debug/named.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -161,11 +132,7 @@
             >UT_hash_handle named_entry::hh</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>73</b> of file <b>debug/named.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>named_registry_for_each()</b>, and
-            <b>named_registry_try_snapshot()</b>.
+            Definition at line <b>82</b> of file <b>debug/named.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -174,12 +141,12 @@
             >uintptr_t named_entry::key</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file <b>debug/named.c</b>.
+            Definition at line <b>74</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_register()</b>, <b>named_register_fd()</b>,
-            <b>named_register_fmt()</b>, and
-            <b>named_register_packet_type()</b>.
+            <b>named_register_fmt()</b>, and <b
+            >named_register_packet_type()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -188,7 +155,7 @@
             >int named_entry::line</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>71</b> of file <b>debug/named.c</b>.
+            Definition at line <b>80</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">Referenced by <b>named_describe()</b>.</p>
         </section>
@@ -198,15 +165,15 @@
             >char* named_entry::name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>debug/named.c</b>.
+            Definition at line <b>76</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_describe()</b>, <b>named_destroy()</b>,
-            <b>named_get()</b>, <b>named_get_fd()</b>,
-            <b>named_get_packet_type()</b>, <b>named_register()</b>,
-            <b>named_register_fd()</b>, <b>named_register_fmt()</b>,
-            <b>named_register_packet_type()</b>, <b>named_unregister()</b>, and
-            <b>named_update_name()</b>.
+            <b>named_get()</b>, <b>named_get_fd()</b>, <b
+            >named_get_packet_type()</b>,
+            <b>named_register()</b>, <b>named_register_fd()</b>,
+            <b>named_register_fmt()</b>, <b>named_register_packet_type()</b>,
+            <b>named_unregister()</b>, and <b>named_update_name()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -215,7 +182,7 @@
             >char* named_entry::type</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>68</b> of file <b>debug/named.c</b>.
+            Definition at line <b>77</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_describe()</b>, <b>named_destroy()</b>,
@@ -234,7 +201,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

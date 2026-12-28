@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>tls.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">tls.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">tls.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">tls.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>quic_tls_server_create</b> (const char
+            *alpn, const char *certificate_file, const char *private_key_file,
+            const char *private_key_password, <b>quic_tls_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_tls_client_create</b> (const char
+            *alpn, const char *ca_file, <b>quic_tls_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_tls_client_configure</b> (<b
+            >quic_tls_t</b>
+            *tls, SSL *ssl, const char *server_name)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_tls_session_create</b> (<b
+            >quic_tls_t</b>
+            *tls, const char *server_name, ngtcp2_crypto_conn_ref *connection,
+            SSL **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_tls_verify_ready</b> (<b
+            >quic_tls_t</b> *tls, SSL *ssl)
+            <br />
+            void <b>quic_tls_session_destroy</b> (SSL **ssl)
+            <br />
+            void <b>quic_tls_destroy</b> (<b>quic_tls_t</b> **tls)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

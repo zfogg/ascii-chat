@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_transport_capabilities_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_transport_capabilities_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_transport_capabilities_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_transport_capabilities_t - The useful part of acip transport
+          capabilities is in <b>independent_streams</b><b>, </b><b
+          >datagrams</b><b>,
+          </b><b>max_datagram_payload</b><b>: together they describe what is
+            pending, who owns it, and how much data is valid. Keep the object
+            with its parent operation and use the parent cleanup path.
+            application data in one QUIC DATAGRAM frame on the current path,
+            including any transport-specific envelope. Query again after path
+            changes.</b>
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/transport.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            bool <b>independent_streams</b>
+            <br />
+            bool <b>datagrams</b>
+            <br />
+            size_t <b>max_datagram_payload</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Snapshot of negotiated transport features. Datagram payload is the
+          maximum
+        </p>
+        <p class="Pp">
+          Definition at line <b>143</b> of file
+          <b>include/ascii-chat/network/acip/transport.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acip_transport_capabilities_t::datagrams">
+            <a
+              class="permalink"
+              href="#bool_acip_transport_capabilities_t::datagrams"
+            >bool acip_transport_capabilities_t::datagrams</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>145</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_send_via_transportv()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_acip_transport_capabilities_t::independent_streams"
+          >
+            <a
+              class="permalink"
+              href="#bool_acip_transport_capabilities_t::independent_streams"
+            >bool acip_transport_capabilities_t::independent_streams</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>144</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="size_t_acip_transport_capabilities_t::max_datagram_payload"
+          >
+            <a
+              class="permalink"
+              href="#size_t_acip_transport_capabilities_t::max_datagram_payload"
+            >size_t acip_transport_capabilities_t::max_datagram_payload</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>146</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

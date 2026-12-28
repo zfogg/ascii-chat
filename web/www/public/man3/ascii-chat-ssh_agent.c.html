@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ssh_agent.c(3)</title>
   </head>
@@ -58,7 +30,11 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">ssh_agent.c</p>
+        <p class="Pp">
+          ssh_agent.c - &#x1F50C; SSH agent protocol implementation for key
+          authentication via ssh-agent
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -79,44 +55,41 @@
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
-          <br />
+          <p class="Pp"><b>SSH Agent Detection</b></p>
           <p class="Pp">
-            <b>bool</b> <b>ssh_agent_is_available</b> (void)
             <br />
-            Check if ssh-agent is running and available. <b>bool</b>
-            <b>ssh_agent_has_key</b> (const <b>public_key_t</b> *public_key)
             <br />
-            Check if a public key is already in ssh-agent.
-            <b>asciichat_error_t</b> <b>ssh_agent_add_key</b> (const
-            <b>private_key_t</b> *private_key, const char *key_path)
+            bool <b>ssh_agent_is_available</b> (void)
             <br />
-            Add a private key to ssh-agent. <b>asciichat_error_t</b>
-            <b>ssh_agent_sign</b> (const <b>public_key_t</b> *public_key, const
-            <b>uint8_t</b> *message, size_t message_len,
-            <b>uint8_t</b> signature[64])
+            Check if ssh-agent is running and available. bool
+            <b>ssh_agent_ensure_running</b> (void)
+            <br />
+            Ensure ssh-agent is running and reachable, starting it on demand if
+            needed.
+            <br />
+            <br />
+          </p>
+          <p class="Pp"><b>SSH Agent Key Management</b></p>
+          <p class="Pp">
+            <br />
+            <br />
+            bool <b>ssh_agent_has_key</b> (const <b>public_key_t</b>
+            *public_key)
+            <br />
+            Check if a public key is already in ssh-agent. <b
+            >asciichat_error_t</b>
+            <b>ssh_agent_add_key</b> (const <b>private_key_t</b> *private_key,
+            const char *key_path)
+            <br />
+            Add a private key to ssh-agent. <b>asciichat_error_t</b> <b
+            >ssh_agent_sign</b>
+            (const <b>public_key_t</b> *public_key, const <b>uint8_t</b>
+            *message, size_t message_len, <b>uint8_t</b> signature[<b
+            >ED25519_SIGNATURE_SIZE</b>])
             <br />
             Sign data using SSH agent with the specified public key.
             <br />
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_CRYPTO_SSH_SSH_AGENT_PIPE_PATH_BUFFER_SIZE___256"
-          >
-            <a
-              class="permalink"
-              href="#_define_CRYPTO_SSH_SSH_AGENT_PIPE_PATH_BUFFER_SIZE___256"
-            >#define CRYPTO_SSH_SSH_AGENT_PIPE_PATH_BUFFER_SIZE 256</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>8</b> of file <b>ssh_agent.c</b>.
+            <br />
           </p>
         </section>
       </section>
@@ -129,7 +102,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

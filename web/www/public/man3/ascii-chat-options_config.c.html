@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>config.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">config.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">config.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          config.c - &#x1F4CB; Configuration file parser with schema validation
+          and CLI override support
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>OPTIONS_CONFIG_QUESTION_BUFFER_SIZE</b> 4096
+            <br />
+            <br />
+          </p>
+          <p class="Pp">
+            <b>Internal Macros</b>
+            <br />
+            Incremental writer for generated configuration text. <b>Owned
+              Buffers</b><b>,
+            </b>size<b>, and </b>capacity<b>
+              describe the owned output allocation, while
+            </b>overflow<b>
+              records an overrun; callers finish by taking the built buffer
+              through the builder API.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Function table for extracting, validating, storing, and formatting
+            one TOML option type
+          </p>
+          <p class="Pp">
+            <br />
+            <br />
+            #define <b>CONFIG_DEBUG</b>(fmt, ...)
+            <br />
+            Print configuration debug message.
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>flags_schema_builder_t</b> *
+            <b>options_config_build_flags_schema</b> (option_mode_bitmask_t
+            mode_mask)
+            <br />
+            <b>asciichat_error_t</b> <b>config_create_default_with_format</b>
+            (const char *config_path, flags_config_format_t format)
+            <br />
+            Create a configuration template in the specified format.
+            <b>asciichat_error_t</b> <b>config_create_default</b> (const char
+            *config_path)
+            <br />
+            Create a configuration template using the output path's extension.
+            <b>asciichat_error_t</b> <b>config_load_and_apply</b>
+            (asciichat_mode_t detected_mode, const char *config_path, bool
+            strict, <b>options_t</b> *opts)
+            <br />
+            Load configuration from a TOML, JSON, or YAML file. <b
+            >asciichat_error_t</b>
+            <b>config_load_system_and_user</b> (asciichat_mode_t detected_mode,
+            bool strict, <b>options_t</b> *opts)
+            <br />
+            Load system config first, then user config (user config overrides
+            system).
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> config_create_default (const char *
+            config_path)
+          </h2>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>config_path</i> Path to config file to create (NULL writes to
+            stdout)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            TOML templates contain commented settings. JSON and YAML templates
+            are empty mappings, preserving runtime defaults.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            The function will create the directory structure if needed.
+            <p class="Pp"></p>
+            <p class="Pp">
+              Overwriting an existing file requires confirmation.
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>347</b> of file <b>options/config.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>config_create_default_with_format()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> config_load_and_apply (asciichat_mode_t
+            detected_mode, const char * config_path, bool strict, <b
+            >options_t</b> * opts)
+          </h2>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>detected_mode</i> Mode whose configuration keys are available.
+            <br />
+            <i>config_path</i> Optional path to config file (NULL uses default
+            location)
+            <br />
+            <i>strict</i> If true, errors are fatal; if false, errors are
+            non-fatal warnings
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure (if strict) or
+            non-fatal (if !strict)
+          </div>
+          <p class="Pp">
+            Loads configuration from the specified path (or default location if
+            config_path is NULL) and applies values to global options.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Default config file location (when config_path is NULL):
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              Unix: $XDG_CONFIG_HOME/ascii-chat/config.toml if set, otherwise
+              ~/.ascii-chat/config.toml
+            </li>
+            <li>
+              Windows: APPDATA%\ascii-chat\config.toml if set, otherwise
+              ~.ascii-chat\config.toml
+            </li>
+          </ul>
+          <p class="Pp">
+            Only applies configuration values that haven't already been set
+            (though in practice, CLI arguments will override config values
+            anyway since this is called before CLI parsing).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Supported configuration sections:</p>
+          <ul class="Bl-bullet">
+            <li>[<b>Network Module</b>]<b>: </b>port<b></b></li>
+            <li>[server]: bind_ipv4, bind_ipv6</li>
+            <li>
+              [client]: address, <b>width</b><b>, </b><b>height</b><b>,
+              </b>webcam_index<b>, </b>flip_x<b>, </b>flip_y<b>,
+              </b><b>color_mode</b><b>, </b><b>render_mode</b><b>, </b>fps<b>,
+              </b>stretch<b>, </b>quiet<b>, </b>snapshot_mode<b>,
+              </b>snapshot_delay<b>,
+              </b><b>test_pattern</b><b>, </b>show_capabilities<b>,
+              </b>force_utf8<b></b>
+            </li>
+            <li>[<b>audio</b>]<b>: </b><b>enabled</b><b>, </b>device<b></b></li>
+            <li>
+              [<b>Character Palettes</b>]<b>: </b>type<b>, </b>chars<b></b>
+            </li>
+            <li>
+              [<b>Crypto Module</b>]<b>: </b>encrypt_enabled<b>, </b>key<b>,
+              </b>password<b>, </b>keyfile<b>, </b>no_encrypt<b>,
+              </b>server_key<b>
+                (client only),
+              </b>client_keys<b> (server only)</b>
+            </li>
+            <li>
+              [<b>Logging System</b>]<b> or root: </b><b>log_file</b><b></b>
+            </li>
+          </ul>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This function should be called before
+            <b>options_init()</b><b>
+              parses command-line arguments, so that CLI arguments can override
+              config file values.</b>
+            <p class="Pp"></p>
+            <p class="Pp">
+              If strict is false and the config file doesn't exist, is not a
+              regular file, or fails to parse, the function returns ASCIICHAT_OK
+              (non-fatal). Individual invalid values are skipped with warnings,
+              but valid values are still applied.
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              If strict is true, any error (file not found, parse error, etc.)
+              causes the function to return an error code immediately.
+            </p>
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            Configuration warnings are printed directly to stderr because
+            logging may not be initialized yet when this function is called.
+          </div>
+          <p class="Pp">
+            Definition at line <b>375</b> of file <b>options/config.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>get_mode_descriptor()</b>, <b>options_state::mcp_transport</b>,
+            <b>mode_descriptor_t::name</b>, <b>OPTIONS_BUFF_SIZE</b>,
+            <b>options_config_build_flags_schema()</b>, <b
+            >options_resolve_flip_x()</b>,
+            <b>platform_strerror()</b>, <b>SAFE_STRNCPY</b>, and <b
+            >SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>config_load_system_and_user()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> config_load_system_and_user
+            (asciichat_mode_t detected_mode, bool strict, <b>options_t</b> *
+            opts)
+          </h2>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>detected_mode</i> The detected mode (client or server)
+            <br />
+            <i>strict</i> If true, stop at the first error in a discovered file.
+            <br />
+            <i>opts</i> Options structure to write configuration to
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Discovers config.toml, config.json, config.yaml, or config.yml in
+            the standard locations. Discovery rejects files with different
+            extensions, including .yaml and .yml. Matching extensions layer in
+            platform priority.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            User config values override system config values. Both override
+            defaults. This function should be called before <b
+            >options_init()</b> parses command-line arguments.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Missing optional configuration files are allowed during discovery.
+          </div>
+          <p class="Pp">
+            Definition at line <b>449</b> of file <b>options/config.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_DISMISSED</b>,
+            <b>ASCIICHAT_ERRNO_HANDLED</b>, <b>ASCIICHAT_OK</b>, <b
+            >CONFIG_DEBUG</b>,
+            <b>config_file_list_destroy()</b>, <b>config_load_and_apply()</b>,
+            <b>errno_scope_begin()</b>, <b>errno_scope_end()</b>, <b
+            >ERROR_CONFIG</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

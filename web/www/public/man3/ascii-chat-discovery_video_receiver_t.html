@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>discovery_video_receiver_t(3)</title>
   </head>
@@ -76,19 +48,21 @@
             <br />
             <b>network_connection_t</b> * <b>network</b>
             <br />
-            <b>asciichat_thread_t</b> <b>receiver_thread</b>
+            platform_thread_t <b>receiver_thread</b>
             <br />
-            <b>asciichat_thread_t</b> <b>audio_thread</b>
+            platform_thread_t <b>audio_thread</b>
             <br />
-            <b>bool</b> <b>receiver_started</b>
+            bool <b>receiver_started</b>
             <br />
-            <b>bool</b> <b>audio_started</b>
+            bool <b>audio_started</b>
             <br />
             <b>acip_transport_t</b> * <b>transport</b>
             <br />
             <b>session_display_ctx_t</b> * <b>display</b>
             <br />
-            <b>atomic_t</b> <b>running</b>
+            atomic_t <b>running</b>
+            <br />
+            atomic_t <b>host_video_caps</b>
             <br />
             <b>asciichat_error_t</b> <b>result</b>
             <br />
@@ -116,7 +90,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>83</b> of file <b>discovery/main.c</b>.
+          Definition at line <b>96</b> of file <b>discovery/main.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -129,7 +103,7 @@
             <b>audio_context_t</b>* discovery_video_receiver_t::audio
           </h2>
           <p class="Pp">
-            Definition at line <b>95</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>109</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -138,31 +112,41 @@
             discovery_video_receiver_t::audio_pipeline
           </h2>
           <p class="Pp">
-            Definition at line <b>96</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>110</b> of file <b>discovery/main.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_discovery_video_receiver_t::audio_started">
+            <a
+              class="permalink"
+              href="#bool_discovery_video_receiver_t::audio_started"
+            >bool discovery_video_receiver_t::audio_started</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>103</b> of file <b>discovery/main.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="platform_thread_t_discovery_video_receiver_t::audio_thread"
+          >
+            <a
+              class="permalink"
+              href="#platform_thread_t_discovery_video_receiver_t::audio_thread"
+            >platform_thread_t discovery_video_receiver_t::audio_thread</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>101</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>bool</b> discovery_video_receiver_t::audio_started
+            <b>session_connection_t</b>
+            discovery_video_receiver_t::connection
           </h2>
           <p class="Pp">
-            Definition at line <b>90</b> of file <b>discovery/main.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> discovery_video_receiver_t::audio_thread
-          </h2>
-          <p class="Pp">
-            Definition at line <b>88</b> of file <b>discovery/main.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>session_connection_t</b> discovery_video_receiver_t::connection
-          </h2>
-          <p class="Pp">
-            Definition at line <b>84</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>97</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -170,7 +154,21 @@
             <b>session_display_ctx_t</b>* discovery_video_receiver_t::display
           </h2>
           <p class="Pp">
-            Definition at line <b>92</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>105</b> of file <b>discovery/main.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="atomic_t_discovery_video_receiver_t::host_video_caps"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_discovery_video_receiver_t::host_video_caps"
+            >atomic_t discovery_video_receiver_t::host_video_caps</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>107</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -178,72 +176,86 @@
             <b>network_connection_t</b>* discovery_video_receiver_t::network
           </h2>
           <p class="Pp">
-            Definition at line <b>86</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>99</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> discovery_video_receiver_t::observed_audio_blocks
+            <b>uint64_t</b>
+            discovery_video_receiver_t::observed_audio_blocks
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>111</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> discovery_video_receiver_t::observed_audio_gap_ns
+            <b>uint64_t</b>
+            discovery_video_receiver_t::observed_audio_gap_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>112</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> discovery_video_receiver_t::observed_audio_ns
+            <b>uint64_t</b>
+            discovery_video_receiver_t::observed_audio_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>111</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> discovery_video_receiver_t::observed_audio_samples
+            <b>uint64_t</b>
+            discovery_video_receiver_t::observed_audio_samples
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>111</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> discovery_video_receiver_t::observed_video_frames
+            <b>uint64_t</b>
+            discovery_video_receiver_t::observed_video_frames
+          </h2>
+          <p class="Pp">
+            Definition at line <b>113</b> of file <b>discovery/main.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>session_protocol_t</b>
+            discovery_video_receiver_t::protocol
           </h2>
           <p class="Pp">
             Definition at line <b>98</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>session_protocol_t</b> discovery_video_receiver_t::protocol
+          <h2 class="Ss" id="bool_discovery_video_receiver_t::receiver_started">
+            <a
+              class="permalink"
+              href="#bool_discovery_video_receiver_t::receiver_started"
+            >bool discovery_video_receiver_t::receiver_started</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>102</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> discovery_video_receiver_t::receiver_started
+          <h2
+            class="Ss"
+            id="platform_thread_t_discovery_video_receiver_t::receiver_thread"
+          >
+            <a
+              class="permalink"
+              href="#platform_thread_t_discovery_video_receiver_t::receiver_thread"
+            >platform_thread_t discovery_video_receiver_t::receiver_thread</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>89</b> of file <b>discovery/main.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b>
-            discovery_video_receiver_t::receiver_thread
-          </h2>
-          <p class="Pp">
-            Definition at line <b>87</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>100</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -251,15 +263,18 @@
             <b>asciichat_error_t</b> discovery_video_receiver_t::result
           </h2>
           <p class="Pp">
-            Definition at line <b>94</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>108</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> discovery_video_receiver_t::running
+          <h2 class="Ss" id="atomic_t_discovery_video_receiver_t::running">
+            <a
+              class="permalink"
+              href="#atomic_t_discovery_video_receiver_t::running"
+            >atomic_t discovery_video_receiver_t::running</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>93</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>106</b> of file <b>discovery/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -267,7 +282,7 @@
             <b>acip_transport_t</b>* discovery_video_receiver_t::transport
           </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>104</b> of file <b>discovery/main.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -281,7 +296,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

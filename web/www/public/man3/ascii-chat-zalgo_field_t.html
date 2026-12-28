@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>zalgo_field_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">zalgo_field_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">zalgo_field_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">zalgo_field_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/video/ascii/zalgo.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct {
+            <br />
+            float <b>x</b>
+            <br />
+            float <b>y</b>
+            <br />
+            float <b>inv_radius_squared</b>
+            <br />
+            } <b>points</b> [8 *8]
+            <br />
+            <b>uint64_t</b> <b>stream</b>
+            <br />
+            unsigned <b>point_count</b>
+            <br />
+            float <b>scale</b>
+            <br />
+            float <b>cell_aspect</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Motion and distance parameters shared by the ANSI and raster
+          renderers.
+        </p>
+        <p class="Pp">Definition at line <b>43</b> of file <b>zalgo.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="float_zalgo_field_t::cell_aspect">
+            <a class="permalink" href="#float_zalgo_field_t::cell_aspect"
+            >float zalgo_field_t::cell_aspect</a>
+          </h2>
+          <p class="Pp">Definition at line <b>51</b> of file <b>zalgo.h</b>.</p>
+          <p class="Pp">Referenced by <b>zalgo_field_marks()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_zalgo_field_t::inv_radius_squared">
+            <a class="permalink" href="#float_zalgo_field_t::inv_radius_squared"
+            >float zalgo_field_t::inv_radius_squared</a>
+          </h2>
+          <p class="Pp">Definition at line <b>46</b> of file <b>zalgo.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>zalgo_field_init()</b>, and
+            <b>zalgo_field_marks()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_zalgo_field_t::point_count">
+            <a class="permalink" href="#unsigned_zalgo_field_t::point_count"
+            >unsigned zalgo_field_t::point_count</a>
+          </h2>
+          <p class="Pp">Definition at line <b>49</b> of file <b>zalgo.h</b>.</p>
+          <p class="Pp">Referenced by <b>zalgo_field_marks()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct____">
+            <a class="permalink" href="#struct____"
+            >struct { ... } zalgo_field_t::points[ 8 * 8 ]</a>
+          </h2>
+          <p class="Pp">
+            Referenced by <b>zalgo_field_init()</b>, and
+            <b>zalgo_field_marks()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_zalgo_field_t::scale">
+            <a class="permalink" href="#float_zalgo_field_t::scale"
+            >float zalgo_field_t::scale</a>
+          </h2>
+          <p class="Pp">Definition at line <b>50</b> of file <b>zalgo.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>zalgo_field_init()</b>, and
+            <b>zalgo_field_marks()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> zalgo_field_t::stream</h2>
+          <p class="Pp">Definition at line <b>48</b> of file <b>zalgo.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>zalgo_field_init()</b>, and
+            <b>zalgo_field_marks()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_zalgo_field_t::x">
+            <a class="permalink" href="#float_zalgo_field_t::x"
+            >float zalgo_field_t::x</a>
+          </h2>
+          <p class="Pp">Definition at line <b>45</b> of file <b>zalgo.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>zalgo_field_init()</b>, and
+            <b>zalgo_field_marks()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_zalgo_field_t::y">
+            <a class="permalink" href="#float_zalgo_field_t::y"
+            >float zalgo_field_t::y</a>
+          </h2>
+          <p class="Pp">Definition at line <b>45</b> of file <b>zalgo.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>zalgo_field_init()</b>, and
+            <b>zalgo_field_marks()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

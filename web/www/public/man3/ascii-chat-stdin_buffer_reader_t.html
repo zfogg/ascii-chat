@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>stdin_buffer_reader_t(3)</title>
   </head>
@@ -86,7 +58,8 @@
         </h1>
         <p class="Pp">Structure for per-decoder buffer reading state</p>
         <p class="Pp">
-          Definition at line <b>161</b> of file <b>media/ffmpeg_decoder.c</b>.
+          Definition at line <b>218</b> of file
+          <b>media/ffmpeg_decoder.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -98,9 +71,9 @@
           <h2 class="Ss">
             <b>stdin_buffer_t</b>* stdin_buffer_reader_t::buffer
           </h2>
-          <p class="Pp">Pointer to shared buffer.</p>
           <p class="Pp">
-            Definition at line <b>162</b> of file <b>media/ffmpeg_decoder.c</b>.
+            Definition at line <b>219</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ffmpeg_decoder_create_stdin()</b>.</p>
         </section>
@@ -109,9 +82,9 @@
             <a class="permalink" href="#size_t_stdin_buffer_reader_t::pos"
             >size_t stdin_buffer_reader_t::pos</a>
           </h2>
-          <p class="Pp">Current read position (per-decoder).</p>
           <p class="Pp">
-            Definition at line <b>163</b> of file <b>media/ffmpeg_decoder.c</b>.
+            Definition at line <b>220</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ffmpeg_decoder_create_stdin()</b>.</p>
           <p class="Pp"></p>
@@ -126,7 +99,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

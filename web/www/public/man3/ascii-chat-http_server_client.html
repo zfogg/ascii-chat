@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_server_client(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_server_client(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_server_client(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_server_client</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            uv_tcp_t <b>tcp</b>
+            <br />
+            <b>http_server_t</b> * <b>server</b>
+            <br />
+            char * <b>buffer</b>
+            <br />
+            size_t <b>capacity</b>
+            <br />
+            size_t <b>length</b>
+            <br />
+            <b>http_server_client_t</b> * <b>next</b>
+            <br />
+            <b>http_server_client_t</b> * <b>previous</b>
+            <br />
+            <b>http2_connection_t</b> * <b>http2</b>
+            <br />
+            bool <b>http2_mode</b>
+            <br />
+            bool <b>admitted</b>
+            <br />
+            bool <b>request_too_large</b>
+            <br />
+            bool <b>chunked_initialized</b>
+            <br />
+            bool <b>chunk_trailers</b>
+            <br />
+            size_t <b>chunk_size</b>
+            <br />
+            size_t <b>chunk_decoded_length</b>
+            <br />
+            size_t <b>chunk_decoded_capacity</b>
+            <br />
+            <b>uint8_t</b> * <b>chunk_decoded</b>
+            <br />
+            char <b>peer_address</b> [64]
+            <br />
+            SSL * <b>tls</b>
+            <br />
+            size_t <b>pending_writes</b>
+            <br />
+            bool <b>close_after_write</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>121</b> of file
+          <b>lib/network/http/server/server.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_client::admitted">
+            <a class="permalink" href="#bool_http_server_client::admitted"
+            >bool http_server_client::admitted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>131</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char*_http_server_client::buffer">
+            <a class="permalink" href="#char*_http_server_client::buffer"
+            >char* http_server_client::buffer</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>124</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_client::capacity">
+            <a class="permalink" href="#size_t_http_server_client::capacity"
+            >size_t http_server_client::capacity</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>125</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b>* http_server_client::chunk_decoded</h2>
+          <p class="Pp">
+            Definition at line <b>138</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_client::chunk_decoded_capacity">
+            <a
+              class="permalink"
+              href="#size_t_http_server_client::chunk_decoded_capacity"
+            >size_t http_server_client::chunk_decoded_capacity</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>137</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_client::chunk_decoded_length">
+            <a
+              class="permalink"
+              href="#size_t_http_server_client::chunk_decoded_length"
+            >size_t http_server_client::chunk_decoded_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>136</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_client::chunk_size">
+            <a class="permalink" href="#size_t_http_server_client::chunk_size"
+            >size_t http_server_client::chunk_size</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>135</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_client::chunk_trailers">
+            <a class="permalink" href="#bool_http_server_client::chunk_trailers"
+            >bool http_server_client::chunk_trailers</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>134</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_client::chunked_initialized">
+            <a
+              class="permalink"
+              href="#bool_http_server_client::chunked_initialized"
+            >bool http_server_client::chunked_initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>133</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_client::close_after_write">
+            <a
+              class="permalink"
+              href="#bool_http_server_client::close_after_write"
+            >bool http_server_client::close_after_write</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>142</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http2_connection_t</b>* http_server_client::http2
+          </h2>
+          <p class="Pp">
+            Definition at line <b>129</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_response_finish()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_client::http2_mode">
+            <a class="permalink" href="#bool_http_server_client::http2_mode"
+            >bool http_server_client::http2_mode</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>130</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_response_finish()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_client::length">
+            <a class="permalink" href="#size_t_http_server_client::length"
+            >size_t http_server_client::length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>126</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_server_client_t</b>* http_server_client::next
+          </h2>
+          <p class="Pp">
+            Definition at line <b>127</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http_server_client::peer_address_64_">
+            <a
+              class="permalink"
+              href="#char_http_server_client::peer_address_64_"
+            >char http_server_client::peer_address[64]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>139</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_client::pending_writes">
+            <a
+              class="permalink"
+              href="#size_t_http_server_client::pending_writes"
+            >size_t http_server_client::pending_writes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>141</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_server_client_t</b>* http_server_client::previous
+          </h2>
+          <p class="Pp">
+            Definition at line <b>128</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_client::request_too_large">
+            <a
+              class="permalink"
+              href="#bool_http_server_client::request_too_large"
+            >bool http_server_client::request_too_large</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>132</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_t</b>* http_server_client::server</h2>
+          <p class="Pp">
+            Definition at line <b>123</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="uv_tcp_t_http_server_client::tcp">
+            <a class="permalink" href="#uv_tcp_t_http_server_client::tcp"
+            >uv_tcp_t http_server_client::tcp</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>122</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="SSL*_http_server_client::tls">
+            <a class="permalink" href="#SSL*_http_server_client::tls"
+            >SSL* http_server_client::tls</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>140</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

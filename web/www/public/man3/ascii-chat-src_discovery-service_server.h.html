@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server.h(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server.h</p>
+        <p class="Pp">
+          server.h - &#x1F310; Discovery server TCP connection manager
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -72,10 +47,14 @@
           <p class="Pp">
             struct <b>acds_client_data_t</b>
             <br />
-            Per-client connection data. struct <b>acds_stats_t</b>
-            <br />
             Network statistics for both TCP and WebSocket connections. struct
-            <b>acds_server_t</b>
+            <b>acds_stats_t</b>
+            <br />
+            For acds client data, this is the live record that ties
+            joined_session, negotiation, create_transport_length, create_keys
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record. struct <b>acds_server_t</b>
             <br />
             Discovery server state.
             <br />
@@ -87,21 +66,32 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b> <b>acds_server_init</b> (<b
-            >acds_server_t</b>
-            *server, const <b>acds_config_t</b> *config)
+            <b>asciichat_error_t</b> <b>acds_server_init</b>
+            (<b>acds_server_t</b> *server, const <b>acds_config_t</b> *config)
             <br />
-            Initialize discovery server. void <b>acds_server_shutdown</b> (<b
-            >acds_server_t</b>
-            *server)
+            acds server is intentionally a small, concrete record. Fields such
+            as
+            <b>network_server</b><b>, </b>handoff_mutex<b>, </b>handoffs<b>,
+            </b>db<b>
+              give callers the identity and current value they need. It is
+              normally borrowed from, or owned by, the surrounding
+              subsystem&#x2014;not independently managed.
+            </b> void <b>acds_server_shutdown</b>
+            (<b>acds_server_t</b> *server)
             <br />
-            Shutdown discovery server. void
-            <b>acds_on_host_announcement</b> (const
-            <b>acip_host_announcement_t</b> *, <b>acip_transport_t</b> *, const
-            char *, void *)
+            Shutdown discovery server. void <b>acds_on_host_announcement</b>
+            (const
+            <b>acip_host_announcement_t</b> *announcement, <b
+            >acip_transport_t</b>
+            *transport, const char *client_ip, void *app_ctx)
             <br />
             void <b>acds_send_current_host</b> (<b>acds_server_t</b> *,
             <b>acip_transport_t</b> *, const <b>uint8_t</b>[16])
+            <br />
+            void <b>acds_on_host_announcement_ex</b> (const
+            <b>acip_host_announcement_t</b> *announcement, const void *metadata,
+            size_t metadata_length, <b>acip_transport_t</b> *transport, const
+            char *client_ip, void *app_ctx)
             <br />
             <br />
           </p>
@@ -120,307 +110,49 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
         </h1>
+        <p class="Pp">
+          Implements the core TCP server for the discovery service. Handles
+          client connections, crypto handshakes, and dispatches packets to
+          appropriate handlers (session management, WebRTC signaling).
+        </p>
+        <p class="Pp"></p>
         <section class="Ss">
-          <h2 class="Ss" id="void_acds_on_host_announcement_(const_">
-            <a class="permalink" href="#void_acds_on_host_announcement_(const_"
-            >void acds_on_host_announcement (const
-              <b>acip_host_announcement_t</b> * announcement,
-              <b>acip_transport_t</b> * transport, const char * client_ip, void
-              * app_ctx)</a>
+          <h2 class="Ss" id="Architecture">
+            <a class="permalink" href="#Architecture">Architecture</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>623</b> of file
-            <b>src/discovery-service/server.c</b>.
-          </p>
-          <pre>
-624                                                                      {
-625
-626   ASCII_OTEL_SCOPE(DISCOVERY_HOST_ANNOUNCE);
-627   acds_server_t *server = (acds_server_t *)app_ctx;
-628   ASCII_OTEL_ATTR_INT(&quot;host.generation&quot;, NET_TO_HOST_U32(announcement-&gt;generation));
-629   ASCII_OTEL_ATTR_INT(&quot;host.decision.sequence&quot;, NET_TO_HOST_U32(announcement-&gt;sequence));
-630   ASCII_OTEL_ATTR_STRING(&quot;host.update.outcome&quot;, &quot;rejected&quot;);
-631
-632   log_info(&quot;HOST_ANNOUNCEMENT from %s: host_id=%02x%02x..., address=%.64s:%u, conn_type=%d&quot;, client_ip,
-633            announcement-&gt;host_id[0], announcement-&gt;host_id[1], announcement-&gt;host_address, announcement-&gt;host_port,
-634            announcement-&gt;connection_type);
-635
-636   acds_client_data_t *client = transport ? transport-&gt;user_data : NULL;
-637   if (!client || !client-&gt;joined_session || memcmp(client-&gt;participant_id, announcement-&gt;host_id, SESSION_ID_SIZE) ||
-638       memcmp(client-&gt;session_id, announcement-&gt;session_id, SESSION_ID_SIZE)) {
-639     ASCII_OTEL_ATTR_STRING(&quot;host.update.reason&quot;, &quot;identity_mismatch&quot;);
-640     acip_send_error(transport, ERROR_NETWORK_PROTOCOL, &quot;Host announcement identity mismatch&quot;);
-641     return;
-642   }
-643   if (!memchr(announcement-&gt;host_address, 0, sizeof(announcement-&gt;host_address)) || !announcement-&gt;host_port ||
-644       announcement-&gt;connection_type &gt; ACIP_CONNECTION_TYPE_TURN) {
-645     ASCII_OTEL_ATTR_STRING(&quot;host.update.reason&quot;, &quot;invalid_endpoint&quot;);
-646     acip_send_error(transport, ERROR_NETWORK_PROTOCOL, &quot;Invalid host endpoint&quot;);
-647     return;
-648   }
-649   const char *host_address = announcement-&gt;host_address[0] ? announcement-&gt;host_address : client_ip;
-650   // Serialize authority validation, persistence and delivery with handoff commits.
-651   mutex_lock(&amp;server-&gt;handoff_mutex);
-652   asciichat_error_t result = acds_update_announced_host(server, announcement, host_address);
-653   mutex_unlock(&amp;server-&gt;handoff_mutex);
-654   ASCII_OTEL_ATTR_STRING(&quot;host.update.outcome&quot;, result == ASCIICHAT_OK ? &quot;accepted&quot; : &quot;failed&quot;);
-655   ASCII_OTEL_ATTR_INT(&quot;host.update.error_code&quot;, result);
-656   if (result != ASCIICHAT_OK) {
-657     acip_send_error(transport, result, &quot;Host designation failed&quot;);
-658     log_warn(&quot;Host designation failed: %s&quot;, asciichat_error_format(NULL, result));
-659     return;
-660   }
-661   log_info(&quot;Session host updated via HOST_ANNOUNCEMENT from %s&quot;, client_ip);
-662 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acds_on_host_announcement()</b>,
-            <b>ACIP_CONNECTION_TYPE_TURN</b>, <b>acip_host_announcement_t</b>,
-            <b>acip_send_error()</b>, <b>ASCII_OTEL_ATTR_INT</b>,
-            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
-            <b>ERROR_NETWORK_PROTOCOL</b>, <b>acds_server_t::handoff_mutex</b>,
-            <b>acds_client_data_t::joined_session</b>, <b>log_info</b>,
-            <b>log_warn</b>, <b>mutex_lock</b>, <b>mutex_unlock</b>,
-            <b>NET_TO_HOST_U32</b>, <b>acds_client_data_t::participant_id</b>,
-            <b>acds_client_data_t::session_id</b>, <b>SESSION_ID_SIZE</b>, and
-            <b>acip_transport::user_data</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acds_on_host_announcement()</b>.</p>
+          <ul class="Bl-bullet">
+            <li>Main thread accepts connections on TCP socket</li>
+            <li>Per-client handler threads process ACIP packets</li>
+            <li>Reuses lib/network/ for packet I/O</li>
+            <li>Session registry protected by rwlock</li>
+            <li>SQLite for persistence</li>
+          </ul>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void_acds_send_current_host_(">
-            <a class="permalink" href="#void_acds_send_current_host_("
-            >void acds_send_current_host (<b>acds_server_t</b> * ,
-              <b>acip_transport_t</b> * , const <b>uint8_t</b> [16])</a>
+          <h2 class="Ss" id="Lifecycle">
+            <a class="permalink" href="#Lifecycle">Lifecycle</a>
           </h2>
-          <p class="Pp">References <b>acds_send_current_host()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acds_server_init (<b>acds_server_t</b> *
-            server, const <b>acds_config_t</b> * config)
-          </h2>
+          <dl class="Bl-tag">
+            <dt>1.</dt>
+            <dd>
+              <b>acds_server_init()</b> - Create server, load identity, open
+              database
+            </dd>
+            <dt>2.</dt>
+            <dd>acds_server_run() - Accept connections, spawn handlers</dd>
+            <dt>3.</dt>
+            <dd>
+              <b>acds_server_shutdown()</b> - Close sockets, stop threads,
+              cleanup
+            </dd>
+          </dl>
           <p class="Pp">
-            Initialize discovery server. Loads or generates identity keys, opens
-            database, creates session registry, and binds TCP socket.
+            Definition in file <b>src/discovery-service/server.h</b>.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>server</i> Server structure to initialize
-            <br />
-            <i>config</i> Configuration from command-line parsing
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code otherwise
-          </div>
-          <p class="Pp">
-            Definition at line <b>102</b> of file
-            <b>src/discovery-service/server.c</b>.
-          </p>
-          <pre>
-102                                                                                        {
-103   ASCII_OTEL_SCOPE(DISCOVERY_INIT);
-104   if (!server || !config) {
-105     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;server or config is NULL&quot;);
-106   }
-107
-108   memset(server, 0, sizeof(*server));
-109   asciichat_error_t lock_result = mutex_init(&amp;server-&gt;handoff_mutex, &quot;acds_handoff&quot;);
-110   if (lock_result != ASCIICHAT_OK)
-111     return lock_result;
-112   server-&gt;handoff_mutex_initialized = true;
-113   memcpy(&amp;server-&gt;config, config, sizeof(acds_config_t));
-114
-115   // Initialize stats
-116   atomic_store_u64(&amp;server-&gt;stats.bytes_sent, 0);
-117   atomic_store_u64(&amp;server-&gt;stats.bytes_received, 0);
-118   atomic_store_u64(&amp;server-&gt;stats.packets_sent, 0);
-119   atomic_store_u64(&amp;server-&gt;stats.packets_received, 0);
-120   server-&gt;stats.start_time = time(NULL);
-121
-122   // Open database (SQLite as single source of truth)
-123   asciichat_error_t result = database_init(config-&gt;database_path, &amp;server-&gt;db);
-124   if (result != ASCIICHAT_OK) {
-125     goto init_failed;
-126   }
-127
-128   // Initialize rate limiter with SQLite backend
-129   server-&gt;rate_limiter = rate_limiter_create_sqlite(NULL); // NULL = externally managed DB
-130   if (!server-&gt;rate_limiter) {
-131     result = SET_ERRNO(ERROR_MEMORY, &quot;Failed to create rate limiter&quot;);
-132     goto init_failed;
-133   }
-134
-135   // Set the database handle for the rate limiter
-136   rate_limiter_set_sqlite_db(server-&gt;rate_limiter, server-&gt;db);
-137
-138   // Get TCP server from server_like (it owns the lifecycle)
-139   server-&gt;network_server = session_server_like_get_network_server();
-140   if (!server-&gt;network_server) {
-141     result = SET_ERRNO(ERROR_INVALID_STATE, &quot;TCP server not available from server_like&quot;);
-142     goto init_failed;
-143   }
-144
-145   // Initialize background worker thread pool
-146   atomic_store_bool(&amp;server-&gt;shutdown, false);
-147   server-&gt;worker_pool = thread_pool_create(&quot;acds_workers&quot;);
-148   if (!server-&gt;worker_pool) {
-149     log_warn(&quot;Failed to create worker thread pool&quot;);
-150     result = SET_ERRNO(ERROR_MEMORY, &quot;Failed to create worker thread pool&quot;);
-151     goto init_failed;
-152   }
-153
-154   // Spawn cleanup thread in worker pool
-155   if (thread_pool_spawn(server-&gt;worker_pool, cleanup_thread_func, server, 0, &quot;cleanup&quot;) != ASCIICHAT_OK) {
-156     log_warn(&quot;Failed to spawn cleanup thread (continuing without cleanup)&quot;);
-157   }
-158
-159   log_info(&quot;Discovery server initialized successfully&quot;);
-160   return ASCIICHAT_OK;
-161
-162 init_failed:
-163   acds_server_shutdown(server);
-164   return result;
-165 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acds_server_init()</b>, <b>acds_server_shutdown()</b>,
-            <b>ASCII_OTEL_SCOPE</b>, <b>ASCIICHAT_OK</b>,
-            <b>atomic_store_bool()</b>, <b>atomic_store_u64()</b>,
-            <b>acds_stats_t::bytes_received</b>,
-            <b>acds_stats_t::bytes_sent</b>, <b>acds_server_t::config</b>,
-            <b>database_init()</b>, <b>acds_config_t::database_path</b>,
-            <b>acds_server_t::db</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>,
-            <b>acds_server_t::handoff_mutex</b>,
-            <b>acds_server_t::handoff_mutex_initialized</b>, <b>log_info</b>,
-            <b>log_warn</b>, <b>mutex_init()</b>,
-            <b>acds_server_t::network_server</b>,
-            <b>acds_stats_t::packets_received</b>,
-            <b>acds_stats_t::packets_sent</b>,
-            <b>acds_server_t::rate_limiter</b>,
-            <b>rate_limiter_create_sqlite()</b>,
-            <b>rate_limiter_set_sqlite_db()</b>,
-            <b>session_server_like_get_network_server()</b>, <b>SET_ERRNO</b>,
-            <b>acds_server_t::shutdown</b>, <b>acds_stats_t::start_time</b>,
-            <b>acds_server_t::stats</b>, <b>thread_pool_create()</b>,
-            <b>thread_pool_spawn()</b>, and <b>acds_server_t::worker_pool</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_acds_server_shutdown_(">
-            <a class="permalink" href="#void_acds_server_shutdown_("
-            >void acds_server_shutdown (<b>acds_server_t</b> * server)</a>
-          </h2>
-          <p class="Pp">
-            Shutdown discovery server. Closes listen socket, stops accepting
-            connections, waits for handler threads to exit, closes database, and
-            frees resources.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>server</i> Server structure to clean up
-          </div>
-          <p class="Pp">
-            Definition at line <b>167</b> of file
-            <b>src/discovery-service/server.c</b>.
-          </p>
-          <pre>
-167                                                  {
-168   ASCII_OTEL_SCOPE(DISCOVERY_SHUTDOWN);
-169   if (!server) {
-170     return;
-171   }
-172
-173   // Signal shutdown to worker threads
-174   atomic_store_bool(&amp;server-&gt;shutdown, true);
-175
-176   // Stop and destroy worker thread pool (cleanup thread, etc.)
-177   if (server-&gt;worker_pool) {
-178     thread_pool_destroy(server-&gt;worker_pool);
-179     server-&gt;worker_pool = NULL;
-180     log_debug(&quot;Worker thread pool stopped&quot;);
-181   }
-182
-183   if (server-&gt;handoff_mutex_initialized) {
-184     mutex_lock(&amp;server-&gt;handoff_mutex);
-185     while (server-&gt;handoffs) {
-186       acds_handoff_entry_t *entry = server-&gt;handoffs;
-187       server-&gt;handoffs = entry-&gt;next;
-188       SAFE_FREE(entry);
-189     }
-190     mutex_unlock(&amp;server-&gt;handoff_mutex);
-191     mutex_destroy(&amp;server-&gt;handoff_mutex);
-192     server-&gt;handoff_mutex_initialized = false;
-193   }
-194
-195   // Destroy rate limiter
-196   if (server-&gt;rate_limiter) {
-197     rate_limiter_destroy(server-&gt;rate_limiter);
-198     server-&gt;rate_limiter = NULL;
-199   }
-200
-201   // Close database
-202   if (server-&gt;db) {
-203     database_close(server-&gt;db);
-204     server-&gt;db = NULL;
-205   }
-206
-207   log_info(&quot;Server shutdown complete&quot;);
-208 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acds_server_shutdown()</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>atomic_store_bool()</b>, <b>database_close()</b>,
-            <b>acds_server_t::db</b>, <b>acds_server_t::handoff_mutex</b>,
-            <b>acds_server_t::handoff_mutex_initialized</b>,
-            <b>acds_server_t::handoffs</b>, <b>log_debug</b>, <b>log_info</b>,
-            <b>mutex_destroy()</b>, <b>mutex_lock</b>, <b>mutex_unlock</b>,
-            <b>acds_handoff_entry::next</b>, <b>acds_server_t::rate_limiter</b>,
-            <b>rate_limiter_destroy()</b>, <b>SAFE_FREE</b>,
-            <b>acds_server_t::shutdown</b>, <b>thread_pool_destroy()</b>, and
-            <b>acds_server_t::worker_pool</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acds_server_init()</b>, and
-            <b>acds_server_shutdown()</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Variable_Documentation">
-          <a class="permalink" href="#Variable_Documentation"
-          >Variable Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="const_">
-            <a class="permalink" href="#const_"
-            >const
-              <b>network_connection_callbacks_t</b> acds_network_callbacks
-              [extern]</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>876</b> of file
-            <b>src/discovery-service/server.c</b>.
-          </p>
-          <pre>
-876                                                             {acds_connection_open, acds_connection_packet,
-877                                                                acds_connection_closing, acds_connection_closed};</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -432,7 +164,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>error_packet_t(3)</title>
   </head>
@@ -79,8 +51,8 @@
           <p class="Pp">
             <b>uint32_t</b> <b>error_code</b>
             <br />
-            Error code from <b>asciichat_error_t</b> enumeration.
-            <b>uint32_t</b>
+            Error code from <b>asciichat_error_t</b> enumeration. <b
+            >uint32_t</b>
             <b>message_length</b>
             <br />
             Length of message payload in bytes (0-512).
@@ -94,9 +66,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Error packet structure carrying error code and textual description.
-        </p>
-        <p class="Pp">
           Error packets allow either side of the connection to report a specific
           <b>asciichat_error_t</b><b>
             along with a human-readable message describing the failure. The
@@ -108,7 +77,7 @@
             before the crypto handshake completes (and whenever encryption is
             disabled), but MUST be encrypted once a session key is active.</b>
         </p>
-        <p class="Pp">Definition at line <b>737</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>594</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -118,10 +87,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> error_packet_t::error_code</h2>
           <p class="Pp">
-            Error code from <b>asciichat_error_t</b> enumeration.
-          </p>
-          <p class="Pp">
-            Definition at line <b>739</b> of file <b>packet.h</b>.
+            Definition at line <b>596</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_send_error()</b>,
@@ -130,13 +96,12 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> error_packet_t::message_length</h2>
-          <p class="Pp">Length of message payload in bytes (0-512).</p>
           <p class="Pp">
-            Definition at line <b>741</b> of file <b>packet.h</b>.
+            Definition at line <b>598</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_send_error()</b>,
-            <b>packet_parse_error_message()</b>, and <b>packet_send_error()</b>.
+            Referenced by <b>packet_parse_error_message()</b>, and
+            <b>packet_send_error()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -150,7 +115,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

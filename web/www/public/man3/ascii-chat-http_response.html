@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_response(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_response(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_response(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_response</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            uv_stream_t * <b>stream</b>
+            <br />
+            <b>http_server_client_t</b> * <b>client</b>
+            <br />
+            int32_t <b>http2_stream_id</b>
+            <br />
+            <b>http_protocol_t</b> <b>protocol</b>
+            <br />
+            unsigned <b>status</b>
+            <br />
+            <b>http_header_t</b> <b>headers</b> [64u]
+            <br />
+            size_t <b>header_count</b>
+            <br />
+            char * <b>body</b>
+            <br />
+            size_t <b>body_length</b>
+            <br />
+            size_t <b>body_capacity</b>
+            <br />
+            size_t <b>max_body_length</b>
+            <br />
+            bool <b>finished</b>
+            <br />
+            bool <b>deferred</b>
+            <br />
+            bool <b>retained</b>
+            <br />
+            bool <b>cancelled</b>
+            <br />
+            bool <b>inflight_accounted</b>
+            <br />
+            <b>http_server_t</b> * <b>server</b>
+            <br />
+            <b>http_response_t</b> * <b>next_retained</b>
+            <br />
+            <b>http3_submit_response_fn</b> <b>http3_submit</b>
+            <br />
+            void * <b>http3_context</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>98</b> of file
+          <b>lib/network/http/server/server.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="char*_http_response::body">
+            <a class="permalink" href="#char*_http_response::body"
+            >char* http_response::body</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>106</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_clear_body()</b>,
+            <b>http_response_finish()</b>, <b>http_response_retain()</b>,
+            <b>http_response_write()</b>, and <b
+            >http_server_dispatch_http3()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_response::body_capacity">
+            <a class="permalink" href="#size_t_http_response::body_capacity"
+            >size_t http_response::body_capacity</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>108</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_clear_body()</b>,
+            <b>http_response_retain()</b>, and <b>http_response_write()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_response::body_length">
+            <a class="permalink" href="#size_t_http_response::body_length"
+            >size_t http_response::body_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>107</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_body_length()</b>,
+            <b>http_response_clear_body()</b>, <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, <b>http_response_write()</b>, and
+            <b>http_server_dispatch_http3()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_response::cancelled">
+            <a class="permalink" href="#bool_http_response::cancelled"
+            >bool http_response::cancelled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>113</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>, and
+            <b>http_response_is_cancelled()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_client_t</b>* http_response::client</h2>
+          <p class="Pp">
+            Definition at line <b>100</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>, and
+            <b>http_response_retain()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_response::deferred">
+            <a class="permalink" href="#bool_http_response::deferred"
+            >bool http_response::deferred</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>111</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, and <b
+            >http_server_dispatch_http3()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_response::finished">
+            <a class="permalink" href="#bool_http_response::finished"
+            >bool http_response::finished</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>110</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_clear_body()</b>,
+            <b>http_response_finish()</b>, <b>http_response_retain()</b>,
+            <b>http_response_write()</b>, and <b
+            >http_server_dispatch_http3()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_response::header_count">
+            <a class="permalink" href="#size_t_http_response::header_count"
+            >size_t http_response::header_count</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>105</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, and <b
+            >http_response_set_header()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_header_t</b> http_response::headers[64u]</h2>
+          <p class="Pp">
+            Definition at line <b>104</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, and <b
+            >http_response_set_header()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int32_t_http_response::http2_stream_id">
+            <a class="permalink" href="#int32_t_http_response::http2_stream_id"
+            >int32_t http_response::http2_stream_id</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>101</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>, and
+            <b>http_response_retain()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_http_response::http3_context">
+            <a class="permalink" href="#void*_http_response::http3_context"
+            >void* http_response::http3_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>118</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>, and
+            <b>http_response_retain()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http3_submit_response_fn</b> http_response::http3_submit
+          </h2>
+          <p class="Pp">
+            Definition at line <b>117</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>, and
+            <b>http_response_retain()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_response::inflight_accounted">
+            <a class="permalink" href="#bool_http_response::inflight_accounted"
+            >bool http_response::inflight_accounted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>114</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>, and
+            <b>http_response_retain()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_response::max_body_length">
+            <a class="permalink" href="#size_t_http_response::max_body_length"
+            >size_t http_response::max_body_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>109</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_retain()</b>, and
+            <b>http_response_write()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_response_t</b>* http_response::next_retained
+          </h2>
+          <p class="Pp">
+            Definition at line <b>116</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_release()</b>,
+            <b>http_response_retain()</b>, and
+            <b>http_server_invalidate_http3_context()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_protocol_t</b> http_response::protocol</h2>
+          <p class="Pp">
+            Definition at line <b>102</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, and <b
+            >http_server_dispatch_http3()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_response::retained">
+            <a class="permalink" href="#bool_http_response::retained"
+            >bool http_response::retained</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>112</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_response_retain()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_t</b>* http_response::server</h2>
+          <p class="Pp">
+            Definition at line <b>115</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>, and
+            <b>http_response_retain()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_http_response::status">
+            <a class="permalink" href="#unsigned_http_response::status"
+            >unsigned http_response::status</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>103</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, <b>http_response_set_status()</b>,
+            and
+            <b>http_server_dispatch_http3()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="uv_stream_t*_http_response::stream">
+            <a class="permalink" href="#uv_stream_t*_http_response::stream"
+            >uv_stream_t* http_response::stream</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>99</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_response_retain()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

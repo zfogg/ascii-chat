@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>errno_tui_state_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">errno_tui_state_t</p>
+        <p class="Pp">
+          errno_tui_state_t - The useful part of errno tui row is in context,
+          resolved_ns, group_id, group_timestamp: together they describe what is
+          pending, who owns it, and how much data is valid. Keep the object with
+          its parent operation and use the parent cleanup path.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,9 +48,9 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>visible</b>
+            bool <b>visible</b>
             <br />
-            <b>bool</b> <b>stack_sort</b>
+            bool <b>stack_sort</b>
             <br />
             <b>errno_tui_tab_t</b> <b>tab</b>
             <br />
@@ -86,7 +64,7 @@
             <br />
             <b>asciichat_error_context_t</b> <b>selected_context</b>
             <br />
-            <b>bool</b> <b>selected_current</b>
+            bool <b>selected_current</b>
             <br />
             <br />
           </p>
@@ -98,7 +76,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>57</b> of file <b>errno_stacks.c</b>.
+          Definition at line <b>77</b> of file <b>errno_stacks.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -112,7 +90,7 @@
             >int errno_tui_state_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>63</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>83</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -120,7 +98,7 @@
             <b>ui_selectable_list_t</b> errno_tui_state_t::list
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>81</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -129,7 +107,7 @@
             >int errno_tui_state_t::output_fd</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>84</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -138,41 +116,53 @@
             >int errno_tui_state_t::rows</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>62</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>82</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_context_t</b> errno_tui_state_t::selected_context
+            <b>asciichat_error_context_t</b>
+            errno_tui_state_t::selected_context
           </h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>85</b> of file <b>errno_stacks.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_errno_stacks_handle_key()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> errno_tui_state_t::selected_current</h2>
+          <h2 class="Ss" id="bool_errno_tui_state_t::selected_current">
+            <a
+              class="permalink"
+              href="#bool_errno_tui_state_t::selected_current"
+            >bool errno_tui_state_t::selected_current</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>66</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>86</b> of file <b>errno_stacks.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_errno_stacks_handle_key()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> errno_tui_state_t::stack_sort</h2>
+          <h2 class="Ss" id="bool_errno_tui_state_t::stack_sort">
+            <a class="permalink" href="#bool_errno_tui_state_t::stack_sort"
+            >bool errno_tui_state_t::stack_sort</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>59</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>79</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>errno_tui_tab_t</b> errno_tui_state_t::tab</h2>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>80</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> errno_tui_state_t::visible</h2>
+          <h2 class="Ss" id="bool_errno_tui_state_t::visible">
+            <a class="permalink" href="#bool_errno_tui_state_t::visible"
+            >bool errno_tui_state_t::visible</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>78</b> of file <b>errno_stacks.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -186,7 +176,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

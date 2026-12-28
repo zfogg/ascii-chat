@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>asciichat_mdns_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">asciichat_mdns_t - Internal mDNS context structure.</p>
+        <p class="Pp">
+          asciichat_mdns_t - Owns one mDNS browse or advertisement session,
+          including its socket, event-loop registration, discovered.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -81,11 +56,11 @@
             <br />
             size_t <b>buffer_capacity</b>
             <br />
-            <b>bool</b> <b>advertising</b>
+            bool <b>advertising</b>
             <br />
-            _Atomic <b>bool</b> <b>stop_advertising</b>
+            _Atomic bool <b>stop_advertising</b>
             <br />
-            <b>asciichat_thread_t</b> <b>advertiser</b>
+            platform_thread_t <b>advertiser</b>
             <br />
             char <b>service_type</b> [256]
             <br />
@@ -118,9 +93,15 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Internal mDNS context structure.</p>
         <p class="Pp">
-          Definition at line <b>52</b> of file <b>network/mdns/mdns.c</b>.
+          Owns one mDNS browse or advertisement session, including its socket,
+          event-loop registration, discovered records, and shutdown state. The
+          context keeps those resources together until the platform mDNS
+          operation is stopped. records, and shutdown state.
+        </p>
+        <p class="Pp">
+          Definition at line <b>66</b> of file
+          <b>network/mdns/mdns.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -136,7 +117,8 @@
             >mdns_record_t asciichat_mdns_t::additional[18]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>80</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
@@ -148,23 +130,32 @@
             >size_t asciichat_mdns_t::additional_count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>81</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> asciichat_mdns_t::advertiser
+          <h2 class="Ss" id="platform_thread_t_asciichat_mdns_t::advertiser">
+            <a
+              class="permalink"
+              href="#platform_thread_t_asciichat_mdns_t::advertiser"
+            >platform_thread_t asciichat_mdns_t::advertiser</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>74</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> asciichat_mdns_t::advertising</h2>
+          <h2 class="Ss" id="bool_asciichat_mdns_t::advertising">
+            <a class="permalink" href="#bool_asciichat_mdns_t::advertising"
+            >bool asciichat_mdns_t::advertising</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>72</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>asciichat_mdns_advertise()</b>,
@@ -175,7 +166,8 @@
           <h2 class="Ss"><b>uint8_t</b>* asciichat_mdns_t::buffer</h2>
           <p class="Pp">I/O buffer for mDNS packets</p>
           <p class="Pp">
-            Definition at line <b>56</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>70</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>asciichat_mdns_advertise()</b>,
@@ -192,7 +184,8 @@
           </h2>
           <p class="Pp">Buffer capacity</p>
           <p class="Pp">
-            Definition at line <b>57</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>71</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>asciichat_mdns_advertise()</b>,
@@ -206,7 +199,8 @@
           </h2>
           <p class="Pp">Discovery callback</p>
           <p class="Pp">
-            Definition at line <b>54</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>68</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_query()</b>.</p>
         </section>
@@ -217,16 +211,19 @@
           </h2>
           <p class="Pp">User data for callback</p>
           <p class="Pp">
-            Definition at line <b>55</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>69</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_query()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_mdns_discovery_t</b> asciichat_mdns_t::discovered[64]
+            <b>asciichat_mdns_discovery_t</b>
+            asciichat_mdns_t::discovered[64]
           </h2>
           <p class="Pp">
-            Definition at line <b>66</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>82</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -237,7 +234,8 @@
             >size_t asciichat_mdns_t::discovered_count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>83</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_query()</b>.</p>
         </section>
@@ -247,7 +245,8 @@
             >char asciichat_mdns_t::host[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>62</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>77</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
@@ -257,7 +256,8 @@
             >char asciichat_mdns_t::instance[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>76</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
@@ -267,7 +267,8 @@
             >mdns_record_t asciichat_mdns_t::ptr</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>80</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
@@ -275,7 +276,8 @@
           <h2 class="Ss"><b>uint16_t</b> asciichat_mdns_t::query_id</h2>
           <p class="Pp">Current query ID</p>
           <p class="Pp">
-            Definition at line <b>68</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>84</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>asciichat_mdns_query()</b>, and
@@ -290,7 +292,8 @@
             >char asciichat_mdns_t::query_service[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>62</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>78</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_query()</b>.</p>
         </section>
@@ -302,7 +305,8 @@
             >char asciichat_mdns_t::service_type[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>75</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
@@ -313,7 +317,8 @@
           </h2>
           <p class="Pp">UDP socket for mDNS</p>
           <p class="Pp">
-            Definition at line <b>53</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>67</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>asciichat_mdns_advertise()</b>,
@@ -323,12 +328,15 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="_Atomic_">
-            <a class="permalink" href="#_Atomic_"
-            >_Atomic <b>bool</b> asciichat_mdns_t::stop_advertising</a>
+          <h2 class="Ss" id="_Atomic_bool_asciichat_mdns_t::stop_advertising">
+            <a
+              class="permalink"
+              href="#_Atomic_bool_asciichat_mdns_t::stop_advertising"
+            >_Atomic bool asciichat_mdns_t::stop_advertising</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>59</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>73</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
         </section>
@@ -339,7 +347,8 @@
               >NETWORK_MDNS_TXT_BUFFER_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>63</b> of file <b>network/mdns/mdns.c</b>.
+            Definition at line <b>79</b> of file
+            <b>network/mdns/mdns.c</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
           <p class="Pp"></p>
@@ -354,7 +363,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

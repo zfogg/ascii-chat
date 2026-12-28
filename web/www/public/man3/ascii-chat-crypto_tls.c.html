@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>tls.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">tls.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">tls.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          tls.c - Shared native TLS credential loading and validation.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>tls_load_server_credentials</b>
+            (<b>SSL_CTX</b> *context, const char *certificate, const char *key,
+            const char *password)
+            <br />
+            <b>asciichat_error_t</b> <b>tls_load_ca_certificates</b> (<b
+            >SSL_CTX</b>
+            *context, const char *<b>source</b>)
+            <br />
+            <b>asciichat_error_t</b> <b>tls_validate_credentials</b> (const char
+            *certificate, const char *key, const char *password, const char
+            *ca_source)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> tls_load_ca_certificates (<b>SSL_CTX</b>
+            * context, const char * source)
+          </h2>
+          <p class="Pp">
+            Load trust anchors from a PEM file or inline text. NULL uses system
+            trust.
+          </p>
+          <p class="Pp">
+            Definition at line <b>122</b> of file <b>crypto/tls.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CRYPTO</b>,
+            <b>SET_ERRNO</b>, and <b>source</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_tls_client_create()</b>, and
+            <b>tls_validate_credentials()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> tls_load_server_credentials (<b>SSL_CTX</b>
+            * context, const char * certificate, const char * key, const char *
+            password)
+          </h2>
+          <p class="Pp">
+            Load PEM server credentials from files or inline text.
+          </p>
+          <p class="Pp">
+            Definition at line <b>90</b> of file <b>crypto/tls.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_CRYPTO</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_init()</b>,
+            <b>quic_tls_server_create()</b>, and <b
+            >tls_validate_credentials()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> tls_validate_credentials (const char *
+            certificate, const char * key, const char * password, const char *
+            ca_source)
+          </h2>
+          <p class="Pp">
+            Validate configured TLS inputs using the transport's credential
+            loaders.
+          </p>
+          <p class="Pp">
+            Definition at line <b>131</b> of file <b>crypto/tls.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CRYPTO</b>,
+            <b>SET_ERRNO</b>, <b>tls_load_ca_certificates()</b>, and
+            <b>tls_load_server_credentials()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

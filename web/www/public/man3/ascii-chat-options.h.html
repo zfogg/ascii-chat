@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>options.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">options.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">options.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">options.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>options_state</b>
+            <br />
+            Immutable, RCU-published snapshot of the application's runtime
+            configuration.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>OPTIONS_YT_DLP_OPTIONS_BUFFER_SIZE</b> 512
+            <br />
+            #define <b>OPTIONS_COLOR_SCHEME_NAME_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>OPTIONS_VIDEO_CODEC_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>COLOR_MODE_AUTO</b> TERM_COLOR_AUTO
+            <br />
+            Backward compatibility aliases for color mode enum values. #define
+            <b>COLOR_MODE_NONE</b> TERM_COLOR_NONE
+            <br />
+            Monochrome mode. #define <b>COLOR_MODE_16</b> TERM_COLOR_16
+            <br />
+            16-color mode (alias) #define <b>COLOR_MODE_16_COLOR</b>
+            TERM_COLOR_16
+            <br />
+            16-color mode (full name) #define <b>COLOR_MODE_256</b>
+            TERM_COLOR_256
+            <br />
+            256-color mode (alias) #define <b>COLOR_MODE_256_COLOR</b>
+            TERM_COLOR_256
+            <br />
+            256-color mode (full name) #define <b>COLOR_MODE_TRUECOLOR</b>
+            TERM_COLOR_TRUECOLOR
+            <br />
+            24-bit truecolor mode #define <b>OPTION_MODE_SERVER_LIKE</b>
+            (OPTION_MODE_SERVER | OPTION_MODE_DISCOVERY_SVC)
+            <br />
+            Mode group macros for examples. #define <b
+            >OPTION_MODE_CLIENT_LIKE</b>
+            (OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY)
+            <br />
+            #define <b>OPTION_MODE_NETWORKED</b>
+            <br />
+            #define <b>options_terminal_settings</b>()
+            <br />
+            #define <b>ASCIICHAT_OPTION_FIELD_TYPE</b>(field)
+            <br />
+            Safely get a specific option field (lock-free read). #define
+            <b>GET_OPTION</b>(field)
+            <br />
+            <br />
+          </p>
+          <p class="Pp"><b>Configuration Constants</b></p>
+          <p class="Pp">
+            <br />
+            <br />
+            #define <b>OPTIONS_BUFF_SIZE</b> 256
+            <br />
+            Buffer size for option string values. #define
+            <b>OPTIONS_KEY_INPUT_BUFFER_SIZE</b> 16384
+            <br />
+            #define <b>OPTIONS_SECRET_INPUT_BUFFER_SIZE</b> 4096
+            <br />
+            #define <b>OPT_ENDPOINT_DISCOVERY_SERVICE</b> 'localhost'
+            <br />
+            Default discovery service endpoint (what to connect to by default).
+            <br />
+            <br />
+          </p>
+          <p class="Pp">
+            <b>Network Endpoint Defaults (WebRTC)</b>
+            <br />
+            Centralized definitions for STUN/TURN servers
+          </p>
+          <p class="Pp">
+            <br />
+            <br />
+            #define <b>OPT_ENDPOINT_STUN_PRIMARY</b> 'stun:'
+            <b>OPT_STUN_SERVER_HOST_PRIMARY</b> ':' STUN_DEFAULT_PORT_STRING
+            <br />
+            Primary STUN server (ascii-chat hosted). #define
+            <b>OPT_ENDPOINT_STUN_FALLBACK</b> 'stun:stun.l.google.com:19302'
+            <br />
+            Fallback STUN server (Google public STUN). #define
+            <b>OPT_ENDPOINT_TURN_PRIMARY</b> 'turn:' <b>OPT_TURN_SERVER_HOST</b>
+            ':'
+            <b>OPT_TURN_SERVER_PORT_STRING</b>
+            <br />
+            Primary TURN server (ascii-chat hosted). #define
+            <b>OPT_STUN_SERVER_HOST_PRIMARY</b> 'stun.ascii-chat.com'
+            <br />
+            STUN server hostname only (without protocol/port). #define
+            <b>OPT_STUN_SERVER_PORT_PRIMARY</b> STUN_DEFAULT_PORT
+            <br />
+            STUN server port for primary server. #define
+            <b>OPT_STUN_SERVER_HOST_FALLBACK</b> 'stun.l.google.com'
+            <br />
+            Fallback STUN server hostname only. #define
+            <b>OPT_STUN_SERVER_PORT_FALLBACK</b> 19302
+            <br />
+            Fallback STUN server port. #define <b>OPT_TURN_SERVER_HOST</b>
+            'discovery.ascii-chat.com'
+            <br />
+            TURN server hostname only. #define <b>OPT_TURN_SERVER_PORT</b> 3479
+            <br />
+            TURN server port. #define <b>OPT_TURN_SERVER_PORT_STRING</b> '3479'
+            <br />
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef char <b>options_identity_key_t</b>[16384]
+            <br />
+            typedef struct <b>options_state</b> <b>options_t</b>
+            <br />
+            Immutable, RCU-published snapshot of the application's runtime
+            configuration.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>color_setting_t</b> { <b>COLOR_SETTING_AUTO</b> = 0,
+            <b>COLOR_SETTING_TRUE</b> = 1, <b>COLOR_SETTING_FALSE</b> = -1 }
+            <br />
+            For options state, this is the live record that ties detected_mode,
+            mode_arg_index, help, version together. The owning code creates it,
+            updates it while work is active, and releases its handles and
+            pointed-to storage before freeing the record. enum <b
+            >utf8_setting_t</b> {
+            <b>UTF8_SETTING_AUTO</b> = 0, <b>UTF8_SETTING_TRUE</b> = 1,
+            <b>UTF8_SETTING_FALSE</b> = -1 }
+            <br />
+            UTF-8 support setting (--utf8 flag values). enum <b
+            >audio_source_t</b> {
+            <b>AUDIO_SOURCE_ALL</b> = 0, <b>AUDIO_SOURCE_CALL</b> = 1,
+            <b>AUDIO_SOURCE_MIC</b> = 2, <b>AUDIO_SOURCE_MEDIA</b> = 3,
+            <b>AUDIO_SOURCE_AUTO</b> = AUDIO_SOURCE_ALL }
+            <br />
+            Audio source selected for visualization. enum <b
+            >audio_capture_source_t</b> {
+            <b>AUDIO_CAPTURE_SOURCE_AUTO</b> = 0, <b
+            >AUDIO_CAPTURE_SOURCE_MIC</b> = 1,
+            <b>AUDIO_CAPTURE_SOURCE_MEDIA</b> = 2, <b
+            >AUDIO_CAPTURE_SOURCE_BOTH</b> = 3,
+            <b>AUDIO_CAPTURE_SOURCE_REMOTE</b> = 4 }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const <b>options_t</b> * <b>options_get</b> (void)
+            <br />
+            Get current options (lock-free read). const terminal_options_t *
+            <b>options_terminal_settings_ptr</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>options_set_int</b> (const char
+            *field_name, int value)
+            <br />
+            Set a single option field (thread-safe, RCU-based). <b
+            >asciichat_error_t</b>
+            <b>options_set_bool</b> (const char *name, bool value)
+            <br />
+            <b>asciichat_error_t</b> <b>options_set_string</b> (const char
+            *name, const char *value)
+            <br />
+            <b>asciichat_error_t</b> <b>options_set_double</b> (const char
+            *name, double value)
+            <br />
+            const char * <b>options_get_help_text</b> (asciichat_mode_t mode,
+            const char *option_name)
+            <br />
+            Get help text for an option in a specific mode. bool <b
+            >has_action_flag</b>
+            (void)
+            <br />
+            void <b>options_resolve_flip_x</b> (<b>options_t</b> *opts, bool
+            explicitly_set)
+            <br />
+            <b>asciichat_error_t</b> <b>options_validate_libflags</b> (<b
+            >options_t</b>
+            *options)
+            <br />
+            <br />
+          </p>
+          <p class="Pp"><b>Utility Functions</b></p>
+          <p class="Pp">
+            <br />
+            <br />
+            int <b>strtoint_safe</b> (const char *str)
+            <br />
+            Safely parse string to integer with validation.
+            <br />
+            <br />
+          </p>
+          <p class="Pp"><b>Option Parsing Functions</b></p>
+          <p class="Pp">
+            <br />
+            <br />
+            <b>options_t</b> <b>options_t_new</b> (void)
+            <br />
+            Initialize options by parsing command-line arguments. <b
+            >asciichat_error_t</b>
+            <b>options_init</b> (int argc, char **argv)
+            <br />
+            Initialize options by parsing command-line arguments with unified
+            mode detection. void <b>usage</b> (FILE *stream, asciichat_mode_t
+            mode)
+            <br />
+            Print usage information for a specific mode.
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const float <b>weight_red</b>
+            <br />
+            Red weight for luminance calculation. const float <b
+            >weight_green</b>
+            <br />
+            Green weight for luminance calculation. const float <b
+            >weight_blue</b>
+            <br />
+            Blue weight for luminance calculation. unsigned short int <b>RED</b>
+            []
+            <br />
+            Red channel lookup table. unsigned short int <b>GREEN</b> []
+            <br />
+            Green channel lookup table. unsigned short int <b>BLUE</b> []
+            <br />
+            Blue channel lookup table. unsigned short int <b>GRAY</b> []
+            <br />
+            Grayscale lookup table.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Dimension_Update_Functions">
+            <a class="permalink" href="#Dimension_Update_Functions"
+            >Dimension Update Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            bool <b>g_snapshot_first_frame_rendered</b>
+            <br />
+            Snapshot mode global timing variables Used to track actual duration
+            when snapshot mode is active. <b>uint64_t</b>
+            <b>g_snapshot_first_frame_rendered_ns</b>
+            <br />
+            <b>uint64_t</b> <b>g_snapshot_last_capture_elapsed_ns</b>
+            <br />
+            <b>uint64_t</b> <b>g_snapshot_first_capture_ns</b>
+            <br />
+            <b>uint64_t</b> <b>g_snapshot_actual_duration_ms</b>
+            <br />
+            void <b>update_dimensions_to_terminal_size</b> (<b>options_t</b>
+            *opts)
+            <br />
+            Update dimensions to match current terminal size. void
+            <b>update_dimensions_for_full_height</b> (<b>options_t</b> *opts)
+            <br />
+            Update dimensions to use full terminal height while maintaining
+            aspect ratio.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

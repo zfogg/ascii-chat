@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_main(3)</title>
   </head>
@@ -58,11 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">client_main - Client Main Entry Point</p>
+        <p class="Pp">client_main - Client Entry Point</p>
         <p class="Pp">
           <br />
-          - &#x1F680; Main entry point and lifecycle orchestration for the
-          client application
+          - Client startup and top-level lifecycle.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,9 +47,62 @@
           </h2>
           <br />
           <p class="Pp">
-            file <b>main.h</b>
+            file <b>main.c</b>
+            <br />
+            ascii-chat Client Main Entry Point file <b>main.h</b>
             <br />
             ascii-chat Client Mode Entry Point Header
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            bool <b>client_should_reconnect</b> (<b>asciichat_error_t</b>
+            last_error, int attempt_number, void *user_data)
+            <br />
+            <b>asciichat_error_t</b> <b>client_run</b> (<b
+            >session_capture_ctx_t</b>
+            *capture, <b>session_display_ctx_t</b> *display, void *user_data)
+            <br />
+            <b>asciichat_error_t</b> <b>client_select_destination</b> (void
+            *user_data)
+            <br />
+            int <b>client_initialize_devices</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>client_prepare_destination</b> (void
+            *user_data)
+            <br />
+            int <b>client_main</b> (void)
+            <br />
+            Client mode entry point for unified binary.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>webrtc_peer_manager</b> * <b>g_peer_manager</b> = NULL
+            <br />
+            Client connection session state for session_client_like integration.
+            <b>client_session_state_t</b> <b>g_client_session</b> = {0}
+            <br />
+            Client connection session state for session_client_like integration.
+            const
+            <b>client_owner_ops_t</b> <b>g_default_client_owner_ops</b>
+            <br />
+            const <b>client_owner_ops_t</b> * <b>g_client_owner_ops</b> =
+            &amp;<b>g_default_client_owner_ops</b>
+            <br />
+            struct <b>webrtc_peer_manager</b> * <b>g_peer_manager</b>
+            <br />
+            Global WebRTC peer manager for P2P connections.
             <br />
           </p>
         </section>
@@ -88,215 +112,821 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F680; Main entry point and lifecycle orchestration for the client
-          application
-        </p>
-        <p class="Pp">Client Main Entry Point</p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Overview">
-          <a class="permalink" href="#Overview">Overview</a>
-        </h1>
-        <p class="Pp">
-          The client main entry point orchestrates the complete client lifecycle
-          including initialization, connection management, reconnection logic,
-          and graceful shutdown.
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp">
-          <b>Implementation</b>: <b>src/client/main.c</b>,
-          <b>src/client/main.h</b>
-        </p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Responsibilities">
-          <a class="permalink" href="#Responsibilities">Responsibilities</a>
-        </h1>
-        <ul class="Bl-bullet">
-          <li>Command-line argument parsing</li>
-          <li>
-            Platform and subsystem initialization (display, audio, webcam)
-          </li>
-          <li>Connection establishment with exponential backoff</li>
-          <li>Signal handling (SIGINT/Ctrl+C)</li>
-          <li>Main event loop and thread coordination</li>
-          <li>Reconnection orchestration on connection loss</li>
-          <li>Cleanup and resource deallocation</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Application_Lifecycle">
-          <a class="permalink" href="#Application_Lifecycle"
-          >Application Lifecycle</a>
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="Initialization">
-            <a class="permalink" href="#Initialization">Initialization</a>
+          <h2 class="Ss" id="int_client_initialize_devices_(void_)">
+            <a class="permalink" href="#int_client_initialize_devices_(void_)"
+            >int client_initialize_devices (void )</a>
           </h2>
-          <pre>
-// 1. Parse command-line options
-options_init(argc, argv, MODE_CLIENT);
-// 2. Initialize platform subsystems
-platform_init();
-display_init();
-if (opt_audio_enabled) audio_client_init();
-capture_init();
-// 3. Setup signal handlers
-signal(SIGINT, sigint_handler);</pre>
+          <p class="Pp">#include &lt;<b>src/client/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>660</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>660                                     {
+661
+662   // Initialize client-specific systems (NOT shared with session_client_like)
+663   // This includes application devices and the application client context.
+664   asciichat_errno_scope_t init_scope = errno_scope_begin();
+665   int init_result = initialize_client_systems();
+666   if (init_result != 0) {
+667 #ifndef NDEBUG
+668     // Debug builds: automatically fall back to test pattern if webcam is in use
+669     if (init_result == ERROR_WEBCAM_IN_USE &amp;&amp; !GET_OPTION(test_pattern)) {
+670       log_warn(&quot;Webcam is in use - automatically falling back to test pattern &quot;
+671                &quot;mode (debug build only)&quot;);
+672
+673       // Enable test pattern mode via RCU update
+674       asciichat_error_t update_result = options_set_bool(&quot;test_pattern&quot;, true);
+675       if (update_result != ASCIICHAT_OK) {
+676         log_error(&quot;Failed to update options for test pattern fallback&quot;);
+677         FATAL(init_result, &quot;%s&quot;, asciichat_error_string(init_result));
+678       }
+679
+680       // Retry initialization with test pattern enabled
+681       init_result = initialize_client_systems();
+682       if (init_result != 0) {
+683         log_error(&quot;Failed to initialize even with test pattern fallback&quot;);
+684         webcam_print_init_error_help(init_result);
+685         FATAL(init_result, &quot;%s&quot;, asciichat_error_string(init_result));
+686       }
+687       log_debug(&quot;Successfully initialized with test pattern fallback&quot;);
+688
+689       // Clear the error state since we successfully recovered
+690       errno_scope_end(init_scope, ASCIICHAT_ERRNO_DISMISSED);
+691       ASSERT_NO_ERRNO_SINCE(init_scope);
+692     } else
+693 #endif
+694     {
+695       // Release builds or other errors: print help and exit
+696       if (init_result == ERROR_WEBCAM || init_result == ERROR_WEBCAM_IN_USE ||
+697           init_result == ERROR_WEBCAM_PERMISSION) {
+698         webcam_print_init_error_help(init_result);
+699         FATAL(init_result, &quot;%s&quot;, asciichat_error_string(init_result));
+700       }
+701       // For other errors, just exit with the error code
+702       return init_result;
+703     }
+704   } else {
+705     ASSERT_NO_ERRNO_SINCE(init_scope);
+706     errno_scope_end(init_scope, ASCIICHAT_ERRNO_HANDLED);
+707   }
+708
+709   return 0;
+710 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_DISMISSED</b>,
+            <b>ASCIICHAT_ERRNO_HANDLED</b>, <b>ASCIICHAT_OK</b>,
+            <b>ASSERT_NO_ERRNO_SINCE</b>, <b>errno_scope_begin()</b>,
+            <b>errno_scope_end()</b>, <b>ERROR_WEBCAM</b>, <b
+            >ERROR_WEBCAM_IN_USE</b>,
+            <b>ERROR_WEBCAM_PERMISSION</b>, <b>FATAL</b>, <b>GET_OPTION</b>,
+            <b>log_debug</b>, <b>log_error</b>, <b>log_warn</b>,
+            <b>options_set_bool()</b>, and <b
+            >webcam_print_init_error_help()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_prepare_destination()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Connection_Loop">
-            <a class="permalink" href="#Connection_Loop">Connection Loop</a>
+          <h2 class="Ss" id="int_client_main_(void_)">
+            <a class="permalink" href="#int_client_main_(void_)"
+            >int client_main (void )</a>
           </h2>
-          <pre>int reconnect_attempt = 0;
-bool first_connection = true;
-while (!should_exit()) {
-<br/>
-  // Attempt connection with exponential backoff
-<br/>
-  int result = server_connection_establish(opt_address, opt_port,
-<br/>
-                                           reconnect_attempt, first_connection,
-<br/>
-                                           has_ever_connected);
-<br/>
-  if (result == 0 || result == CONNECTION_WARNING_NO_CLIENT_AUTH) {
-<br/>
-    // Connection successful - start threads
-<br/>
-    protocol_start_connection();
-<br/>
-    keepalive_start_thread();
-<br/>
-    capture_start_thread();
-<br/>
-    if (opt_audio_enabled) audio_start_thread();
-<br/>
-    first_connection = false;
-<br/>
-    has_ever_connected = true;
-<br/>
-    reconnect_attempt = 0;
-<br/>
-    // Wait for connection loss or exit signal
-<br/>
-    while (!should_exit() &amp;&amp; server_connection_is_active()) {
-<br/>
-      if (protocol_connection_lost()) break;
-<br/>
-      platform_sleep_usec(100000);  // 100ms poll
-<br/>
-    }
-<br/>
-    // Stop all threads
-<br/>
-    capture_stop_thread();
-<br/>
-    if (opt_audio_enabled) audio_stop_thread();
-<br/>
-    keepalive_stop_thread();
-<br/>
-    protocol_stop_connection();
-<br/>
-    // Wait for threads to exit
-<br/>
-    while (!capture_thread_exited() || !keepalive_thread_exited() ||
-<br/>
-           (opt_audio_enabled &amp;&amp; !audio_thread_exited())) {
-<br/>
-      platform_sleep_usec(10000);  // 10ms poll
-<br/>
-    }
-<br/>
-    // Close connection
-<br/>
-    server_connection_close();
-<br/>
-    if (should_exit()) break;  // User requested exit
-<br/>
-    // Connection lost - prepare for reconnection
-<br/>
-    log_info(&quot;Connection lost - will attempt reconnection&quot;);
-<br/>
-    display_reset_for_new_connection();
-<br/>
-  }
-<br/>
-  else if (result == CONNECTION_ERROR_AUTH_FAILED ||
-<br/>
-           result == CONNECTION_ERROR_HOST_KEY_FAILED) {
-<br/>
-    // Fatal auth errors - no retry
-<br/>
-    break;
-<br/>
-  }
-<br/>
-  // Exponential backoff with cap at 5 seconds
-<br/>
-  int delay_ms = 10 + (200 * reconnect_attempt);
-<br/>
-  if (delay_ms &gt; 5000) delay_ms = 5000;
-<br/>
-  platform_sleep_usec(delay_ms * 1000);
-<br/>
-  reconnect_attempt++;
-}</pre>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Cleanup">
-            <a class="permalink" href="#Cleanup">Cleanup</a>
-          </h2>
-          <pre>
-// Cleanup in reverse initialization order
-capture_cleanup();
-if (opt_audio_enabled) audio_cleanup();
-display_cleanup();
-platform_cleanup();
-return exit_code;</pre>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Signal_Handling">
-          <a class="permalink" href="#Signal_Handling">Signal Handling</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="SIGINT_Handler">
-            <a class="permalink" href="#SIGINT_Handler">SIGINT Handler</a>
-          </h2>
-          <pre>static void sigint_handler(int sig) {
-<br/>
-  (void)sig;
-<br/>
-  signal_exit();  // Sets g_should_exit atomically
-}</pre>
-          <p class="Pp"><b>Signal Safety</b>:</p>
+          <p class="Pp">
+            #include &lt;<b>src/client/main.c</b>&gt;<b>This function implements
+              the complete client lifecycle including:</b>
+          </p>
           <ul class="Bl-bullet">
-            <li>Only sets atomic flag - no complex operations</li>
-            <li>Main loop detects flag and performs graceful shutdown</li>
-            <li>No mutex operations or malloc/free in handler</li>
+            <li>
+              Client-specific subsystem initialization (display, capture, audio)
+            </li>
+            <li>
+              Server connection establishment with exponential backoff
+              reconnection
+            </li>
+            <li>
+              Main event loop coordinating connection state and thread lifecycle
+            </li>
+            <li>Media streaming (webcam frames and optional audio)</li>
+            <li>Frame display to terminal</li>
+            <li>Graceful shutdown and resource cleanup</li>
           </ul>
         </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Lifecycle_Overview">
+            <a class="permalink" href="#Lifecycle_Overview"
+            >Lifecycle Overview</a>
+          </h2>
+          <p class="Pp">The client follows this high-level state flow:</p>
+          <dl class="Bl-tag">
+            <dt>1.</dt>
+            <dd>
+              <b>Initialize</b>: Set up display, capture, audio subsystems
+            </dd>
+            <dt>2.</dt>
+            <dd><b>Connect Loop</b>:</dd>
+            <dt>&#x2022;</dt>
+            <dd>Establish TCP connection to server</dd>
+            <dt>&#x2022;</dt>
+            <dd>Perform cryptographic handshake</dd>
+            <dt>&#x2022;</dt>
+            <dd>
+              Spawn worker threads (data reception, capture, keepalive, audio)
+            </dd>
+            <dt>&#x2022;</dt>
+            <dd>Monitor connection health</dd>
+            <dt>&#x2022;</dt>
+            <dd>Detect connection loss via thread exit or socket errors</dd>
+            <dt>3.</dt>
+            <dd><b>Cleanup</b>: Stop threads, close socket, reset terminal</dd>
+            <dt>4.</dt>
+            <dd>
+              <b>Reconnect</b>: Exponential backoff, retry (unless fatal auth
+              error)
+            </dd>
+            <dt>5.</dt>
+            <dd><b>Exit</b>: On user signal (SIGINT) or fatal error</dd>
+          </dl>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Connection_Failure_Handling">
+            <a class="permalink" href="#Connection_Failure_Handling"
+            >Connection Failure Handling</a>
+          </h2>
+          <p class="Pp"><b>Transient Errors</b> (retryable):</p>
+          <ul class="Bl-bullet">
+            <li>
+              Connection refused, timeout, DNS failure &#x2192; exponential
+              backoff retry
+            </li>
+            <li>Network temporarily unavailable &#x2192; wait and retry</li>
+          </ul>
+          <p class="Pp"><b>Fatal Errors</b> (no retry):</p>
+          <ul class="Bl-bullet">
+            <li>
+              Authentication failed (<b>CONNECTION_ERROR_AUTH_FAILED</b><b>)
+                &#x2192; exit immediately</b>
+            </li>
+            <li>
+              Host key verification failed (<b
+              >CONNECTION_ERROR_HOST_KEY_FAILED</b><b>) &#x2192; exit
+                immediately</b>
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Thread_Management">
+            <a class="permalink" href="#Thread_Management">Thread Management</a>
+          </h2>
+          <p class="Pp">
+            The client spawns several worker threads coordinated by the main
+            thread:
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>Data Reception Thread</b>: Receives and processes server
+              packets
+            </li>
+            <li>
+              <b>Webcam Capture Thread</b>: Captures frames, transmits to server
+            </li>
+            <li>
+              <b>Ping/Keepalive Thread</b>: Sends periodic pings, detects
+              timeouts
+            </li>
+            <li>
+              <b>Audio Threads</b> (optional): Captures/plays audio with Opus
+              encoding
+            </li>
+          </ul>
+          <p class="Pp">
+            All threads check the global <b>g_should_exit</b><b>
+              flag and exit cleanly on shutdown. Main thread waits for all
+              threads to exit before reconnection or final cleanup.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Options">
+            <a class="permalink" href="#Options">Options</a>
+          </h2>
+          <p class="Pp">
+            Options are already parsed by the main dispatcher (<b
+            >src/main.c</b>) before this function is called. They are available
+            via the global options API (GET_OPTION, etc.).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Key options affecting behavior:</p>
+          <ul class="Bl-bullet">
+            <li>opt_address: Server address or session string</li>
+            <li>opt_port: Server port (default 27224)</li>
+            <li>opt_audio_enabled: Enable audio capture/playback</li>
+            <li>opt_snapshot: Capture single frame and exit</li>
+            <li>opt_client_key, opt_server_key: SSH keys for authentication</li>
+          </ul>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Exit code:
+            <ul class="Bl-bullet">
+              <li>0: Success (clean exit or snapshot completed)</li>
+              <li>1: Initialization/configuration error</li>
+              <li>2: Connection fatal error (auth failed)</li>
+              <li>130: Signal interrupt (SIGINT/Ctrl+C)</li>
+            </ul>
+          </div>
+          <p class="Pp"><b>Example</b></p>
+          <div class="Bd-indent">
+            <p class="Pp"></p>
+            <p class="Pp"></p>
+            <pre># Invoked by dispatcher after options are parsed:
+ascii-chat client --address localhost --audio
+# Dispatcher (src/main.c) handles:
+# - Option parsing
+# - Log initialization
+# - Signal handler setup
+# Then calls client_main() which handles:
+# - Subsystem init (display, capture, audio)
+# - Connection loop with reconnection logic
+# - Thread coordination
+# - Graceful shutdown
+</pre>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            topic_client &quot;Client Architecture Overview&quot;
+            <p class="Pp"></p>
+            <p class="Pp">
+              topic_client_main &quot;Client Lifecycle Details&quot;
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              topic_client_connection &quot;Connection Management&quot;
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              topic_client_protocol &quot;Packet Processing&quot;
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>719</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>719                       {
+720   // Register cleanup function for graceful shutdown
+721   (void)atexit(shutdown_client);
+722
+723   // Register client interrupt callback (socket shutdown on SIGTERM/Ctrl+C)
+724   // Global signal handlers (SIGTERM, SIGPIPE, Ctrl+C) are set up in
+725   // setup_signal_handlers() in src/main.c
+726   set_interrupt_callback(
+727       NULL); // Signal handlers publish application exit only.
+728
+729   /* ========================================================================
+730    * Client-Specific: LAN/Session Discovery
+731    * ========================================================================
+732    * This phase discovers the server to connect to via:
+733    * - LAN discovery (mDNS)
+734    * - Session string lookup (ACDS)
+735    * - Direct address/port
+736    */
+737
+738   // =========================================================================
+739   // Client-Specific: Server Address Resolution
+740   // =========================================================================
+741   // Client mode supports:
+742   // 1. Direct positional address/port - handled by options
+743   // 2. Interactive default LAN discovery or --scan - prepared after splash
+744   // startup
+745   // 3. WebSocket URL (direct ws:// or wss:// connection string)
+746   //
+747   // Note: Session string discovery via ACDS is handled by discovery mode only.
+748   //       Client mode does NOT use ACDS or session strings.
+749
+750   const char *discovered_address = NULL;
+751   int discovered_port = 0;
+752
+753   // Check if user provided a WebSocket URL as the server address
+754   const options_t *opts_websocket = options_get();
+755   const char *provided_address =
+756       opts_websocket &amp;&amp; opts_websocket-&gt;address[0] != '\0'
+757           ? opts_websocket-&gt;address
+758           : NULL;
+759
+760   if (provided_address &amp;&amp; url_looks_like_websocket(provided_address) &amp;&amp;
+761       url_is_websocket(provided_address)) {
+762     // Direct WebSocket connection
+763     log_debug(&quot;Client: Direct WebSocket URL: %s&quot;, provided_address);
+764     discovered_address = provided_address;
+765     discovered_port = 0; // Port is embedded in the URL
+766   }
+767
+768   if (discovered_port &gt; 0) {
+769     log_debug(&quot;Client: discovered_address=%s, discovered_port=%d&quot;,
+770               discovered_address ? discovered_address : &quot;NULL&quot;,
+771               discovered_port);
+772   } else {
+773     log_debug(&quot;Client: discovered_address=%s&quot;,
+774               discovered_address ? discovered_address : &quot;NULL&quot;);
+775   }
+776
+777   // Store discovered address/port in session state for client_run() callback
+778   static char address_storage[BUFFER_SIZE_SMALL];
+779   if (discovered_address) {
+780     SAFE_STRNCPY(address_storage, discovered_address, sizeof(address_storage));
+781     g_client_session.discovered_address = address_storage;
+782     g_client_session.discovered_port = discovered_port;
+783   } else {
+784     const options_t *opts_fallback = options_get();
+785     if (opts_fallback &amp;&amp; opts_fallback-&gt;address[0] != '\0') {
+786       SAFE_STRNCPY(address_storage, opts_fallback-&gt;address,
+787                    sizeof(address_storage));
+788       g_client_session.discovered_address = address_storage;
+789       g_client_session.discovered_port = opts_fallback-&gt;port;
+790     } else {
+791       g_client_session.discovered_address = &quot;localhost&quot;;
+792       g_client_session.discovered_port = 27224;
+793     }
+794   }
+795
+796   /* ========================================================================
+797    * Configure and Run Shared Client-Like Session Framework
+798    * ========================================================================
+799    * session_client_like_run() handles all shared initialization:
+800    * - Terminal output management (force stderr if piped)
+801    * - Keepawake system (platform sleep prevention)
+802    * - Splash screen lifecycle
+803    * - Media source selection (webcam, file, URL, test pattern)
+804    * - FPS probing for media files
+805    * - Audio initialization and lifecycle
+806    * - Display context creation
+807    * - Proper cleanup ordering (critical for PortAudio)
+808    *
+809    * Client mode provides:
+810    * - client_run() callback: connection loop, protocol startup, monitoring
+811    * - client_should_reconnect() callback: reconnection policy
+812    * - Reconnection configuration: attempts, delay, callbacks
+813    */
+814
+815   // Get reconnect attempts setting (-1 = unlimited, 0 = no retry, &gt;0 = retry N
+816   // times)
+817   int reconnect_attempts = GET_OPTION(reconnect_attempts);
+818
+819   // Configure session_client_like with client-specific settings
+820   session_client_like_config_t config = {
+821       .run_fn = client_run,
+822       .prepare_fn = client_prepare_destination,
+823       .run_user_data = NULL,
+824       .kind = SESSION_CLIENT_LIKE_KIND_CLIENT,
+825       .discovery = NULL,
+826       .custom_should_exit = NULL,
+827       .exit_user_data = NULL,
+828       .keyboard_handler = NULL, // Client mode: server drives display
+829       .max_reconnect_attempts = reconnect_attempts,
+830       .should_reconnect_callback = client_should_reconnect,
+831       .reconnect_user_data = NULL,
+832       .reconnect_delay_ms =
+833           1000, // 1 second delay between reconnection attempts
+834       .print_newline_on_tty_exit = false, // Server/client manages cursor
+835   };
+836
+837   log_debug(&quot;About to call session_client_like_run() with %d attempts&quot;,
+838             reconnect_attempts);
+839   asciichat_error_t session_result = session_client_like_run(&amp;config);
+840   log_debug(&quot;session_client_like_run() returned %d&quot;, session_result);
+841
+842   // Cleanup session log buffer (used by splash screen in session_client_like)
+843   // NOTE: session_log_buffer_destroy() is already called in
+844   // session_client_like_run() during its cleanup phase, so we don't call it
+845   // here to avoid double-destroy of mutex
+846
+847   log_debug(&quot;ascii-chat client shutting down&quot;);
+848
+849   // IMPORTANT: Stop worker threads and join them BEFORE memory report
+850   // atexit(shutdown_client) won't run if interrupted by SIGTERM, so call
+851   // explicitly
+852   log_debug(&quot;About to call shutdown_client()&quot;);
+853   fflush(stderr);
+854   shutdown_client();
+855   log_debug(&quot;shutdown_client() returned&quot;);
+856   fflush(stderr);
+857
+858   // Cleanup remaining shared subsystems (buffer domain, platform, etc.)
+859   log_debug(&quot;About to call asciichat_shared_destroy()&quot;);
+860   asciichat_shared_destroy();
+861
+862   // Log final session statistics before exit
+863   // Note: Frame count is logged in client_connection_stop() if connection was
+864   // established This is a fallback in case the connection never started
+865   return session_result;
+866 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>options_state::address</b>,
+            <b>asciichat_shared_destroy()</b>, <b>BUFFER_SIZE_SMALL</b>,
+            <b>client_prepare_destination()</b>, <b>client_run()</b>,
+            <b>client_should_reconnect()</b>, <b
+            >webrtc_peer_manager::config</b>,
+            <b>g_client_session</b>, <b>GET_OPTION</b>, <b>log_debug</b>,
+            <b>options_get()</b>, <b>options_state::port</b>, <b
+            >SAFE_STRNCPY</b>,
+            <b>SESSION_CLIENT_LIKE_KIND_CLIENT</b>, <b
+            >session_client_like_run()</b>,
+            <b>set_interrupt_callback()</b>, <b>url_is_websocket()</b>, and
+            <b>url_looks_like_websocket()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> client_prepare_destination (void *
+            user_data)
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>712</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>712                                                               {
+713   asciichat_error_t result = client_select_destination(user_data);
+714   if (result != ASCIICHAT_OK)
+715     return result;
+716   return (asciichat_error_t)client_initialize_devices();
+717 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>client_initialize_devices()</b>, and
+            <b>client_select_destination()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> client_run (<b>session_capture_ctx_t</b>
+            * capture, <b>session_display_ctx_t</b> * display, void * user_data)
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>579</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>580                                                                               {
+581   (void)user_data;
+582   const char *address = g_client_session.discovered_address;
+583   if (!g_websocket_runtime &amp;&amp; address &amp;&amp;
+584       (strncmp(address, &quot;ws://&quot;, 5) == 0 ||
+585        strncmp(address, &quot;wss://&quot;, 6) == 0)) {
+586     asciichat_error_t runtime_result =
+587         g_client_owner_ops-&gt;ws_runtime_create(&amp;g_websocket_runtime);
+588     if (runtime_result != ASCIICHAT_OK)
+589       return runtime_result;
+590   }
+591   client_connection_t *connection = NULL;
+592   asciichat_error_t result = g_client_owner_ops-&gt;connection_create(&amp;connection);
+593   if (result != ASCIICHAT_OK) {
+594     return result;
+595   }
+596   asciichat_errno_scope_t attempt_errors = errno_checkpoint();
+597   bool previous_notifications = errno_notifications_suppress(true);
+598   result = client_run_attempt(capture, display, connection);
+599   errno_notifications_suppress(previous_notifications);
+600   asciichat_error_t cleanup =
+601       g_client_owner_ops-&gt;connection_destroy(&amp;connection);
+602   while (cleanup != ASCIICHAT_OK) {
+603     // Keep borrowed application devices and display alive until all users stop.
+604     LOG_ERRNO_IF_SET(
+605         &quot;Waiting for connection workers before application cleanup&quot;);
+606     g_client_owner_ops-&gt;sleep_ms(100);
+607     cleanup = g_client_owner_ops-&gt;connection_destroy(&amp;connection);
+608   }
+609   if (should_exit() &amp;&amp; result == ERROR_NETWORK) {
+610     // Local cancellation can arrive while a remote disconnect is being cleaned
+611     // up.
+612     errno_scope_end(attempt_errors, ASCIICHAT_ERRNO_DISMISSED);
+613     return ASCIICHAT_OK;
+614   }
+615   return result;
+616 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_DISMISSED</b>, <b>ASCIICHAT_OK</b>,
+            <b>errno_checkpoint()</b>, <b>errno_notifications_suppress()</b>,
+            <b>errno_scope_end()</b>, <b>ERROR_NETWORK</b>, <b
+            >g_client_owner_ops</b>,
+            <b>g_client_session</b>, <b>LOG_ERRNO_IF_SET</b>, and
+            <b>should_exit()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> client_select_destination (void *
+            user_data)
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>619</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>619                                                              {
+620   (void)user_data;
+621   const options_t *opts = options_get();
+622   if (!opts)
+623     return SET_ERRNO(ERROR_INVALID_STATE,
+624                      &quot;Client options are unavailable during LAN discovery&quot;);
+625   if (!opts-&gt;lan_discovery)
+626     return ASCIICHAT_OK;
+627   bool default_destination = strcmp(opts-&gt;address, OPT_ADDRESS_DEFAULT) == 0 &amp;&amp;
+628                              opts-&gt;port == OPT_PORT_INT_DEFAULT;
+629   if (!default_destination)
+630     return ASCIICHAT_OK;
+631
+632   ui_mdns_config_t config = {
+633       .timeout_ms = 2000, .max_servers = 20, .quiet = true};
+634   int count = 0;
+635   ui_mdns_server_t *servers = g_client_owner_ops-&gt;mdns_query(&amp;config, &amp;count);
+636   uint64_t deadline = ui_input_deadline(30);
+637   ui_mdns_server_t selected;
+638   int selection =
+639       g_client_owner_ops-&gt;mdns_select_live(servers, count, deadline, &amp;selected);
+640   g_client_owner_ops-&gt;mdns_free_results(servers);
+641   if (selection &lt; 0) {
+642     return SET_ERRNO(ERROR_NETWORK, &quot;LAN server selection cancelled&quot;);
+643   }
+644   static char selected_address[OPTIONS_BUFF_SIZE];
+645   SAFE_STRNCPY(selected_address, ui_mdns_get_best_address(&amp;selected),
+646                sizeof(selected_address));
+647   asciichat_error_t result = options_set_string(&quot;address&quot;, selected_address);
+648   if (result == ASCIICHAT_OK)
+649     result = options_set_int(&quot;port&quot;, selected.port);
+650   if (result != ASCIICHAT_OK) {
+651     return result;
+652   }
+653   g_client_session.discovered_address = selected_address;
+654   g_client_session.discovered_port = selected.port;
+655   log_debug(&quot;LAN discovery: Selected server '%s' at %s:%d&quot;, selected.name,
+656             selected_address, g_client_session.discovered_port);
+657   return ASCIICHAT_OK;
+658 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>options_state::address</b>, <b>ASCIICHAT_OK</b>,
+            <b>webrtc_peer_manager::config</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>ERROR_NETWORK</b>, <b>g_client_owner_ops</b>, <b
+            >g_client_session</b>,
+            <b>options_state::lan_discovery</b>, <b>log_debug</b>,
+            <b>ui_mdns_server_t::name</b>, <b>OPTIONS_BUFF_SIZE</b>,
+            <b>options_get()</b>, <b>options_set_int()</b>, <b
+            >options_set_string()</b>,
+            <b>options_state::port</b>, <b>ui_mdns_server_t::port</b>,
+            <b>SAFE_STRNCPY</b>, <b>SET_ERRNO</b>, <b>ui_input_deadline()</b>,
+            and
+            <b>ui_mdns_get_best_address()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_prepare_destination()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_client_should_reconnect_(">
+            <a class="permalink" href="#bool_client_should_reconnect_("
+            >bool client_should_reconnect (<b>asciichat_error_t</b> last_error,
+              int attempt_number, void * user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/main.c</b>&gt;<b>Reconnection policy
+              callback for client mode</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Determines whether to attempt reconnection after a connection
+            failure. Client mode generally wants to keep retrying unless
+            snapshot mode or shutdown is requested.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>last_error</i> Error code from the failed connection attempt
+            <br />
+            <i>attempt_number</i> Current reconnection attempt number (1-based)
+            <br />
+            <i>user_data</i> Unused (NULL)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true to attempt reconnection, false to exit
+          </div>
+          <p class="Pp">
+            Definition at line <b>328</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>329                                               {
+330   if (last_error == ERROR_CRYPTO_AUTH || last_error == ERROR_CRYPTO_KEY ||
+331       last_error == ERROR_CRYPTO_VERIFICATION || last_error == ERROR_CONFIG ||
+332       last_error == ERROR_INVALID_PASSWORD ||
+333       last_error == ERROR_INVALID_SIGNATURE ||
+334       last_error == ERROR_NETWORK_PROTOCOL || last_error == ERROR_INTERNAL)
+335     return false;
+336   (void)attempt_number;
+337   (void)user_data;
+338
+339   // In snapshot mode, don't reconnect - exit after first failure
+340   if (GET_OPTION(snapshot_mode)) {
+341     log_error(&quot;Connection lost in snapshot mode - not retrying&quot;);
+342     return false;
+343   }
+344
+345   // Otherwise, allow reconnection (framework handles max_reconnect_attempts
+346   // limit)
+347   return true;
+348 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_CONFIG</b>, <b>ERROR_CRYPTO_AUTH</b>,
+            <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_CRYPTO_VERIFICATION</b>,
+            <b>ERROR_INTERNAL</b>, <b>ERROR_INVALID_PASSWORD</b>,
+            <b>ERROR_INVALID_SIGNATURE</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>GET_OPTION</b>, and <b>log_error</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_main()</b>.</p>
+        </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Exit_Codes">
-          <a class="permalink" href="#Exit_Codes">Exit Codes</a>
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
         </h1>
-        <ul class="Bl-bullet">
-          <li>0: Success (clean exit or snapshot completed)</li>
-          <li>1: Configuration/initialization error</li>
-          <li>2: Connection error (fatal auth failure or max retries)</li>
-          <li>130: SIGINT received (Ctrl+C)</li>
-        </ul>
-        <p class="Pp"><b>See also</b></p>
-        <div class="Bd-indent">
-          <b>src/client/main.c</b>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>client_owner_ops_t</b>* g_client_owner_ops = &amp;<b
+            >g_default_client_owner_ops</b>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>250</b> of file <b>client/main.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>client_run()</b>, and
+            <b>client_select_destination()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>client_session_state_t</b> g_client_session = {0}
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/main.c</b>&gt;<b>Holds per-session state
+              needed across reconnections:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>Connection fallback context for multi-stage attempts</li>
+            <li>
+              Discovered server address (from LAN discovery or session string)
+            </li>
+            <li>Reconnection attempt counter</li>
+            <li>Flag tracking if any successful connection has occurred</li>
+          </ul>
+          <p class="Pp">
+            Used by <b>client_run()</b> callback to manage the
+            connection/reconnection loop.
+          </p>
+          <p class="Pp">
+            Definition at line <b>169</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>169 {0};</pre>
+          <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp"><b>src/client/main.h</b></p>
+          <p class="Pp">
+            Referenced by <b>client_main()</b>, <b>client_run()</b>, and
+            <b>client_select_destination()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>client_owner_ops_t</b> g_default_client_owner_ops
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/main.c</b>&gt;<b></b><b>Initial
+              value:</b><b></b>
+          </p>
+          <pre>= {
+<br/>
+    .capture_init = capture_init,
+<br/>
+    .audio_client_init = audio_client_init,
+<br/>
+    .display_set_context = display_set_context,
+<br/>
+    .display_full_reset = display_full_reset,
+<br/>
+    .display_poll_keyboard = display_poll_keyboard,
+<br/>
+    .connection_create = client_connection_create,
+<br/>
+    .connection_start = client_connection_start,
+<br/>
+    .connection_destroy = client_connection_destroy,
+<br/>
+    .connection_is_active = server_connection_is_active,
+<br/>
+    .connection_lost = client_protocol_connection_lost,
+<br/>
+    .connection_remote_error = server_connection_get_remote_error,
+<br/>
+    .get_render_should_exit = session_client_like_get_render_should_exit,
+<br/>
+    .time_get_ns = time_get_ns,
+<br/>
+    .sleep_ms = platform_sleep_ms,
+<br/>
+    .mdns_query = ui_mdns_query,
+<br/>
+    .mdns_select_live = ui_mdns_select_live,
+<br/>
+    .mdns_free_results = ui_mdns_free_results,
+<br/>
+    .ws_runtime_create = acip_websocket_runtime_create,
+<br/>
+    .settings_send = acip_settings_send,
+}</pre>
+          <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp"><b>Client Overview</b></p>
-        </div>
+          <p class="Pp">
+            Definition at line <b>228</b> of file <b>client/main.c</b>.
+          </p>
+          <pre>228                                                       {
+229     .capture_init = capture_init,
+230     .audio_client_init = audio_client_init,
+231     .display_set_context = display_set_context,
+232     .display_full_reset = display_full_reset,
+233     .display_poll_keyboard = display_poll_keyboard,
+234     .connection_create = client_connection_create,
+235     .connection_start = client_connection_start,
+236     .connection_destroy = client_connection_destroy,
+237     .connection_is_active = server_connection_is_active,
+238     .connection_lost = client_protocol_connection_lost,
+239     .connection_remote_error = server_connection_get_remote_error,
+240     .get_render_should_exit = session_client_like_get_render_should_exit,
+241     .time_get_ns = time_get_ns,
+242     .sleep_ms = platform_sleep_ms,
+243     .mdns_query = ui_mdns_query,
+244     .mdns_select_live = ui_mdns_select_live,
+245     .mdns_free_results = ui_mdns_free_results,
+246     .ws_runtime_create = acip_websocket_runtime_create,
+247     .settings_send = acip_settings_send,
+248 };</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            struct <b>webrtc_peer_manager</b>* g_peer_manager = NULL
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/main.c</b>&gt;<b>Global WebRTC peer
+              manager for P2P connections.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Global WebRTC peer manager (legacy compatibility)</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Client mode no longer uses WebRTC, but protocol.c still references
+            this. Always NULL in client mode.
+          </p>
+          <p class="Pp">
+            Definition at line <b>156</b> of file <b>client/main.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            struct <b>webrtc_peer_manager</b>* g_peer_manager [extern]
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/main.h</b>&gt;<b>Manages WebRTC peer
+              connections for ACDS session participants. Handles SDP/ICE
+              exchange and DataChannel lifecycle for P2P ACIP transport.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            NULL if WebRTC not initialized (TCP-only mode). Initialized when
+            joining/creating ACDS sessions with WebRTC transport.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Global WebRTC peer manager for P2P connections.</p>
+          <p class="Pp"></p>
+          <p class="Pp">Global WebRTC peer manager (legacy compatibility)</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Client mode no longer uses WebRTC, but protocol.c still references
+            this. Always NULL in client mode.
+          </p>
+          <p class="Pp">
+            Definition at line <b>156</b> of file <b>client/main.c</b>.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -307,7 +937,7 @@ return exit_code;</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>levenshtein.c(3)</title>
   </head>
@@ -74,15 +46,15 @@
           </h2>
           <br />
           <p class="Pp">
-            size_t <b>levenshtein_n</b> (const char *a, const size_t length,
-            const char *b, const size_t bLength)
+            size_t <b>asciichat_levenshtein_n</b> (const char *a, const size_t
+            length, const char *b, const size_t bLength)
             <br />
             Calculate Levenshtein distance with explicit string lengths. size_t
-            <b>levenshtein</b> (const char *a, const char *b)
+            <b>asciichat_levenshtein</b> (const char *a, const char *b)
             <br />
             Calculate Levenshtein distance between two strings. const char *
-            <b>levenshtein_find_similar</b> (const char *unknown, const char
-            *const *candidates)
+            <b>asciichat_levenshtein_find_similar</b> (const char *unknown,
+            const char *const *candidates)
             <br />
             Find the most similar string from a NULL-terminated array.
             <br />
@@ -94,9 +66,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          Levenshtein distance algorithm for fuzzy string matching.
-        </p>
         <p class="Pp">
           MIT licensed. Copyright (c) 2015 Titus Wormer tituswormer@gmail.com
           From: https://github.com/wooorm/levenshtein.c
@@ -117,7 +86,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

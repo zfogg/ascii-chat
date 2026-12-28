@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_client(3)</title>
   </head>
@@ -58,10 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server_client - Client Management</p>
+        <p class="Pp">server_client - Server Client Management</p>
         <p class="Pp">
           <br />
-          - &#x1F465; Per-client lifecycle management and threading coordination
+          - Server-side client state and lifecycle.
         </p>
         <p class="Pp"></p>
       </section>
@@ -75,9 +47,15 @@
           </h2>
           <br />
           <p class="Pp">
+            file <b>client.c</b>
+            <br />
             file <b>client.h</b>
             <br />
-            Per-client state management and lifecycle orchestration.
+            Per-client state management and lifecycle orchestration. file
+            <b>connections.c</b>
+            <br />
+            file <b>connections.h</b>
+            <br />
             <br />
           </p>
         </section>
@@ -87,9 +65,137 @@
           </h2>
           <br />
           <p class="Pp">
+            struct <b>server_client_removal_t</b>
+            <br />
+            struct <b>server_video_output_t</b>
+            <br />
             struct <b>client_manager_t</b>
             <br />
             Global client manager structure for server-side client coordination.
+            struct
+            <b>server_connection_state_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>SERVER_CLIENT_PRETTY_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>SERVER_OPUS_BATCH_OVERHEAD</b> 20
+            <br />
+            #define <b>DEBUG_NETWORK</b> 1
+            <br />
+            #define <b>DEBUG_THREADS</b> 1
+            <br />
+            #define <b>DEBUG_MEMORY</b> 1
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef void(* <b>client_packet_handler_t</b>) (<b>client_info_t</b>
+            *client, const void *data, size_t len)
+            <br />
+            typedef struct server_context_t <b>server_context_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>broadcast_server_state_to_all_clients</b> (void)
+            <br />
+            Notify all clients of state changes. <b>client_info_t</b> *
+            <b>find_client_by_id</b> (const char *client_id)
+            <br />
+            Fast O(1) client lookup by ID using hash table. <b>client_info_t</b>
+            *
+            <b>add_transport_client</b> (<b>server_context_t</b> *server_ctx,
+            <b>acip_transport_t</b> *transport, const char *client_ip)
+            <br />
+            int <b>remove_client</b> (<b>server_context_t</b> *server_ctx, const
+            char *client_id)
+            <br />
+            <b>asciichat_error_t</b> <b>server_dispatch_packet</b> (<b
+            >client_info_t</b>
+            *client, <b>packet_type_t</b> type, const void *data, size_t length)
+            <br />
+            <b>asciichat_error_t</b> <b>server_send_state</b> (<b
+            >acip_transport_t</b>
+            *transport)
+            <br />
+            int <b>start_transport_client_threads</b> (<b>server_context_t</b>
+            *server_ctx, const char *client_id)
+            <br />
+            void <b>cleanup_client_media_buffers</b> (<b>client_info_t</b>
+            *client)
+            <br />
+            void <b>cleanup_client_packet_queues</b> (<b>client_info_t</b>
+            *client)
+            <br />
+            void <b>handle_image_frame_h264_packet</b> (<b>client_info_t</b>
+            *client, const void *data, size_t len)
+            <br />
+            void <b>process_decrypted_packet</b> (<b>client_info_t</b> *client,
+            <b>packet_type_t</b> type, void *data, size_t len)
+            <br />
+            void <b>initialize_client_info</b> (<b>client_info_t</b> *client)
+            <br />
+            void <b>server_send_video</b> (<b>client_info_t</b> *client,
+            <b>acip_frame_workspace_t</b> *workspace, const char *data, size_t
+            length,
+            <b>uint32_t</b> <b>width</b>, <b>uint32_t</b> <b>height</b>, int
+            sources, const <b>acip_render_settings_t</b> *rendering)
+            <br />
+            <b>asciichat_error_t</b> <b>server_send_audio</b> (<b
+            >client_info_t</b>
+            *client, const void *data, size_t length)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>client_manager_t</b> <b>g_client_manager</b>
+            <br />
+            Hash table entry for client packet dispatch. rwlock_t
+            <b>g_client_manager_rwlock</b> = {0}
+            <br />
+            Reader-writer lock protecting the global client manager. bool
+            <b>g_client_manager_rwlock_initialized</b> = false
+            <br />
+            <b>client_manager_t</b> <b>g_client_manager</b>
+            <br />
+            Hash table entry for client packet dispatch. rwlock_t
+            <b>g_client_manager_rwlock</b>
+            <br />
+            Reader-writer lock protecting the global client manager. bool
+            <b>g_client_manager_rwlock_initialized</b>
+            <br />
+            const <b>network_connection_callbacks_t</b> <b
+            >server_network_callbacks</b>
+            <br />
+            const <b>network_connection_callbacks_t</b> <b
+            >server_network_callbacks</b>
+            <br />
             <br />
           </p>
         </section>
@@ -99,11 +205,1105 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F465; Per-client lifecycle management and threading coordination
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_MEMORY___1">
+            <a class="permalink" href="#_define_DEBUG_MEMORY___1"
+            >#define DEBUG_MEMORY 1</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>87</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_NETWORK___1">
+            <a class="permalink" href="#_define_DEBUG_NETWORK___1"
+            >#define DEBUG_NETWORK 1</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>85</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_THREADS___1">
+            <a class="permalink" href="#_define_DEBUG_THREADS___1"
+            >#define DEBUG_THREADS 1</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>86</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SERVER_CLIENT_PRETTY_BUFFER_SIZE___64">
+            <a
+              class="permalink"
+              href="#_define_SERVER_CLIENT_PRETTY_BUFFER_SIZE___64"
+            >#define SERVER_CLIENT_PRETTY_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>12</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SERVER_OPUS_BATCH_OVERHEAD___20">
+            <a class="permalink" href="#_define_SERVER_OPUS_BATCH_OVERHEAD___20"
+            >#define SERVER_OPUS_BATCH_OVERHEAD 20</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>15</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_void(*_client_packet_handler_t)_(">
+            <a
+              class="permalink"
+              href="#typedef_void(*_client_packet_handler_t)_("
+            >typedef void(* client_packet_handler_t) (<b>client_info_t</b>
+              *client, const void *data, size_t len)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>93</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_server_context_t_server_context_t">
+            <a
+              class="permalink"
+              href="#typedef_struct_server_context_t_server_context_t"
+            >typedef struct server_context_t server_context_t</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.h</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>26</b> of file
+            <b>src/server/client.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>client_info_t</b> * add_transport_client (<b>server_context_t</b>
+            * server_ctx, <b>acip_transport_t</b> * transport, const char *
+            client_ip)
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>450</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>452                                                            {
+453   if (!server_ctx || !transport || !client_ip) {
+454     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+455     return NULL;
+456   }
+457
+458   rwlock_wrlock(&amp;g_client_manager_rwlock);
+459
+460   // Find empty slot - this is the authoritative check
+461   int slot = -1;
+462   int existing_count = 0;
+463   for (int i = 0; i &lt; MAX_CLIENTS; i++) {
+464     if (slot == -1 &amp;&amp; g_client_manager.clients[i].client_id[0] == '\0') {
+465       slot = i; // Take first available slot
+466     }
+467     // Count only active clients
+468     if (g_client_manager.clients[i].client_id[0] != '\0' &amp;&amp;
+469         atomic_load_bool(&amp;g_client_manager.clients[i].active)) {
+470       existing_count++;
+471     }
+472   }
+473
+474   // Check if we've hit the configured max-clients limit (not the array size)
+475   if (existing_count &gt;= GET_OPTION(max_clients)) {
+476     rwlock_wrunlock(&amp;g_client_manager_rwlock);
+477     SET_ERRNO(ERROR_RESOURCE_EXHAUSTED,
+478               &quot;Maximum client limit reached (%d/%d active clients)&quot;,
+479               existing_count, GET_OPTION(max_clients));
+480     log_error(&quot;Maximum client limit reached (%d/%d active clients)&quot;,
+481               existing_count, GET_OPTION(max_clients));
+482     return NULL;
+483   }
+484
+485   if (slot == -1) {
+486     rwlock_wrunlock(&amp;g_client_manager_rwlock);
+487     SET_ERRNO(ERROR_RESOURCE_EXHAUSTED,
+488               &quot;No available client slots (all %d array slots are in use)&quot;,
+489               MAX_CLIENTS);
+490     log_error(&quot;No available client slots (all %d array slots are in use)&quot;,
+491               MAX_CLIENTS);
+492     return NULL;
+493   }
+494
+495   // Update client_count to match actual count before adding new client
+496   g_client_manager.client_count = existing_count;
+497
+498   // Reserve a distinct ID while the registry is write-locked. Noun generation
+499   // is random and may return an ID belonging to another connected client.
+500   char new_client_id[MAX_CLIENT_ID_LEN];
+501   bool id_available = false;
+502   for (int attempt = 0; attempt &lt; 64; ++attempt) {
+503     if (generate_client_id(new_client_id, sizeof(new_client_id)) != 0)
+504       break;
+505     client_info_t *existing = NULL;
+506     HASH_FIND_STR(g_client_manager.clients_by_id, new_client_id, existing);
+507     if (!existing) {
+508       id_available = true;
+509       break;
+510     }
+511   }
+512   if (!id_available) {
+513     rwlock_wrunlock(&amp;g_client_manager_rwlock);
+514     SET_ERRNO(ERROR_RESOURCE_EXHAUSTED,
+515               &quot;Failed to generate a unique client ID&quot;);
+516     log_error(&quot;Failed to generate unique client ID for transport client&quot;);
+517     return NULL;
+518   }
+519
+520   // Initialize client
+521   client_info_t *client = &amp;g_client_manager.clients[slot];
+522
+523   server_client_initialize_transport_slot(server_ctx, client, transport,
+524                                           new_client_id, client_ip, slot);
+525
+526   if (server_client_allocate_transport_buffers(client, new_client_id) !=
+527           ASCIICHAT_OK ||
+528       server_client_initialize_transport_sync(client, new_client_id) !=
+529           ASCIICHAT_OK) {
+530     goto error_cleanup_transport;
+531   }
+532
+533   g_client_manager.client_count = existing_count + 1; // We just added a client
+534   log_debug(&quot;Client count updated: now %d clients (added transport &quot;
+535             &quot;client_id=%s to slot %d)&quot;,
+536             g_client_manager.client_count, new_client_id, slot);
+537
+538   // Add client to uthash table for O(1) lookup
+539   HASH_ADD_STR(g_client_manager.clients_by_id, client_id, client);
+540   log_debug(&quot;Added transport client %s to uthash table&quot;, new_client_id);
+541
+542   // Release the write lock IMMEDIATELY after adding to hash table
+543   // The client is fully initialized before other threads can look it up.
+544   rwlock_wrunlock(&amp;g_client_manager_rwlock);
+545
+546   // Register client with session_host (for discovery mode support)
+547   // transport clients use INVALID_SOCKET_VALUE since they don't have a TCP
+548   // socket
+549   if (server_ctx-&gt;session_host) {
+550     client-&gt;session_client_id = session_host_add_client(
+551         server_ctx-&gt;session_host, NULL, ACIP_TRANSPORT_BORROWED, client_ip, 0);
+552     if (client-&gt;session_client_id == 0) {
+553       log_warn(&quot;Failed to register transport client %s with session_host&quot;,
+554                new_client_id);
+555     } else {
+556       log_debug(&quot;transport client %s registered with session_host as %u&quot;,
+557                 new_client_id, client-&gt;session_client_id);
+558     }
+559   }
+560
+561   // Broadcast server state to ALL clients AFTER the new client is fully set up
+562   // This notifies all clients (including the new one) about the updated grid
+563   broadcast_server_state_to_all_clients();
+564
+565   return client;
+566
+567 error_cleanup_transport:
+568   // Clean up all partially allocated resources for transport client
+569   // NOTE: This label is reached when allocation or initialization fails BEFORE
+570   // the client is added to the hash table. Don't call remove_client() here.
+571   cleanup_client_all_buffers(client);
+572   memset(client, 0, sizeof(*client));
+573   rwlock_wrunlock(&amp;g_client_manager_rwlock);
+574   return NULL;
+575 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_TRANSPORT_BORROWED</b>, <b>ASCIICHAT_OK</b>,
+            <b>broadcast_server_state_to_all_clients()</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_RESOURCE_EXHAUSTED</b>, <b>g_client_manager</b>,
+            <b>g_client_manager_rwlock</b>, <b>generate_client_id()</b>,
+            <b>GET_OPTION</b>, <b>log_debug</b>, <b>log_error</b>, <b
+            >log_warn</b>,
+            <b>MAX_CLIENT_ID_LEN</b>, <b>MAX_CLIENTS</b>,
+            <b>client_info::session_client_id</b>,
+            <b>server_context_t::session_host</b>, <b
+            >session_host_add_client()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_broadcast_server_state_to_all_clients_(void_)"
+          >
+            <a
+              class="permalink"
+              href="#void_broadcast_server_state_to_all_clients_(void_)"
+            >void broadcast_server_state_to_all_clients (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>929</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>929                                                  {
+930   if (!g_client_manager_rwlock_initialized)
+931     return;
+932   server_state_packet_t state = server_state_snapshot();
+933   network_server_foreach(session_server_like_get_network_server(),
+934                          broadcast_state, &amp;state);
+935 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>g_client_manager_rwlock_initialized</b>,
+            <b>network_server_foreach()</b>, and
+            <b>session_server_like_get_network_server()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>add_transport_client()</b>, and
+            <b>remove_client()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_cleanup_client_media_buffers_(">
+            <a class="permalink" href="#void_cleanup_client_media_buffers_("
+            >void cleanup_client_media_buffers (<b>client_info_t</b> *
+              client)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>954</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>954                                                          {
+955   if (!client) {
+956     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Client is NULL&quot;);
+957     return;
+958   }
+959
+960   if (client-&gt;digital_rain) {
+961     digital_rain_destroy(client-&gt;digital_rain);
+962     client-&gt;digital_rain = NULL;
+963   }
+964
+965   if (client-&gt;incoming_video_buffer) {
+966     video_frame_buffer_destroy(client-&gt;incoming_video_buffer);
+967     client-&gt;incoming_video_buffer = NULL;
+968   }
+969
+970   if (client-&gt;incoming_audio_buffer) {
+971     audio_ring_buffer_destroy(client-&gt;incoming_audio_buffer);
+972     client-&gt;incoming_audio_buffer = NULL;
+973   }
+974
+975   // Clean up Opus decoder
+976   if (client-&gt;opus_decoder) {
+977     opus_codec_destroy((opus_codec_t *)client-&gt;opus_decoder);
+978     client-&gt;opus_decoder = NULL;
+979   }
+980
+981   // Clean up video decoder (persistent per-client decoder)
+982   video_rgb_decoder_destroy(client-&gt;video_decoder);
+983   client-&gt;video_decoder = NULL;
+984 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>audio_ring_buffer_destroy()</b>,
+            <b>client_info::digital_rain</b>, <b>digital_rain_destroy()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >client_info::incoming_audio_buffer</b>,
+            <b>client_info::incoming_video_buffer</b>, <b
+            >opus_codec_destroy()</b>,
+            <b>client_info::opus_decoder</b>, <b>SET_ERRNO</b>,
+            <b>client_info::video_decoder</b>, <b
+            >video_frame_buffer_destroy()</b>, and
+            <b>video_rgb_decoder_destroy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_cleanup_client_packet_queues_(">
+            <a class="permalink" href="#void_cleanup_client_packet_queues_("
+            >void cleanup_client_packet_queues (<b>client_info_t</b> *
+              client)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>986</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>986                                                          {
+987   if (!client)
+988     return;
+989
+990   // Async dispatch: clean up received packet queue
+991
+992   // Video now uses double buffer, cleaned up in cleanup_client_media_buffers
+993 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>client_info_t</b> * find_client_by_id (const char * client_id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.c</b>&gt;<b>This is the primary
+              method for locating clients throughout the server. It uses a hash
+              table for constant-time lookups regardless of client count, making
+              it suitable for high-performance operations like rendering and
+              stats.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PERFORMANCE CHARACTERISTICS:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Time Complexity: O(1) average case, O(n) worst case (hash
+              collision)
+            </li>
+            <li>Space Complexity: O(1)</li>
+            <li>
+              Thread Safety: Hash table is internally thread-safe for lookups
+            </li>
+          </ul>
+          <p class="Pp">USAGE PATTERNS:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Called by render threads to find target clients for frame
+              generation
+            </li>
+            <li>
+              Used by protocol handlers to locate clients for packet processing
+            </li>
+            <li>Stats collection for per-client performance monitoring</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client_id</i> Unique identifier for the client (0 is invalid)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Pointer to <b>client_info_t</b> if found, NULL if not found or
+            invalid ID
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Does not require external locking - hash table provides thread
+            safety
+            <p class="Pp"></p>
+            <p class="Pp">
+              Returns direct pointer to client struct - caller should use
+              snapshot pattern
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>278</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>278                                                         {
+279   if (!client_id || client_id[0] == '\0') {
+280     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid client ID&quot;);
+281     return NULL;
+282   }
+283
+284   // Protect uthash lookup with read lock to prevent concurrent access issues
+285   rwlock_rdlock(&amp;g_client_manager_rwlock);
+286
+287   client_info_t *result = NULL;
+288   HASH_FIND_STR(g_client_manager.clients_by_id, client_id, result);
+289
+290   rwlock_rdunlock(&amp;g_client_manager_rwlock);
+291
+292   if (!result) {
+293     log_warn(&quot;Client not found for ID %s&quot;, client_id);
+294   }
+295
+296   return result;
+297 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, <b>g_client_manager</b>,
+            <b>g_client_manager_rwlock</b>, <b>log_warn</b>, and <b
+            >SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>start_transport_client_threads()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_image_frame_h264_packet_(">
+            <a class="permalink" href="#void_handle_image_frame_h264_packet_("
+            >void handle_image_frame_h264_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1395</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>1396                                                 {
+1397   asciichat_error_t result =
+1398       acip_handle_server_packet(client-&gt;transport, PACKET_TYPE_IMAGE_FRAME_H264,
+1399                                 data, len, client, &amp;g_acip_server_callbacks);
+1400   if (result != ASCIICHAT_OK)
+1401     disconnect_client_for_bad_data(client, &quot;Invalid H.264 packet&quot;);
+1402 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_handle_server_packet()</b>,
+            <b>ASCIICHAT_OK</b>, <b>disconnect_client_for_bad_data()</b>,
+            <b>PACKET_TYPE_IMAGE_FRAME_H264</b>, and <b
+            >client_info::transport</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_initialize_client_info_(">
+            <a class="permalink" href="#void_initialize_client_info_("
+            >void initialize_client_info (<b>client_info_t</b> * client)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.h</b>&gt;<b></b></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_process_decrypted_packet_(">
+            <a class="permalink" href="#void_process_decrypted_packet_("
+            >void process_decrypted_packet (<b>client_info_t</b> * client, <b
+              >packet_type_t</b>
+              type, void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.c</b>&gt;<b>Process a decrypted
+              packet from a client</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Client info structure
+            <br />
+            <i>type</i> Packet type
+            <br />
+            <i>data</i> Packet data
+            <br />
+            <i>len</i> Packet length
+          </div>
+          <p class="Pp">
+            Definition at line <b>1638</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>1639                                                       {
+1640   if (type == PACKET_TYPE_CLIENT_CAPABILITIES) {
+1641     log_debug(&quot;CLIENT: client_id=%s, data=%p, len=%zu&quot;, client-&gt;client_id, data,
+1642               len);
+1643   }
+1644
+1645   // Rate limiting: Check and record packet-specific rate limits
+1646   if (g_rate_limiter) {
+1647     bool allowed = false;
+1648     asciichat_errno_scope_t limit_scope = errno_scope_begin();
+1649     asciichat_error_t result = check_and_record_packet_rate_limit(
+1650         g_rate_limiter, client-&gt;client_ip, type, &amp;allowed);
+1651     if (result != ASCIICHAT_OK || !allowed) {
+1652       if (result == ASCIICHAT_OK)
+1653         SET_ERRNO(ERROR_RATE_LIMITED, &quot;Packet quota exceeded&quot;);
+1654       LOG_ERRNO_IF_SET(&quot;Packet rate-limit enforcement rejected client&quot;);
+1655       asciichat_errno_scope_t notify_scope = errno_scope_begin();
+1656       mutex_lock(&amp;client-&gt;send_mutex);
+1657       asciichat_error_t sent = acip_send_error(
+1658           client-&gt;transport,
+1659           result == ASCIICHAT_OK ? ERROR_RATE_LIMITED : ERROR_INTERNAL, NULL);
+1660       mutex_unlock(&amp;client-&gt;send_mutex);
+1661       if (sent != ASCIICHAT_OK)
+1662         LOG_ERRNO_IF_SET(&quot;Could not notify client about rate-limit decision&quot;);
+1663       errno_scope_end(notify_scope, ASCIICHAT_ERRNO_HANDLED);
+1664       if (result == ASCIICHAT_OK)
+1665         errno_scope_end(limit_scope, ASCIICHAT_ERRNO_HANDLED);
+1666       atomic_store_bool(&amp;client-&gt;active, false);
+1667       return;
+1668     }
+1669     ASSERT_NO_ERRNO_SINCE(limit_scope);
+1670     errno_scope_end(limit_scope, ASCIICHAT_ERRNO_HANDLED);
+1671   }
+1672
+1673   client_packet_handler_t handler = legacy_packet_handler(type);
+1674   if (!handler) {
+1675     disconnect_client_for_bad_data(client, &quot;Unknown packet type: %d (len=%zu)&quot;,
+1676                                    type, len);
+1677     return;
+1678   }
+1679   handler(client, data, len);
+1680 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_send_error()</b>, <b>client_info::active</b>,
+            <b>ASCIICHAT_ERRNO_HANDLED</b>, <b>ASCIICHAT_OK</b>,
+            <b>ASSERT_NO_ERRNO_SINCE</b>, <b
+            >check_and_record_packet_rate_limit()</b>,
+            <b>client_info::client_id</b>, <b>client_info::client_ip</b>,
+            <b>disconnect_client_for_bad_data()</b>, <b>errno_scope_begin()</b>,
+            <b>errno_scope_end()</b>, <b>ERROR_INTERNAL</b>, <b
+            >ERROR_RATE_LIMITED</b>,
+            <b>g_rate_limiter</b>, <b>log_debug</b>, <b>LOG_ERRNO_IF_SET</b>,
+            <b>PACKET_TYPE_CLIENT_CAPABILITIES</b>, <b
+            >client_info::send_mutex</b>,
+            <b>SET_ERRNO</b>, and <b>client_info::transport</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_remove_client_(">
+            <a class="permalink" href="#int_remove_client_("
+            >int remove_client (<b>server_context_t</b> * server_ctx, const char
+              * client_id)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>807</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>807                                                                        {
+808   if (!server_ctx) {
+809     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Cannot remove client %s: NULL server_ctx&quot;,
+810               client_id);
+811     return -1;
+812   }
+813
+814   server_client_removal_t removal = {0};
+815   if (server_client_begin_removal(server_ctx, client_id, &amp;removal) !=
+816       ASCIICHAT_OK) {
+817     return -1;
+818   }
+819   if (!removal.client) {
+820     return 0; // Another thread is already removing this client.
+821   }
+822
+823   if (stop_client_render_threads(removal.client) != ASCIICHAT_OK)
+824     return -1;
+825   if (!server_client_finish_removal(client_id, &amp;removal)) {
+826     return 0;
+827   }
+828
+829   broadcast_server_state_to_all_clients();
+830   return 0;
+831 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>broadcast_server_state_to_all_clients()</b>,
+            <b>server_client_removal_t::client</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>SET_ERRNO</b>, and <b>stop_client_render_threads()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> server_dispatch_packet (<b
+            >client_info_t</b> * client, <b>packet_type_t</b> type, const void *
+            data, size_t length)
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>841</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>843                                                         {
+844   if (type == PACKET_TYPE_IMAGE_FRAME &amp;&amp;
+845       !packet_raw_video_dimensions_valid(data, length))
+846     return SET_ERRNO(ERROR_NETWORK_SIZE,
+847                      &quot;Raw video exceeds 2048x1080 or is truncated&quot;);
+848   if (type == PACKET_TYPE_ACIP_SETTINGS_SYNC)
+849     return handle_runtime_settings(client, data, length);
+850   bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 ||
+851                  type == PACKET_TYPE_IMAGE_FRAME_H265;
+852   if ((!encoded &amp;&amp; type != PACKET_TYPE_IMAGE_FRAME) || !data ||
+853       !atomic_load_bool(&amp;client-&gt;supports_video_upload_target))
+854     return acip_handle_server_packet(client-&gt;transport, type, data, length,
+855                                      client, &amp;g_acip_server_callbacks);
+856
+857   // Reliable controls and visual datagrams can be delivered in either order.
+858   if (atomic_load_bool(&amp;client-&gt;video_upload_stopped))
+859     return ASCIICHAT_OK;
+860   uint32_t generation = 0;
+861   bool keyframe = false;
+862   if (encoded &amp;&amp; length &gt; 5 + sizeof(uint32_t)) {
+863     const uint8_t *bytes = data;
+864     keyframe = (bytes[0] &amp; H265_DECODER_FLAG_KEYFRAME) != 0;
+865     if (bytes[0] &amp; VIDEO_UPLOAD_GENERATION_FLAG)
+866       memcpy(&amp;generation, bytes + length - sizeof(generation),
+867              sizeof(generation));
+868   } else if (!encoded &amp;&amp; length &gt;= sizeof(image_frame_packet_t)) {
+869     const uint8_t *bytes = data;
+870     memcpy(&amp;generation, bytes + offsetof(image_frame_packet_t, timestamp),
+871            sizeof(generation));
+872   }
+873   generation = NET_TO_HOST_U32(generation);
+874   uint32_t previous = client-&gt;video_upload_generation_received;
+875   if (!generation || generation &lt; previous ||
+876       generation &lt; client-&gt;video_upload_generation_floor ||
+877       generation != atomic_load_u64(&amp;client-&gt;video_upload_generation_sent) ||
+878       (generation &gt; previous &amp;&amp; encoded &amp;&amp; !keyframe))
+879     return ASCIICHAT_OK;
+880   asciichat_error_t result = acip_handle_server_packet(
+881       client-&gt;transport, type, data, length, client, &amp;g_acip_server_callbacks);
+882   if (result == ASCIICHAT_OK &amp;&amp; generation &gt; previous) {
+883     client-&gt;video_upload_generation_received = generation;
+884     log_debug(&quot;Client %s applied video upload generation %u&quot;, client-&gt;client_id,
+885               generation);
+886   }
+887   return result;
+888 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_handle_server_packet()</b>,
+            <b>ASCIICHAT_OK</b>, <b>client_info::client_id</b>,
+            <b>ERROR_NETWORK_SIZE</b>, <b>H265_DECODER_FLAG_KEYFRAME</b>,
+            <b>handle_runtime_settings()</b>, <b>log_debug</b>, <b
+            >NET_TO_HOST_U32</b>,
+            <b>PACKET_TYPE_ACIP_SETTINGS_SYNC</b>, <b
+            >PACKET_TYPE_IMAGE_FRAME</b>,
+            <b>PACKET_TYPE_IMAGE_FRAME_H264</b>, <b
+            >PACKET_TYPE_IMAGE_FRAME_H265</b>,
+            <b>SET_ERRNO</b>, <b>client_info::supports_video_upload_target</b>,
+            <b>client_info::transport</b>, <b>VIDEO_UPLOAD_GENERATION_FLAG</b>,
+            <b>client_info::video_upload_generation_received</b>,
+            <b>client_info::video_upload_generation_sent</b>, and
+            <b>client_info::video_upload_stopped</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> server_send_audio (<b>client_info_t</b>
+            * client, const void * data, size_t length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/connections.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>165</b> of file <b>connections.c</b>.
+          </p>
+          <pre>166                                                    {
+167   mutex_lock(&amp;client-&gt;send_mutex);
+168   asciichat_error_t result = ASCIICHAT_OK;
+169   if (client-&gt;transport &amp;&amp; !atomic_load_bool(&amp;client-&gt;shutting_down) &amp;&amp;
+170       atomic_load_bool(&amp;client-&gt;event_ready))
+171     result = packet_send_via_transport(
+172         client-&gt;transport, PACKET_TYPE_AUDIO_OPUS_BATCH, data, length,
+173         fnv1a_hash_string(client-&gt;client_id));
+174   mutex_unlock(&amp;client-&gt;send_mutex);
+175   return result;
+176 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>client_info::client_id</b>,
+            <b>client_info::event_ready</b>, <b>packet_send_via_transport()</b>,
+            <b>PACKET_TYPE_AUDIO_OPUS_BATCH</b>, <b>client_info::send_mutex</b>,
+            <b>client_info::shutting_down</b>, and <b
+            >client_info::transport</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_audio_render_thread()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> server_send_state (<b>acip_transport_t</b>
+            * transport)
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>925</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>925                                                                  {
+926   server_state_packet_t state = server_state_snapshot();
+927   return acip_send_server_state(transport, &amp;state);
+928 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>acip_send_server_state()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_server_send_video_(">
+            <a class="permalink" href="#void_server_send_video_("
+            >void server_send_video (<b>client_info_t</b> * client,
+              <b>acip_frame_workspace_t</b> * workspace, const char * data,
+              size_t length,
+              <b>uint32_t</b> width, <b>uint32_t</b> height, int sources, const
+              <b>acip_render_settings_t</b> * rendering)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/connections.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>141</b> of file <b>connections.c</b>.
+          </p>
+          <pre>144                                                                 {
+145   mutex_lock(&amp;client-&gt;send_mutex);
+146   acip_transport_t *transport = client-&gt;transport;
+147   if (transport &amp;&amp; !atomic_load_bool(&amp;client-&gt;shutting_down) &amp;&amp;
+148       atomic_load_bool(&amp;client-&gt;event_ready)) {
+149     if (sources &gt; 0 &amp;&amp;
+150         atomic_load_u64(&amp;client-&gt;last_sent_grid_sources) != (uint64_t)sources) {
+151       acip_send_clear_console(transport);
+152       atomic_store_u64(&amp;client-&gt;last_sent_grid_sources, (uint64_t)sources);
+153     }
+154     if (acip_send_ascii_frame_contract(
+155             transport, workspace, data, length, width, height, rendering,
+156             (rendering-&gt;caps.capabilities &amp; (uint32_t)TERM_CAP_MATRIX_RAIN)
+157                 ? FRAME_RENDER_CONTRACT_RAIN
+158                 : 0,
+159             client-&gt;client_id) == ASCIICHAT_OK)
+160       atomic_fetch_add_u64(&amp;client-&gt;frames_sent_count, 1);
+161   }
+162   mutex_unlock(&amp;client-&gt;send_mutex);
+163 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_send_ascii_frame_contract()</b>,
+            <b>acip_send_clear_console()</b>, <b>ASCIICHAT_OK</b>,
+            <b>acip_render_settings_t::caps</b>, <b>client_info::client_id</b>,
+            <b>client_info::event_ready</b>, <b>FRAME_RENDER_CONTRACT_RAIN</b>,
+            <b>client_info::frames_sent_count</b>, <b>height</b>,
+            <b>client_info::last_sent_grid_sources</b>, <b
+            >client_info::send_mutex</b>,
+            <b>client_info::shutting_down</b>, <b>client_info::transport</b>,
+            and
+            <b>width</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_video_render_thread()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_start_transport_client_threads_(">
+            <a class="permalink" href="#int_start_transport_client_threads_("
+            >int start_transport_client_threads (<b>server_context_t</b> *
+              server_ctx, const char * client_id)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/client.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>937</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>938                                                           {
+939   if (!server_ctx) {
+940     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Server context is NULL&quot;);
+941     return -1;
+942   }
+943
+944   client_info_t *client = find_client_by_id(client_id);
+945   if (!client) {
+946     SET_ERRNO(ERROR_NOT_FOUND, &quot;Client %s not found&quot;, client_id);
+947     return -1;
+948   }
+949
+950   log_debug(&quot;Starting application workers for client %s...&quot;, client_id);
+951   return start_client_threads(server_ctx, client);
+952 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NOT_FOUND</b>,
+            <b>find_client_by_id()</b>, <b>log_debug</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>client_manager_t</b> g_client_manager</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.c</b>&gt;<b>Global client
+              manager.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Global client manager singleton - central coordination point
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This is the primary data structure for managing all connected
+            clients. It serves as the bridge between main.c's connection accept
+            loop and the per-client threading architecture.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">STRUCTURE COMPONENTS:</p>
+          <ul class="Bl-bullet">
+            <li>
+              clients[]: Array backing storage for <b>client_info_t</b> structs
+            </li>
+            <li>
+              client_hashtable: O(1) lookup table for client_id -&gt;
+              client_info_t*
+            </li>
+            <li>client_count: Current number of active clients</li>
+            <li>mutex: Legacy mutex (mostly replaced by rwlock)</li>
+            <li>
+              next_client_id: Monotonic counter for unique client identification
+            </li>
+          </ul>
+          <p class="Pp">
+            THREAD SAFETY: Protected by g_client_manager_rwlock for concurrent
+            access
+          </p>
+          <p class="Pp">
+            Definition at line <b>193</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>add_transport_client()</b>,
+            <b>any_clients_sending_video()</b>, <b>find_client_by_id()</b>,
+            <b>send_server_state_to_client()</b>, <b>server_main()</b>, and
+            <b>stats_logger_thread()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>client_manager_t</b> g_client_manager [extern]</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.h</b>&gt;<b>Global client manager
+              singleton - central coordination point</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This is the primary data structure for managing all connected
+            clients. It serves as the bridge between main.c's connection accept
+            loop and the per-client threading architecture.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">STRUCTURE COMPONENTS:</p>
+          <ul class="Bl-bullet">
+            <li>
+              clients[]: Array backing storage for <b>client_info_t</b> structs
+            </li>
+            <li>
+              client_hashtable: O(1) lookup table for client_id -&gt;
+              client_info_t*
+            </li>
+            <li>client_count: Current number of active clients</li>
+            <li>mutex: Legacy mutex (mostly replaced by rwlock)</li>
+            <li>
+              next_client_id: Monotonic counter for unique client identification
+            </li>
+          </ul>
+          <p class="Pp">
+            THREAD SAFETY: Protected by g_client_manager_rwlock for concurrent
+            access
+          </p>
+          <p class="Pp">
+            Definition at line <b>193</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="rwlock_t_g_client_manager_rwlock_=__0_">
+            <a class="permalink" href="#rwlock_t_g_client_manager_rwlock_=__0_"
+            >rwlock_t g_client_manager_rwlock = {0}</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.c</b>&gt;<b>Read-write lock
+              protecting client manager.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This lock enables high-performance concurrent access patterns:
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              Multiple threads can read client data simultaneously (stats,
+              rendering)
+            </li>
+            <li>
+              Only one thread can modify client data at a time (add/remove
+              operations)
+            </li>
+            <li>Eliminates contention between read-heavy operations</li>
+          </ul>
+          <p class="Pp">USAGE PATTERN:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Read operations: rwlock_rdlock() for client lookups, stats
+              gathering
+            </li>
+            <li>
+              Write operations: rwlock_wrlock() for <b
+              >add_transport_client()</b>,
+              <b>remove_client()</b>
+            </li>
+            <li>
+              Always acquire THIS lock before per-client mutexes (lock ordering)
+            </li>
+          </ul>
+          <p class="Pp">
+            Definition at line <b>209</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>209 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>add_transport_client()</b>,
+            <b>find_client_by_id()</b>, <b>server_main()</b>, and
+            <b>stats_logger_thread()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="rwlock_t_g_client_manager_rwlock">
+            <a class="permalink" href="#rwlock_t_g_client_manager_rwlock"
+            >rwlock_t g_client_manager_rwlock [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.h</b>&gt;<b>This lock enables
+              high-performance concurrent access patterns:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              Multiple threads can read client data simultaneously (stats,
+              rendering)
+            </li>
+            <li>
+              Only one thread can modify client data at a time (add/remove
+              operations)
+            </li>
+            <li>Eliminates contention between read-heavy operations</li>
+          </ul>
+          <p class="Pp">USAGE PATTERN:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Read operations: rwlock_rdlock() for client lookups, stats
+              gathering
+            </li>
+            <li>
+              Write operations: rwlock_wrlock() for <b
+              >add_transport_client()</b>,
+              <b>remove_client()</b>
+            </li>
+            <li>
+              Always acquire THIS lock before per-client mutexes (lock ordering)
+            </li>
+          </ul>
+          <p class="Pp">
+            Definition at line <b>209</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>209 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_g_client_manager_rwlock_initialized_=_false">
+            <a
+              class="permalink"
+              href="#bool_g_client_manager_rwlock_initialized_=_false"
+            >bool g_client_manager_rwlock_initialized = false</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.c</b>&gt;<b>Track whether
+              g_client_manager_rwlock was successfully initialized.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>212</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>broadcast_server_state_to_all_clients()</b>, and
+            <b>create_mixed_ascii_frame_for_client()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_g_client_manager_rwlock_initialized">
+            <a
+              class="permalink"
+              href="#bool_g_client_manager_rwlock_initialized"
+            >bool g_client_manager_rwlock_initialized [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/client.h</b>&gt;<b>Track whether
+              g_client_manager_rwlock was successfully initialized.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>212</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>broadcast_server_state_to_all_clients()</b>, and
+            <b>create_mixed_ascii_frame_for_client()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>network_connection_callbacks_t</b>
+            server_network_callbacks
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/connections.c</b>&gt;<b></b><b>Initial
+              value:</b><b></b>
+          </p>
+          <pre>= {
+<br/>
+    server_connection_open, server_connection_packet, server_connection_closing,
+<br/>
+    server_connection_closed}</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>137</b> of file <b>connections.c</b>.
+          </p>
+          <pre>137                                                                 {
+138     server_connection_open, server_connection_packet, server_connection_closing,
+139     server_connection_closed};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>network_connection_callbacks_t</b>
+            server_network_callbacks [extern]
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/connections.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>137</b> of file <b>connections.c</b>.
+          </p>
+          <pre>137                                                                 {
+138     server_connection_open, server_connection_packet, server_connection_closing,
+139     server_connection_closed};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -114,7 +1314,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

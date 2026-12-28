@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_stabilizer_t(3)</title>
   </head>
@@ -65,7 +37,7 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <p class="Pp">
-          #include &lt;include/ascii-chat/video/ascii/render.h&gt;
+          #include &lt;include/ascii-chat/video/ascii/stabilize.h&gt;
         </p>
         <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
@@ -97,8 +69,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>29</b> of file
-          <b>include/ascii-chat/video/ascii/render.h</b>.
+          Definition at line <b>36</b> of file <b>stabilize.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -111,42 +82,53 @@
             <b>ascii_temporal_cell_t</b>* ascii_stabilizer_t::cells
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file
-            <b>include/ascii-chat/video/ascii/render.h</b>.
+            Definition at line <b>37</b> of file <b>stabilize.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ascii_frame_emit_halfrow()</b>,
-            <b>ascii_frame_emit_row()</b>, <b>ascii_render_glyph_match()</b>,
-            <b>ascii_stabilizer_prepare()</b>, and
+            Referenced by <b>ascii_braille_render()</b>,
+            <b>ascii_glyph_render()</b>, <b
+            >ascii_legacy_frame_emit_halfrow()</b>,
+            <b>ascii_legacy_frame_emit_row()</b>, <b
+            >ascii_legacy_frame_init()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>,
+            <b>ascii_legacy_stabilizer_reset()</b>,
+            <b>ascii_render_glyph_match_mode()</b>, <b
+            >ascii_stabilizer_frame_row()</b>,
+            <b>ascii_stabilizer_halfrow()</b>, <b
+            >ascii_stabilizer_prepare()</b>, and
             <b>ascii_stabilizer_reset()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> ascii_stabilizer_t::configuration</h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file
-            <b>include/ascii-chat/video/ascii/render.h</b>.
+            Definition at line <b>39</b> of file <b>stabilize.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>ascii_stabilizer_prepare()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ascii_legacy_stabilizer_prepare()</b>, and
+            <b>ascii_stabilizer_prepare()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> ascii_stabilizer_t::elapsed_ns</h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file
-            <b>include/ascii-chat/video/ascii/render.h</b>.
+            Definition at line <b>40</b> of file <b>stabilize.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ascii_convert_with_buffers_stabilized()</b>,
-            <b>ascii_frame_emit_halfrow()</b>, <b>ascii_frame_emit_row()</b>,
-            <b>ascii_render_glyph_match()</b>, and
+            <b>ascii_legacy_frame_emit_halfrow()</b>,
+            <b>ascii_legacy_frame_emit_row()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>,
+            <b>ascii_render_glyph_match_mode()</b>, <b
+            >ascii_stabilizer_frame_row()</b>,
+            <b>ascii_stabilizer_halfrow()</b>, and
             <b>ascii_stabilizer_prepare()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> ascii_stabilizer_t::fixed_step_ns</h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file
-            <b>include/ascii-chat/video/ascii/render.h</b>.
+            Definition at line <b>42</b> of file <b>stabilize.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ascii_convert_with_buffers_stabilized()</b>.
@@ -158,21 +140,24 @@
             >size_t ascii_stabilizer_t::height</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file
-            <b>include/ascii-chat/video/ascii/render.h</b>.
+            Definition at line <b>38</b> of file <b>stabilize.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>ascii_stabilizer_prepare()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ascii_legacy_frame_init()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>, and
+            <b>ascii_stabilizer_prepare()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> ascii_stabilizer_t::last_timestamp_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file
-            <b>include/ascii-chat/video/ascii/render.h</b>.
+            Definition at line <b>41</b> of file <b>stabilize.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ascii_convert_with_buffers_stabilized()</b>, and
+            Referenced by <b>ascii_convert_with_buffers_stabilized()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>, and
             <b>ascii_stabilizer_prepare()</b>.
           </p>
         </section>
@@ -182,10 +167,13 @@
             >size_t ascii_stabilizer_t::width</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file
-            <b>include/ascii-chat/video/ascii/render.h</b>.
+            Definition at line <b>38</b> of file <b>stabilize.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>ascii_stabilizer_prepare()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ascii_legacy_frame_init()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>, and
+            <b>ascii_stabilizer_prepare()</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -198,7 +186,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

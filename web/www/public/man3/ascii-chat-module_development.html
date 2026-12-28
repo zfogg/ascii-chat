@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>module_development(3)</title>
   </head>
@@ -76,32 +48,38 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>Build System</b>
+            Build System
             <br />
-            &#x1F528; Compile human-readable code into machine-executable code
-            <b>Debugging</b>
+            Configure, build, test, package, and document ascii-chat. Debugging
             <br />
             &#x1F41B; Tools to help you figure out what's going on with the code
-            <b>Defer Statements</b>
-            <br />
-            &#x1F504; Go/Zig-style defer statements for automatic cleanup in C
-            <b>Dependencies</b>
-            <br />
-            &#x26D3;&#xFE0F; External projects we rely on <b>Errors</b>
+            Errors
             <br />
             &#x274C; When things go wrong and ending the program unsuccessfully
-            <b>Lock Debugging and Deadlock Detection</b>
+            Lock Debugging and Deadlock Detection
             <br />
             &#x1F512; Lock debugging infrastructure with backtrace capture and
-            interactive monitoring <b>Panic Instrumentation</b>
+            interactive monitoring MCP Rendering Server
+            <br />
+            MCP requests, tool dispatch, render jobs, and downloads. Panic
+            Instrumentation
             <br />
             &#x1F6A8; Per-statement logging for crash debugging in C programs
-            <b>Query Tool</b>
+            Query Tool
             <br />
-            HTTP-based runtime variable inspection using external LLDB.
-            <b>Tests</b>
+            HTTP-based runtime variable inspection using external LLDB. Recast
+            Transformations
             <br />
-            &#x1F9EA; Unit, integration, and performance tests
+            Block-scoped cleanup, C closures, and the Recast build pipeline.
+            OpenTelemetry
+            <br />
+            Tracing, metrics, logging, and OpenTelemetry integration. Test
+            Support
+            <br />
+            Public test fixtures, generated patterns, and support interfaces.
+            Browser WASM Bindings
+            <br />
+            Embind interfaces and browser runtime adapters.
             <br />
           </p>
         </section>
@@ -112,13 +90,2393 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          &#x1F527; Build system, testing infrastructure, and debugging
-          utilities
-        </p>
-        <p class="Pp">
           Build configuration, test framework, debugging tools, and lock
-          debugging.
+          debugging. Browser settings and crypto modals
         </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Browser_settings_and_crypto_modals">
+          <a class="permalink" href="#Browser_settings_and_crypto_modals"
+          >Browser settings and crypto modals</a>
+        </h1>
+        <p class="Pp">
+          The ascii-chat npm package provides controlled React dialogs for
+          renderer settings and cryptographic connection settings. Import
+          AsciiChatSettingsModal and AsciiChatCryptoModal from ascii-chat/react,
+          and include ascii-chat/modals.css in the host application. The
+          settings dialog supports the default green theme and light and dark
+          yellow-accent themes. The host owns the open state and closes each
+          dialog with onClose. AsciiChatProvider and useAsciiChatContext share
+          native options, crypto settings, connection fields, and device
+          preferences between React consumers. The provider keeps these values
+          in memory; hosts control persistence.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Settings use the native option names and numeric enums in
+          AsciiChatOptions. The settings callback receives the proposed full
+          options and an edited patch. Apply the patch to the renderer and store
+          its accepted options snapshot to reflect native validation and
+          normalization. Crypto settings are passed in and returned through the
+          save callback; URL and draft persistence are opt-in.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          See <b>Browser WASM bindings</b> for the WASM bindings and the package
+          README for complete React examples.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss">Continuous integration</h2>
+          <p class="Pp">
+            Migrated from docs/ci.md into the rendered Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Continuous integration</h1>
+        <p class="Pp">
+          Pull requests and pushes run Linux native validation automatically.
+          Build, Test Suite, Code Analysis, Security and Markdown Linting cancel
+          superseded runs for the same workflow and PR or branch. Closing a PR
+          cancels its remaining validation runs; deployment and publication
+          workflows are excluded from that cleanup. Container publication
+          finishes its active run while keeping only the latest pending run.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Native compilation waits for workflow validation, patch whitespace and
+          changed dprint checks on changed source and documentation files.
+          Browser tests wait for web type/lint and unit checks. Web and
+          container workflows use input-specific path filters; shared native
+          headers, dependencies and build configuration still trigger native
+          checks.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The <b>Format code on master</b> workflow installs the repository's
+          pinned dprint release on each run and formats the files covered by the
+          root dprint.json. It commits formatting changes to master with [skip
+          ci]. If another push advances master, it reruns the formatter on the
+          new tip before retrying. A manual run on another branch verifies
+          formatting without pushing a commit.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The <b>Update README signing keys</b> workflow extracts the OpenPGP
+          key ID and macOS installer certificate fingerprint prefix from the
+          public files in deploy/crypto when either file changes on master. It
+          commits changes to the signing section of the README. The release
+          workflow uses the same key-fingerprint action and lists the full
+          fingerprints alongside the short identifiers.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Full_platform_validation">
+            <a class="permalink" href="#Full_platform_validation"
+            >Full platform validation</a>
+          </h2>
+          <p class="Pp">
+            In GitHub Actions, select <b>Build</b> or <b>Test Suite</b>, choose
+            <b>Run workflow</b>, select the branch to test and enable <b>Run the
+              full native platform matrix</b>. The default is off. These
+            workflows can also be dispatched with the CLI:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>gh workflow run build.yml --ref YOUR_BRANCH -f full_matrix=true
+gh workflow run test.yml --ref YOUR_BRANCH -f full_matrix=true</pre>
+          <p class="Pp">
+            Build includes all six existing Linux/macOS/Windows architecture
+            combinations when requested. Test Suite restores its existing macOS
+            and Windows jobs where supported. Automatic Test Suite runs keep
+            Linux Debug/Release, integration, performance, memory and functional
+            checks. The benchmark job uses an uninstrumented Release build.
+            Complete cross-platform coverage uses the eight unit and integration
+            reports from the full Test Suite matrix.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The macOS CLI release audit allows Apple system libraries and
+            rejects Homebrew dylibs. Each macOS and Windows job also checks the
+            executable extracted from its runtime archive on the matching
+            runner. The development SDK declares its link requirements through
+            CMake and pkg-config.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Release and website deployment workflows retain their separate
+            publication policies. Manual full validation is a user decision;
+            agents do not need a new instruction or special PR label.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">CMake workflows</h2>
+          <p class="Pp">
+            Migrated from docs/cmake-workflows.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">CMake workflows</h1>
+        <p class="Pp">
+          Use Clang and Ninja on every platform. default keeps the usual build/
+          directory, and release keeps build_release/ for existing packaging
+          scripts. Other build variants get distinct directories under
+          build/&lt;preset&gt;/, except presets with explicit CI or tooling
+          paths. The directory convention is the same on Windows, Linux and
+          macOS.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>cmake --workflow --preset check-default
+cmake --workflow --preset check-shared
+cmake --workflow --preset check-static</pre>
+        <p class="Pp">
+          These workflows configure, build the executable and run its --version
+          smoke test. shared explicitly selects system libc and shared
+          dependencies. static uses the release platform policy, including musl
+          on supported Linux hosts. Static and shared library targets remain
+          available independently of the executable's dependency policy.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          On Catch2-supported systems, cmake --workflow --preset tests builds
+          the test target and runs the complete suite. The unit, integration and
+          performance test presets use the tests-enabled configuration. Catch2
+          runs natively on Windows. With AddressSanitizer enabled, the Windows
+          build stages the release-CRT WebRTC DLLs beside the library and test
+          executables. The same staging rule runs for test-only builds and
+          refreshes DLLs left by an earlier build. On Intel macOS, run Catch2
+          tests through Docker as described in AGENTS.md.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Dependency source downloads can be shared. New configurations keep
+          legacy dependency build/install outputs inside their own binary
+          directories. Explicit cache-directory overrides remain supported. Once
+          configured, a build tree rejects changes to compiler, target ABI, CRT
+          or static/shared dependency policy; select another preset or use cmake
+          --fresh to change those settings.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The completions target regenerates the Bash, Fish, Zsh and PowerShell
+          scripts under the build directory. CMake sets
+          ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y for each generator invocation so
+          existing generated scripts can be overwritten during unattended
+          builds.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Define packet IDs and handler routes together in
+          <b>include/ascii-chat/network/packet/types.h</b><b>. The native build
+            uses
+          </b>lib/network/packet/gen_dispatch.config.json<b>
+            to generate the legacy server lookup from that registry. CMake
+            regenerates it when the registry or config changes. clangd can use
+            the checked-in
+          </b><b>include/ascii-chat/network/packet/server_dispatch.h</b><b>
+            before generation. Compilation and the Development package use the
+            generated header from the build directory. With clangd, use the
+            compile_commands.json generated for the checkout you have open. Run
+          </b>asciichat-dispatch-table --<b>Config Module</b> FILE<b>
+            to inspect the generated C. The build tool uses C++ and bundled
+            yyjson and requires no Python environment.</b>
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Developer_scripts">
+            <a class="permalink" href="#Developer_scripts">Developer scripts</a>
+          </h2>
+          <p class="Pp">
+            Run scripts/watch.sh --help for rebuild-and-restart commands for
+            server, client, mirror, and discovery. Put mode arguments after --.
+            Use scripts/watch-docs.sh --help for the Doxygen watcher.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Run uv run --frozen python scripts/session-smoke.py --help to
+            exercise TCP, WebSocket, or secure WebSocket with the native binary.
+            Each run starts a private loopback server and prints the locations
+            of its logs. scripts/profile-ws.py reads callback timing from named
+            server logs. scripts/backtrace.py can attach to an explicit PID,
+            launch a command under LLDB, or start a loopback or browser
+            debugging session.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The maintained discovery and frame-rate tests can be run directly:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen pytest tests/python/tests/integration/discovery/test_discovery_webrtc.py --discovery-debug-ice --ascii-chat-binary /path/to/ascii-chat
+uv run --frozen pytest tests/python/tests/performance/fps --ascii-chat-binary /path/to/ascii-chat</pre>
+          <p class="Pp">
+            Hardware, terminal, and two-host probes live in tests/manual/. Run a
+            probe's --help for its binary path, SSH host, or device
+            requirements. For new commands, use lowercase hyphenated filenames,
+            give CLI commands side-effect-free help, and resolve default
+            checkout paths from the script's location. Shared Bash functions
+            live in scripts/lib/common.sh. Sourceable Zsh and PowerShell aliases
+            stay in scripts/developer-helpers.*.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Musl_toolchain">
+            <a class="permalink" href="#Musl_toolchain">Musl toolchain</a>
+          </h2>
+          <p class="Pp">
+            USE_MUSL=ON selects cmake/toolchains/Musl.cmake before project(). It
+            selects Clang's target triple, musl headers and CRT startup files
+            and keeps host package searches out of the target build. Programs
+            such as Perl and Make still run on the host. ASCIICHAT_MUSL_SYSROOT
+            can select a complete target SDK; otherwise the toolchain discovers
+            the distribution's packaged musl paths.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The platform module stages the matching Alpine C++ runtime and
+            non-CMake libraries. Source dependencies use the same
+            compiler/header settings through MuslFlags.cmake. Project C++
+            sources use those runtime headers as well. Use a fresh configuration
+            when adopting the toolchain in a pre-existing musl build tree. A
+            separate shared/glibc preset produces libraries for glibc hosts.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Installed_SDK">
+            <a class="permalink" href="#Installed_SDK">Installed SDK</a>
+          </h2>
+          <p class="Pp">
+            Build static-lib and/or shared-lib, then install the Development
+            component. Use find_package(ascii-chat CONFIG REQUIRED). The package
+            version tracks the library ABI (lib/v*), independently of the
+            executable's version. For the current 0.x ABI, version compatibility
+            is restricted to the same minor.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Use COMPONENTS shared or COMPONENTS static to require a particular
+            variant. Link the corresponding ascii-chat::shared or
+            ascii-chat::static target. A shared-only consumer does not resolve
+            static link requirements. Archives built with IPO propagate Clang
+            ThinLTO linker options (including LLD on Linux). Static consumers
+            need pkg-config and the required development packages; missing
+            dependencies fail during configuration. Config files and selected
+            source-built support libraries relocate with the installed prefix.
+            The static macOS SDK includes its source-built dependencies and the
+            ICU archives used for the build. Use pkg-config --cflags --libs
+            libasciichat-static for the archive and its remaining system link
+            requirements on macOS. Include SDK headers as &lt;ascii-chat/...&gt;
+            from the installed include root. The discovery database and
+            telemetry integration are implementation details kept in the source
+            tree. The installed-SDK smoke project compiles the logging and
+            common headers as part of a consumer build.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Windows consumers can match the SDK's CRT with the target property
+            MSVC_RUNTIME_LIBRARY=${asciichat_MSVC_RUNTIME_LIBRARY}. The
+            installed-SDK smoke project demonstrates this without changing the
+            consumer's global flags.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Formatting">
+            <a class="permalink" href="#Formatting">Formatting</a>
+          </h2>
+          <p class="Pp">
+            Run dprint fmt from the repository root to format source, web,
+            configuration, and documentation files covered by dprint.json. Use
+            dprint check to verify formatting or dprint fmt web/web/ to focus on
+            the browser client. The optional pre-commit hook formats the staged
+            versions of files in a temporary checkout, so you can commit
+            partially staged files while keeping unstaged edits. The Make and
+            CMake format and format-check targets run the same commands. The
+            configuration skips dependency and build directories, generated
+            manuals and WASM files, test reports, and benchmark artifacts.
+            Install dprint with bash scripts/install-deps.sh --package dprint on
+            Unix and WSL or pwsh -File scripts/install-deps.ps1 -Package dprint
+            on Windows. Add the printed bin directory to your PATH if the
+            installer reports that it is missing. Authored code atlas files
+            under web/openai-sites/code-atlas/dist/ remain eligible for
+            formatting. Malva formats CSS embedded in markup. Git checks out .sh
+            files with LF line endings on every platform.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Shared_option_catalog">
+          <a class="permalink" href="#Shared_option_catalog"
+          >Shared option catalog</a>
+        </h1>
+        <p class="Pp">
+          The TOML files in .raplace/ define the option catalog shared by the
+          CLI, WASM and browser. Edit palette.toml for palettes, help.toml for
+          CLI help and browser tooltips, or terminal.toml, audio.toml and
+          command.toml for the corresponding enum values. Common spellings live
+          in constant.toml. Add files under .raplace/ as the catalog grows.
+          Raplace reads config.toml first when present and sorts the remaining
+          TOML filenames by a keyed hash. The Raplace configuration file
+          reference describes the available keys and merge rules.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          CMake builds the host Raplace tool from deps/raplace with Cargo and
+          renders the catalog during configure and build. Raplace's CMake module
+          reads the output paths and snapshot groups from .raplace/cmake.json.
+          Native and WASM builds keep separate archives and indexes under their
+          build directories. Select a prebuilt host tool with
+          -DASCIICHAT_RAPLACE_EXECUTABLE=/path/to/raplace.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Native builds require Rust and Cargo 1.89 or newer unless a prebuilt
+          host Raplace executable is supplied. The Makefile renders the CMake
+          inputs before configure. Direct CMake configure performs the same
+          bootstrap. The build writes compiled inputs and the Doxygen ACDS topic
+          to the build directory. Changes to option data only recompile affected
+          consumers.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Run make templates after editing catalog data to refresh the
+          checked-in TypeScript, HTML, Rust, and Python snapshots. From a
+          website package, vp run template updates the web snapshots without an
+          SDK or WASM build. CI compares each snapshot to a fresh render.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The ports, discovery host, and key URLs live in service.toml. The
+          discovery site imports the public SSH key from
+          deploy/crypto/discovery-ssh-ed25519.pub. Deployments can still supply
+          an explicit SSH key. Core trust and GPG key handling continue through
+          the existing key-loading paths.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Dependencies">
+            <a class="permalink" href="#Dependencies">Dependencies</a>
+          </h2>
+          <p class="Pp">
+            CMake can use installed packages or the repository's source
+            dependency cache. The build selects only the features enabled for
+            the target platform; a docs build does not configure the native
+            dependency graph.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Runtime_libraries">
+          <a class="permalink" href="#Runtime_libraries">Runtime libraries</a>
+        </h1>
+        <p class="Pp">
+          The main application uses FFmpeg for media input/decoding/encoding,
+          PortAudio for native audio, libwebsockets for WebSocket transport,
+          ngtcp2/nghttp3 and TLS support for QUIC/WebTransport where enabled,
+          SQLite for discovery state, and platform libraries for terminal,
+          threading, and device access. System FFmpeg builds require libavcodec
+          59.63.100 or later so the decoder can retain ACIP frame dimensions
+          through picture reordering.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Native OpenPGP support embeds RNP along with its bundled json-c and
+          sexpp libraries. RNP uses the same OpenSSL provider as the network
+          transports (via <b>openpgp_ffi_destroy()</b><b>
+            so OpenSSL's default provider remains loaded).
+          </b>libassuan<b> and </b>libgpg-error<b>
+            handle Assuan IPC with
+          </b>gpg-agent<b>, while </b>rnp-sexpp<b>
+            parses
+          </b>PKSIGN<b> S-expression responses. </b>libssh<b>
+            parses and decrypts OpenSSH Ed25519 keys (with
+          </b>libsodium-bcrypt-pbkdf<b>
+            and BearSSL handling AEAD-encrypted OpenSSH containers), libsodium
+            handles raw Ed25519 authentication, and SQLite reads GnuPG keyboxd
+            databases. Both
+          </b>gpg-agent<b> and </b>ssh-agent<b>
+            are optional and are launched on demand only when private-key agent
+            operations are needed.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Other project dependencies include BearSSL, zstd compression, utf8proc
+          text handling, and the SIMD/rendering support selected by the platform
+          build.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Build_sources">
+          <a class="permalink" href="#Build_sources">Build sources</a>
+        </h1>
+        <p class="Pp">
+          ASCIICHAT_BUILD_DEPS_FROM_SOURCE controls source-built dependency
+          selection when packages are unavailable or a reproducible cache is
+          desired. Submodules must be initialized for native builds that use
+          vendored dependencies. The docs-only CMake project needs only Doxygen
+          and the documentation theme.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Source and build trees use .deps-cache/&lt;BuildType&gt;/{src,<b>Build
+            System</b>}/&lt;<b>Platform Integration</b>&gt;<b>. The platform
+            name includes the target architecture and compiler; sanitizer and
+            musl builds have separate names. For example, a Linux musl Clang
+            build with sanitizers uses
+          </b>Linux-sanitizers-amd64-musl-clang<b>. Docker inserts
+          </b>docker/&lt;distribution&gt;<b>
+            before the build type; Ubuntu, Arch, Fedora and Debian are detected
+            from the container's distribution ID. WSL similarly uses
+          </b>wsl/Ubuntu<b> or </b>wsl/Arch<b>. The Compose services bind the
+            host's
+          </b>.deps-cache/docker<b> to </b>/app/.deps-cache/docker<b>.
+          </b>DEPENDENCY_CACHE_ROOT<b>, </b>DEPENDENCY_CACHE_DIR<b>,
+          </b>DEPENDENCY_CACHE_SRC_DIR<b> and </b>DEPENDENCY_CACHE_BUILD_DIR<b>
+            can override the corresponding locations. Shared tools and vcpkg
+            installations remain under the selected root. Existing generated
+            build trees must be reconfigured before removing their old cache
+            directories; CMake and Ninja files contain absolute paths.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Platform_differences">
+          <a class="permalink" href="#Platform_differences"
+          >Platform differences</a>
+        </h1>
+        <p class="Pp">
+          Windows uses the repository's Clang/Ninja path and native
+          console/audio backends. Linux and macOS use their platform
+          terminal/device layers. iOS builds use the reduced static library path
+          and omit desktop-only subsystems; see <b>CMake Build System</b> for
+          the current Apple workflow. Linux builds use libsystemd for keepawake,
+          except for musl builds. scripts/install-deps.sh installs
+          libsystemd-dev on apt-based systems, systemd-devel on yum-based
+          systems, or systemd-libs on Arch Linux. To verify a manual
+          installation, run pkg-config --modversion libsystemd.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Dependency_installers">
+          <a class="permalink" href="#Dependency_installers"
+          >Dependency installers</a>
+        </h1>
+        <p class="Pp">
+          Both installers select the complete dependency set by default. To
+          install only named packages, repeat --package NAME on POSIX or
+          -Package NAME on Windows. For example, use scripts/install-deps.sh
+          --package dprint or scripts/install-deps.ps1 -Package dprint for the
+          formatter alone. --list-packages and -ListPackages list the supported
+          names. Invalid names and missing values are rejected before installing
+          anything.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          On APT-based systems, the LLVM installer uses the configured package
+          repositories. When installing LLVM it registers discovered executables
+          in the versioned LLVM directory with update-alternatives. It preserves
+          manual selections, pre-existing alternatives, and unrelated files or
+          links. Pass --update-alternatives-llvm=false to skip registration
+          entirely. Use the printed versioned compiler paths to select LLVM
+          explicitly.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Troubleshooting">
+          <a class="permalink" href="#Troubleshooting">Troubleshooting</a>
+        </h1>
+        <p class="Pp">
+          Inspect the CMake configure summary before changing flags. Clear only
+          the affected dependency cache after a failed source build, and never
+          mix a stale submodule directory with a different checkout. For
+          documentation, configure cmake -S docs instead of running the full
+          native configure.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_build
+          <p class="Pp"></p>
+          <p class="Pp">topic_testing</p>
+        </div>
+        <section class="Ss">
+          <h2 class="Ss">Dependency builds</h2>
+          <p class="Pp">
+            Migrated from docs/dependency-builds.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Dependency builds</h1>
+        <p class="Pp">
+          Native builds normally use installed packages where supported.
+          Configure with -DASCIICHAT_BUILD_DEPS_FROM_SOURCE=ON to exercise the
+          source implementations of the converted dependencies. This still
+          requires the platform SDK and packages for dependencies that do not
+          have an upstream CMake build, including OpenSSL.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The source implementations use upstream CMake targets for PCRE2, Opus,
+          zstd, zlib, PortAudio, FreeType, Expat, Abseil, miniupnpc,
+          libdatachannel and its networking dependencies, libwebsockets, WebRTC
+          AEC3, x265, mimalloc, and utf8proc. mdns uses its upstream interface
+          target. FFTW, libuv and yyjson already use upstream CMake builds.
+          libvterm has a small local target because upstream supplies a
+          Makefile; its generated encoding tables are tracked build outputs.
+          Native OpenPGP builds link pinned RNP with the OpenSSL provider
+          selected by CMake. RNP and its bundled json-c and sexpp libraries
+          follow BUILD_SHARED_LIBS and BUILD_STATIC_LIBS. With both enabled, the
+          application links the shared libraries and the corresponding static
+          archives are built as well. The dependency installers do not provision
+          a GnuPG executable for these builds.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          FetchContent downloads pinned sources during configuration. The
+          upstream targets compile when cmake --<b>Build System</b><b>
+            runs, so Ninja handles their ordering, incremental rebuilds,
+            compiler settings, include paths and transitive links. Upstream
+            options are scoped to each dependency. Sources can be cached between
+            configurations, while each build directory keeps its own generated
+            files and objects.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Debug and Dev builds default to shared native dependencies;
+          Release-style builds default to static dependencies.
+          BUILD_SHARED_LIBS=ON explicitly selects shared dependencies and
+          BUILD_SHARED_LIBS=OFF explicitly selects static dependencies. WASM,
+          iOS and musl retain their static dependency policy. AEC3's upstream
+          components remain static and can be linked into either the shared
+          ascii-chat library or an executable. CMake records the circular
+          dependency between its factory and implementation, so consumers do not
+          need whole-archive flags or hand-written archive lists.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          FFmpeg and Fontconfig consume installed codec/font dependencies
+          through pkg-config. Small staging targets install x265, FreeType and
+          Expat into the build tree before those external builds run. This keeps
+          their configure scripts out of the top-level configure step without
+          replacing their supported upstream build systems. libsodium, OpenSSL,
+          ALSA, x264, BearSSL and libexecinfo likewise retain their upstream
+          build systems where source builds are required.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          On Windows, native builds use Clang, Ninja and the Visual Studio SDK
+          environment. CMake selects the MSVC-compatible C runtime for both
+          application code and third-party DLLs. No SHELL environment override
+          is required. WASM's remaining Autotools dependency, libsodium, uses
+          Bash and Make from one MSYS2 installation; ASCIICHAT_MSYS2_ROOT can
+          identify it when automatic discovery is insufficient. Windows shared
+          builds select Abseil's upstream single DLL option, including when
+          Clang uses its GNU-style command line with the MSVC ABI.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Testing_source_targets">
+            <a class="permalink" href="#Testing_source_targets"
+            >Testing source targets</a>
+          </h2>
+          <p class="Pp">
+            The dependency smoke executable exercises compression round trips,
+            an Opus encoder, PCRE2 compilation, FreeType, PortAudio metadata,
+            UPnP, XML parsing, terminal allocation, Unicode widths, TLS/WebRTC
+            library initialization, an AEC3 factory and mimalloc allocation. It
+            does not open cameras, audio devices or network connections.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake -S tests/cmake/dependencies -B build/dependency-static -G Ninja \
+<br/>
+  -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+<br/>
+  -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+cmake --build build/dependency-static
+ctest --test-dir build/dependency-static --output-on-failure
+cmake -S tests/cmake/dependencies -B build/dependency-shared -G Ninja \
+<br/>
+  -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+<br/>
+  -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+cmake --build build/dependency-shared
+ctest --test-dir build/dependency-shared --output-on-failure</pre>
+          <p class="Pp">
+            Set OPENSSL_ROOT_DIR when OpenSSL is outside the normal search
+            paths. Windows must also be able to load its OpenSSL DLLs when
+            running the smoke executable. The WASM build has a separate
+            wasm-dependencies target and CTest entry.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">MCP rendering server</h2>
+          <p class="Pp">
+            Migrated from docs/mcp.md into the rendered Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">MCP rendering server</h1>
+        <p class="Pp">
+          ascii-chat mcp-server exposes four rendering tools over
+          newline-delimited JSON-RPC on stdio. Requests remain JSON-RPC, while
+          responses are serialized as UTF-8 TOON. It runs through the ordinary
+          application initialization, options, logging, error-stack and
+          diagnostic workers. Both transports automatically skip startup update
+          checks. Protocol stdout is reserved before initialization; incidental
+          terminal diagnostics go to stderr.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          ascii-chat mcp-server --transport http serves all five tools at /mcp
+          using MCP Streamable HTTP and libwebsockets. The default listener is
+          127.0.0.1:27228, following the native TCP and WebSocket defaults
+          (27224&#x2013;27227). Override it with --port, ASCII_CHAT_PORT,
+          --address, --address6, or the existing zero-to-two positional
+          IPv4/IPv6 bind addresses. For service installation on Linux, see <b
+          >MCP HTTP server</b>. Examples:
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>ascii-chat mcp-server --transport http --port 28028 --address 127.0.0.1
+ascii-chat mcp-server --transport http 0.0.0.0 ::1 --port 27228
+ascii-chat --log-level debug --grep 'MCP|render' mcp-server --transport http --status-screen</pre>
+        <p class="Pp">
+          The shared --tls-cert, --tls-key, and --tls-key-password options
+          configure HTTPS for this HTTP listener too. --port-forwarding maps the
+          HTTP port with the existing UPnP implementation. Concurrent render
+          jobs default to the number of CPUs available to the process;
+          --max-clients can set a lower limit. HTTP status uses the shared
+          terminal controller and log viewer, including error popups and debug
+          controls. Debug builds retain --sync-state, --backtrace, and memory
+          diagnostics. Stdio does not consume terminal keys: stdin is the
+          protocol stream.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          For mcp.ascii-chat.com, terminate HTTPS and enforce
+          rate/body/concurrency limits at a reverse proxy. The configured
+          browser Origin defaults to https://mcp.ascii-chat.com; change it with
+          --http-origin. Requests without Origin are accepted for native MCP
+          clients. POST to /mcp handles JSON-RPC requests and notifications,
+          while GET/DELETE on /mcp return 405. HTTP responses use Content-Type:
+          text/toon; charset=utf-8; clients send JSON requests and Accept
+          including text/toon and text/event-stream. In restricted HTTP mode,
+          GET /downloads/&lt;name&gt; serves temporary exports. It supports MCP
+          versions 2025-03-26, 2025-06-18, and 2025-11-25.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Tools">
+            <a class="permalink" href="#Tools">Tools</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              render_file: exactly one of path or data_base64, optional
+              mime_type. A source may be omitted when options select synthetic
+              test video/audio.
+            </li>
+            <li>
+              render_url: url for media supported by the CLI FFmpeg/yt-dlp
+              resolver.
+            </li>
+            <li>
+              device_list: no arguments. Returns video_devices and audio_devices
+              (microphones), each with index, name, and is_default, plus
+              default_video_device and default_audio_device (null when absent).
+              Webcam default is index 0; microphone default comes from the OS.
+              Enumeration failures appear in errors, preserving devices
+              discovered in the other category. Hidden with --server.
+            </li>
+            <li>
+              render_webcam: optional video_device (default 0), audio_device (-1
+              or omitted uses the system microphone), and volume (microphone
+              gain, 0 to 1). Timed saved exports capture microphone audio unless
+              options.audio is false. options.test-pattern uses synthetic video
+              instead.
+            </li>
+            <li>
+              render_visualization: visualization is waveform or fft; optional
+              <b>audio</b><b> selects </b>{ &quot;type&quot;: &quot;test&quot;
+              }<b>
+                (default),
+              </b>{ &quot;type&quot;: &quot;file&quot;, &quot;path&quot;:
+              &quot;...&quot; }<b>, </b>{ &quot;type&quot;: &quot;file&quot;,
+              &quot;data_base64&quot;: &quot;...&quot;, &quot;mime_type&quot;:
+              &quot;audio/wav&quot; }<b>, </b>{ &quot;type&quot;:
+              &quot;url&quot;, &quot;url&quot;: &quot;...&quot; }<b>, or local
+              </b>{ &quot;type&quot;: &quot;microphone&quot; }<b>
+                with top-level
+              </b>audio_device: 0<b>
+                and optional
+              </b>volume<b> (0-1). Supplying </b>audio_device<b>
+                or
+              </b>volume<b>
+                without an audio source selects microphone input. Both fields
+                are unavailable with
+              </b>--server<b>.</b>
+            </li>
+          </ul>
+          <p class="Pp">
+            Rendering tools accept <b>Options Module</b><b>, </b>timeout_ms<b>
+              (1000&#x2013;900000, default 900000), and a local-only optional
+            </b>output_path<b>. Restricted HTTP mode accepts </b>output_format<b
+            >
+              instead and automatically produces a temporary download.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>{
+<br/>
+  &quot;name&quot;: &quot;render_file&quot;,
+<br/>
+  &quot;arguments&quot;: {
+<br/>
+    &quot;path&quot;: &quot;/home/me/image.png&quot;,
+<br/>
+    &quot;options&quot;: {
+<br/>
+      &quot;width&quot;: 100,
+<br/>
+      &quot;height&quot;: 40,
+<br/>
+      &quot;color-mode&quot;: &quot;none&quot;,
+<br/>
+      &quot;snapshot&quot;: true,
+<br/>
+      &quot;snapshot-delay&quot;: 0
+<br/>
+    }
+<br/>
+  }
+}</pre>
+          <p class="Pp">
+            For uploaded media, the client can pass an HTTP(S) media URL to
+            render_url or read and base64-encode the bytes for render_file; an
+            attachment in a conversation is not automatically accessible to an
+            MCP server. Decoded uploads default to 1 GiB. The request-body limit
+            includes base64 expansion and JSON framing. Set --http-upload-limit
+            to override the decoded limit.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Rendered output files default to a maximum of 1 GB. Set
+            --http-renderer-max-output to change the file limit. With
+            output=base64, the result includes data_base64 and mime_type in
+            structuredContent. The base64 payload is limited to 500,000 encoded
+            bytes. Larger artifacts can be returned as a local file or hosted
+            download link. Plain ASCII tool output defaults to an 8 MiB limit.
+            Each render defaults to at most 36,000 frames. Use
+            --http-renderer-max-frames to override that limit.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The shared option schema is generated from the CLI registry through
+            an explicit exposure table in <b>src/mcp-server/request.c</b><b>
+              and the shared
+            </b>src/common/options/json.c<b>
+              adapter. It covers palette/characters, color/filter/render mode,
+              dimensions, transforms, effects, FPS, snapshot/delay, seek/loop,
+              test pattern/audio, audio processing, and render styling. Local
+              mode additionally exposes custom render fonts and yt-dlp options.
+              Unsupported/unknown arguments are rejected, including arguments
+              hidden from the hosted schema.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Defaults are 100&#x00D7;40, monochrome, snapshot enabled with delay
+            zero, splash and speaker playback disabled. snapshot-delay measures
+            capture duration after the first rendered frame, matching CLI
+            semantics; it is not time from receipt of the tool call. Use seek to
+            choose a media timestamp. Snapshot false is bounded by timeout and
+            suitable for finite media; unbounded capture must finish via
+            snapshot or returns a timeout error.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Saved_images_and_videos">
+            <a class="permalink" href="#Saved_images_and_videos"
+            >Saved images and videos</a>
+          </h2>
+          <p class="Pp">
+            Video output automatically chooses a font size to keep large
+            recordings near 1280 pixels per side. Set options.render-font-size
+            (for example, 28) to choose an explicit size; <b>width</b><b>
+              and
+            </b><b>height</b><b>
+              set the character grid. Images retain the 12-point default. Use
+            </b>color-mode<b>
+              for rendered colors, rather than the CLI diagnostic
+            </b>color<b> option.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Set local output_path to an image/video filename. The existing
+            render-file pipeline renders the ASCII grid into the encoded
+            artifact, with format selected by extension. Parent directories must
+            exist. The server stages the encoded artifact in a private directory
+            beside the destination, then publishes with an atomic non-replacing
+            hard link. Existing regular files, symlinks, and destinations won by
+            concurrent writers are preserved. Filesystems without hard-link
+            support return an error instead of falling back to an overwriting
+            rename. Cancellation/failure removes staged artifacts; successful
+            results contain absolute paths in structuredContent.saved_files.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>{
+<br/>
+  &quot;name&quot;: &quot;render_visualization&quot;,
+<br/>
+  &quot;arguments&quot;: {
+<br/>
+    &quot;visualization&quot;: &quot;fft&quot;,
+<br/>
+    &quot;audio&quot;: { &quot;type&quot;: &quot;test&quot; },
+<br/>
+    &quot;options&quot;: {
+<br/>
+      &quot;snapshot&quot;: true,
+<br/>
+      &quot;snapshot-delay&quot;: 2,
+<br/>
+      &quot;render-font-size&quot;: 28,
+<br/>
+      &quot;color-mode&quot;: &quot;truecolor&quot;
+<br/>
+    },
+<br/>
+    &quot;output_path&quot;: &quot;/home/me/fft.mp4&quot;
+<br/>
+  }
+}</pre>
+          <p class="Pp">
+            In restricted HTTP mode, each successful render is exported
+            automatically. output_format accepts png, jpg, jpeg, bmp, webp, gif,
+            mp4, mov, mkv, webm, avi, flv, ogv, ogg, and 3gp; availability of
+            individual formats depends on the FFmpeg encoders in the build. The
+            default is PNG for a single-frame snapshot and MP4 for a timed or
+            continuous render. GIF output from a media file or URL renders to
+            the end by default, producing animation for video. Set
+            options.snapshot to true for one frame or options.snapshot-delay for
+            a timed clip; the request timeout still applies. For video with
+            source audio, set options.audio to true and snapshot-delay above
+            zero. The response includes download_url and expires_at (UTC RFC
+            3339) in structuredContent; saved_files contains the same URL. Links
+            expire 30 minutes after publication, and expired files are removed.
+            A missing or expired file returns HTTP 404. Downloads use
+            unpredictable names, but anyone possessing a link can access it
+            until it expires.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The download settings are also available in config.toml:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>[mcp]
+server = true
+transport = &quot;http&quot;
+downloads_dir = &quot;/var/lib/ascii-chat/downloads&quot;
+downloads_url_prefix = &quot;https://mcp.ascii-chat.com&quot;</pre>
+          <p class="Pp">
+            The server stores downloads in the platform application data
+            directory under ascii-chat/downloads (XDG data on Unix, Local
+            AppData on Windows). --downloads-dir or ASCII_CHAT_DOWNLOADS_DIR
+            overrides that directory. The default public base URL is
+            http://127.0.0.1:&lt;port&gt; (HTTPS when the listener has TLS).
+            Behind a reverse proxy, set --downloads-url-prefix
+            https://your-domain.example to the externally reachable base URL and
+            route /downloads/ to the server. The server appends /downloads/ to
+            generated links. The prefix is configuration, not derived from
+            untrusted request headers.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>ascii-chat mcp-server --transport http --server --address 127.0.0.1 \
+<br/>
+  --downloads-url-prefix https://mcp.example.com</pre>
+          <p class="Pp">
+            Results contain content text plus structuredContent with ascii,
+            elapsed_ms, and saved_files. Decoder/render errors use isError:
+            true; JSON-RPC errors cover malformed protocol requests. Each render
+            is isolated in a child mirror process with an explicit environment
+            and no user/system configuration. The parent handles deadlines,
+            output limits, and local cancellation while keeping its transport
+            responsive. Plaintext hosted MCP uses the shared libuv HTTP service,
+            including its HTTP/1.x and HTTP/2 request limits, wakeups, and
+            asynchronous response lifecycle. MCP rendering jobs use the shared
+            renderer request, result, cancellation, and reaping lifecycle;
+            MCP-specific code is limited to JSON-RPC and transport adaptation.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Hosted_isolation">
+            <a class="permalink" href="#Hosted_isolation">Hosted isolation</a>
+          </h2>
+          <p class="Pp">
+            --server mode omits device enumeration and webcam tooling and
+            rejects caller-selected paths, microphone access, saved output
+            paths, custom font paths, and arbitrary yt-dlp options. Uploaded
+            bytes use private server-created temporary files. These capability
+            restrictions do not sandbox third-party media decoders or URL
+            extractors: public deployments must run under an unprivileged
+            account/container with no secrets or device mounts and network
+            egress rules blocking private/loopback/link-local/metadata
+            destinations. Enforce those rules on redirected and nested media
+            requests too. Put authentication/rate limits at the reverse proxy if
+            required. Local mode intentionally permits the filesystem and
+            devices of the user running it.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Codex_connection">
+            <a class="permalink" href="#Codex_connection">Codex connection</a>
+          </h2>
+          <p class="Pp">
+            The repository's .codex/config.toml and .mcp.json use the shared
+            HTTP endpoint http://127.0.0.1:27228/mcp. Start the runtime copy
+            with build/bin/ascii-chat-mcp mcp-server --transport http --address
+            127.0.0.1 --port 27228 (Windows: add .exe). See the
+            ascii-chat-mcp-dev skill for copying builds and restarting it. Chats
+            retain the endpoint across restarts; interrupted requests may need
+            retry.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">For a client-managed stdio server instead:</p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>[mcp_servers.ascii_chat]
+command = &quot;./build/bin/ascii-chat&quot;
+args = [&quot;mcp-server&quot;, &quot;--transport&quot;, &quot;stdio&quot;]
+tool_timeout_sec = 70</pre>
+          <p class="Pp">
+            The suffixless executable path works on Windows (which resolves
+            .exe) and Unix (which uses the exact filename), without a symlink.
+            For a checkout outside the current project, use its absolute
+            suffixless path. Newly created chats can discover the five tools
+            through this stdio connection. The server must be built before
+            starting the chat.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Claude_Code_connection">
+            <a class="permalink" href="#Claude_Code_connection"
+            >Claude Code connection</a>
+          </h2>
+          <p class="Pp">
+            To replace the shared HTTP entry in .mcp.json with a client-managed
+            stdio server:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>{
+<br/>
+  &quot;mcpServers&quot;: {
+<br/>
+    &quot;ascii_chat&quot;: {
+<br/>
+      &quot;type&quot;: &quot;stdio&quot;,
+<br/>
+      &quot;command&quot;: &quot;./build/bin/ascii-chat&quot;,
+<br/>
+      &quot;args&quot;: [&quot;mcp-server&quot;, &quot;--transport&quot;, &quot;stdio&quot;]
+<br/>
+    }
+<br/>
+  }
+}</pre>
+          <p class="Pp">
+            Build the executable first, start Claude Code from the checkout, and
+            approve the project server when prompted. Use /mcp to inspect its
+            connection. This is the same suffixless build path as the Codex
+            configuration; use an absolute path for a server in another
+            checkout.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            For a networked server, start ascii-chat mcp-server --transport http
+            --address 127.0.0.1 --port 27228 separately and replace the stdio
+            entry with:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>{
+<br/>
+  &quot;mcpServers&quot;: {
+<br/>
+    &quot;ascii_chat&quot;: {
+<br/>
+      &quot;type&quot;: &quot;http&quot;,
+<br/>
+      &quot;url&quot;: &quot;http://127.0.0.1:27228/mcp&quot;
+<br/>
+    }
+<br/>
+  }
+}</pre>
+          <p class="Pp">
+            Add --server for the restricted cloud tool profile described above.
+            See the Claude Code MCP documentation for project scope and
+            approvals.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Telemetry">
+            <a class="permalink" href="#Telemetry">Telemetry</a>
+          </h2>
+          <p class="Pp">
+            MCP uses the ordinary --otel-* options, environment variables,
+            configuration, and process shutdown. ascii-chat.mcp.request spans
+            record bounded method and transport names; ascii-chat.mcp.render
+            child spans preserve parent context across render threads and record
+            the tool, output byte count, and failure category. HTTP responses
+            record status codes and body sizes. Metrics under ascii-chat.mcp.*
+            count requests, rejections, renders, failures, cancellations,
+            deadlines, saved files, and output bytes, with render duration in
+            seconds.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Telemetry attributes do not include media URLs, file paths, uploaded
+            bytes, ASCII content, credentials, or caller-supplied request IDs.
+            Render subprocesses keep their isolated environment and do not
+            export separately; the parent records their job. As with every other
+            mode, test environments prohibit collector export.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Statistics">
+            <a class="permalink" href="#Statistics">Statistics</a>
+          </h2>
+          <p class="Pp">
+            MCP measurements use the process stats scope and canonical metric
+            mappings in include/ascii-chat/stats/telemetry.def, so each
+            observation feeds both local statistics and OTEL without duplicate
+            counters. HTTP mode supports the = stats viewer, including totals,
+            rates, render duration, and transport details. Use --stats-interval
+            1 with either transport for periodic summaries. MCP summaries use
+            stderr so stdio stdout stays a JSON-RPC stream; stdio never reads UI
+            keys.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Portable SIMD builds</h2>
+          <p class="Pp">
+            Migrated from docs/simd.md into the rendered Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Portable SIMD builds</h1>
+        <p class="Pp">
+          Release binaries use a fixed CPU baseline (x86-64 or ARMv8-A). CMake's
+          ASCIICHAT_SIMD_MODE=auto compiles every backend supported by the
+          <b>target toolchain</b>, regardless of the build machine's CPU:
+          SSE2/SSSE3/AVX2 on x86-64, NEON on ARM64, and SVE on Linux ARM64.
+          Scalar is always available.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          ISA flags apply only to backend source files. These files are excluded
+          from unity compilation, shared precompiled headers, and LTO. Ordinary
+          code, startup, feature detection, and the dispatch table remain
+          baseline code. Release CPU tuning defaults to portable; native,
+          custom, and explicit x86 microarchitecture profiles deliberately raise
+          the minimum CPU requirement and are for local builds.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          PIE compile flags apply only to executable targets. Library objects
+          stay PIC, including vendored archives: ThinLTO can import TLS access
+          into those objects, where PIE would produce relocations that cannot
+          link into a shared library.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The platform layer checks CPUID and OSXSAVE/XCR0 on x86 and Linux
+          HWCAP on ARM. CRC32 uses the same runtime detection with
+          function-local target attributes. Each thread caches an immutable
+          luminance dispatch table. SVE kernels use the calling thread's current
+          vector length, predicated loads, and predicated stores; there is no
+          fixed-size SVE scratch buffer in the dispatched kernel.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Monochrome, foreground, background, and indexed-color formatters share
+          the same output code and call the selected RGB24-to-luminance kernel
+          once per row. This preserves palette selection, ANSI formatting, and
+          run-length encoding across backends. Half-block rendering retains its
+          existing implementation. Legacy architecture-specific renderer entry
+          points remain compiled, but are not the automatic luminance dispatch
+          path.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          For diagnosis, set ASCII_CHAT_SIMD=scalar|sse2|ssse3|avx2|neon|sve
+          <b>before starting the process</b>. auto (or an unset value) chooses
+          the highest available backend. Unknown, uncompiled, or unsupported
+          requests safely select scalar. An override never permits unsupported
+          instructions. Debug startup logging reports the selected luminance
+          backend.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Tests">
+            <a class="permalink" href="#Tests">Tests</a>
+          </h2>
+          <p class="Pp">
+            The standalone suite uses the production detector, selector, and
+            kernels without requiring the application's media dependencies or
+            Catch2:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake -S tests/simd -B build_simd -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release
+cmake --build build_simd
+ctest --test-dir build_simd --output-on-failure</pre>
+          <p class="Pp">
+            On Windows run from a Visual Studio developer environment and add
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded for static CRT linkage.
+            On Linux add -DCMAKE_EXE_LINKER_FLAGS=-static for the emulated
+            compatibility tests. The suite checks every synthetic feature mask,
+            all 16,777,216 RGB inputs per available backend, every row length
+            from 0 to 1025, unaligned buffers, and output sentinels. The static
+            test binary can also be run with QEMU on non-SVE ARM64, at different
+            SVE vector lengths, and on x86 without AVX/OSXSAVE:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake -S tests/simd -B build_simd_arm -G Ninja -DCMAKE_C_COMPILER=clang \
+<br/>
+  -DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu -DCMAKE_SYSTEM_NAME=Linux \
+<br/>
+  -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static
+cmake --build build_simd_arm
+qemu-aarch64 -cpu cortex-a53 build_simd_arm/simd-test neon
+for vl in 16 32 64 128 256; do
+<br/>
+  qemu-aarch64 -cpu max build_simd_arm/simd-test sve &quot;$vl&quot;
+done
+qemu-x86_64 -cpu qemu64 build_simd/simd-test sse2
+qemu-x86_64 -cpu Nehalem build_simd/simd-test ssse3
+qemu-x86_64 -cpu max,-xsave build_simd/simd-test ssse3</pre>
+          <p class="Pp">
+            Cross-compilation uses Clang with an installed ARM64 Linux sysroot.
+            To compare the actual application's rendered output across backends:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/simd/smoke.py build_release/bin/ascii-chat auto sse2 ssse3 avx2
+uv run --frozen python tests/simd/audit_flags.py build_release/compile_commands.json</pre>
+          <p class="Pp">
+            Full release validation must also run the application (including
+            rendering and shutdown) and its static-link audit. On macOS, static
+            release means that third-party dependencies are static; required
+            Apple system libraries remain dynamic.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Shared statistics collection</h2>
+          <p class="Pp">
+            Migrated from docs/stats.md into the rendered Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Shared statistics collection</h1>
+        <p class="Pp">
+          <b>ascii-chat/stats/stats.h</b><b>
+            provides process-local counters, gauges, duration accumulators, and
+            independent rolling-rate samplers. It does not start threads,
+            instrument modes automatically, or render output. It is available in
+            native debug and release libraries.
+          </b><b>stats/runtime.h</b><b>
+            integrates the collector with native modes, transport lifetimes, the
+            shared terminal controller, and periodic stdout summaries.</b>
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Recording">
+            <a class="permalink" href="#Recording">Recording</a>
+          </h2>
+          <p class="Pp">
+            Create a scope before starting its workers. Capabilities are copied
+            at creation; supported measurements begin at zero, while unsupported
+            measurements remain unavailable even though their storage is zero.
+            Recording an unsupported metric, an invalid ID, or a NULL scope is a
+            no-op.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>stats_capabilities_t capabilities = {0};
+capabilities.counters[STATS_COUNTER_FRAMES_CONVERTED] = true;
+capabilities.durations[STATS_DURATION_ASCII_CONVERT] = true;
+stats_scope_t *stats = NULL;
+asciichat_error_t result = stats_scope_create(&amp;capabilities, &amp;stats);
+if (result != ASCIICHAT_OK)
+<br/>
+  return result;
+uint64_t start = time_get_ns();
+result = convert_frame(/* ... */);
+stats_duration_record(stats, STATS_DURATION_ASCII_CONVERT,
+<br/>
+                      time_elapsed_ns(start, time_get_ns()));
+if (result == ASCIICHAT_OK)
+<br/>
+  stats_counter_add(stats, STATS_COUNTER_FRAMES_CONVERTED, 1);
+// Stop and join all producers and snapshot readers before destruction.
+stats_scope_destroy(stats);
+stats = NULL;</pre>
+          <p class="Pp">
+            The recording API itself performs no allocation or formatting.
+            Counters and gauges use the platform atomic abstraction without its
+            debug instrumentation. Duration updates use a short scope-local
+            mutex so count, sum, minimum, and maximum are coherent. In debug
+            builds, the platform mutex diagnostics may allocate per-thread
+            tracking storage on first use. Snapshot copies serialize with one
+            another and briefly lock durations; independent metrics are not an
+            application-wide transaction.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Durations measure attempts, including failures, except RTT which
+            only records matched responses. Count successful operations
+            separately. Descriptor functions provide stable names, units, and
+            measurement boundaries. Byte counters mean ACIP header plus payload
+            bytes, excluding TCP/WebSocket/WebRTC framing and encryption
+            overhead. Presented frames mean completed media output, excluding
+            overlays.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Counters are cumulative; gauges are the current value set by their
+            owner. There is no reset API. Unsigned totals wrap at 64 bits; an
+            observed decrease resets a sampler's baseline instead of producing a
+            giant rate. Sampling cannot detect an entire wrap that occurs
+            between observations without a net decrease.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Reading_and_rates">
+            <a class="permalink" href="#Reading_and_rates">Reading and rates</a>
+          </h2>
+          <p class="Pp">
+            <b>stats_scope_snapshot()</b><b>
+              returns a value copy that remains valid after scope destruction.
+              Read capabilities to distinguish unsupported from measured-zero
+              counters/gauges, and observation count to distinguish an empty
+              duration from a zero-duration observation. Min/max in snapshots
+              are lifetime extrema.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Each consumer creates its own sampler, for example:</p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>stats_sampler_config_t config = {
+<br/>
+    .window_ns = NS_PER_SEC_INT,
+<br/>
+    .resolution_ns = 250 * NS_PER_MS_INT,
+};
+stats_sampler_t *sampler = NULL;
+asciichat_error_t result = stats_sampler_create(&amp;config, &amp;sampler);
+if (result != ASCIICHAT_OK)
+<br/>
+  return result;
+stats_snapshot_t snapshot;
+stats_rates_t rates;
+result = stats_scope_snapshot(stats, &amp;snapshot);
+if (result == ASCIICHAT_OK)
+<br/>
+  result = stats_sampler_update(sampler, &amp;snapshot, &amp;rates);
+// Use rates only when result == ASCIICHAT_OK and rates.ready.
+// Retain the sampler for subsequent updates; destroy when this consumer stops.
+stats_sampler_destroy(sampler);
+sampler = NULL;</pre>
+          <p class="Pp">
+            Call update regularly, including while idle. The first call
+            establishes a baseline. Later calls use actual elapsed nanoseconds
+            and integer deltas before converting to floating point. Duration
+            means use differences of sums and counts, not averages of averages.
+            duration_valid is false when the window contains no observations; it
+            is true for measured zero-duration observations.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            History retains samples at least resolution_ns apart. The window
+            starts at the latest retained sample at or before its boundary, or
+            at the oldest available sample during warmup. This avoids inventing
+            interpolated event counts. With regular updates the effective window
+            can exceed the requested window by one retention interval; irregular
+            input may extend it further. elapsed_ns reports the actual interval.
+            ready means a positive interval is available, not that the full
+            configured window has elapsed. Rates reach zero once the retained
+            window contains no activity.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Scope or capability changes, nonincreasing timestamps, or decreasing
+            cumulative values clear history and return ready=false. Gauges may
+            decrease freely. A sampler requires serialized access from its
+            owner; separate consumers never alter one another's history. Its
+            allocation is bounded at creation by ceil(window_ns / resolution_ns)
+            + 2 snapshots, with at most 4096 intervals.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Integration_boundaries">
+            <a class="permalink" href="#Integration_boundaries"
+            >Integration boundaries</a>
+          </h2>
+          <p class="Pp">
+            Mode adapters own identity, labels, transport, dimensions, and
+            layout. Collection has no automatic parent rollup. Record process
+            lifetime totals at the event source alongside connection-local
+            totals, rather than summing only live clients and losing history on
+            disconnect. Avoid counting the same packet in both a transport
+            wrapper and its caller.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The legacy server report now copies process lifetime
+            ingress/send/drop counters; its averages are explicitly lifetime
+            averages. It no longer derives capture from sent-plus-dropped frames
+            or loses history when a client disconnects. This feature does not
+            introduce protocol messages or export remote measurements.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Native_runtime_and_display">
+            <a class="permalink" href="#Native_runtime_and_display"
+            >Native runtime and display</a>
+          </h2>
+          <p class="Pp">
+            Press = to open statistics in server, client, mirror, discovery, or
+            discovery-service mode. Escape or = returns to the previous view.
+            Tab (or left/right) switches between overview and connection/mode
+            details. Up/down select rows in details; Home returns to the first
+            row. Each page measures its longest body line, full row count, and
+            header/footer. If either terminal dimension is below that
+            requirement, the shared too_small screen shows the required size.
+            Resizing to that size restores the entire page; content is not
+            clipped or scrolled to hide rows. Prompts, help, and interactive
+            grep retain their input. A waiting discovery invitation also accepts
+            =.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            A dedicated sampler refreshes at approximately 4 Hz, using a roughly
+            one-second rolling window independently of media FPS. Capture,
+            network transfers, conversion, and recording continue behind the
+            overlay. Only media actually written by the presentation controller
+            contributes to presented FPS and terminal-write duration.
+            Consequently presented FPS goes to zero while stats covers the media
+            screen.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Mode Measurements and details Server Ingress/output frames,
+            per-transport traffic, ASCII conversion and audio mix timing, codec
+            activity, output video queue depth, per-client
+            dimensions/totals/video drops/audio queue depth Client Capture,
+            encode/decode, send/receive/presentation, traffic, policy skips and
+            queue drops, audio buffer/underruns, connection attempts Mirror
+            Capture/conversion/presentation, terminal writes, source/output
+            dimensions, media position/duration, recording frames/timing when
+            enabled Discovery Media and transport measurements for the current
+            role, setup time/state, reconnect/migration counters; includes
+            WebRTC data channels ACDS Live sessions/participants, transport
+            traffic, creates/lookups/joins/failures, expirations/rate limits,
+            migration completions/timeouts, session table
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Connection details retain at most 64 transport rows; process totals
+            include every transport, including disconnected or undisplayed
+            peers. Mode tables are bounded by the shared 128-line view.
+            Snapshots are value copies; table providers copy under their owners'
+            locks and must unregister before teardown. The TUI labels timings
+            with no observations as not sampled, and timings with no recent
+            observations as idle. Client ASCII conversion is n/a (server) until
+            measured locally. Connection setup displays the last attempt
+            duration, retained across idle windows; its lifetime maximum remains
+            a separate column. RTT is explicitly unavailable: the current
+            heartbeat protocol does not provide uniquely matched round-trip
+            probes. Disabled audio and recording are identified on the overview.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            frames_enqueued counts successful queue submissions, including
+            separate fanout submissions. frames_skipped counts intentional
+            presentation policy skips. queue_drops counts queue-capacity frame
+            losses and is a subset of frames_dropped, which also includes
+            processing/output failures. Counters refer to events at their named
+            boundaries, so they are not a frame conservation equation. Send
+            success means the transport accepted the ACIP packet, not remote
+            delivery. ACIP bytes exclude encryption and transport framing,
+            handshakes outside the ACIP helpers, TCP retransmission, ICE/STUN,
+            and RTP audio. They are not wire bandwidth.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Audio underruns/overruns count PortAudio callback flags.
+            Encoded-frame counters refer to H.265 output frames; decoded frames
+            include H.265 and ASCII payload decoding. Recording has separate
+            counters. Conversion time includes work inside the existing
+            conversion entry point. Connection setup measures the TCP/WebSocket
+            connection attempt, or discovery setup through active/failed state.
+            Service timing measures ACIP dispatch through handler return;
+            expiration counts come from actual database deletions. Successful
+            lookup counts describe lookup requests handled, including a normal
+            not-found response.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            With --status-screen=false, servers retain keyboard access for the
+            temporary overlay. Console output is suppressed while it owns the
+            terminal; file logging and bounded log capture continue. Closing it
+            restores console output.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">For services and redirected stdout:</p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>ascii-chat server --status-screen=false --stats-interval 5
+ascii-chat discovery-service --status-screen=false --stats-interval 5</pre>
+          <p class="Pp">
+            ASCII_CHAT_STATS_INTERVAL provides the equivalent environment
+            setting. Zero (the default) disables summaries. Each ANSI-free <b
+            >Shared Statistics</b> mode=...<b>
+              line includes lifetime counters, recent per-second rates, gauges,
+              and recent mean durations in milliseconds. Inactive timing windows
+              emit
+            </b>unavailable<b>. When stdout is a file, summary output continues
+              even if an interactive overlay uses stderr.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Validation">
+            <a class="permalink" href="#Validation">Validation</a>
+          </h2>
+          <p class="Pp">
+            The Catch2 suite is test_unit_stats_stats (filter *stats*). It
+            covers capabilities, independent snapshots and consumers, irregular
+            and idle sampling, ring wraparound, duration means, baseline
+            changes, invalid configuration, descriptors, concurrent
+            recording/snapshot reads, disconnect/restart accounting, label
+            sanitization, and debug-registry teardown. Run it on Linux; Catch2
+            is not supported by the native Windows build.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            tests/integration/stats_tui.py runs real processes in Linux tmux
+            terminals: all five modes, TCP/WebSocket/WebRTC media, capture
+            behind the overlay, exclusion of overlay paints from video FPS,
+            resizing, reopening, help/grep input priority, server console
+            restoration, redirected summaries, and shutdown with stats open.
+            tests/integration/stats_terminal.py exercises all five modes with
+            Windows ConPTY (or POSIX PTYs). terminal_prompt.py verifies that =
+            remains prompt text.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/integration/stats_tui.py --binary build/bin/ascii-chat --artifacts build/stats-evidence
+uv run --frozen python tests/integration/stats_terminal.py --binary build/bin/ascii-chat.exe --artifacts build/stats-windows</pre>
+          <p class="Pp">
+            tests/benchmarks/stats.c measures collection calls against a built
+            library; tests/integration/stats_overhead.py compares an actual
+            mirror process with the overlay closed/open. Measurements depend on
+            build flags, terminal, and hardware.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Terminal_captures_and_measured_overhead">
+            <a class="permalink" href="#Terminal_captures_and_measured_overhead"
+            >Terminal captures and measured overhead</a>
+          </h2>
+          <p class="Pp">
+            These PNGs render the actual ANSI terminal cells captured from
+            running processes by stats_tui.py, using render_stats_capture.py:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Mode Overview Details Mirror Capture Client Capture Server Capture
+            Client table Discovery Capture ACDS Capture Session table
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The Linux debug build with ASan/UBSan passed all 13 statistics tests
+            and the terminal integration scenario, including real TCP,
+            WebSocket, and local WebRTC media. Native Windows ConPTY checks
+            passed all five modes and prompt input. A Linux release build also
+            passed live mirror collection and redirected server summaries. This
+            is focused validation, not a full repository test-suite result. ASan
+            leak detection was disabled because of existing PCRE allocations at
+            exit. macOS, WASM, audio hardware, and forced host-migration failure
+            scenarios were not validated in this run.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            On the Linux sanitizer build, one million calls measured about 16 ns
+            per counter update, 769 ns per duration update, and 2.12
+            microseconds per snapshot. A separate five-second mirror run at 30
+            fps used 16% of one CPU core with the overlay closed and 14% open.
+            These are whole-process measurements: covering media output reduces
+            terminal work, so the difference does not isolate collection
+            overhead.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Sync inspector activity</h2>
+          <p class="Pp">
+            Migrated from docs/sync-activity.md into the rendered Doxygen topic
+            set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Sync inspector activity</h1>
+        <p class="Pp">
+          Counts measure operations, not time spent blocked or kernel system
+          calls. For conditions, L/s means waits and U/s means signals plus
+          broadcasts; they are not a balanced lock/unlock pair. Change/s counts
+          actual atomic value changes; other primitive types show -. Rows sort
+          by L/s + U/s descending, with mutexes in detected wait cycles always
+          first. Ties sort by type and name. Total Actions is cumulative:
+          acquisitions plus releases for locks, waits plus signals/broadcasts
+          for conditions, and tracked loads/stores/CAS/RMW uses for atomics
+          (including unchanged stores and failed CAS). Inspector reads do not
+          add to atomic totals. Counts use decimal compact notation such as
+          57.4k and 1.3m, rounded to one decimal place with trailing .0 omitted.
+          Total Wait is elapsed wall-clock time with at least one thread inside
+          a condition wait, including current waits. Overlapping waiters count
+          once, idle intervals add nothing, and non-condition rows show -. It
+          includes reacquiring the associated mutex before the wait returns.
+          Durations use <b>time_pretty()</b><b>: </b>100ns<b>, </b>255ms<b>,
+          </b>2.5s<b>,
+          </b>1:23<b> for minutes, </b>2:05:30<b> for hours, and </b>37d 2:54<b>
+            for days and hours/minutes. Trailing fractional zeros are omitted.
+            Timing snapshots never acquire that mutex. Names are capped at 30
+            columns; the selected full name appears in the footer. State/value
+            uses 12 columns, followed by a two-space break.</b>
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Metadata_and_diagnostics">
+            <a class="permalink" href="#Metadata_and_diagnostics"
+            >Metadata and diagnostics</a>
+          </h2>
+          <p class="Pp">
+            Logging and allocation attribution use per-thread copies of registry
+            metadata. An atomic revision invalidates each copy after
+            registration/removal. Warm hits, misses and type checks do not
+            acquire the registry rwlock. Copies own their strings; they never
+            pin objects or authorize dereferencing cached addresses. Actual
+            object-state snapshots retain the registry's lifetime protection.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The condition checker scans at the five-second stuck-wait threshold,
+            scheduling earlier existing-wait deadlines and retrying busy
+            snapshots. Already-stuck conditions retain their 500 ms warning
+            cadence. It takes two registry read locks per completed scan. The
+            mutex cycle detector still checks every 100 ms, using fixed,
+            serialized scratch storage instead of allocating lists per thread.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The visible inspector takes a protected registry snapshot four times
+            per second. With it hidden, the controlled mirror run averages 0.4
+            registry acquisitions/sec from condition checks. Opening it adds
+            approximately four acquisitions/sec.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Rendering_and_input">
+            <a class="permalink" href="#Rendering_and_input"
+            >Rendering and input</a>
+          </h2>
+          <p class="Pp">
+            Colorscheme readers cache a thread-owned scheme and compiled
+            palette, invalidated by the scheme revision, output mode and
+            detected terminal background. Applying a scheme still serializes
+            writes and appears on the next read.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            FFmpeg prefetch waits on frame consumption, seek completion and
+            shutdown notifications instead of polling every millisecond,
+            including at EOF. Empty consumer polls read atomic readiness/error
+            flags without taking the mutex. The producer publishes and checks
+            its next wait predicate in one protected section; its only
+            release/reacquire around work keeps decoding outside the handoff
+            lock. Each delivered frame normally needs one consumer pair, one
+            producer pair, and a condition wait release/reacquire pair. Rewind
+            explicitly wakes EOF sleepers. Pause state is a registered atomic
+            flag, with CAS toggles to preserve concurrent pause-key changes;
+            pause queries acquire no mutex. The source-level seek mutex was only
+            used by audio readers, so it did not exclude seeks. Seek/reset now
+            uses the decoder packet mutex, covering buffered audio too. A seek
+            generation discards pre-seek video decode completions while
+            preserving the current consumer image until its replacement arrives.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Inactive recording submissions return before locking. When recording
+            is active, <b>audio_recording</b><b>
+              protects the mixer and its lifetime; the atomic fast-path hint is
+              always checked again under that lock. Other static locks are named
+            </b>audio_visualization_history<b>
+              and
+            </b>fftw_planner<b> for their actual purposes.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Mirror's latest-frame queue waits for notification with a bounded
+            100 ms timeout instead of polling every millisecond. Three reusable
+            frame slots keep capture, queued and displayed images distinct;
+            recording retains shared owning buffers. Display-owned
+            resize/flip/filter images and terminal assembly storage are reused
+            until dimensions/capacity change. Typical render rows use
+            invocation-local stack scratch, with a heap fallback for widths
+            above 512. Mirror reuses its ASCII output buffer. Three
+            reference-counted UI snapshot slots copy each submission directly
+            into owned storage; an in-flight reader prevents its slot from being
+            reused. Capacity growth, effects and recording retain tracked
+            allocation paths.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Local file playback refills its 150 ms audio queue below 100 ms
+            instead of waking on every device callback. Capture/AEC keeps its 10
+            ms cadence. File-only transmission produces complete 20 ms audio
+            frames on the media clock, without acquiring the device wakeup
+            guard. Audio callbacks wake the worker only for capture/AEC or local
+            monitoring.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Connected_media_ownership_and_names">
+            <a class="permalink" href="#Connected_media_ownership_and_names"
+            >Connected media ownership and names</a>
+          </h2>
+          <p class="Pp">
+            Inspector name Protected state or notification
+            shared_media_buffer_pool Shared media buffer free lists, allocation
+            budgets and accounting reserved_control_buffer_pool Buffer capacity
+            reserved for handshake/error/control traffic
+            audio_processing_wait_guard Device-driven audio worker
+            sleep/shutdown coordination audio_processing_wakeup New
+            capture/render work, local-playback refill or shutdown
+            connection_outgoing_packet_queue Outgoing packet admission,
+            ordering, priority, budget and completion state
+            outgoing_packet_ready_or_done Queue became nonempty, synchronous
+            control completed, or connection stopped
+            tcp_packet_io_lifetime_guard Receive queue ownership and stream
+            lifetime during transmission/close
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Connection-owned packet slots retain at most eight buffers of at
+            most 256 KiB in each receive, outgoing-plaintext and backend-write
+            cache. Larger owners are returned immediately; all retained capacity
+            remains charged to the process buffer budget and is released at
+            connection teardown. Held receive references prevent a slot from
+            being reused. Sharing and releasing nonfinal references use atomic
+            reference counts; the final release still serializes pool
+            accounting. Exclusive receive owners decrypt in place, preserving
+            the nonce until authentication finishes; shared or borrowed
+            envelopes retain the allocation fallback. Framing, ciphertext,
+            video-encoder and capture-image workspaces grow only when needed.
+            Capture reuses the same processed image for paused playback.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Native asynchronous transports already own a bounded outgoing queue,
+            so their audio capture worker submits there directly instead of
+            waking a second sender queue. Two 20 ms Opus frames normally share
+            one network batch, with a 40 ms partial-batch deadline. Device
+            processing stays independent of video FPS. Backpressure reads use
+            the backend's atomically published queued-byte count; they no longer
+            acquire the TCP guard to poll the stream. Conditions notify on
+            empty-to-nonempty transitions and actual synchronous completions
+            instead of broadcasting after every asynchronous submission.
+            Per-frame debug messages are rate limited; log-history serialization
+            remains for messages actually retained. ASCII decode output is also
+            retained by the client's receive worker; compressed and plain frames
+            share the same callback and checksum validation.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Inspector output is assembled in a fixed 64 KiB presentation-worker
+            buffer, then flushed as a frame with terminal synchronized-output
+            markers. Exceptional oversized frames flush in chunks. Rendering
+            adds no allocation or mutex dependency; terminal writes scale with
+            frames/chunks rather than table rows.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Loop/seek cancellation stops the old packet reader before clearing
+            the seek interrupt flag. The seek itself remains interruptible by
+            application shutdown, and clears only a cached AVERROR_EXIT from the
+            canceled read. Keeping the seek flag set during av_seek_frame()
+            could cancel the seek's own I/O and make a later file loop fail as a
+            background decoding error.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The outgoing queue still needs producer/consumer handoffs and
+            condition wait release/reacquisition. Incoming audio and video also
+            cross the I/O/receive-worker boundary. These operations scale with
+            packets, including audio delivered independently of video. A
+            displayed acquisition is not a kernel call: Windows first tries
+            TryEnterCriticalSection, blocking only when that attempt fails.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Controller geometry and screen coverage are atomically published for
+            input readers; queries never borrow a screen snapshot or acquire its
+            mutex. Empty input probes decode terminal replies and retain the
+            next key in order before taking the routing mutex. Buffered keys,
+            paste state and editor deadlines still use serialized routing.
+            Mirror's idle input cadence is 10 ms; static presentation geometry
+            checks are bounded at 100 ms and new frames wake presentation
+            immediately.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Verification">
+            <a class="permalink" href="#Verification">Verification</a>
+          </h2>
+          <p class="Pp">
+            tests/integration/sync_tui_modes.py checks inventories, navigation,
+            resizing, colors and activity in mirror, connected client and
+            discovery modes, with generated changing video and audio. Its
+            artifact directory contains actual PTY cells as PNG/text, raw ANSI,
+            logs and per-mode activity JSON. These controlled 15 FPS results
+            vary with device callbacks, workload and logging verbosity.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Native regressions cover cache removal/reuse, empty lookups,
+            zero-lock warm palette reads, allocation-free deadlock scans,
+            frame-slot ownership, resize workspace output equivalence (including
+            wide heap fallback), 1,000 warmed ASCII conversions and UI
+            submissions with an older snapshot held in flight, non-consuming
+            input probes, Escape timing, paste/editor routing and zero-lock idle
+            UI queries.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            A verified 15 FPS mirror sample, with the inspector open, measured
+            approximately:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Primitive Acquisitions/sec (or condition waits/sec)
+            named_registry_lock 4 (0.4-0.5 across a hidden interval) colorscheme
+            0 shared_media_buffer_pool 0 timer_manager 0 display 47
+            ffmpeg_prefetch about 45 queue_not_empty 16 debug_memory 0 after
+            warm-up audio_processing_wait_guard 31-39 ui_controller 31 ui_input
+            0
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The display queue performs roughly three acquisitions per video
+            frame. Warm mirror rendering no longer allocates ASCII output or UI
+            snapshots per frame. Connected client/discovery workloads
+            additionally own network and audio buffers; the zero mirror
+            buffer-domain result is not a claim about those transport paths.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Sync primitive inspector</h2>
+          <p class="Pp">
+            Migrated from docs/sync-tui.md into the rendered Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Sync primitive inspector</h1>
+        <p class="Pp">
+          In a debug build, press 0 during a session to open the live inspector.
+          Press 0 or Escape to return to ASCII art. The 0 inspector, ? keyboard
+          help, ] logs and o media input replace each other. Switching directly
+          between them does not expose a media frame, and closing one never
+          restores an older TUI. In the media editor these keys switch screens;
+          paste paths or URLs containing shortcut characters to insert them as
+          text.
+        </p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            Up/Down select the previous/next object, crossing page boundaries.
+          </li>
+          <li>
+            Left/Right move one page, preserving the row where possible and
+            clamping at the endpoints. They preserve the selection when there is
+            no previous/next page.
+          </li>
+          <li>
+            Home selects the first object on the first page, even from another
+            row on that page.
+          </li>
+          <li>
+            End selects the last object on the last page. Repeated Home/End
+            presses stay at the endpoint.
+          </li>
+          <li>Resizing recalculates pages around the selected object.</li>
+        </ul>
+        <p class="Pp">
+          The header reports the total objects, current page, selected item,
+          sample age, and counts by type: M (mutex), RW (rwlock), C (condition
+          variable), and A (integral/boolean/pointer atomic). The footer shows
+          the selected object's registration location, address, owner/waiter,
+          value, and last-operation age. Blue separators use UTF-8 line
+          characters when UTF-8 is enabled and supported, or ASCII hyphens
+          otherwise. Colors follow the configured log palette and --color-mode
+          none disables them.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The list contains every live synchronization object in the named
+          registry, including idle objects. It grows dynamically and is
+          paginated; terminal height does not truncate the inventory. Mirror
+          normally has fewer objects than a connected client because it does not
+          create the connection's workers, transport, queues, and authentication
+          state. File playback, audio, and active UI screens also affect the
+          count. Destroyed objects are removed. When an initializer and its
+          owner both register a primitive, the inspector counts that address
+          once and displays its latest registration name. Child names include a
+          registration ID so multiple audio buffers remain distinguishable.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          This is a registry of instrumented ascii-chat primitives, not a scan
+          of process memory. Raw C11 atomics, synchronization inside third-party
+          libraries, and unregistered implementation bookkeeping do not
+          automatically become entries. Embedded condition/rwlock counters are
+          displayed in their parent object's state. New atomic_t/atomic_ptr_t
+          session fields need explicit registration and unregistration before
+          their storage is released. Register process-lifetime atomics after the
+          named registry has initialized. Mutex/condition/rwlock initializers
+          register their wrappers automatically. Audio and generic ring buffers
+          register their atomic fields during creation and remove them on
+          destruction.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Run the native regressions and live-mode checks with:</p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>cmake --build build --target ascii-chat test-sync-regressions
+uv run --frozen python -m pytest tests/python/tests/integration/sync --sync-probe build/bin/test-sync-regressions.exe
+uv run --frozen python tests/integration/sync_tui_modes.py --binary build/bin/ascii-chat.exe --artifacts build/sync-tui-evidence
+uv run --frozen python tests/integration/tui_switching.py --binary build/bin/ascii-chat.exe</pre>
+        <p class="Pp">
+          The live-mode test uses generated video/audio and loopback services.
+          Its optional PNG exports render the captured PTY cells, alongside the
+          exact ANSI stream and plain text; they do not require access to the
+          user's terminal or webcam.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss">Shared native and browser test patterns</h2>
+          <p class="Pp">
+            Migrated from docs/test-patterns.md into the rendered Doxygen topic
+            set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Shared native and browser test patterns</h1>
+        <p class="Pp">
+          --test-pattern and --test-pattern 0 select the animated gradient and
+          translucent square. --test-pattern 1 selects rainbow stripes and a
+          wrapping white circle. Both also accept =0/=1. Omitting the flag
+          leaves normal source selection unchanged; 0 means the first animation,
+          not disabled. The option is available in mirror, client, and discovery
+          modes.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>ascii-chat mirror --test-pattern
+ascii-chat mirror --test-pattern 1 --color-mode 256
+ascii-chat client localhost --test-pattern=0</pre>
+        <p class="Pp">
+          Test patterns are useful for checking the whole display path without a
+          camera or media file:
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre># Check a narrow terminal and force a predictable renderer.
+ascii-chat mirror --test-pattern --width 80 --height 24 --color-mode 16
+# Capture one frame for a regression fixture.
+ascii-chat mirror --test-pattern 1 --snapshot --snapshot-delay 0 &gt; pattern.txt
+# Exercise a remote session's receive and render path with synthetic video.
+ascii-chat client localhost --test-pattern --audio=false --fps 10</pre>
+        <p class="Pp">
+          WEBCAM_DISABLED=1 remains a boolean enable switch; with default
+          configuration it enables pattern zero. Existing boolean [<b>Webcam
+            Module</b>] <b>test_pattern</b> = true/false<b>
+            configuration remains supported; integer
+          </b>0<b> or </b>1<b>
+            enables the selected animation. CLI selection overrides
+            configuration/environment values.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The browser maps ?test to pattern zero and ?test2 to pattern one.
+          ?test2&amp;testCadence explicitly enables the full-height Gray-code
+          diagnostic overlay; ordinary ?test2 now shows its stripes and circle.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Implementation">
+            <a class="permalink" href="#Implementation">Implementation</a>
+          </h2>
+          <p class="Pp">
+            <b>lib/video/anim/test_pattern.c</b><b>
+              owns the RGB animations, a high-contrast pixel-lettered
+            </b>test<b>
+              label, and optional reusable RGBA output. Each media source/canvas
+              has an independent renderer and reusable image buffers. Its public
+              API takes elapsed milliseconds, making animation speed independent
+              of capture FPS and allowing deterministic comparisons. Native
+              sources use a monotonic clock. Geometry adapts below the former
+              Canvas minimum shape sizes so the minimum 20x10 terminal can still
+              show the shapes and colors.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>src/web/bindings/test_pattern.cpp</b><b>
+              binds this same implementation to the WASM modules. TypeScript
+              only copies/uploads the generated RGBA frame and manages source
+              lifetime. The mirror consumes the returned frame without reading
+              the canvas back.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The existing terminal palette helpers are shared by the normal
+            render pipeline. <b>rgb_to_256color</b><b>
+              now compares the nearest nonuniform xterm cube entry with the
+              nearest grayscale entry, including exact black and white.
+            </b><b>get_256color_rgb</b><b>
+              supplies the inverse palette lookup; the existing 16-color helpers
+              supply the other direction. Palette expansion uses the standard
+              reference colors (the first 16 actual terminal colors may be
+              themed).</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Recorded_verification_(2026-10-09)">
+            <a class="permalink" href="#Recorded_verification_(2026-10-09)"
+            >Recorded verification (2026-10-09)</a>
+          </h2>
+          <p class="Pp">
+            The C/WASM output was compared against the former Canvas
+            implementation before removing the JavaScript reference and
+            dedicated browser tests. The retained screenshots document that
+            verification:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            These earlier comparisons used bundled DejaVu Sans Mono labels. The
+            current renderer instead draws a larger lowercase test centered in
+            the image, using black integer-sized pixel strokes with no backing
+            box. The letters form negative space after ASCII conversion; labels
+            are omitted when the source is too small to fit them. Both native
+            and browser sources use the same label.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Both visible patterns sustained approximately 60 materially changing
+            ASCII frames per second for 10 seconds in a 1920x1080 browser
+            viewport. Application screenshots show the warmed-up counter: mirror
+            zero, mirror one.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Native source images: pattern zero, pattern one. Native CLI and
+            shared-library checks cover selectors/defaults, 30 snapshots, legacy
+            environment inputs, palette mapping, independent sources, resize,
+            and invalid input. The config loader was separately verified with
+            true, false, 0, and 1 from both initial enable states (eight cases);
+            the native unit regression calls the loader directly. The previous
+            CLI check only checked exit status and did not establish that the
+            requested config file was loaded. Recorded results.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Native_verification">
+            <a class="permalink" href="#Native_verification"
+            >Native verification</a>
+          </h2>
+          <pre>cmake --preset default -B build
+cmake --build build --target ascii-chat
+uv run --frozen python tests/platform/probe_pattern.py --binary build/bin/ascii-chat.exe --library build/bin/asciichat.dll</pre>
+          <p class="Pp">
+            Catch2 tests require a supported platform; Windows verification uses
+            the actual shared library. Native PNG encoder initialization fails
+            in this environment, so the native evidence images were captured
+            directly from the library.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Browser WASM bindings</h2>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Browser WASM bindings</h1>
+        <p class="Pp">
+          For reusable React settings and crypto dialogs, see <b>Browser
+            settings and crypto modals</b>.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The mirror and client modules expose the C implementation through the
+          C++ adapters in src/web/bindings/. Embind generates the declarations
+          in web/packages/ascii-chat/src/wasm/generated/ from those adapters.
+          The adapters are only compiled for WASM; native APIs remain C APIs.
+          wasm-build.mjs copies the declarations from both builds and records
+          their hashes alongside the WASM artifacts. Rebuild and publish both
+          modules together after changing a binding.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Browser code should prefer the shared TypeScript facades and generated
+          binding types. <b>SessionUiBinding</b><b>,
+          </b><b>MirrorFrameBinding</b><b>, </b><b>AsciiRendererBinding</b><b>,
+          </b><b>AudioProcessorBinding</b><b>, </b><b>OpusCodecBinding</b><b>,
+          </b><b>ClientSessionBinding</b><b>, and </b><b
+          >BrowserSessionBinding</b><b>
+            own their C resources. An Embind object must be deleted once after
+            its last use; facades such as the renderer lifecycle and
+          </b>BrowserSession.close()<b>
+            make repeated cleanup safe. Deleting a client session releases its
+            handshake state; browser host state also releases its clients and
+            transports together. The C options and mirror initialization
+            functions remain module-local, so they must be initialized before
+            creating objects that use them. An object belongs to the WASM module
+            and worker that created it; do not transfer it or use it after that
+            module is cleaned up.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Strings are copied at the boundary. Frame and audio inputs are copied
+          into reusable WASM-side storage. Renderer pixels and encrypted packets
+          are copied into JavaScript-owned arrays before returning to callers,
+          including before a peer output queue entry is released. No returned
+          array is a borrowed view of WASM memory, so it remains usable after a
+          subsequent call, heap growth, or object disposal. The framebuffer copy
+          takes an existing Uint8ClampedArray so the canvas path can reuse its
+          ImageData allocation. Do not retain a typed_memory_view across a call
+          that may grow memory or across asynchronous work.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Client bindings are grouped by responsibility:
+          <b>networking.cpp</b><b>
+            owns connection setup, handshake, packet conversion, and QUIC
+            transport operations;
+          </b><b>common/opts.cpp</b><b>
+            handles settings conversion;
+          </b><b>client_frames.cpp</b><b>
+            validates and sends frames.
+          </b><b>discovery.cpp</b><b>
+            binds discovery while
+          </b><b>networking.cpp</b><b> binds handoff, </b><b
+          >session_host.cpp</b><b>
+            binds the shared session host, and
+          </b><b>av_state.cpp</b><b>
+            owns asynchronous media lifecycle state. Their bindings call their
+            native APIs directly. Common byte copies are shared, and these file
+            boundaries do not change the JavaScript API. The key parser and
+            crypto configuration accept temporary byte arrays. Their C++
+            adapters clear secret scratch buffers after the C call, and
+            TypeScript clears its temporary arrays in
+          </b>finally<b>. The parser worker continues to unlink its temporary
+            SSH-key file. JavaScript strings and copies owned by browser APIs
+            cannot be reliably wiped. C error snapshots are copied into
+            JavaScript values before reporting them.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Browser discovery hosting probes WebCodecs decoding separately from
+          encoding and announces the supported receive codecs on each session
+          connection. Use ?codec=hevc or ?codec=h.264 to request a codec.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Browser video upload probes the exact HEVC and H.264 Annex B
+          configurations with no hardware preference, allowing WebCodecs to
+          choose a supported hardware or software encoder before automatic
+          selection falls back to raw pixels. Explicit codec requests still fail
+          when that codec is unavailable. Browser image validation accepts up to
+          7680 &#x00D7; 4320 pixels; the RGBA buffer for such a frame contains
+          132,710,400 bytes. Network packet and queue limits are separate from
+          this image allocation bound. Raw video uploads are limited to 2048
+          &#x00D7; 1080; 8K uploads require H.264 or HEVC. Their respective
+          maximum ACIP payload sizes are 16 MiB and 12 MiB. A 20 MiB crypto
+          plaintext bound includes the packet and record headers. See
+          <b>Discovery upload codecs</b> for the RGB24 wire representation and
+          the associated resource bounds.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Embind is the browser-facing API, including options and host control.
+          The browser renderer owns its <b>SessionUiBinding</b><b>
+            directly and deletes it when the renderer is released; browser key
+            conversion stays with the renderer.
+          </b><b>AsciiRendererBinding</b><b>
+            exposes
+          </b>dimensions()<b> and </b>render(text, zalgo)<b>, returning a fresh
+            JavaScript-owned pixel snapshot for each successful render. Render
+            failures remain available through
+          </b><b>Errors</b><b>
+            even when construction succeeded. The npm package exposes
+          </b>CanvasRenderer<b>
+            for frame conversion and canvas rendering. Callers can pass a stable
+            source identity to
+          </b>CanvasRenderer.render()<b>; changing that identity resets temporal
+            history. Frame dimension, renderer, render-mode, and palette changes
+            also invalidate history. Call
+          </b>reset()<b>
+            when a seek or other discontinuity occurs within the same source.
+            Options use
+          </b><b>OptionsBinding.patch</b>({
+          <b>width</b>: 80, <b>height</b>: 40 }, revision)<b>
+            for one validated atomic update and
+          </b><b>OptionsBinding.read()</b><b>
+            for an owned snapshot object. Pass
+          </b>-1<b>
+            to accept any revision; stale revisions and invalid fields reject
+            the entire patch. The TypeScript options facade supplies the default
+            revision and returns the committed snapshot. The client and mirror
+            initialization bindings accept an options object using the same
+            field names and atomic validation; they initialize native mode
+            defaults before applying that object. No shell-style argument
+            parsing is involved. C functions used by adapters are declared in
+            the corresponding web headers, which their implementations include
+            as well. Emscripten's filesystem remains available for temporary key
+            files; the current heap view is used only to detect input arrays
+            that alias growable WASM memory. Keep high-frequency buffers
+            preallocated where practical, and test any additional copies in the
+            actual worker or rendering path.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The client, mirror, and standalone renderer links enable Binaryen's
+          memory-packing pass. It replaces long zero-filled passive TLS data
+          ranges with initialization operations, keeping the modules small while
+          retaining per-thread initialization and the renderer's allocation-free
+          scratch pools.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The standalone ascii-chat renderer package uses shared Embind frame
+          bindings and options in src/web/bindings/ and src/web/common/ and is
+          built by the separate renderer-web target. It produces an
+          independently initialized WASM module and npm package rather than
+          adding another site asset. Its Embind session object runs native
+          cleanup in its destructor when the TypeScript facade is disposed. Its
+          README documents its TypeScript API, ownership, browser isolation
+          headers, build, and real-browser performance test.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="URL_seed">
+          <a class="permalink" href="#URL_seed">URL seed</a>
+        </h1>
+        <p class="Pp">
+          Open the web client with ?seed=TEXT to reproduce the C engine's
+          non-security random choices. The browser passes the decoded UTF-8
+          string to each WASM instance before creating a session or renderer. An
+          empty value is an explicit seed. Omitting the parameter selects a
+          clock seed. Within the same page, adding, removing, or changing the
+          seed after startup produces a browser error. Reload with a new URL to
+          use a different seed.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss">Windows build performance</h2>
+          <p class="Pp">
+            Migrated from docs/windows-build-performance.md into the rendered
+            Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Windows build performance</h1>
+        <p class="Pp">
+          The native build keeps the Debug sanitizers enabled. Performance
+          measurements should use the same sources, compiler, dependency SDK and
+          build configuration, with other builds idle. A clean build with ccache
+          disabled measures compilation; a clean build with a populated cache
+          measures cache restoration. An unchanged Ninja invocation measures
+          neither.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Build_concurrency">
+            <a class="permalink" href="#Build_concurrency">Build concurrency</a>
+          </h2>
+          <p class="Pp">
+            On the Ryzen 7 5800X workstation, clean native builds took 89.1
+            seconds with eight jobs, 97.0 seconds with twelve, and 107.0 seconds
+            with sixteen. These are individual measurements, not a guarantee for
+            other machines or workloads.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Windows Ninja builds default to a compile pool matching physical
+            cores when there is no explicit parallelism setting. An existing
+            CMAKE_BUILD_PARALLEL_LEVEL or CMAKE_JOB_POOL_COMPILE setting is
+            respected. Configure-time environment changes do not persist into a
+            later terminal process; the Ninja pool does.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            For this workstation, use cmake --<b>Build System</b> <b>Build
+              System</b> --target ascii-chat --parallel 8<b>. To persist that
+              limit in an existing build directory with a different global
+              environment setting, configure with:</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake --preset default -B build `
+<br/>
+  -DCMAKE_JOB_POOLS=asciichat_compile=8 `
+<br/>
+  -DCMAKE_JOB_POOL_COMPILE=asciichat_compile</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Unity_builds">
+            <a class="permalink" href="#Unity_builds">Unity builds</a>
+          </h2>
+          <pre>cmake --preset windows-unity -B build
+cmake --build build --target ascii-chat --parallel 8</pre>
+          <p class="Pp">
+            This is a sanitized Debug build. On Windows the unity option batches
+            project library sources as well as application mode sources.
+            Vendored sources stay separate so DLL export filtering retains their
+            source paths. Library batches contain four files; the executable
+            uses CMake's normal batch size.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The first unity experiment took 72.7 seconds versus 89.1 seconds
+            without unity. Rebuilding an individual source can require
+            recompiling its batch, and source name or macro conflicts can arise
+            as code changes. Ordinary development builds therefore keep unity
+            disabled by default. Switch back with:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake --preset default -B build -DASCIICHAT_ENABLE_UNITY_BUILDS=OFF</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Export_generation_and_headers">
+            <a class="permalink" href="#Export_generation_and_headers"
+            >Export generation and headers</a>
+          </h2>
+          <p class="Pp">
+            DLL export generation scans all active object files in one llvm-nm
+            invocation using a response file. PCH files and vendored objects are
+            excluded, filename headings are discarded, and extraction failures
+            stop the build. Bulk filtering and one output write avoid per-symbol
+            file operations. A comparison of the same 338 manifest entries
+            produced the same 2,694 exports in 0.39 seconds instead of 27.5
+            seconds.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Clang time traces showed roughly 0.8&#x2013;1 second of
+            Windows-header parsing in sampled audio, crypto and application C
+            sources without PCH. Existing PCH coverage made that cost much
+            smaller in covered sources. Extending PCH to more modules created a
+            C++ macro conflict; a C-only variant compiled, but its full build
+            took 104.2 seconds and did not demonstrate a benefit. The existing
+            coverage was retained.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Later validation builds overlapped unrelated workstation workloads,
+            so their wall-clock times should not be treated as a controlled
+            speed comparison.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Compiler_cache">
+            <a class="permalink" href="#Compiler_cache">Compiler cache</a>
+          </h2>
+          <p class="Pp">
+            Native launchers pass max_size=12G <b>Compression Module</b>=true
+            compression_level=1<b>
+              directly to ccache when its installed version supports
+              configuration arguments. PCH targets also pass
+            </b>sloppiness=pch_defines,time_macros<b>
+              and Clang's
+            </b>-fno-pch-timestamp<b>. This avoids launching one or two extra
+              CMake processes per source file. Older ccache versions retain the
+              environment-launcher fallback; the Emscripten compiler wrapper
+              remains unchanged.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            A full native unity build with an isolated empty cache took 90.9
+            seconds. After cleaning all objects and rebuilding, all 211 compiler
+            calls were direct cache hits with zero misses, and the build took
+            18.2 seconds. This includes restoring objects, regenerating exports
+            and linking; it is not an unchanged-build timing. These two runs
+            also switch from the old environment launchers to the direct native
+            launchers, so their timing combines cache hits and launcher savings.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The C/C++ PCH regression and Windows export tests can be run
+            separately from Catch2:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python -m pytest tests/python/tests/cmake/test_ccache_pch.py
+uv run --frozen python -m pytest tests/python/tests/cmake/test_windows_exports.py</pre>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -129,7 +2487,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

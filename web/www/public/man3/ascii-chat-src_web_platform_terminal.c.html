@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>terminal.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">terminal.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">terminal.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          terminal.c - Terminal abstraction for WASM/Emscripten via EM_JS bridge
+          web.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>PLATFORM_WASM_TERMINAL_BUF_BUFFER_SIZE</b> 32
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>terminal_get_default_foreground_color</b> (int theme,
+            <b>uint8_t</b> *r, <b>uint8_t</b> *g, <b>uint8_t</b> *b)
+            <br />
+            void <b>terminal_get_default_background_color</b> (int theme, <b
+            >uint8_t</b>
+            *r, <b>uint8_t</b> *g, <b>uint8_t</b> *b)
+            <br />
+            int <b>platform_get_terminal_size</b> (int *cols, int *rows)
+            <br />
+            int <b>terminal_get_size_fd</b> (int fd, terminal_size_t *size)
+            <br />
+            int <b>terminal_get_size</b> (terminal_size_t *size)
+            <br />
+            int <b>terminal_cursor_hide</b> (void)
+            <br />
+            int <b>terminal_cursor_show</b> (void)
+            <br />
+            unsigned short int <b>terminal_get_effective_width</b> (int
+            width_option, unsigned short fallback_width)
+            <br />
+            unsigned short int <b>terminal_get_effective_height</b> (int
+            height_option, unsigned short fallback_height)
+            <br />
+            int <b>platform_write_terminal</b> (const char *data, size_t len)
+            <br />
+            int <b>platform_set_terminal_raw_mode</b> (bool enable)
+            <br />
+            int <b>platform_read_keyboard</b> (char *buffer, size_t len)
+            <br />
+            bool <b>platform_is_terminal</b> (int fd)
+            <br />
+            int <b>platform_get_cursor_position</b> (int *row, int *col)
+            <br />
+            int <b>platform_set_cursor_position</b> (int row, int col)
+            <br />
+            int <b>get_terminal_size</b> (unsigned short int *<b>width</b>,
+            unsigned short int *<b>height</b>)
+            <br />
+            bool <b>terminal_should_use_utf8</b> (terminal_utf8_setting_t
+            user_setting)
+            <br />
+            bool <b>terminal_supports_utf8</b> (void)
+            <br />
+            bool <b>terminal_is_piped_output</b> (void)
+            <br />
+            bool <b>terminal_should_color_output</b> (int fd, const
+            terminal_options_t *options)
+            <br />
+            terminal_color_mode_t <b>terminal_get_effective_color_mode</b>
+            (const terminal_options_t *options)
+            <br />
+            bool <b>terminal_is_stdin_tty</b> (void)
+            <br />
+            bool <b>terminal_is_stdout_tty</b> (void)
+            <br />
+            bool <b>terminal_is_stderr_tty</b> (void)
+            <br />
+            bool <b>terminal_is_interactive</b> (void)
+            <br />
+            bool <b>terminal_should_force_stderr</b> (void)
+            <br />
+            bool <b>terminal_can_prompt_user</b> (bool user_setting)
+            <br />
+            bool <b>terminal_has_dark_background</b> (void)
+            <br />
+            int <b>terminal_flush</b> (int fd)
+            <br />
+            terminal_capabilities_t <b>detect_terminal_capabilities</b> (const
+            terminal_options_t *options)
+            <br />
+            bool <b>terminal_query_background_color</b> (<b>uint8_t</b> *bg_r,
+            <b>uint8_t</b> *bg_g, <b>uint8_t</b> *bg_b)
+            <br />
+            void <b>detect_terminal_capabilities_into</b> (const
+            terminal_options_t *options, terminal_capabilities_t *out)
+            <br />
+            void <b>apply_color_mode_override_into</b> (const
+            terminal_capabilities_t *caps, const terminal_options_t *options,
+            terminal_capabilities_t *out)
+            <br />
+            int <b>terminal_set_echo</b> (bool <b>enabled</b>)
+            <br />
+            bool <b>terminal_should_use_control_sequences</b> (int fd, bool
+            user_setting)
+            <br />
+            int <b>terminal_clear_screen</b> (void)
+            <br />
+            int <b>terminal_cursor_home</b> (int fd)
+            <br />
+            int <b>terminal_move_cursor_relative</b> (int offset)
+            <br />
+            <b>asciichat_error_t</b> <b>terminal_fd_reader_create</b> (int fd,
+            int frame_height, <b>terminal_fd_reader_t</b> **out)
+            <br />
+            void <b>terminal_fd_reader_destroy</b> (<b>terminal_fd_reader_t</b>
+            *reader)
+            <br />
+            <b>asciichat_error_t</b> <b>terminal_fd_reader_next</b>
+            (<b>terminal_fd_reader_t</b> *reader, char **out_frame)
+            <br />
+            bool <b>ui_controller_is_presenting</b> (void)
+            <br />
+            bool <b>ui_controller_is_owner</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>ui_controller_write</b> (int fd, const
+            char *data, size_t len)
+            <br />
+            void <b>ui_controller_title_ready</b> (void)
+            <br />
+            void <b>ui_controller_title_activity</b> (<b>ui_title_activity_t</b>
+            activity)
+            <br />
+            <b>EM_JS</b> (int, js_browser_input_prompt,(const char *prompt_ptr,
+            char *buffer, size_t max_len), { if(typeof
+            window==='undefined'||typeof window.prompt !=='function') { return
+            -2;} var message=prompt_ptr ? UTF8ToString(prompt_ptr) :'';var
+            answer=window.prompt(message);if(answer===null) { return -1;}
+            stringToUTF8(answer, buffer, max_len);return 0;})
+            <br />
+            ui_prompt_kind_t <b>ui_notice_prompt_kind</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>ui_input_prompt</b> (const char *prompt,
+            char *buffer, size_t max_len, prompt_opts_t opts)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

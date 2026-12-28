@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>terminal.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">terminal.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">terminal.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          terminal.c - Pixel renderer for render-file: libvterm + FreeType2
+          software compositor.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>glyph_cache_entry_t</b>
+            <br />
+            Owns the temporary storage used by glyph cache entry. The data
+            pointers and size or cursor fields describe the live portion of the
+            allocation; callers must use the type's cleanup path when the buffer
+            or queue is no longer needed. struct <b>rendered_cell_t</b>
+            <br />
+            struct <b>terminal_renderer_s</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CELL_CACHE_SIZE</b> 512
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>term_renderer_create</b> (const
+            <b>term_renderer_config_t</b> *cfg, <b>terminal_renderer_t</b>
+            **out)
+            <br />
+            <b>asciichat_error_t</b> <b>term_renderer_set_zalgo</b>
+            (<b>terminal_renderer_t</b> *r, int level)
+            <br />
+            <b>asciichat_error_t</b> <b>term_renderer_feed</b> (<b
+            >terminal_renderer_t</b>
+            *r, const char *ansi_frame, size_t len)
+            <br />
+            const <b>uint8_t</b> * <b>term_renderer_pixels</b> (<b
+            >terminal_renderer_t</b>
+            *r)
+            <br />
+            int <b>term_renderer_width_px</b> (<b>terminal_renderer_t</b> *r)
+            <br />
+            int <b>term_renderer_height_px</b> (<b>terminal_renderer_t</b> *r)
+            <br />
+            int <b>term_renderer_pitch</b> (<b>terminal_renderer_t</b> *r)
+            <br />
+            int <b>term_renderer_get_cols</b> (<b>terminal_renderer_t</b> *r)
+            <br />
+            int <b>term_renderer_get_rows</b> (<b>terminal_renderer_t</b> *r)
+            <br />
+            void <b>term_renderer_destroy</b> (<b>terminal_renderer_t</b> *r)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Cross-platform implementation using:</p>
+        <ul class="Bl-bullet">
+          <li>libvterm: Terminal emulation without any display backend</li>
+          <li>
+            FreeType2: Glyph rasterization (RGBA framebuffer) with uthash-based
+            glyph cache
+          </li>
+          <li>Platform font resolution (Windows, Linux, and macOS)</li>
+          <li>uthash: Hash table for caching pre-rendered glyphs</li>
+        </ul>
+        <p class="Pp">
+          No platform-specific code (#if guards) needed &#x2014; this code
+          compiles on all platforms.
+        </p>
+        <p class="Pp">Definition in file <b>lib/media/render/terminal.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

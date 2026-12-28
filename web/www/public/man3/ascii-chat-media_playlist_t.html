@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>media_playlist_t(3)</title>
   </head>
@@ -71,13 +43,13 @@
           </h2>
           <br />
           <p class="Pp">
-            char <b>paths</b> [64][256]
-            <br />
-            <b>bool</b> <b>urls</b> [64]
+            <b>media_playlist_item_t</b> * <b>items</b>
             <br />
             size_t <b>count</b>
             <br />
             size_t <b>index</b>
+            <br />
+            size_t <b>capacity</b>
             <br />
             <br />
           </p>
@@ -88,7 +60,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>9</b> of file <b>playlist.h</b>.</p>
+        <p class="Pp">
+          Owned playlist. Initialize to zero and release with
+          <b>media_playlist_destroy()</b>. Use <b>media_playlist_copy()</b> for
+          an independent copy.
+        </p>
+        <p class="Pp">
+          Definition at line <b>32</b> of file <b>playlist.h</b>.
+        </p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -96,17 +75,28 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="size_t_media_playlist_t::capacity">
+            <a class="permalink" href="#size_t_media_playlist_t::capacity"
+            >size_t media_playlist_t::capacity</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>34</b> of file <b>playlist.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>media_playlist_append()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="size_t_media_playlist_t::count">
             <a class="permalink" href="#size_t_media_playlist_t::count"
             >size_t media_playlist_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file <b>playlist.h</b>.
+            Definition at line <b>34</b> of file <b>playlist.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>media_playlist_adjacent()</b>,
-            <b>media_playlist_append()</b>, <b>media_playlist_format()</b>,
-            <b>media_playlist_parse()</b>, <b>session_capture_at_end()</b>,
+            <b>media_playlist_append()</b>, <b>media_playlist_copy()</b>,
+            <b>media_playlist_format()</b>, <b>media_playlist_parse()</b>,
+            <b>options_state_set()</b>, <b>session_capture_at_end()</b>,
             <b>session_capture_create()</b>, and <b>ui_input_media_take()</b>.
           </p>
         </section>
@@ -116,32 +106,23 @@
             >size_t media_playlist_t::index</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file <b>playlist.h</b>.
+            Definition at line <b>34</b> of file <b>playlist.h</b>.
           </p>
           <p class="Pp">Referenced by <b>media_playlist_adjacent()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_media_playlist_t::paths_64__256_">
-            <a class="permalink" href="#char_media_playlist_t::paths_64__256_"
-            >char media_playlist_t::paths[64][256]</a>
+          <h2 class="Ss">
+            <b>media_playlist_item_t</b>* media_playlist_t::items
           </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>playlist.h</b>.
+            Definition at line <b>33</b> of file <b>playlist.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>media_playlist_append()</b>,
-            <b>media_playlist_format()</b>, <b>session_capture_create()</b>, and
+            <b>media_playlist_copy()</b>, <b>media_playlist_destroy()</b>,
+            <b>media_playlist_format()</b>, <b>options_state_set()</b>,
+            <b>session_capture_create()</b>, <b>ui_input_media_take()</b>, and
             <b>ui_input_read_key()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> media_playlist_t::urls[64]</h2>
-          <p class="Pp">
-            Definition at line <b>11</b> of file <b>playlist.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>media_playlist_append()</b>, and
-            <b>ui_input_media_take()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -155,7 +136,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

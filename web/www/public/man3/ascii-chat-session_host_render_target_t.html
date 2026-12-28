@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_host_render_target_t(3)</title>
   </head>
@@ -58,7 +30,17 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">session_host_render_target_t</p>
+        <p class="Pp">
+          session_host_render_target_t - session host render target is
+          intentionally a small, concrete record. Fields such as <b
+          >client_id</b><b>,
+          </b><b>context</b><b>
+            give callers the identity and current value they need. It is
+            normally borrowed from, or owned by, the surrounding
+            subsystem&#x2014;not independently managed. Callbacks execute under
+            the host client lock and must not call host APIs.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -73,11 +55,11 @@
           <p class="Pp">
             <b>uint32_t</b> <b>client_id</b>
             <br />
-            <b>asciichat_error_t</b>(*) <b>get_config</b> (void *<b>context</b>,
+            <b>asciichat_error_t</b>(* <b>get_config</b> )(void *<b>context</b>,
             <b>session_host_render_config_t</b> *config)
             <br />
-            void(*) <b>render_frame</b> (void *<b>context</b>, const char
-            *frame, size_t size, int width, int height)
+            void(* <b>render_frame</b> )(void *<b>context</b>, const char
+            *frame, size_t size, int <b>width</b>, int <b>height</b>)
             <br />
             void * <b>context</b>
             <br />
@@ -92,10 +74,9 @@
         </h1>
         <p class="Pp">
           Local output can use a registered client's capabilities/transport, or
-          a display backend. Callbacks execute under the host client lock and
-          must not call host APIs.
+          a display backend.
         </p>
-        <p class="Pp">Definition at line <b>435</b> of file <b>host.h</b>.</p>
+        <p class="Pp">Definition at line <b>500</b> of file <b>host.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -106,10 +87,10 @@
           <h2 class="Ss">
             <b>uint32_t</b> session_host_render_target_t::client_id
           </h2>
-          <p class="Pp">Definition at line <b>436</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>501</b> of file <b>host.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>session_host_remove_client()</b>, and
-            <b>session_host_set_render_target()</b>.
+            Referenced by <b>session_host_set_render_target()</b>, and
+            <b>BrowserHostBinding::setLocalClient()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -119,15 +100,15 @@
               href="#void*_session_host_render_target_t::context"
             >void* session_host_render_target_t::context</a>
           </h2>
-          <p class="Pp">Definition at line <b>439</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>506</b> of file <b>host.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*)
-            session_host_render_target_t::get_config(void *<b>context</b>,
+            <b>asciichat_error_t</b>(* session_host_render_target_t::get_config)
+            (void *<b>context</b>,
             <b>session_host_render_config_t</b> *config)
           </h2>
-          <p class="Pp">Definition at line <b>437</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>502</b> of file <b>host.h</b>.</p>
           <p class="Pp">
             Referenced by <b>session_host_set_render_target()</b>.
           </p>
@@ -135,16 +116,16 @@
         <section class="Ss">
           <h2
             class="Ss"
-            id="void(*)_session_host_render_target_t::render_frame(void_*"
+            id="void(*_session_host_render_target_t::render_frame)_(void_*"
           >
             <a
               class="permalink"
-              href="#void(*)_session_host_render_target_t::render_frame(void_*"
-            >void(*) session_host_render_target_t::render_frame(void *<b
-              >context</b>, const char *frame, size_t size, int width, int
-              height)</a>
+              href="#void(*_session_host_render_target_t::render_frame)_(void_*"
+            >void(* session_host_render_target_t::render_frame) (void *<b
+              >context</b>, const char *frame, size_t size, int <b>width</b>,
+              int <b>height</b>)</a>
           </h2>
-          <p class="Pp">Definition at line <b>438</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>504</b> of file <b>host.h</b>.</p>
           <p class="Pp">
             Referenced by <b>session_host_set_render_target()</b>.
           </p>
@@ -160,7 +141,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

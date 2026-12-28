@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>custom_video_webcam(3)</title>
   </head>
@@ -98,17 +70,7 @@
           <h2 class="Ss" id="File_Structure">
             <a class="permalink" href="#File_Structure">File Structure</a>
           </h2>
-          <pre>lib/video/webcam/
-&#x251C;&#x2500;&#x2500; README.md              # This file
-&#x251C;&#x2500;&#x2500; webcam.h               # Webcam capture interface
-&#x251C;&#x2500;&#x2500; webcam.c               # Common webcam abstraction layer
-&#x251C;&#x2500;&#x2500; linux/                 # Linux-specific implementations
-&#x2502;   &#x2514;&#x2500;&#x2500; webcam_v4l2.c      # Video4Linux2 webcam implementation
-&#x251C;&#x2500;&#x2500; macos/                 # macOS-specific implementations
-&#x2502;   &#x2514;&#x2500;&#x2500; webcam_avfoundation.m  # AVFoundation webcam implementation
-&#x2514;&#x2500;&#x2500; windows/               # Windows-specific implementations
-<br/>
-    &#x2514;&#x2500;&#x2500; webcam_mediafoundation.c  # Media Foundation webcam implementation</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Key_Components">
@@ -120,7 +82,8 @@
             <a class="permalink" href="#Core_Headers">Core Headers</a>
           </h2>
           <p class="Pp">
-            <b></b><b>webcam.h</b><b></b><b> - Webcam capture interface</b>
+            <b></b><b>webcam.h</b><b></b><b>
+              - Webcam capture interface</b>
           </p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
@@ -206,12 +169,7 @@
           <p class="Pp"><b>Platform-Specific Interface:</b></p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-typedef struct webcam_context_t webcam_context_t;  // Opaque handle
-asciichat_error_t webcam_init_context(webcam_context_t **ctx, unsigned short int device_index);
-void webcam_cleanup_context(webcam_context_t *ctx);
-image_t *webcam_read_context(webcam_context_t *ctx);
-asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *height);</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Platform-Specific_Features">
@@ -271,52 +229,7 @@ asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width, int *
             <a class="permalink" href="#Basic_Webcam_Capture"
             >Basic Webcam Capture</a>
           </h2>
-          <pre>#include &quot;video/webcam/webcam.h&quot;
-#include &quot;video/image.h&quot;
-int main() {
-<br/>
-    webcam_context_t *ctx = NULL;
-<br/>
-    // Initialize webcam (device 0)
-<br/>
-    if (webcam_init_context(&amp;ctx, 0) != 0) {
-<br/>
-        fprintf(stderr, &quot;Failed to initialize webcam\n&quot;);
-<br/>
-        return 1;
-<br/>
-    }
-<br/>
-    int width, height;
-<br/>
-    webcam_get_dimensions(ctx, &amp;width, &amp;height);
-<br/>
-    printf(&quot;Webcam resolution: %dx%d\n&quot;, width, height);
-<br/>
-    // Capture frames
-<br/>
-    for (int i = 0; i &lt; 100; i++) {
-<br/>
-        image_t *frame = webcam_read_context(ctx);
-<br/>
-        if (frame) {
-<br/>
-            printf(&quot;Captured frame: %dx%d\n&quot;, frame-&gt;width, frame-&gt;height);
-<br/>
-            // Process frame...
-<br/>
-            // Frame buffer is owned by ctx.
-<br/>
-        }
-<br/>
-    }
-<br/>
-    // Cleanup
-<br/>
-    webcam_cleanup_context(ctx);
-<br/>
-    return 0;
-}</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Build_Integration">
@@ -332,18 +245,7 @@ int main() {
             <a class="permalink" href="#CMake_Configuration"
             >CMake Configuration</a>
           </h2>
-          <pre># Platform-specific webcam sources are automatically selected
-if(APPLE)
-<br/>
-    set(WEBCAM_SOURCES lib/video/webcam/macos/webcam_avfoundation.m)
-elseif(UNIX)
-<br/>
-    set(WEBCAM_SOURCES lib/video/webcam/linux/webcam_v4l2.c)
-elseif(WIN32)
-<br/>
-    set(WEBCAM_SOURCES lib/video/webcam/windows/webcam_mediafoundation.c)
-endif()
-# Audio is handled directly by PortAudio without additional abstraction</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Dependencies">
@@ -520,8 +422,9 @@ endif()
             <dd><b>Replace OpenCV calls:</b></dd>
             <dt>&#x2022;</dt>
             <dd>
-              cv::VideoCapture &#x2192; <b>webcam_init_context()</b><b> / </b><b
-              >webcam_read_context()</b><b></b>
+              cv::VideoCapture &#x2192; <b>webcam_init_context()</b><b>
+                /
+              </b><b>webcam_read_context()</b><b></b>
             </dd>
             <dt>&#x2022;</dt>
             <dd>Direct V4L2 calls &#x2192; webcam_* functions</dd>
@@ -599,7 +502,7 @@ endif()
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

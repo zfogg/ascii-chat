@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>whisper.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">whisper.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">whisper.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          whisper.h - Whisper model loading and timestamped text for the caption
+          worker.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>caption_language_state_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct whisper_context * <b>caption_whisper_load_file</b> (const
+            char *path)
+            <br />
+            struct whisper_context * <b>caption_whisper_load_buffer</b> (void
+            *bytes, size_t size)
+            <br />
+            void <b>caption_whisper_free</b> (struct whisper_context *<b
+            >model</b>)
+            <br />
+            int <b>caption_whisper_decode</b> (struct whisper_context *<b
+            >model</b>, const float *samples, size_t count, <b>uint64_t</b>
+            start_ms, const char *<b>language</b>, int threads, <b
+            >caption_unit_t</b> units[96])
+            <br />
+            int <b>caption_whisper_decode_live</b> (struct whisper_context *<b
+            >model</b>, const float *samples, size_t count, <b>uint64_t</b>
+            start_ms, const char *<b>language</b>, <b
+            >caption_language_state_t</b> *detection, bool first_pass, int
+            threads, bool(*abort)(void *), void *abort_context,
+            <b>caption_unit_t</b> units[96])
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_caption_whisper_decode_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+          >
+            <a
+              class="permalink"
+              href="#int_caption_whisper_decode_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+            >int caption_whisper_decode (struct whisper_context * model, const
+              float * samples, size_t count, <b>uint64_t</b> start_ms, const
+              char * language, int threads,
+              <b>caption_unit_t</b> units[96])</a>
+          </h2>
+          <p class="Pp">
+            Decode mono float PCM. Returns the number of units or -1 on failure.
+          </p>
+          <p class="Pp">
+            Definition at line <b>235</b> of file <b>whisper.c</b>.
+          </p>
+          <pre>238                                                                     {
+239   return decode(model, samples, count, start_ms, language, threads, false, NULL,
+240                 NULL, units);
+241 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CAPTION_MAX_UNITS</b>, <b>language</b>, and
+            <b>model</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_caption_whisper_decode_live_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+          >
+            <a
+              class="permalink"
+              href="#int_caption_whisper_decode_live_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+            >int caption_whisper_decode_live (struct whisper_context * model,
+              const float * samples, size_t count, <b>uint64_t</b> start_ms,
+              const char * language,
+              <b>caption_language_state_t</b> * detection, bool first_pass, int
+              threads, bool(* abort )(void *), void * abort_context, <b
+              >caption_unit_t</b>
+              units[96])</a>
+          </h2>
+          <p class="Pp">
+            Decode a short live window, with an optional session cancellation
+            callback.
+          </p>
+          <p class="Pp">
+            Definition at line <b>243</b> of file <b>whisper.c</b>.
+          </p>
+          <pre>249                                                                          {
+250   if (first_pass)
+251     *detection = (caption_language_state_t){.candidate = -1};
+252   const bool automatic =
+253       !language || !language[0] || strcmp(language, &quot;auto&quot;) == 0;
+254   const char *resolved = automatic &amp;&amp; detection-&gt;confirmed
+255                              ? whisper_lang_str(detection-&gt;candidate)
+256                              : language;
+257   const int decoded = decode(model, samples, count, start_ms, resolved, threads,
+258                              true, abort, abort_context, units);
+259   if (automatic &amp;&amp; !detection-&gt;confirmed &amp;&amp; decoded &gt; 0) {
+260     const int detected = whisper_full_lang_id(model);
+261     if (detected &gt;= 0) {
+262       detection-&gt;confirmed = detection-&gt;candidate == detected;
+263       detection-&gt;candidate = detected;
+264     }
+265   }
+266   return decoded;
+267 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CAPTION_MAX_UNITS</b>, <b>language</b>, and
+            <b>model</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_caption_whisper_free_(struct_whisper_context_*_model)"
+          >
+            <a
+              class="permalink"
+              href="#void_caption_whisper_free_(struct_whisper_context_*_model)"
+            >void caption_whisper_free (struct whisper_context * model)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>72</b> of file <b>whisper.c</b>.
+          </p>
+          <pre>72                                                          {
+73   if (model)
+74     whisper_free(model);
+75 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>model</b>.</p>
+          <p class="Pp">
+            Referenced by <b>caption_close()</b>, and
+            <b>caption_export_close()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="struct_whisper_context_*_caption_whisper_load_buffer_(void_*_bytes,_size_t_size)"
+          >
+            <a
+              class="permalink"
+              href="#struct_whisper_context_*_caption_whisper_load_buffer_(void_*_bytes,_size_t_size)"
+            >struct whisper_context * caption_whisper_load_buffer (void * bytes,
+              size_t size)</a>
+          </h2>
+          <p class="Pp">
+            Load a model from temporary bytes. The caller retains the buffer.
+          </p>
+          <p class="Pp">
+            Definition at line <b>66</b> of file <b>whisper.c</b>.
+          </p>
+          <pre>66                                                                               {
+67   caption_whisper_configure_logging();
+68   return whisper_init_from_buffer_with_params(bytes, size,
+69                                               whisper_context_default_params());
+70 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>caption_begin()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="struct_whisper_context_*_caption_whisper_load_file_(const_char_*_path)"
+          >
+            <a
+              class="permalink"
+              href="#struct_whisper_context_*_caption_whisper_load_file_(const_char_*_path)"
+            >struct whisper_context * caption_whisper_load_file (const char *
+              path)</a>
+          </h2>
+          <p class="Pp">Load a model stored as a separate ggml file.</p>
+          <p class="Pp">
+            Definition at line <b>60</b> of file <b>whisper.c</b>.
+          </p>
+          <pre>60                                                                     {
+61   caption_whisper_configure_logging();
+62   return whisper_init_from_file_with_params(path,
+63                                             whisper_context_default_params());
+64 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>caption_export_start()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

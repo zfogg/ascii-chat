@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>websocket_endpoint_t(3)</title>
   </head>
@@ -76,7 +48,7 @@
             <br />
             int <b>port</b>
             <br />
-            <b>bool</b> <b>use_ssl</b>
+            bool <b>use_ssl</b>
             <br />
             <br />
           </p>
@@ -88,7 +60,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>1313</b> of file <b>websocket/transport.c</b>.
+          Definition at line <b>1505</b> of file
+          <b>websocket/transport.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -102,7 +75,8 @@
             >char websocket_endpoint_t::host[<b>HOSTNAME_BUFFER_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1314</b> of file <b>websocket/transport.c</b>.
+            Definition at line <b>1506</b> of file
+            <b>websocket/transport.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_websocket_client_transport_create()</b>.
@@ -114,7 +88,8 @@
             >char websocket_endpoint_t::path[<b>URL_BUFFER_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1315</b> of file <b>websocket/transport.c</b>.
+            Definition at line <b>1507</b> of file
+            <b>websocket/transport.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_websocket_client_transport_create()</b>.
@@ -126,16 +101,21 @@
             >int websocket_endpoint_t::port</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1316</b> of file <b>websocket/transport.c</b>.
+            Definition at line <b>1508</b> of file
+            <b>websocket/transport.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_websocket_client_transport_create()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> websocket_endpoint_t::use_ssl</h2>
+          <h2 class="Ss" id="bool_websocket_endpoint_t::use_ssl">
+            <a class="permalink" href="#bool_websocket_endpoint_t::use_ssl"
+            >bool websocket_endpoint_t::use_ssl</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1317</b> of file <b>websocket/transport.c</b>.
+            Definition at line <b>1509</b> of file
+            <b>websocket/transport.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_websocket_client_transport_create()</b>.
@@ -152,7 +132,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

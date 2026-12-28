@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>cond_deadlock_snapshot_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">cond_deadlock_snapshot_t</p>
+        <p class="Pp">
+          cond_deadlock_snapshot_t - deadlock state is intentionally a small,
+          concrete record. Fields such as count give callers the identity and
+          current value they need. It is normally borrowed from, or owned by,
+          the surrounding subsystem&#x2014;not independently managed.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -84,7 +62,7 @@
             <br />
             const char * <b>last_wait_func</b>
             <br />
-            const <b>mutex_t</b> * <b>last_wait_mutex</b>
+            const mutex_t * <b>last_wait_mutex</b>
             <br />
             <br />
           </p>
@@ -95,9 +73,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          Definition at line <b>744</b> of file <b>debug/mutex.c</b>.
-        </p>
+        <p class="Pp">Definition at line <b>825</b> of file <b>mutex.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -106,10 +82,11 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> cond_deadlock_snapshot_t::last_signal_time_ns
+            <b>uint64_t</b>
+            cond_deadlock_snapshot_t::last_signal_time_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>747</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>828</b> of file <b>mutex.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>debug_sync_check_cond_deadlocks()</b>.
@@ -126,7 +103,7 @@
             >const char* cond_deadlock_snapshot_t::last_wait_file</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>749</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>830</b> of file <b>mutex.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -140,7 +117,7 @@
             >const char* cond_deadlock_snapshot_t::last_wait_func</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>751</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>832</b> of file <b>mutex.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -151,16 +128,21 @@
             >int cond_deadlock_snapshot_t::last_wait_line</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>750</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>831</b> of file <b>mutex.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="const_">
-            <a class="permalink" href="#const_"
-            >const <b>mutex_t</b>* cond_deadlock_snapshot_t::last_wait_mutex</a>
+          <h2
+            class="Ss"
+            id="const_mutex_t*_cond_deadlock_snapshot_t::last_wait_mutex"
+          >
+            <a
+              class="permalink"
+              href="#const_mutex_t*_cond_deadlock_snapshot_t::last_wait_mutex"
+            >const mutex_t* cond_deadlock_snapshot_t::last_wait_mutex</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>752</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>833</b> of file <b>mutex.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -168,7 +150,7 @@
             <b>uint64_t</b> cond_deadlock_snapshot_t::last_wait_time_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>746</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>827</b> of file <b>mutex.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>debug_sync_check_cond_deadlocks()</b>.
@@ -185,7 +167,7 @@
             >uintptr_t cond_deadlock_snapshot_t::last_waiting_key</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>748</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>829</b> of file <b>mutex.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -193,7 +175,7 @@
             <b>uint64_t</b> cond_deadlock_snapshot_t::waiting_count
           </h2>
           <p class="Pp">
-            Definition at line <b>745</b> of file <b>debug/mutex.c</b>.
+            Definition at line <b>826</b> of file <b>mutex.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>debug_sync_check_cond_deadlocks()</b>.
@@ -210,7 +192,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

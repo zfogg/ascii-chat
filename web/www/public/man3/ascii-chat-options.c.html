@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>options.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">options.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">options.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          options.c - &#x2699;&#xFE0F; Main entry point for unified options
+          parsing with mode detection
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>binary_level_opts_t</b>
+            <br />
+            Create a new <b>options_t</b> struct with all defaults set. struct
+            <b>binary_actions_t</b>
+            <br />
+            struct <b>mode_arguments_t</b>
+            <br />
+            The useful part of binary actions is in show_version, create_config,
+            create_manpage, <b>has_action</b><b>: together they describe what is
+              pending, who owns it, and how much data is valid. Keep the object
+              with its parent operation and use the parent cleanup path.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>OPTIONS_OPT_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>OPTIONS_LOG_FILENAME_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>OPTIONS_RESULT_BUFFER_SIZE</b> 512
+            <br />
+            #define <b>OPTIONS_LONG_FORM_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>OPTIONS_LONG_FORM_EQ_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>OPTIONS_NORMALIZED_URL_BUFFER_SIZE</b> 2048
+            <br />
+            #define <b>ASCIICHAT_OPTIONS_CHECK_DEFAULTS</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            yyjson_mut_val * <b>options_json_schema_for_option</b>
+            (yyjson_mut_doc *d, const char *name)
+            <br />
+            <b>asciichat_error_t</b> <b>options_json_parse_value</b> (const char
+            *name, yyjson_val *v, char *output, size_t output_size, bool
+            *omitted)
+            <br />
+            <b>options_t</b> <b>options_t_new_preserve_binary</b> (const <b
+            >options_t</b>
+            *<b>source</b>)
+            <br />
+            Create a new <b>options_t</b> struct with all defaults set.
+            <b>asciichat_error_t</b> <b>options_extract_seed</b> (int *argc,
+            char **argv)
+            <br />
+            <b>asciichat_error_t</b> <b>options_validate_libflags</b> (<b
+            >options_t</b>
+            *options)
+            <br />
+            void <b>options_resolve_flip_x</b> (<b>options_t</b> *opts, bool
+            explicitly_set)
+            <br />
+            <br />
+          </p>
+          <p class="Pp"><b>Option Parsing Functions</b></p>
+          <p class="Pp">
+            <br />
+            <br />
+            <b>options_t</b> <b>options_t_new</b> (void)
+            <br />
+            Initialize options by parsing command-line arguments. <b
+            >asciichat_error_t</b>
+            <b>options_init</b> (int argc, char **argv)
+            <br />
+            Initialize options by parsing command-line arguments with unified
+            mode detection.
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          <b>Purpose</b>: Implements <b>options_init()</b><b>
+            - the unified entry point that:</b>
+        </p>
+        <p class="Pp"></p>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>
+            <b>Detects mode</b> from command-line arguments (server, client,
+            mirror, acds, etc.)
+          </dd>
+          <dt>2.</dt>
+          <dd>
+            <b>Parses binary-level options</b> (--help, --version, --log-file,
+            etc.)
+          </dd>
+          <dt>3.</dt>
+          <dd>
+            <b>Routes to mode-specific parsing</b> using preset configurations
+          </dd>
+          <dt>4.</dt>
+          <dd><b>Loads configuration files</b> if --config specified</dd>
+          <dt>5.</dt>
+          <dd><b>Validates</b> all options with cross-field checks</dd>
+          <dt>6.</dt>
+          <dd>
+            <b>Publishes</b> options via RCU for lock-free thread-safe access
+          </dd>
+        </dl>
+        <p class="Pp"><b>Initialization order</b>:</p>
+        <p class="Pp"></p>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>Validate argv and initialize RCU state.</dd>
+          <dt>2.</dt>
+          <dd>Handle help, scan binary actions, and detect the mode.</dd>
+          <dt>3.</dt>
+          <dd>Parse binary options and build argv for the selected mode.</dd>
+          <dt>4.</dt>
+          <dd>
+            Initialize mode defaults, build the schema, and load configuration
+            files.
+          </dd>
+          <dt>5.</dt>
+          <dd>
+            Parse mode options while preserving binary settings and track
+            explicit flags.
+          </dd>
+          <dt>6.</dt>
+          <dd>
+            Publish options for cleanup, validate them, and apply mode defaults.
+          </dd>
+          <dt>7.</dt>
+          <dd>Finalize identity keys, dimensions, and media settings.</dd>
+          <dt>8.</dt>
+          <dd>
+            Publish final options, apply the logging color scheme, and run
+            deferred actions.
+          </dd>
+        </dl>
+        <p class="Pp">
+          The stage helpers borrow options and parser state.
+          <b>options_init()</b><b>
+            owns the unified configuration and filtered argv array and releases
+            both on errors. The configuration is released after validation; argv
+            survives deferred actions.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>Error Handling</b>:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            Invalid options &#x2192; ERROR_USAGE (usage already printed to
+            stderr)
+          </li>
+          <li>File errors &#x2192; ERROR_IO or ERROR_CONFIG</li>
+          <li>
+            Validation failures &#x2192; ERROR_VALIDATION with context message
+          </li>
+          <li>Success &#x2192; ASCIICHAT_OK</li>
+        </ul>
+        <p class="Pp"><b>Thread Safety</b>:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>options_init()</b><b>
+              must be called exactly once before worker threads</b>
+          </li>
+          <li>
+            After <b>options_init()</b><b> completes, options are read-only</b>
+          </li>
+          <li>
+            Access via lock-free <b>GET_OPTION()</b><b>
+              macro from worker threads</b>
+          </li>
+          <li>Optional updates via options_set_*() functions</li>
+        </ul>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">January 2026</div>
+        <p class="Pp">Definition in file <b>options.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

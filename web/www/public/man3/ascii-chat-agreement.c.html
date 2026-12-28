@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>agreement.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">agreement.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">agreement.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">agreement.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_ALIGNMENT_TOLERANCE_MS</b> 250
+            <br />
+            #define <b>CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS</b> 450
+            <br />
+            #define <b>CAPTION_TRIPLE_ALIGNMENT_TOLERANCE_MS</b> 900
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>caption_range_t</b> <b>caption_agreement_update</b>
+            (<b>caption_agreement_t</b> *state, const <b>caption_unit_t</b>
+            *units, size_t count, <b>uint64_t</b> audio_end_ms, bool final)
+            <br />
+            Submit a decoder window and return the newly committed input range.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_ALIGNMENT_TOLERANCE_MS___250">
+            <a
+              class="permalink"
+              href="#_define_CAPTION_ALIGNMENT_TOLERANCE_MS___250"
+            >#define CAPTION_ALIGNMENT_TOLERANCE_MS 250</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>10</b> of file <b>agreement.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS___450">
+            <a
+              class="permalink"
+              href="#_define_CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS___450"
+            >#define CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS 450</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>11</b> of file <b>agreement.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_CAPTION_TRIPLE_ALIGNMENT_TOLERANCE_MS___900"
+          >
+            <a
+              class="permalink"
+              href="#_define_CAPTION_TRIPLE_ALIGNMENT_TOLERANCE_MS___900"
+            >#define CAPTION_TRIPLE_ALIGNMENT_TOLERANCE_MS 900</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>12</b> of file <b>agreement.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>caption_range_t</b> caption_agreement_update (<b
+            >caption_agreement_t</b> * state, const <b>caption_unit_t</b> *
+            units, size_t count, <b>uint64_t</b> audio_end_ms, bool final)
+          </h2>
+          <p class="Pp">
+            Pass at most CAPTION_MAX_UNITS complete, NUL-terminated units in
+            chronological order. Times are absolute within one source
+            generation. A nonfinal update requires newer audio than the previous
+            accepted window. A final decode may reuse the latest audio endpoint
+            to publish the remaining suffix. Reset the state after seeks,
+            discontinuities, or replacing a source. The returned indices refer
+            to the caller's units and are consumed before the next update.
+          </p>
+          <p class="Pp">
+            Definition at line <b>112</b> of file <b>agreement.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>caption_agreement_t::audio_end_ms</b>,
+            <b>CAPTION_COMMITTED_TAIL</b>, <b>CAPTION_MAX_UNITS</b>,
+            <b>caption_agreement_t::committed_count</b>,
+            <b>caption_agreement_t::committed_tail</b>, <b
+            >caption_range_t::count</b>,
+            <b>caption_range_t::first</b>, <b>caption_agreement_t::pending</b>,
+            <b>caption_agreement_t::pending_count</b>, and
+            <b>caption_agreement_t::received</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

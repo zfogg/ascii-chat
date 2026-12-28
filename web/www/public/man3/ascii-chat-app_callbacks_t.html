@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>app_callbacks_t(3)</title>
   </head>
@@ -71,17 +43,37 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b>(*) <b>should_exit</b> (void)
+            bool(* <b>should_exit</b> )(void)
             <br />
-            void(*) <b>signal_exit</b> (void)
+            void(* <b>signal_exit</b> )(void)
             <br />
-            <b>uint64_t</b>(*) <b>platform_get_monotonic_time_us</b> (void)
+            <b>uint64_t</b>(* <b>platform_get_monotonic_time_us</b> )(void)
             <br />
-            void(*) <b>platform_sleep_ms</b> (unsigned int ms)
+            void(* <b>platform_sleep_ms</b> )(unsigned int ms)
             <br />
-            void(*) <b>platform_pump_events</b> (void)
+            void(* <b>platform_pump_events</b> )(void)
             <br />
-            void(*) <b>audio_stop_thread</b> (void)
+            void(* <b>audio_stop_thread</b> )(void)
+            <br />
+            void(* <b>captions_submit</b> )(const float *samples, size_t count)
+            <br />
+            void(* <b>captions_finish</b> )(void)
+            <br />
+            void(* <b>captions_reset</b> )(void)
+            <br />
+            void(* <b>captions_media_text</b> )(const char *cue)
+            <br />
+            bool(* <b>captions_toggle</b> )(void)
+            <br />
+            bool(* <b>captions_snapshot</b> )(char *text, size_t capacity)
+            <br />
+            <b>app_debug_write_fn</b> <b>write_sync_state</b>
+            <br />
+            <b>app_debug_write_fn</b> <b>write_memory_report</b>
+            <br />
+            <b>app_debug_write_fn</b> <b>write_backtrace</b>
+            <br />
+            void * <b>debug_context</b>
             <br />
             <br />
           </p>
@@ -93,7 +85,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>15</b> of file <b>app_callbacks.h</b>.
+          Definition at line <b>29</b> of file <b>app_callbacks.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -102,68 +94,188 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="void(*)_app_callbacks_t::audio_stop_thread(void)">
+          <h2 class="Ss" id="void(*_app_callbacks_t::audio_stop_thread)_(void)">
             <a
               class="permalink"
-              href="#void(*)_app_callbacks_t::audio_stop_thread(void)"
-            >void(*) app_callbacks_t::audio_stop_thread(void)</a>
+              href="#void(*_app_callbacks_t::audio_stop_thread)_(void)"
+            >void(* app_callbacks_t::audio_stop_thread) (void)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>app_callbacks.h</b>.
+            Definition at line <b>40</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_app_callbacks_t::captions_finish)_(void)">
+            <a
+              class="permalink"
+              href="#void(*_app_callbacks_t::captions_finish)_(void)"
+            >void(* app_callbacks_t::captions_finish) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void(*_app_callbacks_t::captions_media_text)_(const_char_*cue)"
+          >
+            <a
+              class="permalink"
+              href="#void(*_app_callbacks_t::captions_media_text)_(const_char_*cue)"
+            >void(* app_callbacks_t::captions_media_text) (const char *cue)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>44</b> of file <b>app_callbacks.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>media_source_create_interruptible()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_app_callbacks_t::captions_reset)_(void)">
+            <a
+              class="permalink"
+              href="#void(*_app_callbacks_t::captions_reset)_(void)"
+            >void(* app_callbacks_t::captions_reset) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool(*_app_callbacks_t::captions_snapshot)_(char_*text,_size_t_capacity)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_app_callbacks_t::captions_snapshot)_(char_*text,_size_t_capacity)"
+            >bool(* app_callbacks_t::captions_snapshot) (char *text, size_t
+              capacity)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void(*_app_callbacks_t::captions_submit)_(const_float_*samples,_size_t_count)"
+          >
+            <a
+              class="permalink"
+              href="#void(*_app_callbacks_t::captions_submit)_(const_float_*samples,_size_t_count)"
+            >void(* app_callbacks_t::captions_submit) (const float *samples,
+              size_t count)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool(*_app_callbacks_t::captions_toggle)_(void)">
+            <a
+              class="permalink"
+              href="#bool(*_app_callbacks_t::captions_toggle)_(void)"
+            >bool(* app_callbacks_t::captions_toggle) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>app_callbacks.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_session_help_render()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_app_callbacks_t::debug_context">
+            <a class="permalink" href="#void*_app_callbacks_t::debug_context"
+            >void* app_callbacks_t::debug_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>app_callbacks.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b>(*)
-            app_callbacks_t::platform_get_monotonic_time_us(void)
+            <b>uint64_t</b>(* app_callbacks_t::platform_get_monotonic_time_us)
+            (void)
           </h2>
           <p class="Pp">
-            Definition at line <b>21</b> of file <b>app_callbacks.h</b>.
+            Definition at line <b>35</b> of file <b>app_callbacks.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="void(*)_app_callbacks_t::platform_pump_events(void)"
+            id="void(*_app_callbacks_t::platform_pump_events)_(void)"
           >
             <a
               class="permalink"
-              href="#void(*)_app_callbacks_t::platform_pump_events(void)"
-            >void(*) app_callbacks_t::platform_pump_events(void)</a>
+              href="#void(*_app_callbacks_t::platform_pump_events)_(void)"
+            >void(* app_callbacks_t::platform_pump_events) (void)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>23</b> of file <b>app_callbacks.h</b>.
+            Definition at line <b>37</b> of file <b>app_callbacks.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="void(*)_app_callbacks_t::platform_sleep_ms(unsigned_int_ms)"
+            id="void(*_app_callbacks_t::platform_sleep_ms)_(unsigned_int_ms)"
           >
             <a
               class="permalink"
-              href="#void(*)_app_callbacks_t::platform_sleep_ms(unsigned_int_ms)"
-            >void(*) app_callbacks_t::platform_sleep_ms(unsigned int ms)</a>
+              href="#void(*_app_callbacks_t::platform_sleep_ms)_(unsigned_int_ms)"
+            >void(* app_callbacks_t::platform_sleep_ms) (unsigned int ms)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file <b>app_callbacks.h</b>.
+            Definition at line <b>36</b> of file <b>app_callbacks.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b>(*) app_callbacks_t::should_exit(void)</h2>
-          <p class="Pp">
-            Definition at line <b>17</b> of file <b>app_callbacks.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void(*)_app_callbacks_t::signal_exit(void)">
+          <h2 class="Ss" id="bool(*_app_callbacks_t::should_exit)_(void)">
             <a
               class="permalink"
-              href="#void(*)_app_callbacks_t::signal_exit(void)"
-            >void(*) app_callbacks_t::signal_exit(void)</a>
+              href="#bool(*_app_callbacks_t::should_exit)_(void)"
+            >bool(* app_callbacks_t::should_exit) (void)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>app_callbacks.h</b>.
+            Definition at line <b>31</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_app_callbacks_t::signal_exit)_(void)">
+            <a
+              class="permalink"
+              href="#void(*_app_callbacks_t::signal_exit)_(void)"
+            >void(* app_callbacks_t::signal_exit) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>app_debug_write_fn</b> app_callbacks_t::write_backtrace
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>app_debug_write_fn</b>
+            app_callbacks_t::write_memory_report
+          </h2>
+          <p class="Pp">
+            Definition at line <b>49</b> of file <b>app_callbacks.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>app_debug_write_fn</b> app_callbacks_t::write_sync_state
+          </h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file <b>app_callbacks.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -177,7 +289,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

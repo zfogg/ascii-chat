@@ -1,0 +1,2888 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>discovery(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">discovery(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">discovery(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">discovery - Discovery Mode</p>
+        <p class="Pp">
+          <br />
+          - Client-side discovery orchestration, session negotiation, and peer
+          transport setup.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>main.c</b>
+            <br />
+            ascii-chat Discovery Mode Entry Point file <b>main.h</b>
+            <br />
+            ascii-chat Discovery Mode Entry Point Header file <b>nat.c</b>
+            <br />
+            NAT quality detection for discovery mode host selection. file <b
+            >nat.h</b>
+            <br />
+            NAT quality detection for discovery mode host selection. file
+            <b>negotiate.c</b>
+            <br />
+            Host negotiation logic for discovery mode. file <b>negotiate.h</b>
+            <br />
+            Host negotiation logic for discovery mode. file <b>session.c</b>
+            <br />
+            Discovery session flow management. file <b>session.h</b>
+            <br />
+            Discovery session flow management. file <b>webrtc.c</b>
+            <br />
+            WebRTC P2P signaling for discovery mode failover. file <b
+            >webrtc.h</b>
+            <br />
+            WebRTC P2P signaling for discovery mode failover.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>discovery_video_receiver_t</b>
+            <br />
+            struct <b>discovery_host_audio_capture_t</b>
+            <br />
+            discovery video receiver is intentionally a small, concrete record.
+            Fields such as connection, protocol, <b>Network Module</b><b>,
+            </b>receiver_thread<b>
+              give callers the identity and current value they need. It is
+              normally borrowed from, or owned by, the surrounding
+              subsystem&#x2014;not independently managed.
+            </b> struct
+            <b>discovery_ui_state_t</b>
+            <br />
+            This is the handoff point for discovery host audio capture. Callers
+            fill host,
+            <b>audio</b><b>, </b><b>participant_id</b><b>, </b>running<b>
+              before passing it on; consumers read the values during the
+              operation and return ownership only where the member contract
+              explicitly says they do.
+            </b> struct
+            <b>nat_quality_t</b>
+            <br />
+            NAT quality assessment result. struct <b>negotiate_ctx_t</b>
+            <br />
+            Host negotiation context. struct <b>host_liveness_t</b>
+            <br />
+            When code needs to work with host liveness, it keeps
+            <b>last_ping_sent_ms</b><b>, </b><b>last_pong_received_ms</b><b>,
+            </b><b>consecutive_failures</b><b>, </b><b>max_failures</b><b>
+              here instead of scattering it across globals. Initialization
+              establishes the handles and sizes; teardown must release any
+              allocation, lock, thread, or callback context recorded in those
+              fields.
+            </b> struct <b>discovery_session_t</b>
+            <br />
+            Discovery session context. struct <b>discovery_config_t</b>
+            <br />
+            Configuration for discovery session.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>DISCOVERY_NAT_PORT_BUFFER_SIZE</b> 16
+            <br />
+            #define <b>STUN_BINDING_HEADER_SIZE</b> 20
+            <br />
+            #define <b>STUN_PROBE_RESPONSE_BUFFER_SIZE</b> 512
+            <br />
+            #define <b>BANDWIDTH_OVERRIDE_RATIO</b> 10
+            <br />
+            #define <b>DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE</b> 512
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef bool(* <b>discovery_should_exit_fn</b>) (void *user_data)
+            <br />
+            Callback to check if session should exit.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>negotiate_state_t</b> { <b>NEGOTIATE_STATE_INIT</b>,
+            <b>NEGOTIATE_STATE_DETECTING_NAT</b>, <b
+            >NEGOTIATE_STATE_WAITING_PEER</b>,
+            <b>NEGOTIATE_STATE_COMPARING</b>, <b>NEGOTIATE_STATE_WE_HOST</b>,
+            <b>NEGOTIATE_STATE_THEY_HOST</b>, <b>NEGOTIATE_STATE_FAILED</b>,
+            <b>NEGOTIATE_STATE_COMPLETE</b> }
+            <br />
+            Negotiation state. enum <b>discovery_state_t</b> {
+            <b>DISCOVERY_STATE_INIT</b>, <b>DISCOVERY_STATE_CONNECTING_ACDS</b>,
+            <b>DISCOVERY_STATE_CREATING_SESSION</b>,
+            <b>DISCOVERY_STATE_JOINING_SESSION</b>, <b
+            >DISCOVERY_STATE_WAITING_PEER</b>,
+            <b>DISCOVERY_STATE_NEGOTIATING</b>, <b
+            >DISCOVERY_STATE_STARTING_HOST</b>,
+            <b>DISCOVERY_STATE_CONNECTING_HOST</b>, <b
+            >DISCOVERY_STATE_ACTIVE</b>,
+            <b>DISCOVERY_STATE_MIGRATING</b>, <b>DISCOVERY_STATE_FAILED</b>,
+            <b>DISCOVERY_STATE_ENDED</b> }
+            <br />
+            Discovery session state.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int <b>discovery_main</b> (void)
+            <br />
+            Discovery mode entry point for unified binary. void <b
+            >nat_quality_init</b>
+            (<b>nat_quality_t</b> *quality)
+            <br />
+            Connectivity measurements collected while judging a peer's NAT path:
+            public-IP and UPnP availability, mapped port, NAT type,
+            reachability, STUN latency, and upload estimate. Discovery uses this
+            value to rank candidates; it owns no live socket. int <b
+            >nat_compute_tier</b> (const <b>nat_quality_t</b>
+            *quality)
+            <br />
+            Compute NAT tier for host selection (0=best, 4=worst). int
+            <b>nat_compare_quality</b> (const <b>nat_quality_t</b> *ours, const
+            <b>nat_quality_t</b> *theirs, bool we_are_initiator)
+            <br />
+            Compare two NAT qualities and determine who should host.
+            <b>asciichat_error_t</b> <b>nat_detect_quality</b> (<b
+            >nat_quality_t</b>
+            *quality, const char *stun_server, <b>uint16_t</b> local_port)
+            <br />
+            Detect NAT quality using all available methods. const char *
+            <b>nat_type_to_string</b> (<b>acip_nat_type_t</b> type)
+            <br />
+            Get human-readable description of NAT type. void <b
+            >negotiate_init</b>
+            (<b>negotiate_ctx_t</b> *ctx, const <b>uint8_t</b>
+            <b>session_id</b>[<b>SESSION_ID_SIZE</b>], const <b>uint8_t</b>
+            <b>participant_id</b>[<b>SESSION_ID_SIZE</b>], bool is_initiator)
+            <br />
+            negotiate ctx is intentionally a small, concrete record. Fields such
+            as is_initiator, our_quality, peer_quality, peer_quality_received
+            give callers the identity and current value they need. It is
+            normally borrowed from, or owned by, the surrounding
+            subsystem&#x2014;not independently managed.
+            <b>asciichat_error_t</b> <b>negotiate_determine_result</b>
+            (<b>negotiate_ctx_t</b> *ctx)
+            <br />
+            Determine negotiation result. <b>discovery_session_t</b> *
+            <b>discovery_session_create</b> (const <b>discovery_config_t</b>
+            *config)
+            <br />
+            Configuration for discovery session. <b>asciichat_error_t</b>
+            <b>discovery_session_destroy</b> (<b>discovery_session_t</b>
+            *session)
+            <br />
+            Destroy discovery session and free resources. <b
+            >asciichat_error_t</b>
+            <b>discovery_session_apply_handoff</b> (<b>discovery_session_t</b>
+            *session)
+            <br />
+            Replace the old role after a committed handoff and media-worker
+            shutdown. Releases borrowed-role resources, resets liveness, and
+            initializes the committed successor connection. Callers must stop
+            media workers before entering this function. <b
+            >asciichat_error_t</b>
+            <b>discovery_session_start</b> (<b>discovery_session_t</b> *session)
+            <br />
+            Start the discovery session. <b>asciichat_error_t</b>
+            <b>discovery_session_process</b> (<b>discovery_session_t</b>
+            *session, int64_t timeout_ns)
+            <br />
+            Process session events (call in main loop). void <b
+            >discovery_session_stop</b>
+            (<b>discovery_session_t</b> *session)
+            <br />
+            Stop the discovery session. <b>discovery_state_t</b>
+            <b>discovery_session_get_state</b> (const <b>discovery_session_t</b>
+            *session)
+            <br />
+            Get current session state. bool <b>discovery_session_is_active</b>
+            (const
+            <b>discovery_session_t</b> *session)
+            <br />
+            Check if session is active (call in progress). const char *
+            <b>discovery_session_get_string</b> (const <b
+            >discovery_session_t</b>
+            *session)
+            <br />
+            Get session string. bool <b>discovery_session_is_host</b> (const
+            <b>discovery_session_t</b> *session)
+            <br />
+            Check if we are the host. <b>session_host_t</b> *
+            <b>discovery_session_get_host</b> (<b>discovery_session_t</b>
+            *session)
+            <br />
+            Get host context (if we are host). <b>session_participant_t</b> *
+            <b>discovery_session_get_participant</b> (<b>discovery_session_t</b>
+            *session)
+            <br />
+            Get participant context (if we are participant). void
+            <b>discovery_session_host_pong</b> (<b>discovery_session_t</b>
+            *session)
+            <br />
+            <b>asciichat_error_t</b> <b>discovery_session_check_host_alive</b>
+            (<b>discovery_session_t</b> *session)
+            <br />
+            Check host transport availability and advance TCP ping/pong
+            liveness. Uses receiver-clock pong timestamps and bounded
+            consecutive-failure tracking.
+            <b>asciichat_error_t</b> <b
+            >discovery_session_handle_host_disconnect</b>
+            (<b>discovery_session_t</b> *session, <b>uint32_t</b>
+            disconnect_reason)
+            <br />
+            Report host loss and await the authoritative ACDS handoff decision.
+            Records the local recovery deadline origin. Advisory successor plans
+            never authorize immediate promotion or reconnection from this
+            function.
+            <b>webrtc_signaling_callbacks_t</b>
+            <b>discovery_webrtc_get_direct_signaling_callbacks</b>
+            (<b>acip_transport_t</b> *tcp_transport, const <b>uint8_t</b>
+            <b>session_id</b>[<b>SESSION_ID_SIZE</b>], const <b>uint8_t</b>
+            <b>participant_id</b>[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Create signaling callbacks for direct peer-to-peer connection during
+            failover. void <b>discovery_webrtc_set_tcp_transport</b> (<b
+            >acip_transport_t</b>
+            *transport)
+            <br />
+            Set the TCP transport for direct peer-to-peer signaling. void
+            <b>discovery_webrtc_set_session_context</b> (const <b>uint8_t</b>
+            <b>session_id</b>[<b>SESSION_ID_SIZE</b>], const <b>uint8_t</b>
+            <b>participant_id</b>[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Set session and participant IDs for direct signaling. void
+            <b>discovery_webrtc_cleanup_transport</b> (void)
+            <br />
+            Cleanup and release the direct peer-to-peer transport.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          The <b>Discovery Mode</b><b>
+            mode turns a session string into an authenticated shared session.
+            The mode entry point in
+          </b><b>src/discovery/main.c</b><b>
+            drives the setup; the session implementation owns signaling,
+            negotiation, and its transition to the host or participant path in
+          </b><b>Session Management Module</b><b>.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The <b>ACDS Client</b> provides the rendezvous connection and packet
+          exchanges with the <b>Discovery Service</b>. The discovery-mode
+          negotiation and transport callbacks coordinate the next connection.
+          See
+          <b>Discovery host designation</b> for host selection and <b>Measured
+            host selection and handoff</b> for handoff behavior.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_BANDWIDTH_OVERRIDE_RATIO___10">
+            <a class="permalink" href="#_define_BANDWIDTH_OVERRIDE_RATIO___10"
+            >#define BANDWIDTH_OVERRIDE_RATIO 10</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/discovery/nat.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>42</b> of file <b>nat.c</b>.</p>
+          <p class="Pp">Referenced by <b>nat_compare_quality()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DISCOVERY_NAT_PORT_BUFFER_SIZE___16">
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_NAT_PORT_BUFFER_SIZE___16"
+            >#define DISCOVERY_NAT_PORT_BUFFER_SIZE 16</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/discovery/nat.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>13</b> of file <b>nat.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE___64"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE___64"
+            >#define DISCOVERY_NEGOTIATE_HOST_ADDRESS_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/negotiate.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>18</b> of file <b>negotiate.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE___64"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE___64"
+            >#define DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>7</b> of file
+            <b>src/discovery/session.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE___512"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE___512"
+            >#define DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE 512</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>8</b> of file
+            <b>src/discovery/session.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STUN_BINDING_HEADER_SIZE___20">
+            <a class="permalink" href="#_define_STUN_BINDING_HEADER_SIZE___20"
+            >#define STUN_BINDING_HEADER_SIZE 20</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/discovery/nat.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>16</b> of file <b>nat.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STUN_PROBE_RESPONSE_BUFFER_SIZE___512">
+            <a
+              class="permalink"
+              href="#_define_STUN_PROBE_RESPONSE_BUFFER_SIZE___512"
+            >#define STUN_PROBE_RESPONSE_BUFFER_SIZE 512</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/discovery/nat.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>17</b> of file <b>nat.c</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="typedef_bool(*_discovery_should_exit_fn)_(void_*user_data)"
+          >
+            <a
+              class="permalink"
+              href="#typedef_bool(*_discovery_should_exit_fn)_(void_*user_data)"
+            >typedef bool(* discovery_should_exit_fn) (void *user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.h</b>&gt;<b>Called
+              periodically during blocking operations (e.g., ACDS connect,
+              join). Should return true to gracefully cancel the current
+              operation.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>user_data</i> Opaque pointer provided by caller
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true to cancel operation, false to continue
+          </div>
+          <p class="Pp">
+            Definition at line <b>84</b> of file
+            <b>src/discovery/session.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>discovery_state_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="DISCOVERY_STATE_INIT">
+              <a class="permalink" href="#DISCOVERY_STATE_INIT"><b><i
+                  >DISCOVERY_STATE_INIT
+                  </i></b></a>
+            </dt>
+            <dd>Initial state.</dd>
+            <dt id="DISCOVERY_STATE_CONNECTING_ACDS">
+              <a class="permalink" href="#DISCOVERY_STATE_CONNECTING_ACDS"><b><i
+                  >DISCOVERY_STATE_CONNECTING_ACDS
+                  </i></b></a>
+            </dt>
+            <dd>Connecting to ACDS.</dd>
+            <dt id="DISCOVERY_STATE_CREATING_SESSION">
+              <a class="permalink" href="#DISCOVERY_STATE_CREATING_SESSION"><b
+                ><i>DISCOVERY_STATE_CREATING_SESSION
+                  </i></b></a>
+            </dt>
+            <dd>Creating new session.</dd>
+            <dt id="DISCOVERY_STATE_JOINING_SESSION">
+              <a class="permalink" href="#DISCOVERY_STATE_JOINING_SESSION"><b><i
+                  >DISCOVERY_STATE_JOINING_SESSION
+                  </i></b></a>
+            </dt>
+            <dd>Joining existing session.</dd>
+            <dt id="DISCOVERY_STATE_WAITING_PEER">
+              <a class="permalink" href="#DISCOVERY_STATE_WAITING_PEER"><b><i
+                  >DISCOVERY_STATE_WAITING_PEER
+                  </i></b></a>
+            </dt>
+            <dd>Waiting for peer to join (initiator).</dd>
+            <dt id="DISCOVERY_STATE_NEGOTIATING">
+              <a class="permalink" href="#DISCOVERY_STATE_NEGOTIATING"><b><i
+                  >DISCOVERY_STATE_NEGOTIATING
+                  </i></b></a>
+            </dt>
+            <dd>NAT negotiation in progress.</dd>
+            <dt id="DISCOVERY_STATE_STARTING_HOST">
+              <a class="permalink" href="#DISCOVERY_STATE_STARTING_HOST"><b><i
+                  >DISCOVERY_STATE_STARTING_HOST
+                  </i></b></a>
+            </dt>
+            <dd>Starting as host.</dd>
+            <dt id="DISCOVERY_STATE_CONNECTING_HOST">
+              <a class="permalink" href="#DISCOVERY_STATE_CONNECTING_HOST"><b><i
+                  >DISCOVERY_STATE_CONNECTING_HOST
+                  </i></b></a>
+            </dt>
+            <dd>Connecting to host as participant.</dd>
+            <dt id="DISCOVERY_STATE_ACTIVE">
+              <a class="permalink" href="#DISCOVERY_STATE_ACTIVE"><b><i
+                  >DISCOVERY_STATE_ACTIVE
+                  </i></b></a>
+            </dt>
+            <dd>Session active (call in progress).</dd>
+            <dt id="DISCOVERY_STATE_MIGRATING">
+              <a class="permalink" href="#DISCOVERY_STATE_MIGRATING"><b><i
+                  >DISCOVERY_STATE_MIGRATING
+                  </i></b></a>
+            </dt>
+            <dd>Host migration in progress.</dd>
+            <dt id="DISCOVERY_STATE_FAILED">
+              <a class="permalink" href="#DISCOVERY_STATE_FAILED"><b><i
+                  >DISCOVERY_STATE_FAILED
+                  </i></b></a>
+            </dt>
+            <dd>Session failed.</dd>
+            <dt id="DISCOVERY_STATE_ENDED">
+              <a class="permalink" href="#DISCOVERY_STATE_ENDED"><b><i
+                  >DISCOVERY_STATE_ENDED
+                  </i></b></a>
+            </dt>
+            <dd>Session ended.</dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>89</b> of file
+            <b>src/discovery/session.h</b>.
+          </p>
+          <pre>89              {
+90   DISCOVERY_STATE_INIT,
+91   DISCOVERY_STATE_CONNECTING_ACDS,
+92   DISCOVERY_STATE_CREATING_SESSION,
+93   DISCOVERY_STATE_JOINING_SESSION,
+94   DISCOVERY_STATE_WAITING_PEER,
+95   DISCOVERY_STATE_NEGOTIATING,
+96   DISCOVERY_STATE_STARTING_HOST,
+97   DISCOVERY_STATE_CONNECTING_HOST,
+98   DISCOVERY_STATE_ACTIVE,
+99   DISCOVERY_STATE_MIGRATING,
+100   DISCOVERY_STATE_FAILED,
+101   DISCOVERY_STATE_ENDED
+102 } discovery_state_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>negotiate_state_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/negotiate.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="NEGOTIATE_STATE_INIT">
+              <a class="permalink" href="#NEGOTIATE_STATE_INIT"><b><i
+                  >NEGOTIATE_STATE_INIT
+                  </i></b></a>
+            </dt>
+            <dd>Initial state.</dd>
+            <dt id="NEGOTIATE_STATE_DETECTING_NAT">
+              <a class="permalink" href="#NEGOTIATE_STATE_DETECTING_NAT"><b><i
+                  >NEGOTIATE_STATE_DETECTING_NAT
+                  </i></b></a>
+            </dt>
+            <dd>Running NAT detection.</dd>
+            <dt id="NEGOTIATE_STATE_WAITING_PEER">
+              <a class="permalink" href="#NEGOTIATE_STATE_WAITING_PEER"><b><i
+                  >NEGOTIATE_STATE_WAITING_PEER
+                  </i></b></a>
+            </dt>
+            <dd>Waiting for peer's NAT quality.</dd>
+            <dt id="NEGOTIATE_STATE_COMPARING">
+              <a class="permalink" href="#NEGOTIATE_STATE_COMPARING"><b><i
+                  >NEGOTIATE_STATE_COMPARING
+                  </i></b></a>
+            </dt>
+            <dd>Comparing qualities.</dd>
+            <dt id="NEGOTIATE_STATE_WE_HOST">
+              <a class="permalink" href="#NEGOTIATE_STATE_WE_HOST"><b><i
+                  >NEGOTIATE_STATE_WE_HOST
+                  </i></b></a>
+            </dt>
+            <dd>We won, becoming host.</dd>
+            <dt id="NEGOTIATE_STATE_THEY_HOST">
+              <a class="permalink" href="#NEGOTIATE_STATE_THEY_HOST"><b><i
+                  >NEGOTIATE_STATE_THEY_HOST
+                  </i></b></a>
+            </dt>
+            <dd>They won, connecting as client.</dd>
+            <dt id="NEGOTIATE_STATE_FAILED">
+              <a class="permalink" href="#NEGOTIATE_STATE_FAILED"><b><i
+                  >NEGOTIATE_STATE_FAILED
+                  </i></b></a>
+            </dt>
+            <dd>Negotiation failed.</dd>
+            <dt id="NEGOTIATE_STATE_COMPLETE">
+              <a class="permalink" href="#NEGOTIATE_STATE_COMPLETE"><b><i
+                  >NEGOTIATE_STATE_COMPLETE
+                  </i></b></a>
+            </dt>
+            <dd>Negotiation complete.</dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>35</b> of file <b>negotiate.h</b>.
+          </p>
+          <pre>35              {
+36   NEGOTIATE_STATE_INIT,
+37   NEGOTIATE_STATE_DETECTING_NAT,
+38   NEGOTIATE_STATE_WAITING_PEER,
+39   NEGOTIATE_STATE_COMPARING,
+40   NEGOTIATE_STATE_WE_HOST,
+41   NEGOTIATE_STATE_THEY_HOST,
+42   NEGOTIATE_STATE_FAILED,
+43   NEGOTIATE_STATE_COMPLETE
+44 } negotiate_state_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_discovery_main_(void_)">
+            <a class="permalink" href="#int_discovery_main_(void_)"
+            >int discovery_main (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/main.c</b>&gt;<b>Run discovery mode
+              using the shared splash, media, and terminal lifecycle.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This function implements the complete discovery mode lifecycle:
+          </p>
+          <ul class="Bl-bullet">
+            <li>Session discovery via ACDS or LAN mDNS</li>
+            <li>NAT quality assessment for host selection</li>
+            <li>Dynamic role switching (participant &lt;-&gt; host)</li>
+            <li>Media streaming (video/audio capture and display)</li>
+            <li>Graceful shutdown and cleanup</li>
+          </ul>
+          <p class="Pp">
+            Options are already parsed by the main dispatcher before this
+            function is called, so they are available via <b>GET_OPTION()</b>.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            0 on success, non-zero error code on failure
+          </div>
+          <p class="Pp"><b>Example</b></p>
+          <div class="Bd-indent">
+            <p class="Pp"></p>
+            <p class="Pp"></p>
+            <pre># Join a session (session string as positional argument):
+ascii-chat discovery swift-river-mountain
+# Or more concisely (session strings are auto-detected):
+ascii-chat swift-river-mountain
+</pre>
+          </div>
+          <p class="Pp">
+            Definition at line <b>1128</b> of file
+            <b>discovery/main.c</b>.
+          </p>
+          <pre>1128                          {
+1129
+1130   // Discovery-specific setup: initialize ACDS connection and session
+1131   // negotiation Note: Shared setup (keepawake, splash, terminal, capture,
+1132   // display, audio) is handled by session_client_like_run()
+1133
+1134   // Get session string from options (command-line argument)
+1135   const char *session_string = GET_OPTION(session_string);
+1136   bool is_initiator = (session_string == NULL || session_string[0] == '\0');
+1137
+1138   int port_int = GET_OPTION(port);
+1139
+1140   log_debug(&quot;Discovery: is_initiator=%d, port=%d&quot;, is_initiator, port_int);
+1141
+1142   char service_url_override[URL_BUFFER_SIZE];
+1143   const char *service_url = GET_OPTION(discovery_server);
+1144   if (GET_OPTION(discovery_port) != ACIP_DISCOVERY_DEFAULT_PORT) {
+1145     asciichat_error_t override_result = connection_endpoint_override_port(
+1146         service_url, (uint16_t)GET_OPTION(discovery_port), service_url_override,
+1147         sizeof(service_url_override));
+1148     if (override_result != ASCIICHAT_OK) {
+1149       log_fatal(&quot;Invalid --discovery-service URL for --discovery-service-port &quot;
+1150                 &quot;override&quot;);
+1151       return ERROR_USAGE;
+1152     }
+1153     service_url = service_url_override;
+1154   }
+1155
+1156   discovery_ui_state_t ui = {0};
+1157   asciichat_error_t ui_result = mutex_init(&amp;ui.mutex, &quot;discovery_ui&quot;);
+1158   if (ui_result != ASCIICHAT_OK)
+1159     return ui_result;
+1160
+1161   // Create discovery session configuration
+1162   discovery_config_t discovery_config = {
+1163       .acds_address = NULL,
+1164       .acds_port = ACIP_DISCOVERY_DEFAULT_PORT,
+1165       .acds_url = service_url,
+1166       .session_string = is_initiator ? NULL : session_string,
+1167       .password = GET_OPTION(password),
+1168       .local_port = (uint16_t)port_int,
+1169       .on_state_change = on_discovery_state_change,
+1170       .on_session_ready = on_session_ready,
+1171       .on_error = on_discovery_error,
+1172       .callback_user_data = &amp;ui,
+1173       .should_exit_callback = discovery_capture_should_exit_adapter,
+1174       .exit_callback_data = NULL,
+1175   };
+1176
+1177   acip_websocket_runtime_t *websocket_runtime = NULL;
+1178   if (service_url &amp;&amp; (strncmp(service_url, &quot;ws://&quot;, 5) == 0 ||
+1179                       strncmp(service_url, &quot;wss://&quot;, 6) == 0)) {
+1180     asciichat_error_t runtime_result =
+1181         acip_websocket_runtime_create(&amp;websocket_runtime);
+1182     if (runtime_result != ASCIICHAT_OK) {
+1183       mutex_destroy(&amp;ui.mutex);
+1184       return runtime_result;
+1185     }
+1186   }
+1187
+1188   // Create discovery session (stored in global for discovery_run() to access)
+1189   g_discovery = discovery_session_create(&amp;discovery_config);
+1190   if (!g_discovery) {
+1191     mutex_destroy(&amp;ui.mutex);
+1192     acip_websocket_runtime_destroy(&amp;websocket_runtime);
+1193     log_fatal(&quot;Failed to create discovery session&quot;);
+1194     return ERROR_MEMORY;
+1195   }
+1196
+1197   splash_set_discovery_session(session_string, !is_initiator);
+1198
+1199   // No network interrupt callback needed - discovery session handles its own
+1200   // shutdown
+1201   set_interrupt_callback(NULL);
+1202
+1203   /* ========================================================================
+1204    * Configure and Run Shared Client-Like Session Framework
+1205    * ========================================================================
+1206    * session_client_like_run() handles all shared initialization:
+1207    * - Terminal output management
+1208    * - Keepawake system
+1209    * - Splash screen lifecycle
+1210    * - Media source selection
+1211    * - FPS probing
+1212    * - Audio initialization
+1213    * - Display context creation
+1214    * - Proper cleanup ordering
+1215    *
+1216    * Discovery mode provides:
+1217    * - discovery_run() callback: NAT negotiation, role determination, media
+1218    * handling
+1219    * - discovery_keyboard_handler: interactive controls for participant role
+1220    */
+1221
+1222   session_client_like_config_t config = {
+1223       .run_fn = discovery_run,
+1224       .prepare_fn = discovery_prepare,
+1225       .run_user_data = NULL,
+1226       .kind = SESSION_CLIENT_LIKE_KIND_DISCOVERY,
+1227       .discovery = (void *)g_discovery, // Opaque pointer to discovery session
+1228       .custom_should_exit = NULL,
+1229       .exit_user_data = NULL,
+1230       .keyboard_handler = discovery_keyboard_handler,
+1231       .max_reconnect_attempts =
+1232           0, // Discovery doesn't retry - role is determined once
+1233       .should_reconnect_callback = NULL,
+1234       .reconnect_user_data = NULL,
+1235       .reconnect_delay_ms = 0,
+1236       .print_newline_on_tty_exit = false, // Server/participant manages cursor
+1237   };
+1238
+1239   log_debug(&quot;Discovery: calling session_client_like_run()&quot;);
+1240   asciichat_error_t session_result = session_client_like_run(&amp;config);
+1241   log_debug(&quot;Discovery: session_client_like_run() returned %d&quot;, session_result);
+1242
+1243   // Cleanup discovery session
+1244   log_debug(&quot;Discovery: cleaning up&quot;);
+1245
+1246   if (g_discovery) {
+1247     discovery_session_stop(g_discovery);
+1248     while (discovery_session_destroy(g_discovery) != ASCIICHAT_OK) {
+1249       LOG_ERRNO_IF_SET(&quot;Waiting for discovery connection resources&quot;);
+1250       platform_sleep_ms(10);
+1251     }
+1252     g_discovery = NULL;
+1253   }
+1254
+1255   acip_websocket_runtime_destroy(&amp;websocket_runtime);
+1256   // Peer connections and their workers are gone; release libdatachannel's
+1257   // process-wide worker pool before reporting leaks.
+1258   webrtc_destroy();
+1259   splash_clear_discovery_session();
+1260   char discovery_error[sizeof(ui.error)];
+1261   mutex_lock(&amp;ui.mutex);
+1262   SAFE_STRNCPY(discovery_error, ui.error, sizeof(discovery_error));
+1263   asciichat_error_t discovery_error_code = ui.error_code;
+1264   mutex_unlock(&amp;ui.mutex);
+1265
+1266   if (session_result != ASCIICHAT_OK || discovery_error[0]) {
+1267     log_set_terminal_output(true);
+1268     NOTICE(WARNING, &quot;DISCOVERY FAILED&quot;, &quot;Discovery failed: %s&quot;,
+1269            discovery_error[0] ? discovery_error
+1270                               : asciichat_error_format(NULL, session_result));
+1271     if (session_result == ASCIICHAT_OK)
+1272       session_result = discovery_error_code;
+1273   }
+1274   mutex_destroy(&amp;ui.mutex);
+1275   return (session_result == ASCIICHAT_OK) ? 0 : (int)session_result;
+1276 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_DISCOVERY_DEFAULT_PORT</b>,
+            <b>acip_websocket_runtime_create()</b>,
+            <b>acip_websocket_runtime_destroy()</b>, <b
+            >asciichat_error_format()</b>,
+            <b>ASCIICHAT_OK</b>, <b>connection_endpoint_override_port()</b>,
+            <b>discovery_session_create()</b>, <b
+            >discovery_session_destroy()</b>,
+            <b>discovery_session_stop()</b>, <b>discovery_ui_state_t::error</b>,
+            <b>discovery_ui_state_t::error_code</b>, <b>ERROR_MEMORY</b>,
+            <b>ERROR_USAGE</b>, <b>GET_OPTION</b>, <b>log_debug</b>,
+            <b>LOG_ERRNO_IF_SET</b>, <b>log_fatal</b>, <b
+            >log_set_terminal_output()</b>,
+            <b>discovery_ui_state_t::mutex</b>, <b>NOTICE</b>, <b
+            >SAFE_STRNCPY</b>,
+            <b>SESSION_CLIENT_LIKE_KIND_DISCOVERY</b>, <b
+            >session_client_like_run()</b>,
+            <b>set_interrupt_callback()</b>, <b
+            >splash_clear_discovery_session()</b>,
+            <b>splash_set_discovery_session()</b>, <b>URL_BUFFER_SIZE</b>, and
+            <b>webrtc_destroy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discovery_session_apply_handoff (<b
+            >discovery_session_t</b> * session)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if no handoff is pending or initialization succeeds.
+          </div>
+          <p class="Pp">
+            Apply a committed role change after media workers have stopped.
+          </p>
+          <p class="Pp">
+            Definition at line <b>1393</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>1393                                                               {
+1394   if (!session || !session-&gt;handoff_pending)
+1395     return ASCIICHAT_OK;
+1396   session-&gt;handoff_pending = false;
+1397   if (session-&gt;participant_ctx) {
+1398     session_participant_destroy(session-&gt;participant_ctx);
+1399     session-&gt;participant_ctx = NULL;
+1400   }
+1401   session-&gt;is_host =
+1402       !memcmp(session-&gt;host_id, session-&gt;participant_id, SESSION_ID_SIZE);
+1403   if (!session-&gt;is_host &amp;&amp; session-&gt;host_ctx) {
+1404     // Host network workers borrow peer-manager transports. Stop and join
+1405     // them before releasing the connections that back those transports.
+1406     asciichat_error_t result = session_host_destroy(session-&gt;host_ctx);
+1407     if (result != ASCIICHAT_OK)
+1408       return result;
+1409     session-&gt;host_ctx = NULL;
+1410   }
+1411   if (session-&gt;peer_manager) {
+1412     webrtc_peer_manager_destroy(session-&gt;peer_manager);
+1413     session-&gt;peer_manager = NULL;
+1414   }
+1415   session-&gt;webrtc_transport_ready = false;
+1416   session-&gt;webrtc_connection_initiated = false;
+1417   session-&gt;webrtc_retry_attempt = 0;
+1418   session-&gt;webrtc_disconnected_since_ms = 0;
+1419   session-&gt;liveness.ping_in_flight = false;
+1420   session-&gt;liveness.consecutive_failures = 0;
+1421   session-&gt;liveness.last_ping_sent_ms = session_get_current_time_ms();
+1422   atomic_store_u64(&amp;session-&gt;liveness.last_pong_received_ms, 0);
+1423   if (session-&gt;session_type == SESSION_TYPE_WEBRTC) {
+1424     asciichat_error_t result = initialize_webrtc_peer_manager(session, false);
+1425     if (result != ASCIICHAT_OK)
+1426       return result;
+1427   }
+1428   ascii_otel_metric(ASCII_OTEL_METRIC_HOST_CHANGES_APPLIED, 1);
+1429   session-&gt;host_loss_detected_ms = 0;
+1430
+1431   set_state(session, session-&gt;is_host ? DISCOVERY_STATE_STARTING_HOST
+1432                                       : DISCOVERY_STATE_CONNECTING_HOST);
+1433   return ASCIICHAT_OK;
+1434 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCIICHAT_OK</b>,
+            <b>host_liveness_t::consecutive_failures</b>,
+            <b>DISCOVERY_STATE_CONNECTING_HOST</b>,
+            <b>DISCOVERY_STATE_STARTING_HOST</b>,
+            <b>discovery_session_t::handoff_pending</b>,
+            <b>discovery_session_t::host_ctx</b>, <b
+            >discovery_session_t::host_id</b>,
+            <b>discovery_session_t::host_loss_detected_ms</b>,
+            <b>discovery_session_t::is_host</b>,
+            <b>host_liveness_t::last_ping_sent_ms</b>,
+            <b>host_liveness_t::last_pong_received_ms</b>,
+            <b>discovery_session_t::liveness</b>,
+            <b>discovery_session_t::participant_ctx</b>,
+            <b>discovery_session_t::participant_id</b>,
+            <b>discovery_session_t::peer_manager</b>,
+            <b>host_liveness_t::ping_in_flight</b>, <b
+            >session_host_destroy()</b>,
+            <b>SESSION_ID_SIZE</b>, <b>session_participant_destroy()</b>,
+            <b>discovery_session_t::session_type</b>, <b
+            >SESSION_TYPE_WEBRTC</b>,
+            <b>discovery_session_t::webrtc_connection_initiated</b>,
+            <b>discovery_session_t::webrtc_disconnected_since_ms</b>,
+            <b>webrtc_peer_manager_destroy()</b>,
+            <b>discovery_session_t::webrtc_retry_attempt</b>, and
+            <b>discovery_session_t::webrtc_transport_ready</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discovery_session_check_host_alive (<b
+            >discovery_session_t</b> * session)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b>Detect host
+              disconnect (check connection status).</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK for a live host, or a network error after loss is
+            detected.
+          </div>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if host alive, error if disconnected
+          </div>
+          <p class="Pp">
+            Definition at line <b>2644</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2644                                                                  {
+2645   if (!session || session-&gt;is_host) {
+2646     // We are the host, so &quot;host&quot; is always alive
+2647     return ASCIICHAT_OK;
+2648   }
+2649
+2650   // For WebRTC sessions, check the WebRTC transport instead of participant_ctx
+2651   if (session-&gt;session_type == SESSION_TYPE_WEBRTC) {
+2652     // If we have a WebRTC transport and it's marked as ready, host is alive
+2653     if (session-&gt;webrtc_transport_ready) {
+2654       return ASCIICHAT_OK;
+2655     }
+2656     // WebRTC transport not ready yet - might still be connecting
+2657     return ERROR_NETWORK;
+2658   }
+2659
+2660   // For TCP sessions, check participant context
+2661   // If we don't have a participant context yet, we're not connected
+2662   if (!session-&gt;participant_ctx) {
+2663     return ERROR_NETWORK;
+2664   }
+2665
+2666   // Check migration state - if we're already migrating, host is definitely not
+2667   // alive
+2668   if (session-&gt;state == DISCOVERY_STATE_MIGRATING) {
+2669     return ERROR_NETWORK; // Already detected disconnect
+2670   }
+2671
+2672   uint64_t now_ms = session_get_current_time_ms();
+2673
+2674   if (session-&gt;liveness.ping_in_flight &amp;&amp;
+2675       atomic_load_u64(&amp;session-&gt;liveness.last_pong_received_ms) &gt;=
+2676           session-&gt;liveness.last_ping_sent_ms) {
+2677     session-&gt;liveness.ping_in_flight = false;
+2678     session-&gt;liveness.consecutive_failures = 0;
+2679   }
+2680   // Check if we have a ping in flight that timed out
+2681   if (session-&gt;liveness.ping_in_flight) {
+2682     uint64_t ping_age_ms = now_ms - session-&gt;liveness.last_ping_sent_ms;
+2683     if (ping_age_ms &gt; session-&gt;liveness.timeout_ms) {
+2684       // Ping timed out
+2685       session-&gt;liveness.consecutive_failures++;
+2686       session-&gt;liveness.ping_in_flight = false;
+2687       log_warn(&quot;Host ping timeout (attempt %u/%u, age=%llu ms)&quot;,
+2688                session-&gt;liveness.consecutive_failures,
+2689                session-&gt;liveness.max_failures, (unsigned long long)ping_age_ms);
+2690
+2691       // Check if we've exceeded failure threshold
+2692       if (session-&gt;liveness.consecutive_failures &gt;=
+2693           session-&gt;liveness.max_failures) {
+2694         log_error(&quot;Host declared dead after %u consecutive ping failures&quot;,
+2695                   session-&gt;liveness.consecutive_failures);
+2696         return ERROR_NETWORK;
+2697       }
+2698     }
+2699   }
+2700
+2701   // Check if it's time to send a new ping
+2702   uint64_t time_since_last_ping = now_ms - session-&gt;liveness.last_ping_sent_ms;
+2703   if (!session-&gt;liveness.ping_in_flight &amp;&amp;
+2704       time_since_last_ping &gt;= session-&gt;liveness.ping_interval_ms) {
+2705     // Send ping to host via participant connection
+2706     acip_transport_t *transport =
+2707         session_participant_get_transport(session-&gt;participant_ctx);
+2708     if (!transport || !acip_transport_is_connected(transport))
+2709       return SET_ERRNO(ERROR_NETWORK, &quot;Host transport disconnected&quot;);
+2710     asciichat_error_t result = acip_send_ping(transport);
+2711     if (result == ASCIICHAT_OK) {
+2712       session-&gt;liveness.last_ping_sent_ms = now_ms;
+2713       session-&gt;liveness.ping_in_flight = true;
+2714       log_debug(&quot;Sent ping to host (attempt %u/%u)&quot;,
+2715                 session-&gt;liveness.consecutive_failures + 1,
+2716                 session-&gt;liveness.max_failures);
+2717     } else {
+2718       log_warn(&quot;Failed to send ping to host: %d&quot;, result);
+2719       session-&gt;liveness.consecutive_failures++;
+2720       if (session-&gt;liveness.consecutive_failures &gt;=
+2721           session-&gt;liveness.max_failures) {
+2722         log_error(&quot;Host declared dead after %u consecutive send failures&quot;,
+2723                   session-&gt;liveness.consecutive_failures);
+2724         return ERROR_NETWORK;
+2725       }
+2726     }
+2727   }
+2728
+2729   return ASCIICHAT_OK;
+2730 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_send_ping()</b>, <b>ASCIICHAT_OK</b>,
+            <b>host_liveness_t::consecutive_failures</b>,
+            <b>DISCOVERY_STATE_MIGRATING</b>, <b>ERROR_NETWORK</b>,
+            <b>discovery_session_t::is_host</b>,
+            <b>host_liveness_t::last_ping_sent_ms</b>,
+            <b>host_liveness_t::last_pong_received_ms</b>,
+            <b>discovery_session_t::liveness</b>, <b>log_debug</b>, <b
+            >log_error</b>,
+            <b>log_warn</b>, <b>host_liveness_t::max_failures</b>,
+            <b>discovery_session_t::participant_ctx</b>,
+            <b>host_liveness_t::ping_in_flight</b>,
+            <b>host_liveness_t::ping_interval_ms</b>,
+            <b>session_participant_get_transport()</b>,
+            <b>discovery_session_t::session_type</b>, <b
+            >SESSION_TYPE_WEBRTC</b>,
+            <b>SET_ERRNO</b>, <b>discovery_session_t::state</b>,
+            <b>host_liveness_t::timeout_ms</b>, and
+            <b>discovery_session_t::webrtc_transport_ready</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>discovery_session_t</b> * discovery_session_create (const
+            <b>discovery_config_t</b> * config)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b>Create a new
+              discovery session</b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>config</i> Session configuration</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">New session or NULL on error</div>
+          <p class="Pp">
+            Definition at line <b>89</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>89                                                            {
+90   if (!config) {
+91     SET_ERRNO(ERROR_INVALID_PARAM, &quot;config is NULL&quot;);
+92     return NULL;
+93   }
+94
+95   discovery_session_t *session =
+96       SAFE_CALLOC(1, sizeof(discovery_session_t), discovery_session_t *);
+97   if (!session) {
+98     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate discovery session&quot;);
+99     return NULL;
+100   }
+101
+102   session-&gt;state = DISCOVERY_STATE_INIT;
+103   session-&gt;join_only = config-&gt;join_only;
+104   session-&gt;direct_tcp = config-&gt;direct_tcp;
+105   session-&gt;handoff_generation = 1; // Match consensus_handoff_init().
+106   session-&gt;acds_transport = NULL;
+107   session-&gt;peer_manager = NULL;
+108   session-&gt;webrtc_transport_ready = false;
+109   session-&gt;webrtc_connection_initiated = false;
+110   session-&gt;webrtc_retry_attempt = 0;
+111   session-&gt;webrtc_last_attempt_time_ms = 0;
+112   session-&gt;webrtc_disconnected_since_ms = 0;
+113   session-&gt;stun_servers = NULL;
+114   session-&gt;stun_count = 0;
+115   session-&gt;turn_servers = NULL;
+116   session-&gt;turn_count = 0;
+117
+118   // Initialize host liveness detection
+119   session-&gt;liveness.last_ping_sent_ms = 0;
+120   atomic_store_u64(&amp;session-&gt;liveness.last_pong_received_ms, 0);
+121   session-&gt;liveness.consecutive_failures = 0;
+122   session-&gt;liveness.max_failures = 3;
+123   session-&gt;liveness.ping_interval_ms =
+124       3 * MS_PER_SEC_INT;                             // Ping every 3 seconds
+125   session-&gt;liveness.timeout_ms = 10 * MS_PER_SEC_INT; // 10 second timeout
+126   session-&gt;liveness.ping_in_flight = false;
+127
+128   log_info(&quot;After CALLOC - participant_ctx=%p, host_ctx=%p&quot;,
+129            session-&gt;participant_ctx, session-&gt;host_ctx);
+130
+131   // Explicit identity credentials apply to signaling as well as media
+132   // authentication.
+133   const options_t *opts = options_get();
+134   bool explicit_identity = opts &amp;&amp; opts-&gt;encrypt_key[0];
+135   char identity_path[DISCOVERY_SESSION_IDENTITY_PATH_BUFFER_SIZE];
+136   const char *identity_source =
+137       explicit_identity ? opts-&gt;encrypt_key : identity_path;
+138   asciichat_error_t id_result =
+139       explicit_identity
+140           ? ASCIICHAT_OK
+141           : acds_identity_default_path(identity_path, sizeof(identity_path));
+142   if (id_result == ASCIICHAT_OK) {
+143     asciichat_errno_scope_t load_scope = {0};
+144     bool suppressed = false;
+145     if (!explicit_identity) {
+146       load_scope = errno_scope_begin();
+147       suppressed = errno_notifications_suppress(true);
+148     }
+149     if (!explicit_identity &amp;&amp;
+150         platform_access(identity_path, PLATFORM_ACCESS_EXISTS) != 0)
+151       id_result = ERROR_CONFIG;
+152     else
+153       id_result = acds_identity_load(identity_source, session-&gt;identity_pubkey,
+154                                      session-&gt;identity_seckey);
+155     if (!explicit_identity) {
+156       errno_notifications_suppress(suppressed);
+157       errno_scope_end(load_scope, ASCIICHAT_ERRNO_HANDLED);
+158     }
+159     if (id_result != ASCIICHAT_OK &amp;&amp; !explicit_identity) {
+160       // File doesn't exist or is corrupted - generate new key
+161       log_info(&quot;Identity key not found, generating new key&quot;);
+162       id_result = acds_identity_generate(session-&gt;identity_pubkey,
+163                                          session-&gt;identity_seckey);
+164       if (id_result == ASCIICHAT_OK) {
+165         // Save for future use
+166         acds_identity_save(identity_path, session-&gt;identity_pubkey,
+167                            session-&gt;identity_seckey);
+168       }
+169     }
+170   }
+171
+172   if (id_result != ASCIICHAT_OK &amp;&amp; explicit_identity) {
+173     SAFE_FREE(session);
+174     return NULL;
+175   }
+176   if (id_result != ASCIICHAT_OK) {
+177     NOTICE(DANGER, &quot;DISCOVERY IDENTITY UNAVAILABLE&quot;,
+178            &quot;Failed to load/generate identity key, using zero key&quot;);
+179     memset(session-&gt;identity_pubkey, 0, sizeof(session-&gt;identity_pubkey));
+180     memset(session-&gt;identity_seckey, 0, sizeof(session-&gt;identity_seckey));
+181   } else {
+182     char fingerprint[HEX_STRING_SIZE_32];
+183     acds_identity_fingerprint(session-&gt;identity_pubkey, fingerprint);
+184     log_info(&quot;Using identity key with fingerprint: %.16s...&quot;, fingerprint);
+185   }
+186
+187   // Load multiple identity keys from options (multi-key protocol support)
+188   if (opts &amp;&amp; opts-&gt;num_identity_keys &gt; 0) {
+189     // Load all identity keys from options
+190     for (size_t i = 0; i &lt; opts-&gt;num_identity_keys &amp;&amp; i &lt; MAX_SESSION_KEYS;
+191          i++) {
+192       uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE] = {0};
+193       uint8_t seckey[ED25519_PRIVATE_KEY_SIZE] = {0};
+194       asciichat_error_t key_result =
+195           acds_identity_load(opts-&gt;identity_keys[i], pubkey, seckey);
+196       if (key_result == ASCIICHAT_OK) {
+197         memcpy(session-&gt;identity_pubkeys[session-&gt;num_identity_keys], pubkey,
+198                sizeof(pubkey));
+199         memcpy(session-&gt;identity_seckeys[session-&gt;num_identity_keys++], seckey,
+200                sizeof(seckey));
+201         sodium_memzero(seckey, sizeof(seckey));
+202         char fingerprint[HEX_STRING_SIZE_32];
+203         acds_identity_fingerprint(pubkey, fingerprint);
+204         log_info(&quot;Loaded identity key #%zu with fingerprint: %.16s...&quot;, i + 1,
+205                  fingerprint);
+206       } else {
+207         log_warn(&quot;Failed to load identity key #%zu&quot;, i + 1);
+208       }
+209     }
+210     if (session-&gt;num_identity_keys != opts-&gt;num_identity_keys) {
+211       sodium_memzero(session-&gt;identity_seckey,
+212                      sizeof(session-&gt;identity_seckey));
+213       sodium_memzero(session-&gt;identity_seckeys,
+214                      sizeof(session-&gt;identity_seckeys));
+215       SAFE_FREE(session);
+216       SET_ERRNO(ERROR_CRYPTO,
+217                 &quot;Could not load the complete discovery identity key set&quot;);
+218       return NULL;
+219     }
+220     memcpy(session-&gt;identity_pubkey, session-&gt;identity_pubkeys[0],
+221            sizeof(session-&gt;identity_pubkey));
+222     memcpy(session-&gt;identity_seckey, session-&gt;identity_seckeys[0],
+223            sizeof(session-&gt;identity_seckey));
+224     log_info(&quot;Loaded %zu identity key(s) for multi-key protocol&quot;,
+225              session-&gt;num_identity_keys);
+226   } else {
+227     // Single-key mode: use only the primary identity key
+228     memcpy(session-&gt;identity_pubkeys[0], session-&gt;identity_pubkey,
+229            ED25519_PUBLIC_KEY_SIZE);
+230     memcpy(session-&gt;identity_seckeys[0], session-&gt;identity_seckey,
+231            sizeof(session-&gt;identity_seckey));
+232     session-&gt;num_identity_keys = 1;
+233   }
+234
+235   // ACDS connection info
+236   if (config-&gt;acds_url &amp;&amp; config-&gt;acds_url[0]) {
+237     SAFE_STRNCPY(session-&gt;acds_url, config-&gt;acds_url,
+238                  sizeof(session-&gt;acds_url));
+239   }
+240   if (config-&gt;acds_address &amp;&amp; config-&gt;acds_address[0]) {
+241     SAFE_STRNCPY(session-&gt;acds_address, config-&gt;acds_address,
+242                  sizeof(session-&gt;acds_address));
+243   } else {
+244     SAFE_STRNCPY(session-&gt;acds_address, &quot;127.0.0.1&quot;,
+245                  sizeof(session-&gt;acds_address));
+246   }
+247   session-&gt;acds_port =
+248       config-&gt;acds_port &gt; 0 ? config-&gt;acds_port : ACIP_DISCOVERY_DEFAULT_PORT;
+249
+250   // Session string (if joining)
+251   if (config-&gt;session_string &amp;&amp; config-&gt;session_string[0]) {
+252     SAFE_STRNCPY(session-&gt;session_string, config-&gt;session_string,
+253                  sizeof(session-&gt;session_string));
+254     session-&gt;is_initiator = false;
+255   } else {
+256     session-&gt;is_initiator = true;
+257   }
+258   if (config-&gt;password &amp;&amp; config-&gt;password[0]) {
+259     SAFE_STRNCPY(session-&gt;password, config-&gt;password,
+260                  sizeof(session-&gt;password));
+261   }
+262
+263   // Callbacks
+264   session-&gt;on_state_change = config-&gt;on_state_change;
+265   session-&gt;on_session_ready = config-&gt;on_session_ready;
+266   session-&gt;on_error = config-&gt;on_error;
+267   session-&gt;callback_user_data = config-&gt;callback_user_data;
+268   session-&gt;should_exit_callback = config-&gt;should_exit_callback;
+269   session-&gt;exit_callback_data = config-&gt;exit_callback_data;
+270
+271   // Initialize mutex for NAT quality protection
+272   if (mutex_init(&amp;session-&gt;nat_quality_mutex, &quot;discovery_nat_quality&quot;) != 0) {
+273     log_warn(&quot;Failed to initialize NAT quality mutex&quot;);
+274   }
+275
+276   log_debug(&quot;Discovery session created (initiator=%d, acds=%s:%u)&quot;,
+277             session-&gt;is_initiator, session-&gt;acds_address, session-&gt;acds_port);
+278
+279   NAMED_REGISTER_ATOMIC(&amp;session-&gt;liveness.last_pong_received_ms,
+280                         &quot;discovery.last_pong_received_ms&quot;, NULL);
+281   return session;
+282 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_config_t::acds_address</b>,
+            <b>discovery_session_t::acds_address</b>,
+            <b>acds_identity_default_path()</b>, <b
+            >acds_identity_fingerprint()</b>,
+            <b>acds_identity_generate()</b>, <b>acds_identity_load()</b>,
+            <b>acds_identity_save()</b>, <b>discovery_config_t::acds_port</b>,
+            <b>discovery_session_t::acds_port</b>,
+            <b>discovery_session_t::acds_transport</b>,
+            <b>discovery_config_t::acds_url</b>, <b
+            >discovery_session_t::acds_url</b>,
+            <b>ACIP_DISCOVERY_DEFAULT_PORT</b>, <b>ASCIICHAT_ERRNO_HANDLED</b>,
+            <b>ASCIICHAT_OK</b>, <b>discovery_config_t::callback_user_data</b>,
+            <b>discovery_session_t::callback_user_data</b>,
+            <b>host_liveness_t::consecutive_failures</b>,
+            <b>discovery_config_t::direct_tcp</b>,
+            <b>discovery_session_t::direct_tcp</b>,
+            <b>DISCOVERY_SESSION_IDENTITY_PATH_BUFFER_SIZE</b>,
+            <b>DISCOVERY_STATE_INIT</b>, <b>ED25519_PRIVATE_KEY_SIZE</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>options_state::encrypt_key</b>,
+            <b>errno_notifications_suppress()</b>, <b>errno_scope_begin()</b>,
+            <b>errno_scope_end()</b>, <b>ERROR_CONFIG</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>discovery_config_t::exit_callback_data</b>,
+            <b>discovery_session_t::exit_callback_data</b>,
+            <b>discovery_session_t::handoff_generation</b>, <b
+            >HEX_STRING_SIZE_32</b>,
+            <b>discovery_session_t::host_ctx</b>, <b
+            >options_state::identity_keys</b>,
+            <b>discovery_session_t::identity_pubkey</b>,
+            <b>discovery_session_t::identity_pubkeys</b>,
+            <b>discovery_session_t::identity_seckey</b>,
+            <b>discovery_session_t::identity_seckeys</b>,
+            <b>discovery_session_t::is_initiator</b>,
+            <b>discovery_config_t::join_only</b>, <b
+            >discovery_session_t::join_only</b>,
+            <b>host_liveness_t::last_ping_sent_ms</b>,
+            <b>host_liveness_t::last_pong_received_ms</b>,
+            <b>discovery_session_t::liveness</b>, <b>log_debug</b>, <b
+            >log_info</b>,
+            <b>log_warn</b>, <b>host_liveness_t::max_failures</b>,
+            <b>MAX_SESSION_KEYS</b>, <b>MS_PER_SEC_INT</b>,
+            <b>NAMED_REGISTER_ATOMIC</b>, <b
+            >discovery_session_t::nat_quality_mutex</b>,
+            <b>NOTICE</b>, <b>discovery_session_t::num_identity_keys</b>,
+            <b>options_state::num_identity_keys</b>,
+            <b>discovery_config_t::on_error</b>, <b
+            >discovery_session_t::on_error</b>,
+            <b>discovery_config_t::on_session_ready</b>,
+            <b>discovery_session_t::on_session_ready</b>,
+            <b>discovery_config_t::on_state_change</b>,
+            <b>discovery_session_t::on_state_change</b>, <b>options_get()</b>,
+            <b>discovery_session_t::participant_ctx</b>,
+            <b>discovery_config_t::password</b>, <b
+            >discovery_session_t::password</b>,
+            <b>discovery_session_t::peer_manager</b>,
+            <b>host_liveness_t::ping_in_flight</b>,
+            <b>host_liveness_t::ping_interval_ms</b>, <b>platform_access()</b>,
+            <b>SAFE_CALLOC</b>, <b>SAFE_FREE</b>, <b>SAFE_STRNCPY</b>,
+            <b>discovery_config_t::session_string</b>,
+            <b>discovery_session_t::session_string</b>, <b>SET_ERRNO</b>,
+            <b>discovery_config_t::should_exit_callback</b>,
+            <b>discovery_session_t::should_exit_callback</b>,
+            <b>discovery_session_t::state</b>, <b
+            >discovery_session_t::stun_count</b>,
+            <b>discovery_session_t::stun_servers</b>,
+            <b>host_liveness_t::timeout_ms</b>, <b
+            >discovery_session_t::turn_count</b>,
+            <b>discovery_session_t::turn_servers</b>,
+            <b>discovery_session_t::webrtc_connection_initiated</b>,
+            <b>discovery_session_t::webrtc_disconnected_since_ms</b>,
+            <b>discovery_session_t::webrtc_last_attempt_time_ms</b>,
+            <b>discovery_session_t::webrtc_retry_attempt</b>, and
+            <b>discovery_session_t::webrtc_transport_ready</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discovery_session_destroy (<b
+            >discovery_session_t</b> * session)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session to destroy</div>
+          <p class="Pp">
+            Definition at line <b>336</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>336                                                                           {
+337   ASCII_OTEL_SCOPE(DISCOVERY_SHUTDOWN);
+338   if (!session) {
+339     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;session is NULL&quot;);
+340   }
+341
+342   asciichat_error_t result = release_participant_transport(session);
+343   if (result != ASCIICHAT_OK)
+344     return result;
+345   // The detector borrows the session and mutex; retain both on a timed join
+346   // failure.
+347   if (session-&gt;nat_detection_thread_started) {
+348     asciichat_error_t join_result = thread_join_timeout(
+349         &amp;session-&gt;nat_detection_thread, NULL, 500 * NS_PER_MS_INT);
+350     if (join_result != ASCIICHAT_OK)
+351       return SET_ERRNO(ERROR_THREAD,
+352                        &quot;NAT detection worker still owns discovery session&quot;);
+353     session-&gt;nat_detection_thread_started = false;
+354   }
+355   release_host_control_transport(session);
+356
+357   // Close ACDS connection
+358   if (session-&gt;acds_transport) {
+359     network_connection_destroy(&amp;session-&gt;acds_connection);
+360     session-&gt;acds_transport = NULL;
+361   }
+362
+363   // Destroy host context if active
+364   if (session-&gt;host_ctx) {
+365     asciichat_error_t host_result = session_host_destroy(session-&gt;host_ctx);
+366     if (host_result != ASCIICHAT_OK)
+367       return host_result;
+368     session-&gt;host_ctx = NULL;
+369   }
+370
+371   // Destroy participant context if active
+372   if (session-&gt;participant_ctx) {
+373     session_participant_destroy(session-&gt;participant_ctx);
+374     session-&gt;participant_ctx = NULL;
+375   }
+376
+377   // Clean up WebRTC peer manager (NEW)
+378   if (session-&gt;peer_manager) {
+379     webrtc_peer_manager_destroy(session-&gt;peer_manager);
+380     session-&gt;peer_manager = NULL;
+381   }
+382
+383   // Clean up STUN/TURN server arrays (NEW)
+384   if (session-&gt;stun_servers) {
+385     SAFE_FREE(session-&gt;stun_servers);
+386     session-&gt;stun_servers = NULL;
+387     session-&gt;stun_count = 0;
+388   }
+389
+390   if (session-&gt;turn_servers) {
+391     SAFE_FREE(session-&gt;turn_servers);
+392     session-&gt;turn_servers = NULL;
+393     session-&gt;turn_count = 0;
+394   }
+395
+396   // Destroy NAT quality mutex
+397   mutex_destroy(&amp;session-&gt;nat_quality_mutex);
+398
+399   NAMED_UNREGISTER(&amp;session-&gt;liveness.last_pong_received_ms);
+400   sodium_memzero(session-&gt;password, sizeof(session-&gt;password));
+401   sodium_memzero(session-&gt;identity_seckey, sizeof(session-&gt;identity_seckey));
+402   sodium_memzero(session-&gt;identity_seckeys, sizeof(session-&gt;identity_seckeys));
+403   SAFE_FREE(session);
+404   return ASCIICHAT_OK;
+405 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_session_t::acds_connection</b>,
+            <b>discovery_session_t::acds_transport</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>, <b
+            >ERROR_THREAD</b>,
+            <b>discovery_session_t::host_ctx</b>,
+            <b>discovery_session_t::identity_seckey</b>,
+            <b>discovery_session_t::identity_seckeys</b>,
+            <b>host_liveness_t::last_pong_received_ms</b>,
+            <b>discovery_session_t::liveness</b>, <b>NAMED_UNREGISTER</b>,
+            <b>discovery_session_t::nat_detection_thread</b>,
+            <b>discovery_session_t::nat_detection_thread_started</b>,
+            <b>discovery_session_t::nat_quality_mutex</b>,
+            <b>network_connection_destroy()</b>, <b>NS_PER_MS_INT</b>,
+            <b>discovery_session_t::participant_ctx</b>,
+            <b>discovery_session_t::password</b>,
+            <b>discovery_session_t::peer_manager</b>, <b>SAFE_FREE</b>,
+            <b>session_host_destroy()</b>, <b>session_participant_destroy()</b>,
+            <b>SET_ERRNO</b>, <b>discovery_session_t::stun_count</b>,
+            <b>discovery_session_t::stun_servers</b>,
+            <b>discovery_session_t::turn_count</b>,
+            <b>discovery_session_t::turn_servers</b>, and
+            <b>webrtc_peer_manager_destroy()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>session_host_t</b> * discovery_session_get_host (<b
+            >discovery_session_t</b> * session)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Host context or NULL</div>
+          <p class="Pp">
+            Definition at line <b>2614</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2614                                                                          {
+2615   if (!session) {
+2616     SET_ERRNO(ERROR_INVALID_PARAM, &quot;null session&quot;);
+2617     return NULL;
+2618   }
+2619   return session-&gt;host_ctx;
+2620 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>,
+            <b>discovery_session_t::host_ctx</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>session_participant_t</b> * discovery_session_get_participant (<b
+            >discovery_session_t</b> * session)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Participant context or NULL</div>
+          <p class="Pp">
+            Definition at line <b>2623</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2623                                                                 {
+2624   if (!session) {
+2625     SET_ERRNO(ERROR_INVALID_PARAM, &quot;null session&quot;);
+2626     return NULL;
+2627   }
+2628   return session-&gt;participant_ctx;
+2629 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>,
+            <b>discovery_session_t::participant_ctx</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>discovery_state_t</b> discovery_session_get_state (const
+            <b>discovery_session_t</b> * session)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Current state</div>
+          <p class="Pp">
+            Definition at line <b>2582</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2582                                                                 {
+2583   if (!session) {
+2584     SET_ERRNO(ERROR_INVALID_PARAM, &quot;null session&quot;);
+2585     return DISCOVERY_STATE_FAILED;
+2586   }
+2587   return session-&gt;state;
+2588 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>DISCOVERY_STATE_FAILED</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>SET_ERRNO</b>, and
+            <b>discovery_session_t::state</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char_*_discovery_session_get_string_(const_">
+            <a
+              class="permalink"
+              href="#const_char_*_discovery_session_get_string_(const_"
+            >const char * discovery_session_get_string (const <b
+              >discovery_session_t</b> * session)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Session string or NULL if not yet assigned
+          </div>
+          <p class="Pp">
+            Definition at line <b>2598</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2598                                                                              {
+2599   if (!session || session-&gt;session_string[0] == '\0') {
+2600     SET_ERRNO(ERROR_INVALID_PARAM, &quot;null session or session string is empty&quot;);
+2601     return NULL;
+2602   }
+2603   return session-&gt;session_string;
+2604 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>,
+            <b>discovery_session_t::session_string</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discovery_session_handle_host_disconnect
+            (<b>discovery_session_t</b> * session, <b>uint32_t</b>
+            disconnect_reason)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b>Report host
+              disconnect and await the ACDS recovery decision.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if the report was sent; a send error also fails the
+            session.
+          </div>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>session</i> Session context
+            <br />
+            <i>disconnect_reason</i> Reason code for disconnect
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if the host loss report was sent
+          </div>
+          <p class="Pp">
+            Definition at line <b>2740</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2741                                                                      {
+2742   if (!session) {
+2743     SET_ERRNO(ERROR_INVALID_PARAM, &quot;session is NULL&quot;);
+2744     return ERROR_INVALID_PARAM;
+2745   }
+2746
+2747   log_warn(&quot;Host disconnect detected: reason=%u&quot;, disconnect_reason);
+2748
+2749   session-&gt;host_loss_detected_ms = session_get_current_time_ms();
+2750
+2751   // Notify ACDS of host loss (lightweight notification, no NAT data exchanged!)
+2752   acip_host_lost_t host_lost = {0};
+2753   memcpy(host_lost.session_id, session-&gt;session_id, SESSION_ID_SIZE);
+2754   memcpy(host_lost.participant_id, session-&gt;participant_id, SESSION_ID_SIZE);
+2755   memcpy(host_lost.last_host_id, session-&gt;host_id, SESSION_ID_SIZE);
+2756   host_lost.disconnect_reason = disconnect_reason;
+2757   host_lost.disconnect_time_ms = session-&gt;host_loss_detected_ms;
+2758
+2759   asciichat_error_t result = packet_send_via_transport(
+2760       session-&gt;acds_transport, PACKET_TYPE_ACIP_HOST_LOST, &amp;host_lost,
+2761       sizeof(host_lost), 0);
+2762   if (result != ASCIICHAT_OK) {
+2763     set_error(session, result, &quot;Could not report host loss to ACDS&quot;);
+2764     return result;
+2765   }
+2766
+2767   // A PLAN is advisory. Only ACDS COMMIT authorizes a role change after fresh
+2768   // measurement and preparation. Continue dispatching while awaiting that
+2769   // decision.
+2770   set_state(session, DISCOVERY_STATE_MIGRATING);
+2771
+2772   return ASCIICHAT_OK;
+2773 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_session_t::acds_transport</b>,
+            <b>ASCIICHAT_OK</b>, <b>acip_host_lost_t::disconnect_reason</b>,
+            <b>acip_host_lost_t::disconnect_time_ms</b>,
+            <b>DISCOVERY_STATE_MIGRATING</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>discovery_session_t::host_id</b>,
+            <b>discovery_session_t::host_loss_detected_ms</b>,
+            <b>acip_host_lost_t::last_host_id</b>, <b>log_warn</b>,
+            <b>packet_send_via_transport()</b>, <b
+            >PACKET_TYPE_ACIP_HOST_LOST</b>,
+            <b>acip_host_lost_t::participant_id</b>,
+            <b>discovery_session_t::participant_id</b>,
+            <b>acip_host_lost_t::session_id</b>, <b
+            >discovery_session_t::session_id</b>,
+            <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_discovery_session_host_pong_(">
+            <a class="permalink" href="#void_discovery_session_host_pong_("
+            >void discovery_session_host_pong (<b>discovery_session_t</b> *
+              session)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b>Record a host
+              reply using the same clock as liveness deadlines.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>2631</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2631                                                                {
+2632   if (session)
+2633     atomic_store_u64(&amp;session-&gt;liveness.last_pong_received_ms,
+2634                      session_get_current_time_ms());
+2635 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>host_liveness_t::last_pong_received_ms</b>, and
+            <b>discovery_session_t::liveness</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_discovery_session_is_active_(const_">
+            <a
+              class="permalink"
+              href="#bool_discovery_session_is_active_(const_"
+            >bool discovery_session_is_active (const <b>discovery_session_t</b>
+              * session)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">True if active</div>
+          <p class="Pp">
+            Definition at line <b>2590</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2590                                                                      {
+2591   if (!session) {
+2592     SET_ERRNO(ERROR_INVALID_PARAM, &quot;null session&quot;);
+2593     return false;
+2594   }
+2595   return session-&gt;state == DISCOVERY_STATE_ACTIVE;
+2596 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>DISCOVERY_STATE_ACTIVE</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>SET_ERRNO</b>, and
+            <b>discovery_session_t::state</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_discovery_session_is_host_(const_">
+            <a class="permalink" href="#bool_discovery_session_is_host_(const_"
+            >bool discovery_session_is_host (const <b>discovery_session_t</b> *
+              session)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">True if we are hosting</div>
+          <p class="Pp">
+            Definition at line <b>2606</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2606                                                                    {
+2607   if (!session) {
+2608     SET_ERRNO(ERROR_INVALID_PARAM, &quot;null session&quot;);
+2609     return false;
+2610   }
+2611   return session-&gt;is_host;
+2612 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>,
+            <b>discovery_session_t::is_host</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discovery_session_process (<b
+            >discovery_session_t</b> * session, int64_t timeout_ns)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b>Handles incoming
+              ACDS messages, negotiation, and state transitions.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>session</i> Session context
+            <br />
+            <i>timeout_ns</i> Max time to wait for events in nanoseconds (0 =
+            non-blocking)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK on success, error on failure</div>
+          <p class="Pp">
+            Definition at line <b>2479</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2480                                                                 {
+2481   if (!session) {
+2482     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;session is NULL&quot;);
+2483   }
+2484
+2485   // Transport callbacks publish readiness; ownership changes and worker joins
+2486   // execute here on the session's controlling thread.
+2487   asciichat_error_t result =
+2488       webrtc_peer_manager_dispatch_ready(session-&gt;peer_manager);
+2489   if (result != ASCIICHAT_OK)
+2490     return result;
+2491
+2492   result = discovery_session_send_keepalive(session);
+2493   if (result != ASCIICHAT_OK) {
+2494     return result;
+2495   }
+2496
+2497   if (!session-&gt;join_only &amp;&amp;
+2498       (session-&gt;state == DISCOVERY_STATE_ACTIVE ||
+2499        session-&gt;state == DISCOVERY_STATE_CONNECTING_HOST ||
+2500        session-&gt;state == DISCOVERY_STATE_MIGRATING)) {
+2501     result = discovery_handoff_sample(session);
+2502     if (result != ASCIICHAT_OK)
+2503       return result;
+2504   }
+2505
+2506   // State handlers preserve deferred failures: recording a failed state does
+2507   // not necessarily return an error until the next iteration processes that
+2508   // state.
+2509   switch (session-&gt;state) {
+2510   case DISCOVERY_STATE_WAITING_PEER:
+2511     return discovery_session_wait_for_peer(session, timeout_ns);
+2512   case DISCOVERY_STATE_NEGOTIATING:
+2513     if (session-&gt;join_only)
+2514       return SET_ERRNO(ERROR_INVALID_STATE,
+2515                        &quot;Discovery client needs an established host&quot;);
+2516     return discovery_session_negotiate(session);
+2517   case DISCOVERY_STATE_STARTING_HOST:
+2518     if (session-&gt;join_only)
+2519       return SET_ERRNO(ERROR_INVALID_STATE,
+2520                        &quot;Discovery client cannot become host&quot;);
+2521     return discovery_session_start_host(session);
+2522   case DISCOVERY_STATE_CONNECTING_HOST:
+2523     return session-&gt;session_type == SESSION_TYPE_WEBRTC
+2524                ? discovery_session_connect_webrtc(session)
+2525                : discovery_session_connect_tcp(session);
+2526   case DISCOVERY_STATE_ACTIVE:
+2527     return discovery_session_process_active(session, timeout_ns);
+2528   case DISCOVERY_STATE_MIGRATING:
+2529     return discovery_session_process_migration(session, timeout_ns);
+2530   case DISCOVERY_STATE_FAILED:
+2531     // Session has failed - return error on further processing
+2532     return session-&gt;error != ASCIICHAT_OK ? session-&gt;error : ERROR_NETWORK;
+2533
+2534   case DISCOVERY_STATE_ENDED:
+2535     // Session has ended gracefully - return OK
+2536     return ASCIICHAT_OK;
+2537
+2538   case DISCOVERY_STATE_INIT:
+2539   case DISCOVERY_STATE_CONNECTING_ACDS:
+2540   case DISCOVERY_STATE_CREATING_SESSION:
+2541   case DISCOVERY_STATE_JOINING_SESSION:
+2542     // These states are handled during discovery_session_start(), not in the
+2543     // process loop If we reach here, something went wrong - sleep and wait
+2544     log_debug(&quot;State %d should be handled by discovery_session_start&quot;,
+2545               session-&gt;state);
+2546     discovery_sleep_ns(timeout_ns);
+2547     break;
+2548
+2549   default:
+2550     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid session state: %d&quot;,
+2551                      session-&gt;state);
+2552   }
+2553
+2554   return ASCIICHAT_OK;
+2555 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>DISCOVERY_STATE_ACTIVE</b>,
+            <b>DISCOVERY_STATE_CONNECTING_ACDS</b>,
+            <b>DISCOVERY_STATE_CONNECTING_HOST</b>,
+            <b>DISCOVERY_STATE_CREATING_SESSION</b>, <b
+            >DISCOVERY_STATE_ENDED</b>,
+            <b>DISCOVERY_STATE_FAILED</b>, <b>DISCOVERY_STATE_INIT</b>,
+            <b>DISCOVERY_STATE_JOINING_SESSION</b>, <b
+            >DISCOVERY_STATE_MIGRATING</b>,
+            <b>DISCOVERY_STATE_NEGOTIATING</b>, <b
+            >DISCOVERY_STATE_STARTING_HOST</b>,
+            <b>DISCOVERY_STATE_WAITING_PEER</b>, <b
+            >discovery_session_t::error</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>ERROR_NETWORK</b>, <b>discovery_session_t::join_only</b>,
+            <b>log_debug</b>, <b>discovery_session_t::peer_manager</b>,
+            <b>discovery_session_t::session_type</b>, <b
+            >SESSION_TYPE_WEBRTC</b>,
+            <b>SET_ERRNO</b>, <b>discovery_session_t::state</b>, and
+            <b>webrtc_peer_manager_dispatch_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discovery_session_start (<b
+            >discovery_session_t</b> * session)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b>Connects to ACDS
+              and either creates or joins a session.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK on success</div>
+          <p class="Pp">
+            Definition at line <b>1777</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>1777                                                                         {
+1778   log_info(&quot;session=%p&quot;, session);
+1779
+1780   if (!session) {
+1781     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;session is NULL&quot;);
+1782   }
+1783
+1784   log_info(&quot;is_initiator=%d, session_string='%s'&quot;, session-&gt;is_initiator,
+1785            session-&gt;session_string);
+1786
+1787   // Check if we should exit before starting blocking operations
+1788   if (session-&gt;should_exit_callback &amp;&amp;
+1789       session-&gt;should_exit_callback(session-&gt;exit_callback_data)) {
+1790     log_info(&quot;Exiting early due to should_exit_callback (before ACDS connect)&quot;);
+1791     return ASCIICHAT_OK; // Return success to allow clean shutdown
+1792   }
+1793
+1794   log_info(&quot;Calling connect_to_acds...&quot;);
+1795   // Connect to ACDS
+1796   asciichat_error_t result = connect_to_acds(session);
+1797   if (result != ASCIICHAT_OK) {
+1798     log_error(&quot;connect_to_acds FAILED %s&quot;,
+1799               asciichat_error_format(NULL, result));
+1800     set_state(session, DISCOVERY_STATE_FAILED);
+1801     return result;
+1802   }
+1803   log_info(&quot;connect_to_acds succeeded&quot;);
+1804
+1805   // Check again after connection
+1806   if (session-&gt;should_exit_callback &amp;&amp;
+1807       session-&gt;should_exit_callback(session-&gt;exit_callback_data)) {
+1808     log_info(&quot;Exiting early due to should_exit_callback (after ACDS connect)&quot;);
+1809     return ASCIICHAT_OK; // Return success to allow clean shutdown
+1810   }
+1811
+1812   session-&gt;acds_transport-&gt;receive_timeout_ns = 10 * NS_PER_SEC_INT;
+1813
+1814   // Perform crypto handshake with ACDS (same as client-server handshake)
+1815   log_info(&quot;Performing crypto handshake with ACDS...&quot;);
+1816   crypto_handshake_context_t *handshake_ctx =
+1817       network_connection_handshake(session-&gt;acds_connection);
+1818
+1819   result = crypto_handshake_init(&quot;discovery_client&quot;, handshake_ctx, false);
+1820   if (result != ASCIICHAT_OK) {
+1821     log_error(&quot;Handshake init failed - %s&quot;,
+1822               asciichat_error_format(NULL, result));
+1823     set_error(session, result, &quot;Crypto handshake init failed&quot;);
+1824     return result;
+1825   }
+1826
+1827   /* Authenticate signaling before sending session data or TURN credentials. */
+1828   result =
+1829       configure_acds_server_verification(session, handshake_ctx, options_get());
+1830   if (result != ASCIICHAT_OK) {
+1831     set_error(session, result, &quot;Discovery server key verification failed&quot;);
+1832     return result;
+1833   }
+1834
+1835   bool has_identity = memcmp(session-&gt;identity_pubkey, (uint8_t[32]){0},
+1836                              ED25519_PUBLIC_KEY_SIZE) != 0;
+1837   // Store identity key in handshake context
+1838   handshake_ctx-&gt;client_public_key.type =
+1839       has_identity ? KEY_TYPE_ED25519 : KEY_TYPE_UNKNOWN;
+1840   handshake_ctx-&gt;client_private_key.type =
+1841       handshake_ctx-&gt;client_public_key.type;
+1842   memcpy(handshake_ctx-&gt;client_public_key.key, session-&gt;identity_pubkey,
+1843          ED25519_PUBLIC_KEY_SIZE);
+1844   memcpy(handshake_ctx-&gt;client_private_key.key.ed25519,
+1845          session-&gt;identity_seckey, ED25519_PRIVATE_KEY_SIZE);
+1846   memcpy(handshake_ctx-&gt;client_private_key.public_key, session-&gt;identity_pubkey,
+1847          sizeof(session-&gt;identity_pubkey));
+1848
+1849   crypto_policy_t signaling_policy = {
+1850       .transport_secure = strncmp(session-&gt;acds_url, &quot;wss://&quot;, 6) == 0,
+1851       .has_identity = has_identity,
+1852       .has_verification_key = handshake_ctx-&gt;verify_server_key,
+1853   };
+1854   uint8_t mode;
+1855   result = crypto_policy_resolve(&amp;signaling_policy, &amp;mode);
+1856   if (result == ASCIICHAT_OK)
+1857     result = network_client_negotiate(session-&gt;acds_transport, handshake_ctx,
+1858                                       mode, NETWORK_PROTOCOL_DISCOVERY);
+1859   if (result != ASCIICHAT_OK) {
+1860     set_error(session, result, &quot;Discovery handshake failed&quot;);
+1861     return result;
+1862   }
+1863
+1864   // Check again after handshake
+1865   if (session-&gt;should_exit_callback &amp;&amp;
+1866       session-&gt;should_exit_callback(session-&gt;exit_callback_data)) {
+1867     log_info(&quot;Exiting early due to should_exit_callback (after handshake)&quot;);
+1868     return ASCIICHAT_OK; // Return success to allow clean shutdown
+1869   }
+1870
+1871   // Create or join session
+1872   if (session-&gt;is_initiator) {
+1873     log_info(&quot;Calling create_session - participant_ctx before=%p&quot;,
+1874              session-&gt;participant_ctx);
+1875     result = create_session(session);
+1876     log_info(&quot;create_session returned - participant_ctx after=%p, result=%d&quot;,
+1877              session-&gt;participant_ctx, result);
+1878
+1879     if (result == ASCIICHAT_OK) {
+1880       // Initiator also needs to register itself as a participant so it can
+1881       // receive PARTICIPANT_JOINED notifications when other peers join. This
+1882       // makes the initiator discoverable to other participants.
+1883       log_info(
+1884           &quot;Initiator: now registering self as participant in created session&quot;);
+1885       result = join_session(session);
+1886       log_info(&quot;Initiator: join_session result=%d&quot;, result);
+1887     }
+1888     return result;
+1889   } else {
+1890     log_info(&quot;Calling join_session - participant_ctx before=%p&quot;,
+1891              session-&gt;participant_ctx);
+1892     asciichat_error_t join_result = join_session(session);
+1893     log_info(
+1894         &quot;join_session returned - participant_ctx after=%p, state=%d, result=%d&quot;,
+1895         session-&gt;participant_ctx, session-&gt;state, join_result);
+1896     return join_result;
+1897   }
+1898 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_session_t::acds_connection</b>,
+            <b>discovery_session_t::acds_transport</b>,
+            <b>discovery_session_t::acds_url</b>, <b
+            >asciichat_error_format()</b>,
+            <b>ASCIICHAT_OK</b>, <b
+            >crypto_handshake_context_t::client_private_key</b>,
+            <b>crypto_handshake_context_t::client_public_key</b>,
+            <b>crypto_handshake_init()</b>, <b>crypto_policy_resolve()</b>,
+            <b>DISCOVERY_STATE_FAILED</b>, <b>private_key_t::ed25519</b>,
+            <b>ED25519_PRIVATE_KEY_SIZE</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >discovery_session_t::exit_callback_data</b>,
+            <b>discovery_session_t::identity_pubkey</b>,
+            <b>discovery_session_t::identity_seckey</b>,
+            <b>discovery_session_t::is_initiator</b>, <b>private_key_t::key</b>,
+            <b>public_key_t::key</b>, <b>KEY_TYPE_ED25519</b>, <b
+            >KEY_TYPE_UNKNOWN</b>,
+            <b>log_error</b>, <b>log_info</b>, <b
+            >network_client_negotiate()</b>,
+            <b>network_connection_handshake()</b>, <b
+            >NETWORK_PROTOCOL_DISCOVERY</b>,
+            <b>NS_PER_SEC_INT</b>, <b>options_get()</b>,
+            <b>discovery_session_t::participant_ctx</b>,
+            <b>private_key_t::public_key</b>, <b
+            >acip_transport::receive_timeout_ns</b>,
+            <b>discovery_session_t::session_string</b>, <b>SET_ERRNO</b>,
+            <b>discovery_session_t::should_exit_callback</b>,
+            <b>discovery_session_t::state</b>, <b>private_key_t::type</b>,
+            <b>public_key_t::type</b>, and
+            <b>crypto_handshake_context_t::verify_server_key</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_discovery_session_stop_(">
+            <a class="permalink" href="#void_discovery_session_stop_("
+            >void discovery_session_stop (<b>discovery_session_t</b> *
+              session)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>session</i> Session context</div>
+          <p class="Pp">
+            Definition at line <b>2557</b> of file
+            <b>src/discovery/session.c</b>.
+          </p>
+          <pre>2557                                                           {
+2558   ASCII_OTEL_SCOPE(DISCOVERY_SHUTDOWN);
+2559   if (!session) {
+2560     SET_ERRNO(ERROR_INVALID_PARAM, &quot;session is NULL&quot;);
+2561     return;
+2562   }
+2563
+2564   log_info(&quot;Stopping discovery session...&quot;);
+2565
+2566   // Send SESSION_LEAVE if connected
+2567   if (session-&gt;acds_transport &amp;&amp; session-&gt;session_id[0] != 0) {
+2568     acip_session_leave_t leave_msg;
+2569     memset(&amp;leave_msg, 0, sizeof(leave_msg));
+2570     memcpy(leave_msg.session_id, session-&gt;session_id, SESSION_ID_SIZE);
+2571     memcpy(leave_msg.participant_id, session-&gt;participant_id, SESSION_ID_SIZE);
+2572
+2573     packet_send_via_transport(session-&gt;acds_transport,
+2574                               PACKET_TYPE_ACIP_SESSION_LEAVE, &amp;leave_msg,
+2575                               sizeof(leave_msg), 0);
+2576   }
+2577
+2578   set_state(session, DISCOVERY_STATE_ENDED);
+2579 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_session_t::acds_transport</b>,
+            <b>ASCII_OTEL_SCOPE</b>, <b>DISCOVERY_STATE_ENDED</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_info</b>,
+            <b>packet_send_via_transport()</b>, <b
+            >PACKET_TYPE_ACIP_SESSION_LEAVE</b>,
+            <b>acip_session_leave_t::participant_id</b>,
+            <b>discovery_session_t::participant_id</b>,
+            <b>acip_session_leave_t::session_id</b>,
+            <b>discovery_session_t::session_id</b>, <b>SESSION_ID_SIZE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_discovery_webrtc_cleanup_transport_(void_)">
+            <a
+              class="permalink"
+              href="#void_discovery_webrtc_cleanup_transport_(void_)"
+            >void discovery_webrtc_cleanup_transport (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/webrtc.c</b>&gt;<b>Clears the TCP
+              transport used for direct signaling. Called on migration
+              completion or when the P2P connection is torn down.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Actual transport cleanup (closing connections, freeing resources)
+            should be done by caller before calling this.
+            <p class="Pp"></p>
+            <p class="Pp">Thread-safe.</p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>308</b> of file
+            <b>src/discovery/webrtc.c</b>.
+          </p>
+          <pre>308                                               {
+309   ensure_mutex_initialized();
+310   mutex_lock(&amp;g_webrtc_mutex);
+311
+312   g_tcp_transport = NULL;
+313   g_session_context.is_set = false;
+314
+315   mutex_unlock(&amp;g_webrtc_mutex);
+316 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>webrtc_signaling_callbacks_t</b>
+            discovery_webrtc_get_direct_signaling_callbacks (<b
+            >acip_transport_t</b> * tcp_transport, const <b>uint8_t</b>
+            session_id[SESSION_ID_SIZE], const
+            <b>uint8_t</b> participant_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/webrtc.c</b>&gt;<b>Returns callbacks
+              that send SDP/ICE directly over TCP to the peer (not through
+              ACDS). Used when participants reconnect to a new host after
+              migration.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>tcp_transport</i> TCP transport connected to the new host
+            <br />
+            <i>session_id</i> Session UUID (16 bytes, copied)
+            <br />
+            <i>participant_id</i> Local participant UUID (16 bytes, copied)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Signaling callbacks for use with peer manager
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            The returned structure points to static callbacks and is valid for
+            program lifetime.
+            <p class="Pp"></p>
+            <p class="Pp">
+              TCP transport must be connected and valid when callbacks are
+              invoked.
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              Set tcp_transport to NULL to disable the callbacks.
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>259</b> of file
+            <b>src/discovery/webrtc.c</b>.
+          </p>
+          <pre>261                                                    {
+262   ensure_mutex_initialized();
+263   mutex_lock(&amp;g_webrtc_mutex);
+264
+265   g_tcp_transport = tcp_transport;
+266
+267   if (session_id &amp;&amp; participant_id) {
+268     memcpy(g_session_context.session_id, session_id, SESSION_ID_SIZE);
+269     memcpy(g_session_context.participant_id, participant_id, SESSION_ID_SIZE);
+270     g_session_context.is_set = true;
+271   }
+272
+273   mutex_unlock(&amp;g_webrtc_mutex);
+274
+275   webrtc_signaling_callbacks_t callbacks = {
+276       .send_sdp = discovery_send_sdp,
+277       .send_ice = discovery_send_ice,
+278       .user_data = NULL, // Unused - we use global state
+279   };
+280
+281   return callbacks;
+282 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>participant_id</b>, <b>session_id</b>, and
+            <b>SESSION_ID_SIZE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_discovery_webrtc_set_session_context_(const_">
+            <a
+              class="permalink"
+              href="#void_discovery_webrtc_set_session_context_(const_"
+            >void discovery_webrtc_set_session_context (const <b>uint8_t</b>
+              session_id[SESSION_ID_SIZE], const <b>uint8_t</b>
+              participant_id[SESSION_ID_SIZE])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/webrtc.c</b>&gt;<b>Configures the
+              session context used when sending SDP/ICE messages directly. Must
+              be called before peer manager generates any local
+              descriptions.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>session_id</i> Session UUID (16 bytes, copied)
+            <br />
+            <i>participant_id</i> Local participant UUID (16 bytes, copied)
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Callbacks will fail with ERROR_INVALID_STATE if IDs are not set.
+          </div>
+          <p class="Pp">
+            Definition at line <b>291</b> of file
+            <b>src/discovery/webrtc.c</b>.
+          </p>
+          <pre>293                                                    {
+294   ensure_mutex_initialized();
+295   mutex_lock(&amp;g_webrtc_mutex);
+296
+297   if (session_id &amp;&amp; participant_id) {
+298     memcpy(g_session_context.session_id, session_id, SESSION_ID_SIZE);
+299     memcpy(g_session_context.participant_id, participant_id, SESSION_ID_SIZE);
+300     g_session_context.is_set = true;
+301   } else {
+302     g_session_context.is_set = false;
+303   }
+304
+305   mutex_unlock(&amp;g_webrtc_mutex);
+306 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>participant_id</b>, <b>session_id</b>, and
+            <b>SESSION_ID_SIZE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_discovery_webrtc_set_tcp_transport_(">
+            <a
+              class="permalink"
+              href="#void_discovery_webrtc_set_tcp_transport_("
+            >void discovery_webrtc_set_tcp_transport (<b>acip_transport_t</b> *
+              transport)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/webrtc.c</b>&gt;<b>Configures the
+              transport that will be used to send SDP/ICE messages directly to
+              the peer (bypassing ACDS). Must be called before peer manager
+              generates any local descriptions.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>transport</i> TCP transport to new host (NULL to disable)
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This is separate from the ACDS transport used in client mode.
+            <p class="Pp"></p>
+            <p class="Pp">
+              Callbacks will fail with ERROR_INVALID_STATE if transport is NULL.
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>284</b> of file
+            <b>src/discovery/webrtc.c</b>.
+          </p>
+          <pre>284                                                                      {
+285   ensure_mutex_initialized();
+286   mutex_lock(&amp;g_webrtc_mutex);
+287   g_tcp_transport = transport;
+288   mutex_unlock(&amp;g_webrtc_mutex);
+289 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_nat_compare_quality_(const_">
+            <a class="permalink" href="#int_nat_compare_quality_(const_"
+            >int nat_compare_quality (const <b>nat_quality_t</b> * ours, const
+              <b>nat_quality_t</b> * theirs, bool we_are_initiator)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/nat.c</b>&gt;<b>Algorithm is
+              deterministic - both sides get the same result. Uses NAT tier
+              priority with bandwidth as tiebreaker.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ours</i> Our NAT quality
+            <br />
+            <i>theirs</i> Peer's NAT quality
+            <br />
+            <i>we_are_initiator</i> True if we started the session
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            -1 = we host, 0 = equal (initiator wins), 1 = they host
+          </div>
+          <p class="Pp">Definition at line <b>66</b> of file <b>nat.c</b>.</p>
+          <pre>67                                                {
+68   if (!ours || !theirs) {
+69     return we_are_initiator ? -1 : 1;
+70   }
+71
+72   int our_tier = nat_compute_tier(ours);
+73   int their_tier = nat_compute_tier(theirs);
+74
+75   // Check for bandwidth override: massive bandwidth advantage can override NAT
+76   // tier
+77   if (ours-&gt;upload_kbps &gt; 0 &amp;&amp; theirs-&gt;upload_kbps &gt; 0) {
+78     if ((uint64_t)ours-&gt;upload_kbps &gt;=
+79         (uint64_t)theirs-&gt;upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
+80       log_debug(&quot;NAT compare: we win by bandwidth override (%u vs %u kbps)&quot;,
+81                 ours-&gt;upload_kbps, theirs-&gt;upload_kbps);
+82       return -1;
+83     }
+84     if ((uint64_t)theirs-&gt;upload_kbps &gt;=
+85         (uint64_t)ours-&gt;upload_kbps * BANDWIDTH_OVERRIDE_RATIO) {
+86       log_debug(&quot;NAT compare: they win by bandwidth override (%u vs %u kbps)&quot;,
+87                 theirs-&gt;upload_kbps, ours-&gt;upload_kbps);
+88       return 1;
+89     }
+90   }
+91
+92   // Compare NAT tiers (lower = better)
+93   if (our_tier &lt; their_tier) {
+94     log_debug(&quot;NAT compare: we win by tier (%d vs %d)&quot;, our_tier, their_tier);
+95     return -1;
+96   }
+97   if (our_tier &gt; their_tier) {
+98     log_debug(&quot;NAT compare: they win by tier (%d vs %d)&quot;, our_tier, their_tier);
+99     return 1;
+100   }
+101
+102   // Same tier - bandwidth is tiebreaker
+103   if (ours-&gt;upload_kbps &gt; theirs-&gt;upload_kbps) {
+104     log_debug(&quot;NAT compare: we win by bandwidth (%u vs %u kbps)&quot;,
+105               ours-&gt;upload_kbps, theirs-&gt;upload_kbps);
+106     return -1;
+107   }
+108   if (ours-&gt;upload_kbps &lt; theirs-&gt;upload_kbps) {
+109     log_debug(&quot;NAT compare: they win by bandwidth (%u vs %u kbps)&quot;,
+110               theirs-&gt;upload_kbps, ours-&gt;upload_kbps);
+111     return 1;
+112   }
+113
+114   // Same bandwidth - latency is tiebreaker
+115   if (ours-&gt;rtt_to_acds_ns &lt; theirs-&gt;rtt_to_acds_ns) {
+116     log_debug(&quot;NAT compare: we win by latency (%lu ns vs %lu ns)&quot;,
+117               ours-&gt;rtt_to_acds_ns, theirs-&gt;rtt_to_acds_ns);
+118     return -1;
+119   }
+120   if (ours-&gt;rtt_to_acds_ns &gt; theirs-&gt;rtt_to_acds_ns) {
+121     log_debug(&quot;NAT compare: they win by latency (%lu ns vs %lu ns)&quot;,
+122               theirs-&gt;rtt_to_acds_ns, ours-&gt;rtt_to_acds_ns);
+123     return 1;
+124   }
+125
+126   // Everything equal - initiator hosts
+127   log_debug(&quot;NAT compare: equal quality, initiator wins (we_are_initiator=%d)&quot;,
+128             we_are_initiator);
+129   return we_are_initiator ? -1 : 1;
+130 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>BANDWIDTH_OVERRIDE_RATIO</b>, <b>log_debug</b>,
+            <b>nat_compute_tier()</b>, <b>nat_quality_t::rtt_to_acds_ns</b>, and
+            <b>nat_quality_t::upload_kbps</b>.
+          </p>
+          <p class="Pp">Referenced by <b>negotiate_determine_result()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_nat_compute_tier_(const_">
+            <a class="permalink" href="#int_nat_compute_tier_(const_"
+            >int nat_compute_tier (const <b>nat_quality_t</b> * quality)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/discovery/nat.c</b>&gt;<b></b></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>quality</i> NAT quality</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Tier value</div>
+          <p class="Pp">Definition at line <b>51</b> of file <b>nat.c</b>.</p>
+          <pre>51                                                    {
+52   if (!quality)
+53     return 4;
+54
+55   if (quality-&gt;lan_reachable)
+56     return 0; // LAN - best
+57   if (quality-&gt;has_public_ip)
+58     return 1; // Public IP
+59   if (quality-&gt;upnp_available)
+60     return 2; // UPnP mapping
+61   if (quality-&gt;nat_type &lt;= ACIP_NAT_TYPE_RESTRICTED)
+62     return 3; // STUN hole-punchable
+63   return 4;   // TURN relay required
+64 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_NAT_TYPE_RESTRICTED</b>,
+            <b>nat_quality_t::has_public_ip</b>, <b
+            >nat_quality_t::lan_reachable</b>,
+            <b>nat_quality_t::nat_type</b>, and
+            <b>nat_quality_t::upnp_available</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>nat_compare_quality()</b>, and
+            <b>nat_detect_quality()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> nat_detect_quality (<b>nat_quality_t</b>
+            * quality, const char * stun_server, <b>uint16_t</b> local_port)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/nat.c</b>&gt;<b>Runs an observational
+              STUN probe and records configured candidate support. Does not
+              create router mappings; those belong to the listening server.
+              Results are stored in the provided
+            </b><b>nat_quality_t</b><b> structure.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>quality</i> Output structure for results
+            <br />
+            <i>stun_server</i> STUN server URL (e.g.,
+            &quot;stun:stun.l.google.com:19302&quot;)
+            <br />
+            <i>local_port</i> Local port to use for detection
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">Definition at line <b>338</b> of file <b>nat.c</b>.</p>
+          <pre>340                                                           {
+341   if (!quality) {
+342     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;quality is NULL&quot;);
+343   }
+344
+345   nat_quality_init(quality);
+346   log_info(&quot;Starting NAT quality detection (local_port=%u)&quot;, local_port);
+347
+348   // Quality probes run before a listener exists (often with port zero).
+349   // Only the listening server lifecycle may create, renew, and remove mappings.
+350
+351   // Probe STUN when configured.
+352   if (stun_server &amp;&amp; stun_server[0]) {
+353     // A failed probe is an expected fallback; retain diagnostics without
+354     // publishing a fatal-looking notification for a successful detection.
+355     asciichat_errno_scope_t probe_scope = errno_scope_begin();
+356     bool notifications_were_suppressed = errno_notifications_suppress(true);
+357     asciichat_error_t stun_result =
+358         nat_stun_probe(quality, stun_server, local_port);
+359     errno_notifications_suppress(notifications_were_suppressed);
+360     errno_scope_end(probe_scope, stun_result == ASCIICHAT_OK
+361                                      ? ASCIICHAT_ERRNO_HANDLED
+362                                      : ASCIICHAT_ERRNO_DISMISSED);
+363     if (stun_result == ASCIICHAT_OK) {
+364       // Successfully got reflexive address via STUN
+365       quality-&gt;has_srflx_candidates = true;
+366
+367       // A server-reflexive address demonstrates STUN reachability, not a public
+368       // interface or NAT classification. Those require separate observations.
+369       quality-&gt;has_public_ip = false;
+370
+371     } else {
+372       log_debug(&quot;STUN probe failed, falling back to symmetric NAT assumption&quot;);
+373     }
+374   }
+375
+376   // Set ICE candidate flags based on what we found
+377   quality-&gt;has_host_candidates = true; // We always have local IP
+378   quality-&gt;has_srflx_candidates = quality-&gt;upnp_available ||
+379                                   quality-&gt;has_public_ip ||
+380                                   quality-&gt;has_srflx_candidates;
+381
+382   // Check if TURN relay servers are available (configured via options or ACDS)
+383   const options_t *opts = options_get();
+384   const char *turn_servers = opts ? opts-&gt;turn_servers : NULL;
+385   quality-&gt;has_relay_candidates = (turn_servers &amp;&amp; turn_servers[0] != '\0');
+386   if (quality-&gt;has_relay_candidates) {
+387     log_debug(&quot;TURN relay servers configured: %s&quot;, turn_servers);
+388   }
+389
+390   quality-&gt;detection_complete = true;
+391   log_info(
+392       &quot;NAT detection complete: tier=%d, upnp=%d, has_public_ip=%d, nat_type=%s&quot;,
+393       nat_compute_tier(quality), quality-&gt;upnp_available,
+394       quality-&gt;has_public_ip, nat_type_to_string(quality-&gt;nat_type));
+395
+396   return ASCIICHAT_OK;
+397 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_DISMISSED</b>,
+            <b>ASCIICHAT_ERRNO_HANDLED</b>, <b>ASCIICHAT_OK</b>,
+            <b>nat_quality_t::detection_complete</b>,
+            <b>errno_notifications_suppress()</b>, <b>errno_scope_begin()</b>,
+            <b>errno_scope_end()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>nat_quality_t::has_host_candidates</b>,
+            <b>nat_quality_t::has_public_ip</b>,
+            <b>nat_quality_t::has_relay_candidates</b>,
+            <b>nat_quality_t::has_srflx_candidates</b>, <b>log_debug</b>,
+            <b>log_info</b>, <b>nat_compute_tier()</b>, <b
+            >nat_quality_init()</b>,
+            <b>nat_quality_t::nat_type</b>, <b>nat_type_to_string()</b>,
+            <b>options_get()</b>, <b>SET_ERRNO</b>, <b
+            >options_state::turn_servers</b>, and <b
+            >nat_quality_t::upnp_available</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_nat_quality_init_(">
+            <a class="permalink" href="#void_nat_quality_init_("
+            >void nat_quality_init (<b>nat_quality_t</b> * quality)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/nat.c</b>&gt;<b>Initialize NAT quality
+              structure with defaults</b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>quality</i> Structure to initialize</div>
+          <p class="Pp">Definition at line <b>44</b> of file <b>nat.c</b>.</p>
+          <pre>44                                               {
+45   if (!quality)
+46     return;
+47   memset(quality, 0, sizeof(nat_quality_t));
+48   quality-&gt;nat_type = ACIP_NAT_TYPE_SYMMETRIC; // Assume worst case
+49 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_NAT_TYPE_SYMMETRIC</b>, and
+            <b>nat_quality_t::nat_type</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>nat_detect_quality()</b>, and
+            <b>negotiate_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char_*_nat_type_to_string_(">
+            <a class="permalink" href="#const_char_*_nat_type_to_string_("
+            >const char * nat_type_to_string (<b>acip_nat_type_t</b> type)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/discovery/nat.c</b>&gt;<b></b></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>type</i> NAT type</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">String description</div>
+          <p class="Pp">Definition at line <b>399</b> of file <b>nat.c</b>.</p>
+          <pre>399                                                      {
+400   switch (type) {
+401   case ACIP_NAT_TYPE_OPEN:
+402     return &quot;Open (Public IP)&quot;;
+403   case ACIP_NAT_TYPE_FULL_CONE:
+404     return &quot;Full Cone&quot;;
+405   case ACIP_NAT_TYPE_RESTRICTED:
+406     return &quot;Restricted Cone&quot;;
+407   case ACIP_NAT_TYPE_PORT_RESTRICTED:
+408     return &quot;Port Restricted&quot;;
+409   case ACIP_NAT_TYPE_SYMMETRIC:
+410     return &quot;Symmetric&quot;;
+411   default:
+412     return &quot;Unknown&quot;;
+413   }
+414 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_NAT_TYPE_FULL_CONE</b>,
+            <b>ACIP_NAT_TYPE_OPEN</b>, <b>ACIP_NAT_TYPE_PORT_RESTRICTED</b>,
+            <b>ACIP_NAT_TYPE_RESTRICTED</b>, and <b>ACIP_NAT_TYPE_SYMMETRIC</b>.
+          </p>
+          <p class="Pp">Referenced by <b>nat_detect_quality()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> negotiate_determine_result (<b
+            >negotiate_ctx_t</b> * ctx)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/negotiate.c</b>&gt;<b>Called once
+              bootstrap observations are available. Sets we_are_host and related
+              fields.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>ctx</i> Negotiation context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK on success</div>
+          <p class="Pp">
+            Definition at line <b>69</b> of file <b>negotiate.c</b>.
+          </p>
+          <pre>69                                                                    {
+70   if (!ctx) {
+71     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;ctx is NULL&quot;);
+72   }
+73
+74   if (!ctx-&gt;our_quality.detection_complete || !ctx-&gt;peer_quality_received) {
+75     return SET_ERRNO(ERROR_INVALID_STATE,
+76                      &quot;Cannot determine result: detection incomplete&quot;);
+77   }
+78
+79   ctx-&gt;state = NEGOTIATE_STATE_COMPARING;
+80
+81   // Compare NAT qualities
+82   int result = nat_compare_quality(&amp;ctx-&gt;our_quality, &amp;ctx-&gt;peer_quality,
+83                                    ctx-&gt;is_initiator);
+84
+85   if (result &lt;= 0) {
+86     // We should host
+87     ctx-&gt;we_are_host = true;
+88     ctx-&gt;state = NEGOTIATE_STATE_WE_HOST;
+89
+90     // Set our address as host address
+91     if (ctx-&gt;our_quality.public_address[0]) {
+92       SAFE_STRNCPY(ctx-&gt;host_address, ctx-&gt;our_quality.public_address,
+93                    sizeof(ctx-&gt;host_address));
+94     } else {
+95       // Fall back to localhost for testing
+96       SAFE_STRNCPY(ctx-&gt;host_address, &quot;127.0.0.1&quot;, sizeof(ctx-&gt;host_address));
+97     }
+98
+99     ctx-&gt;host_port = ctx-&gt;our_quality.upnp_available
+100                          ? ctx-&gt;our_quality.upnp_mapped_port
+101                          : ACIP_HOST_DEFAULT_PORT;
+102     ctx-&gt;connection_type = determine_connection_type(&amp;ctx-&gt;our_quality);
+103
+104     log_info(&quot;Negotiation result: WE ARE HOST (addr=%s:%u, type=%d)&quot;,
+105              ctx-&gt;host_address, ctx-&gt;host_port, ctx-&gt;connection_type);
+106   } else {
+107     // They should host
+108     ctx-&gt;we_are_host = false;
+109     ctx-&gt;state = NEGOTIATE_STATE_THEY_HOST;
+110
+111     // Set peer address as host address
+112     if (ctx-&gt;peer_quality.public_address[0]) {
+113       SAFE_STRNCPY(ctx-&gt;host_address, ctx-&gt;peer_quality.public_address,
+114                    sizeof(ctx-&gt;host_address));
+115     }
+116
+117     ctx-&gt;host_port = ctx-&gt;peer_quality.upnp_available
+118                          ? ctx-&gt;peer_quality.upnp_mapped_port
+119                          : ACIP_HOST_DEFAULT_PORT;
+120     ctx-&gt;connection_type = determine_connection_type(&amp;ctx-&gt;peer_quality);
+121
+122     log_info(&quot;Negotiation result: THEY ARE HOST (addr=%s:%u, type=%d)&quot;,
+123              ctx-&gt;host_address, ctx-&gt;host_port, ctx-&gt;connection_type);
+124   }
+125
+126   ctx-&gt;state = NEGOTIATE_STATE_COMPLETE;
+127   return ASCIICHAT_OK;
+128 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_HOST_DEFAULT_PORT</b>, <b>ASCIICHAT_OK</b>,
+            <b>negotiate_ctx_t::connection_type</b>,
+            <b>nat_quality_t::detection_complete</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>negotiate_ctx_t::host_address</b>,
+            <b>negotiate_ctx_t::host_port</b>, <b
+            >negotiate_ctx_t::is_initiator</b>,
+            <b>log_info</b>, <b>nat_compare_quality()</b>,
+            <b>NEGOTIATE_STATE_COMPARING</b>, <b>NEGOTIATE_STATE_COMPLETE</b>,
+            <b>NEGOTIATE_STATE_THEY_HOST</b>, <b>NEGOTIATE_STATE_WE_HOST</b>,
+            <b>negotiate_ctx_t::our_quality</b>, <b
+            >negotiate_ctx_t::peer_quality</b>,
+            <b>negotiate_ctx_t::peer_quality_received</b>,
+            <b>nat_quality_t::public_address</b>, <b>SAFE_STRNCPY</b>, <b
+            >SET_ERRNO</b>,
+            <b>negotiate_ctx_t::state</b>, <b>nat_quality_t::upnp_available</b>,
+            <b>nat_quality_t::upnp_mapped_port</b>, and
+            <b>negotiate_ctx_t::we_are_host</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_negotiate_init_(">
+            <a class="permalink" href="#void_negotiate_init_("
+            >void negotiate_init (<b>negotiate_ctx_t</b> * ctx, const <b
+              >uint8_t</b>
+              session_id[SESSION_ID_SIZE], const <b>uint8_t</b>
+              participant_id[SESSION_ID_SIZE], bool is_initiator)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery/negotiate.c</b>&gt;<b>Initialize
+              negotiation context</b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>ctx</i> Context to initialize
+            <br />
+            <i>session_id</i> Session UUID
+            <br />
+            <i>participant_id</i> Our participant UUID
+            <br />
+            <i>is_initiator</i> True if we created the session
+          </div>
+          <p class="Pp">
+            Definition at line <b>21</b> of file <b>negotiate.c</b>.
+          </p>
+          <pre>24                                        {
+25   if (!ctx)
+26     return;
+27
+28   memset(ctx, 0, sizeof(negotiate_ctx_t));
+29
+30   if (session_id)
+31     memcpy(ctx-&gt;session_id, session_id, SESSION_ID_SIZE);
+32   if (participant_id)
+33     memcpy(ctx-&gt;participant_id, participant_id, SESSION_ID_SIZE);
+34
+35   ctx-&gt;is_initiator = is_initiator;
+36   ctx-&gt;state = NEGOTIATE_STATE_INIT;
+37   ctx-&gt;peer_quality_received = false;
+38   ctx-&gt;we_are_host = false;
+39
+40   nat_quality_init(&amp;ctx-&gt;our_quality);
+41   nat_quality_init(&amp;ctx-&gt;peer_quality);
+42
+43   log_debug(&quot;Negotiation initialized (initiator=%d)&quot;, is_initiator);
+44 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>negotiate_ctx_t::is_initiator</b>, <b>log_debug</b>,
+            <b>nat_quality_init()</b>, <b>NEGOTIATE_STATE_INIT</b>,
+            <b>negotiate_ctx_t::our_quality</b>, <b
+            >negotiate_ctx_t::participant_id</b>,
+            <b>participant_id</b>, <b>negotiate_ctx_t::peer_quality</b>,
+            <b>negotiate_ctx_t::peer_quality_received</b>,
+            <b>negotiate_ctx_t::session_id</b>, <b>session_id</b>,
+            <b>SESSION_ID_SIZE</b>, <b>negotiate_ctx_t::state</b>, and
+            <b>negotiate_ctx_t::we_are_host</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool____">
+            <a class="permalink" href="#bool____">bool { ... } ::is_set</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>58</b> of file
+            <b>src/discovery/webrtc.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            uint8_t { ... } ::participant_id[<b>SESSION_ID_SIZE</b>]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>57</b> of file
+            <b>src/discovery/webrtc.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            uint8_t { ... } ::session_id[<b>SESSION_ID_SIZE</b>]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>56</b> of file
+            <b>src/discovery/webrtc.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

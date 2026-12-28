@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio_batch_packet_t(3)</title>
   </head>
@@ -59,7 +31,12 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          audio_batch_packet_t - Audio batch packet structure (Packet Type 28).
+          audio_batch_packet_t - The metadata prefix for a batch of encoded
+          audio samples. <b>batch_count</b><b>, </b><b>total_samples</b><b>,
+          </b><b>sample_rate</b><b>, and </b><b>channels</b><b>
+            let the receiver allocate or route the batch correctly before it
+            touches the encoded payload. The header is serialized with the
+            packet; the audio bytes remain in the enclosing packet buffer.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -82,12 +59,12 @@
             32).
             <b>uint32_t</b> <b>total_samples</b>
             <br />
-            Total audio samples across all chunks (typically 8192).
-            <b>uint32_t</b>
+            Total audio samples across all chunks (typically 8192). <b
+            >uint32_t</b>
             <b>sample_rate</b>
             <br />
-            Sample rate in Hz (e.g., 44100, 48000). <b>uint32_t</b>
-            <b>channels</b>
+            Sample rate in Hz (e.g., 44100, 48000). <b>uint32_t</b> <b
+            >channels</b>
             <br />
             Number of audio channels (1=mono, 2=stereo).
             <br />
@@ -99,7 +76,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Audio batch packet structure (Packet Type 28).</p>
+        <p class="Pp">Audio batch packet structure (Packet Type 28)</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Contains multiple audio chunks batched together for efficiency.
           Reduces packet overhead by aggregating 32 chunks (8192 samples) per
@@ -118,7 +96,7 @@
             At 44.1kHz, this represents ~186ms of audio per batch.
           </p>
         </div>
-        <p class="Pp">Definition at line <b>915</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>818</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -128,11 +106,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> audio_batch_packet_t::batch_count</h2>
           <p class="Pp">
-            Number of audio chunks in this batch (usually AUDIO_BATCH_COUNT =
-            32).
-          </p>
-          <p class="Pp">
-            Definition at line <b>917</b> of file <b>packet.h</b>.
+            Definition at line <b>821</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_send_audio_batch()</b>, and
@@ -141,40 +115,26 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> audio_batch_packet_t::channels</h2>
-          <p class="Pp">Number of audio channels (1=mono, 2=stereo).</p>
           <p class="Pp">
-            Definition at line <b>923</b> of file <b>packet.h</b>.
+            Definition at line <b>827</b> of file <b>packet.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_audio_batch()</b>, and
-            <b>audio_parse_batch_header()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>audio_parse_batch_header()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> audio_batch_packet_t::sample_rate</h2>
-          <p class="Pp">Sample rate in Hz (e.g., 44100, 48000).</p>
           <p class="Pp">
-            Definition at line <b>921</b> of file <b>packet.h</b>.
+            Definition at line <b>825</b> of file <b>packet.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_audio_batch()</b>, and
-            <b>audio_parse_batch_header()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>audio_parse_batch_header()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> audio_batch_packet_t::total_samples
           </h2>
           <p class="Pp">
-            Total audio samples across all chunks (typically 8192).
+            Definition at line <b>823</b> of file <b>packet.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>919</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_audio_batch()</b>, and
-            <b>audio_parse_batch_header()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>audio_parse_batch_header()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -187,7 +147,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

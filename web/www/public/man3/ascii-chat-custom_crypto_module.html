@@ -48,31 +48,7 @@
           <h2 class="Ss" id="Quick_Overview">
             <a class="permalink" href="#Quick_Overview">Quick Overview</a>
           </h2>
-          <pre>Core Crypto (libsodium)
-<br/>
-  &#x251C;&#x2500;&#x2500; X25519 key exchange (Diffie-Hellman)
-<br/>
-  &#x251C;&#x2500;&#x2500; ACIP v3 XChaCha20-Poly1305 records and raw XSalsa20-Poly1305 helpers
-<br/>
-  &#x251C;&#x2500;&#x2500; HMAC-SHA256 authentication
-<br/>
-  &#x2514;&#x2500;&#x2500; Argon2id password-based KDF
-Key Management
-<br/>
-  &#x251C;&#x2500;&#x2500; SSH keys + SSH agent support
-<br/>
-  &#x251C;&#x2500;&#x2500; GPG keys + GPG agent support
-<br/>
-  &#x251C;&#x2500;&#x2500; GitHub/GitLab key fetching
-<br/>
-  &#x2514;&#x2500;&#x2500; Known hosts verification (TOFU)
-Handshake Protocol
-<br/>
-  &#x251C;&#x2500;&#x2500; Client-side state machine (handshake/client.c)
-<br/>
-  &#x251C;&#x2500;&#x2500; Server-side state machine (handshake/server.c)
-<br/>
-  &#x2514;&#x2500;&#x2500; Shared utilities (handshake/common.c)</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="File_Organization">
@@ -212,113 +188,35 @@ Handshake Protocol
             <a class="permalink" href="#Basic_Key_Exchange"
             >Basic Key Exchange</a>
           </h2>
-          <pre>#include &quot;ascii-chat/crypto/crypto.h&quot;
-crypto_context_t ctx;
-crypto_init(&amp;ctx);
-// Step 1: Send our ephemeral public key
-uint8_t our_pubkey[32];
-crypto_get_public_key(&amp;ctx, our_pubkey);
-// Step 2: Receive peer's ephemeral public key and compute shared secret
-uint8_t peer_pubkey[32]; // Received from peer
-crypto_set_peer_public_key(&amp;ctx, peer_pubkey);
-// Step 3: Check if ready for encryption
-if (crypto_is_ready(&amp;ctx)) {
-<br/>
-  printf(&quot;Key exchange complete, ready for encryption\n&quot;);
-}
-// Encrypt data
-uint8_t plaintext[] = &quot;Hello, World!&quot;;
-uint8_t ciphertext[1024];
-size_t ciphertext_len;
-crypto_encrypt(&amp;ctx, plaintext, strlen((char *)plaintext), ciphertext,
-<br/>
-               sizeof(ciphertext), &amp;ciphertext_len);
-// Decrypt data
-uint8_t decrypted[1024];
-size_t decrypted_len;
-crypto_decrypt(&amp;ctx, ciphertext, ciphertext_len, decrypted, sizeof(decrypted),
-<br/>
-               &amp;decrypted_len);
-crypto_destroy(&amp;ctx);</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="SSH_Key_Authentication">
             <a class="permalink" href="#SSH_Key_Authentication"
             >SSH Key Authentication</a>
           </h2>
-          <pre>#include &quot;ascii-chat/crypto/ssh/ssh_agent.h&quot;
-#include &quot;ascii-chat/crypto/ssh/ssh_keys.h&quot;
-// Load SSH key
-uint8_t key_data[4096];
-size_t key_len = read_file(&quot;~/.ssh/id_ed25519&quot;, key_data, sizeof(key_data));
-ssh_keys_t key;
-ssh_keys_parse(key_data, key_len, &amp;key);
-// Check if SSH agent is available
-if (ssh_agent_is_available()) {
-<br/>
-  // Use agent for signing (no passphrase prompt)
-<br/>
-  uint8_t signature[64];
-<br/>
-  ssh_agent_sign(&amp;key, data_to_sign, sizeof(data_to_sign), signature);
-}</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="GPG_Key_Authentication">
             <a class="permalink" href="#GPG_Key_Authentication"
             >GPG Key Authentication</a>
           </h2>
-          <pre>#include &quot;ascii-chat/crypto/gpg/gpg.h&quot;
-// Export public key from GPG keyring
-uint8_t pubkey[32];
-gpg_export_public_key(&quot;zfogg&quot;, pubkey);
-// Sign with GPG agent (no passphrase prompt if agent is running)
-uint8_t signature[64];
-gpg_agent_sign(&quot;zfogg&quot;, data_to_sign, sizeof(data_to_sign), signature);</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Known_Hosts_Verification">
             <a class="permalink" href="#Known_Hosts_Verification"
             >Known Hosts Verification</a>
           </h2>
-          <pre>#include &quot;ascii-chat/crypto/known_hosts.h&quot;
-// Verify server identity key
-uint8_t server_key[32]; // Received from server during handshake
-if (!known_hosts_verify(&quot;localhost:27224&quot;, server_key)) {
-<br/>
-  if (known_hosts_key_changed(&quot;localhost:27224&quot;, server_key)) {
-<br/>
-    printf(&quot;ERROR: Server key has changed! Possible MITM attack!\n&quot;);
-<br/>
-    return -1;
-<br/>
-  }
-<br/>
-  // New server: Ask user to trust
-<br/>
-  if (user_confirms_server_key(&quot;localhost:27224&quot;, server_key)) {
-<br/>
-    known_hosts_add(&quot;localhost:27224&quot;, server_key);
-<br/>
-  }
-}</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="GitHub_Key_Fetching">
             <a class="permalink" href="#GitHub_Key_Fetching"
             >GitHub Key Fetching</a>
           </h2>
-          <pre>#include &quot;ascii-chat/crypto/https_keys.h&quot;
-// Fetch SSH public keys from GitHub
-uint8_t github_keys[8192];
-size_t keys_len;
-https_keys_fetch_github(&quot;zfogg&quot;, github_keys, sizeof(github_keys), &amp;keys_len);
-// Verify server identity against GitHub key
-uint8_t server_identity_key[32]; // From handshake
-if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
-<br/>
-  printf(&quot;Server identity verified via GitHub!\n&quot;);
-}</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Key_Concepts">
@@ -453,13 +351,7 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
           <h2 class="Ss" id="Building">
             <a class="permalink" href="#Building">Building</a>
           </h2>
-          <pre># Configure and build
-cmake --preset default -B build
-cmake --build build
-# Build just the crypto library
-cmake --build build --target ascii-chat-lib-crypto
-# Run crypto tests
-ctest --test-dir build -R crypto</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Performance">
@@ -478,14 +370,7 @@ ctest --test-dir build -R crypto</pre>
           <h2 class="Ss" id="Testing">
             <a class="permalink" href="#Testing">Testing</a>
           </h2>
-          <pre># Unit tests
-ctest --test-dir build -R crypto
-# Handshake tests
-ctest --test-dir build -R handshake
-# SSH key tests
-ctest --test-dir build -R ssh
-# All crypto-related tests
-ctest --test-dir build -R crypto</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Security_Properties">
@@ -539,20 +424,20 @@ ctest --test-dir build -R crypto</pre>
             <a class="permalink" href="#Enable_Verbose_Logging"
             >Enable Verbose Logging</a>
           </h2>
-          <pre>./build/bin/ascii-chat --log-level debug server --grep &quot;/crypto|handshake/i&quot;</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Inspect_Known_Hosts">
             <a class="permalink" href="#Inspect_Known_Hosts"
             >Inspect Known Hosts</a>
           </h2>
-          <pre>cat ~/.ascii-chat/known_hosts</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Check_SSH_Agent">
             <a class="permalink" href="#Check_SSH_Agent">Check SSH Agent</a>
           </h2>
-          <pre>ssh-add -L # List available keys</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Check_OpenPGP_keys">
@@ -626,7 +511,7 @@ ctest --test-dir build -R crypto</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

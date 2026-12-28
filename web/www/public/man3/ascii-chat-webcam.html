@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>webcam(3)</title>
   </head>
@@ -83,11 +55,17 @@
             &#x1F4F7; macOS AVFoundation webcam capture implementation with
             hardware acceleration file <b>webcam_wasm.c</b>
             <br />
-            WebAssembly (browser) webcam capture backend. file
-            <b>webcam_mediafoundation.c</b>
+            WebAssembly (browser) webcam capture backend. file <b>webcam.c</b>
+            <br />
+            &#x1F4F7; Cross-platform webcam abstraction layer for Media
+            Foundation (Windows) and V4L2 (Linux) file <b
+            >webcam_mediafoundation.c</b>
             <br />
             &#x1F4F7; Windows Media Foundation webcam capture with hardware
-            acceleration support
+            acceleration support file <b>frame_clock.h</b>
+            <br />
+            file <b>webcam.h</b>
+            <br />
             <br />
           </p>
         </section>
@@ -97,7 +75,14 @@
           </h2>
           <br />
           <p class="Pp">
-            struct <b>webcam_device_info_t</b>
+            struct <b>webcam_frame_clock_t</b>
+            <br />
+            The useful part of webcam frame clock is in <b>sample</b><b>,
+            </b><b>previous</b><b>, </b><b>wall</b><b>, </b><b>initialized</b><b
+            >: together they describe what is pending, who owns it, and how much
+              data is valid. Keep the object with its parent operation and use
+              the parent cleanup path.
+            </b> struct <b>webcam_device_info_t</b>
             <br />
             Webcam device information structure.
             <br />
@@ -133,16 +118,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b> <b>webcam_list_devices</b> (<b
-            >webcam_device_info_t</b>
-            **devices, unsigned int *count)
-            <br />
-            Enumerate available webcam devices. void
-            <b>webcam_free_device_list</b> (<b>webcam_device_info_t</b>
-            *devices)
-            <br />
-            Free device list returned by <b>webcam_list_devices()</b>. void
-            <b>webcam_print_init_error_help</b> (<b>asciichat_error_t</b>
+            void <b>webcam_print_init_error_help</b> (<b>asciichat_error_t</b>
             error_code)
             <br />
             Print helpful error diagnostics for webcam initialization failures.
@@ -156,20 +132,26 @@
             Clean up webcam context and release resources. void
             <b>webcam_flush_context</b> (<b>webcam_context_t</b> *ctx)
             <br />
-            Flush/interrupt pending read operations on webcam context.
-            <b>image_t</b> * <b>webcam_read_context</b> (<b>webcam_context_t</b>
-            *ctx)
+            Flush/interrupt pending read operations on webcam context. <b
+            >image_t</b> *
+            <b>webcam_read_context</b> (<b>webcam_context_t</b> *ctx)
             <br />
-            Capture a frame from webcam context. <b>image_t</b> *
-            <b>webcam_read_async</b> (<b>webcam_context_t</b>
-            *ctx)
+            Capture a frame from webcam context. double <b>webcam_get_fps</b>
+            (<b>webcam_context_t</b> *ctx)
             <br />
-            Get the most recent frame from async camera thread (non-blocking).
             <b>asciichat_error_t</b> <b>webcam_get_dimensions</b> (<b
             >webcam_context_t</b>
-            *ctx, int *width, int *height)
+            *ctx, int *<b>width</b>, int *<b>height</b>)
             <br />
-            Get webcam frame dimensions.
+            Get webcam frame dimensions. <b>asciichat_error_t</b>
+            <b>webcam_list_devices</b> (<b>webcam_device_info_t</b> **devices,
+            unsigned int *count)
+            <br />
+            Enumerate available webcam devices. void <b
+            >webcam_free_device_list</b>
+            (<b>webcam_device_info_t</b> *devices)
+            <br />
+            Free device list returned by <b>webcam_list_devices()</b>.
             <br />
           </p>
         </section>
@@ -179,7 +161,17 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F4F7; Cross-platform webcam capture API</p>
+        <p class="Pp">
+          This is the handoff point for webcam device info. Callers fill index
+          before passing it on; consumers read the values during the operation
+          and return ownership only where the member contract explicitly says
+          they do.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Operating system specific functionality (webcam capture, etc.)
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           This header provides a cross-platform webcam capture interface for
           ascii-chat. The system abstracts platform-specific webcam APIs
@@ -190,7 +182,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="CORE_FEATURES:">
-          <a class="permalink" href="#CORE_FEATURES:">CORE FEATURES: </a>
+          <a class="permalink" href="#CORE_FEATURES:">CORE FEATURES:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Cross-platform webcam access (Windows, Linux, macOS)</li>
@@ -203,7 +196,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="PLATFORM_SUPPORT:">
-          <a class="permalink" href="#PLATFORM_SUPPORT:">PLATFORM SUPPORT: </a>
+          <a class="permalink" href="#PLATFORM_SUPPORT:">PLATFORM SUPPORT:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Windows: Media Foundation API</li>
@@ -213,7 +207,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ARCHITECTURE:">
-          <a class="permalink" href="#ARCHITECTURE:">ARCHITECTURE: </a>
+          <a class="permalink" href="#ARCHITECTURE:">ARCHITECTURE:
+          </a>
         </h1>
         <p class="Pp">The webcam system uses a context-based architecture:</p>
         <ul class="Bl-bullet">
@@ -224,7 +219,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="VIDEO_FORMATS:">
-          <a class="permalink" href="#VIDEO_FORMATS:">VIDEO FORMATS: </a>
+          <a class="permalink" href="#VIDEO_FORMATS:">VIDEO FORMATS:
+          </a>
         </h1>
         <p class="Pp">The system supports:</p>
         <ul class="Bl-bullet">
@@ -266,9 +262,8 @@
             #include &lt;<b
             >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Maximum length of webcam device name.</p>
           <p class="Pp">
-            Definition at line <b>74</b> of file <b>webcam.h</b>.
+            Definition at line <b>87</b> of file <b>webcam.h</b>.
           </p>
         </section>
       </section>
@@ -283,13 +278,10 @@
               >webcam_context_t</b> <b>webcam_context_t</b></a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Opaque webcam context structure. Forward declaration of webcam
-            context for context-based operations. Context provides per-webcam
-            state management for advanced scenarios.
+            #include &lt;<b>include/ascii-chat/video/webcam/webcam.h</b>&gt;<b
+            >Forward declaration of webcam context for context-based operations.
+              Context provides per-webcam state management for advanced
+              scenarios.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
@@ -297,11 +289,12 @@
             Use <b>webcam_init_context()</b> to create a new context.
             <p class="Pp"></p>
             <p class="Pp">
-              Context must be cleaned up with <b>webcam_cleanup_context()</b>.
+              Context must be cleaned up with
+              <b>webcam_cleanup_context()</b>.
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>150</b> of file <b>webcam.h</b>.
+            Definition at line <b>166</b> of file <b>webcam.h</b>.
           </p>
         </section>
       </section>
@@ -316,10 +309,8 @@
             >void webcam_cleanup_context (<b>webcam_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Clean up webcam context and release resources.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>ctx</i> Webcam context to clean up (can be NULL)
@@ -338,22 +329,17 @@
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>98</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>120</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-98                                                    {
-99   (void)ctx;
-100   log_warn(&quot;Webcam cleanup called on unsupported platform&quot;);
-101 }</pre>
+          <pre>120                                                    {
+121   (void)ctx;
+122   log_warn(&quot;Webcam cleanup called on unsupported platform&quot;);
+123 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>log_warn</b>, and <b>webcam_cleanup_context()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>media_source_destroy()</b>, and
-            <b>webcam_cleanup_context()</b>.
-          </p>
+          <p class="Pp">References <b>log_warn</b>.</p>
+          <p class="Pp">Referenced by <b>media_source_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_webcam_flush_context_(">
@@ -361,11 +347,7 @@
             >void webcam_flush_context (<b>webcam_context_t</b> * ctx)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Flush/interrupt pending read operations on webcam context.
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
@@ -376,17 +358,15 @@
             thread.
           </p>
           <p class="Pp">
-            Definition at line <b>103</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>125</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-103                                                  {
-104   (void)ctx;
-105   // No-op on unsupported platforms
-106 }</pre>
+          <pre>125                                                  {
+126   (void)ctx;
+127   // No-op on unsupported platforms
+128 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">References <b>webcam_flush_context()</b>.</p>
-          <p class="Pp">Referenced by <b>webcam_flush_context()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_webcam_free_device_list_(">
@@ -395,11 +375,7 @@
               devices)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Free device list returned by <b>webcam_list_devices()</b>.
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
@@ -410,29 +386,24 @@
             to call with NULL pointer (no-op).
           </p>
           <p class="Pp">
-            Definition at line <b>131</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>160</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-131                                                             {
-132   (void)devices;
-133   // No-op on unsupported platforms
-134 }</pre>
+          <pre>160                                                             {
+161   (void)devices;
+162   // No-op on unsupported platforms
+163 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">References <b>webcam_free_device_list()</b>.</p>
-          <p class="Pp">Referenced by <b>webcam_free_device_list()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webcam_get_dimensions (<b
-            >webcam_context_t</b>
-            * ctx, int * width, int * height)
+            >webcam_context_t</b> * ctx, int * width, int * height)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Get webcam frame dimensions.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>ctx</i> Webcam context (must not be NULL)
@@ -460,37 +431,52 @@
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>116</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>141</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-116                                                                                         {
-117   (void)ctx;
-118   (void)width;
-119   (void)height;
-120   return SET_ERRNO(ERROR_WEBCAM, &quot;Webcam get dimensions not supported on this platform&quot;);
-121 }</pre>
+          <pre>142                                                      {
+143   (void)ctx;
+144   (void)width;
+145   (void)height;
+146   return SET_ERRNO(ERROR_WEBCAM,
+147                    &quot;Webcam get dimensions not supported on this platform&quot;);
+148 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_WEBCAM</b>, <b>SET_ERRNO</b>, and
-            <b>webcam_get_dimensions()</b>.
+            References <b>ERROR_WEBCAM</b>, <b>height</b>, <b>SET_ERRNO</b>, and
+            <b>width</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_webcam_get_fps_(">
+            <a class="permalink" href="#double_webcam_get_fps_("
+            >double webcam_get_fps (<b>webcam_context_t</b> * ctx)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b>Return the
+              negotiated capture rate, or 0 when unavailable.</b>
           </p>
           <p class="Pp">
-            Referenced by <b>webcam_get_dimensions()</b>, and
-            <b>webcam_read_async()</b>.
+            Definition at line <b>136</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
+          <pre>136                                              {
+137   (void)ctx;
+138   return 0.0;
+139 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>media_source_get_video_fps()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webcam_init_context (<b
-            >webcam_context_t</b>
-            ** ctx, unsigned short int device_index)
+            >webcam_context_t</b> ** ctx, unsigned short int device_index)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Initialize webcam context for advanced operations.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>ctx</i> Output pointer to webcam context (must not be NULL)
@@ -505,13 +491,14 @@
             Initializes a new webcam context for context-based webcam
             management. This allows multiple webcams to be used simultaneously
             or provides more control over webcam lifecycle. Context must be
-            cleaned up with <b>webcam_cleanup_context()</b> when done.
+            cleaned up with
+            <b>webcam_cleanup_context()</b> when done.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            Context is allocated by this function and must be freed with
-            <b>webcam_cleanup_context()</b>.
+            Context is allocated by this function and must be freed with <b
+            >webcam_cleanup_context()</b>.
             <p class="Pp"></p>
             <p class="Pp">
               Use <b>webcam_read_context()</b> to capture frames from this
@@ -528,37 +515,33 @@
             diagnostics.
           </div>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>112</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-91                                                                                                {
-92   (void)ctx;
-93   (void)device_index;
-94   SET_ERRNO(ERROR_WEBCAM, &quot;Webcam platform not supported on this system&quot;);
-95   return ERROR_WEBCAM;
-96 }</pre>
+          <pre>113                                                                        {
+114   (void)ctx;
+115   (void)device_index;
+116   SET_ERRNO(ERROR_WEBCAM, &quot;Webcam platform not supported on this system&quot;);
+117   return ERROR_WEBCAM;
+118 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_WEBCAM</b>, <b>SET_ERRNO</b>, and
-            <b>webcam_init_context()</b>.
+            References <b>ERROR_WEBCAM</b>, and <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>media_source_create_interruptible()</b>,
-            <b>media_source_start_video()</b>, and <b>webcam_init_context()</b>.
+            Referenced by <b>media_source_create_interruptible()</b>, and
+            <b>media_source_start_video()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> webcam_list_devices (<b
-            >webcam_device_info_t</b>
-            ** devices, unsigned int * count)
+            >webcam_device_info_t</b> ** devices, unsigned int * count)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Enumerate available webcam devices.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>devices</i> Output pointer to array of device info structures
@@ -606,23 +589,22 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
 }
 </pre>
           <p class="Pp">
-            Definition at line <b>123</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>150</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-123                                                                                                    {
-124   if (out_devices)
-125     *out_devices = NULL;
-126   if (out_count)
-127     *out_count = 0;
-128   return SET_ERRNO(ERROR_WEBCAM, &quot;Webcam device enumeration not supported on this platform&quot;);
-129 }</pre>
+          <pre>151                                                                {
+152   if (out_devices)
+153     *out_devices = NULL;
+154   if (out_count)
+155     *out_count = 0;
+156   return SET_ERRNO(ERROR_WEBCAM,
+157                    &quot;Webcam device enumeration not supported on this platform&quot;);
+158 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_WEBCAM</b>, <b>SET_ERRNO</b>, and
-            <b>webcam_list_devices()</b>.
+            References <b>ERROR_WEBCAM</b>, and <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>webcam_list_devices()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_webcam_print_init_error_help_(">
@@ -631,15 +613,12 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
               error_code)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Print helpful error diagnostics for webcam initialization failures.
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
-            <i>error_code</i> Error code from <b>webcam_init_context()</b>
+            <i>error_code</i> Error code from
+            <b>webcam_init_context()</b>
           </div>
           <p class="Pp">
             Prints human-readable error diagnostics to help diagnose webcam
@@ -654,160 +633,113 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
             <p class="Pp">Useful for debugging webcam access issues.</p>
           </div>
           <p class="Pp">
-            Definition at line <b>14</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>20</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-14                                                                 {
-15   // Platform-specific error messages and troubleshooting help
-16 #ifdef __linux__
-17   safe_fprintf(stderr, &quot;\n&quot;);
-18
-19   if (error_code == ERROR_WEBCAM) {
-20     safe_fprintf(stderr, &quot;Webcam initialization failed on Linux.\n\n&quot;);
-21     safe_fprintf(stderr, &quot;Common solutions:\n&quot;);
-22     safe_fprintf(stderr, &quot;  1. Check if a camera is connected:\n&quot;);
-23     safe_fprintf(stderr, &quot;       ls /dev/video*\n\n&quot;);
-24     safe_fprintf(stderr, &quot;  2. If no camera is available, use test pattern mode:\n&quot;);
-25     safe_fprintf(stderr, &quot;       ascii-chat client --test-pattern\n\n&quot;);
-26     safe_fprintf(stderr, &quot;  3. Install V4L2 drivers if needed:\n&quot;);
-27     safe_fprintf(stderr, &quot;       sudo apt-get install v4l-utils\n&quot;);
-28   } else if (error_code == ERROR_WEBCAM_PERMISSION) {
-29     safe_fprintf(stderr, &quot;Camera permission denied.\n\n&quot;);
-30     safe_fprintf(stderr, &quot;Fix permissions with:\n&quot;);
-31     safe_fprintf(stderr, &quot;  sudo usermod -a -G video $USER\n&quot;);
-32     safe_fprintf(stderr, &quot;Then log out and log back in for changes to take effect.\n&quot;);
-33   } else if (error_code == ERROR_WEBCAM_IN_USE) {
-34     safe_fprintf(stderr, &quot;Camera is already in use by another application.\n\n&quot;);
-35     safe_fprintf(stderr, &quot;Try closing other camera apps or use test pattern mode:\n&quot;);
-36     safe_fprintf(stderr, &quot;  ascii-chat client --test-pattern\n&quot;);
-37   } else {
-38     safe_fprintf(stderr, &quot;Webcam error on Linux.\n\n&quot;);
-39     safe_fprintf(stderr, &quot;General troubleshooting:\n&quot;);
-40     safe_fprintf(stderr, &quot;* Check camera: ls /dev/video*\n&quot;);
-41     safe_fprintf(stderr, &quot;* Check permissions: groups | grep video\n&quot;);
-42     safe_fprintf(stderr, &quot;* Use test pattern: ascii-chat client --test-pattern\n&quot;);
-43   }
-44   (void)fflush(stderr);
-45 #elif defined(__APPLE__)
-46   (void)error_code;
-47   safe_fprintf(stderr, &quot;\n&quot;);
-48   safe_fprintf(stderr, &quot;On macOS, you may need to grant camera permissions:\n&quot;);
-49   safe_fprintf(stderr,
-50                &quot;* Say \&quot;yes\&quot; to the popup about system camera access that you see when running this program for the &quot;
-51                &quot;first time.\n&quot;);
-52   safe_fprintf(
-53       stderr, &quot;* If you said \&quot;no\&quot; to the popup, go to System Preferences &gt; Security &amp; Privacy &gt; Privacy &gt; Camera.\n&quot;);
-54   safe_fprintf(stderr,
-55                &quot;   Now flip the switch next to your terminal application in that privacy list to allow ascii-chat to &quot;
-56                &quot;access your camera.\n&quot;);
-57   safe_fprintf(stderr, &quot;   Then just run this program again.\n&quot;);
-58   (void)fflush(stderr);
-59 #elif defined(_WIN32)
-60   if (error_code == ERROR_WEBCAM_IN_USE) {
-61     // Device is in use by another application - this is a fatal error on Windows
-62     safe_fprintf(stderr, &quot;\n&quot;);
-63     safe_fprintf(stderr, &quot;Webcam is already in use by another application.\n&quot;);
-64     safe_fprintf(stderr, &quot;Windows allows only one application to access the webcam at a time.\n&quot;);
-65     safe_fprintf(stderr, &quot;\n&quot;);
-66     safe_fprintf(stderr, &quot;To use ascii-chat with multiple clients, try these alternatives:\n&quot;);
-67     safe_fprintf(stderr, &quot;  --test-pattern    Generate a colorful test pattern instead of using webcam\n&quot;);
-68     safe_fprintf(stderr, &quot;  --file VIDEO.mp4  Use a video file as input (to be implemented)\n&quot;);
-69     safe_fprintf(stderr, &quot;\n&quot;);
-70     safe_fprintf(stderr, &quot;Example: ascii-chat client --test-pattern\n&quot;);
-71     (void)fflush(stderr);
-72   } else {
-73     // Other webcam errors - general failure
-74     safe_fprintf(stderr, &quot;\n&quot;);
-75     safe_fprintf(stderr, &quot;On Windows, this might be because:\n&quot;);
-76     safe_fprintf(stderr, &quot;* Camera permissions are not granted\n&quot;);
-77     safe_fprintf(stderr, &quot;* Camera driver issues\n&quot;);
-78     safe_fprintf(stderr, &quot;* No webcam device found\n&quot;);
-79     (void)fflush(stderr);
-80   }
-81 #else
-82   // Unknown platform
-83   (void)error_code;
-84   safe_fprintf(stderr, &quot;\nWebcam initialization failed on unsupported platform.\n&quot;);
-85   (void)fflush(stderr);
-86 #endif
-87 }</pre>
+          <pre>20                                                                 {
+21   // Platform-specific error messages and troubleshooting help
+22 #ifdef __linux__
+23   safe_fprintf(stderr, &quot;\n&quot;);
+24
+25   if (error_code == ERROR_WEBCAM) {
+26     safe_fprintf(stderr, &quot;Webcam initialization failed on Linux.\n\n&quot;);
+27     safe_fprintf(stderr, &quot;Common solutions:\n&quot;);
+28     safe_fprintf(stderr, &quot;  1. Check if a camera is connected:\n&quot;);
+29     safe_fprintf(stderr, &quot;       ls /dev/video*\n\n&quot;);
+30     safe_fprintf(stderr,
+31                  &quot;  2. If no camera is available, use test pattern mode:\n&quot;);
+32     safe_fprintf(stderr, &quot;       ascii-chat client --test-pattern\n\n&quot;);
+33     safe_fprintf(stderr, &quot;  3. Install V4L2 drivers if needed:\n&quot;);
+34     safe_fprintf(stderr, &quot;       sudo apt-get install v4l-utils\n&quot;);
+35   } else if (error_code == ERROR_WEBCAM_PERMISSION) {
+36     safe_fprintf(stderr, &quot;Camera permission denied.\n\n&quot;);
+37     safe_fprintf(stderr, &quot;Fix permissions with:\n&quot;);
+38     safe_fprintf(stderr, &quot;  sudo usermod -a -G video $USER\n&quot;);
+39     safe_fprintf(stderr,
+40                  &quot;Then log out and log back in for changes to take effect.\n&quot;);
+41   } else if (error_code == ERROR_WEBCAM_IN_USE) {
+42     safe_fprintf(stderr,
+43                  &quot;Camera is already in use by another application.\n\n&quot;);
+44     safe_fprintf(stderr,
+45                  &quot;Try closing other camera apps or use test pattern mode:\n&quot;);
+46     safe_fprintf(stderr, &quot;  ascii-chat client --test-pattern\n&quot;);
+47   } else {
+48     safe_fprintf(stderr, &quot;Webcam error on Linux.\n\n&quot;);
+49     safe_fprintf(stderr, &quot;General troubleshooting:\n&quot;);
+50     safe_fprintf(stderr, &quot;* Check camera: ls /dev/video*\n&quot;);
+51     safe_fprintf(stderr, &quot;* Check permissions: groups | grep video\n&quot;);
+52     safe_fprintf(stderr,
+53                  &quot;* Use test pattern: ascii-chat client --test-pattern\n&quot;);
+54   }
+55   (void)fflush(stderr);
+56 #elif defined(__APPLE__)
+57   (void)error_code;
+58   safe_fprintf(stderr, &quot;\n&quot;);
+59   safe_fprintf(stderr, &quot;On macOS, you may need to grant camera permissions:\n&quot;);
+60   safe_fprintf(stderr, &quot;* Say \&quot;yes\&quot; to the popup about system camera access &quot;
+61                        &quot;that you see when running this program for the &quot;
+62                        &quot;first time.\n&quot;);
+63   safe_fprintf(stderr,
+64                &quot;* If you said \&quot;no\&quot; to the popup, go to System Preferences &gt; &quot;
+65                &quot;Security &amp; Privacy &gt; Privacy &gt; Camera.\n&quot;);
+66   safe_fprintf(stderr,
+67                &quot;   Now flip the switch next to your terminal application in &quot;
+68                &quot;that privacy list to allow ascii-chat to &quot;
+69                &quot;access your camera.\n&quot;);
+70   safe_fprintf(stderr, &quot;   Then just run this program again.\n&quot;);
+71   (void)fflush(stderr);
+72 #elif defined(_WIN32)
+73   if (error_code == ERROR_WEBCAM_IN_USE) {
+74     // Device is in use by another application - this is a fatal error on
+75     // Windows
+76     safe_fprintf(stderr, &quot;\n&quot;);
+77     safe_fprintf(stderr, &quot;Webcam is already in use by another application.\n&quot;);
+78     safe_fprintf(stderr, &quot;Windows allows only one application to access the &quot;
+79                          &quot;webcam at a time.\n&quot;);
+80     safe_fprintf(stderr, &quot;\n&quot;);
+81     safe_fprintf(
+82         stderr,
+83         &quot;To use ascii-chat with multiple clients, try these alternatives:\n&quot;);
+84     safe_fprintf(stderr, &quot;  --test-pattern    Generate a colorful test pattern &quot;
+85                          &quot;instead of using webcam\n&quot;);
+86     safe_fprintf(
+87         stderr,
+88         &quot;  --file VIDEO.mp4  Use a video file as input (to be implemented)\n&quot;);
+89     safe_fprintf(stderr, &quot;\n&quot;);
+90     safe_fprintf(stderr, &quot;Example: ascii-chat client --test-pattern\n&quot;);
+91     (void)fflush(stderr);
+92   } else {
+93     // Other webcam errors - general failure
+94     safe_fprintf(stderr, &quot;\n&quot;);
+95     safe_fprintf(stderr, &quot;On Windows, this might be because:\n&quot;);
+96     safe_fprintf(stderr, &quot;* Camera permissions are not granted\n&quot;);
+97     safe_fprintf(stderr, &quot;* Camera driver issues\n&quot;);
+98     safe_fprintf(stderr, &quot;* No webcam device found\n&quot;);
+99     (void)fflush(stderr);
+100   }
+101 #else
+102   // Unknown platform
+103   (void)error_code;
+104   safe_fprintf(stderr,
+105                &quot;\nWebcam initialization failed on unsupported platform.\n&quot;);
+106   (void)fflush(stderr);
+107 #endif
+108 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_WEBCAM</b>, <b>ERROR_WEBCAM_IN_USE</b>,
-            <b>ERROR_WEBCAM_PERMISSION</b>, <b>safe_fprintf()</b>, and
-            <b>webcam_print_init_error_help()</b>.
+            References <b>ERROR_WEBCAM</b>, <b>ERROR_WEBCAM_IN_USE</b>, and
+            <b>ERROR_WEBCAM_PERMISSION</b>.
           </p>
-          <p class="Pp">Referenced by <b>webcam_print_init_error_help()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>image_t</b> * webcam_read_async (<b>webcam_context_t</b> * ctx)
-          </h2>
-          <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Get the most recent frame from async camera thread (non-blocking).
-          </p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>ctx</i> Webcam context (must not be NULL)
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            Pointer to captured image, or NULL if no frame available yet
-          </div>
-          <p class="Pp">
-            Retrieves the most recent frame from the background camera thread
-            without blocking. Returns an <b>image_t</b> structure containing the
-            latest frame data in RGB format, or NULL if the async thread hasn't
-            yet captured a frame.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            This function is used with async camera initialization to decouple
-            slow camera I/O from the render loop. The background thread
-            continuously captures frames at the camera's native frame rate, and
-            this function retrieves the latest available frame on demand without
-            waiting.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Note</b></p>
-          <div class="Bd-indent">
-            Returns NULL if no frame has been captured yet by the background
-            thread.
-            <p class="Pp"></p>
-            <p class="Pp">
-              The caller takes ownership of the returned frame and must NOT free
-              it.
-            </p>
-            <p class="Pp"></p>
-            <p class="Pp">
-              Subsequent calls may return NULL if no new frame is available.
-            </p>
-            <p class="Pp"></p>
-            <p class="Pp">
-              Only valid after <b>webcam_init_context()</b> has started the
-              background thread.
-            </p>
-          </div>
-          <p class="Pp">
-            References <b>webcam_get_dimensions()</b>, <b>webcam_get_fps()</b>,
-            and <b>webcam_read_async()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>webcam_read_async()</b>.</p>
+          <p class="Pp">Referenced by <b>client_initialize_devices()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>image_t</b> * webcam_read_context (<b>webcam_context_t</b> * ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/webcam/webcam.h</b>&gt;<b></b>
+            #include &lt;<b>lib/video/webcam/webcam.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Capture a frame from webcam context.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>ctx</i> Webcam context (must not be NULL)
@@ -818,10 +750,9 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
           </div>
           <p class="Pp">
             Captures a single video frame from the specified webcam context.
-            Returns an
-            <b>image_t</b> structure containing the frame data in RGB format.
-            The image is automatically converted from native webcam format to
-            RGB.
+            Returns an <b>image_t</b> structure containing the frame data in RGB
+            format. The image is automatically converted from native webcam
+            format to RGB.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
@@ -843,24 +774,20 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>108</b> of file <b>video/webcam/webcam.c</b>.
+            Definition at line <b>130</b> of file
+            <b>video/webcam/webcam.c</b>.
           </p>
-          <pre>
-108                                                     {
-109   (void)ctx;
-110   SET_ERRNO(ERROR_WEBCAM, &quot;Webcam read not supported on this platform&quot;);
-111   return NULL;
-112 }</pre>
+          <pre>130                                                     {
+131   (void)ctx;
+132   SET_ERRNO(ERROR_WEBCAM, &quot;Webcam read not supported on this platform&quot;);
+133   return NULL;
+134 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_WEBCAM</b>, <b>SET_ERRNO</b>, and
-            <b>webcam_read_context()</b>.
+            References <b>ERROR_WEBCAM</b>, and <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>media_source_read_video()</b>, and
-            <b>webcam_read_context()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>media_source_read_video()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -872,7 +799,7 @@ if (webcam_list_devices(&amp;devices, &amp;count) == ASCIICHAT_OK) {
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

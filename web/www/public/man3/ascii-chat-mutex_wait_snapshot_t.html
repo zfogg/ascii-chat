@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>mutex_wait_snapshot_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">mutex_wait_snapshot_t</p>
+        <p class="Pp">
+          mutex_wait_snapshot_t - For mutex wait snapshot, this is the live
+          record that ties <b>mutex_key</b><b>, </b><b>thread_key</b><b>,
+          </b><b>since_ns</b><b>, </b><b>cycle</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -77,7 +57,7 @@
             <br />
             <b>uint64_t</b> <b>since_ns</b>
             <br />
-            <b>bool</b> <b>cycle</b>
+            bool <b>cycle</b>
             <br />
             char <b>span_name</b> [224]
             <br />
@@ -93,9 +73,9 @@
             <br />
             <b>uint64_t</b> <b>span_start_unix_ns</b>
             <br />
-            <b>bool</b> <b>context_valid</b>
+            bool <b>context_valid</b>
             <br />
-            <b>bool</b> <b>context_sampled</b>
+            bool <b>context_sampled</b>
             <br />
             <br />
           </p>
@@ -109,9 +89,7 @@
         <p class="Pp">
           Nonblocking diagnostic summary; no logging or application locks.
         </p>
-        <p class="Pp">
-          Definition at line <b>107</b> of file <b>debug/mutex.h</b>.
-        </p>
+        <p class="Pp">Definition at line <b>127</b> of file <b>mutex.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -119,21 +97,34 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mutex_wait_snapshot_t::context_sampled</h2>
+          <h2 class="Ss" id="bool_mutex_wait_snapshot_t::context_sampled">
+            <a
+              class="permalink"
+              href="#bool_mutex_wait_snapshot_t::context_sampled"
+            >bool mutex_wait_snapshot_t::context_sampled</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>118</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>139</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mutex_wait_snapshot_t::context_valid</h2>
+          <h2 class="Ss" id="bool_mutex_wait_snapshot_t::context_valid">
+            <a
+              class="permalink"
+              href="#bool_mutex_wait_snapshot_t::context_valid"
+            >bool mutex_wait_snapshot_t::context_valid</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>118</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>139</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mutex_wait_snapshot_t::cycle</h2>
+          <h2 class="Ss" id="bool_mutex_wait_snapshot_t::cycle">
+            <a class="permalink" href="#bool_mutex_wait_snapshot_t::cycle"
+            >bool mutex_wait_snapshot_t::cycle</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>111</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>131</b> of file <b>mutex.h</b>.
           </p>
           <p class="Pp">Referenced by <b>mutex_stack_try_snapshot()</b>.</p>
         </section>
@@ -143,7 +134,7 @@
             >int mutex_wait_snapshot_t::error_code</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>113</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>133</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -154,7 +145,7 @@
             >char mutex_wait_snapshot_t::error_message[1024]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>114</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>134</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -165,7 +156,7 @@
             >uintptr_t mutex_wait_snapshot_t::mutex_key</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>108</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>128</b> of file <b>mutex.h</b>.
           </p>
           <p class="Pp">Referenced by <b>mutex_stack_try_snapshot()</b>.</p>
         </section>
@@ -174,20 +165,20 @@
             <b>uint8_t</b> mutex_wait_snapshot_t::parent_span_id[8]
           </h2>
           <p class="Pp">
-            Definition at line <b>116</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>137</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> mutex_wait_snapshot_t::since_ns</h2>
           <p class="Pp">
-            Definition at line <b>110</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>130</b> of file <b>mutex.h</b>.
           </p>
           <p class="Pp">Referenced by <b>mutex_stack_try_snapshot()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> mutex_wait_snapshot_t::span_id[8]</h2>
           <p class="Pp">
-            Definition at line <b>115</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>136</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -198,7 +189,7 @@
             >char mutex_wait_snapshot_t::span_name[224]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>112</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>132</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -206,7 +197,7 @@
             <b>uint64_t</b> mutex_wait_snapshot_t::span_start_unix_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>117</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>138</b> of file <b>mutex.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -217,14 +208,14 @@
             >uintptr_t mutex_wait_snapshot_t::thread_key</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>109</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>129</b> of file <b>mutex.h</b>.
           </p>
           <p class="Pp">Referenced by <b>mutex_stack_try_snapshot()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> mutex_wait_snapshot_t::trace_id[16]</h2>
           <p class="Pp">
-            Definition at line <b>115</b> of file <b>debug/mutex.h</b>.
+            Definition at line <b>135</b> of file <b>mutex.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -238,7 +229,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

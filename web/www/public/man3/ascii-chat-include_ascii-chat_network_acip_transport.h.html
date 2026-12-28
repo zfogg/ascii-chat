@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>transport.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">transport.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">transport.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          transport.h - Transport abstraction layer for ACIP protocol.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>acip_transport_capabilities_t</b>
+            <br />
+            The useful part of acip transport capabilities is in
+            <b>independent_streams</b><b>, </b><b>datagrams</b><b>,
+            </b><b>max_datagram_payload</b><b>: together they describe what is
+              pending, who owns it, and how much data is valid. Keep the object
+              with its parent operation and use the parent cleanup path.
+              application data in one QUIC DATAGRAM frame on the current path,
+              including any transport-specific envelope. Query again after path
+              changes.
+            </b> struct
+            <b>acip_transport_methods_t</b>
+            <br />
+            Transport method table (virtual function table). struct <b
+            >acip_transport</b>
+            <br />
+            Transport instance structure.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>acip_transport</b> <b>acip_transport_t</b>
+            <br />
+            Forward declaration of transport implementation. typedef struct
+            <b>acip_websocket_runtime</b> <b>acip_websocket_runtime_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>acip_transport_type_t</b> { <b>ACIP_TRANSPORT_TCP</b> = 1,
+            <b>ACIP_TRANSPORT_WEBSOCKET</b> = 2, <b>ACIP_TRANSPORT_WEBRTC</b> =
+            3,
+            <b>ACIP_TRANSPORT_HTTP</b> = 4, <b>ACIP_TRANSPORT_QUIC</b> = 5 }
+            <br />
+            Transport method table (virtual function table). enum
+            <b>acip_transport_ownership_t</b> { <b>ACIP_TRANSPORT_BORROWED</b>,
+            <b>ACIP_TRANSPORT_OWNED</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>acip_transport_destroy</b> (<b>acip_transport_t</b>
+            *transport)
+            <br />
+            Destroy transport and free all resources. <b>asciichat_error_t</b>
+            <b>acip_transport_sendv</b> (<b>acip_transport_t</b> *transport,
+            const socket_buffer_t *buffers, size_t count)
+            <br />
+            Send data through transport. <b>asciichat_error_t</b>
+            <b>acip_transport_sendv_ex</b> (<b>acip_transport_t</b> *transport,
+            const socket_buffer_t *buffers, size_t count, const <b
+            >acip_send_options_t</b>
+            *options)
+            <br />
+            <b>asciichat_error_t</b> <b>acip_transport_get_capabilities</b>
+            (<b>acip_transport_t</b> *transport, <b
+            >acip_transport_capabilities_t</b>
+            *out)
+            <br />
+            <b>asciichat_error_t</b> <b>acip_transport_send</b> (<b
+            >acip_transport_t</b>
+            *transport, const void *data, size_t len)
+            <br />
+            <b>acip_transport_t</b> * <b>acip_tcp_transport_create</b> (const
+            char *name,
+            <b>socket_t</b> sockfd, <b>crypto_context_t</b> *crypto_ctx)
+            <br />
+            Create TCP transport from existing socket. <b>acip_transport_t</b> *
+            <b>acip_tcp_transport_create_owned</b> (const char *name, <b
+            >socket_t</b>
+            sockfd, <b>crypto_context_t</b> *crypto_ctx)
+            <br />
+            Create a TCP transport that owns its connected socket.
+            <b>asciichat_error_t</b> <b>acip_tcp_transport_set_zerocopy</b>
+            (<b>acip_transport_t</b> *transport, bool <b>enabled</b>)
+            <br />
+            <b>asciichat_error_t</b> <b>acip_websocket_transport_flush</b>
+            (<b>acip_transport_t</b> *transport, <b>uint64_t</b> timeout_ns)
+            <br />
+            Create WebSocket client transport. <b>asciichat_error_t</b>
+            <b>acip_websocket_runtime_create</b> (<b
+            >acip_websocket_runtime_t</b> **out)
+            <br />
+            void <b>acip_websocket_runtime_destroy</b> (<b
+            >acip_websocket_runtime_t</b>
+            **runtime)
+            <br />
+            <b>acip_transport_t</b> * <b
+            >acip_websocket_client_transport_create</b> (const char *name, const
+            char *url, <b>crypto_context_t</b> *crypto_ctx)
+            <br />
+            Create WebSocket client transport. <b>acip_transport_t</b> *
+            <b>acip_websocket_server_transport_create</b> (const char *name,
+            struct lws *wsi, <b>crypto_context_t</b> *crypto_ctx)
+            <br />
+            Create WebSocket server transport from existing connection.
+            <b>acip_transport_t</b> * <b>acip_webrtc_transport_create</b>
+            (struct
+            <b>webrtc_peer_connection</b> *peer_conn, struct <b
+            >webrtc_data_channel</b>
+            *data_channel, <b>crypto_context_t</b> *crypto_ctx)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Provides a transport-agnostic interface that allows ACIP protocol
+          handlers to work with any underlying transport (TCP, WebSocket, HTTP,
+          etc.).
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Transport_Layer_Design">
+          <a class="permalink" href="#Transport_Layer_Design"
+          >Transport Layer Design</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Architecture">
+            <a class="permalink" href="#Architecture">Architecture</a>
+          </h2>
+          <p class="Pp">
+            The transport layer abstracts protocol delivery, allowing the same
+            ACIP protocol handlers to work with multiple underlying transports:
+          </p>
+          <p class="Pp"></p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>TCP</b> (acip_tcp_transport_create): Raw TCP sockets, binary
+              packet streaming
+            </li>
+            <li>
+              <b>WebSocket</b> (acip_websocket_client_transport_create): HTTP
+              upgrade, frame-based
+            </li>
+            <li>
+              <b>WebRTC</b> (acip_webrtc_transport_create): P2P data channels,
+              encryption at transport
+            </li>
+            <li>
+              <b>HTTP</b> (reserved): Long-polling, REST-style transport slot
+            </li>
+            <li>
+              <b>QUIC</b>: UDP-based transport with congestion control and
+              optional datagrams
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Design_Principles">
+            <a class="permalink" href="#Design_Principles">Design Principles</a>
+          </h2>
+          <dl class="Bl-tag">
+            <dt>1.</dt>
+            <dd>Protocol code never calls socket()/send()/recv() directly</dd>
+            <dt>2.</dt>
+            <dd>Same ACIP handlers work with any transport implementation</dd>
+            <dt>3.</dt>
+            <dd>
+              Each transport handles its own connection state and reliability
+            </dd>
+            <dt>4.</dt>
+            <dd>
+              Clean separation between protocol logic (acip_*) and transport
+              logic
+            </dd>
+          </dl>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Packet_Framing">
+            <a class="permalink" href="#Packet_Framing">Packet Framing</a>
+          </h2>
+          <p class="Pp">Transports handle packet framing transparently:</p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>TCP</b>: Uses <b>packet_header_t</b> (magic + type + length +
+              CRC32 + client_id)
+            </li>
+            <li><b>WebSocket</b>: Wraps packets in WebSocket frames</li>
+            <li><b>WebRTC</b>: Sends packets directly on data channel</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Version_Information">
+            <a class="permalink" href="#Version_Information"
+            >Version Information</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li><b>Transport API Version</b>: 1.0 (stable)</li>
+            <li><b>Supported ACIP Version</b>: 1.0</li>
+          </ul>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="DESIGN_GOALS:">
+          <a class="permalink" href="#DESIGN_GOALS:">DESIGN GOALS:
+          </a>
+        </h1>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>Protocol code never calls socket()/send()/recv() directly</dd>
+          <dt>2.</dt>
+          <dd>
+            Same ACIP handlers work with TCP, WebSocket, WebRTC, QUIC, or
+            another backend
+          </dd>
+          <dt>3.</dt>
+          <dd>Transport implementations handle their own connection state</dd>
+          <dt>4.</dt>
+          <dd>Clean separation between protocol logic and transport logic</dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="USAGE_PATTERN:">
+          <a class="permalink" href="#USAGE_PATTERN:">USAGE PATTERN:
+          </a>
+        </h1>
+        <pre></pre>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="MEMORY_OWNERSHIP:">
+          <a class="permalink" href="#MEMORY_OWNERSHIP:">MEMORY OWNERSHIP:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>Transport owns its connection state (socket, pointers, etc.)</li>
+          <li>
+            send() does NOT take ownership of data (caller must keep it valid)
+          </li>
+          <li>
+            recv() allocates buffer, caller must free via out_allocated_buffer
+          </li>
+          <li>
+            destroy() cleans up all transport resources and frees transport
+            structure
+          </li>
+        </ul>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">January 2026</div>
+        <p class="Pp"><b>Version</b></p>
+        <div class="Bd-indent">1.0 (Transport API)</div>
+        <p class="Pp">
+          Definition in file
+          <b>include/ascii-chat/network/acip/transport.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

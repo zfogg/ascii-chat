@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>registry.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">registry.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">registry.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          registry.h - Central registry of all command-line options with mode
+          applicability.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct flags_schema_builder <b>flags_schema_builder_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b>
+            <b>options_registry_add_all_to_builder</b> (<b>options_builder_t</b>
+            *builder)
+            <br />
+            Add all options from registry to builder. <b>asciichat_error_t</b>
+            <b>registry_add_all_to_flags_help_builder</b> (<b
+            >flags_schema_builder_t</b>
+            *builder, option_mode_bitmask_t mode_mask)
+            <br />
+            <b>asciichat_error_t</b> <b>registry_add_all_to_flags_builder</b>
+            (<b>flags_schema_builder_t</b> *builder, option_mode_bitmask_t
+            mode_mask)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >registry_add_all_to_flags_config_builder</b>
+            (<b>flags_schema_builder_t</b> *builder, option_mode_bitmask_t
+            mode_mask)
+            <br />
+            const <b>option_descriptor_t</b> * <b
+            >options_registry_find_by_name</b> (const char *long_name)
+            <br />
+            Get option descriptor by name. const <b>option_descriptor_t</b> *
+            <b>options_registry_find_by_short</b> (char short_name)
+            <br />
+            Get option descriptor by short name. const <b
+            >option_descriptor_t</b> *
+            <b>options_registry_get_for_mode</b> (asciichat_mode_t mode, size_t
+            *num_options)
+            <br />
+            Get all options for a specific mode. const <b
+            >option_descriptor_t</b> *
+            <b>options_registry_get_binary_options</b> (size_t *num_options)
+            <br />
+            Get all binary-level options. const <b>option_descriptor_t</b> *
+            <b>options_registry_get_for_display</b> (asciichat_mode_t mode, bool
+            for_binary_help, size_t *num_options)
+            <br />
+            Get options for help/completions display with unified filtering.
+            const
+            <b>option_metadata_t</b> * <b>options_registry_get_metadata</b>
+            (const char *long_name)
+            <br />
+            Get complete metadata for an option. const char **
+            <b>options_registry_get_enum_values</b> (const char *option_name,
+            const char ***descriptions, size_t *count)
+            <br />
+            Get enum values for an option. bool <b
+            >options_registry_get_numeric_range</b>
+            (const char *option_name, int *min_out, int *max_out, int *step_out)
+            <br />
+            Get numeric range for an option. const char **
+            <b>options_registry_get_examples</b> (const char *option_name,
+            size_t *count)
+            <br />
+            Get example values for an option. <b>option_input_type_t</b>
+            <b>options_registry_get_input_type</b> (const char *option_name)
+            <br />
+            Get input type for an option.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          This module defines the single source of truth for all command-line
+          options that can be used across all modes (server, client, mirror,
+          discovery service, etc.).
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Architecture_Overview">
+            <a class="permalink" href="#Architecture_Overview"
+            >Architecture Overview</a>
+          </h2>
+          <p class="Pp">
+            The registry is the <b>single source of truth</b> for option
+            definitions. It works with:
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>Builder</b> (<b>builder.h</b><b>): Use builder to construct
+                custom option configurations, populated from the registry via
+              </b><b>options_registry_add_all_to_builder()</b><b>.</b>
+            </li>
+            <li>
+              <b>RCU Thread-Safety</b> (<b>rcu.h</b><b>): Registered options are
+                parsed and published to RCU for lock-free thread-safe access via
+              </b><b>GET_OPTION()</b><b> macro.</b>
+            </li>
+            <li>
+              <b>Options System</b> (options.h): The unified parsing system uses
+              the registry to build option configurations for different modes.
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Design_Philosophy">
+            <a class="permalink" href="#Design_Philosophy">Design Philosophy</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              <b>Single Definition</b>: Each option defined exactly once with
+              all metadata (no duplication)
+            </li>
+            <li>
+              <b>Mode Bitmasks</b>: Each option includes mode_bitmask indicating
+              which modes it applies to
+            </li>
+            <li>
+              <b>Automatic Filtering</b>: Registry functions automatically
+              filter by mode
+            </li>
+            <li>
+              <b>Immutable After Load</b>: Once loaded, registry is read-only
+              (no runtime modifications)
+            </li>
+            <li>
+              <b>Shared with Builder</b>: Registry options added to builder via
+              <b>options_registry_add_all_to_builder()</b><b></b>
+            </li>
+            <li>
+              <b>Completion Metadata</b>: Each option includes shell completion
+              hints (enums, ranges, examples)
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Registry_Structure">
+            <a class="permalink" href="#Registry_Structure"
+            >Registry Structure</a>
+          </h2>
+          <p class="Pp">
+            The registry is defined in <b>registry.c</b><b>
+              as a static array of
+            </b><b>option_descriptor_t</b><b>
+              structures. Each descriptor includes complete metadata:</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Identification</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Long name (e.g., &quot;port&quot;)</li>
+            <li>Short name (e.g., 'p')</li>
+            <li>
+              Argument placeholder (e.g., &quot;NUM&quot;, &quot;STR&quot;,
+              &quot;PATH&quot;)
+            </li>
+          </ul>
+          <p class="Pp"><b>Type and Storage</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Type: BOOL, INT, STRING, DOUBLE, CALLBACK, ACTION</li>
+            <li>
+              Offset into <b>options_t</b><b> struct (via </b>offsetof()<b>)</b>
+            </li>
+          </ul>
+          <p class="Pp"><b>Documentation</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Help text (brief description for --help output)</li>
+            <li>
+              Group name (for organizing help sections: &quot;NETWORK
+              OPTIONS&quot;, &quot;DISPLAY OPTIONS&quot;, etc.)
+            </li>
+            <li>
+              Visibility flags (hide_from_binary_help, hide_from_mode_help)
+            </li>
+          </ul>
+          <p class="Pp"><b>Values and Validation</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Default value pointer</li>
+            <li>Required flag (must user provide this option?)</li>
+            <li>Environment variable fallback (e.g., PORT, PASSWORD_FILE)</li>
+            <li>Custom validator function (validates across option fields)</li>
+          </ul>
+          <p class="Pp"><b>Parsing and Actions</b>:</p>
+          <ul class="Bl-bullet">
+            <li>Custom parser for OPTION_TYPE_CALLBACK</li>
+            <li>
+              Action function for OPTION_TYPE_ACTION (executes immediately, may
+              exit)
+            </li>
+          </ul>
+          <p class="Pp"><b>Mode Applicability</b>:</p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>Bitmask indicating which modes this option applies to</dd>
+          </dl>
+          <p class="Pp"><b>Completion Metadata</b> (Phase 3):</p>
+          <ul class="Bl-bullet">
+            <li>Enum values and descriptions (for shell completions)</li>
+            <li>Numeric range (min, max, step)</li>
+            <li>Example values</li>
+            <li>Input type hint (ENUM, NUMERIC, FILEPATH, CHOICE, etc.)</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Mode_Bitmask_System">
+            <a class="permalink" href="#Mode_Bitmask_System"
+            >Mode Bitmask System</a>
+          </h2>
+          <p class="Pp">
+            Each option includes a mode_bitmask that controls where it appears:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Mode Bitmask Values</b>:</p>
+          <ul class="Bl-bullet">
+            <li>
+              OPTION_MODE_BINARY: Parsed before mode detection (--help,
+              --version, --log-file, --log-level)
+            </li>
+            <li>
+              OPTION_MODE_SERVER: Server-only options (--max-clients,
+              --discovery-service, etc.)
+            </li>
+            <li>
+              OPTION_MODE_CLIENT: Client-only options (--color, --audio,
+              --snapshot, etc.)
+            </li>
+            <li>
+              OPTION_MODE_MIRROR: Mirror mode options (local webcam preview)
+            </li>
+            <li>OPTION_MODE_DISCOVERY_SVC: Discovery service (ACDS) options</li>
+            <li>OPTION_MODE_ALL: Available in all modes</li>
+          </ul>
+          <p class="Pp"><b>Examples</b>:</p>
+          <p class="Pp"></p>
+          <pre>
+</pre>
+          <p class="Pp"><b>How Mode Filtering Works</b>:</p>
+          <dl class="Bl-tag">
+            <dt>1.</dt>
+            <dd>User runs ascii-chat client or ascii-chat server</dd>
+            <dt>2.</dt>
+            <dd>
+              Mode detection determines detected_mode (MODE_CLIENT, MODE_SERVER,
+              etc.)
+            </dd>
+            <dt>3.</dt>
+            <dd>Registry functions filter options by matching mode_bitmask</dd>
+            <dt>4.</dt>
+            <dd>Parser only accepts options for the detected mode</dd>
+            <dt>5.</dt>
+            <dd>Help output only shows relevant options</dd>
+          </dl>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Usage_Patterns">
+            <a class="permalink" href="#Usage_Patterns">Usage Patterns</a>
+          </h2>
+          <p class="Pp">
+            <b>Pattern 1: Get all options for a specific mode</b>
+          </p>
+          <p class="Pp"></p>
+          <pre>
+</pre>
+          <p class="Pp"><b>Pattern 2: Look up individual options</b></p>
+          <p class="Pp"></p>
+          <pre>
+</pre>
+          <p class="Pp">
+            <b>Pattern 3: Populate builder with registry options</b>
+          </p>
+          <p class="Pp"></p>
+          <pre>
+</pre>
+          <p class="Pp"><b>Pattern 4: Get shell completion metadata</b></p>
+          <p class="Pp"></p>
+          <pre>
+</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Adding_New_Options_to_Registry">
+            <a class="permalink" href="#Adding_New_Options_to_Registry"
+            >Adding New Options to Registry</a>
+          </h2>
+          <p class="Pp">To add a new option to the registry:</p>
+          <p class="Pp"></p>
+          <dl class="Bl-tag">
+            <dt>1.</dt>
+            <dd>
+              <b>Add field to </b><b>options_t</b><b> struct</b> in
+              <b>include/ascii-chat/options/options.h</b><b></b>
+            </dd>
+            <dt>2.</dt>
+            <dd>
+              <b>Add default constant</b> in options.h (e.g.,
+              OPT_MY_OPTION_DEFAULT)
+            </dd>
+            <dt>3.</dt>
+            <dd><b>Add registry entry</b> in lib/options/registry/ with:</dd>
+            <dt>&#x2022;</dt>
+            <dd>Long and short names</dd>
+            <dt>&#x2022;</dt>
+            <dd>Type and storage offset (via offsetof)</dd>
+            <dt>&#x2022;</dt>
+            <dd>Default value and validation function</dd>
+            <dt>&#x2022;</dt>
+            <dd>Help text and group name</dd>
+            <dt>&#x2022;</dt>
+            <dd>Mode bitmask(s) indicating which modes apply</dd>
+            <dt>&#x2022;</dt>
+            <dd>Completion metadata (if enum, ranges, or examples needed)</dd>
+          </dl>
+          <p class="Pp"><b>Example Registry Entry</b>:</p>
+          <p class="Pp"></p>
+          <pre>
+</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Registry_Lookup_Functions">
+            <a class="permalink" href="#Registry_Lookup_Functions"
+            >Registry Lookup Functions</a>
+          </h2>
+          <p class="Pp"><b>Core Functions</b>:</p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>options_registry_add_all_to_builder()</b><b>: Populate builder
+                with all registry options</b>
+            </li>
+            <li>
+              <b>options_registry_find_by_name()</b><b>: Find option by long
+                name (e.g., &quot;port&quot;)</b>
+            </li>
+            <li>
+              <b>options_registry_find_by_short()</b><b>: Find option by short
+                name (e.g., 'p')</b>
+            </li>
+            <li>
+              <b>options_registry_get_for_mode()</b><b>: Get all options for a
+                specific mode</b>
+            </li>
+            <li>
+              <b>options_registry_get_binary_options()</b><b>: Get all
+                binary-level options</b>
+            </li>
+            <li>
+              <b>options_registry_get_for_display()</b><b>: Get options filtered
+                for help/completions display</b>
+            </li>
+          </ul>
+          <p class="Pp"><b>Completion Metadata Functions</b> (Phase 3):</p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>options_registry_get_metadata()</b><b>: Get complete metadata
+                for option</b>
+            </li>
+            <li>
+              <b>options_registry_get_enum_values()</b><b>: Get enum values and
+                descriptions</b>
+            </li>
+            <li>
+              <b>options_registry_get_numeric_range()</b><b>: Get numeric
+                min/max/step</b>
+            </li>
+            <li>
+              <b>options_registry_get_examples()</b><b>: Get example values</b>
+            </li>
+            <li>
+              <b>options_registry_get_input_type()</b><b>: Get input type
+                hint</b>
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="RCU_Thread-Safety_Integration">
+            <a class="permalink" href="#RCU_Thread-Safety_Integration"
+            >RCU Thread-Safety Integration</a>
+          </h2>
+          <p class="Pp">
+            After registry options are parsed through the builder, they're
+            published via RCU:
+          </p>
+          <p class="Pp"></p>
+          <pre>
+</pre>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>builder.h</b> - Builder API for constructing option
+            configurations
+            <p class="Pp"></p>
+            <p class="Pp">
+              <b>rcu.h</b> - Thread-safe RCU-based access to published
+              <b>Options Module</b>
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              options.h - Unified <b>Options Module</b> parsing system (uses
+              registry internally)
+            </p>
+          </div>
+          <p class="Pp"><b>Author</b></p>
+          <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+          <p class="Pp"><b>Date</b></p>
+          <div class="Bd-indent">January 2026</div>
+          <p class="Pp">
+            Definition in file
+            <b>include/ascii-chat/options/registry.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>caption_model.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">caption_model.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">caption_model.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          caption_model.c - Download and atomically cache the pinned default
+          Whisper weights.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>caption_model_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_MODEL_BASE_URL</b>
+            <br />
+            #define <b>TINY_MODEL_NAME</b> 'ggml-tiny-q5_1.bin'
+            <br />
+            #define <b>BASE_MODEL_NAME</b> 'ggml-base-q5_1.bin'
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int <b>caption_model_resolve</b> (const char *custom, bool live,
+            char *path, size_t capacity, int(*cancel)(void *), void *context)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_BASE_MODEL_NAME___'ggml">
+            <a class="permalink" href="#_define_BASE_MODEL_NAME___'ggml"
+            >#define BASE_MODEL_NAME 'ggml-base-q5_1.bin'</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>caption_model.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_MODEL_BASE_URL">
+            <a class="permalink" href="#_define_CAPTION_MODEL_BASE_URL"
+            >#define CAPTION_MODEL_BASE_URL</a>
+          </h2>
+          <p class="Pp"><b>Value:</b></p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>21</b> of file <b>caption_model.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_TINY_MODEL_NAME___'ggml">
+            <a class="permalink" href="#_define_TINY_MODEL_NAME___'ggml"
+            >#define TINY_MODEL_NAME 'ggml-tiny-q5_1.bin'</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>caption_model.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_caption_model_resolve_(const_char_*_custom,_bool_live,_char_*_path,_size_t_capacity,_int(*_cancel_)(void_*),_void_*_context)"
+          >
+            <a
+              class="permalink"
+              href="#int_caption_model_resolve_(const_char_*_custom,_bool_live,_char_*_path,_size_t_capacity,_int(*_cancel_)(void_*),_void_*_context)"
+            >int caption_model_resolve (const char * custom, bool live, char *
+              path, size_t capacity, int(* cancel )(void *), void * context)</a>
+          </h2>
+          <p class="Pp">
+            Use a custom model or resolve the default model in the application
+            data directory.
+          </p>
+          <p class="Pp">
+            Definition at line <b>140</b> of file <b>caption_model.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>model</b>, <b>platform_get_data_dir()</b>,
+            <b>platform_mkdir_recursive()</b>, <b>SAFE_GETENV</b>, and
+            <b>SAFE_STRNCPY</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_export_start()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>datagram_send(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">datagram_send(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">datagram_send(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">datagram_send</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>datagram_send</b> * <b>next</b>
+            <br />
+            <b>uint8_t</b> * <b>data</b>
+            <br />
+            size_t <b>length</b>
+            <br />
+            size_t <b>cost</b>
+            <br />
+            <b>uint64_t</b> <b>id</b>
+            <br />
+            <b>uint64_t</b> <b>deadline_ns</b>
+            <br />
+            <b>uint16_t</b> <b>unit</b>
+            <br />
+            <b>uint16_t</b> <b>index</b>
+            <br />
+            <b>uint16_t</b> <b>count</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>87</b> of file
+          <b>lib/network/quic/connection.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_datagram_send::cost">
+            <a class="permalink" href="#size_t_datagram_send::cost"
+            >size_t datagram_send::cost</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>90</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> datagram_send::count</h2>
+          <p class="Pp">
+            Definition at line <b>92</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b>* datagram_send::data</h2>
+          <p class="Pp">
+            Definition at line <b>89</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> datagram_send::deadline_ns</h2>
+          <p class="Pp">
+            Definition at line <b>91</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_expiry()</b>, and
+            <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> datagram_send::id</h2>
+          <p class="Pp">
+            Definition at line <b>91</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> datagram_send::index</h2>
+          <p class="Pp">
+            Definition at line <b>92</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_datagram_send::length">
+            <a class="permalink" href="#size_t_datagram_send::length"
+            >size_t datagram_send::length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>90</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct_">
+            <a class="permalink" href="#struct_"
+            >struct
+              <b>datagram_send</b>* datagram_send::next</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>88</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_expiry()</b>, and
+            <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> datagram_send::unit</h2>
+          <p class="Pp">
+            Definition at line <b>92</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

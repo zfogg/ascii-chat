@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>quic_tls_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">quic_tls_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">quic_tls_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">quic_tls_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;lib/network/quic/tls.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>SSL_CTX</b> * <b>ssl_ctx</b>
+            <br />
+            unsigned char <b>alpn</b> [256]
+            <br />
+            unsigned int <b>alpn_length</b>
+            <br />
+            bool <b>server</b>
+            <br />
+            bool <b>enable_datagrams</b>
+            <br />
+            bool <b>webtransport</b>
+            <br />
+            bool <b>http3</b>
+            <br />
+            bool <b>accept_native</b>
+            <br />
+            <b>http_server_t</b> * <b>http_server</b>
+            <br />
+            char <b>webtransport_origin</b> [512]
+            <br />
+            char <b>webtransport_path</b> [512]
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>21</b> of file
+          <b>network/quic/tls.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_tls_t::accept_native">
+            <a class="permalink" href="#bool_quic_tls_t::accept_native"
+            >bool quic_tls_t::accept_native</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>30</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_char_quic_tls_t::alpn_256_">
+            <a class="permalink" href="#unsigned_char_quic_tls_t::alpn_256_"
+            >unsigned char quic_tls_t::alpn[256]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>23</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_endpoint_open()</b>,
+            <b>quic_tls_client_configure()</b>, and <b
+            >quic_tls_verify_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_int_quic_tls_t::alpn_length">
+            <a class="permalink" href="#unsigned_int_quic_tls_t::alpn_length"
+            >unsigned int quic_tls_t::alpn_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>24</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_endpoint_open()</b>,
+            <b>quic_tls_client_configure()</b>, and <b
+            >quic_tls_verify_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_tls_t::enable_datagrams">
+            <a class="permalink" href="#bool_quic_tls_t::enable_datagrams"
+            >bool quic_tls_t::enable_datagrams</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_tls_t::http3">
+            <a class="permalink" href="#bool_quic_tls_t::http3"
+            >bool quic_tls_t::http3</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_accept()</b>, <b>quic_endpoint_open()</b>, and
+            <b>quic_endpoint_set_http_server()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_t</b>* quic_tls_t::http_server</h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_endpoint_open()</b>, and
+            <b>quic_endpoint_set_http_server()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_tls_t::server">
+            <a class="permalink" href="#bool_quic_tls_t::server"
+            >bool quic_tls_t::server</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>25</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_enable_security()</b>,
+            <b>quic_connection_migrate()</b>, <b
+            >quic_tls_client_configure()</b>,
+            <b>quic_tls_session_create()</b>, <b>quic_tls_verify_ready()</b>,
+            <b>quic_udp_connect()</b>, and <b>quic_udp_endpoint_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>SSL_CTX</b>* quic_tls_t::ssl_ctx</h2>
+          <p class="Pp">
+            Definition at line <b>22</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_tls_client_configure()</b>,
+            <b>quic_tls_client_create()</b>, <b>quic_tls_server_create()</b>,
+            <b>quic_tls_session_create()</b>, and <b
+            >quic_tls_verify_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_tls_t::webtransport">
+            <a class="permalink" href="#bool_quic_tls_t::webtransport"
+            >bool quic_tls_t::webtransport</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_accept()</b>,
+            <b>quic_connection_accept_ready()</b>, and <b
+            >quic_endpoint_open()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_quic_tls_t::webtransport_origin_512_">
+            <a
+              class="permalink"
+              href="#char_quic_tls_t::webtransport_origin_512_"
+            >char quic_tls_t::webtransport_origin[512]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_quic_tls_t::webtransport_path_512_">
+            <a class="permalink" href="#char_quic_tls_t::webtransport_path_512_"
+            >char quic_tls_t::webtransport_path[512]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file
+            <b>network/quic/tls.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

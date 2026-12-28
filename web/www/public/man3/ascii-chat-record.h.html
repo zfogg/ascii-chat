@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>record.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">record.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">record.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">record.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>crypto_record</b>
+            <br />
+            When code needs to work with crypto record, it keeps <b>crypto</b><b
+            >,
+            </b><b>key_epoch</b><b>, </b><b>last_receive_epoch</b><b>,
+            </b><b>previous_crypto</b><b>
+              here instead of scattering it across globals. Initialization
+              establishes the handles and sizes; teardown must release any
+              allocation, lock, thread, or callback context recorded in those
+              fields. The caller serializes operations and keeps the borrowed
+              crypto context alive. One previous receive epoch survives until
+              each channel crosses its marker.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CRYPTO_RECORD_HEADER_SIZE</b> 32
+            <br />
+            #define <b>CRYPTO_RECORD_MAX_PACKET_SIZE</b> (<b
+            >CRYPTO_MAX_PLAINTEXT_SIZE</b>
+            - 24)
+            <br />
+            #define <b>CRYPTO_RECORD_CHANNELS</b> 3
+            <br />
+            #define <b>CRYPTO_RECORD_CONTROL_CHANNEL</b> 0
+            <br />
+            #define <b>CRYPTO_RECORD_RELIABLE</b> 0
+            <br />
+            #define <b>CRYPTO_RECORD_DATAGRAM</b> 1
+            <br />
+            #define <b>CRYPTO_RECORD_ANY_CHANNEL</b> UINT_MAX
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>crypto_record</b> <b>crypto_record_t</b>
+            <br />
+            When code needs to work with crypto record, it keeps <b>Crypto
+              Module</b><b>,
+            </b>key_epoch<b>, </b>last_receive_epoch<b>, </b>previous_crypto<b>
+              here instead of scattering it across globals. Initialization
+              establishes the handles and sizes; teardown must release any
+              allocation, lock, thread, or callback context recorded in those
+              fields. The caller serializes operations and keeps the borrowed
+              crypto context alive. One previous receive epoch survives until
+              each channel crosses its marker.
+            </b> typedef
+            <b>asciichat_error_t</b>(* <b>crypto_record_validate_fn</b>) (void
+            *, unsigned, unsigned, const void *, size_t)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>crypto_record_init</b>
+            (<b>crypto_record_t</b> *state, <b>crypto_context_t</b> *crypto,
+            bool server)
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_record_seal_into</b>
+            (<b>crypto_record_t</b> *state, unsigned traffic_class, unsigned
+            delivery, const void *packet, size_t length, <b>uint8_t</b> *wire,
+            size_t capacity, size_t *out_length)
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_record_seal_into_domain</b>
+            (<b>crypto_record_t</b> *state, unsigned traffic_class, unsigned
+            delivery, const void *packet, size_t length, <b>uint8_t</b> *wire,
+            size_t capacity, size_t *out_length, <b>buffer_domain_t</b>
+            *requested_domain)
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_record_open_sequence</b>
+            (<b>crypto_record_t</b> *state, unsigned traffic_class, unsigned
+            delivery, const void *packet, size_t length, <b>uint8_t</b> **out,
+            size_t *out_length,
+            <b>uint64_t</b> *sequence_out, <b>crypto_record_validate_fn</b>
+            validate, void *context)
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_record_prepare_epoch</b>
+            (<b>crypto_record_t</b> *state)
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_record_commit_epoch</b>
+            (<b>crypto_record_t</b> *state)
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_record_retire_epoch_flow</b>
+            (<b>crypto_record_t</b> *state, unsigned traffic_class, <b
+            >uint64_t</b>
+            epoch)
+            <br />
+            void <b>crypto_record_cleanup</b> (<b>crypto_record_t</b> *state)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

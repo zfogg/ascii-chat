@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>screen(3)</title>
   </head>
@@ -78,11 +50,11 @@
             <br />
             <b>ui_render_fn</b> <b>render</b>
             <br />
-            <b>terminal_size_t</b> <b>minimum</b>
+            terminal_size_t <b>minimum</b>
             <br />
             int <b>fd</b>
             <br />
-            <b>bool</b> <b>dirty</b>
+            bool <b>dirty</b>
             <br />
             <br />
           </p>
@@ -94,7 +66,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>81</b> of file <b>tui/controller.c</b>.
+          Definition at line <b>115</b> of file <b>tui/controller.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -103,9 +75,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> screen::dirty</h2>
+          <h2 class="Ss" id="bool_screen::dirty">
+            <a class="permalink" href="#bool_screen::dirty"
+            >bool screen::dirty</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>88</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>122</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -113,7 +88,7 @@
             <a class="permalink" href="#int_screen::fd">int screen::fd</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>87</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>121</b> of file <b>tui/controller.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_controller_active_fd()</b>,
@@ -122,30 +97,34 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>terminal_size_t</b> screen::minimum</h2>
+          <h2 class="Ss" id="terminal_size_t_screen::minimum">
+            <a class="permalink" href="#terminal_size_t_screen::minimum"
+            >terminal_size_t screen::minimum</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>86</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>120</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-            >struct <b>screen</b>* screen::next</a>
+            >struct
+              <b>screen</b>* screen::next</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>82</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>116</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>screen_snapshot_t</b>* screen::owned</h2>
           <p class="Pp">
-            Definition at line <b>83</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>117</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>ui_render_fn</b> screen::render</h2>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>119</b> of file <b>tui/controller.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_controller_active_fd()</b>.</p>
         </section>
@@ -155,7 +134,7 @@
             >void* screen::snapshot</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>84</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>118</b> of file <b>tui/controller.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -169,7 +148,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

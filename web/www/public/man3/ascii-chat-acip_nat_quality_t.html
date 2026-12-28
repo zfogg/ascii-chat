@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_nat_quality_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_nat_quality_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_nat_quality_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_nat_quality_t - NETWORK_QUALITY
+          (PACKET_TYPE_ACIP_NETWORK_QUALITY) - Unified quality metrics.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>session_id</b> [16]
+            <br />
+            <b>uint8_t</b> <b>participant_id</b> [16]
+            <br />
+            <b>uint8_t</b> <b>has_public_ip</b>
+            <br />
+            STUN reflexive == local IP. <b>uint8_t</b> <b>upnp_available</b>
+            <br />
+            UPnP/NAT-PMP port mapping works. <b>uint8_t</b> <b
+            >upnp_mapped_port</b> [2]
+            <br />
+            Port we mapped (network byte order). <b>uint8_t</b> <b
+            >stun_nat_type</b>
+            <br />
+            <b>acip_nat_type_t</b> classification <b>uint8_t</b> <b
+            >lan_reachable</b>
+            <br />
+            Same subnet as peer (mDNS/ARP). <b>uint32_t</b> <b
+            >stun_latency_ns</b>
+            <br />
+            RTT to STUN server in nanoseconds. <b>uint32_t</b> <b
+            >upload_kbps</b>
+            <br />
+            Upload bandwidth in Kbps (from ACDS test). <b>uint32_t</b>
+            <b>download_kbps</b>
+            <br />
+            Download bandwidth in Kbps (informational). <b>uint32_t</b>
+            <b>rtt_to_acds_ns</b>
+            <br />
+            Latency to ACDS server in nanoseconds. <b>uint32_t</b> <b
+            >jitter_ns</b>
+            <br />
+            Packet timing variance in nanoseconds. <b>uint8_t</b> <b
+            >packet_loss_pct</b>
+            <br />
+            Packet loss percentage (0-100). char <b>public_address</b>
+            [<b>ACIP_ADDRESS_SIZE</b>]
+            <br />
+            <b>uint16_t</b> <b>public_port</b>
+            <br />
+            Our public port. <b>uint8_t</b> <b>ice_candidate_types</b>
+            <br />
+            Bitmask: 1=host, 2=srflx, 4=relay.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Direction: Participant -&gt; Others (via ring collection, WebRTC
+          signaling, or direct P2P)
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>NEW DESIGN</b>: Unified packet for all network quality metrics,
+          replacing separate NAT_QUALITY, HOST_LOST NAT fields, etc. Used in
+          three contexts:
+        </p>
+        <p class="Pp"></p>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>
+            <b>Initial Negotiation</b> (during host selection before session
+            established)
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Exchanged between first two participants to determine initial host
+          </dd>
+          <dt>2.</dt>
+          <dd><b>Ring Collection</b> (proactive, every 5 minutes)</dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Quorum leader collects from all participants for future host
+            election
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>Fresh NAT data ensures optimal host selection</dd>
+          <dt>&#x2022;</dt>
+          <dd>Participants know future host before current host dies</dd>
+          <dt>3.</dt>
+          <dd><b>Migration Recovery</b> (if current host dies unexpectedly)</dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Participants exchange fresh NETWORK_QUALITY if pre-elected future
+            host unavailable
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>Enables fallback re-election</dd>
+        </dl>
+        <p class="Pp">Definition at line <b>933</b> of file <b>acds.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> acip_nat_quality_t::download_kbps</h2>
+          <p class="Pp">Definition at line <b>947</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_nat_quality_t::has_public_ip</h2>
+          <p class="Pp">Definition at line <b>938</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_nat_quality_t::ice_candidate_types
+          </h2>
+          <p class="Pp">Definition at line <b>958</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> acip_nat_quality_t::jitter_ns</h2>
+          <p class="Pp">Definition at line <b>949</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_nat_quality_t::lan_reachable</h2>
+          <p class="Pp">Definition at line <b>942</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_nat_quality_t::packet_loss_pct</h2>
+          <p class="Pp">Definition at line <b>950</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_nat_quality_t::participant_id[16]
+          </h2>
+          <p class="Pp">Definition at line <b>935</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_nat_quality_t::public_address_">
+            <a
+              class="permalink"
+              href="#char_acip_nat_quality_t::public_address_"
+            >char acip_nat_quality_t::public_address[<b
+              >ACIP_ADDRESS_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">Our public IP (if has_public_ip or upnp)</p>
+          <p class="Pp">Definition at line <b>953</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> acip_nat_quality_t::public_port</h2>
+          <p class="Pp">Definition at line <b>955</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> acip_nat_quality_t::rtt_to_acds_ns</h2>
+          <p class="Pp">Definition at line <b>948</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_nat_quality_t::session_id[16]</h2>
+          <p class="Pp">Definition at line <b>934</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint32_t</b> acip_nat_quality_t::stun_latency_ns
+          </h2>
+          <p class="Pp">Definition at line <b>943</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_nat_quality_t::stun_nat_type</h2>
+          <p class="Pp">Definition at line <b>941</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> acip_nat_quality_t::upload_kbps</h2>
+          <p class="Pp">Definition at line <b>946</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_nat_quality_t::upnp_available</h2>
+          <p class="Pp">Definition at line <b>939</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_nat_quality_t::upnp_mapped_port[2]
+          </h2>
+          <p class="Pp">Definition at line <b>940</b> of file <b>acds.h</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

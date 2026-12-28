@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_basic_auth(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_basic_auth(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_basic_auth(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_basic_auth - HTTP Basic authentication</p>
+        <p class="Pp">
+          HTTP applications can use <b>http_basic_auth_parse()</b><b>
+            to decode an
+          </b>Authorization: Basic<b>
+            header into owned, bounded credentials. The parser requires the
+            Basic scheme, strict Base64, a non-empty username and password,
+            rejects embedded NUL bytes, and clears temporary decoded bytes. Use
+          </b><b>http_basic_auth_matches()</b><b>
+            for constant-time credential comparison and
+          </b><b>http_basic_credentials_clear()</b><b>
+            when the copied credentials are no longer needed. Applications can
+            enable library-enforced authentication by setting
+          </b><b>http_server_config_t.basic_auth</b><b>; the HTTP server then
+            authenticates every request before invoking the application request
+            handler and returns a
+          </b>401 Unauthorized<b>
+            challenge for missing or invalid credentials.</b>
+        </p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date"><b>Version 0.17.49</b></td>
+        <td class="foot-os"><b>ascii-chat</b></td>
+      </tr>
+    </table>
+  </body>
+</html>

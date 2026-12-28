@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>h265_client_context(3)</title>
   </head>
@@ -96,7 +68,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>13</b> of file <b>src/session/h265/client.c</b>.
+          Definition at line <b>24</b> of file
+          <b>src/session/h265/client.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -109,7 +82,7 @@
             <b>uint16_t</b> h265_client_context::current_height
           </h2>
           <p class="Pp">
-            Definition at line <b>19</b> of file
+            Definition at line <b>30</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
           <p class="Pp">
@@ -120,7 +93,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> h265_client_context::current_width</h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file
+            Definition at line <b>29</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
           <p class="Pp">
@@ -133,13 +106,13 @@
             <b>h265_encoder_t</b>* h265_client_context::encoder
           </h2>
           <p class="Pp">
-            Definition at line <b>14</b> of file
+            Definition at line <b>25</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_client_capture_and_encode()</b>,
-            <b>h265_client_context_create()</b>,
-            <b>h265_client_context_destroy()</b>,
+            <b>h265_client_context_create()</b>, <b
+            >h265_client_context_destroy()</b>,
             <b>h265_client_get_stats()</b>, and
             <b>h265_client_request_keyframe()</b>.
           </p>
@@ -147,7 +120,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b>* h265_client_context::frame_buf</h2>
           <p class="Pp">
-            Definition at line <b>21</b> of file
+            Definition at line <b>32</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
           <p class="Pp">
@@ -164,7 +137,7 @@
             >size_t h265_client_context::frame_buf_size</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file
+            Definition at line <b>33</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
           <p class="Pp">
@@ -180,7 +153,7 @@
             >void* h265_client_context::media_context</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file
+            Definition at line <b>35</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
         </section>
@@ -192,7 +165,7 @@
             >char* h265_client_context::source_location</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file
+            Definition at line <b>27</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
           <p class="Pp">
@@ -205,7 +178,7 @@
             <b>h265_media_source_t</b> h265_client_context::source_type
           </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file
+            Definition at line <b>26</b> of file
             <b>src/session/h265/client.c</b>.
           </p>
           <p class="Pp">
@@ -223,7 +196,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

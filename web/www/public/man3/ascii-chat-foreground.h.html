@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>foreground.h(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">foreground.h</p>
+        <p class="Pp">
+          foreground.h - Scalar foreground color ASCII rendering.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -73,159 +48,52 @@
             char * <b>image_print</b> (const <b>image_t</b> *p, const char
             *palette)
             <br />
-            char * <b>image_print_color</b> (const <b>image_t</b> *p, const char
-            *palette)
+            Print image as ASCII art (monochrome). char * <b
+            >image_print_color</b> (const
+            <b>image_t</b> *p, const char *palette)
             <br />
-            char * <b>image_print_256color</b> (const <b>image_t</b> *p, const
-            char *palette)
+            Print image as ASCII art with color. char * <b
+            >image_print_256color</b> (const
+            <b>image_t</b> *<b>image</b>, const char *palette)
             <br />
-            char * <b>image_print_16color</b> (const <b>image_t</b> *p, const
-            char *palette)
+            Print image using 256-color ANSI mode. char * <b
+            >image_print_16color</b>
+            (const <b>image_t</b> *<b>image</b>, const char *palette)
             <br />
-            char * <b>image_print_color_utf8</b> (const <b>image_t</b> *p, const
-            char *palette)
+            Print image using 16-color ANSI mode. char * <b
+            >image_print_color_utf8</b>
+            (const <b>image_t</b> *<b>image</b>, const char *palette)
             <br />
-            char * <b>image_print_16color_dithered</b> (const <b>image_t</b> *p,
-            const char *palette)
+            char * <b>image_print_16color_dithered</b> (const <b>image_t</b>
+            *<b>image</b>, const char *palette)
             <br />
-            char * <b>image_print_16color_dithered_with_background</b> (const
-            <b>image_t</b> *image, <b>bool</b> use_background, const char
-            *palette)
+            Print image using 16-color ANSI mode with dithering. char *
+            <b>image_print_16color_dithered_with_background</b> (const <b
+            >image_t</b>
+            *<b>image</b>, bool use_background, const char *palette)
             <br />
+            Print image using 16-color ANSI mode with dithering and background
+            colors.
             <br />
           </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
         </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="char_*_image_print_(const_">
-            <a class="permalink" href="#char_*_image_print_(const_"
-            >char * image_print (const <b>image_t</b> * p, const char *
-              palette)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>12</b> of file <b>foreground.c</b>.
-          </p>
-          <pre>
-12                                                              {
-13   return ascii_render(image, palette, ASCII_COLOR_NONE, false, false, simd_cells_backend());
-14 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_*_image_print_16color_(const_">
-            <a class="permalink" href="#char_*_image_print_16color_(const_"
-            >char * image_print_16color (const <b>image_t</b> * p, const char *
-              palette)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>28</b> of file <b>foreground.c</b>.
-          </p>
-          <pre>
-28                                                                      {
-29   return ascii_render(image, palette, ASCII_COLOR_16, false, false, simd_cells_backend());
-30 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_*_image_print_16color_dithered_(const_">
-            <a
-              class="permalink"
-              href="#char_*_image_print_16color_dithered_(const_"
-            >char * image_print_16color_dithered (const <b>image_t</b> * p,
-              const char * palette)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>32</b> of file <b>foreground.c</b>.
-          </p>
-          <pre>
-32                                                                               {
-33   return ascii_render(image, palette, ASCII_COLOR_16, false, true, simd_cells_backend());
-34 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="char_*_image_print_16color_dithered_with_background_(const_"
-          >
-            <a
-              class="permalink"
-              href="#char_*_image_print_16color_dithered_with_background_(const_"
-            >char * image_print_16color_dithered_with_background (const
-              <b>image_t</b> * image, <b>bool</b> use_background, const char *
-              palette)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>36</b> of file <b>foreground.c</b>.
-          </p>
-          <pre>
-36                                                                                                                {
-37   return ascii_render(image, palette, ASCII_COLOR_16, background, true, simd_cells_backend());
-38 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_*_image_print_256color_(const_">
-            <a class="permalink" href="#char_*_image_print_256color_(const_"
-            >char * image_print_256color (const <b>image_t</b> * p, const char *
-              palette)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>24</b> of file <b>foreground.c</b>.
-          </p>
-          <pre>
-24                                                                       {
-25   return ascii_render(image, palette, ASCII_COLOR_256, false, false, simd_cells_backend());
-26 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_*_image_print_color_(const_">
-            <a class="permalink" href="#char_*_image_print_color_(const_"
-            >char * image_print_color (const <b>image_t</b> * p, const char *
-              palette)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>16</b> of file <b>foreground.c</b>.
-          </p>
-          <pre>
-16                                                                    {
-17   return ascii_render(image, palette, ASCII_COLOR_TRUE, false, false, simd_cells_backend());
-18 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_*_image_print_color_utf8_(const_">
-            <a class="permalink" href="#char_*_image_print_color_utf8_(const_"
-            >char * image_print_color_utf8 (const <b>image_t</b> * p, const char
-              * palette)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>20</b> of file <b>foreground.c</b>.
-          </p>
-          <pre>
-20                                                                         {
-21   return ascii_render(image, palette, ASCII_COLOR_TRUE, false, false, simd_cells_backend());
-22 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCII_COLOR_TRUE</b>, <b>ascii_render()</b>,
-            <b>image_print_color_utf8()</b>, and <b>simd_cells_backend()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>image_print_color_utf8()</b>.</p>
-        </section>
+        <p class="Pp">
+          Scalar (non-SIMD) implementations for converting RGB images to ASCII
+          art with foreground colors using various color palettes (greyscale,
+          256-color, 16-color).
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">March 2026</div>
+        <p class="Pp">Definition in file <b>foreground.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -236,7 +104,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

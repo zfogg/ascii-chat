@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>lock_debug(3)</title>
   </head>
@@ -76,10 +48,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F512; Lock debugging infrastructure with backtrace capture and
-          interactive monitoring
-        </p>
         <p class="Pp">Lock Debugging and Deadlock Detection</p>
         <p class="Pp">
           Comprehensive lock debugging system for detecting deadlocks, lock
@@ -93,9 +61,8 @@
         <p class="Pp">
           ascii-chat provides a complete lock debugging infrastructure that
           tracks all mutex and rwlock acquisitions with full backtrace capture.
-          The system is
-          <b>only enabled in debug builds</b> (when NDEBUG is not defined) and
-          has zero overhead in release builds.
+          The system is <b>only enabled in debug builds</b> (when NDEBUG is not
+          defined) and has zero overhead in release builds.
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -171,8 +138,9 @@
           </dd>
           <dt>3.</dt>
           <dd>
-            <b>Specialized Mutexes</b> (<b>g_stats_mutex</b><b> in </b><b
-            >src/server/stats.c</b><b>, etc.)</b>
+            <b>Specialized Mutexes</b> (<b>g_stats_mutex</b><b>
+              in
+            </b><b>src/server/stats.c</b><b>, etc.)</b>
           </dd>
         </dl>
       </section>
@@ -189,8 +157,7 @@
             <b>Build with Debug Mode</b> (lock debugging is automatic):
           </p>
           <p class="Pp"></p>
-          <pre>
-cmake -B build -DCMAKE_BUILD_TYPE=Debug
+          <pre>cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 </pre>
           <p class="Pp"><b>Initialize in Code</b>:</p>
@@ -248,8 +215,7 @@ rwlock_wrlock(&amp;my_rwlock);
 </pre>
           <p class="Pp"><b>Or use convenience macros</b>:</p>
           <p class="Pp"></p>
-          <pre>
-DEBUG_MUTEX_LOCK(&amp;my_mutex);      // Automatically includes file/line/func
+          <pre>DEBUG_MUTEX_LOCK(&amp;my_mutex);      // Automatically includes file/line/func
 DEBUG_MUTEX_UNLOCK(&amp;my_mutex);
 DEBUG_RWLOCK_RDLOCK(&amp;my_rwlock);
 DEBUG_RWLOCK_WRLOCK(&amp;my_rwlock);
@@ -329,7 +295,7 @@ DEBUG_RWLOCK_WRLOCK(&amp;my_rwlock);
 <br/>
     #1: render_video_thread at src/server/render.c:123
 <br/>
-    #2: thread_wrapper at lib/platform/posix/thread.c:45
+    #2: thread_wrapper at libplatform's POSIX thread backend
 </pre>
         </section>
         <section class="Ss">
@@ -404,8 +370,7 @@ Usage #1: RWLOCK_READ at src/server/client_manager.c:456 in client_find()
           <p class="Pp"></p>
           <p class="Pp"><b>Example</b> (lib/debug/lock.c:969):</p>
           <p class="Pp"></p>
-          <pre>
-// This will create an orphaned release record:
+          <pre>// This will create an orphaned release record:
 mutex_lock(&amp;my_mutex);          // Not tracked
 debug_mutex_unlock(&amp;my_mutex);  // Tracked unlock - no matching acquire!
 // Warning:
@@ -515,8 +480,7 @@ uint32_t lock_record_key(void *lock_address, lock_type_t lock_type) {
           <h2 class="Ss" id="Initialization">
             <a class="permalink" href="#Initialization">Initialization</a>
           </h2>
-          <pre>
-int lock_debug_init(void);              // Initialize system
+          <pre>int lock_debug_init(void);              // Initialize system
 int lock_debug_start_thread(void);      // Start debug thread
 void lock_debug_cleanup(void);          // Cleanup resources
 void lock_debug_cleanup_thread(void);   // Join debug thread</pre>
@@ -525,8 +489,7 @@ void lock_debug_cleanup_thread(void);   // Join debug thread</pre>
           <h2 class="Ss" id="Lock_Tracking">
             <a class="permalink" href="#Lock_Tracking">Lock Tracking</a>
           </h2>
-          <pre>
-// Mutex tracking
+          <pre>// Mutex tracking
 int debug_mutex_lock(mutex_t *mutex, const char *file, int line, const char *func);
 int debug_mutex_unlock(mutex_t *mutex, const char *file, int line, const char *func);
 // RWLock read tracking
@@ -663,14 +626,11 @@ int main() {
         <ul class="Bl-bullet">
           <li>Implementation: lib/debug/lock.c (1394 lines)</li>
           <li>Header: lib/debug/lock.h</li>
-          <li>Platform abstraction: lib/platform/abstraction.h</li>
-          <li>
-            Backtrace support: lib/platform/system.h (platform_backtrace,
-            platform_backtrace_symbols)
-          </li>
+          <li>Platform abstraction: libplatform</li>
+          <li>Backtrace support: libplatform system/symbol APIs</li>
           <li>
             Hash tables: deps/ascii-chat-deps/uthash/src/uthash.h (included via
-            <b>platform/abstraction.h</b>)
+            platform/abstraction.h)
           </li>
         </ul>
         <p class="Pp"><b>Key Functions</b>:</p>
@@ -694,7 +654,7 @@ int main() {
           <p class="Pp"></p>
           <p class="Pp">lib/debug/lock.c</p>
           <p class="Pp"></p>
-          <p class="Pp"><b>platform/abstraction.h</b></p>
+          <p class="Pp">platform/abstraction.h</p>
           <p class="Pp"></p>
           <p class="Pp">platform/posix/mutex.c</p>
           <p class="Pp"></p>
@@ -710,7 +670,7 @@ int main() {
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

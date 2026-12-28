@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>host_liveness_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">host_liveness_t - Host liveness detection state.</p>
+        <p class="Pp">
+          host_liveness_t - When code needs to work with host liveness, it keeps
+          <b>last_ping_sent_ms</b><b>, </b><b>last_pong_received_ms</b><b>,
+          </b><b>consecutive_failures</b><b>, </b><b>max_failures</b><b>
+            here instead of scattering it across globals. Initialization
+            establishes the handles and sizes; teardown must release any
+            allocation, lock, thread, or callback context recorded in those
+            fields.</b>
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -74,23 +54,23 @@
           <p class="Pp">
             <b>uint64_t</b> <b>last_ping_sent_ms</b>
             <br />
-            Timestamp of last ping sent (monotonic). <b>atomic_t</b>
-            <b>last_pong_received_ms</b>
+            Timestamp of last ping sent (monotonic). atomic_t <b
+            >last_pong_received_ms</b>
             <br />
             Timestamp of last pong received (monotonic). <b>uint32_t</b>
             <b>consecutive_failures</b>
             <br />
-            Number of consecutive ping failures. <b>uint32_t</b>
-            <b>max_failures</b>
+            Number of consecutive ping failures. <b>uint32_t</b> <b
+            >max_failures</b>
             <br />
             Threshold for triggering migration (default: 3). <b>uint64_t</b>
             <b>ping_interval_ms</b>
             <br />
-            Time between pings (default: 3000ms). <b>uint64_t</b>
-            <b>timeout_ms</b>
+            Time between pings (default: 3000ms). <b>uint64_t</b> <b
+            >timeout_ms</b>
             <br />
-            Timeout for ping response (default: 10000ms). <b>bool</b>
-            <b>ping_in_flight</b>
+            Timeout for ping response (default: 10000ms). bool <b
+            >ping_in_flight</b>
             <br />
             True if waiting for pong.
             <br />
@@ -102,14 +82,16 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Host liveness detection state.</p>
+        <p class="Pp">Host liveness detection state</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Participants periodically ping the host to detect disconnects. After 3
           consecutive ping failures (10s timeout each), host migration is
           triggered.
         </p>
         <p class="Pp">
-          Definition at line <b>51</b> of file <b>src/discovery/session.h</b>.
+          Definition at line <b>64</b> of file
+          <b>src/discovery/session.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -121,9 +103,9 @@
           <h2 class="Ss">
             <b>uint32_t</b> host_liveness_t::consecutive_failures
           </h2>
-          <p class="Pp">Number of consecutive ping failures.</p>
           <p class="Pp">
-            Definition at line <b>54</b> of file <b>src/discovery/session.h</b>.
+            Definition at line <b>68</b> of file
+            <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_apply_handoff()</b>,
@@ -133,9 +115,9 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> host_liveness_t::last_ping_sent_ms</h2>
-          <p class="Pp">Timestamp of last ping sent (monotonic).</p>
           <p class="Pp">
-            Definition at line <b>52</b> of file <b>src/discovery/session.h</b>.
+            Definition at line <b>65</b> of file
+            <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_apply_handoff()</b>,
@@ -144,26 +126,29 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> host_liveness_t::last_pong_received_ms
+          <h2 class="Ss" id="atomic_t_host_liveness_t::last_pong_received_ms">
+            <a
+              class="permalink"
+              href="#atomic_t_host_liveness_t::last_pong_received_ms"
+            >atomic_t host_liveness_t::last_pong_received_ms</a>
           </h2>
-          <p class="Pp">Timestamp of last pong received (monotonic).</p>
           <p class="Pp">
-            Definition at line <b>53</b> of file <b>src/discovery/session.h</b>.
+            Definition at line <b>67</b> of file
+            <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_apply_handoff()</b>,
             <b>discovery_session_check_host_alive()</b>,
-            <b>discovery_session_create()</b>,
-            <b>discovery_session_destroy()</b>, and
+            <b>discovery_session_create()</b>, <b
+            >discovery_session_destroy()</b>, and
             <b>discovery_session_host_pong()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> host_liveness_t::max_failures</h2>
-          <p class="Pp">Threshold for triggering migration (default: 3).</p>
           <p class="Pp">
-            Definition at line <b>55</b> of file <b>src/discovery/session.h</b>.
+            Definition at line <b>69</b> of file
+            <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_check_host_alive()</b>, and
@@ -171,10 +156,13 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> host_liveness_t::ping_in_flight</h2>
-          <p class="Pp">True if waiting for pong.</p>
+          <h2 class="Ss" id="bool_host_liveness_t::ping_in_flight">
+            <a class="permalink" href="#bool_host_liveness_t::ping_in_flight"
+            >bool host_liveness_t::ping_in_flight</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>src/discovery/session.h</b>.
+            Definition at line <b>72</b> of file
+            <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_apply_handoff()</b>,
@@ -184,9 +172,9 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> host_liveness_t::ping_interval_ms</h2>
-          <p class="Pp">Time between pings (default: 3000ms).</p>
           <p class="Pp">
-            Definition at line <b>56</b> of file <b>src/discovery/session.h</b>.
+            Definition at line <b>70</b> of file
+            <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_check_host_alive()</b>, and
@@ -195,9 +183,9 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> host_liveness_t::timeout_ms</h2>
-          <p class="Pp">Timeout for ping response (default: 10000ms).</p>
           <p class="Pp">
-            Definition at line <b>57</b> of file <b>src/discovery/session.h</b>.
+            Definition at line <b>71</b> of file
+            <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_check_host_alive()</b>, and
@@ -215,7 +203,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

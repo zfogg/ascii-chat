@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>common.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">common.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">common.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          common.h - Common declarations and data structures for cryptographic
+          handshake.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>crypto_handshake_context_t</b>
+            <br />
+            Cryptographic handshake context structure.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define
+            <b>CRYPTO_HANDSHAKE_COMMON_EXPECTED_SERVER_KEY_BUFFER_SIZE</b> 256
+            <br />
+            <br />
+          </p>
+          <p class="Pp">
+            <b>Authentication Requirement Flags</b>
+            <br />
+            Flags sent in AUTH_CHALLENGE packet to indicate server requirements.
+          </p>
+          <p class="Pp">
+            <br />
+            <br />
+            #define <b>AUTH_REQUIRE_PASSWORD</b> 0x01U
+            <br />
+            Server requires password authentication. #define
+            <b>AUTH_REQUIRE_CLIENT_KEY</b> 0x02U
+            <br />
+            Server requires client key authentication (whitelist).
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct crypto_handshake_context_t
+            <b>crypto_handshake_context_t</b>
+            <br />
+            Cryptographic handshake context structure.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>crypto_handshake_state_t</b> {
+            <b>CRYPTO_HANDSHAKE_DISABLED</b> = 0, <b>CRYPTO_HANDSHAKE_INIT</b>,
+            <b>CRYPTO_HANDSHAKE_KEY_EXCHANGE</b>,
+            <b>CRYPTO_HANDSHAKE_AUTHENTICATING</b>, <b
+            >CRYPTO_HANDSHAKE_READY</b>,
+            <b>CRYPTO_HANDSHAKE_FAILED</b> }
+            <br />
+            Cryptographic handshake state enumeration.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <p class="Pp">
+            <b>Common Handshake Functions</b>
+            <br />
+            This is the handoff point for crypto handshake context. Callers fill
+            crypto_ctx, state, is_server, password_failure before passing it on;
+            consumers read the values during the operation and return ownership
+            only where the member contract explicitly says they do.
+          </p>
+          <p class="Pp">
+            <br />
+            <br />
+            <b>asciichat_error_t</b> <b>crypto_handshake_init</b> (const char
+            *name,
+            <b>crypto_handshake_context_t</b> *ctx, bool is_server)
+            <br />
+            Initialize named crypto handshake context. <b>asciichat_error_t</b>
+            <b>crypto_handshake_set_parameters</b> (<b
+            >crypto_handshake_context_t</b>
+            *ctx, const <b>crypto_parameters_packet_t</b> *params)
+            <br />
+            Set crypto parameters from <b>crypto_parameters_packet_t</b>.
+            <b>asciichat_error_t</b> <b
+            >crypto_handshake_validate_packet_size</b> (const
+            <b>crypto_handshake_context_t</b> *ctx, <b>uint16_t</b> packet_type,
+            size_t packet_size)
+            <br />
+            Validate crypto packet size based on session parameters.
+            <b>asciichat_error_t</b> <b>crypto_handshake_init_with_password</b>
+            (const char *name, <b>crypto_handshake_context_t</b> *ctx, bool
+            is_server, const char *password)
+            <br />
+            Initialize named crypto handshake context with password
+            authentication. void
+            <b>crypto_handshake_destroy</b> (<b>crypto_handshake_context_t</b>
+            *ctx)
+            <br />
+            Cleanup crypto handshake context with secure memory wiping. bool
+            <b>crypto_handshake_is_ready</b> (const <b
+            >crypto_handshake_context_t</b>
+            *ctx)
+            <br />
+            Check if handshake is complete and encryption is ready. const
+            <b>crypto_context_t</b> * <b>crypto_handshake_get_context</b> (const
+            <b>crypto_handshake_context_t</b> *ctx)
+            <br />
+            Get the crypto context for encryption/decryption.
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

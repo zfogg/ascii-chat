@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>waveform_color_stop_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">waveform_color_stop_t</p>
+        <p class="Pp">
+          waveform_color_stop_t - waveform color stop keeps the values that move
+          through the subsystem: <b>frequency</b><b>, </b><b>red</b><b>,
+          </b><b>green</b><b>, </b><b>blue</b><b>. Some members are pointers
+            into caller- or subsystem-owned memory, so lifetime follows the API
+            that populated them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -88,7 +67,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>13</b> of file <b>visualization.c</b>.
+          Definition at line <b>32</b> of file <b>visualization.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -104,7 +83,7 @@
             >unsigned char waveform_color_stop_t::blue</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file <b>visualization.c</b>.
+            Definition at line <b>36</b> of file <b>visualization.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -113,7 +92,7 @@
             >float waveform_color_stop_t::frequency</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>14</b> of file <b>visualization.c</b>.
+            Definition at line <b>33</b> of file <b>visualization.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -124,7 +103,7 @@
             >unsigned char waveform_color_stop_t::green</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file <b>visualization.c</b>.
+            Definition at line <b>35</b> of file <b>visualization.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -135,7 +114,7 @@
             >unsigned char waveform_color_stop_t::red</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>visualization.c</b>.
+            Definition at line <b>34</b> of file <b>visualization.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -149,7 +128,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

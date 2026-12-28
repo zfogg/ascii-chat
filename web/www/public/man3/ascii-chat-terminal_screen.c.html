@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>terminal_screen.c(3)</title>
   </head>
@@ -76,6 +48,11 @@
           <p class="Pp">
             struct <b>screen_snapshot_t</b>
             <br />
+            When code needs to work with media snapshot slot, it keeps busy,
+            snapshot, capacity here instead of scattering it across globals.
+            Initialization establishes the handles and sizes; teardown must
+            release any allocation, lock, thread, or callback context recorded
+            in those fields.
             <br />
           </p>
         </section>
@@ -85,10 +62,10 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>enum </b>{ <b>SCREEN_IDLE</b>, <b>SCREEN_RENDERING</b>,
+            enum { <b>SCREEN_IDLE</b>, <b>SCREEN_RENDERING</b>,
             <b>SCREEN_CLEANUP_PENDING</b>, <b>SCREEN_CLEANING</b> }
             <br />
-            <b>enum </b>{ <b>LOG_VIEWER_MUTEX_UNINITIALIZED</b>,
+            enum { <b>LOG_VIEWER_MUTEX_UNINITIALIZED</b>,
             <b>LOG_VIEWER_MUTEX_INITIALIZING</b>, <b>LOG_VIEWER_MUTEX_READY</b>,
             <b>LOG_VIEWER_MUTEX_DESTROYING</b> }
             <br />
@@ -110,14 +87,17 @@
             size_t <b>terminal_screen_logs_retain_position</b> (<b>uint64_t</b>
             tail_sequence, size_t appended_rows, size_t maximum_offset)
             <br />
-            <b>uint64_t</b>
-            <b>terminal_screen_logs_last_tail_sequence</b> (void)
+            <b>uint64_t</b> <b>terminal_screen_logs_last_tail_sequence</b>
+            (void)
             <br />
-            <b>bool</b> <b>terminal_screen_logs_handle_key</b> (int key)
+            bool <b>terminal_screen_logs_handle_key_sized</b> (int key,
+            terminal_size_t size)
             <br />
-            <b>bool</b> <b>terminal_screen_logs_help_open</b> (void)
+            bool <b>terminal_screen_logs_handle_key</b> (int key)
             <br />
-            <b>bool</b> <b>terminal_screen_logs_help_too_small</b> (void)
+            bool <b>terminal_screen_logs_help_open</b> (void)
+            <br />
+            bool <b>terminal_screen_logs_help_too_small</b> (void)
             <br />
             void <b>terminal_screen_cleanup</b> (void)
             <br />
@@ -130,12 +110,12 @@
             Standard log cleanup for terminal screens. void
             <b>terminal_screen_log_clear</b> (void)
             <br />
-            Clear buffered logs for terminal screens.
-            <b>session_log_buffer_t</b> *
+            Clear buffered logs for terminal screens. <b
+            >session_log_buffer_t</b> *
             <b>terminal_screen_get_log_buffer</b> (void)
             <br />
-            Get the current session log buffer. void
-            <b>terminal_screen_set_output_fd</b>
+            Get the current session log buffer. void <b
+            >terminal_screen_set_output_fd</b>
             (int fd)
             <br />
             Set output file descriptor for terminal screens (splash/status).
@@ -154,10 +134,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Reusable &quot;fixed header + scrolling logs&quot; terminal screen
-          abstraction.
-        </p>
-        <p class="Pp">
           This module extracts the common rendering logic from
           <b>splash.c</b> and server_status.c into a unified, testable
           abstraction.
@@ -174,753 +150,6 @@
         <p class="Pp">Definition in file <b>terminal_screen.c</b>.</p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Enumeration_Type_Documentation">
-          <a class="permalink" href="#Enumeration_Type_Documentation"
-          >Enumeration Type Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">anonymous enum</h2>
-          <p class="Pp">
-            <b>Enumerator</b>
-            <br />
-          </p>
-          <dl class="Bl-tag">
-            <dt id="LOG_VIEWER_MUTEX_UNINITIALIZED">
-              <a class="permalink" href="#LOG_VIEWER_MUTEX_UNINITIALIZED"><b><i
-                  >LOG_VIEWER_MUTEX_UNINITIALIZED
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-            <dt id="LOG_VIEWER_MUTEX_INITIALIZING">
-              <a class="permalink" href="#LOG_VIEWER_MUTEX_INITIALIZING"><b><i
-                  >LOG_VIEWER_MUTEX_INITIALIZING
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-            <dt id="LOG_VIEWER_MUTEX_READY">
-              <a class="permalink" href="#LOG_VIEWER_MUTEX_READY"><b><i
-                  >LOG_VIEWER_MUTEX_READY
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-            <dt id="LOG_VIEWER_MUTEX_DESTROYING">
-              <a class="permalink" href="#LOG_VIEWER_MUTEX_DESTROYING"><b><i
-                  >LOG_VIEWER_MUTEX_DESTROYING
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-          </dl>
-          <p class="Pp">
-            Definition at line <b>66</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-66      {
-67   LOG_VIEWER_MUTEX_UNINITIALIZED,
-68   LOG_VIEWER_MUTEX_INITIALIZING,
-69   LOG_VIEWER_MUTEX_READY,
-70   LOG_VIEWER_MUTEX_DESTROYING
-71 };</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">anonymous enum</h2>
-          <p class="Pp">
-            <b>Enumerator</b>
-            <br />
-          </p>
-          <dl class="Bl-tag">
-            <dt id="SCREEN_IDLE">
-              <a class="permalink" href="#SCREEN_IDLE"><b><i>SCREEN_IDLE
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-            <dt id="SCREEN_RENDERING">
-              <a class="permalink" href="#SCREEN_RENDERING"><b><i
-                  >SCREEN_RENDERING
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-            <dt id="SCREEN_CLEANUP_PENDING">
-              <a class="permalink" href="#SCREEN_CLEANUP_PENDING"><b><i
-                  >SCREEN_CLEANUP_PENDING
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-            <dt id="SCREEN_CLEANING">
-              <a class="permalink" href="#SCREEN_CLEANING"><b><i>SCREEN_CLEANING
-                  </i></b></a>
-            </dt>
-            <dd></dd>
-          </dl>
-          <p class="Pp">
-            Definition at line <b>45</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-45 { SCREEN_IDLE, SCREEN_RENDERING, SCREEN_CLEANUP_PENDING, SCREEN_CLEANING };</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="void_terminal_screen_cleanup_(void_)">
-            <a class="permalink" href="#void_terminal_screen_cleanup_(void_)"
-            >void terminal_screen_cleanup (void )</a>
-          </h2>
-          <p class="Pp">
-            Clean up terminal screen resources. Destroys the internal static
-            frame buffer allocated by <b>terminal_screen_render()</b>. Call at
-            program exit or when terminal screen rendering is no longer needed.
-            If a render is active, destruction is deferred until that render
-            returns; cleanup never waits for blocked terminal output.
-          </p>
-          <p class="Pp">
-            Definition at line <b>278</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-278                                    {
-279   for (;;) {
-280     int state = atomic_load_int(&amp;g_screen_state);
-281     if (state == SCREEN_CLEANUP_PENDING || state == SCREEN_CLEANING)
-282       return;
-283     int next = state == SCREEN_RENDERING ? SCREEN_CLEANUP_PENDING : SCREEN_CLEANING;
-284     if (!atomic_cas_int(&amp;g_screen_state, &amp;state, next))
-285       continue;
-286     if (next == SCREEN_CLEANING) {
-287       terminal_screen_free_buffer();
-288       atomic_store_int(&amp;g_screen_state, SCREEN_IDLE);
-289     }
-290     return;
-291   }
-292 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>atomic_cas_int()</b>, <b>atomic_load_int()</b>,
-            <b>atomic_store_int()</b>, <b>SCREEN_CLEANING</b>,
-            <b>SCREEN_CLEANUP_PENDING</b>, <b>SCREEN_IDLE</b>,
-            <b>SCREEN_RENDERING</b>, and <b>terminal_screen_cleanup()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>asciichat_shared_destroy()</b>, and
-            <b>terminal_screen_cleanup()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>session_log_buffer_t</b> * terminal_screen_get_log_buffer (void )
-          </h2>
-          <p class="Pp">
-            Get the current session log buffer. Returns the log buffer owned by
-            this module, or NULL if not initialized. Used by splash/status
-            screens to register with the logger.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">Pointer to log buffer, or NULL</div>
-          <p class="Pp">
-            Definition at line <b>334</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-334                                                            {
-335   return g_session_log_buffer;
-336 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">References <b>terminal_screen_get_log_buffer()</b>.</p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_get_log_buffer()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_terminal_screen_log_clear_(void_)">
-            <a class="permalink" href="#void_terminal_screen_log_clear_(void_)"
-            >void terminal_screen_log_clear (void )</a>
-          </h2>
-          <p class="Pp">
-            Clear buffered logs for terminal screens. Clears all previously
-            captured log entries from the buffer. Useful when transitioning
-            between screens to start fresh.
-          </p>
-          <p class="Pp">
-            Definition at line <b>327</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-327                                      {
-328   // Process history survives splash/status transitions.
-329   if (g_session_log_buffer &amp;&amp; g_owns_log_buffer) {
-330     session_log_buffer_clear(g_session_log_buffer);
-331   }
-332 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>session_log_buffer_clear()</b>, and
-            <b>terminal_screen_log_clear()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>splash_log_clear()</b>,
-            <b>terminal_screen_log_clear()</b>, <b>ui_mdns_log_clear()</b>, and
-            <b>ui_status_log_clear()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_terminal_screen_log_destroy_(void_)">
-            <a
-              class="permalink"
-              href="#void_terminal_screen_log_destroy_(void_)"
-            >void terminal_screen_log_destroy (void )</a>
-          </h2>
-          <p class="Pp">
-            Standard log cleanup for terminal screens. Destroys the session log
-            buffer after screens are done rendering.
-          </p>
-          <p class="Pp">
-            Definition at line <b>310</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-310                                        {
-311   ui_controller_remove(UI_SCREEN_STATUS);
-312   ui_controller_remove(UI_SCREEN_SPLASH);
-313   NAMED_UNREGISTER(&amp;g_screen_state);
-314   if (g_session_log_buffer) {
-315     if (g_owns_log_buffer)
-316       session_log_buffer_destroy(g_session_log_buffer);
-317     g_session_log_buffer = NULL;
-318   }
-319   terminal_screen_logs_reset();
-320   int expected = LOG_VIEWER_MUTEX_READY;
-321   if (atomic_cas_int(&amp;g_log_viewer_mutex_state, &amp;expected, LOG_VIEWER_MUTEX_DESTROYING)) {
-322     mutex_destroy(&amp;g_log_viewer_mutex);
-323     atomic_store_int(&amp;g_log_viewer_mutex_state, LOG_VIEWER_MUTEX_UNINITIALIZED);
-324   }
-325 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>atomic_cas_int()</b>, <b>atomic_store_int()</b>,
-            <b>LOG_VIEWER_MUTEX_DESTROYING</b>, <b>LOG_VIEWER_MUTEX_READY</b>,
-            <b>LOG_VIEWER_MUTEX_UNINITIALIZED</b>, <b>mutex_destroy()</b>,
-            <b>NAMED_UNREGISTER</b>, <b>session_log_buffer_destroy()</b>,
-            <b>terminal_screen_log_destroy()</b>,
-            <b>terminal_screen_logs_reset()</b>, <b>ui_controller_remove()</b>,
-            <b>UI_SCREEN_SPLASH</b>, and <b>UI_SCREEN_STATUS</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>splash_log_destroy()</b>,
-            <b>terminal_screen_log_destroy()</b>, <b>ui_mdns_log_destroy()</b>,
-            and <b>ui_status_log_destroy()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>session_log_buffer_t</b> * terminal_screen_log_init (void )
-          </h2>
-          <p class="Pp">
-            Initialize session log buffer for terminal screens. Creates a new
-            session log buffer owned by this module. Splash and status screens
-            use this buffer to display logs.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            Pointer to created buffer, or NULL on failure
-          </div>
-          <p class="Pp">
-            Definition at line <b>294</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-294                                                      {
-295   log_search_init();
-296   if (!terminal_screen_logs_mutex_init())
-297     return NULL;
-298   if (g_session_log_buffer) {
-299     return g_session_log_buffer; // Already initialized
-300   }
-301
-302   NAMED_REGISTER_ATOMIC(&amp;g_screen_state, &quot;terminal_screen_state&quot;, NULL);
-303   g_session_log_buffer = log_get_history_buffer();
-304   g_owns_log_buffer = !g_session_log_buffer;
-305   if (g_owns_log_buffer)
-306     g_session_log_buffer = session_log_buffer_create();
-307   return g_session_log_buffer;
-308 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>log_get_history_buffer()</b>,
-            <b>log_search_init()</b>, <b>NAMED_REGISTER_ATOMIC</b>,
-            <b>session_log_buffer_create()</b>, and
-            <b>terminal_screen_log_init()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>splash_log_init()</b>,
-            <b>terminal_screen_log_init()</b>, <b>ui_mdns_log_init()</b>, and
-            <b>ui_status_log_init()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> terminal_screen_logs_handle_key (int key)
-          </h2>
-          <p class="Pp">
-            Handle a key while the live log viewer owns the terminal.
-          </p>
-          <p class="Pp">
-            Definition at line <b>160</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-160                                               {
-161   if (!terminal_screen_logs_mutex_init())
-162     return false;
-163   bool redraw = false;
-164   mutex_lock(&amp;g_log_viewer_mutex);
-165   if (g_log_help) {
-166     if (key == KEY_ESCAPE || key == '?') {
-167       g_log_help = false;
-168       redraw = true;
-169     }
-170     mutex_unlock(&amp;g_log_viewer_mutex);
-171     if (redraw)
-172       ui_controller_redraw();
-173     return true;
-174   }
-175   if (key == '?') {
-176     terminal_size_t size = ui_controller_size();
-177     g_log_help_too_small = size.rows &lt; 12 || size.cols &lt; 8;
-178     g_log_help = !g_log_help_too_small;
-179     redraw = true;
-180     mutex_unlock(&amp;g_log_viewer_mutex);
-181     ui_controller_redraw();
-182     return true;
-183   }
-184   int direction = 0;
-185   if (key == KEY_UP || key == 'k')
-186     direction = 1;
-187   else if (key == KEY_DOWN || key == 'j')
-188     direction = -1;
-189   else if (key == KEY_LEFT || key == 21)
-190     direction = 1000000;
-191   else if (key == KEY_RIGHT || key == 4)
-192     direction = -1000000;
-193   else {
-194     g_log_help_too_small = false;
-195     mutex_unlock(&amp;g_log_viewer_mutex);
-196     return false;
-197   }
-198
-199   ascii_otel_ui_usage(&quot;logs&quot;, direction &gt; 0 ? &quot;scroll_older&quot; : &quot;scroll_newer&quot;, 0);
-200   uint64_t now = time_get_ns();
-201   size_t step = 1;
-202   if (direction == 1 || direction == -1) {
-203     if (g_log_hold_direction != direction || now - g_log_hold_last_ns &gt; 250 * NS_PER_MS_INT)
-204       g_log_hold_started_ns = now;
-205     uint64_t held_ms = (now - g_log_hold_started_ns) / NS_PER_MS_INT;
-206     /* A gentle quadratic curve: single taps stay precise, held keys travel. */
-207     step += (size_t)((held_ms * held_ms) / 180000);
-208     if (step &gt; 64)
-209       step = 64;
-210   } else {
-211     int rows = ui_controller_size().rows;
-212     step = (size_t)(rows &gt; 6 ? (rows - 5) / 2 : 1);
-213   }
-214   g_log_hold_direction = direction;
-215   g_log_hold_last_ns = now;
-216   if (direction &gt; 0) {
-217     if (SIZE_MAX - g_log_scroll_rows &lt; step)
-218       g_log_scroll_rows = SIZE_MAX;
-219     else
-220       g_log_scroll_rows += step;
-221   } else {
-222     g_log_scroll_rows = g_log_scroll_rows &gt; step ? g_log_scroll_rows - step : 0;
-223   }
-224   g_log_help_too_small = false;
-225   mutex_unlock(&amp;g_log_viewer_mutex);
-226   ui_controller_redraw();
-227   return true;
-228 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ascii_otel_ui_usage()</b>,
-            <b>terminal_size_t::cols</b>, <b>KEY_DOWN</b>, <b>KEY_ESCAPE</b>,
-            <b>KEY_LEFT</b>, <b>KEY_RIGHT</b>, <b>KEY_UP</b>, <b>mutex_lock</b>,
-            <b>mutex_unlock</b>, <b>NS_PER_MS_INT</b>,
-            <b>terminal_size_t::rows</b>,
-            <b>terminal_screen_logs_handle_key()</b>, <b>time_get_ns()</b>,
-            <b>ui_controller_redraw()</b>, and <b>ui_controller_size()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_logs_handle_key()</b>,
-            <b>ui_input_read_key()</b>, and <b>ui_session_logs_key()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> terminal_screen_logs_help_open (void )</h2>
-          <p class="Pp">
-            True while the log-viewer's own shortcut dialog is displayed.
-          </p>
-          <p class="Pp">
-            Definition at line <b>230</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-230                                           {
-231   if (!terminal_screen_logs_mutex_init())
-232     return false;
-233   mutex_lock(&amp;g_log_viewer_mutex);
-234   bool help_open = g_log_help;
-235   mutex_unlock(&amp;g_log_viewer_mutex);
-236   return help_open;
-237 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>terminal_screen_logs_help_open()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_compose()</b>,
-            <b>terminal_screen_logs_help_open()</b>, and
-            <b>ui_input_read_key()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> terminal_screen_logs_help_too_small (void )
-          </h2>
-          <p class="Pp">
-            True when help was requested but the current terminal cannot display
-            it.
-          </p>
-          <p class="Pp">
-            Definition at line <b>239</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-239                                                {
-240   if (!terminal_screen_logs_mutex_init())
-241     return false;
-242   mutex_lock(&amp;g_log_viewer_mutex);
-243   bool too_small = g_log_help_too_small;
-244   mutex_unlock(&amp;g_log_viewer_mutex);
-245   return too_small;
-246 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>terminal_screen_logs_help_too_small()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_compose()</b>, and
-            <b>terminal_screen_logs_help_too_small()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>uint64_t</b> terminal_screen_logs_last_tail_sequence (void )
-          </h2>
-          <p class="Pp">
-            Sequence number at the live tail from the previous composition.
-          </p>
-          <p class="Pp">
-            Definition at line <b>151</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-151                                                        {
-152   if (!terminal_screen_logs_mutex_init())
-153     return 0;
-154   mutex_lock(&amp;g_log_viewer_mutex);
-155   uint64_t sequence = g_log_last_tail_sequence;
-156   mutex_unlock(&amp;g_log_viewer_mutex);
-157   return sequence;
-158 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>terminal_screen_logs_last_tail_sequence()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_compose()</b>, and
-            <b>terminal_screen_logs_last_tail_sequence()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="size_t_terminal_screen_logs_offset_(void_)">
-            <a
-              class="permalink"
-              href="#size_t_terminal_screen_logs_offset_(void_)"
-            >size_t terminal_screen_logs_offset (void )</a>
-          </h2>
-          <p class="Pp">
-            Number of rendered rows currently held above the live tail.
-          </p>
-          <p class="Pp">
-            Definition at line <b>114</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-114                                          {
-115   if (!terminal_screen_logs_mutex_init())
-116     return g_log_scroll_rows;
-117   mutex_lock(&amp;g_log_viewer_mutex);
-118   size_t offset = g_log_scroll_rows;
-119   mutex_unlock(&amp;g_log_viewer_mutex);
-120   return offset;
-121 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>terminal_screen_logs_offset()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_logs_offset()</b>, and
-            <b>ui_session_logs_render()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_terminal_screen_logs_reset_(void_)">
-            <a class="permalink" href="#void_terminal_screen_logs_reset_(void_)"
-            >void terminal_screen_logs_reset (void )</a>
-          </h2>
-          <p class="Pp">
-            Reset the retained log-viewer position when the viewer is closed.
-          </p>
-          <p class="Pp">
-            Definition at line <b>104</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-104                                       {
-105   if (!terminal_screen_logs_mutex_init()) {
-106     terminal_screen_logs_reset_locked();
-107     return;
-108   }
-109   mutex_lock(&amp;g_log_viewer_mutex);
-110   terminal_screen_logs_reset_locked();
-111   mutex_unlock(&amp;g_log_viewer_mutex);
-112 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>terminal_screen_logs_reset()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_log_destroy()</b>,
-            <b>terminal_screen_logs_reset()</b>, and
-            <b>ui_controller_hide_logs()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="size_t_terminal_screen_logs_retain_position_(">
-            <a
-              class="permalink"
-              href="#size_t_terminal_screen_logs_retain_position_("
-            >size_t terminal_screen_logs_retain_position (<b>uint64_t</b>
-              tail_sequence, size_t appended_rows, size_t maximum_offset)</a>
-          </h2>
-          <p class="Pp">
-            Retain the selected history row while new entries arrive, then clamp
-            it.
-          </p>
-          <p class="Pp">
-            Definition at line <b>133</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-133                                                                                                                  {
-134   if (!terminal_screen_logs_mutex_init())
-135     return 0;
-136   mutex_lock(&amp;g_log_viewer_mutex);
-137   if (g_log_scroll_rows &amp;&amp; g_log_last_tail_sequence &amp;&amp; tail_sequence &gt; g_log_last_tail_sequence) {
-138     if (SIZE_MAX - g_log_scroll_rows &lt; appended_rows)
-139       g_log_scroll_rows = SIZE_MAX;
-140     else
-141       g_log_scroll_rows += appended_rows;
-142   }
-143   g_log_last_tail_sequence = tail_sequence;
-144   if (g_log_scroll_rows &gt; maximum_offset)
-145     g_log_scroll_rows = maximum_offset;
-146   size_t offset = g_log_scroll_rows;
-147   mutex_unlock(&amp;g_log_viewer_mutex);
-148   return offset;
-149 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>terminal_screen_logs_retain_position()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_compose()</b>, and
-            <b>terminal_screen_logs_retain_position()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="void_terminal_screen_logs_set_offset_(size_t_rows)"
-          >
-            <a
-              class="permalink"
-              href="#void_terminal_screen_logs_set_offset_(size_t_rows)"
-            >void terminal_screen_logs_set_offset (size_t rows)</a>
-          </h2>
-          <p class="Pp">
-            Clamp the retained position after the available history changes.
-          </p>
-          <p class="Pp">
-            Definition at line <b>123</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-123                                                   {
-124   if (!terminal_screen_logs_mutex_init()) {
-125     g_log_scroll_rows = rows;
-126     return;
-127   }
-128   mutex_lock(&amp;g_log_viewer_mutex);
-129   g_log_scroll_rows = rows;
-130   mutex_unlock(&amp;g_log_viewer_mutex);
-131 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>terminal_screen_logs_set_offset()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_logs_set_offset()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_terminal_screen_render_(const_">
-            <a class="permalink" href="#void_terminal_screen_render_(const_"
-            >void terminal_screen_render (const
-              <b>terminal_screen_config_t</b> * config)</a>
-          </h2>
-          <p class="Pp">
-            Render a terminal screen with fixed header and scrolling logs.
-            Renders a screen following the pattern:
-          </p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>
-              Clear screen and move cursor to home (both stdout and stderr)
-            </dd>
-            <dt>2.</dt>
-            <dd>Call render_header() callback to draw fixed header</dd>
-            <dt>3.</dt>
-            <dd>
-              Calculate log area: rows - fixed_header_lines - 1 (prevent scroll)
-            </dd>
-            <dt>4.</dt>
-            <dd>Fetch recent logs from <b>session_log_buffer</b></dd>
-            <dt>5.</dt>
-            <dd>
-              Calculate which logs fit (working backwards, accounting for
-              wrapping)
-            </dd>
-            <dt>6.</dt>
-            <dd>
-              Display logs chronologically (oldest to newest, latest at bottom)
-            </dd>
-            <dt>7.</dt>
-            <dd>Fill remaining lines to prevent terminal scroll</dd>
-            <dt>8.</dt>
-            <dd>Flush stdout</dd>
-          </dl>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>config</i> Screen configuration (header callback, line count,
-            etc.)
-          </div>
-          <p class="Pp">
-            Copies the header data and submits it to the UI controller. The
-            controller owns size checks, terminal writes, and resize refreshes.
-          </p>
-          <p class="Pp">
-            Definition at line <b>353</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-353                                                                     {
-354   if (!config || !config-&gt;render_header || !config-&gt;user_data || !config-&gt;user_data_size)
-355     return;
-356   size_t bytes = sizeof(screen_snapshot_t) + config-&gt;user_data_size;
-357   screen_snapshot_t *snapshot = SAFE_MALLOC(bytes, screen_snapshot_t *);
-358   if (!snapshot)
-359     return;
-360   snapshot-&gt;config = *config;
-361   memcpy(snapshot-&gt;header, config-&gt;user_data, config-&gt;user_data_size);
-362   terminal_size_t minimum = {.cols = config-&gt;minimum_cols,
-363                              .rows = config-&gt;fixed_header_lines + (log_search_is_entering() ? 4 : 2)};
-364   (void)ui_controller_submit(config-&gt;screen, config-&gt;output_fd, minimum, render_screen_snapshot, snapshot, bytes);
-365   SAFE_FREE(snapshot);
-366 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>screen_snapshot_t::config</b>,
-            <b>terminal_screen_config_t::fixed_header_lines</b>,
-            <b>screen_snapshot_t::header</b>, <b>log_search_is_entering()</b>,
-            <b>terminal_screen_config_t::minimum_cols</b>,
-            <b>terminal_screen_config_t::output_fd</b>,
-            <b>terminal_screen_config_t::render_header</b>, <b>SAFE_FREE</b>,
-            <b>SAFE_MALLOC</b>, <b>terminal_screen_config_t::screen</b>,
-            <b>terminal_screen_render()</b>, <b>ui_controller_submit()</b>,
-            <b>terminal_screen_config_t::user_data</b>, and
-            <b>terminal_screen_config_t::user_data_size</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>terminal_screen_render()</b>,
-            <b>ui_status_display()</b>, and
-            <b>ui_status_display_interactive()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_terminal_screen_set_output_fd_(int_fd)">
-            <a
-              class="permalink"
-              href="#void_terminal_screen_set_output_fd_(int_fd)"
-            >void terminal_screen_set_output_fd (int fd)</a>
-          </h2>
-          <p class="Pp">
-            Set output file descriptor for terminal screens (splash/status).
-          </p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>fd</i> File descriptor (STDOUT_FILENO for TTY, STDERR_FILENO for
-            piped)
-          </div>
-          <p class="Pp">
-            Configures where splash and status screens write their output.
-            Should be called before
-            <b>terminal_screen_render()</b> to control output destination.
-          </p>
-          <p class="Pp">
-            Definition at line <b>338</b> of file <b>terminal_screen.c</b>.
-          </p>
-          <pre>
-338                                            {
-339   frame_buffer_set_screen_output_fd(fd);
-340 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>frame_buffer_set_screen_output_fd()</b>, and
-            <b>terminal_screen_set_output_fd()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>splash_intro_start()</b>,
-            <b>terminal_screen_set_output_fd()</b>, and
-            <b>ui_status_display()</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -929,7 +158,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

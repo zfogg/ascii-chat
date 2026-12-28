@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>known_hosts.h(3)</title>
   </head>
@@ -58,10 +30,7 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">
-          known_hosts.h - Known hosts management for MITM attack prevention.
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">known_hosts.h</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -76,13 +45,17 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>check_known_host</b> (const char
-            *server_ip, <b>uint16_t</b> port, const
-            <b>uint8_t</b> server_key[32])
+            *server_ip,
+            <b>uint16_t</b> port, const <b>uint8_t</b>
+            server_key[<b>ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
             Check if server key is in known_hosts. <b>asciichat_error_t</b>
-            <b>check_known_host_with_key</b> (const char *server_ip,
-            <b>uint16_t</b> port, const <b>uint8_t</b> server_key[32],
-            <b>uint8_t</b> expected_key[32], <b>bool</b> *has_expected_key)
+            <b>check_known_host_with_key</b> (const char *server_ip, <b
+            >uint16_t</b>
+            port, const <b>uint8_t</b> server_key[<b
+            >ED25519_PUBLIC_KEY_SIZE</b>],
+            <b>uint8_t</b> expected_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], bool
+            *has_expected_key)
             <br />
             <b>asciichat_error_t</b> <b>check_known_host_no_identity</b> (const
             char *server_ip, <b>uint16_t</b> port)
@@ -97,15 +70,16 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>add_known_host</b> (const char
-            *server_ip, <b>uint16_t</b> port, const
-            <b>uint8_t</b> server_key[32])
+            *server_ip,
+            <b>uint16_t</b> port, const <b>uint8_t</b>
+            server_key[<b>ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
-            Add server to known_hosts. <b>asciichat_error_t</b>
-            <b>remove_known_host</b> (const char *server_ip,
-            <b>uint16_t</b> port)
+            Add server to known_hosts. <b>asciichat_error_t</b> <b
+            >remove_known_host</b>
+            (const char *server_ip, <b>uint16_t</b> port)
             <br />
-            Remove server from known_hosts. const char *
-            <b>get_known_hosts_path</b>
+            Remove server from known_hosts. const char * <b
+            >get_known_hosts_path</b>
             (void)
             <br />
             Get the path to the known_hosts file.
@@ -116,19 +90,20 @@
           <p class="Pp">
             <br />
             <br />
-            <b>bool</b> <b>display_mitm_warning</b> (const char *server_ip,
-            <b>uint16_t</b> port, const <b>uint8_t</b> expected_key[32], const
-            <b>uint8_t</b> received_key[32])
+            bool <b>display_mitm_warning</b> (const char *server_ip, <b
+            >uint16_t</b> port, const <b>uint8_t</b> expected_key[<b
+            >ED25519_PUBLIC_KEY_SIZE</b>], const
+            <b>uint8_t</b> received_key[<b>ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
             Display MITM warning with key comparison and prompt user for
-            confirmation.
-            <b>bool</b> <b>prompt_unknown_host</b> (const char *server_ip,
-            <b>uint16_t</b> port, const <b>uint8_t</b> server_key[32])
+            confirmation. bool <b>prompt_unknown_host</b> (const char
+            *server_ip, <b>uint16_t</b>
+            port, const <b>uint8_t</b> server_key[<b
+            >ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
             Interactive prompt for unknown host - returns true if user wants to
-            add, false to abort.
-            <b>bool</b> <b>prompt_unknown_host_no_identity</b> (const char
-            *server_ip, <b>uint16_t</b> port)
+            add, false to abort. bool <b>prompt_unknown_host_no_identity</b>
+            (const char *server_ip, <b>uint16_t</b> port)
             <br />
             Interactive prompt for unknown host without identity key - returns
             true if user wants to continue, false to abort.
@@ -139,8 +114,9 @@
           <p class="Pp">
             <br />
             <br />
-            void <b>compute_key_fingerprint</b> (const <b>uint8_t</b> key[32],
-            char fingerprint[(32 *2+1)])
+            void <b>compute_key_fingerprint</b> (const <b>uint8_t</b>
+            key[<b>ED25519_PUBLIC_KEY_SIZE</b>], char fingerprint[<b
+            >HEX_STRING_SIZE_32</b>])
             <br />
             Compute SHA256 fingerprint of Ed25519 key for display.
             <br />
@@ -159,16 +135,6 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">Known hosts management for MITM attack prevention.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>known_hosts.h</b>.</p>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -177,7 +143,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

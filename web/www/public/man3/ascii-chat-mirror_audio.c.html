@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>mirror_audio.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">mirror_audio.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">mirror_audio.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">mirror_audio.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>audio_analysis_destroy</b> (void)
+            <br />
+            void <b>audio_analysis_print_report</b> (void)
+            <br />
+            void <b>audio_analysis_track_received_packet</b> (size_t)
+            <br />
+            void <b>audio_analysis_track_sent_packet</b> (size_t)
+            <br />
+            void <b>audio_analysis_track_sent_sample</b> (float)
+            <br />
+            void <b>audio_analysis_track_received_sample</b> (float)
+            <br />
+            size_t <b>audio_ring_buffer_available_read</b> (<b
+            >audio_ring_buffer_t</b> *)
+            <br />
+            void <b>audio_set_pipeline</b> (<b>audio_context_t</b> *, void *)
+            <br />
+            <b>asciichat_error_t</b> <b>audio_write_samples</b> (<b
+            >audio_context_t</b> *, const float *, int)
+            <br />
+            <b>asciichat_error_t</b> <b>audio_read_samples</b> (<b
+            >audio_context_t</b> *, float *, int)
+            <br />
+            <b>client_audio_pipeline_t</b> * <b>client_audio_pipeline_create</b>
+            (const
+            <b>client_audio_pipeline_config_t</b> *)
+            <br />
+            <b>client_audio_pipeline_config_t</b>
+            <b>client_audio_pipeline_default_config</b> (void)
+            <br />
+            void <b>client_audio_pipeline_destroy</b> (<b
+            >client_audio_pipeline_t</b> *)
+            <br />
+            int <b>client_audio_pipeline_capture</b> (<b
+            >client_audio_pipeline_t</b> *, const float *, int, <b>uint8_t</b>
+            *, int)
+            <br />
+            int <b>client_audio_pipeline_playback</b> (<b
+            >client_audio_pipeline_t</b> *, const <b>uint8_t</b> *, int, float
+            *, int)
+            <br />
+            bool <b>wav_dump_enabled</b> (void)
+            <br />
+            <b>wav_writer_t</b> * <b>wav_writer_open</b> (const char *, int,
+            int)
+            <br />
+            int <b>wav_writer_write</b> (<b>wav_writer_t</b> *, const float *,
+            int)
+            <br />
+            void <b>wav_writer_close</b> (<b>wav_writer_t</b> *)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,3293 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_transport(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_transport(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_transport(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_transport - HTTP Transport</p>
+        <p class="Pp">
+          <br />
+          - HTTP request, response, client, and server interfaces.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>client.c</b>
+            <br />
+            &#x1F310; HTTPS client with BearSSL for fetching public keys from
+            GitHub/GitLab with CA validation file <b>basic_auth.c</b>
+            <br />
+            file <b>http2.c</b>
+            <br />
+            file <b>http2.h</b>
+            <br />
+            file <b>http3.c</b>
+            <br />
+            file <b>http3.h</b>
+            <br />
+            file <b>server.c</b>
+            <br />
+            file <b>server_internal.h</b>
+            <br />
+            file <b>client.h</b>
+            <br />
+            file <b>basic_auth.h</b>
+            <br />
+            file <b>server.h</b>
+            <br />
+            Backend-neutral HTTP request/response contract.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>request_state_t</b>
+            <br />
+            struct <b>response_state_t</b>
+            <br />
+            struct <b>http2_connection</b>
+            <br />
+            struct <b>http2_request_view_t</b>
+            <br />
+            struct <b>http2_header</b>
+            <br />
+            struct <b>http_server_http3</b>
+            <br />
+            For acip http3 server, this is the live record that ties <b
+            >http</b><b>,
+            </b><b>control</b><b>, </b><b>request</b><b>, </b><b
+            >settings_length</b><b>
+              together. The owning code creates it, updates it while work is
+              active, and releases its handles and pointed-to storage before
+              freeing the record.
+            </b>
+            struct <b>http3_stream_state</b>
+            <br />
+            struct <b>http_write</b>
+            <br />
+            struct <b>http_server</b>
+            <br />
+            struct <b>http_request</b>
+            <br />
+            struct <b>http_response</b>
+            <br />
+            struct <b>http_server_client</b>
+            <br />
+            struct <b>http_basic_auth_config</b>
+            <br />
+            struct <b>http_basic_credentials</b>
+            <br />
+            struct <b>http_header_t</b>
+            <br />
+            struct <b>http_request_info</b>
+            <br />
+            struct <b>http_server_config_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>HTTPS_MAX_RESPONSE_SIZE</b> (1024 * 1024)
+            <br />
+            #define <b>HTTP2_MAX_TEXT</b> 8192u
+            <br />
+            #define <b>HTTP2_MAX_HEADERS</b> 64u
+            <br />
+            #define <b>HTTP2_MAX_CONCURRENT_STREAMS</b> 128u
+            <br />
+            #define <b>H3_MAX_HEADER_BYTES</b> 16384U
+            <br />
+            #define <b>H3_MAX_ORIGIN</b> 512U
+            <br />
+            #define <b>H3_MAX_PATH</b> 512U
+            <br />
+            #define <b>H3_SETTINGS_BUFFER</b> 96U
+            <br />
+            #define <b>H3_MAX_HEADERS</b> 64U
+            <br />
+            #define <b>H3_MAX_TEXT</b> 2048U
+            <br />
+            #define <b>H3_FIELD</b>(server, state, field)
+            <br />
+            #define <b>H3_PTR</b>(server, state, field)
+            <br />
+            #define <b>HTTP_READ_CAPACITY</b> (1024u * 1024u)
+            <br />
+            #define <b>HTTP_HEADER_MAX_BYTES</b> (64u * 1024u)
+            <br />
+            #define <b>HTTP_HEADER_CAPACITY</b> 64u
+            <br />
+            #define <b>HTTP_BASIC_AUTH_VALUE_CAPACITY</b> 1024
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>http2_connection</b> <b>http2_connection_t</b>
+            <br />
+            typedef struct <b>http2_header</b> <b>http2_header_t</b>
+            <br />
+            typedef <b>asciichat_error_t</b>(* <b>http2_request_fn</b>) (<b
+            >http2_connection_t</b> *connection, const <b
+            >http2_request_view_t</b>
+            *request, void *user_data)
+            <br />
+            typedef struct <b>http3_stream_state</b> <b>http3_stream_state_t</b>
+            <br />
+            typedef struct <b>http_server_http3</b> <b>http_server_http3_t</b>
+            <br />
+            typedef struct <b>http_server_client</b> <b>http_server_client_t</b>
+            <br />
+            typedef struct <b>http_write</b> <b>http_write_t</b>
+            <br />
+            typedef <b>asciichat_error_t</b>(* <b>http3_submit_response_fn</b>)
+            (void *context, unsigned status, const <b>http_header_t</b>
+            *headers, size_t header_count, const void *body, size_t body_length)
+            <br />
+            typedef struct <b>http_basic_auth_config</b> <b
+            >http_basic_auth_config_t</b>
+            <br />
+            typedef struct <b>http_basic_credentials</b> <b
+            >http_basic_credentials_t</b>
+            <br />
+            typedef struct <b>http_server</b> <b>http_server_t</b>
+            <br />
+            typedef struct <b>http_request</b> <b>http_request_t</b>
+            <br />
+            typedef struct <b>http_response</b> <b>http_response_t</b>
+            <br />
+            typedef struct <b>http_request_info</b> <b>http_request_info_t</b>
+            <br />
+            typedef void(* <b>http_request_fn</b>) (<b>http_request_t</b>
+            *request,
+            <b>http_response_t</b> *response, void *user_data)
+            <br />
+            typedef void(* <b>http_connection_fn</b>) (const char *peer_address,
+            bool connected, void *user_data)
+            <br />
+            typedef void(* <b>http_error_fn</b>) (<b>asciichat_error_t</b>
+            error, const char *message, void *user_data)
+            <br />
+            typedef void(* <b>http_wakeup_fn</b>) (void *user_data)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>http_protocol_t</b> { <b>HTTP_PROTOCOL_10</b> = 0,
+            <b>HTTP_PROTOCOL_11</b>, <b>HTTP_PROTOCOL_2</b>, <b
+            >HTTP_PROTOCOL_3</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            char * <b>https_get</b> (const char *hostname, const char *path)
+            <br />
+            Perform HTTPS GET request. void <b>http_basic_credentials_clear</b>
+            (<b>http_basic_credentials_t</b> *credentials)
+            <br />
+            <b>asciichat_error_t</b> <b>http_basic_auth_parse</b> (const char
+            *authorization, <b>http_basic_credentials_t</b> *out)
+            <br />
+            bool <b>http_basic_auth_matches</b> (const <b
+            >http_basic_credentials_t</b>
+            *provided, const char *username, const char *password)
+            <br />
+            bool <b>http_basic_auth_authorize</b> (const <b
+            >http_basic_auth_config_t</b>
+            *config, const char *authorization)
+            <br />
+            bool <b>http_server_authorize</b> (const <b
+            >http_basic_auth_config_t</b>
+            *config, const struct <b>http_request_info</b> *request, struct
+            <b>http_response</b> *response)
+            <br />
+            <b>asciichat_error_t</b> <b>http2_connection_create</b>
+            (<b>http2_connection_t</b> **out, <b>http2_request_fn</b>
+            on_request, void *user_data, size_t max_request_body_length, size_t
+            max_response_body_length)
+            <br />
+            void <b>http2_connection_destroy</b> (<b>http2_connection_t</b>
+            **connection)
+            <br />
+            <b>asciichat_error_t</b> <b>http2_connection_receive</b>
+            (<b>http2_connection_t</b> *connection, const void *data, size_t
+            length)
+            <br />
+            <b>asciichat_error_t</b> <b>http2_connection_next_output</b>
+            (<b>http2_connection_t</b> *connection, const <b>uint8_t</b> **data,
+            size_t *length)
+            <br />
+            <b>asciichat_error_t</b> <b>http2_connection_submit_response</b>
+            (<b>http2_connection_t</b> *connection, int32_t stream_id, unsigned
+            status, const <b>http_header_t</b> *headers, size_t header_count,
+            const void *body, size_t body_length)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_create</b> (const char
+            *origin, const char *path, int64_t control, int64_t encoder, int64_t
+            decoder,
+            <b>http_server_t</b> *<b>http_server</b>, const char *peer_address,
+            <b>http_server_http3_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_read</b>
+            (<b>http_server_http3_t</b> *server, int64_t stream_id, const <b
+            >uint8_t</b>
+            *data, size_t length, bool fin, <b>uint64_t</b> now_ns, size_t
+            *consumed)
+            <br />
+            bool <b>http3_output_size</b> (const nghttp3_vec *vectors, size_t
+            count, size_t *out_size)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_write</b>
+            (<b>http_server_http3_t</b> *server, int64_t *stream_id, bool *fin,
+            nghttp3_vec *vectors, size_t capacity, size_t *count)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_wrote</b>
+            (<b>http_server_http3_t</b> *server, int64_t stream_id, size_t
+            length)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_ack</b>
+            (<b>http_server_http3_t</b> *server, int64_t stream_id, <b
+            >uint64_t</b>
+            length)
+            <br />
+            bool <b>http_server_http3_accepted</b> (const <b
+            >http_server_http3_t</b>
+            *server, int64_t *<b>session_id</b>)
+            <br />
+            void <b>http_server_http3_destroy</b> (<b>http_server_http3_t</b>
+            **server)
+            <br />
+            size_t <b>http_server_max_response_body</b> (const <b
+            >http_server_t</b>
+            *server)
+            <br />
+            void <b>http_server_invalidate_http3_context</b> (<b
+            >http_server_t</b>
+            *server, void *context)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_set_status</b>
+            (<b>http_response_t</b> *r, unsigned s)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_retain</b> (<b
+            >http_response_t</b>
+            *r, <b>http_response_t</b> **retained)
+            <br />
+            void <b>http_response_release</b> (<b>http_response_t</b>
+            **response)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_set_header</b>
+            (<b>http_response_t</b> *r, const char *n, const char *v)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_write</b> (<b
+            >http_response_t</b>
+            *r, const void *d, size_t n)
+            <br />
+            void <b>http_response_clear_body</b> (<b>http_response_t</b> *r)
+            <br />
+            size_t <b>http_response_body_length</b> (const <b
+            >http_response_t</b> *r)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_finish</b> (<b
+            >http_response_t</b>
+            *r)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_dispatch_http3</b>
+            (<b>http_server_t</b> *server, const char *method, const char *path,
+            const
+            <b>http_header_t</b> *headers, size_t header_count, const void
+            *body, size_t body_length, const char *peer_address, <b
+            >http3_submit_response_fn</b>
+            submit, void *submit_context)
+            <br />
+            const <b>http_request_info_t</b> * <b>http_request_info</b> (const
+            <b>http_request_t</b> *r)
+            <br />
+            const void * <b>http_request_body</b> (const <b>http_request_t</b>
+            *r, size_t *n)
+            <br />
+            size_t <b>http_server_max_request_body</b> (const <b
+            >http_server_t</b>
+            *server)
+            <br />
+            bool <b>http_request_is_cancelled</b> (const <b>http_request_t</b>
+            *r)
+            <br />
+            bool <b>http_response_is_cancelled</b> (const <b>http_response_t</b>
+            *r)
+            <br />
+            <b>asciichat_error_t</b> <b>http_request_cancel</b> (<b
+            >http_request_t</b> *r)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_init</b> (<b
+            >http_server_t</b> **out, const <b>http_server_config_t</b> *cfg)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_wakeup</b> (<b
+            >http_server_t</b> *s)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_start</b> (<b
+            >http_server_t</b> *s)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_adopt_socket</b> (<b
+            >http_server_t</b>
+            *s, intptr_t socket_handle)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_run</b> (<b
+            >http_server_t</b> *s)
+            <br />
+            void <b>http_server_stop</b> (<b>http_server_t</b> *s)
+            <br />
+            void <b>http_server_destroy</b> (<b>http_server_t</b> **p)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_FIELD(_server,__state,__field)">
+            <a
+              class="permalink"
+              href="#_define_H3_FIELD(_server,__state,__field)"
+            >#define H3_FIELD( server, state, field)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ((state) ? (state)-&gt;field : (server)-&gt;field)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>77</b> of file <b>http3.c</b>.</p>
+          <pre>77 #define H3_FIELD(server, state, field)                                         \
+78   ((state) ? (state)-&gt;field : (server)-&gt;field)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_MAX_HEADER_BYTES___16384U">
+            <a class="permalink" href="#_define_H3_MAX_HEADER_BYTES___16384U"
+            >#define H3_MAX_HEADER_BYTES 16384U</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>18</b> of file <b>http3.c</b>.</p>
+          <p class="Pp">Referenced by <b>http_server_http3_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_MAX_HEADERS___64U">
+            <a class="permalink" href="#_define_H3_MAX_HEADERS___64U"
+            >#define H3_MAX_HEADERS 64U</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>22</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_MAX_ORIGIN___512U">
+            <a class="permalink" href="#_define_H3_MAX_ORIGIN___512U"
+            >#define H3_MAX_ORIGIN 512U</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>19</b> of file <b>http3.c</b>.</p>
+          <p class="Pp">Referenced by <b>http_server_http3_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_MAX_PATH___512U">
+            <a class="permalink" href="#_define_H3_MAX_PATH___512U"
+            >#define H3_MAX_PATH 512U</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>20</b> of file <b>http3.c</b>.</p>
+          <p class="Pp">Referenced by <b>http_server_http3_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_MAX_TEXT___2048U">
+            <a class="permalink" href="#_define_H3_MAX_TEXT___2048U"
+            >#define H3_MAX_TEXT 2048U</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>23</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_PTR(_server,__state,__field)">
+            <a class="permalink" href="#_define_H3_PTR(_server,__state,__field)"
+            >#define H3_PTR( server, state, field)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ((state) ? &amp;(state)-&gt;field : &amp;(server)-&gt;field)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>79</b> of file <b>http3.c</b>.</p>
+          <pre>79 #define H3_PTR(server, state, field)                                           \
+80   ((state) ? &amp;(state)-&gt;field : &amp;(server)-&gt;field)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_H3_SETTINGS_BUFFER___96U">
+            <a class="permalink" href="#_define_H3_SETTINGS_BUFFER___96U"
+            >#define H3_SETTINGS_BUFFER 96U</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>21</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTP2_MAX_CONCURRENT_STREAMS___128u">
+            <a
+              class="permalink"
+              href="#_define_HTTP2_MAX_CONCURRENT_STREAMS___128u"
+            >#define HTTP2_MAX_CONCURRENT_STREAMS 128u</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>19</b> of file <b>http2.c</b>.</p>
+          <p class="Pp">Referenced by <b>http2_connection_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTP2_MAX_HEADERS___64u">
+            <a class="permalink" href="#_define_HTTP2_MAX_HEADERS___64u"
+            >#define HTTP2_MAX_HEADERS 64u</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>18</b> of file <b>http2.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>http2_connection_submit_response()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTP2_MAX_TEXT___8192u">
+            <a class="permalink" href="#_define_HTTP2_MAX_TEXT___8192u"
+            >#define HTTP2_MAX_TEXT 8192u</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>17</b> of file <b>http2.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTP_BASIC_AUTH_VALUE_CAPACITY___1024">
+            <a
+              class="permalink"
+              href="#_define_HTTP_BASIC_AUTH_VALUE_CAPACITY___1024"
+            >#define HTTP_BASIC_AUTH_VALUE_CAPACITY 1024</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/basic_auth.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>23</b> of file <b>basic_auth.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_basic_auth_matches()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTP_HEADER_CAPACITY___64u">
+            <a class="permalink" href="#_define_HTTP_HEADER_CAPACITY___64u"
+            >#define HTTP_HEADER_CAPACITY 64u</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>31</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_response_set_header()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTP_HEADER_MAX_BYTES___(64u_*_1024u)">
+            <a
+              class="permalink"
+              href="#_define_HTTP_HEADER_MAX_BYTES___(64u_*_1024u)"
+            >#define HTTP_HEADER_MAX_BYTES (64u * 1024u)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>30</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTP_READ_CAPACITY___(1024u_*_1024u)">
+            <a
+              class="permalink"
+              href="#_define_HTTP_READ_CAPACITY___(1024u_*_1024u)"
+            >#define HTTP_READ_CAPACITY (1024u * 1024u)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>29</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HTTPS_MAX_RESPONSE_SIZE___(1024_*_1024)">
+            <a
+              class="permalink"
+              href="#_define_HTTPS_MAX_RESPONSE_SIZE___(1024_*_1024)"
+            >#define HTTPS_MAX_RESPONSE_SIZE (1024 * 1024)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/client/client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>184</b> of file
+            <b>lib/network/http/client/client.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>https_get()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http2_connection</b>
+            <b>http2_connection_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>18</b> of file <b>http2.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http2_header</b> <b>http2_header_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.h</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef <b>asciichat_error_t</b>(* http2_request_fn) (<b
+            >http2_connection_t</b> *connection, const <b
+            >http2_request_view_t</b>
+            *request, void *user_data)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>33</b> of file <b>http2.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http3_stream_state</b>
+            <b>http3_stream_state_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>25</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef <b>asciichat_error_t</b>(* http3_submit_response_fn) (void
+            *context, unsigned status, const <b>http_header_t</b> *headers,
+            size_t header_count, const void *body, size_t body_length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >lib/network/http/server/server_internal.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>server_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_basic_auth_config</b>
+            <b>http_basic_auth_config_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/basic_auth.h</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_basic_credentials</b>
+            <b>http_basic_credentials_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/basic_auth.h</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="typedef_void(*_http_connection_fn)_(const_char_*peer_address,_bool_connected,_void_*user_data)"
+          >
+            <a
+              class="permalink"
+              href="#typedef_void(*_http_connection_fn)_(const_char_*peer_address,_bool_connected,_void_*user_data)"
+            >typedef void(* http_connection_fn) (const char *peer_address, bool
+              connected, void *user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>59</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_void(*_http_error_fn)_(">
+            <a class="permalink" href="#typedef_void(*_http_error_fn)_("
+            >typedef void(* http_error_fn) (<b>asciichat_error_t</b> error,
+              const char *message, void *user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>61</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_void(*_http_request_fn)_(">
+            <a class="permalink" href="#typedef_void(*_http_request_fn)_("
+            >typedef void(* http_request_fn) (<b>http_request_t</b> *request,
+              <b>http_response_t</b> *response, void *user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>57</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_request_info</b>
+            <b>http_request_info_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_request</b> <b>http_request_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>29</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_response</b> <b>http_response_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>30</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_server_client</b>
+            <b>http_server_client_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>48</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_server_http3</b>
+            <b>http_server_http3_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>21</b> of file <b>http3.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_server</b> <b>http_server_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>28</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_void(*_http_wakeup_fn)_(void_*user_data)">
+            <a
+              class="permalink"
+              href="#typedef_void(*_http_wakeup_fn)_(void_*user_data)"
+            >typedef void(* http_wakeup_fn) (void *user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b>Invoked
+              on the HTTP event-loop thread after
+            </b><b>http_server_wakeup()</b><b>.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>64</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_write</b> <b>http_write_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="enum_">
+            <a class="permalink" href="#enum_">enum
+              <b>http_protocol_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/http/server/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="HTTP_PROTOCOL_10">
+              <a class="permalink" href="#HTTP_PROTOCOL_10"><b><i
+                  >HTTP_PROTOCOL_10
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_PROTOCOL_11">
+              <a class="permalink" href="#HTTP_PROTOCOL_11"><b><i
+                  >HTTP_PROTOCOL_11
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_PROTOCOL_2">
+              <a class="permalink" href="#HTTP_PROTOCOL_2"><b><i>HTTP_PROTOCOL_2
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_PROTOCOL_3">
+              <a class="permalink" href="#HTTP_PROTOCOL_3"><b><i>HTTP_PROTOCOL_3
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>32</b> of file
+            <b>include/ascii-chat/network/http/server/server.h</b>.
+          </p>
+          <pre>32              {
+33   HTTP_PROTOCOL_10 = 0,
+34   HTTP_PROTOCOL_11,
+35   HTTP_PROTOCOL_2,
+36   HTTP_PROTOCOL_3,
+37 } http_protocol_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http2_connection_create (<b
+            >http2_connection_t</b> ** out, <b>http2_request_fn</b> on_request,
+            void * user_data, size_t max_request_body_length, size_t
+            max_response_body_length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>213</b> of file <b>http2.c</b>.
+          </p>
+          <pre>217                                                                            {
+218   if (!out || !on_request || max_request_body_length == 0 ||
+219       max_response_body_length == 0)
+220     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing HTTP/2 request callback&quot;);
+221   http2_connection_t *connection =
+222       SAFE_CALLOC(1, sizeof(*connection), http2_connection_t *);
+223   nghttp2_session_callbacks *callbacks = NULL;
+224   nghttp2_option *options = NULL;
+225   if (nghttp2_session_callbacks_new(&amp;callbacks) != 0 ||
+226       nghttp2_option_new(&amp;options) != 0) {
+227     nghttp2_session_callbacks_del(callbacks);
+228     nghttp2_option_del(options);
+229     SAFE_FREE(connection);
+230     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+231                      &quot;Cannot initialize HTTP/2 callbacks&quot;);
+232   }
+233   nghttp2_session_callbacks_set_on_begin_headers_callback(callbacks,
+234                                                           on_begin_headers);
+235   nghttp2_session_callbacks_set_on_header_callback(callbacks, on_header);
+236   nghttp2_session_callbacks_set_on_data_chunk_recv_callback(callbacks, on_data);
+237   nghttp2_session_callbacks_set_on_frame_recv_callback(callbacks,
+238                                                        on_frame_recv);
+239   nghttp2_session_callbacks_set_on_stream_close_callback(callbacks,
+240                                                          on_stream_close);
+241   if (nghttp2_session_server_new2(&amp;connection-&gt;session, callbacks, connection,
+242                                   options) != 0) {
+243     nghttp2_session_callbacks_del(callbacks);
+244     nghttp2_option_del(options);
+245     SAFE_FREE(connection);
+246     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+247                      &quot;Cannot initialize HTTP/2 session&quot;);
+248   }
+249   nghttp2_session_callbacks_del(callbacks);
+250   nghttp2_option_del(options);
+251   nghttp2_settings_entry settings = {NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS,
+252                                      HTTP2_MAX_CONCURRENT_STREAMS};
+253   if (nghttp2_submit_settings(connection-&gt;session, NGHTTP2_FLAG_NONE, &amp;settings,
+254                               1) != 0) {
+255     nghttp2_session_del(connection-&gt;session);
+256     SAFE_FREE(connection);
+257     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+258                      &quot;Cannot configure HTTP/2 stream limit&quot;);
+259   }
+260   connection-&gt;on_request = on_request;
+261   connection-&gt;user_data = user_data;
+262   connection-&gt;max_body_length = max_request_body_length;
+263   connection-&gt;max_response_body_length = max_response_body_length;
+264   *out = connection;
+265   return ASCIICHAT_OK;
+266 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>HTTP2_MAX_CONCURRENT_STREAMS</b>,
+            <b>http2_connection::max_body_length</b>,
+            <b>http2_connection::max_response_body_length</b>,
+            <b>http2_connection::on_request</b>, <b>SAFE_CALLOC</b>, <b
+            >SAFE_FREE</b>,
+            <b>http2_connection::session</b>, <b>SET_ERRNO</b>, and
+            <b>http2_connection::user_data</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http2_connection_destroy_(">
+            <a class="permalink" href="#void_http2_connection_destroy_("
+            >void http2_connection_destroy (<b>http2_connection_t</b> **
+              connection)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>268</b> of file <b>http2.c</b>.
+          </p>
+          <pre>268                                                                {
+269   if (!connection || !*connection)
+270     return;
+271   nghttp2_session_del((*connection)-&gt;session);
+272   SAFE_FREE(*connection);
+273   *connection = NULL;
+274 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SAFE_FREE</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http2_connection_next_output (<b
+            >http2_connection_t</b> * connection, const <b>uint8_t</b> ** data,
+            size_t * length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>285</b> of file <b>http2.c</b>.
+          </p>
+          <pre>287                                                                {
+288   if (!connection || !data || !length)
+289     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/2 output request&quot;);
+290   ssize_t output_length =
+291       nghttp2_session_mem_send(connection-&gt;session, &amp;connection-&gt;output);
+292   if (output_length &lt; 0)
+293     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Cannot serialize HTTP/2 output&quot;);
+294   connection-&gt;output_length = (size_t)output_length;
+295   *data = connection-&gt;output;
+296   *length = connection-&gt;output_length;
+297   return ASCIICHAT_OK;
+298 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>http2_connection::output</b>,
+            <b>http2_connection::output_length</b>, <b
+            >http2_connection::session</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http2_connection_receive (<b
+            >http2_connection_t</b> * connection, const void * data, size_t
+            length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>276</b> of file <b>http2.c</b>.
+          </p>
+          <pre>277                                                                             {
+278   if (!connection || (!data &amp;&amp; length))
+279     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/2 input&quot;);
+280   if (nghttp2_session_mem_recv(connection-&gt;session, data, length) &lt; 0)
+281     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Invalid HTTP/2 frame sequence&quot;);
+282   return ASCIICHAT_OK;
+283 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>http2_connection::session</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http2_connection_submit_response (<b
+            >http2_connection_t</b> * connection, int32_t stream_id, unsigned
+            status, const <b>http_header_t</b> * headers, size_t header_count,
+            const void * body, size_t body_length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http2.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>300</b> of file <b>http2.c</b>.
+          </p>
+          <pre>303                         {
+304   if (!connection || status &lt; 100 || status &gt; 599 ||
+305       body_length &gt; connection-&gt;max_response_body_length ||
+306       (!body &amp;&amp; body_length))
+307     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/2 response&quot;);
+308   if (header_count &gt; HTTP2_MAX_HEADERS || (header_count &amp;&amp; !headers))
+309     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/2 response headers&quot;);
+310   char *status_text = SAFE_MALLOC(4, char *);
+311   if (!status_text)
+312     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate HTTP/2 response status&quot;);
+313   safe_snprintf(status_text, 4, &quot;%u&quot;, status);
+314   response_state_t *response =
+315       SAFE_CALLOC(1, sizeof(*response), response_state_t *);
+316   if (!response) {
+317     SAFE_FREE(status_text);
+318     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate HTTP/2 response state&quot;);
+319   }
+320   response-&gt;length = body_length;
+321   if (body_length) {
+322     response-&gt;data = SAFE_MALLOC(body_length, char *);
+323     if (!response-&gt;data) {
+324       SAFE_FREE(response);
+325       return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate HTTP/2 response body&quot;);
+326     }
+327     memcpy(response-&gt;data, body, body_length);
+328   }
+329   nghttp2_nv *fields =
+330       SAFE_CALLOC(header_count + 1, sizeof(*fields), nghttp2_nv *);
+331   if (!fields) {
+332     SAFE_FREE(status_text);
+333     SAFE_FREE(response-&gt;data);
+334     SAFE_FREE(response);
+335     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate HTTP/2 response headers&quot;);
+336   }
+337   fields[0] = (nghttp2_nv){(uint8_t *)&quot;:status&quot;, (uint8_t *)status_text, 7,
+338                            strlen(status_text), NGHTTP2_NV_FLAG_NONE};
+339   for (size_t i = 0; i &lt; header_count; ++i) {
+340     if (!headers[i].name || !headers[i].value) {
+341       SAFE_FREE(fields);
+342       SAFE_FREE(status_text);
+343       SAFE_FREE(response-&gt;data);
+344       SAFE_FREE(response);
+345       return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/2 response header&quot;);
+346     }
+347     fields[i + 1] =
+348         (nghttp2_nv){(uint8_t *)headers[i].name, (uint8_t *)headers[i].value,
+349                      strlen(headers[i].name), strlen(headers[i].value),
+350                      NGHTTP2_NV_FLAG_NONE};
+351   }
+352   nghttp2_data_provider provider = {.source = {.ptr = response},
+353                                     .read_callback = read_response};
+354   int result =
+355       nghttp2_submit_response(connection-&gt;session, stream_id, fields,
+356                               header_count + 1, body_length ? &amp;provider : NULL);
+357   SAFE_FREE(fields);
+358   SAFE_FREE(status_text);
+359   if (!body_length)
+360     SAFE_FREE(response);
+361   if (result != 0) {
+362     if (body_length) {
+363       SAFE_FREE(response-&gt;data);
+364       SAFE_FREE(response);
+365     }
+366     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Cannot submit HTTP/2 response&quot;);
+367   }
+368   return ASCIICHAT_OK;
+369 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>response_state_t::data</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>HTTP2_MAX_HEADERS</b>,
+            <b>response_state_t::length</b>,
+            <b>http2_connection::max_response_body_length</b>, <b
+            >SAFE_CALLOC</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b
+            >http2_connection::session</b>,
+            <b>SET_ERRNO</b>, and <b>http_header_t::value</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_response_finish()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_http3_output_size_(const_nghttp3_vec_*_vectors,_size_t_count,_size_t_*_out_size)"
+          >
+            <a
+              class="permalink"
+              href="#bool_http3_output_size_(const_nghttp3_vec_*_vectors,_size_t_count,_size_t_*_out_size)"
+            >bool http3_output_size (const nghttp3_vec * vectors, size_t count,
+              size_t * out_size)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>560</b> of file <b>http3.c</b>.
+          </p>
+          <pre>561                                          {
+562   size_t total = 0;
+563   for (size_t i = 0; i &lt; count; ++i) {
+564     if (ckd_add(&amp;total, total, vectors[i].len))
+565       return false;
+566   }
+567   *out_size = total;
+568   return true;
+569 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>http_server_http3_write()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_basic_auth_authorize_(const_">
+            <a class="permalink" href="#bool_http_basic_auth_authorize_(const_"
+            >bool http_basic_auth_authorize (const <b
+              >http_basic_auth_config_t</b> * config, const char *
+              authorization)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/basic_auth.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>132</b> of file <b>basic_auth.c</b>.
+          </p>
+          <pre>133                                                           {
+134   if (!config) {
+135     (void)SET_ERRNO(ERROR_INVALID_PARAM,
+136                     &quot;Missing Basic authentication configuration&quot;);
+137     return false;
+138   }
+139   if (!config-&gt;enabled)
+140     return true;
+141   if (!config-&gt;username || !config-&gt;password || !config-&gt;username[0] ||
+142       !config-&gt;password[0]) {
+143     (void)SET_ERRNO(ERROR_INVALID_PARAM,
+144                     &quot;Basic authentication requires non-empty credentials&quot;);
+145     return false;
+146   }
+147   http_basic_credentials_t credentials;
+148   bool authorized =
+149       authorization &amp;&amp;
+150       http_basic_auth_parse(authorization, &amp;credentials) == ASCIICHAT_OK &amp;&amp;
+151       http_basic_auth_matches(&amp;credentials, config-&gt;username, config-&gt;password);
+152   http_basic_credentials_clear(&amp;credentials);
+153   return authorized;
+154 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>http_basic_auth_config::enabled</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>http_basic_auth_matches()</b>, <b>http_basic_auth_parse()</b>,
+            <b>http_basic_credentials_clear()</b>,
+            <b>http_basic_auth_config::password</b>, <b>SET_ERRNO</b>, and
+            <b>http_basic_auth_config::username</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_authorize()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_basic_auth_matches_(const_">
+            <a class="permalink" href="#bool_http_basic_auth_matches_(const_"
+            >bool http_basic_auth_matches (const <b>http_basic_credentials_t</b>
+              * provided, const char * username, const char * password)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/basic_auth.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>85</b> of file <b>basic_auth.c</b>.
+          </p>
+          <pre>86                                                                          {
+87   if (!provided || !username || !password) {
+88     (void)SET_ERRNO(ERROR_INVALID_PARAM,
+89                     &quot;Basic credential comparison arguments are required&quot;);
+90     return false;
+91   }
+92
+93   uint8_t expected_username[HTTP_BASIC_AUTH_VALUE_CAPACITY] = {0};
+94   uint8_t expected_password[HTTP_BASIC_AUTH_VALUE_CAPACITY] = {0};
+95   bool expected_username_terminated = false,
+96        expected_password_terminated = false;
+97   for (size_t i = 0; i &lt; HTTP_BASIC_AUTH_VALUE_CAPACITY; ++i) {
+98     if (!expected_username_terminated) {
+99       expected_username[i] = (uint8_t)username[i];
+100       if (!username[i])
+101         expected_username_terminated = true;
+102     }
+103     if (!expected_password_terminated) {
+104       expected_password[i] = (uint8_t)password[i];
+105       if (!password[i])
+106         expected_password_terminated = true;
+107     }
+108   }
+109   bool provided_username_terminated = false,
+110        provided_password_terminated = false;
+111   for (size_t i = 0; i &lt; HTTP_BASIC_AUTH_VALUE_CAPACITY; ++i) {
+112     if (!provided_username_terminated &amp;&amp; !provided-&gt;username[i])
+113       provided_username_terminated = true;
+114     if (!provided_password_terminated &amp;&amp; !provided-&gt;password[i])
+115       provided_password_terminated = true;
+116   }
+117   int username_comparison = sodium_memcmp(provided-&gt;username, expected_username,
+118                                           HTTP_BASIC_AUTH_VALUE_CAPACITY);
+119   int password_comparison = sodium_memcmp(provided-&gt;password, expected_password,
+120                                           HTTP_BASIC_AUTH_VALUE_CAPACITY);
+121   bool username_match = expected_username_terminated &amp;&amp;
+122                         provided_username_terminated &amp;&amp;
+123                         username_comparison == 0;
+124   bool password_match = expected_password_terminated &amp;&amp;
+125                         provided_password_terminated &amp;&amp;
+126                         password_comparison == 0;
+127   sodium_memzero(expected_username, sizeof(expected_username));
+128   sodium_memzero(expected_password, sizeof(expected_password));
+129   return username_match &amp;&amp; password_match;
+130 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>,
+            <b>HTTP_BASIC_AUTH_VALUE_CAPACITY</b>,
+            <b>http_basic_credentials::password</b>, <b>SET_ERRNO</b>, and
+            <b>http_basic_credentials::username</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_basic_auth_authorize()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_basic_auth_parse (const char *
+            authorization, <b>http_basic_credentials_t</b> * out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/basic_auth.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>24</b> of file <b>basic_auth.c</b>.
+          </p>
+          <pre>25                                                                        {
+26   if (!authorization || !out)
+27     return SET_ERRNO(ERROR_INVALID_PARAM,
+28                      &quot;Basic authorization arguments are required&quot;);
+29
+30   memset(out, 0, sizeof(*out));
+31   while (*authorization == ' ' || *authorization == '\t')
+32     ++authorization;
+33
+34   static const char scheme[] = &quot;Basic&quot;;
+35   if (platform_strncasecmp(authorization, scheme, sizeof(scheme) - 1) != 0 ||
+36       (authorization[sizeof(scheme) - 1] != ' ' &amp;&amp;
+37        authorization[sizeof(scheme) - 1] != '\t'))
+38     return SET_ERRNO(ERROR_INVALID_PARAM,
+39                      &quot;Authorization is not Basic authentication&quot;);
+40
+41   const char *encoded = authorization + sizeof(scheme) - 1;
+42   while (*encoded == ' ' || *encoded == '\t')
+43     ++encoded;
+44   size_t encoded_length = strlen(encoded);
+45   if (!encoded_length || encoded_length &gt; sizeof(*out) * 4 ||
+46       encoded_length % 4 != 0)
+47     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid Basic authorization value&quot;);
+48
+49   uint8_t decoded[sizeof(*out) + 1];
+50   size_t decoded_length = 0;
+51   if (sodium_base642bin(decoded, sizeof(decoded) - 1, encoded, encoded_length,
+52                         NULL, &amp;decoded_length, NULL,
+53                         sodium_base64_VARIANT_ORIGINAL) != 0 ||
+54       decoded_length == 0) {
+55     sodium_memzero(decoded, sizeof(decoded));
+56     return SET_ERRNO(ERROR_INVALID_PARAM,
+57                      &quot;Invalid Basic authorization encoding&quot;);
+58   }
+59   for (size_t i = 0; i &lt; decoded_length; ++i) {
+60     if (decoded[i] == '\0') {
+61       sodium_memzero(decoded, sizeof(decoded));
+62       return SET_ERRNO(ERROR_INVALID_PARAM,
+63                        &quot;Basic authorization contains an embedded NUL&quot;);
+64     }
+65   }
+66
+67   char *separator = memchr(decoded, ':', decoded_length);
+68   if (!separator || separator == (char *)decoded ||
+69       (size_t)(separator - (char *)decoded) &gt;= sizeof(out-&gt;username) ||
+70       decoded_length - (size_t)(separator - (char *)decoded) - 1 == 0 ||
+71       decoded_length - (size_t)(separator - (char *)decoded) - 1 &gt;=
+72           sizeof(out-&gt;password)) {
+73     sodium_memzero(decoded, sizeof(decoded));
+74     return SET_ERRNO(ERROR_INVALID_PARAM,
+75                      &quot;Basic authorization must contain username and password&quot;);
+76   }
+77   size_t username_length = (size_t)(separator - (char *)decoded);
+78   size_t password_length = decoded_length - username_length - 1;
+79   memcpy(out-&gt;username, decoded, username_length);
+80   memcpy(out-&gt;password, separator + 1, password_length);
+81   sodium_memzero(decoded, sizeof(decoded));
+82   return ASCIICHAT_OK;
+83 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>http_basic_credentials::password</b>, <b
+            >platform_strncasecmp()</b>,
+            <b>SET_ERRNO</b>, and <b>http_basic_credentials::username</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_basic_auth_authorize()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_basic_credentials_clear_(">
+            <a class="permalink" href="#void_http_basic_credentials_clear_("
+            >void http_basic_credentials_clear (<b>http_basic_credentials_t</b>
+              * credentials)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/basic_auth.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>basic_auth.c</b>.
+          </p>
+          <pre>19                                                                          {
+20   if (credentials)
+21     sodium_memzero(credentials, sizeof(*credentials));
+22 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>http_basic_auth_authorize()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_void_*_http_request_body_(const_">
+            <a class="permalink" href="#const_void_*_http_request_body_(const_"
+            >const void * http_request_body (const <b>http_request_t</b> * r,
+              size_t * n)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>967</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>967                                                                   {
+968   if (n)
+969     *n = r ? r-&gt;body_length : 0;
+970   return r &amp;&amp; r-&gt;body_length ? r-&gt;storage + r-&gt;body_offset : NULL;
+971 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_request::body_length</b>,
+            <b>http_request::body_offset</b>, and <b>http_request::storage</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_request_cancel (<b>http_request_t</b>
+            * r)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>982</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>982                                                          {
+983   if (!r)
+984     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing HTTP request&quot;);
+985   if (!r-&gt;cancelled)
+986     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_CANCELLED, 1);
+987   r-&gt;cancelled = true;
+988   return ASCIICHAT_OK;
+989 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_request::cancelled</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>SET_ERRNO</b>, <b
+            >stats_counter_add()</b>,
+            <b>STATS_COUNTER_HTTP_CANCELLED</b>, and <b
+            >stats_runtime_scope()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_">
+            <a class="permalink" href="#const_"
+            >const
+              <b>http_request_info_t</b> * http_request_info (const <b
+              >http_request_t</b> * r)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>964</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>964                                                                       {
+965   return r ? &amp;r-&gt;info : NULL;
+966 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>http_request::info</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_request_is_cancelled_(const_">
+            <a class="permalink" href="#bool_http_request_is_cancelled_(const_"
+            >bool http_request_is_cancelled (const <b>http_request_t</b> *
+              r)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>976</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>976                                                         {
+977   return !r || r-&gt;cancelled;
+978 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>http_request::cancelled</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_response_body_length_(const_">
+            <a
+              class="permalink"
+              href="#size_t_http_response_body_length_(const_"
+            >size_t http_response_body_length (const <b>http_response_t</b> *
+              response)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b>Return
+              the number of bytes buffered for the response body.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>811</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>811                                                            {
+812   return r ? r-&gt;body_length : 0;
+813 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>http_response::body_length</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_response_clear_body_(">
+            <a class="permalink" href="#void_http_response_clear_body_("
+            >void http_response_clear_body (<b>http_response_t</b> *
+              response)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b>Discard a
+              buffered response body before sending a final status.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>803</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>803                                                   {
+804   if (r &amp;&amp; !r-&gt;finished) {
+805     SAFE_FREE(r-&gt;body);
+806     r-&gt;body = NULL;
+807     r-&gt;body_length = 0;
+808     r-&gt;body_capacity = 0;
+809   }
+810 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_response::body</b>,
+            <b>http_response::body_capacity</b>, <b
+            >http_response::body_length</b>,
+            <b>http_response::finished</b>, and <b>SAFE_FREE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_response_finish (<b
+            >http_response_t</b> * r)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>814</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>814                                                            {
+815   if (!r || r-&gt;finished)
+816     return SET_ERRNO(ERROR_INVALID_STATE, &quot;HTTP response already finished&quot;);
+817   r-&gt;finished = true;
+818   if (r-&gt;status &gt;= 400)
+819     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_ERRORS, 1);
+820   if (r-&gt;cancelled) {
+821     if (r-&gt;inflight_accounted &amp;&amp; !r-&gt;deferred) {
+822       http_request_release(r-&gt;server);
+823       r-&gt;inflight_accounted = false;
+824     }
+825     return SET_ERRNO(ERROR_INVALID_STATE, &quot;HTTP response was cancelled&quot;);
+826   }
+827   asciichat_error_t result;
+828   if (r-&gt;http3_submit)
+829     result = r-&gt;http3_submit(r-&gt;http3_context, r-&gt;status, r-&gt;headers,
+830                              r-&gt;header_count, r-&gt;body, r-&gt;body_length);
+831   else if (r-&gt;client &amp;&amp; r-&gt;client-&gt;http2_mode) {
+832     result = http2_connection_submit_response(
+833         r-&gt;client-&gt;http2, r-&gt;http2_stream_id, r-&gt;status, r-&gt;headers,
+834         r-&gt;header_count, r-&gt;body, r-&gt;body_length);
+835     if (result == ASCIICHAT_OK)
+836       result = http2_flush(r-&gt;client);
+837   } else {
+838     size_t cap = 256 + r-&gt;body_length;
+839     for (size_t i = 0; i &lt; r-&gt;header_count; i++)
+840       cap += strlen(r-&gt;headers[i].name) + strlen(r-&gt;headers[i].value) + 4;
+841     char *out = SAFE_MALLOC(cap, char *);
+842     if (!out) {
+843       if (r-&gt;inflight_accounted &amp;&amp; !r-&gt;deferred) {
+844         http_request_release(r-&gt;server);
+845         r-&gt;inflight_accounted = false;
+846       }
+847       return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate HTTP response&quot;);
+848     }
+849     const char *version =
+850         r-&gt;protocol == HTTP_PROTOCOL_10 ? &quot;HTTP/1.0&quot; : &quot;HTTP/1.1&quot;;
+851     int n = safe_snprintf(
+852         out, cap, &quot;%s %u %s\r\nContent-Length: %zu\r\nConnection: close\r\n&quot;,
+853         version, r-&gt;status, reason(r-&gt;status), r-&gt;body_length);
+854     for (size_t i = 0; i &lt; r-&gt;header_count; i++)
+855       n += safe_snprintf(out + n, cap - (size_t)n, &quot;%s: %s\r\n&quot;,
+856                          r-&gt;headers[i].name, r-&gt;headers[i].value);
+857     n += safe_snprintf(out + n, cap - (size_t)n, &quot;\r\n&quot;);
+858     if (r-&gt;body_length)
+859       memcpy(out + n, r-&gt;body, r-&gt;body_length);
+860     result =
+861         client_write_plain(r-&gt;client, out, (size_t)n + r-&gt;body_length, true);
+862     SAFE_FREE(out);
+863   }
+864   if (r-&gt;inflight_accounted &amp;&amp; !r-&gt;deferred) {
+865     http_request_release(r-&gt;server);
+866     r-&gt;inflight_accounted = false;
+867   }
+868   return result;
+869 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_response::body</b>,
+            <b>http_response::body_length</b>, <b>http_response::cancelled</b>,
+            <b>http_response::client</b>, <b>http_response::deferred</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>,
+            <b>http_response::finished</b>, <b>http_response::header_count</b>,
+            <b>http_response::headers</b>, <b>http_server_client::http2</b>,
+            <b>http2_connection_submit_response()</b>,
+            <b>http_server_client::http2_mode</b>,
+            <b>http_response::http2_stream_id</b>, <b
+            >http_response::http3_context</b>,
+            <b>http_response::http3_submit</b>, <b>HTTP_PROTOCOL_10</b>,
+            <b>http_response::inflight_accounted</b>, <b
+            >http_header_t::name</b>,
+            <b>http_response::protocol</b>, <b>SAFE_FREE</b>, <b
+            >SAFE_MALLOC</b>,
+            <b>http_response::server</b>, <b>SET_ERRNO</b>, <b
+            >stats_counter_add()</b>,
+            <b>STATS_COUNTER_HTTP_ERRORS</b>, <b>stats_runtime_scope()</b>,
+            <b>http_response::status</b>, and <b>http_header_t::value</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_authorize()</b>, and
+            <b>http_server_dispatch_http3()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_response_is_cancelled_(const_">
+            <a class="permalink" href="#bool_http_response_is_cancelled_(const_"
+            >bool http_response_is_cancelled (const <b>http_response_t</b> *
+              r)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>979</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>979                                                           {
+980   return !r || r-&gt;cancelled;
+981 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>http_response::cancelled</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_response_release_(">
+            <a class="permalink" href="#void_http_response_release_("
+            >void http_response_release (<b>http_response_t</b> ** response)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b>Release a
+              response retained with
+            </b><b>http_response_retain()</b><b>.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>736</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>736                                                        {
+737   if (!response || !*response)
+738     return;
+739   if ((*response)-&gt;retained) {
+740     http_server_t *server = (*response)-&gt;server;
+741     if ((*response)-&gt;inflight_accounted) {
+742       http_request_release(server);
+743       (*response)-&gt;inflight_accounted = false;
+744     }
+745     if (server) {
+746       mutex_lock(&amp;server-&gt;response_mutex);
+747       http_response_t **cursor = &amp;server-&gt;retained_responses;
+748       while (*cursor &amp;&amp; *cursor != *response)
+749         cursor = &amp;(*cursor)-&gt;next_retained;
+750       if (*cursor == *response)
+751         *cursor = (*response)-&gt;next_retained;
+752       mutex_unlock(&amp;server-&gt;response_mutex);
+753     }
+754     SAFE_FREE((*response)-&gt;body);
+755     SAFE_FREE(*response);
+756   }
+757   *response = NULL;
+758 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_response::next_retained</b>,
+            <b>http_server::response_mutex</b>, <b
+            >http_server::retained_responses</b>, and <b>SAFE_FREE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_response_retain (<b
+            >http_response_t</b> * response, <b>http_response_t</b> ** retained)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b>Retain a
+              response for completion after the request callback returns.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>696</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>697                                                                    {
+698   if (!r || !retained || !r-&gt;server || r-&gt;finished || r-&gt;retained)
+699     return SET_ERRNO(ERROR_INVALID_STATE, &quot;HTTP response cannot be retained&quot;);
+700   http_response_t *copy = SAFE_CALLOC(1, sizeof(*copy), http_response_t *);
+701   if (!copy)
+702     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot retain HTTP response&quot;);
+703   copy-&gt;stream = r-&gt;stream;
+704   copy-&gt;client = r-&gt;client;
+705   copy-&gt;http2_stream_id = r-&gt;http2_stream_id;
+706   copy-&gt;protocol = r-&gt;protocol;
+707   copy-&gt;max_body_length = r-&gt;max_body_length;
+708   copy-&gt;http3_submit = r-&gt;http3_submit;
+709   copy-&gt;http3_context = r-&gt;http3_context;
+710   copy-&gt;server = r-&gt;server;
+711   copy-&gt;inflight_accounted = r-&gt;inflight_accounted;
+712   copy-&gt;status = r-&gt;status;
+713   copy-&gt;header_count = r-&gt;header_count;
+714   memcpy(copy-&gt;headers, r-&gt;headers, r-&gt;header_count * sizeof(r-&gt;headers[0]));
+715   if (r-&gt;body_length) {
+716     copy-&gt;body = SAFE_MALLOC(r-&gt;body_length, char *);
+717     if (!copy-&gt;body) {
+718       SAFE_FREE(copy);
+719       return SET_ERRNO(ERROR_MEMORY, &quot;Cannot retain HTTP response body&quot;);
+720     }
+721     memcpy(copy-&gt;body, r-&gt;body, r-&gt;body_length);
+722     copy-&gt;body_length = r-&gt;body_length;
+723     copy-&gt;body_capacity = r-&gt;body_length;
+724   }
+725   copy-&gt;retained = true;
+726   mutex_lock(&amp;r-&gt;server-&gt;response_mutex);
+727   copy-&gt;next_retained = r-&gt;server-&gt;retained_responses;
+728   r-&gt;server-&gt;retained_responses = copy;
+729   mutex_unlock(&amp;r-&gt;server-&gt;response_mutex);
+730   r-&gt;deferred = true;
+731   r-&gt;retained = true;
+732   r-&gt;inflight_accounted = false;
+733   *retained = copy;
+734   return ASCIICHAT_OK;
+735 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_response::body</b>,
+            <b>http_response::body_capacity</b>, <b
+            >http_response::body_length</b>,
+            <b>http_response::client</b>, <b>http_response::deferred</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>,
+            <b>http_response::finished</b>, <b>http_response::header_count</b>,
+            <b>http_response::headers</b>, <b
+            >http_response::http2_stream_id</b>,
+            <b>http_response::http3_context</b>, <b
+            >http_response::http3_submit</b>,
+            <b>http_response::inflight_accounted</b>,
+            <b>http_response::max_body_length</b>, <b
+            >http_response::next_retained</b>,
+            <b>http_response::protocol</b>, <b>http_server::response_mutex</b>,
+            <b>http_response::retained</b>, <b
+            >http_server::retained_responses</b>,
+            <b>SAFE_CALLOC</b>, <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>,
+            <b>http_response::server</b>, <b>SET_ERRNO</b>,
+            <b>http_response::status</b>, and <b>http_response::stream</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_response_set_header (<b
+            >http_response_t</b> * r, const char * n, const char * v)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>759</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>760                                                           {
+761   if (!r || !n || !v)
+762     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP response header&quot;);
+763   for (size_t i = 0; i &lt; r-&gt;header_count; ++i) {
+764     if (platform_strcasecmp(r-&gt;headers[i].name, n) == 0) {
+765       r-&gt;headers[i] = (http_header_t){n, v};
+766       return ASCIICHAT_OK;
+767     }
+768   }
+769   if (r-&gt;header_count &gt;= HTTP_HEADER_CAPACITY)
+770     return SET_ERRNO(ERROR_INVALID_PARAM,
+771                      &quot;HTTP response header limit exceeded&quot;);
+772   r-&gt;headers[r-&gt;header_count++] = (http_header_t){n, v};
+773   return ASCIICHAT_OK;
+774 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>http_response::header_count</b>, <b>http_response::headers</b>,
+            <b>HTTP_HEADER_CAPACITY</b>, <b>http_header_t::name</b>,
+            <b>platform_strcasecmp()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_authorize()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_response_set_status (<b
+            >http_response_t</b> * r, unsigned s)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>690</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>690                                                                            {
+691   if (!r || s &lt; 100 || s &gt; 599)
+692     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP status&quot;);
+693   r-&gt;status = s;
+694   return ASCIICHAT_OK;
+695 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>SET_ERRNO</b>, and <b>http_response::status</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_authorize()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_response_write (<b>http_response_t</b>
+            * r, const void * d, size_t n)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>775</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>776                                                 {
+777   if (!r || (!d &amp;&amp; n) || r-&gt;finished)
+778     return SET_ERRNO(ERROR_INVALID_STATE, &quot;HTTP response is not writable&quot;);
+779   if (n &gt; r-&gt;max_body_length || r-&gt;body_length &gt; r-&gt;max_body_length - n ||
+780       r-&gt;body_length &gt;= SIZE_MAX - n)
+781     return SET_ERRNO(ERROR_NETWORK_SIZE,
+782                      &quot;HTTP response body exceeds configured limit&quot;);
+783   if (!n)
+784     return ASCIICHAT_OK;
+785   size_t required = r-&gt;body_length + n + 1;
+786   if (required &gt; r-&gt;body_capacity) {
+787     size_t capacity = r-&gt;body_capacity ? r-&gt;body_capacity : required;
+788     size_t maximum =
+789         r-&gt;max_body_length &lt; SIZE_MAX ? r-&gt;max_body_length + 1 : SIZE_MAX;
+790     while (capacity &lt; required)
+791       capacity = capacity &gt; maximum / 2 ? maximum : capacity * 2;
+792     char *p = SAFE_REALLOC(r-&gt;body, capacity, char *);
+793     if (!p)
+794       return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate HTTP response body&quot;);
+795     r-&gt;body = p;
+796     r-&gt;body_capacity = capacity;
+797   }
+798   memcpy(r-&gt;body + r-&gt;body_length, d, n);
+799   r-&gt;body_length += n;
+800   r-&gt;body[r-&gt;body_length] = 0;
+801   return ASCIICHAT_OK;
+802 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_response::body</b>,
+            <b>http_response::body_capacity</b>, <b
+            >http_response::body_length</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>, <b
+            >ERROR_NETWORK_SIZE</b>,
+            <b>http_response::finished</b>, <b
+            >http_response::max_body_length</b>,
+            <b>SAFE_REALLOC</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_adopt_socket (<b
+            >http_server_t</b> * server, intptr_t socket_handle)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b>Adopt an
+              already-listening native socket before starting the server.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1490</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>1491                                                                    {
+1492   if (!s || s-&gt;running || s-&gt;adopted_socket || socket_handle &lt; 0)
+1493     return SET_ERRNO(ERROR_INVALID_STATE,
+1494                      &quot;HTTP listener cannot adopt this socket&quot;);
+1495   if (uv_tcp_open(&amp;s-&gt;listener, (uv_os_sock_t)socket_handle) != 0)
+1496     return SET_ERRNO(ERROR_NETWORK, &quot;Cannot adopt HTTP listener socket&quot;);
+1497   s-&gt;adopted_socket = true;
+1498   return ASCIICHAT_OK;
+1499 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_server::adopted_socket</b>,
+            <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >ERROR_NETWORK</b>,
+            <b>http_server::listener</b>, <b>http_server::running</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_authorize_(const_">
+            <a class="permalink" href="#bool_http_server_authorize_(const_"
+            >bool http_server_authorize (const <b>http_basic_auth_config_t</b> *
+              config, const struct <b>http_request_info</b> * request, struct <b
+              >http_response</b> * response)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/basic_auth.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>156</b> of file <b>basic_auth.c</b>.
+          </p>
+          <pre>158                                                            {
+159   if (!config || !request || !response) {
+160     (void)SET_ERRNO(ERROR_INVALID_PARAM,
+161                     &quot;Basic authorization request arguments are required&quot;);
+162     return false;
+163   }
+164   if (!config-&gt;enabled)
+165     return true;
+166   const char *authorization = NULL;
+167   for (size_t i = 0; i &lt; request-&gt;header_count; ++i) {
+168     if (!platform_strcasecmp(request-&gt;headers[i].name, &quot;authorization&quot;)) {
+169       authorization = request-&gt;headers[i].value;
+170       break;
+171     }
+172   }
+173   if (http_basic_auth_authorize(config, authorization))
+174     return true;
+175   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REJECTED, 1);
+176   if (http_response_set_status(response, 401) != ASCIICHAT_OK)
+177     return false;
+178   const char *realm =
+179       config-&gt;realm &amp;&amp; config-&gt;realm[0] ? config-&gt;realm : &quot;ascii-chat&quot;;
+180   char challenge[256];
+181   if (safe_snprintf(challenge, sizeof(challenge), &quot;Basic realm=\&quot;%s\&quot;&quot;, realm) &lt;
+182           0 ||
+183       http_response_set_header(response, &quot;WWW-Authenticate&quot;, challenge) !=
+184           ASCIICHAT_OK)
+185     return false;
+186   (void)http_response_finish(response);
+187   return false;
+188 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>http_basic_auth_config::enabled</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>http_request_info::header_count</b>, <b
+            >http_request_info::headers</b>,
+            <b>http_basic_auth_authorize()</b>, <b>http_response_finish()</b>,
+            <b>http_response_set_header()</b>, <b
+            >http_response_set_status()</b>,
+            <b>http_header_t::name</b>, <b>platform_strcasecmp()</b>,
+            <b>http_basic_auth_config::realm</b>, <b>SET_ERRNO</b>,
+            <b>stats_counter_add()</b>, <b>STATS_COUNTER_HTTP_REJECTED</b>,
+            <b>stats_runtime_scope()</b>, and <b>http_header_t::value</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_dispatch_http3()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_server_destroy_(">
+            <a class="permalink" href="#void_http_server_destroy_("
+            >void http_server_destroy (<b>http_server_t</b> ** p)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1534</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>1534                                             {
+1535   if (!p || !*p)
+1536     return;
+1537   http_server_t *s = *p;
+1538   http_server_stop(s);
+1539   // The async handles keep the event loop alive from initialization onward.
+1540   // A server destroyed before start has no loop thread to close them.
+1541   if (!s-&gt;foreground_running &amp;&amp; !uv_is_closing((uv_handle_t *)&amp;s-&gt;stop_async))
+1542     stop_async_cb(&amp;s-&gt;stop_async);
+1543   while (uv_run(&amp;s-&gt;loop, UV_RUN_NOWAIT) != 0)
+1544     ;
+1545   uv_loop_close(&amp;s-&gt;loop);
+1546   http_server_detach_http3(s);
+1547   rate_limiter_destroy(s-&gt;rate_limiter);
+1548   mutex_destroy(&amp;s-&gt;response_mutex);
+1549   SSL_CTX_free(s-&gt;tls_context);
+1550   SAFE_FREE(s);
+1551   *p = NULL;
+1552 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_server::foreground_running</b>,
+            <b>http_server_stop()</b>, <b>http_server::loop</b>,
+            <b>http_server::rate_limiter</b>, <b>rate_limiter_destroy()</b>,
+            <b>http_server::response_mutex</b>, <b>SAFE_FREE</b>,
+            <b>http_server::stop_async</b>, and <b>http_server::tls_context</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>api_server_main()</b>, and
+            <b>mcp_http_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_dispatch_http3 (<b
+            >http_server_t</b> * server, const char * method, const char * path,
+            const
+            <b>http_header_t</b> * headers, size_t header_count, const void *
+            body, size_t body_length, const char * peer_address, <b
+            >http3_submit_response_fn</b>
+            submit, void * submit_context)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>871</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>875                                                            {
+876   if (!server || !method || !path || (header_count &amp;&amp; !headers) ||
+877       (!body &amp;&amp; body_length) || !submit ||
+878       body_length &gt; server-&gt;config.max_request_body_bytes)
+879     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/3 request&quot;);
+880   char path_copy[2048];
+881   if (strlen(path) &gt;= sizeof(path_copy))
+882     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;HTTP/3 request path is too long&quot;);
+883   platform_strncpy(path_copy, sizeof(path_copy), path, sizeof(path_copy) - 1);
+884   char *query = strchr(path_copy, '?');
+885   if (query)
+886     *query++ = 0;
+887   http_request_t request = {0};
+888   request.info = (http_request_info_t){.method = method,
+889                                        .path = path_copy,
+890                                        .query = query,
+891                                        .protocol = HTTP_PROTOCOL_3,
+892                                        .headers = headers,
+893                                        .header_count = header_count,
+894                                        .peer_address = peer_address,
+895                                        .user_data = server-&gt;config.user_data};
+896   request.storage = (char *)body;
+897   request.body_length = body_length;
+898   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_RECEIVED,
+899                     body_length);
+900   const char *peer = peer_address ? peer_address : &quot;unknown&quot;;
+901   bool allowed = false;
+902   if (rate_limiter_check(server-&gt;rate_limiter, peer, RATE_EVENT_HTTP_REQUEST,
+903                          &amp;server-&gt;request_rate_limit,
+904                          &amp;allowed) != ASCIICHAT_OK ||
+905       !allowed) {
+906     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REJECTED, 1);
+907     http_response_t limited = {.server = server,
+908                                .protocol = HTTP_PROTOCOL_3,
+909                                .status = 429,
+910                                .max_body_length =
+911                                    http_max_response_body(server),
+912                                .http3_submit = submit,
+913                                .http3_context = submit_context};
+914     return http_response_finish(&amp;limited);
+915   }
+916   rate_limiter_record(server-&gt;rate_limiter, peer, RATE_EVENT_HTTP_REQUEST);
+917   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_REQUESTS, 1);
+918   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 1);
+919   uint64_t request_start = time_get_ns();
+920   if (!http_request_admit(server)) {
+921     http_response_t limited = {.server = server,
+922                                .protocol = HTTP_PROTOCOL_3,
+923                                .status = 429,
+924                                .max_body_length =
+925                                    http_max_response_body(server),
+926                                .http3_submit = submit,
+927                                .http3_context = submit_context};
+928     return http_response_finish(&amp;limited);
+929   }
+930   http_response_t response = {.server = server,
+931                               .protocol = HTTP_PROTOCOL_3,
+932                               .status = 200,
+933                               .max_body_length = http_max_response_body(server),
+934                               .inflight_accounted = true,
+935                               .http3_submit = submit,
+936                               .http3_context = submit_context};
+937   ASCII_OTEL_SCOPE(HTTP);
+938   ASCII_OTEL_ATTR_STRING(&quot;http.method&quot;, method);
+939   ASCII_OTEL_ATTR_STRING(&quot;http.route&quot;, request.info.path);
+940   ASCII_OTEL_ATTR_STRING(&quot;http.protocol&quot;, &quot;3&quot;);
+941   ASCII_OTEL_ATTR_STRING(&quot;http.backend&quot;, &quot;quic-ngtcp2-nghttp3&quot;);
+942   if (http_server_authorize(&amp;server-&gt;config.basic_auth, &amp;request.info,
+943                             &amp;response))
+944     server-&gt;config.on_request(&amp;request, &amp;response, server-&gt;config.user_data);
+945   if (!response.finished &amp;&amp; !response.deferred) {
+946     asciichat_error_t result = http_response_finish(&amp;response);
+947     ASCII_OTEL_ATTR_INT(&quot;http.status&quot;, response.status);
+948     ASCII_OTEL_ATTR_INT(&quot;http.response_bytes&quot;, (int64_t)response.body_length);
+949     stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
+950                           time_get_ns() - request_start);
+951     stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
+952     if (result == ASCIICHAT_OK &amp;&amp; response.protocol == HTTP_PROTOCOL_3)
+953       stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HTTP_BYTES_SENT,
+954                         response.body_length);
+955     SAFE_FREE(response.body);
+956     return result;
+957   }
+958   stats_duration_record(stats_runtime_scope(), STATS_DURATION_HTTP_REQUEST,
+959                         time_get_ns() - request_start);
+960   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_HTTP_STREAMS_ACTIVE, 0);
+961   SAFE_FREE(response.body);
+962   return ASCIICHAT_OK;
+963 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_ATTR_INT</b>,
+            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>, <b
+            >ASCIICHAT_OK</b>,
+            <b>http_server_config_t::basic_auth</b>, <b>http_response::body</b>,
+            <b>http_request::body_length</b>, <b>http_response::body_length</b>,
+            <b>http_server::config</b>, <b>http_response::deferred</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_SIZE</b>,
+            <b>http_response::finished</b>, <b>HTTP_PROTOCOL_3</b>,
+            <b>http_response_finish()</b>, <b>http_server_authorize()</b>,
+            <b>http_request::info</b>,
+            <b>http_server_config_t::max_request_body_bytes</b>,
+            <b>http_server_config_t::on_request</b>, <b
+            >http_request_info::path</b>,
+            <b>platform_strncpy()</b>, <b>http_response::protocol</b>,
+            <b>RATE_EVENT_HTTP_REQUEST</b>, <b>http_server::rate_limiter</b>,
+            <b>rate_limiter_check()</b>, <b>rate_limiter_record()</b>,
+            <b>http_server::request_rate_limit</b>, <b>SAFE_FREE</b>, <b
+            >SET_ERRNO</b>,
+            <b>stats_counter_add()</b>, <b
+            >STATS_COUNTER_HTTP_BYTES_RECEIVED</b>,
+            <b>STATS_COUNTER_HTTP_BYTES_SENT</b>, <b
+            >STATS_COUNTER_HTTP_REJECTED</b>,
+            <b>STATS_COUNTER_HTTP_REQUESTS</b>, <b
+            >STATS_DURATION_HTTP_REQUEST</b>,
+            <b>stats_duration_record()</b>, <b
+            >STATS_GAUGE_HTTP_STREAMS_ACTIVE</b>,
+            <b>stats_gauge_set()</b>, <b>stats_runtime_scope()</b>,
+            <b>http_response::status</b>, <b>http_request::storage</b>, and
+            <b>http_server_config_t::user_data</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server_http3_accepted_(const_">
+            <a class="permalink" href="#bool_http_server_http3_accepted_(const_"
+            >bool http_server_http3_accepted (const <b>http_server_http3_t</b> *
+              server, int64_t * session_id)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>664</b> of file <b>http3.c</b>.
+          </p>
+          <pre>665                                                      {
+666   if (!server || !server-&gt;accepted)
+667     return false;
+668   if (session_id)
+669     *session_id = server-&gt;request;
+670   return true;
+671 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_server_http3::accepted</b>,
+            <b>http_server_http3::request</b>, and <b>session_id</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_datagram_payload()</b>, and
+            <b>quic_connection_webtransport_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_http3_ack (<b
+            >http_server_http3_t</b> * server, int64_t stream_id, <b
+            >uint64_t</b>
+            length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>646</b> of file <b>http3.c</b>.
+          </p>
+          <pre>647                                                                             {
+648   if (!server)
+649     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/3 server&quot;);
+650   if (stream_id == server-&gt;control) {
+651     if (length &gt; server-&gt;settings_written - server-&gt;settings_acked)
+652       return SET_ERRNO(ERROR_INVALID_PARAM,
+653                        &quot;Invalid HTTP/3 settings acknowledgement&quot;);
+654     server-&gt;settings_acked += (size_t)length;
+655     return ASCIICHAT_OK;
+656   }
+657   int result = nghttp3_conn_add_ack_offset(server-&gt;http, stream_id, length);
+658   return result ? SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+659                             &quot;Cannot acknowledge HTTP/3 output: %s&quot;,
+660                             nghttp3_strerror(result))
+661                 : ASCIICHAT_OK;
+662 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_server_http3::control</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>http_server_http3::http</b>, <b>SET_ERRNO</b>,
+            <b>http_server_http3::settings_acked</b>, and
+            <b>http_server_http3::settings_written</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_http3_create (const char *
+            origin, const char * path, int64_t control, int64_t encoder, int64_t
+            decoder,
+            <b>http_server_t</b> * http_server, const char * peer_address,
+            <b>http_server_http3_t</b> ** out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>477</b> of file <b>http3.c</b>.
+          </p>
+          <pre>482                                                                       {
+483   if (!out)
+484     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing HTTP/3 server output&quot;);
+485   *out = NULL;
+486   if ((!http_server &amp;&amp; (!origin || !path)) ||
+487       (origin &amp;&amp; strnlen(origin, sizeof(((http_server_http3_t *)0)-&gt;origin)) &gt;=
+488                      H3_MAX_ORIGIN) ||
+489       (path &amp;&amp; strnlen(path, sizeof(((http_server_http3_t *)0)-&gt;path)) &gt;=
+490                    H3_MAX_PATH) ||
+491       (!http_server &amp;&amp; (strncmp(origin, &quot;https://&quot;, sizeof(&quot;https://&quot;) - 1) ||
+492                         path[0] != '/')) ||
+493       control &lt; 0 || encoder &lt; 0 || decoder &lt; 0 || control == encoder ||
+494       control == decoder || encoder == decoder ||
+495       ((uint64_t)control &amp; 3ULL) != 3ULL ||
+496       ((uint64_t)encoder &amp; 3ULL) != 3ULL || ((uint64_t)decoder &amp; 3ULL) != 3ULL)
+497     return SET_ERRNO(ERROR_INVALID_PARAM,
+498                      &quot;Invalid HTTP/3 WebTransport configuration&quot;);
+499   http_server_http3_t *server =
+500       SAFE_CALLOC(1, sizeof(*server), http_server_http3_t *);
+501   if (!server)
+502     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate HTTP/3 server&quot;);
+503   if (origin)
+504     memcpy(server-&gt;origin, origin, strlen(origin) + (size_t)1);
+505   if (path)
+506     memcpy(server-&gt;path, path, strlen(path) + (size_t)1);
+507   server-&gt;control = control;
+508   server-&gt;http_server = http_server;
+509   safe_snprintf(server-&gt;peer_address, sizeof(server-&gt;peer_address), &quot;%s&quot;,
+510                 peer_address ? peer_address : &quot;unknown&quot;);
+511   server-&gt;request = -1;
+512   make_settings(server);
+513   nghttp3_callbacks callbacks = {.stream_close = close_stream,
+514                                  .begin_headers = begin_headers,
+515                                  .recv_header = receive_header,
+516                                  .end_headers = end_headers,
+517                                  .recv_data = receive_data,
+518                                  .end_stream = end_stream,
+519                                  .recv_settings2 = receive_settings};
+520   nghttp3_settings settings;
+521   nghttp3_settings_default(&amp;settings);
+522   settings.enable_connect_protocol = 1;
+523   settings.h3_datagram = 1;
+524   settings.qpack_max_dtable_capacity = 0;
+525   settings.qpack_encoder_max_dtable_capacity = 0;
+526   settings.qpack_blocked_streams = 0;
+527   settings.max_field_section_size = H3_MAX_HEADER_BYTES;
+528   int result = nghttp3_conn_server_new(&amp;server-&gt;http, &amp;callbacks, &amp;settings,
+529                                        NULL, server);
+530   if (!result)
+531     result = nghttp3_conn_bind_control_stream(server-&gt;http, control);
+532   if (!result)
+533     result = nghttp3_conn_bind_qpack_streams(server-&gt;http, encoder, decoder);
+534   if (result) {
+535     http_server_http3_destroy(&amp;server);
+536     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Cannot initialize HTTP/3: %s&quot;,
+537                      nghttp3_strerror(result));
+538   }
+539   nghttp3_conn_set_max_client_streams_bidi(server-&gt;http, 128);
+540   *out = server;
+541   return ASCIICHAT_OK;
+542 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_server_http3::control</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>H3_MAX_HEADER_BYTES</b>,
+            <b>H3_MAX_ORIGIN</b>, <b>H3_MAX_PATH</b>, <b
+            >http_server_http3::http</b>,
+            <b>http_server_http3::http_server</b>, <b
+            >http_server_http3_destroy()</b>,
+            <b>http_server_http3::origin</b>, <b>http_server_http3::path</b>,
+            <b>http_server_http3::peer_address</b>, <b
+            >http_server_http3::request</b>,
+            <b>SAFE_CALLOC</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_server_http3_destroy_(">
+            <a class="permalink" href="#void_http_server_http3_destroy_("
+            >void http_server_http3_destroy (<b>http_server_http3_t</b> **
+              server)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>673</b> of file <b>http3.c</b>.
+          </p>
+          <pre>673                                                              {
+674   if (!server || !*server)
+675     return;
+676   http_server_invalidate_http3_context((*server)-&gt;http_server, *server);
+677   nghttp3_conn_del((*server)-&gt;http);
+678   while ((*server)-&gt;streams) {
+679     http3_stream_state_t *state = (*server)-&gt;streams;
+680     (*server)-&gt;streams = state-&gt;next;
+681     SAFE_FREE(state-&gt;request_body);
+682     SAFE_FREE(state-&gt;response_body);
+683     SAFE_FREE(state);
+684   }
+685   SAFE_FREE((*server)-&gt;request_body);
+686   SAFE_FREE((*server)-&gt;response_body);
+687   SAFE_FREE(*server);
+688 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_server_invalidate_http3_context()</b>,
+            <b>http3_stream_state::next</b>, <b
+            >http3_stream_state::request_body</b>,
+            <b>http3_stream_state::response_body</b>, and <b>SAFE_FREE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_http3_create()</b>, and
+            <b>quic_connection_destroy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_http3_read (<b
+            >http_server_http3_t</b> * server, int64_t stream_id, const <b
+            >uint8_t</b>
+            * data, size_t length, bool fin, <b>uint64_t</b> now_ns, size_t *
+            consumed)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>544</b> of file <b>http3.c</b>.
+          </p>
+          <pre>547                                                                             {
+548   if (!server || !consumed || (!data &amp;&amp; length))
+549     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/3 input&quot;);
+550   *consumed = 0;
+551   nghttp3_ssize result = nghttp3_conn_read_stream2(server-&gt;http, stream_id,
+552                                                    data, length, fin, now_ns);
+553   if (result &lt; 0)
+554     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;HTTP/3 receive failed: %s&quot;,
+555                      nghttp3_strerror((int)result));
+556   *consumed = (size_t)result;
+557   return ASCIICHAT_OK;
+558 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>http_server_http3::http</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_http3_write (<b
+            >http_server_http3_t</b> * server, int64_t * stream_id, bool * fin,
+            nghttp3_vec * vectors, size_t capacity, size_t * count)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>571</b> of file <b>http3.c</b>.
+          </p>
+          <pre>574                                                          {
+575   if (!server || !stream_id || !fin || !vectors || !capacity || !count)
+576     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/3 output&quot;);
+577   if (server-&gt;pending)
+578     return SET_ERRNO(ERROR_INVALID_STATE,
+579                      &quot;HTTP/3 output has not been submitted&quot;);
+580   *stream_id = -1;
+581   *fin = false;
+582   *count = 0;
+583   if (server-&gt;settings_written &lt; server-&gt;settings_length) {
+584     *stream_id = server-&gt;control;
+585     vectors[0].base = server-&gt;settings + server-&gt;settings_written;
+586     vectors[0].len = server-&gt;settings_length - server-&gt;settings_written;
+587     *count = 1;
+588     server-&gt;pending = true;
+589     server-&gt;pending_stream = *stream_id;
+590     server-&gt;pending_bytes = vectors[0].len;
+591     return ASCIICHAT_OK;
+592   }
+593   for (;;) {
+594     int64_t next_stream = -1;
+595     int is_fin = 0;
+596     nghttp3_ssize result = nghttp3_conn_writev_stream(
+597         server-&gt;http, &amp;next_stream, &amp;is_fin, vectors, capacity);
+598     if (result &lt; 0)
+599       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;HTTP/3 output failed: %s&quot;,
+600                        nghttp3_strerror((int)result));
+601     if ((size_t)result &gt; capacity)
+602       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Invalid HTTP/3 vector count&quot;);
+603
+604     size_t output_bytes;
+605     if (!http3_output_size(vectors, (size_t)result, &amp;output_bytes))
+606       return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;HTTP/3 output size overflow&quot;);
+607
+608     if (next_stream != server-&gt;control) {
+609       *stream_id = next_stream;
+610       *fin = is_fin != 0;
+611       *count = (size_t)result;
+612       if (next_stream &gt;= 0) {
+613         server-&gt;pending_stream = next_stream;
+614         server-&gt;pending_bytes = output_bytes;
+615         server-&gt;pending = true;
+616       }
+617       return ASCIICHAT_OK;
+618     }
+619     if (is_fin || !output_bytes ||
+620         nghttp3_conn_add_write_offset(server-&gt;http, next_stream,
+621                                       output_bytes) ||
+622         nghttp3_conn_add_ack_offset(server-&gt;http, next_stream, output_bytes))
+623       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+624                        &quot;Cannot replace HTTP/3 control settings&quot;);
+625   }
+626 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_server_http3::control</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>ERROR_NETWORK_SIZE</b>,
+            <b>http_server_http3::http</b>, <b>http3_output_size()</b>,
+            <b>http_server_http3::pending</b>, <b
+            >http_server_http3::pending_bytes</b>,
+            <b>http_server_http3::pending_stream</b>, <b>SET_ERRNO</b>,
+            <b>http_server_http3::settings</b>,
+            <b>http_server_http3::settings_length</b>, and
+            <b>http_server_http3::settings_written</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_http3_wrote (<b
+            >http_server_http3_t</b> * server, int64_t stream_id, size_t length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/http3.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>628</b> of file <b>http3.c</b>.
+          </p>
+          <pre>629                                                                             {
+630   if (!server || !server-&gt;pending || stream_id != server-&gt;pending_stream ||
+631       length &gt; server-&gt;pending_bytes)
+632     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP/3 submitted output&quot;);
+633   if (stream_id == server-&gt;control) {
+634     server-&gt;settings_written += length;
+635     server-&gt;pending = false;
+636     return ASCIICHAT_OK;
+637   }
+638   int result = nghttp3_conn_add_write_offset(server-&gt;http, stream_id, length);
+639   if (result)
+640     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Cannot advance HTTP/3 output: %s&quot;,
+641                      nghttp3_strerror(result));
+642   server-&gt;pending = false;
+643   return ASCIICHAT_OK;
+644 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_server_http3::control</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>http_server_http3::http</b>, <b>http_server_http3::pending</b>,
+            <b>http_server_http3::pending_bytes</b>,
+            <b>http_server_http3::pending_stream</b>, <b>SET_ERRNO</b>, and
+            <b>http_server_http3::settings_written</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_init (<b>http_server_t</b>
+            ** out, const <b>http_server_config_t</b> * cfg)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1354</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>1355                                                                     {
+1356   if (!out || !cfg || !cfg-&gt;on_request ||
+1357       (!cfg-&gt;enable_http1 &amp;&amp; !cfg-&gt;enable_http2 &amp;&amp; !cfg-&gt;enable_http3))
+1358     return SET_ERRNO(
+1359         ERROR_INVALID_PARAM,
+1360         &quot;At least one HTTP protocol and a request handler are required&quot;);
+1361   if (cfg-&gt;max_connections == 0 || cfg-&gt;max_request_body_bytes == 0)
+1362     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;HTTP limits must be non-zero&quot;);
+1363   if (cfg-&gt;basic_auth.enabled &amp;&amp;
+1364       (!cfg-&gt;basic_auth.username || !cfg-&gt;basic_auth.password ||
+1365        !cfg-&gt;basic_auth.username[0] || !cfg-&gt;basic_auth.password[0]))
+1366     return SET_ERRNO(ERROR_INVALID_PARAM,
+1367                      &quot;Basic authentication requires non-empty credentials&quot;);
+1368   if ((cfg-&gt;enable_http3 &amp;&amp; !cfg-&gt;http3_endpoint) ||
+1369       ((cfg-&gt;tls_cert_path == NULL) != (cfg-&gt;tls_key_path == NULL)))
+1370     return SET_ERRNO(ERROR_INVALID_PARAM,
+1371                      &quot;HTTP/3 requires a pre-opened endpoint and TLS requires &quot;
+1372                      &quot;certificate and key&quot;);
+1373   http_server_t *s = SAFE_CALLOC(1, sizeof(*s), http_server_t *);
+1374   if (mutex_init(&amp;s-&gt;response_mutex, &quot;http_responses&quot;) != 0) {
+1375     SAFE_FREE(s);
+1376     return SET_ERRNO(ERROR_NETWORK,
+1377                      &quot;Cannot initialize HTTP response synchronization&quot;);
+1378   }
+1379   s-&gt;rate_limiter = rate_limiter_create_memory();
+1380   if (!s-&gt;rate_limiter) {
+1381     mutex_destroy(&amp;s-&gt;response_mutex);
+1382     SAFE_FREE(s);
+1383     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot initialize HTTP rate limiter&quot;);
+1384   }
+1385   s-&gt;config = *cfg;
+1386   if (cfg-&gt;tls_cert_path) {
+1387     s-&gt;tls_context = SSL_CTX_new(TLS_server_method());
+1388     if (!s-&gt;tls_context) {
+1389       rate_limiter_destroy(s-&gt;rate_limiter);
+1390       mutex_destroy(&amp;s-&gt;response_mutex);
+1391       SAFE_FREE(s);
+1392       return SET_ERRNO(ERROR_NETWORK, &quot;Cannot initialize TLS context&quot;);
+1393     }
+1394     SSL_CTX_set_app_data(s-&gt;tls_context, s);
+1395     SSL_CTX_set_alpn_select_cb(s-&gt;tls_context, http_select_alpn, s);
+1396     asciichat_error_t tls_result =
+1397         tls_load_server_credentials(s-&gt;tls_context, cfg-&gt;tls_cert_path,
+1398                                     cfg-&gt;tls_key_path, cfg-&gt;tls_key_password);
+1399     if (tls_result != ASCIICHAT_OK) {
+1400       SSL_CTX_free(s-&gt;tls_context);
+1401       s-&gt;tls_context = NULL;
+1402       rate_limiter_destroy(s-&gt;rate_limiter);
+1403       mutex_destroy(&amp;s-&gt;response_mutex);
+1404       SAFE_FREE(s);
+1405       return tls_result;
+1406     }
+1407   }
+1408   s-&gt;request_rate_limit.max_events =
+1409       cfg-&gt;max_requests_per_peer
+1410           ? (uint32_t)(cfg-&gt;max_requests_per_peer &gt; UINT32_MAX
+1411                            ? UINT32_MAX
+1412                            : cfg-&gt;max_requests_per_peer)
+1413           : DEFAULT_RATE_LIMITS[RATE_EVENT_HTTP_REQUEST].max_events;
+1414   s-&gt;request_rate_limit.window_secs =
+1415       cfg-&gt;request_rate_window_seconds
+1416           ? cfg-&gt;request_rate_window_seconds
+1417           : DEFAULT_RATE_LIMITS[RATE_EVENT_HTTP_REQUEST].window_secs;
+1418   if (uv_loop_init(&amp;s-&gt;loop) != 0) {
+1419     rate_limiter_destroy(s-&gt;rate_limiter);
+1420     mutex_destroy(&amp;s-&gt;response_mutex);
+1421     SSL_CTX_free(s-&gt;tls_context);
+1422     SAFE_FREE(s);
+1423     return SET_ERRNO(ERROR_NETWORK, &quot;Cannot initialize HTTP event loop&quot;);
+1424   }
+1425   if (uv_tcp_init(&amp;s-&gt;loop, &amp;s-&gt;listener) != 0) {
+1426     uv_loop_close(&amp;s-&gt;loop);
+1427     rate_limiter_destroy(s-&gt;rate_limiter);
+1428     mutex_destroy(&amp;s-&gt;response_mutex);
+1429     SSL_CTX_free(s-&gt;tls_context);
+1430     SAFE_FREE(s);
+1431     return SET_ERRNO(ERROR_NETWORK, &quot;Cannot initialize HTTP listener&quot;);
+1432   }
+1433   s-&gt;listener_initialized = true;
+1434   s-&gt;listener.data = s;
+1435   if (uv_tcp_init(&amp;s-&gt;loop, &amp;s-&gt;listener6) != 0) {
+1436     uv_close((uv_handle_t *)&amp;s-&gt;listener, NULL);
+1437     return SET_ERRNO(ERROR_NETWORK, &quot;Cannot initialize IPv6 HTTP listener&quot;);
+1438   }
+1439   s-&gt;listener6_initialized = true;
+1440   s-&gt;listener6.data = s;
+1441   if (uv_async_init(&amp;s-&gt;loop, &amp;s-&gt;stop_async, stop_async_cb) != 0) {
+1442     uv_close((uv_handle_t *)&amp;s-&gt;listener, NULL);
+1443     uv_run(&amp;s-&gt;loop, UV_RUN_DEFAULT);
+1444     uv_loop_close(&amp;s-&gt;loop);
+1445     rate_limiter_destroy(s-&gt;rate_limiter);
+1446     mutex_destroy(&amp;s-&gt;response_mutex);
+1447     SSL_CTX_free(s-&gt;tls_context);
+1448     SAFE_FREE(s);
+1449     return SET_ERRNO(ERROR_NETWORK, &quot;Cannot initialize HTTP stop handle&quot;);
+1450   }
+1451   s-&gt;stop_async_initialized = true;
+1452   s-&gt;stop_async.data = s;
+1453   if (uv_async_init(&amp;s-&gt;loop, &amp;s-&gt;wake_async, wake_async_cb) != 0) {
+1454     uv_close((uv_handle_t *)&amp;s-&gt;stop_async, NULL);
+1455     uv_close((uv_handle_t *)&amp;s-&gt;listener, NULL);
+1456     uv_run(&amp;s-&gt;loop, UV_RUN_DEFAULT);
+1457     uv_loop_close(&amp;s-&gt;loop);
+1458     mutex_destroy(&amp;s-&gt;response_mutex);
+1459     rate_limiter_destroy(s-&gt;rate_limiter);
+1460     SSL_CTX_free(s-&gt;tls_context);
+1461     SAFE_FREE(s);
+1462     return SET_ERRNO(ERROR_NETWORK, &quot;Cannot initialize HTTP wakeup handle&quot;);
+1463   }
+1464   s-&gt;wake_async_initialized = true;
+1465   s-&gt;wake_async.data = s;
+1466   *out = s;
+1467   return ASCIICHAT_OK;
+1468 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>http_server_config_t::basic_auth</b>, <b>http_server::config</b>,
+            <b>DEFAULT_RATE_LIMITS</b>, <b
+            >http_server_config_t::enable_http1</b>,
+            <b>http_server_config_t::enable_http2</b>,
+            <b>http_server_config_t::enable_http3</b>,
+            <b>http_basic_auth_config::enabled</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>ERROR_NETWORK</b>,
+            <b>http_server_config_t::http3_endpoint</b>, <b
+            >http_server::listener</b>,
+            <b>http_server::listener6</b>, <b
+            >http_server::listener6_initialized</b>,
+            <b>http_server::listener_initialized</b>, <b>http_server::loop</b>,
+            <b>http_server_config_t::max_connections</b>,
+            <b>rate_limit_config_t::max_events</b>,
+            <b>http_server_config_t::max_request_body_bytes</b>,
+            <b>http_server_config_t::max_requests_per_peer</b>,
+            <b>http_server_config_t::on_request</b>,
+            <b>http_basic_auth_config::password</b>, <b
+            >RATE_EVENT_HTTP_REQUEST</b>,
+            <b>http_server::rate_limiter</b>, <b
+            >rate_limiter_create_memory()</b>,
+            <b>rate_limiter_destroy()</b>, <b
+            >http_server::request_rate_limit</b>,
+            <b>http_server_config_t::request_rate_window_seconds</b>,
+            <b>http_server::response_mutex</b>, <b>SAFE_CALLOC</b>, <b
+            >SAFE_FREE</b>,
+            <b>SET_ERRNO</b>, <b>http_server::stop_async</b>,
+            <b>http_server::stop_async_initialized</b>,
+            <b>http_server_config_t::tls_cert_path</b>, <b
+            >http_server::tls_context</b>,
+            <b>http_server_config_t::tls_key_password</b>,
+            <b>http_server_config_t::tls_key_path</b>,
+            <b>tls_load_server_credentials()</b>,
+            <b>http_basic_auth_config::username</b>, <b
+            >http_server::wake_async</b>,
+            <b>http_server::wake_async_initialized</b>, and
+            <b>rate_limit_config_t::window_secs</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>api_server_main()</b>, and
+            <b>mcp_http_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_server_invalidate_http3_context_(">
+            <a
+              class="permalink"
+              href="#void_http_server_invalidate_http3_context_("
+            >void http_server_invalidate_http3_context (<b>http_server_t</b> *
+              server, void * context)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>152</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>153                                                          {
+154   if (!server || !context)
+155     return;
+156   mutex_lock(&amp;server-&gt;response_mutex);
+157   for (http_response_t *response = server-&gt;retained_responses; response;
+158        response = response-&gt;next_retained) {
+159     if (response-&gt;http3_context == context) {
+160       response-&gt;http3_submit = NULL;
+161       response-&gt;http3_context = NULL;
+162       response-&gt;cancelled = true;
+163     }
+164   }
+165   mutex_unlock(&amp;server-&gt;response_mutex);
+166 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_response::next_retained</b>,
+            <b>http_server::response_mutex</b>, and
+            <b>http_server::retained_responses</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_http3_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_max_request_body_(const_">
+            <a
+              class="permalink"
+              href="#size_t_http_server_max_request_body_(const_"
+            >size_t http_server_max_request_body (const <b>http_server_t</b> *
+              server)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>973</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>973                                                                  {
+974   return server ? server-&gt;config.max_request_body_bytes : 0;
+975 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_server::config</b>, and
+            <b>http_server_config_t::max_request_body_bytes</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server_max_response_body_(const_">
+            <a
+              class="permalink"
+              href="#size_t_http_server_max_response_body_(const_"
+            >size_t http_server_max_response_body (const <b>http_server_t</b> *
+              server)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>149</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>149                                                                   {
+150   return server ? http_max_response_body(server) : 0;
+151 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_run (<b>http_server_t</b> *
+            server)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b>Run the
+              server loop when embedding the server without a background
+              thread.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1500</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>1500                                                     {
+1501   if (!s || s-&gt;running || s-&gt;thread_started)
+1502     return SET_ERRNO(
+1503         ERROR_INVALID_STATE,
+1504         &quot;HTTP server loop is already running in its worker thread&quot;);
+1505   asciichat_error_t result = http_server_start_listener(s);
+1506   if (result != ASCIICHAT_OK)
+1507     return result;
+1508   s-&gt;running = true;
+1509   s-&gt;foreground_running = true;
+1510   uv_run(&amp;s-&gt;loop, UV_RUN_DEFAULT);
+1511   s-&gt;foreground_running = false;
+1512   s-&gt;running = false;
+1513   http_server_detach_http3(s);
+1514   return ASCIICHAT_OK;
+1515 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>http_server::foreground_running</b>, <b>http_server::loop</b>,
+            <b>http_server::running</b>, <b>SET_ERRNO</b>, and
+            <b>http_server::thread_started</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_start (<b>http_server_t</b>
+            * s)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1476</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>1476                                                       {
+1477   if (!s || s-&gt;running)
+1478     return SET_ERRNO(ERROR_INVALID_STATE, &quot;HTTP server is already running&quot;);
+1479   asciichat_error_t result = http_server_start_listener(s);
+1480   if (result != ASCIICHAT_OK)
+1481     return result;
+1482   s-&gt;running = true;
+1483   if (platform_thread_create(&amp;s-&gt;thread, &quot;http_io&quot;, http_loop_thread, s) != 0) {
+1484     http_server_rollback_start(s);
+1485     return SET_ERRNO(ERROR_THREAD, &quot;Cannot create HTTP event-loop thread&quot;);
+1486   }
+1487   s-&gt;thread_started = true;
+1488   return ASCIICHAT_OK;
+1489 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>ERROR_THREAD</b>, <b>http_server::running</b>, <b>SET_ERRNO</b>,
+            <b>http_server::thread</b>, and <b>http_server::thread_started</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>api_server_main()</b>, and
+            <b>mcp_http_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_server_stop_(">
+            <a class="permalink" href="#void_http_server_stop_("
+            >void http_server_stop (<b>http_server_t</b> * s)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1516</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>1516                                         {
+1517   if (!s || !s-&gt;running)
+1518     return;
+1519   s-&gt;running = false;
+1520   if (s-&gt;thread_started) {
+1521     uv_async_send(&amp;s-&gt;stop_async);
+1522     thread_join(&amp;s-&gt;thread, NULL);
+1523     s-&gt;thread_started = false;
+1524     http_server_detach_http3(s);
+1525   } else if (s-&gt;foreground_running) {
+1526     (void)uv_async_send(&amp;s-&gt;stop_async);
+1527   } else {
+1528     stop_async_cb(&amp;s-&gt;stop_async);
+1529     while (uv_run(&amp;s-&gt;loop, UV_RUN_NOWAIT) != 0)
+1530       ;
+1531     http_server_detach_http3(s);
+1532   }
+1533 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_server::foreground_running</b>,
+            <b>http_server::loop</b>, <b>http_server::running</b>,
+            <b>http_server::stop_async</b>, <b>http_server::thread</b>, and
+            <b>http_server::thread_started</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>api_server_main()</b>,
+            <b>http_server_destroy()</b>, and <b>mcp_http_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_server_wakeup (<b>http_server_t</b>
+            * server)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/server/server.c</b>&gt;<b>Wake the
+              private event loop from a worker thread.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1469</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <pre>1469                                                        {
+1470   if (!s || !s-&gt;running || uv_is_closing((uv_handle_t *)&amp;s-&gt;wake_async))
+1471     return SET_ERRNO(ERROR_INVALID_STATE, &quot;HTTP server is not running&quot;);
+1472   return uv_async_send(&amp;s-&gt;wake_async) == 0
+1473              ? ASCIICHAT_OK
+1474              : SET_ERRNO(ERROR_NETWORK, &quot;Cannot wake HTTP event loop&quot;);
+1475 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>ERROR_NETWORK</b>, <b>http_server::running</b>, <b>SET_ERRNO</b>,
+            and
+            <b>http_server::wake_async</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_http_wake()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_*_https_get_(const_char_*_hostname,_const_char_*_path)"
+          >
+            <a
+              class="permalink"
+              href="#char_*_https_get_(const_char_*_hostname,_const_char_*_path)"
+            >char * https_get (const char * hostname, const char * path)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/http/client/client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>hostname</i> Server hostname (e.g., &quot;github.com&quot;, must
+            not be NULL)
+            <br />
+            <i>path</i> Resource path (e.g., &quot;/username.keys&quot;, must
+            not be NULL)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Allocated string containing response body (caller must free), or
+            NULL on error
+          </div>
+          <p class="Pp">
+            Makes a secure HTTPS connection to the specified hostname and
+            fetches the resource at the given path. Uses system CA certificates
+            for validation.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            TLS connection: Uses BearSSL for TLS connections. Validates server
+            certificate against system CA certificates.
+            <p class="Pp"></p>
+            <p class="Pp">
+              Memory management: Returns allocated string that caller must free.
+              Use <b>SAFE_FREE()</b> to free the returned string.
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              Error handling: Returns NULL on error (network error, TLS error,
+              etc.). Error messages are logged via logging system.
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              Hostname format: Hostname should be domain name only (no
+              &quot;https://&quot; prefix). Example: &quot;github.com&quot;, not
+              &quot;https://github.com&quot;.
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              Path format: Path should start with &quot;/&quot; for absolute
+              paths. Example: &quot;/username.keys&quot;, not
+              &quot;username.keys&quot;.
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              Response body: Returns complete response body as null-terminated
+              string. Response may contain multiple keys (one per line for SSH
+              keys).
+            </p>
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            Network dependency: Requires network connectivity and valid
+            hostname. May fail if network is unavailable or hostname is
+            unreachable.
+            <p class="Pp"></p>
+            <p class="Pp">
+              Memory leak: Caller must free returned string using
+              <b>SAFE_FREE()</b>. Function allocates memory that must be freed.
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              Certificate validation: Uses system CA certificates for
+              validation. May fail if system CA certificates are missing or
+              outdated.
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>193</b> of file
+            <b>lib/network/http/client/client.c</b>.
+          </p>
+          <pre>193                                                         {
+194   ASCII_OTEL_SCOPE(HTTP);
+195   ascii_otel_http(&amp;otel_scope, hostname, path);
+196   char *body = NULL;
+197   if (!hostname || !path) {
+198     log_error(&quot;Invalid arguments&quot;);
+199     return NULL;
+200   }
+201
+202   char ascii_hostname[HOSTNAME_BUFFER_SIZE];
+203   asciichat_error_t normalized =
+204       hostname_to_ascii(hostname, ascii_hostname, sizeof(ascii_hostname));
+205   if (normalized != ASCIICHAT_OK)
+206     return NULL;
+207   hostname = ascii_hostname;
+208
+209   log_info(&quot;HTTPS GET https://%s%s&quot;, hostname, path);
+210
+211   // Load system CA certificates
+212   char *pem_data = NULL;
+213   size_t pem_size = 0;
+214   if (platform_load_system_ca_certs(&amp;pem_data, &amp;pem_size) != 0) {
+215     log_error(&quot;Failed to load system CA certificates&quot;);
+216     return NULL;
+217   }
+218
+219   // Parse PEM certificates into BearSSL trust anchors
+220   anchor_list anchors = ANCHOR_LIST_INIT;
+221   defer(free_http_anchors(&amp;anchors));
+222   size_t num_anchors = read_trust_anchors_from_memory(
+223       &amp;anchors, (unsigned char *)pem_data, pem_size);
+224   /* libplatform allocates the certificate bundle with the regular C
+225    * allocator; it must not cross into ascii-chat's optional mimalloc path. */
+226   free(pem_data);
+227   pem_data = NULL;
+228
+229   if (num_anchors == 0) {
+230     log_error(&quot;No trust anchors loaded&quot;);
+231     return NULL;
+232   }
+233   log_info(&quot;Loaded %zu trust anchors&quot;, num_anchors);
+234
+235   // Resolve hostname using getaddrinfo (modern, non-deprecated API)
+236   struct addrinfo hints, *result;
+237   memset(&amp;hints, 0, sizeof(hints));
+238   hints.ai_family = AF_INET; // IPv4
+239   hints.ai_socktype = SOCK_STREAM;
+240   hints.ai_protocol = IPPROTO_TCP;
+241
+242   int dns_result;
+243   {
+244     ASCII_OTEL_SCOPE_AS(dns_scope, DNS_RESOLVE);
+245     if (dns_scope.retained)
+246       gotel_attr_string(&amp;dns_scope.scope, &quot;dns.question.name&quot;, hostname);
+247     dns_result = getaddrinfo(hostname, &quot;443&quot;, &amp;hints, &amp;result);
+248     if (dns_result &amp;&amp; dns_scope.retained)
+249       gotel_error(&amp;dns_scope.scope, &quot;dns.error&quot;, &quot;DNS lookup failed&quot;);
+250   }
+251   if (dns_result != 0) {
+252     log_error(&quot;Failed to resolve hostname: %s&quot;, hostname);
+253     return NULL;
+254   }
+255
+256   defer(if (result) freeaddrinfo(result));
+257
+258   // Create TCP socket
+259   socket_t sock =
+260       socket(result-&gt;ai_family, result-&gt;ai_socktype, result-&gt;ai_protocol);
+261   if (sock == INVALID_SOCKET_VALUE) {
+262     log_error(&quot;Failed to create socket&quot;);
+263     return NULL;
+264   }
+265
+266   defer(if (sock != INVALID_SOCKET_VALUE) socket_close(sock));
+267
+268   // Set socket timeouts to avoid blocking indefinitely on stalled connections.
+269   // Windows expects a DWORD timeout in milliseconds, while POSIX expects a
+270   // struct timeval. Passing timeval to Winsock makes the timeout effectively
+271   // a few milliseconds and commonly aborts the TLS handshake.
+272 #ifdef _WIN32
+273   DWORD timeout_ms = 5000;
+274   setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&amp;timeout_ms,
+275              sizeof(timeout_ms));
+276   setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&amp;timeout_ms,
+277              sizeof(timeout_ms));
+278 #else
+279   struct timeval timeout = {.tv_sec = 5, .tv_usec = 0};
+280   setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&amp;timeout,
+281              sizeof(timeout));
+282   setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&amp;timeout,
+283              sizeof(timeout));
+284 #endif
+285
+286   // Connect to server
+287   if (connect(sock, result-&gt;ai_addr, (int)result-&gt;ai_addrlen) != 0) {
+288     log_error(&quot;Failed to connect to %s:443&quot;, hostname);
+289     return NULL;
+290   }
+291
+292   freeaddrinfo(result);
+293   result = NULL;
+294
+295   log_info(&quot;Connected to %s:443&quot;, hostname);
+296
+297   // Initialize BearSSL X.509 minimal validator
+298   br_x509_minimal_context xc;
+299   br_x509_minimal_init(&amp;xc, &amp;br_sha256_vtable, anchors.buf, anchors.ptr);
+300
+301   // Initialize BearSSL client context
+302   br_ssl_client_context sc;
+303   br_ssl_client_init_full(&amp;sc, &amp;xc, anchors.buf, anchors.ptr);
+304
+305   // Set I/O buffer
+306   const size_t iobuf_size = BR_SSL_BUFSIZE_BIDI;
+307   SAFE_MALLOC_DEFER_FREE(iobuf, iobuf_size, unsigned char *);
+308   br_ssl_engine_set_buffer(&amp;sc.eng, iobuf, BR_SSL_BUFSIZE_BIDI, 1);
+309
+310   // Initialize I/O context
+311   br_sslio_context ioc;
+312   br_sslio_init(&amp;ioc, &amp;sc.eng, sock_read, &amp;sock, sock_write, &amp;sock);
+313
+314   // Start TLS handshake
+315   br_ssl_client_reset(&amp;sc, hostname, 0);
+316
+317   log_info(&quot;Starting TLS handshake with %s&quot;, hostname);
+318
+319   // Build HTTP request
+320   char request[BUFFER_SIZE_LARGE];
+321   int request_len =
+322       safe_snprintf(request, sizeof(request),
+323                     &quot;GET %s HTTP/1.1\r\n&quot;
+324                     &quot;Host: %s\r\n&quot;
+325                     &quot;Connection: close\r\n&quot;
+326                     &quot;User-Agent: ascii-chat/&quot; ASCII_CHAT_VERSION_STRING &quot;\r\n&quot;
+327                     &quot;\r\n&quot;,
+328                     path, hostname);
+329
+330   // Send HTTP request over TLS
+331   if (br_sslio_write_all(&amp;ioc, request, (size_t)request_len) != 0) {
+332     log_error(&quot;Failed to send HTTP request&quot;);
+333     return NULL;
+334   }
+335
+336   br_sslio_flush(&amp;ioc);
+337   log_info(&quot;Sent HTTP request&quot;);
+338
+339   // Read HTTP response
+340   size_t response_capacity = 8192;
+341   size_t response_len = 0;
+342   SAFE_MALLOC_DEFER_FREE(response_buf, response_capacity, char *);
+343
+344   while (1) {
+345     // Ensure we have space to read
+346     if (response_len + 1024 &gt; response_capacity) {
+347       response_capacity *= 2;
+348       if (response_capacity &gt; HTTPS_MAX_RESPONSE_SIZE) {
+349         log_error(&quot;Response exceeds maximum size (%d bytes)&quot;,
+350                   HTTPS_MAX_RESPONSE_SIZE);
+351         return NULL;
+352       }
+353       response_buf = SAFE_REALLOC(response_buf, response_capacity, char *);
+354     }
+355
+356     // Read data (reserve 1 byte for null terminator)
+357     int n = br_sslio_read(&amp;ioc, response_buf + response_len,
+358                           response_capacity - response_len - 1);
+359     if (n &lt; 0) {
+360       // Check for TLS errors
+361       int err = br_ssl_engine_last_error(&amp;sc.eng);
+362       if (err != BR_ERR_OK) {
+363         log_error(&quot;TLS error: %d&quot;, err);
+364         return NULL;
+365       }
+366       // EOF or connection closed
+367       break;
+368     }
+369     if (n == 0) {
+370       break; // EOF
+371     }
+372
+373     response_len += (size_t)n;
+374   }
+375
+376   response_buf[response_len] = '\0';
+377   log_info(&quot;Received %zu bytes&quot;, response_len);
+378
+379   // Close connection
+380   br_sslio_close(&amp;ioc);
+381   socket_close(sock);
+382   sock = INVALID_SOCKET_VALUE;
+383
+384   // Parse HTTP response
+385   int code = parse_http_status(response_buf, response_len);
+386   if (code &gt;= 0 &amp;&amp; otel_scope.retained)
+387     gotel_http_attributes(&amp;otel_scope.scope, &quot;GET&quot;, code);
+388   if (code != 200) {
+389     if (code &lt; 0)
+390       SET_ERRNO(ERROR_NETWORK, &quot;Invalid HTTP response: %s&quot;, response_buf);
+391     else
+392       SET_ERRNO(ERROR_NETWORK, &quot;HTTP request failed: %.50s&quot;, response_buf);
+393     return NULL;
+394   }
+395
+396   body = extract_http_body(response_buf, response_len);
+397   if (body)
+398     ascii_otel_http_status(&amp;otel_scope, 200);
+399
+400   return body;
+401 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ANCHOR_LIST_INIT</b>, <b>ascii_otel_http()</b>,
+            <b>ascii_otel_http_status()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ASCII_OTEL_SCOPE_AS</b>, <b>ASCIICHAT_OK</b>, <b
+            >anchor_list::buf</b>,
+            <b>BUFFER_SIZE_LARGE</b>, <b>ERROR_NETWORK</b>, <b
+            >HOSTNAME_BUFFER_SIZE</b>,
+            <b>hostname_to_ascii()</b>, <b>HTTPS_MAX_RESPONSE_SIZE</b>,
+            <b>log_error</b>, <b>log_info</b>, <b>anchor_list::ptr</b>,
+            <b>read_trust_anchors_from_memory()</b>, <b
+            >SAFE_MALLOC_DEFER_FREE</b>,
+            <b>SAFE_REALLOC</b>, <b>SET_ERRNO</b>, and <b>socket_close()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>parse_public_key()</b>,
+            <b>update_check_perform()</b>, and
+            <b>update_check_verify_release_url()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

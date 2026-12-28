@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>named_metadata_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">named_metadata_t</p>
+        <p class="Pp">
+          named_metadata_t - The useful part of named metadata is in its fields:
+          together they describe what is pending, who owns it, and how much data
+          is valid. Keep the object with its parent operation and use the parent
+          cleanup path.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -91,7 +69,7 @@
           entry.
         </p>
         <p class="Pp">
-          Definition at line <b>170</b> of file <b>debug/named.h</b>.
+          Definition at line <b>189</b> of file <b>debug/named.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -105,7 +83,7 @@
             >char named_metadata_t::format[64]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>173</b> of file <b>debug/named.h</b>.
+            Definition at line <b>192</b> of file <b>debug/named.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -114,7 +92,7 @@
             >char named_metadata_t::name[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>171</b> of file <b>debug/named.h</b>.
+            Definition at line <b>190</b> of file <b>debug/named.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>log_named_format_message()</b>, and
@@ -127,7 +105,7 @@
             >char named_metadata_t::type[64]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>172</b> of file <b>debug/named.h</b>.
+            Definition at line <b>191</b> of file <b>debug/named.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>log_named_format_message()</b>, and
@@ -145,7 +123,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

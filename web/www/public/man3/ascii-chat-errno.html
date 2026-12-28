@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>errno(3)</title>
   </head>
@@ -75,9 +47,9 @@
         <p class="Pp">
           The function-symbol rename requires library consumers to rebuild. No
           legacy function aliases are exported. Existing error types,
-          scope/history types, ASCIICHAT_ERRNO_* constants, and the
-          <b>asciichat_errno.h</b> include path retain their names. General
-          error formatting and statistics functions are unchanged.
+          scope/history types, ASCIICHAT_ERRNO_* constants, and the <b
+          >asciichat_errno.h</b> include path retain their names. General error
+          formatting and statistics functions are unchanged.
         </p>
       </section>
       <section class="Sh">
@@ -93,10 +65,9 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>CLEAR_ERRNO()</b> removes one frame.
-          <b>CLEAR_ERRNO_ALL()</b> removes this thread's complete stack.
-          <b>GET_ERRNO()</b> reads the top, or ASCIICHAT_OK.
-          <b>HAS_ERRNO(&amp;snapshot)</b> copies the top.
+          <b>CLEAR_ERRNO()</b> removes one frame. <b>CLEAR_ERRNO_ALL()</b>
+          removes this thread's complete stack. <b>GET_ERRNO()</b> reads the
+          top, or ASCIICHAT_OK. <b>HAS_ERRNO(&amp;snapshot)</b> copies the top.
           <b>HAS_ERRNO_CODE(code)</b> searches all pending frames, not handled
           history. ASCIICHAT_OK is never a match. Empty stacks and unknown
           thread IDs return false.
@@ -147,34 +118,17 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
-        <pre>asciichat_errno_scope_t attempt = errno_scope_begin();
-asciichat_error_t result = try_connection();
-if (result == ERROR_NETWORK_TIMEOUT) {
-<br/>
-    errno_scope_end(attempt, ASCIICHAT_ERRNO_DISMISSED);
-<br/>
-    // Retry; errors from before this attempt remain untouched.
-} else if (result != ASCIICHAT_OK) {
-<br/>
-    LOG_ERRNO_IF_SET(&quot;Connection failed&quot;);
-<br/>
-    return result;
-} else {
-<br/>
-    ASSERT_NO_ERRNO_SINCE(attempt);
-<br/>
-    errno_scope_end(attempt, ASCIICHAT_ERRNO_HANDLED);
-}</pre>
+        <pre></pre>
         <p class="Pp">
           <b>HAS_ERRNO_CODE_SINCE(attempt, code)</b> searches only frames newer
           than the checkpoint. Scopes use monotonically assigned IDs and a
           registration generation, not depth, so concurrent removals cannot
-          cause unrelated older errors to be consumed.
-          <b>errno_checkpoint()</b> observes a suboperation without starting a
-          new causal chain; use it for propagation checks inside an existing
-          attempt. Nested scopes resolve inner attempts independently. Starting
-          an operation also sets a cause boundary: a new failure cannot cite an
-          unrelated older operation.
+          cause unrelated older errors to be consumed. <b>errno_checkpoint()</b>
+          observes a suboperation without starting a new causal chain; use it
+          for propagation checks inside an existing attempt. Nested scopes
+          resolve inner attempts independently. Starting an operation also sets
+          a cause boundary: a new failure cannot cite an unrelated older
+          operation.
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -266,17 +220,17 @@ if (result == ERROR_NETWORK_TIMEOUT) {
           >Diagnostics workers</a>
         </h1>
         <p class="Pp">
-          <b>lib/debug/sync.c</b> owns the debug_sync worker for synchronization
-          inspection, deadlock monitoring, and backtraces.
-          <b>lib/debug/stats.c</b> owns the separate debug_stats worker for
-          error totals and memory statistics. <b>lib/debug/errno.c</b> owns the
-          debug_errno worker for all pending thread stacks and handled history.
-          All three serve all five native modes: server, client, mirror,
-          discovery-service, and discovery. Independent deadlines allow delayed
-          requests to coexist. Duplicate requests for the same report coalesce
-          at the earliest deadline. Shutdown wakes and joins all three workers
-          before diagnostic data is destroyed. Signal handlers only set a
-          request flag.
+          deps/ascii-chat-deps/libplatform/lib/debug_sync.c owns the debug_sync
+          worker for synchronization inspection, deadlock monitoring, and
+          backtraces. <b>lib/debug/stats.c</b> owns the separate debug_stats
+          worker for error totals and memory statistics. <b
+          >lib/debug/errno.c</b> owns the debug_errno worker for all pending
+          thread stacks and handled history. All three serve all five native
+          modes: server, client, mirror, discovery-service, and discovery.
+          Independent deadlines allow delayed requests to coexist. Duplicate
+          requests for the same report coalesce at the earliest deadline.
+          Shutdown wakes and joins all three workers before diagnostic data is
+          destroyed. Signal handlers only set a request flag.
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -460,17 +414,9 @@ if (result == ERROR_NETWORK_TIMEOUT) {
         <h1 class="Sh" id="Tests">
           <a class="permalink" href="#Tests">Tests</a>
         </h1>
-        <p class="Pp">Build the production library tests without Criterion:</p>
+        <p class="Pp">Build the production library tests without Catch2:</p>
         <p class="Pp"></p>
         <pre>
-cmake --preset default -B build -DBUILD_TESTS=ON
-cmake --build build --target test-errno-stacks
-ctest --test-dir build -R &quot;^errno-stacks$&quot; --output-on-failure
-cmake --build build --target test-error-popup-fixture
-ctest --test-dir build -R &quot;^error-popup-smoke$&quot; --no-tests=error --output-on-failure
-python tests/python/integration/errno_smoke/test_smoke.py build/bin/ascii-chat --debug-sync
-# Linux: verify SIGUSR1 prints both reports on stdout from separate workers
-python tests/python/integration/errno_signal/test_signal.py build/bin/ascii-chat --errno-probe build/bin/test-errno-stacks
 </pre>
         <p class="Pp">
           Generate a real unsupported-audio fixture with FFmpeg and exercise
@@ -478,8 +424,6 @@ python tests/python/integration/errno_signal/test_signal.py build/bin/ascii-chat
         </p>
         <p class="Pp"></p>
         <pre>
-python tests/standalone/errno/codec_fixture.py build/optional-codec.mkv
-python tests/python/integration/errno_smoke/test_smoke.py build/bin/ascii-chat --codec-fixture build/optional-codec.mkv
 </pre>
         <p class="Pp">
           The native suite exercises root/top search, single evaluation,
@@ -508,7 +452,7 @@ python tests/python/integration/errno_smoke/test_smoke.py build/bin/ascii-chat -
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

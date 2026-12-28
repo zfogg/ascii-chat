@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>key_types.h(3)</title>
   </head>
@@ -72,9 +44,11 @@
           <p class="Pp">
             struct <b>public_key_t</b>
             <br />
-            Public key structure. struct <b>private_key_t</b>
+            The normalized public identity used by ascii-chat's crypto and
+            key-management code. struct <b>private_key_t</b>
             <br />
-            Private key structure (for server --ssh-key).
+            Private identity-key material used for server authentication and
+            signing.
             <br />
           </p>
         </section>
@@ -82,13 +56,18 @@
           <h2 class="Ss" id="Enumerations">
             <a class="permalink" href="#Enumerations">Enumerations</a>
           </h2>
-          <p class="Pp"><b>Key Type Definitions</b></p>
+          <p class="Pp">
+            <b>Key Type Definitions</b>
+            <br />
+            The normalized public identity used by ascii-chat's crypto and
+            key-management code
+          </p>
           <p class="Pp">
             <br />
             <br />
-            enum <b>key_type_t</b> { <b>KEY_TYPE_UNKNOWN</b> = 0,
-            <b>KEY_TYPE_ED25519</b>, <b>KEY_TYPE_X25519</b>,
-            <b>KEY_TYPE_GPG</b> }
+            enum <b>key_type_t</b> { <b>KEY_TYPE_UNKNOWN</b> = 0, <b
+            >KEY_TYPE_ED25519</b>,
+            <b>KEY_TYPE_X25519</b>, <b>KEY_TYPE_GPG</b> }
             <br />
             Key type enumeration.
             <br />
@@ -105,7 +84,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

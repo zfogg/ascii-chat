@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>thread_registry_entry_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">thread_registry_entry_t</p>
+        <p class="Pp">
+          thread_registry_entry_t - thread lock stack keeps the values that move
+          through the subsystem: depth, guard, <b>OpenTelemetry</b><b>. Some
+            members are pointers into caller- or subsystem-owned memory, so
+            lifetime follows the API that populated them rather than the struct
+            copy itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,7 +49,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>thread_id_t</b> <b>thread_id</b>
+            thread_id_t <b>thread_id</b>
             <br />
             <b>thread_lock_stack_t</b> * <b>stack</b>
             <br />
@@ -83,9 +62,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          Definition at line <b>60</b> of file <b>debug/mutex.c</b>.
-        </p>
+        <p class="Pp">Definition at line <b>74</b> of file <b>mutex.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -96,17 +73,16 @@
           <h2 class="Ss">
             <b>thread_lock_stack_t</b>* thread_registry_entry_t::stack
           </h2>
-          <p class="Pp">
-            Definition at line <b>62</b> of file <b>debug/mutex.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>76</b> of file <b>mutex.c</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>thread_id_t</b> thread_registry_entry_t::thread_id
+          <h2 class="Ss" id="thread_id_t_thread_registry_entry_t::thread_id">
+            <a
+              class="permalink"
+              href="#thread_id_t_thread_registry_entry_t::thread_id"
+            >thread_id_t thread_registry_entry_t::thread_id</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>61</b> of file <b>debug/mutex.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>mutex.c</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -119,7 +95,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

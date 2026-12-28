@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>datagram.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">datagram.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">datagram.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">datagram.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>MAX_WIRE_PACKET</b>
+            <br />
+            #define <b>FLOW_BUDGET</b> (<b>QUIC_DATAGRAM_BUDGET</b> / 2)
+            <br />
+            #define <b>FLOW_SLOTS</b> (<b>QUIC_DATAGRAM_SLOTS</b> / 2)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>quic_datagram_fragment</b>
+            (<b>acip_traffic_class_t</b> flow, <b>uint64_t</b> id, const void
+            *packet, size_t length, <b>uint16_t</b> unit, <b>uint16_t</b> index,
+            void *out, size_t capacity, size_t *out_length)
+            <br />
+            void <b>quic_datagram_expire</b> (<b>quic_datagram_reader_t</b>
+            *reader,
+            <b>uint64_t</b> now_ns)
+            <br />
+            void <b>quic_datagram_reset</b> (<b>quic_datagram_reader_t</b>
+            *reader)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_datagram_read</b>
+            (<b>quic_datagram_reader_t</b> *reader, const void *data, size_t
+            length,
+            <b>uint64_t</b> now_ns, <b>acip_traffic_class_t</b> *flow_out,
+            <b>uint8_t</b> **out, size_t *out_length)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

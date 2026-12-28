@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_session_join_params_t(3)</title>
   </head>
@@ -78,10 +50,9 @@
             <br />
             Session to join. <b>uint8_t</b> <b>identity_pubkey</b> [32]
             <br />
-            Participant's Ed25519 public key. <b>uint8_t</b>
-            <b>identity_seckey</b> [64]
+            public key <b>uint8_t</b> <b>identity_seckey</b> [64]
             <br />
-            Ed25519 secret key (for signing). <b>bool</b> <b>has_password</b>
+            (for signing) bool <b>has_password</b>
             <br />
             Password provided. char <b>password</b> [128]
             <br />
@@ -95,9 +66,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Session join parameters.</p>
         <p class="Pp">
-          Definition at line <b>248</b> of file <b>acds_client.h</b>.
+          Definition at line <b>316</b> of file <b>acds_client.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -106,12 +76,14 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> acds_session_join_params_t::has_password
+          <h2 class="Ss" id="bool_acds_session_join_params_t::has_password">
+            <a
+              class="permalink"
+              href="#bool_acds_session_join_params_t::has_password"
+            >bool acds_session_join_params_t::has_password</a>
           </h2>
-          <p class="Pp">Password provided.</p>
           <p class="Pp">
-            Definition at line <b>252</b> of file <b>acds_client.h</b>.
+            Definition at line <b>322</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_enter()</b>,
@@ -120,11 +92,12 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> acds_session_join_params_t::identity_pubkey[32]
+            <b>uint8_t</b>
+            acds_session_join_params_t::identity_pubkey[32]
           </h2>
-          <p class="Pp">Participant's Ed25519 public key.</p>
+          <p class="Pp">Participant's Ed25519</p>
           <p class="Pp">
-            Definition at line <b>250</b> of file <b>acds_client.h</b>.
+            Definition at line <b>318</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_enter()</b>, and
@@ -133,11 +106,12 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> acds_session_join_params_t::identity_seckey[64]
+            <b>uint8_t</b>
+            acds_session_join_params_t::identity_seckey[64]
           </h2>
-          <p class="Pp">Ed25519 secret key (for signing).</p>
+          <p class="Pp">Ed25519 secret key</p>
           <p class="Pp">
-            Definition at line <b>251</b> of file <b>acds_client.h</b>.
+            Definition at line <b>320</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_enter()</b>,
@@ -151,9 +125,8 @@
               href="#char_acds_session_join_params_t::password_128_"
             >char acds_session_join_params_t::password[128]</a>
           </h2>
-          <p class="Pp">Password (if has_password).</p>
           <p class="Pp">
-            Definition at line <b>253</b> of file <b>acds_client.h</b>.
+            Definition at line <b>323</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_enter()</b>,
@@ -170,9 +143,8 @@
               href="#const_char*_acds_session_join_params_t::session_string"
             >const char* acds_session_join_params_t::session_string</a>
           </h2>
-          <p class="Pp">Session to join.</p>
           <p class="Pp">
-            Definition at line <b>249</b> of file <b>acds_client.h</b>.
+            Definition at line <b>317</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_enter()</b>, and
@@ -190,7 +162,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>transport.c(3)</title>
   </head>
@@ -121,26 +93,23 @@
             <b>websocket_transport_data_t</b> *ws_data)
             <br />
             Drain client messages from the send queue on the service thread.
-            <b>asciichat_error_t</b> <b>websocket_transport_send</b> (<b
-            >acip_transport_t</b>
-            *transport, const void *data, size_t len)
+            <b>asciichat_error_t</b> <b>websocket_transport_send</b>
+            (<b>acip_transport_t</b> *transport, const void *data, size_t len)
             <br />
-            <b>asciichat_error_t</b> <b>acip_websocket_transport_flush</b> (<b
-            >acip_transport_t</b>
-            *transport, <b>uint64_t</b> timeout_ns)
+            <b>asciichat_error_t</b> <b>acip_websocket_transport_flush</b>
+            (<b>acip_transport_t</b> *transport, <b>uint64_t</b> timeout_ns)
             <br />
             Create WebSocket client transport. <b>asciichat_error_t</b>
             <b>acip_websocket_runtime_create</b> (<b
-            >acip_websocket_runtime_t</b>
-            **out)
+            >acip_websocket_runtime_t</b> **out)
             <br />
             void <b>acip_websocket_runtime_destroy</b> (<b
             >acip_websocket_runtime_t</b>
             **runtime)
             <br />
-            <b>acip_transport_t</b> *
-            <b>acip_websocket_client_transport_create</b> (const char *name,
-            const char *url, <b>crypto_context_t</b> *crypto_ctx)
+            <b>acip_transport_t</b> * <b
+            >acip_websocket_client_transport_create</b> (const char *name, const
+            char *url, <b>crypto_context_t</b> *crypto_ctx)
             <br />
             Create WebSocket client transport. <b>acip_transport_t</b> *
             <b>acip_websocket_server_transport_create</b> (const char *name,
@@ -156,7 +125,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WebSocket transport implementation for ACIP protocol.</p>
         <p class="Pp">
           Implements the <b>acip_transport_t</b> interface for WebSocket
           connections. Enables browser clients to connect via WebSocket
@@ -166,7 +134,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ARCHITECTURE:">
-          <a class="permalink" href="#ARCHITECTURE:">ARCHITECTURE: </a>
+          <a class="permalink" href="#ARCHITECTURE:">ARCHITECTURE:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Uses libwebsockets for WebSocket protocol handling</li>
@@ -179,7 +148,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="MESSAGE_FLOW:">
-          <a class="permalink" href="#MESSAGE_FLOW:">MESSAGE FLOW: </a>
+          <a class="permalink" href="#MESSAGE_FLOW:">MESSAGE FLOW:
+          </a>
         </h1>
         <dl class="Bl-tag">
           <dt>1.</dt>
@@ -192,7 +162,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="MEMORY_OWNERSHIP:">
-          <a class="permalink" href="#MEMORY_OWNERSHIP:">MEMORY OWNERSHIP: </a>
+          <a class="permalink" href="#MEMORY_OWNERSHIP:">MEMORY OWNERSHIP:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Transport OWNS wsi (WebSocket instance)</li>
@@ -221,7 +192,8 @@
             >#define NETWORK_WEBSOCKET_TRANSPORT_RECV_NAME_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>4</b> of file <b>websocket/transport.c</b>.
+            Definition at line <b>4</b> of file
+            <b>websocket/transport.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -235,7 +207,8 @@
             >#define NETWORK_WEBSOCKET_TRANSPORT_SEND_NAME_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>6</b> of file <b>websocket/transport.c</b>.
+            Definition at line <b>6</b> of file
+            <b>websocket/transport.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -249,7 +222,8 @@
             >#define NETWORK_WEBSOCKET_TRANSPORT_SSL_ERR_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>3</b> of file <b>websocket/transport.c</b>.
+            Definition at line <b>3</b> of file
+            <b>websocket/transport.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -263,686 +237,8 @@
             >#define NETWORK_WEBSOCKET_TRANSPORT_STATE_NAME_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>5</b> of file <b>websocket/transport.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING___64"
-          >
-            <a
-              class="permalink"
-              href="#_define_WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING___64"
-            >#define WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING 64</a>
-          </h2>
-          <p class="Pp">
-            Maximum incoming message queue size (frames received from peer). Set
-            to 64 for balance: allows buffering across one large frame's
-            fragments while keeping latency reasonable. With ~70 fragments per
-            291KB frame, we need at least 64 slots to avoid dropping the frame
-            while it's fragmenting.
-          </p>
-          <p class="Pp">
-            Definition at line <b>71</b> of file <b>websocket/transport.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING___512"
-          >
-            <a
-              class="permalink"
-              href="#_define_WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING___512"
-            >#define WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING 512</a>
-          </h2>
-          <p class="Pp">
-            Maximum outgoing message queue size (frames to send to peer). Set to
-            64 to match incoming queue and prevent &quot;BINARY after FIN&quot;
-            errors. Large video frames fragment into ~70 chunks; queue must be
-            large enough to buffer one complete message worth of fragments.
-          </p>
-          <p class="Pp">
-            Definition at line <b>80</b> of file <b>websocket/transport.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_WEBSOCKET_RECV_QUEUE_SIZE___">
-            <a
-              class="permalink"
-              href="#_define_WEBSOCKET_RECV_QUEUE_SIZE___"
-            >#define WEBSOCKET_RECV_QUEUE_SIZE
-              <b>WEBSOCKET_MESSAGE_QUEUE_SIZE_INCOMING</b></a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>83</b> of file <b>websocket/transport.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_WEBSOCKET_SEND_QUEUE_SIZE___">
-            <a
-              class="permalink"
-              href="#_define_WEBSOCKET_SEND_QUEUE_SIZE___"
-            >#define WEBSOCKET_SEND_QUEUE_SIZE
-              <b>WEBSOCKET_MESSAGE_QUEUE_SIZE_OUTGOING</b></a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>84</b> of file <b>websocket/transport.c</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>acip_transport_t</b> * acip_websocket_client_transport_create
-            (const char * name, const char * url, <b>crypto_context_t</b> *
-            crypto_ctx)
-          </h2>
-          <p class="Pp">Create WebSocket client transport.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>url</i> WebSocket URL (e.g., &quot;ws://localhost:27225&quot;)
-            <br />
-            <i>crypto_ctx</i> Optional encryption context (can be NULL)
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">Transport instance or NULL on failure</div>
-          <p class="Pp">
-            Definition at line <b>1538</b> of file <b>websocket/transport.c</b>.
-          </p>
-          <pre>
-1539                                                                                        {
-1540   if (!name) {
-1541     SET_ERRNO(ERROR_INVALID_STATE, &quot;Transport name is required&quot;);
-1542     return NULL;
-1543   }
-1544
-1545   if (!url) {
-1546     SET_ERRNO(ERROR_INVALID_PARAM, &quot;url is required&quot;);
-1547     return NULL;
-1548   }
-1549
-1550   websocket_endpoint_t endpoint;
-1551   if (websocket_parse_endpoint(url, &amp;endpoint) != ASCIICHAT_OK) {
-1552     return NULL;
-1553   }
-1554   const char *host = endpoint.host;
-1555   const char *path = endpoint.path;
-1556   int port = endpoint.port;
-1557   bool use_ssl = endpoint.use_ssl;
-1558
-1559   acip_transport_t *transport = websocket_allocate_client_transport(name);
-1560   if (!transport) {
-1561     return NULL;
-1562   }
-1563   websocket_transport_data_t *ws_data = (websocket_transport_data_t *)transport-&gt;impl_data;
-1564
-1565   ws_data-&gt;context = websocket_create_client_context();
-1566
-1567   if (!ws_data-&gt;context) {
-1568     cond_destroy(&amp;ws_data-&gt;state_cond);
-1569     mutex_destroy(&amp;ws_data-&gt;state_mutex);
-1570     cond_destroy(&amp;ws_data-&gt;recv_cond);
-1571     mutex_destroy(&amp;ws_data-&gt;recv_mutex);
-1572     ringbuffer_destroy(ws_data-&gt;send_queue);
-1573     ringbuffer_destroy(ws_data-&gt;recv_queue);
-1574     SAFE_FREE(ws_data);
-1575     SAFE_FREE(transport);
-1576     SET_ERRNO(ERROR_NETWORK, &quot;Failed to create libwebsockets context&quot;);
-1577     return NULL;
-1578   }
-1579
-1580   // Initialize connection state flags BEFORE calling lws_client_connect_via_info
-1581   // The callback might fire immediately, so all fields must be ready
-1582   ws_data-&gt;is_connected = false;      // Will be set to true in LWS_CALLBACK_CLIENT_ESTABLISHED
-1583   ws_data-&gt;connection_failed = false; // Set to true in LWS_CALLBACK_CLIENT_CONNECTION_ERROR
-1584   ws_data-&gt;owns_context = true;       // Client transport owns the context
-1585
-1586   // Connect to WebSocket server
-1587   log_debug(&quot;Initiating WebSocket connection to %s:%d%s&quot;, host, port, path);
-1588   struct lws_client_connect_info connect_info;
-1589   memset(&amp;connect_info, 0, sizeof(connect_info));
-1590   connect_info.context = ws_data-&gt;context;
-1591   connect_info.address = host;
-1592   connect_info.port = port;
-1593   connect_info.path = path;
-1594   connect_info.host = host;
-1595   connect_info.origin = host;
-1596   // Request the ACIP subprotocol so server routes to acip_protocol handler
-1597   // This ensures WebSocket upgrade includes Sec-WebSocket-Protocol: acip
-1598   connect_info.local_protocol_name = &quot;acip&quot;;
-1599   connect_info.protocol = &quot;acip&quot;;
-1600   // Use SSL + skip server certificate hostname verification + allow self-signed certs (for development)
-1601   connect_info.ssl_connection =
-1602       use_ssl ? (LCCSCF_USE_SSL | LCCSCF_SKIP_SERVER_CERT_HOSTNAME_CHECK | LCCSCF_ALLOW_SELFSIGNED) : 0;
-1603   connect_info.opaque_user_data = ws_data;
-1604
-1605   log_debug(&quot;Calling lws_client_connect_via_info...&quot;);
-1606   ws_data-&gt;wsi = lws_client_connect_via_info(&amp;connect_info);
-1607   log_debug(&quot;lws_client_connect_via_info returned: %p&quot;, (void *)ws_data-&gt;wsi);
-1608   if (!ws_data-&gt;wsi) {
-1609     lws_context_destroy(ws_data-&gt;context);
-1610     cond_destroy(&amp;ws_data-&gt;state_cond);
-1611     mutex_destroy(&amp;ws_data-&gt;state_mutex);
-1612     cond_destroy(&amp;ws_data-&gt;recv_cond);
-1613     mutex_destroy(&amp;ws_data-&gt;recv_mutex);
-1614     ringbuffer_destroy(ws_data-&gt;send_queue);
-1615     ringbuffer_destroy(ws_data-&gt;recv_queue);
-1616     SAFE_FREE(ws_data);
-1617     SAFE_FREE(transport);
-1618     SET_ERRNO(ERROR_NETWORK, &quot;Failed to connect to WebSocket server&quot;);
-1619     return NULL;
-1620   }
-1621
-1622   // Initialize transport
-1623   transport-&gt;methods = &amp;websocket_methods;
-1624   transport-&gt;stats_peer = stats_runtime_peer_open(&quot;WebSocket&quot;);
-1625   transport-&gt;crypto_ctx = crypto_ctx;
-1626   transport-&gt;impl_data = ws_data;
-1627
-1628   // Start service thread immediately - it will drive TLS handshake with frequent polling
-1629   // The service thread checks is_destroying and context validity before calling lws_service,
-1630   // so it's safe to start it right away without delays.
-1631   ws_data-&gt;service_running = true;
-1632   if (acthread_create(&amp;ws_data-&gt;service_thread, &quot;ws_service&quot;, websocket_service_thread, ws_data) != 0) {
-1633     log_error(&quot;Failed to create WebSocket service thread&quot;);
-1634     ws_data-&gt;service_running = false;
-1635     lws_context_destroy(ws_data-&gt;context);
-1636     cond_destroy(&amp;ws_data-&gt;state_cond);
-1637     mutex_destroy(&amp;ws_data-&gt;state_mutex);
-1638     cond_destroy(&amp;ws_data-&gt;recv_cond);
-1639     mutex_destroy(&amp;ws_data-&gt;recv_mutex);
-1640     ringbuffer_destroy(ws_data-&gt;send_queue);
-1641     ringbuffer_destroy(ws_data-&gt;recv_queue);
-1642     SAFE_FREE(ws_data);
-1643     stats_runtime_peer_close(transport-&gt;stats_peer);
-1644     SAFE_FREE(transport);
-1645     SET_ERRNO(ERROR_INTERNAL, &quot;Failed to create service thread&quot;);
-1646     return NULL;
-1647   }
-1648   log_debug(&quot;WebSocket service thread started&quot;);
-1649
-1650   // Do NOT block the main thread waiting for connection!
-1651   // This prevents stdin/keyboard input from being processed and causes the client to hang.
-1652   // The service thread will establish the connection asynchronously.
-1653   // The protocol layer (recv) will detect if connection fails and handle it there.
-1654   // Return immediately so the main thread can respond to keyboard input.
-1655   log_debug(&quot;WebSocket transport created, service thread will establish connection asynchronously&quot;);
-1656
-1657   // Register transport
-1658   NAMED_REGISTER_TRANSPORT(transport, name, NULL);
-1659
-1660   // Register websocket implementation data with transport as parent
-1661   (void)NAMED_REGISTER_WEBSOCKET_IMPL(ws_data, &quot;impl&quot;, (uintptr_t)(const void *)(transport));
-1662
-1663   // Return transport immediately - connection will be established by service thread
-1664   // If connection fails, recv() will detect is_connected=false and return error
-1665   if (transport-&gt;methods &amp;&amp; acip_outbound_create(transport) != ASCIICHAT_OK) {
-1666     acip_transport_destroy(transport);
-1667     return NULL;
-1668   }
-1669   return transport;
-1670 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_outbound_create()</b>,
-            <b>acip_transport_destroy()</b>,
-            <b>acip_websocket_client_transport_create()</b>,
-            <b>acthread_create</b>, <b>ASCIICHAT_OK</b>, <b>cond_destroy()</b>,
-            <b>websocket_transport_data_t::connection_failed</b>,
-            <b>websocket_transport_data_t::context</b>,
-            <b>acip_transport::crypto_ctx</b>, <b>ERROR_INTERNAL</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
-            <b>ERROR_NETWORK</b>, <b>websocket_endpoint_t::host</b>,
-            <b>acip_transport::impl_data</b>,
-            <b>websocket_transport_data_t::is_connected</b>, <b>log_debug</b>,
-            <b>log_error</b>, <b>acip_transport::methods</b>,
-            <b>mutex_destroy()</b>, <b>NAMED_REGISTER_TRANSPORT</b>,
-            <b>NAMED_REGISTER_WEBSOCKET_IMPL</b>,
-            <b>websocket_transport_data_t::owns_context</b>,
-            <b>websocket_endpoint_t::path</b>,
-            <b>websocket_endpoint_t::port</b>,
-            <b>websocket_transport_data_t::recv_cond</b>,
-            <b>websocket_transport_data_t::recv_mutex</b>,
-            <b>websocket_transport_data_t::recv_queue</b>,
-            <b>ringbuffer_destroy()</b>, <b>SAFE_FREE</b>,
-            <b>websocket_transport_data_t::send_queue</b>,
-            <b>websocket_transport_data_t::service_running</b>,
-            <b>websocket_transport_data_t::service_thread</b>, <b>SET_ERRNO</b>,
-            <b>websocket_transport_data_t::state_cond</b>,
-            <b>websocket_transport_data_t::state_mutex</b>,
-            <b>acip_transport::stats_peer</b>,
-            <b>stats_runtime_peer_close()</b>, <b>stats_runtime_peer_open()</b>,
-            <b>websocket_endpoint_t::use_ssl</b>, and
-            <b>websocket_transport_data_t::wsi</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_websocket_client_transport_create()</b>, and
-            <b>network_connection_open()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_websocket_runtime_create (<b
-            >acip_websocket_runtime_t</b>
-            ** out)
-          </h2>
-          <p class="Pp">
-            Definition at line <b>1408</b> of file <b>websocket/transport.c</b>.
-          </p>
-          <pre>
-1408                                                                                 {
-1409   if (!out || *out)
-1410     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;WebSocket runtime output must be empty&quot;);
-1411   acip_websocket_runtime_t *runtime = SAFE_CALLOC(1, sizeof(*runtime), acip_websocket_runtime_t *);
-1412   if (!runtime)
-1413     return SET_ERRNO(ERROR_MEMORY, &quot;Could not allocate WebSocket runtime&quot;);
-1414   // libwebsockets 4.5 calls OPENSSL_cleanup when its last TLS context goes away.
-1415   // An application reference prevents connection teardown from ending TLS lifetime.
-1416   runtime-&gt;context = websocket_create_client_context();
-1417   if (!runtime-&gt;context) {
-1418     SAFE_FREE(runtime);
-1419     return SET_ERRNO(ERROR_NETWORK, &quot;Could not initialize WebSocket runtime&quot;);
-1420   }
-1421   *out = runtime;
-1422   return ASCIICHAT_OK;
-1423 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_websocket_runtime_create()</b>,
-            <b>ASCIICHAT_OK</b>, <b>acip_websocket_runtime::context</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
-            <b>ERROR_NETWORK</b>, <b>SAFE_CALLOC</b>, <b>SAFE_FREE</b>, and
-            <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_websocket_runtime_create()</b>, and
-            <b>discovery_main()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_acip_websocket_runtime_destroy_(">
-            <a class="permalink" href="#void_acip_websocket_runtime_destroy_("
-            >void acip_websocket_runtime_destroy (<b
-              >acip_websocket_runtime_t</b>
-              ** runtime)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>1425</b> of file <b>websocket/transport.c</b>.
-          </p>
-          <pre>
-1425                                                                         {
-1426   if (!runtime || !*runtime)
-1427     return;
-1428   lws_context_destroy((*runtime)-&gt;context);
-1429   SAFE_FREE(*runtime);
-1430   *runtime = NULL;
-1431 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_websocket_runtime_destroy()</b>, and
-            <b>SAFE_FREE</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_websocket_runtime_destroy()</b>, and
-            <b>discovery_main()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>acip_transport_t</b> * acip_websocket_server_transport_create
-            (const char * name, struct lws * wsi, <b>crypto_context_t</b> *
-            crypto_ctx)
-          </h2>
-          <p class="Pp">
-            Create WebSocket server transport from existing connection. Wraps an
-            already-established libwebsockets connection (from server accept).
-            Used by <b>websocket_server</b> module to create transports for
-            incoming clients.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>wsi</i> Established libwebsockets connection (not owned by
-            transport)
-            <br />
-            <i>crypto_ctx</i> Optional crypto context
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">Transport instance or NULL on error</div>
-          <p class="Pp">
-            Definition at line <b>1792</b> of file <b>websocket/transport.c</b>.
-          </p>
-          <pre>
-1793                                                                                        {
-1794   if (!name) {
-1795     SET_ERRNO(ERROR_INVALID_STATE, &quot;Transport name is required&quot;);
-1796     return NULL;
-1797   }
-1798
-1799   if (!wsi) {
-1800     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid wsi parameter&quot;);
-1801     return NULL;
-1802   }
-1803
-1804   acip_transport_t *transport = websocket_allocate_server_transport(name);
-1805   if (!transport) {
-1806     return NULL;
-1807   }
-1808   websocket_transport_data_t *ws_data = (websocket_transport_data_t *)transport-&gt;impl_data;
-1809
-1810   // Store connection info (server-side: no context ownership, connection already established)
-1811   ws_data-&gt;wsi = wsi;
-1812
-1813   ws_data-&gt;context = lws_get_context(wsi); // Get context from wsi (not owned)
-1814   ws_data-&gt;owns_context = false;           // Server owns context, not transport
-1815   ws_data-&gt;is_connected = true;            // Already connected (server-side)
-1816   log_debug_every(US_PER_SEC_INT, &quot;&#x2605;&#x2605;&#x2605; SERVER TRANSPORT CREATED: is_connected=true, wsi=%p, ws_data=%p&quot;, (void *)wsi,
-1817                   (void *)ws_data);
-1818   log_debug(&quot;Server transport created: is_connected=true, wsi=%p&quot;, (void *)wsi);
-1819
-1820   // Initialize transport
-1821   transport-&gt;methods = &amp;websocket_methods;
-1822   transport-&gt;stats_peer = stats_runtime_peer_open(&quot;WebSocket&quot;);
-1823   transport-&gt;crypto_ctx = crypto_ctx;
-1824   transport-&gt;impl_data = ws_data;
-1825
-1826   log_debug_every(US_PER_SEC_INT, &quot;Created WebSocket server transport (crypto: %s)&quot;,
-1827                   crypto_ctx ? &quot;enabled&quot; : &quot;disabled&quot;);
-1828
-1829   // Register transport
-1830   NAMED_REGISTER_TRANSPORT(transport, name, NULL);
-1831
-1832   // Register websocket implementation data with transport as parent
-1833   (void)NAMED_REGISTER_WEBSOCKET_IMPL(ws_data, &quot;impl&quot;, (uintptr_t)(const void *)(transport));
-1834
-1835   int send_buffer = SOCKET_STREAM_SEND_BUFFER;
-1836   if (socket_setsockopt(lws_get_socket_fd(wsi), SOL_SOCKET, SO_SNDBUF, &amp;send_buffer, sizeof(send_buffer)) != 0) {
-1837     acip_transport_destroy(transport);
-1838     SET_ERRNO_SYS(ERROR_NETWORK, &quot;Cannot bound WebSocket send buffer&quot;);
-1839     return NULL;
-1840   }
-1841
-1842   if (transport-&gt;methods &amp;&amp; acip_outbound_create(transport) != ASCIICHAT_OK) {
-1843     acip_transport_destroy(transport);
-1844     return NULL;
-1845   }
-1846   return transport;
-1847 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_outbound_create()</b>,
-            <b>acip_transport_destroy()</b>,
-            <b>acip_websocket_server_transport_create()</b>,
-            <b>ASCIICHAT_OK</b>, <b>websocket_transport_data_t::context</b>,
-            <b>acip_transport::crypto_ctx</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>ERROR_NETWORK</b>,
-            <b>acip_transport::impl_data</b>,
-            <b>websocket_transport_data_t::is_connected</b>, <b>log_debug</b>,
-            <b>log_debug_every</b>, <b>acip_transport::methods</b>,
-            <b>NAMED_REGISTER_TRANSPORT</b>,
-            <b>NAMED_REGISTER_WEBSOCKET_IMPL</b>,
-            <b>websocket_transport_data_t::owns_context</b>, <b>SET_ERRNO</b>,
-            <b>SET_ERRNO_SYS</b>, <b>socket_setsockopt()</b>,
-            <b>SOCKET_STREAM_SEND_BUFFER</b>, <b>acip_transport::stats_peer</b>,
-            <b>stats_runtime_peer_open()</b>, <b>US_PER_SEC_INT</b>, and
-            <b>websocket_transport_data_t::wsi</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_websocket_server_transport_create()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_websocket_transport_flush (<b
-            >acip_transport_t</b>
-            * transport, <b>uint64_t</b> timeout_ns)
-          </h2>
-          <p class="Pp">
-            Create WebSocket client transport. Connects to a WebSocket server at
-            the specified URL and creates a transport for sending/receiving ACIP
-            packets over the WebSocket connection.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>name</i> Debug name for tracking this transport (required, e.g.,
-            &quot;transport_websocket_client&quot;)
-            <br />
-            <i>url</i> WebSocket URL (e.g., &quot;ws://localhost:27225&quot; or
-            &quot;wss://example.com/path&quot;)
-            <br />
-            <i>crypto_ctx</i> Optional encryption context (can be NULL)
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">Transport instance or NULL on failure</div>
-          <p class="Pp"><b>Note</b></p>
-          <div class="Bd-indent">
-            The URL must include the protocol (ws:// or wss://)
-            <p class="Pp"></p>
-            <p class="Pp">
-              Port defaults to 80 for ws:// and 443 for wss:// if not specified
-            </p>
-            <p class="Pp"></p>
-            <p class="Pp">
-              Connection is established synchronously during creation Wait for
-              queued messages to reach their writable completion callback. Call
-              from a worker, never from the libwebsockets service thread.
-            </p>
-          </div>
-          <p class="Pp">
-            Definition at line <b>1086</b> of file <b>websocket/transport.c</b>.
-          </p>
-          <pre>
-1086                                                                                                    {
-1087   if (!transport || acip_transport_get_type(transport) != ACIP_TRANSPORT_WEBSOCKET)
-1088     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Expected WebSocket transport&quot;);
-1089   websocket_transport_data_t *ws_data = transport-&gt;impl_data;
-1090   uint64_t started = time_get_ns();
-1091   while (acip_transport_is_connected(transport)) {
-1092     mutex_lock(&amp;ws_data-&gt;send_mutex);
-1093     bool drained = ringbuffer_is_empty(ws_data-&gt;send_queue) &amp;&amp; !ws_data-&gt;inflight_buffer;
-1094     mutex_unlock(&amp;ws_data-&gt;send_mutex);
-1095     if (drained)
-1096       return ASCIICHAT_OK;
-1097     if (time_get_ns() - started &gt;= timeout_ns)
-1098       return SET_ERRNO(ERROR_NETWORK_TIMEOUT, &quot;WebSocket send queue did not drain&quot;);
-1099     platform_sleep_us(1000);
-1100   }
-1101   return SET_ERRNO(ERROR_NETWORK, &quot;WebSocket closed before send queue drained&quot;);
-1102 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ACIP_TRANSPORT_WEBSOCKET</b>,
-            <b>acip_websocket_transport_flush()</b>, <b>ASCIICHAT_OK</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK</b>,
-            <b>ERROR_NETWORK_TIMEOUT</b>, <b>acip_transport::impl_data</b>,
-            <b>websocket_transport_data_t::inflight_buffer</b>,
-            <b>mutex_lock</b>, <b>mutex_unlock</b>, <b>platform_sleep_us()</b>,
-            <b>ringbuffer_is_empty()</b>,
-            <b>websocket_transport_data_t::send_mutex</b>,
-            <b>websocket_transport_data_t::send_queue</b>, <b>SET_ERRNO</b>, and
-            <b>time_get_ns()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_websocket_transport_flush()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> websocket_transport_send (<b
-            >acip_transport_t</b>
-            * transport, const void * data, size_t len)
-          </h2>
-          <p class="Pp">
-            Queue one packet, preserving its control budget through encryption
-            and ownership transfer.
-          </p>
-          <p class="Pp">
-            Definition at line <b>641</b> of file <b>websocket/transport.c</b>.
-          </p>
-          <pre>
-641                                                                                                       {
-642   // NOTE: Disabled START_TIMER/STOP_TIMER due to thread safety issues with timer hashtable
-643   // causing heap-use-after-free crashes in ASAN. The timer system has race conditions
-644   // when accessed from the service thread context. See: line 325 (similar issue).
-645   websocket_transport_data_t *ws_data = (websocket_transport_data_t *)transport-&gt;impl_data;
-646
-647   // For server-side transports (owns_context=false), the connection is already established.
-648   // For client-side transports, packets may be queued before the asynchronous WebSocket
-649   // handshake completes. The service thread drains that queue after CLIENT_ESTABLISHED.
-650   if (ws_data-&gt;owns_context) {
-651     // Check connection state without blocking the service thread.
-652     mutex_lock(&amp;ws_data-&gt;state_mutex);
-653     bool connected = ws_data-&gt;is_connected;
-654     bool connection_failed = ws_data-&gt;connection_failed;
-655     mutex_unlock(&amp;ws_data-&gt;state_mutex);
-656
-657     if (connection_failed) {
-658       log_error(&quot;Connection failed - cannot send&quot;);
-659       return SET_ERRNO(ERROR_NETWORK, &quot;WebSocket connection failed&quot;);
-660     }
-661
-662     if (!connected) {
-663       log_debug(&quot;Connection is opening; queueing packet for delivery after handshake&quot;);
-664     }
-665
-666     log_dev_every(1000000, &quot;websocket_send (client): is_connected=%d, wsi=%p, send_len=%zu&quot;, connected,
-667                   (void *)ws_data-&gt;wsi, len);
-668   } else {
-669     log_dev_every(4500 * US_PER_MS_INT,
-670                   &quot;[WEBSOCKET_SEND_SERVER] Server transport send: wsi=%p, len=%zu (bypassing is_connected check)&quot;,
-671                   (void *)ws_data-&gt;wsi, len);
-672   }
-673
-674   // Classify the original packet before encryption hides its type. Keep this
-675   // domain through every allocation, including the asynchronous queue owner.
-676   buffer_domain_t *domain = NULL;
-677   if (data &amp;&amp; len &gt;= sizeof(packet_header_t)) {
-678     packet_header_t header;
-679     memcpy(&amp;header, data, sizeof(header));
-680     packet_type_t type = NET_TO_HOST_U16(header.type);
-681     if (packet_is_handshake_type(type) || type == PACKET_TYPE_ERROR_MESSAGE)
-682       domain = buffer_control_domain();
-683   }
-684   const void *send_data = NULL;
-685   size_t send_len = 0;
-686   uint8_t *encrypted_packet = NULL;
-687   size_t encrypted_packet_size = 0;
-688   asciichat_error_t result = websocket_prepare_payload(transport, domain, data, len, &amp;send_data, &amp;send_len,
-689                                                        &amp;encrypted_packet, &amp;encrypted_packet_size);
-690   if (result != ASCIICHAT_OK) {
-691     return result;
-692   }
-693
-694   result = websocket_queue_payload(ws_data, domain, send_data, send_len);
-695   if (encrypted_packet) {
-696     buffer_release(encrypted_packet);
-697   }
-698   return result;
-699 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCIICHAT_OK</b>, <b>buffer_control_domain()</b>,
-            <b>buffer_release</b>,
-            <b>websocket_transport_data_t::connection_failed</b>,
-            <b>ERROR_NETWORK</b>, <b>acip_transport::impl_data</b>,
-            <b>websocket_transport_data_t::is_connected</b>, <b>log_debug</b>,
-            <b>log_dev_every</b>, <b>log_error</b>, <b>mutex_lock</b>,
-            <b>mutex_unlock</b>, <b>NET_TO_HOST_U16</b>,
-            <b>websocket_transport_data_t::owns_context</b>,
-            <b>PACKET_TYPE_ERROR_MESSAGE</b>, <b>SET_ERRNO</b>,
-            <b>websocket_transport_data_t::state_mutex</b>,
-            <b>packet_header_t::type</b>, <b>US_PER_MS_INT</b>,
-            <b>websocket_transport_send()</b>, and
-            <b>websocket_transport_data_t::wsi</b>.
-          </p>
-          <p class="Pp">Referenced by <b>websocket_transport_send()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="void_websocket_transport_write_pending_(struct_lws_*_wsi,_"
-          >
-            <a
-              class="permalink"
-              href="#void_websocket_transport_write_pending_(struct_lws_*_wsi,_"
-            >void websocket_transport_write_pending (struct lws * wsi,
-              <b>websocket_transport_data_t</b> * ws_data)</a>
-          </h2>
-          <p class="Pp">
-            Drain client messages from the send queue on the service thread.
-          </p>
-          <p class="Pp">
-            Definition at line <b>458</b> of file <b>websocket/transport.c</b>.
-          </p>
-          <pre>
-458                                                                                              {
-459   if (!ws_data || atomic_load_bool(&amp;ws_data-&gt;is_destroying))
-460     return;
-461   /* lws suppresses writable callbacks until previously buffered output is
-462    * consumed. Keep one owner until this completion boundary, or connection
-463    * teardown; elapsed service-loop iterations are not a completion signal. */
-464   websocket_recv_msg_t msg = {0};
-465   mutex_lock(&amp;ws_data-&gt;send_mutex);
-466   buffer_release(ws_data-&gt;inflight_buffer);
-467   ws_data-&gt;inflight_buffer = NULL;
-468   ws_data-&gt;pending_send_bytes -= ws_data-&gt;inflight_bytes;
-469   ws_data-&gt;inflight_bytes = 0;
-470   bool available = ringbuffer_read(ws_data-&gt;send_queue, &amp;msg);
-471   if (available)
-472     ws_data-&gt;inflight_buffer = msg.data;
-473   ws_data-&gt;inflight_bytes = msg.len;
-474   mutex_unlock(&amp;ws_data-&gt;send_mutex);
-475   if (!available)
-476     return;
-477   int written = lws_write(wsi, msg.data + LWS_PRE, msg.len, LWS_WRITE_BINARY);
-478   if (written &lt; 0 || (size_t)written &lt; msg.len) {
-479     mutex_lock(&amp;ws_data-&gt;state_mutex);
-480     ws_data-&gt;is_connected = false;
-481     ws_data-&gt;connection_failed = true;
-482     cond_broadcast(&amp;ws_data-&gt;state_cond);
-483     mutex_unlock(&amp;ws_data-&gt;state_mutex);
-484     lws_set_timeout(wsi, PENDING_TIMEOUT_CLOSE_SEND, LWS_TO_KILL_ASYNC);
-485     return;
-486   }
-487   /* Exactly one write per callback. Request a completion callback even if
-488    * there is no next message, so the final owner is promptly released. */
-489   lws_callback_on_writable(wsi);
-490 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>atomic_load_bool()</b>, <b>buffer_release</b>,
-            <b>cond_broadcast()</b>,
-            <b>websocket_transport_data_t::connection_failed</b>,
-            <b>websocket_msg_t::data</b>,
-            <b>websocket_transport_data_t::inflight_buffer</b>,
-            <b>websocket_transport_data_t::inflight_bytes</b>,
-            <b>websocket_transport_data_t::is_connected</b>,
-            <b>websocket_transport_data_t::is_destroying</b>,
-            <b>websocket_msg_t::len</b>, <b>mutex_lock</b>, <b>mutex_unlock</b>,
-            <b>websocket_transport_data_t::pending_send_bytes</b>,
-            <b>ringbuffer_read()</b>,
-            <b>websocket_transport_data_t::send_mutex</b>,
-            <b>websocket_transport_data_t::send_queue</b>,
-            <b>websocket_transport_data_t::state_cond</b>,
-            <b>websocket_transport_data_t::state_mutex</b>, and
-            <b>websocket_transport_write_pending()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>websocket_transport_write_pending()</b>.
+            Definition at line <b>5</b> of file
+            <b>websocket/transport.c</b>.
           </p>
         </section>
       </section>
@@ -955,7 +251,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

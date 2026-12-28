@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_query::HttpResponse(3)</title>
   </head>
@@ -75,7 +47,7 @@
           <p class="Pp">
             <b>HttpResponse</b> ()=default
             <br />
-            <b>HttpResponse</b> (int code, std::string text, std::string
+            <b>HttpResponse</b> (int code, std::string <b>text</b>, std::string
             content_type, std::string response_body)
             <br />
             <b>HttpResponse</b> &amp; <b>setHeader</b> (const std::string
@@ -95,13 +67,16 @@
           <br />
           <p class="Pp">
             static <b>HttpResponse</b> <b>ok</b> (const std::string
-            &amp;content_type, const std::string &amp;body)
+            &amp;content_type, const std::string &amp;<b>body</b>)
             <br />
-            static <b>HttpResponse</b> <b>json</b> (const std::string &amp;body)
+            static <b>HttpResponse</b> <b>json</b> (const std::string &amp;<b
+            >body</b>)
             <br />
-            static <b>HttpResponse</b> <b>html</b> (const std::string &amp;body)
+            static <b>HttpResponse</b> <b>html</b> (const std::string &amp;<b
+            >body</b>)
             <br />
-            static <b>HttpResponse</b> <b>text</b> (const std::string &amp;body)
+            static <b>HttpResponse</b> <b>text</b> (const std::string &amp;<b
+            >body</b>)
             <br />
             static <b>HttpResponse</b> <b>notFound</b> (const std::string
             &amp;message='Not Found')
@@ -140,9 +115,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">HTTP response builder.</p>
         <p class="Pp">
-          Definition at line <b>94</b> of file <b>http_server.h</b>.
+          Definition at line <b>106</b> of file <b>http_server.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -161,8 +135,9 @@
           </h2>
           <p class="Pp">
             Referenced by <b>badRequest()</b>, <b>html()</b>, <b>json()</b>,
-            <b>noContent()</b>, <b>notFound()</b>, <b>ok()</b>,
-            <b>serverError()</b>, <b>setHeader()</b>, and <b>text()</b>.
+            <b>noContent()</b>, <b>notFound()</b>, <b>ok()</b>, <b
+            >serverError()</b>,
+            <b>setHeader()</b>, and <b>text()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -178,12 +153,12 @@
               [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>101</b> of file <b>http_server.h</b>.
+            Definition at line <b>113</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-102       : status_code(code), status_text(std::move(text)), body(std::move(response_body)) {
-103     headers[&quot;Content-Type&quot;] = std::move(content_type);
-104   }</pre>
+          <pre>115       : status_code(code), status_text(std::move(text)),
+116         body(std::move(response_body)) {
+117     headers[&quot;Content-Type&quot;] = std::move(content_type);
+118   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -203,12 +178,12 @@
             std::string &amp; message = 'Bad Request') [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>127</b> of file <b>http_server.h</b>.
+            Definition at line <b>143</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-127                                                                          {
-128     return HttpResponse(400, &quot;Bad Request&quot;, &quot;application/json&quot;, R&quot;({&quot;error&quot;:&quot;)&quot; + json::escape(message) + R&quot;(&quot;})&quot;);
-129   }</pre>
+          <pre>143                                                                            {
+144     return HttpResponse(400, &quot;Bad Request&quot;, &quot;application/json&quot;,
+145                         R&quot;({&quot;error&quot;:&quot;)&quot; + json::escape(message) + R&quot;(&quot;})&quot;);
+146   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -222,16 +197,16 @@
             std::string &amp; body) [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>115</b> of file <b>http_server.h</b>.
+            Definition at line <b>130</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-115                                                   {
-116     return ok(&quot;text/html; charset=utf-8&quot;, body);
-117   }</pre>
+          <pre>130                                                   {
+131     return ok(&quot;text/html; charset=utf-8&quot;, body);
+132   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>body</b>, <b>HttpResponse()</b>, and <b>ok()</b>.
+            References <b>body</b>, <b>HttpResponse()</b>, and
+            <b>ok()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -240,16 +215,16 @@
             std::string &amp; body) [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>111</b> of file <b>http_server.h</b>.
+            Definition at line <b>126</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-111                                                   {
-112     return ok(&quot;application/json&quot;, body);
-113   }</pre>
+          <pre>126                                                   {
+127     return ok(&quot;application/json&quot;, body);
+128   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>body</b>, <b>HttpResponse()</b>, and <b>ok()</b>.
+            References <b>body</b>, <b>HttpResponse()</b>, and
+            <b>ok()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -258,12 +233,11 @@
             [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>136</b> of file <b>http_server.h</b>.
+            Definition at line <b>154</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-136                                   {
-137     return HttpResponse(204, &quot;No Content&quot;, &quot;text/plain&quot;, &quot;&quot;);
-138   }</pre>
+          <pre>154                                   {
+155     return HttpResponse(204, &quot;No Content&quot;, &quot;text/plain&quot;, &quot;&quot;);
+156   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>HttpResponse()</b>.</p>
@@ -274,12 +248,12 @@
             std::string &amp; message = 'Not Found') [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>123</b> of file <b>http_server.h</b>.
+            Definition at line <b>138</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-123                                                                      {
-124     return HttpResponse(404, &quot;Not Found&quot;, &quot;application/json&quot;, R&quot;({&quot;error&quot;:&quot;)&quot; + json::escape(message) + R&quot;(&quot;})&quot;);
-125   }</pre>
+          <pre>138                                                                        {
+139     return HttpResponse(404, &quot;Not Found&quot;, &quot;application/json&quot;,
+140                         R&quot;({&quot;error&quot;:&quot;)&quot; + json::escape(message) + R&quot;(&quot;})&quot;);
+141   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -296,12 +270,11 @@
             &amp; content_type, const std::string &amp; body) [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>107</b> of file <b>http_server.h</b>.
+            Definition at line <b>121</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-107                                                                                {
-108     return HttpResponse(200, &quot;OK&quot;, content_type, body);
-109   }</pre>
+          <pre>122                                                 {
+123     return HttpResponse(200, &quot;OK&quot;, content_type, body);
+124   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>body</b>, and <b>HttpResponse()</b>.</p>
@@ -320,55 +293,53 @@
             >std::string ascii_query::HttpResponse::serialize () const
               [nodiscard]</a>
           </h2>
-          <p class="Pp">Serialize response to HTTP/1.1 format.</p>
           <p class="Pp">
-            Definition at line <b>65</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>72</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-65                                         {
-66   std::ostringstream oss;
-67
-68   // Status line
-69   oss &lt;&lt; &quot;HTTP/1.1 &quot; &lt;&lt; status_code &lt;&lt; &quot; &quot; &lt;&lt; status_text &lt;&lt; &quot;\r\n&quot;;
-70
-71   // Headers
-72   bool has_content_length = false;
-73   bool has_connection = false;
+          <pre>72                                         {
+73   std::ostringstream oss;
 74
-75   for (const auto &amp;[key, value] : headers) {
-76     oss &lt;&lt; key &lt;&lt; &quot;: &quot; &lt;&lt; value &lt;&lt; &quot;\r\n&quot;;
-77     std::string lower_key = key;
-78     std::transform(lower_key.begin(), lower_key.end(), lower_key.begin(),
-79                    [](unsigned char c) { return std::tolower(c); });
-80     if (lower_key == &quot;content-length&quot;)
-81       has_content_length = true;
-82     if (lower_key == &quot;connection&quot;)
-83       has_connection = true;
-84   }
-85
-86   // Add Content-Length if not present
-87   if (!has_content_length) {
-88     oss &lt;&lt; &quot;Content-Length: &quot; &lt;&lt; body.size() &lt;&lt; &quot;\r\n&quot;;
-89   }
-90
-91   // Add Connection: close if not present
-92   if (!has_connection) {
-93     oss &lt;&lt; &quot;Connection: close\r\n&quot;;
-94   }
-95
-96   // CORS headers for browser access
-97   oss &lt;&lt; &quot;Access-Control-Allow-Origin: *\r\n&quot;;
-98   oss &lt;&lt; &quot;Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS\r\n&quot;;
-99   oss &lt;&lt; &quot;Access-Control-Allow-Headers: Content-Type\r\n&quot;;
-100
-101   // End headers
-102   oss &lt;&lt; &quot;\r\n&quot;;
-103
-104   // Body
-105   oss &lt;&lt; body;
-106
-107   return oss.str();
-108 }</pre>
+75   // Status line
+76   oss &lt;&lt; &quot;HTTP/1.1 &quot; &lt;&lt; status_code &lt;&lt; &quot; &quot; &lt;&lt; status_text &lt;&lt; &quot;\r\n&quot;;
+77
+78   // Headers
+79   bool has_content_length = false;
+80   bool has_connection = false;
+81
+82   for (const auto &amp;[key, value] : headers) {
+83     oss &lt;&lt; key &lt;&lt; &quot;: &quot; &lt;&lt; value &lt;&lt; &quot;\r\n&quot;;
+84     std::string lower_key = key;
+85     std::transform(lower_key.begin(), lower_key.end(), lower_key.begin(),
+86                    [](unsigned char c) { return std::tolower(c); });
+87     if (lower_key == &quot;content-length&quot;)
+88       has_content_length = true;
+89     if (lower_key == &quot;connection&quot;)
+90       has_connection = true;
+91   }
+92
+93   // Add Content-Length if not present
+94   if (!has_content_length) {
+95     oss &lt;&lt; &quot;Content-Length: &quot; &lt;&lt; body.size() &lt;&lt; &quot;\r\n&quot;;
+96   }
+97
+98   // Add Connection: close if not present
+99   if (!has_connection) {
+100     oss &lt;&lt; &quot;Connection: close\r\n&quot;;
+101   }
+102
+103   // CORS headers for browser access
+104   oss &lt;&lt; &quot;Access-Control-Allow-Origin: *\r\n&quot;;
+105   oss &lt;&lt; &quot;Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS\r\n&quot;;
+106   oss &lt;&lt; &quot;Access-Control-Allow-Headers: Content-Type\r\n&quot;;
+107
+108   // End headers
+109   oss &lt;&lt; &quot;\r\n&quot;;
+110
+111   // Body
+112   oss &lt;&lt; body;
+113
+114   return oss.str();
+115 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -383,13 +354,12 @@
             [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>131</b> of file <b>http_server.h</b>.
+            Definition at line <b>149</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-131                                                                                     {
-132     return HttpResponse(500, &quot;Internal Server Error&quot;, &quot;application/json&quot;,
-133                         R&quot;({&quot;error&quot;:&quot;)&quot; + json::escape(message) + R&quot;(&quot;})&quot;);
-134   }</pre>
+          <pre>149                                                                   {
+150     return HttpResponse(500, &quot;Internal Server Error&quot;, &quot;application/json&quot;,
+151                         R&quot;({&quot;error&quot;:&quot;)&quot; + json::escape(message) + R&quot;(&quot;})&quot;);
+152   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -403,15 +373,13 @@
             (const std::string &amp; name, const std::string &amp; value)
             [inline]
           </h2>
-          <p class="Pp">Set a header.</p>
           <p class="Pp">
-            Definition at line <b>143</b> of file <b>http_server.h</b>.
+            Definition at line <b>161</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-143                                                                          {
-144     headers[name] = value;
-145     return *this;
-146   }</pre>
+          <pre>161                                                                          {
+162     headers[name] = value;
+163     return *this;
+164   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -424,16 +392,16 @@
             std::string &amp; body) [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>119</b> of file <b>http_server.h</b>.
+            Definition at line <b>134</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-119                                                   {
-120     return ok(&quot;text/plain&quot;, body);
-121   }</pre>
+          <pre>134                                                   {
+135     return ok(&quot;text/plain&quot;, body);
+136   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>body</b>, <b>HttpResponse()</b>, and <b>ok()</b>.
+            References <b>body</b>, <b>HttpResponse()</b>, and
+            <b>ok()</b>.
           </p>
           <p class="Pp">Referenced by <b>HttpResponse()</b>.</p>
         </section>
@@ -451,7 +419,7 @@
             >std::string ascii_query::HttpResponse::body</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>98</b> of file <b>http_server.h</b>.
+            Definition at line <b>110</b> of file <b>http_server.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>html()</b>, <b>HttpResponse()</b>, <b>json()</b>,
@@ -470,7 +438,7 @@
               ascii_query::HttpResponse::headers</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>http_server.h</b>.
+            Definition at line <b>109</b> of file <b>http_server.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>HttpResponse()</b>, <b>serialize()</b>, and
@@ -485,7 +453,7 @@
             >int ascii_query::HttpResponse::status_code = 200</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>95</b> of file <b>http_server.h</b>.
+            Definition at line <b>107</b> of file <b>http_server.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>HttpResponse()</b>, and <b>serialize()</b>.
@@ -502,7 +470,7 @@
             >std::string ascii_query::HttpResponse::status_text = 'OK'</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>96</b> of file <b>http_server.h</b>.
+            Definition at line <b>108</b> of file <b>http_server.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>HttpResponse()</b>, and <b>serialize()</b>.
@@ -519,7 +487,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

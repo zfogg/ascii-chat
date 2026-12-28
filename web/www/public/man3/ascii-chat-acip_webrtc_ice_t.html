@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_webrtc_ice_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_webrtc_ice_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_webrtc_ice_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_webrtc_ice_t - WEBRTC_ICE (PACKET_TYPE_ACIP_WEBRTC_ICE) - ICE
+          candidate relay.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>session_id</b> [16]
+            <br />
+            <b>uint8_t</b> <b>sender_id</b> [16]
+            <br />
+            <b>uint8_t</b> <b>recipient_id</b> [16]
+            <br />
+            <b>uint16_t</b> <b>candidate_len</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Direction: Bidirectional (relayed through discovery server)
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Payload structure (fixed + variable):</p>
+        <ul class="Bl-bullet">
+          <li>Fixed: <b>acip_webrtc_ice_t</b> (50 bytes minimum)</li>
+          <li>Variable: candidate (ICE candidate string, null-terminated)</li>
+        </ul>
+        <section class="Ss">
+          <h2 class="Ss" id="Packet_Format">
+            <a class="permalink" href="#Packet_Format">Packet Format</a>
+          </h2>
+          <pre>Offset  Size  Field            Value/Description
+------  ----  -----            -----------------
+0       16    session_id       Session UUID
+16      16    sender_id        Sender's participant UUID
+32      16    recipient_id     Recipient's participant UUID
+48      2     candidate_len    Length of ICE candidate (0-512)
+50      N     candidate        UTF-8 ICE candidate (null-terminated)
+------
+Total: 50 + candidate_len bytes</pre>
+          <p class="Pp">
+            <b>ICE Candidate Format</b>: RFC 5245 Interactive Connectivity
+            Establishment
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              Example: &quot;candidate:1 1 udp 2122260223 192.168.1.100 54321
+              typ host&quot;
+            </li>
+            <li>
+              Contains: foundation, component, transport, priority, address,
+              port, type
+            </li>
+            <li>
+              Relayed candidate: includes related-address/port for NAT-mapped
+              endpoints
+            </li>
+          </ul>
+          <p class="Pp"><b>Candidate Types</b>:</p>
+          <ul class="Bl-bullet">
+            <li><b>host</b>: Local machine (non-NATted)</li>
+            <li><b>srflx</b>: Server reflexive (STUN-discovered)</li>
+            <li>
+              <b>prflx</b>: Peer reflexive (discovered via STUN from peer)
+            </li>
+            <li><b>relay</b>: TURN-relayed candidate</li>
+          </ul>
+          <p class="Pp">
+            WebRTC ICE candidates are relayed through the discovery server to
+            facilitate NAT traversal during peer-to-peer connection
+            establishment.
+          </p>
+          <p class="Pp">Definition at line <b>698</b> of file <b>acds.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> acip_webrtc_ice_t::candidate_len</h2>
+          <p class="Pp">Definition at line <b>702</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>webrtc_peer_manager_handle_ice()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_webrtc_ice_t::recipient_id[16]</h2>
+          <p class="Pp">Definition at line <b>701</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>signaling_relay_ice()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_webrtc_ice_t::sender_id[16]</h2>
+          <p class="Pp">Definition at line <b>700</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>signaling_relay_ice()</b>, and
+            <b>webrtc_peer_manager_handle_ice()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_webrtc_ice_t::session_id[16]</h2>
+          <p class="Pp">Definition at line <b>699</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>signaling_relay_ice()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>rgb_pixel_t(3)</title>
   </head>
@@ -58,8 +30,7 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">rgb_pixel_t - RGB pixel structure.</p>
-        <p class="Pp"></p>
+        <p class="Pp">rgb_pixel_t</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -88,7 +59,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">RGB pixel structure.</p>
         <p class="Pp">
           Standard RGB pixel structure with 3 bytes per pixel (R, G, B). Packed
           structure (no padding) for efficient memory usage.
@@ -103,7 +73,8 @@
           <p class="Pp">Size: 3 bytes per pixel.</p>
         </div>
         <p class="Pp">
-          Definition at line <b>83</b> of file <b>video/rgba/image.h</b>.
+          Definition at line <b>90</b> of file
+          <b>video/rgba/image.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -113,61 +84,64 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> rgb_pixel_t::b</h2>
-          <p class="Pp">Blue color component (0-255).</p>
           <p class="Pp">
-            Definition at line <b>86</b> of file <b>video/rgba/image.h</b>.
+            Definition at line <b>93</b> of file
+            <b>video/rgba/image.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>animation_apply()</b>,
+            <b>ascii_braille_render()</b>,
             <b>ascii_convert_with_buffers_stabilized()</b>,
-            <b>ascii_render_glyph_match()</b>,
-            <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>,
-            <b>colorscheme_export_scheme()</b>,
-            <b>colorscheme_load_from_file()</b>,
-            <b>face_follow_image_process()</b>, <b>mirror_convert_frame()</b>,
-            <b>simd_luminance_sse2()</b>, <b>simd_luminance_ssse3()</b>,
-            <b>simd_luminance_sve()</b>, <b>test_pattern_render_at()</b>, and
+            <b>ascii_render_glyph_match_mode()</b>, <b
+            >colorscheme_compile_scheme()</b>,
+            <b>colorscheme_current_palette()</b>, <b
+            >colorscheme_export_scheme()</b>,
+            <b>colorscheme_load_from_file()</b>, <b
+            >face_follow_image_process()</b>,
+            <b>mirror_convert_frame()</b>, <b>simd_luminance_sse2()</b>,
+            <b>simd_luminance_ssse3()</b>, <b>simd_luminance_sve()</b>, and
             <b>test_pattern_rgba()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> rgb_pixel_t::g</h2>
-          <p class="Pp">Green color component (0-255).</p>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>video/rgba/image.h</b>.
+            Definition at line <b>92</b> of file
+            <b>video/rgba/image.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>animation_apply()</b>,
+            <b>ascii_braille_render()</b>,
             <b>ascii_convert_with_buffers_stabilized()</b>,
-            <b>ascii_render_glyph_match()</b>,
-            <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>,
-            <b>colorscheme_export_scheme()</b>,
-            <b>colorscheme_load_from_file()</b>,
-            <b>face_follow_image_process()</b>, <b>mirror_convert_frame()</b>,
-            <b>simd_luminance_sse2()</b>, <b>simd_luminance_ssse3()</b>,
-            <b>simd_luminance_sve()</b>, <b>test_pattern_render_at()</b>, and
+            <b>ascii_render_glyph_match_mode()</b>, <b
+            >colorscheme_compile_scheme()</b>,
+            <b>colorscheme_current_palette()</b>, <b
+            >colorscheme_export_scheme()</b>,
+            <b>colorscheme_load_from_file()</b>, <b
+            >face_follow_image_process()</b>,
+            <b>mirror_convert_frame()</b>, <b>simd_luminance_sse2()</b>,
+            <b>simd_luminance_ssse3()</b>, <b>simd_luminance_sve()</b>, and
             <b>test_pattern_rgba()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> rgb_pixel_t::r</h2>
-          <p class="Pp">Red color component (0-255).</p>
           <p class="Pp">
-            Definition at line <b>84</b> of file <b>video/rgba/image.h</b>.
+            Definition at line <b>91</b> of file
+            <b>video/rgba/image.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>animation_apply()</b>,
+            <b>ascii_braille_render()</b>,
             <b>ascii_convert_with_buffers_stabilized()</b>,
-            <b>ascii_render_glyph_match()</b>,
-            <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>,
-            <b>colorscheme_export_scheme()</b>,
-            <b>colorscheme_load_from_file()</b>,
-            <b>face_follow_image_process()</b>, <b>mirror_convert_frame()</b>,
-            <b>simd_luminance_sse2()</b>, <b>simd_luminance_ssse3()</b>,
-            <b>simd_luminance_sve()</b>, <b>test_pattern_render_at()</b>, and
+            <b>ascii_render_glyph_match_mode()</b>, <b
+            >colorscheme_compile_scheme()</b>,
+            <b>colorscheme_current_palette()</b>, <b
+            >colorscheme_export_scheme()</b>,
+            <b>colorscheme_load_from_file()</b>, <b
+            >face_follow_image_process()</b>,
+            <b>mirror_convert_frame()</b>, <b>simd_luminance_sse2()</b>,
+            <b>simd_luminance_ssse3()</b>, <b>simd_luminance_sve()</b>, and
             <b>test_pattern_rgba()</b>.
           </p>
           <p class="Pp"></p>
@@ -182,7 +156,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

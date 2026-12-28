@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>update_checker.h(3)</title>
   </head>
@@ -58,11 +30,7 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">
-          update_checker.h - &#x1F504; Update checker for GitHub releases with
-          DNS connectivity test and cache
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">update_checker.h</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -76,7 +44,14 @@
           <p class="Pp">
             struct <b>update_check_result_t</b>
             <br />
-            Update check result data.
+            update check result keeps the values that move through the
+            subsystem:
+            <b>update_available</b><b>, </b><b>last_check_time</b><b>,
+            </b><b>dismissed_until</b><b>, </b><b>check_succeeded</b><b>. Some
+              members are pointers into caller- or subsystem-owned memory, so
+              lifetime follows the API that populated them rather than the
+              struct copy itself.
+            </b>
             <br />
           </p>
         </section>
@@ -96,6 +71,18 @@
             #define <b>NETWORK_UPDATE_CHECKER_CURRENT_SHA_BUFFER_SIZE</b> 41
             <br />
             #define <b>NETWORK_UPDATE_CHECKER_RELEASE_URL_BUFFER_SIZE</b> 512
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef bool(* <b>update_check_url_probe_fn</b>) (const char
+            *hostname, const char *path, void *user_data)
             <br />
             <br />
           </p>
@@ -121,47 +108,58 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b> <b>update_check_perform</b> (<b
-            >update_check_result_t</b>
-            *result)
+            <b>asciichat_error_t</b>
+            <b>update_check_verify_release_url_with_probe</b> (const char
+            *release_url,
+            <b>update_check_url_probe_fn</b> probe, void *user_data)
+            <br />
+            Verify that a release URL is valid HTTPS and reachable (not 404).
+            <b>asciichat_error_t</b> <b>update_check_verify_release_url</b>
+            (const char *release_url)
+            <br />
+            Verify that a release URL is valid HTTPS and returns HTTP 200.
+            <b>asciichat_error_t</b> <b>update_check_perform</b>
+            (<b>update_check_result_t</b> *result)
             <br />
             Check for updates from GitHub releases API. <b>asciichat_error_t</b>
             <b>update_check_load_cache</b> (<b>update_check_result_t</b>
             *result)
             <br />
             Load cached update check result. <b>asciichat_error_t</b>
-            <b>update_check_save_cache</b> (const
-            <b>update_check_result_t</b> *result)
-            <br />
-            Save update check result to cache. void
-            <b>update_check_dismiss_for_a_week</b> (<b>update_check_result_t</b>
+            <b>update_check_save_cache</b> (const <b>update_check_result_t</b>
             *result)
             <br />
-            <b>bool</b> <b>update_check_is_dismissed</b> (const
-            <b>update_check_result_t</b> *result)
+            Save update check result to cache. void <b
+            >update_check_dismiss_for_a_week</b>
+            (<b>update_check_result_t</b> *result)
             <br />
-            <b>bool</b> <b>update_check_is_cache_fresh</b> (const
-            <b>update_check_result_t</b> *result)
+            bool <b>update_check_is_dismissed</b> (const <b
+            >update_check_result_t</b>
+            *result)
             <br />
-            Check if cache is fresh (&lt; 7 days old). <b>bool</b>
+            bool <b>update_check_is_cache_fresh</b> (const <b
+            >update_check_result_t</b>
+            *result)
+            <br />
+            Check if cache is fresh (&lt; 7 days old). bool
             <b>update_check_try_fresh_cache</b> (<b>update_check_result_t</b>
             *result)
             <br />
-            <b>install_method_t</b>
-            <b>update_check_detect_install_method</b> (void)
+            <b>install_method_t</b> <b>update_check_detect_install_method</b>
+            (void)
             <br />
-            Detect installation method. void
-            <b>update_check_get_upgrade_suggestion</b> (<b>install_method_t</b>
-            method, const char *latest_version, char *buffer, size_t
-            buffer_size)
+            Detect installation method. void <b
+            >update_check_get_upgrade_suggestion</b>
+            (<b>install_method_t</b> method, const char *latest_version, char
+            *buffer, size_t <b>buffer_size</b>)
             <br />
-            Get upgrade suggestion string. const char *
-            <b>update_check_get_aur_helper</b>
+            Get upgrade suggestion string. const char * <b
+            >update_check_get_aur_helper</b>
             (void)
             <br />
             void <b>update_check_format_notification</b> (const
             <b>update_check_result_t</b> *result, char *buffer, size_t
-            buffer_size)
+            <b>buffer_size</b>)
             <br />
             Format update notification message. <b>asciichat_error_t</b>
             <b>update_check_startup</b> (<b>update_check_result_t</b> *result)
@@ -172,19 +170,6 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">
-          &#x1F504; Update checker for GitHub releases with DNS connectivity
-          test and cache
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>update_checker.h</b>.</p>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -193,7 +178,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

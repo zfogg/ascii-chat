@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>static_rwlock_t(3)</title>
   </head>
@@ -59,8 +31,12 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          static_rwlock_t - Static reader-writer lock structure for global
-          rwlocks requiring static initialization.
+          static_rwlock_t - Statically initialized mutex wrapper for globals
+          touched during startup. The embedded mutex carries the platform lock
+          and
+          <b>initialized</b><b>
+            records whether runtime setup has completed; callers use normal
+            mutex operations after initialization.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -68,14 +44,14 @@
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
-        <p class="Pp">#include &lt;include/ascii-chat/platform/init.h&gt;</p>
+        <p class="Pp">#include &lt;include/ascii-chat/common/sync.h&gt;</p>
         <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
             <a class="permalink" href="#Data_Fields">Data Fields</a>
           </h2>
           <br />
           <p class="Pp">
-            <b>rwlock_t</b> <b>lock</b>
+            rwlock_t <b>lock</b>
             <br />
             The actual reader-writer lock. volatile int <b>initialized</b>
             <br />
@@ -90,13 +66,30 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Static reader-writer lock structure for global rwlocks requiring
-          static initialization.
+          Reader-writer lock wrapper for global state that needs safe static
+          initialization. <b>lock</b><b>
+            is the platform lock and
+          </b><b>initialized</b><b>
+            makes one-time setup visible; the global owner retains it until
+            process shutdown.</b>
         </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Wrapper for a condition variable that must be usable before normal
+          runtime initialization. cond contains the platform primitive and
+          <b>initialized</b><b>
+            prevents duplicate setup; global owners keep it for the process
+            lifetime rather than freeing it like a heap condition variable.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Static reader-writer lock structure for global rwlocks requiring
+          static initialization
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           Provides lazy initialization for reader-writer locks that need to work
-          before
-          <b>main()</b>. Uses the same lazy initialization pattern as
+          before <b>main()</b>. Uses the same lazy initialization pattern as
           <b>static_mutex_t</b> for cross-platform compatibility.
         </p>
         <p class="Pp"></p>
@@ -106,8 +99,7 @@
           the rwlock is initialized exactly once.
         </div>
         <p class="Pp">
-          Definition at line <b>65</b> of file
-          <b>include/ascii-chat/platform/init.h</b>.
+          Definition at line <b>92</b> of file <b>common/sync.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -123,19 +115,16 @@
             >volatile int static_rwlock_t::initialized</a>
           </h2>
           <p class="Pp">
-            Thread-safe initialization flag (POSIX: int for atomic operations).
-          </p>
-          <p class="Pp">
-            Definition at line <b>73</b> of file
-            <b>include/ascii-chat/platform/init.h</b>.
+            Definition at line <b>102</b> of file <b>common/sync.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>rwlock_t</b> static_rwlock_t::lock</h2>
-          <p class="Pp">The actual reader-writer lock.</p>
+          <h2 class="Ss" id="rwlock_t_static_rwlock_t::lock">
+            <a class="permalink" href="#rwlock_t_static_rwlock_t::lock"
+            >rwlock_t static_rwlock_t::lock</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>67</b> of file
-            <b>include/ascii-chat/platform/init.h</b>.
+            Definition at line <b>94</b> of file <b>common/sync.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -149,7 +138,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

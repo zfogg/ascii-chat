@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_render_request_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_render_request_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_render_request_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_render_request_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/common/http_renderer.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>http_render_source_t</b> <b>source</b>
+            <br />
+            <b>http_render_options_t</b> <b>options</b>
+            <br />
+            <b>http_render_output_type_t</b> <b>output_type</b>
+            <br />
+            <b>uint32_t</b> <b>timeout_ms</b>
+            <br />
+            size_t <b>max_output_bytes</b>
+            <br />
+            size_t <b>max_frames</b>
+            <br />
+            bool <b>restricted</b>
+            <br />
+            void * <b>user_data</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>66</b> of file <b>http_renderer.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_render_request_t::max_frames">
+            <a
+              class="permalink"
+              href="#size_t_http_render_request_t::max_frames"
+            >size_t http_render_request_t::max_frames</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>72</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_render_file()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_render_request_t::max_output_bytes">
+            <a
+              class="permalink"
+              href="#size_t_http_render_request_t::max_output_bytes"
+            >size_t http_render_request_t::max_output_bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>71</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_render_file()</b>, and
+            <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_options_t</b> http_render_request_t::options
+          </h2>
+          <p class="Pp">
+            Definition at line <b>68</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_output_type_t</b>
+            http_render_request_t::output_type
+          </h2>
+          <p class="Pp">
+            Definition at line <b>69</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_render_request_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_render_request_t::restricted">
+            <a class="permalink" href="#bool_http_render_request_t::restricted"
+            >bool http_render_request_t::restricted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>73</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_source_t</b> http_render_request_t::source
+          </h2>
+          <p class="Pp">
+            Definition at line <b>67</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_render_request_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> http_render_request_t::timeout_ms</h2>
+          <p class="Pp">
+            Definition at line <b>70</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_render_file()</b>, and
+            <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_http_render_request_t::user_data">
+            <a class="permalink" href="#void*_http_render_request_t::user_data"
+            >void* http_render_request_t::user_data</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>74</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

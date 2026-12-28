@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>grid(3)</title>
   </head>
@@ -75,7 +47,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x23F9;&#xFE0F; Arranging the clients nicely</p>
         <p class="Pp">Square Packing</p>
         <p class="Pp">
           The grid layout system provides dynamic multi-frame layout for
@@ -118,7 +89,8 @@
           <p class="Pp">The grid layout system consists of:</p>
           <p class="Pp"></p>
           <p class="Pp">
-            <b>Frame Source Structure</b> (<b>ascii_frame_source_t</b><b>):</b>
+            <b>Frame Source Structure</b>
+            (<b>ascii_frame_source_t</b><b>):</b>
           </p>
           <p class="Pp"></p>
           <pre>typedef struct {
@@ -537,8 +509,8 @@ if (grid) {
               <b>Output buffer</b>: Allocated with malloc() (caller must free)
             </li>
             <li>
-              <b>Buffer size</b>: width &#x00D7; height + height + 1 (characters
-              + newlines + null terminator)
+              <b>Buffer size</b>: <b>width</b> &#x00D7; <b>height</b> + <b
+              >height</b> + 1<b> (characters + newlines + null terminator)</b>
             </li>
             <li>
               <b>Frame data</b>: Not copied, pointers stored (sources must
@@ -673,7 +645,7 @@ if (grid) {
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

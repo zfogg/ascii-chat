@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>mirror_render_context(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">mirror_render_context(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">mirror_render_context(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">mirror_render_context</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/web/mirror.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>digital_rain_t</b> * <b>digital_rain</b>
+            <br />
+            double <b>last_rain_update_time</b>
+            <br />
+            <b>uint32_t</b> <b>frame_count</b>
+            <br />
+            <b>ascii_stabilizer_t</b> <b>stabilizer</b>
+            <br />
+            int <b>source_width</b>
+            <br />
+            int <b>source_height</b>
+            <br />
+            int <b>output_width</b>
+            <br />
+            int <b>output_height</b>
+            <br />
+            int <b>renderer_mode</b>
+            <br />
+            int <b>render_mode</b>
+            <br />
+            int <b>palette_type</b>
+            <br />
+            int <b>contain</b>
+            <br />
+            int <b>color_filter</b>
+            <br />
+            <b>uint64_t</b> <b>palette_hash</b>
+            <br />
+            bool <b>palette_explicit</b>
+            <br />
+            bool <b>flip_x</b>
+            <br />
+            bool <b>flip_y</b>
+            <br />
+            bool <b>has_frame</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Browser-facing C interface implemented in <b>mirror.c</b>.
+        </p>
+        <p class="Pp">Definition at line <b>23</b> of file <b>mirror.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::color_filter">
+            <a class="permalink" href="#int_mirror_render_context::color_filter"
+            >int mirror_render_context::color_filter</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>30</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::contain">
+            <a class="permalink" href="#int_mirror_render_context::contain"
+            >int mirror_render_context::contain</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>digital_rain_t</b>* mirror_render_context::digital_rain
+          </h2>
+          <p class="Pp">
+            Definition at line <b>24</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>mirror_convert_frame()</b>, and
+            <b>mirror_render_context_reset()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_mirror_render_context::flip_x">
+            <a class="permalink" href="#bool_mirror_render_context::flip_x"
+            >bool mirror_render_context::flip_x</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_mirror_render_context::flip_y">
+            <a class="permalink" href="#bool_mirror_render_context::flip_y"
+            >bool mirror_render_context::flip_y</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> mirror_render_context::frame_count</h2>
+          <p class="Pp">
+            Definition at line <b>26</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>mirror_convert_frame()</b>, and
+            <b>mirror_render_context_reset()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_mirror_render_context::has_frame">
+            <a class="permalink" href="#bool_mirror_render_context::has_frame"
+            >bool mirror_render_context::has_frame</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>mirror_convert_frame()</b>, and
+            <b>mirror_render_context_reset()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="double_mirror_render_context::last_rain_update_time"
+          >
+            <a
+              class="permalink"
+              href="#double_mirror_render_context::last_rain_update_time"
+            >double mirror_render_context::last_rain_update_time</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>25</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>mirror_convert_frame()</b>, and
+            <b>mirror_render_context_reset()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::output_height">
+            <a
+              class="permalink"
+              href="#int_mirror_render_context::output_height"
+            >int mirror_render_context::output_height</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::output_width">
+            <a class="permalink" href="#int_mirror_render_context::output_width"
+            >int mirror_render_context::output_width</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_mirror_render_context::palette_explicit">
+            <a
+              class="permalink"
+              href="#bool_mirror_render_context::palette_explicit"
+            >bool mirror_render_context::palette_explicit</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b> mirror_render_context::palette_hash
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::palette_type">
+            <a class="permalink" href="#int_mirror_render_context::palette_type"
+            >int mirror_render_context::palette_type</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::render_mode">
+            <a class="permalink" href="#int_mirror_render_context::render_mode"
+            >int mirror_render_context::render_mode</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::renderer_mode">
+            <a
+              class="permalink"
+              href="#int_mirror_render_context::renderer_mode"
+            >int mirror_render_context::renderer_mode</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::source_height">
+            <a
+              class="permalink"
+              href="#int_mirror_render_context::source_height"
+            >int mirror_render_context::source_height</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_render_context::source_width">
+            <a class="permalink" href="#int_mirror_render_context::source_width"
+            >int mirror_render_context::source_width</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>ascii_stabilizer_t</b> mirror_render_context::stabilizer
+          </h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>mirror.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>mirror_convert_frame()</b>, and
+            <b>mirror_render_context_reset()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

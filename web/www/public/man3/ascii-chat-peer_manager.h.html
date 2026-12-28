@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>peer_manager.h(3)</title>
   </head>
@@ -58,7 +30,11 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">peer_manager.h</p>
+        <p class="Pp">
+          peer_manager.h - WebRTC peer connection manager for session
+          participants.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -72,10 +48,11 @@
           <p class="Pp">
             struct <b>webrtc_peer_manager_config_t</b>
             <br />
-            Peer manager configuration. struct
-            <b>webrtc_signaling_callbacks_t</b>
+            Peer manager configuration. struct <b
+            >webrtc_signaling_callbacks_t</b>
             <br />
-            Signaling callbacks for sending SDP/ICE.
+            Hooks that deliver local SDP offers/answers and ICE candidates to
+            ACDS.
             <br />
           </p>
         </section>
@@ -85,28 +62,31 @@
           </h2>
           <br />
           <p class="Pp">
-            typedef void(*) <b>webrtc_transport_ready_callback_t</b>(<b
-            >acip_transport_t</b>
-            *transport, const <b>uint8_t</b> participant_id[16], void
-            *user_data)
+            typedef struct <b>webrtc_peer_manager</b>
+            <b>webrtc_peer_manager_t</b>
+            <br />
+            typedef void(* <b>webrtc_transport_ready_callback_t</b>) (<b
+            >acip_transport_t</b> *transport, const <b>uint8_t</b>
+            <b>participant_id</b>[16], void *user_data)
             <br />
             Callback when DataChannel is ready and wrapped in ACIP transport.
-            typedef void(*)
-            <b>webrtc_gathering_timeout_callback_t</b>(const
-            <b>uint8_t</b> participant_id[16], <b>uint32_t</b> timeout_ms,
-            <b>uint64_t</b> elapsed_ms, void *user_data)
+            typedef void(* <b>webrtc_gathering_timeout_callback_t</b>) (const <b
+            >uint8_t</b>
+            <b>participant_id</b>[16], <b>uint32_t</b> timeout_ms, <b
+            >uint64_t</b>
+            elapsed_ms, void *user_data)
             <br />
             Callback when ICE candidate gathering is unusually slow. typedef
-            <b>asciichat_error_t</b>(*) <b>webrtc_send_sdp_callback_t</b>(const
-            <b>uint8_t</b> session_id[16], const
-            <b>uint8_t</b> recipient_id[16], const char *sdp_type, const char
-            *sdp, void *user_data)
+            <b>asciichat_error_t</b>(* <b>webrtc_send_sdp_callback_t</b>) (const
+            <b>uint8_t</b> <b>session_id</b>[16], const <b>uint8_t</b>
+            recipient_id[16], const char *sdp_type, const char *sdp, void
+            *user_data)
             <br />
-            Callback to send SDP via ACDS signaling. typedef
-            <b>asciichat_error_t</b>(*) <b>webrtc_send_ice_callback_t</b>(const
-            <b>uint8_t</b> session_id[16], const
-            <b>uint8_t</b> recipient_id[16], const char *candidate, const char
-            *mid, void *user_data)
+            Callback to send SDP via ACDS signaling. typedef <b
+            >asciichat_error_t</b>(*
+            <b>webrtc_send_ice_callback_t</b>) (const <b>uint8_t</b>
+            <b>session_id</b>[16], const <b>uint8_t</b> recipient_id[16], const
+            char *candidate, const char *mid, void *user_data)
             <br />
             Callback to send ICE candidate via ACDS signaling.
             <br />
@@ -118,8 +98,8 @@
           </h2>
           <br />
           <p class="Pp">
-            enum <b>webrtc_peer_role_t</b> { <b>WEBRTC_ROLE_CREATOR</b> = 0,
-            <b>WEBRTC_ROLE_JOINER</b> = 1 }
+            enum <b>webrtc_peer_role_t</b> { <b>WEBRTC_ROLE_CREATOR</b>,
+            <b>WEBRTC_ROLE_JOINER</b> }
             <br />
             Peer connection role (server or client).
             <br />
@@ -136,13 +116,13 @@
             <b>webrtc_signaling_callbacks_t</b> *signaling_callbacks,
             <b>webrtc_peer_manager_t</b> **manager_out)
             <br />
-            Create a WebRTC peer manager. void
-            <b>webrtc_peer_manager_destroy</b> (<b>webrtc_peer_manager_t</b>
-            *manager)
+            Create a WebRTC peer manager. void <b
+            >webrtc_peer_manager_destroy</b>
+            (<b>webrtc_peer_manager_t</b> *manager)
             <br />
-            Destroy peer manager and close all connections.
-            <b>asciichat_error_t</b> <b>webrtc_peer_manager_handle_sdp</b> (<b
-            >webrtc_peer_manager_t</b>
+            Destroy peer manager and close all connections. <b
+            >asciichat_error_t</b>
+            <b>webrtc_peer_manager_handle_sdp</b> (<b>webrtc_peer_manager_t</b>
             *manager, const <b>acip_webrtc_sdp_t</b> *sdp)
             <br />
             Handle incoming SDP message from ACDS. <b>asciichat_error_t</b>
@@ -151,31 +131,91 @@
             <br />
             Handle incoming ICE candidate from ACDS. <b>asciichat_error_t</b>
             <b>webrtc_peer_manager_connect</b> (<b>webrtc_peer_manager_t</b>
-            *manager, const <b>uint8_t</b> session_id[16], const <b>uint8_t</b>
-            participant_id[16])
+            *manager, const <b>uint8_t</b> <b>session_id</b>[16], const <b
+            >uint8_t</b>
+            <b>participant_id</b>[16])
             <br />
-            Initiate connection to remote peer (joiner role only). <b>bool</b>
+            Initiate connection to remote peer (joiner role only). bool
             <b>webrtc_peer_manager_get_state</b> (<b>webrtc_peer_manager_t</b>
-            *manager, const <b>uint8_t</b> participant_id[16],
-            <b>webrtc_state_t</b> *state_out)
+            *manager, const <b>uint8_t</b> <b>participant_id</b>[16], <b
+            >webrtc_state_t</b>
+            *state_out)
             <br />
-            <b>asciichat_error_t</b> <b>webrtc_peer_manager_remove_peer</b> (<b
-            >webrtc_peer_manager_t</b>
-            *manager, const <b>uint8_t</b>
-            participant_id[16])
+            <b>asciichat_error_t</b> <b>webrtc_peer_manager_remove_peer</b>
+            (<b>webrtc_peer_manager_t</b> *manager, const <b>uint8_t</b>
+            <b>participant_id</b>[16])
             <br />
-            int <b>webrtc_peer_manager_check_gathering_timeouts</b> (<b
-            >webrtc_peer_manager_t</b>
-            *manager, <b>uint32_t</b> timeout_ms)
+            int <b>webrtc_peer_manager_check_gathering_timeouts</b>
+            (<b>webrtc_peer_manager_t</b> *manager, <b>uint32_t</b> timeout_ms)
             <br />
             Report slow ICE gathering and remove failed connections.
-            <b>asciichat_error_t</b>
-            <b>webrtc_peer_manager_dispatch_ready</b> (<b
-            >webrtc_peer_manager_t</b>
-            *manager)
+            <b>asciichat_error_t</b> <b>webrtc_peer_manager_dispatch_ready</b>
+            (<b>webrtc_peer_manager_t</b> *manager)
             <br />
             <br />
           </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Manages WebRTC peer connections for ascii-chat session participants.
+          Handles SDP/ICE exchange, peer connection lifecycle, and integration
+          with ACIP transport layer.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Role-Based_Connection_Management">
+            <a class="permalink" href="#Role-Based_Connection_Management"
+            >Role-Based Connection Management</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              <b>Session Creator (Server Role)</b>: Accepts offers, generates
+              answers
+            </li>
+            <li>
+              <b>Session Joiner (Client Role)</b>: Generates offers, receives
+              answers
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Integration_with_ACDS_Signaling">
+            <a class="permalink" href="#Integration_with_ACDS_Signaling"
+            >Integration with ACDS Signaling</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              SDP/ICE messages arrive via ACDS relay (PACKET_TYPE_ACIP_WEBRTC_*)
+            </li>
+            <li>
+              Manager creates peer connections and exchanges signaling data
+            </li>
+            <li>
+              When DataChannel opens, wraps it in ACIP transport for packet
+              handling
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Thread_Safety">
+            <a class="permalink" href="#Thread_Safety">Thread Safety</a>
+          </h2>
+          <p class="Pp">
+            All functions are thread-safe. The manager uses internal locking to
+            protect peer connection state during concurrent signaling
+            operations.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Author</b></p>
+          <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+          <p class="Pp"><b>Date</b></p>
+          <div class="Bd-indent">January 2026</div>
+          <p class="Pp">Definition in file <b>peer_manager.h</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -187,7 +227,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

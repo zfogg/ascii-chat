@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>binding_t(3)</title>
   </head>
@@ -70,7 +42,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>keyboard_key_t</b> <b>keys</b> [3]
+            keyboard_key_t <b>keys</b> [3]
             <br />
             <b>tui_shortcut_t</b> <b>action</b>
             <br />
@@ -78,9 +50,9 @@
             <br />
             const char * <b>description</b>
             <br />
-            <b>bool</b> <b>native</b>
+            bool <b>native</b>
             <br />
-            <b>bool</b> <b>media</b>
+            bool <b>media</b>
             <br />
             <br />
           </p>
@@ -92,7 +64,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>7</b> of file <b>shortcuts.c</b>.
+          Definition at line <b>16</b> of file <b>shortcuts.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -103,7 +75,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>tui_shortcut_t</b> binding_t::action</h2>
           <p class="Pp">
-            Definition at line <b>9</b> of file <b>shortcuts.c</b>.
+            Definition at line <b>18</b> of file <b>shortcuts.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -112,14 +84,17 @@
             >const char * binding_t::description</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>shortcuts.c</b>.
+            Definition at line <b>19</b> of file <b>shortcuts.c</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_shortcut_help()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>keyboard_key_t</b> binding_t::keys[3]</h2>
+          <h2 class="Ss" id="keyboard_key_t_binding_t::keys_3_">
+            <a class="permalink" href="#keyboard_key_t_binding_t::keys_3_"
+            >keyboard_key_t binding_t::keys[3]</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>shortcuts.c</b>.
+            Definition at line <b>17</b> of file <b>shortcuts.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -128,21 +103,27 @@
             >const char* binding_t::label</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>shortcuts.c</b>.
+            Definition at line <b>19</b> of file <b>shortcuts.c</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_shortcut_help()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binding_t::media</h2>
+          <h2 class="Ss" id="bool_binding_t::media">
+            <a class="permalink" href="#bool_binding_t::media"
+            >bool binding_t::media</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file <b>shortcuts.c</b>.
+            Definition at line <b>20</b> of file <b>shortcuts.c</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_shortcut_help()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binding_t::native</h2>
+          <h2 class="Ss" id="bool_binding_t::native">
+            <a class="permalink" href="#bool_binding_t::native"
+            >bool binding_t::native</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file <b>shortcuts.c</b>.
+            Definition at line <b>20</b> of file <b>shortcuts.c</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_shortcut_help()</b>.</p>
           <p class="Pp"></p>
@@ -157,7 +138,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

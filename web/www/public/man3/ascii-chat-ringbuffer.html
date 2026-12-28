@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ringbuffer(3)</title>
   </head>
@@ -78,10 +50,8 @@
             file <b>ringbuffer.c</b>
             <br />
             &#x1F3AF; Lock-free circular buffer for audio streaming with atomic
-            operations file
-            <b>ringbuffer.h</b>
+            operations file <b>ringbuffer.h</b>
             <br />
-            Lock-Free Ring Buffer and Frame Buffer Management.
             <br />
           </p>
         </section>
@@ -93,18 +63,30 @@
           <p class="Pp">
             struct <b>ringbuffer_t</b>
             <br />
-            Lock-free ring buffer structure. struct <b>audio_ring_buffer</b>
-            <br />
             Audio ring buffer for real-time audio streaming. struct
-            <b>frame_t</b>
+            <b>audio_ring_buffer</b>
             <br />
-            Frame structure that stores both data and actual size. struct
+            Audio ring buffer for real-time audio streaming. struct <b
+            >frame_t</b>
+            <br />
+            One variable-length payload in the video ring buffer. struct
             <b>multi_source_frame_t</b>
             <br />
-            Multi-source frame structure for multi-user support. struct
+            One variable-length payload in the video ring buffer. struct
             <b>framebuffer_t</b>
             <br />
-            Frame buffer structure for managing video frames.
+            Mutex-protected ring buffer used to exchange video frames.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>RINGBUFFER_CLIENT_ID_BUFFER_SIZE</b> 64
+            <br />
             <br />
           </p>
         </section>
@@ -133,26 +115,26 @@
             >ringbuffer_t</b>
             *rb)
             <br />
-            Destroy a ring buffer and free its memory. <b>bool</b>
-            <b>ringbuffer_write</b> (<b>ringbuffer_t</b>
-            *rb, const void *data)
+            Destroy a ring buffer and free its memory. bool <b
+            >ringbuffer_write</b>
+            (<b>ringbuffer_t</b> *rb, const void *data)
             <br />
-            Try to write an element to the ring buffer (non-blocking).
-            <b>bool</b> <b>ringbuffer_read</b> (<b>ringbuffer_t</b> *rb, void
-            *data)
+            Try to write an element to the ring buffer (non-blocking). bool
+            <b>ringbuffer_read</b> (<b>ringbuffer_t</b> *rb, void *data)
             <br />
-            Try to read an element from the ring buffer (non-blocking).
-            <b>bool</b> <b>ringbuffer_peek</b> (<b>ringbuffer_t</b> *rb, void
-            *data)
+            Try to read an element from the ring buffer (non-blocking). bool
+            <b>ringbuffer_peek</b> (<b>ringbuffer_t</b> *rb, void *data)
             <br />
-            Peek at the next element without removing it. size_t
-            <b>ringbuffer_size</b> (const <b>ringbuffer_t</b> *rb)
+            Peek at the next element without removing it. size_t <b
+            >ringbuffer_size</b>
+            (const <b>ringbuffer_t</b> *rb)
             <br />
-            Get current number of elements in the buffer. <b>bool</b>
-            <b>ringbuffer_is_empty</b> (const <b>ringbuffer_t</b> *rb)
+            Get current number of elements in the buffer. bool <b
+            >ringbuffer_is_empty</b>
+            (const <b>ringbuffer_t</b> *rb)
             <br />
-            Check if buffer is empty. <b>bool</b>
-            <b>ringbuffer_is_full</b> (const <b>ringbuffer_t</b> *rb)
+            Check if buffer is empty. bool <b>ringbuffer_is_full</b> (const
+            <b>ringbuffer_t</b> *rb)
             <br />
             Check if buffer is full. void <b>ringbuffer_clear</b> (<b
             >ringbuffer_t</b>
@@ -161,38 +143,38 @@
             Clear all elements from the buffer. <b>framebuffer_t</b> *
             <b>framebuffer_create</b> (size_t capacity)
             <br />
-            Create a frame buffer for ASCII frames. <b>framebuffer_t</b> *
-            <b>framebuffer_create_multi</b> (size_t capacity)
+            Mutex-protected ring buffer used to exchange video frames.
+            <b>framebuffer_t</b> * <b>framebuffer_create_multi</b> (size_t
+            capacity)
             <br />
             Create a multi-source frame buffer for multi-user support. void
             <b>framebuffer_destroy</b> (<b>framebuffer_t</b> *fb)
             <br />
-            Destroy a frame buffer. <b>bool</b>
-            <b>framebuffer_write_frame</b> (<b>framebuffer_t</b>
-            *fb, const char *frame_data, size_t frame_size)
+            Destroy a frame buffer. bool <b>framebuffer_write_frame</b>
+            (<b>framebuffer_t</b> *fb, const char *frame_data, size_t
+            frame_size)
             <br />
-            Write a frame to the buffer. <b>bool</b>
-            <b>framebuffer_read_frame</b> (<b>framebuffer_t</b> *fb,
-            <b>frame_t</b> *frame)
+            Write a frame to the buffer. bool <b>framebuffer_read_frame</b>
+            (<b>framebuffer_t</b> *fb, <b>frame_t</b> *frame)
             <br />
-            Read a frame from the buffer. void <b>framebuffer_clear</b> (<b
-            >framebuffer_t</b>
-            *fb)
+            Read a frame from the buffer. void <b>framebuffer_clear</b>
+            (<b>framebuffer_t</b> *fb)
             <br />
-            Clear all frames from the buffer, freeing their data. <b>bool</b>
+            Clear all frames from the buffer, freeing their data. bool
             <b>framebuffer_write_multi_frame</b> (<b>framebuffer_t</b> *fb,
-            const char *frame_data, size_t frame_size,
-            <b>uint32_t</b> source_client_id, <b>uint32_t</b> frame_sequence,
-            <b>uint32_t</b> timestamp)
+            const char *frame_data, size_t frame_size, <b>uint32_t</b>
+            source_client_id,
+            <b>uint32_t</b> frame_sequence, <b>uint32_t</b> timestamp)
             <br />
             Write a multi-source frame to the buffer (for multi-user support).
-            <b>bool</b> <b>framebuffer_read_multi_frame</b> (<b
-            >framebuffer_t</b>
-            *fb, <b>multi_source_frame_t</b> *frame)
+            bool
+            <b>framebuffer_read_multi_frame</b> (<b>framebuffer_t</b> *fb,
+            <b>multi_source_frame_t</b> *frame)
             <br />
-            Read a multi-source frame from the buffer. <b>bool</b>
+            Read a multi-source frame from the buffer. bool
             <b>framebuffer_peek_latest_multi_frame</b> (<b>framebuffer_t</b>
-            *fb, <b>multi_source_frame_t</b> *frame)
+            *fb,
+            <b>multi_source_frame_t</b> *frame)
             <br />
             Peek at the latest multi-source frame without removing it.
             <br />
@@ -203,13 +185,16 @@
             <a class="permalink" href="#Audio_Ring_Buffer_Constants"
             >Audio Ring Buffer Constants</a>
           </h2>
-          <br />
           <p class="Pp">
+            Owns the temporary storage used by ringbuffer. The data pointers and
+            size or cursor fields describe the live portion of the allocation;
+            callers must use the type's cleanup path when the buffer or queue is
+            no longer needed.
+            <br />
             #define <b>AUDIO_RING_BUFFER_SIZE</b> 192000
             <br />
             Audio ring buffer size in samples (192000 samples = 4 seconds @
-            48kHz). #define
-            <b>AUDIO_JITTER_BUFFER_THRESHOLD</b> 4800
+            48kHz). #define <b>AUDIO_JITTER_BUFFER_THRESHOLD</b> 4800
             <br />
             Jitter buffer threshold - samples needed before starting playback.
             #define
@@ -217,13 +202,11 @@
             <br />
             Low water mark - warn when available drops below this. #define
             <b>AUDIO_JITTER_HIGH_WATER_MARK</b> (<b
-            >AUDIO_JITTER_BUFFER_THRESHOLD</b>
-            * 2)
+            >AUDIO_JITTER_BUFFER_THRESHOLD</b> * 2)
             <br />
             High water mark - drop OLD samples when buffer exceeds this. #define
             <b>AUDIO_JITTER_TARGET_LEVEL</b> (<b
-            >AUDIO_JITTER_BUFFER_THRESHOLD</b>
-            + 480)
+            >AUDIO_JITTER_BUFFER_THRESHOLD</b> + 480)
             <br />
             Target buffer level after dropping old samples. #define
             <b>AUDIO_CROSSFADE_SAMPLES</b> 256
@@ -242,8 +225,8 @@
             #define <b>FRAME_MAGIC</b> <b>MAGIC_FRAME_VALID</b>
             <br />
             Magic number indicating a valid frame (0xDEADBEEF) - Alias for
-            backward compatibility. #define <b>FRAME_FREED</b>
-            <b>MAGIC_FRAME_FREED</b>
+            backward compatibility. #define <b>FRAME_FREED</b> <b
+            >MAGIC_FRAME_FREED</b>
             <br />
             Magic number indicating a freed frame (0xFEEDFACE) - Alias for
             backward compatibility.
@@ -256,7 +239,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F501; Lock-free circular buffers for audio/video</p>
+        <p class="Pp">Lock-Free Ring Buffer and Frame Buffer Management .</p>
+        <p class="Pp"></p>
         <p class="Pp">
           This header provides lock-free ring buffer implementations for
           high-performance producer-consumer scenarios in ascii-chat. The system
@@ -267,7 +251,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="CORE_FEATURES:">
-          <a class="permalink" href="#CORE_FEATURES:">CORE FEATURES: </a>
+          <a class="permalink" href="#CORE_FEATURES:">CORE FEATURES:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Lock-free ring buffers using atomic operations</li>
@@ -307,7 +292,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="FRAME_BUFFER:">
-          <a class="permalink" href="#FRAME_BUFFER:">FRAME BUFFER: </a>
+          <a class="permalink" href="#FRAME_BUFFER:">FRAME BUFFER:
+          </a>
         </h1>
         <p class="Pp">Frame buffer system for ASCII video frames:</p>
         <ul class="Bl-bullet">
@@ -332,7 +318,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="THREAD_SAFETY:">
-          <a class="permalink" href="#THREAD_SAFETY:">THREAD SAFETY: </a>
+          <a class="permalink" href="#THREAD_SAFETY:">THREAD SAFETY:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Generic ring buffers: Lock-free using atomic operations</li>
@@ -883,8 +870,7 @@ void audio_callback(audio_ring_buffer_t *arb, float *output, int count) {
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-// Create generic ring buffer (capacity rounded up to power of 2)
+          <pre>// Create generic ring buffer (capacity rounded up to power of 2)
 ringbuffer_t *ringbuffer_create(size_t element_size, size_t capacity);
 // Create frame buffer
 framebuffer_t *framebuffer_create(size_t capacity);
@@ -928,10 +914,10 @@ bool framebuffer_write_multi_frame(framebuffer_t *fb, const char *data, size_t s
 bool framebuffer_read_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame);
 bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t *frame);</pre>
           <p class="Pp">
-            All the write and read functions return <b>false</b><b>
-              if the operation couldn't complete (buffer full or empty). This
-              lets you decide what to do&#x2014;maybe drop the data, maybe wait
-              and retry, maybe signal an error. It's up to you!</b>
+            All the write and read functions return false if the operation
+            couldn't complete (buffer full or empty). This lets you decide what
+            to do&#x2014;maybe drop the data, maybe wait and retry, maybe signal
+            an error. It's up to you!
           </p>
         </section>
       </section>
@@ -1022,8 +1008,7 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb, multi_source_frame_t
           <p class="Pp">Here's how it works:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-// Request 100 elements &#x2192; gets rounded to 128 (next power of 2)
+          <pre>// Request 100 elements &#x2192; gets rounded to 128 (next power of 2)
 ringbuffer_t *rb = ringbuffer_create(sizeof(int), 100);
 assert(rb-&gt;capacity == 128);
 // Fast modulo using bitwise AND
@@ -1188,8 +1173,7 @@ void* producer_thread_2(void *arg) {
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
-        <pre>
-ringbuffer_create(sizeof(int), 128);  // Good (power of 2)
+        <pre>ringbuffer_create(sizeof(int), 128);  // Good (power of 2)
 ringbuffer_create(sizeof(int), 100);  // Still works, but rounded to 128</pre>
         <p class="Pp"><b>Handle full/empty cases gracefully</b></p>
         <p class="Pp"></p>
@@ -1294,15 +1278,13 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             >#define AUDIO_CROSSFADE_SAMPLES 256</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
+            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b>When
+              recovering from an underrun, we fade in the audio over this many
+              samples to prevent clicks and pops. 256 samples @ 48kHz =
+              ~5.3ms</b>
           </p>
           <p class="Pp">
-            Crossfade duration in samples for smooth underrun recovery. When
-            recovering from an underrun, we fade in the audio over this many
-            samples to prevent clicks and pops. 256 samples @ 48kHz = ~5.3ms
-          </p>
-          <p class="Pp">
-            Definition at line <b>187</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>202</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_ring_buffer_read()</b>.</p>
         </section>
@@ -1314,14 +1296,11 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             >#define AUDIO_JITTER_BUFFER_THRESHOLD 4800</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Jitter buffer threshold - samples needed before starting playback.
-            This threshold determines how much audio must be buffered before
-            playback starts. Too small = underruns and audio gaps when network
-            packets arrive late Too large = excessive latency + AEC3 gets
-            silence during fill period
+            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b>This
+              threshold determines how much audio must be buffered before
+              playback starts. Too small = underruns and audio gaps when network
+              packets arrive late Too large = excessive latency + AEC3 gets
+              silence during fill period</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1335,7 +1314,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
           </ul>
           <p class="Pp">4800 samples @ 48kHz = 100ms = 5 Opus frames</p>
           <p class="Pp">
-            Definition at line <b>144</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>159</b> of file <b>ringbuffer.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1344,18 +1323,15 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
               class="permalink"
               href="#_define_AUDIO_JITTER_HIGH_WATER_MARK___("
             >#define AUDIO_JITTER_HIGH_WATER_MARK (<b
-              >AUDIO_JITTER_BUFFER_THRESHOLD</b>
-              * 2)</a>
+              >AUDIO_JITTER_BUFFER_THRESHOLD</b> * 2)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            High water mark - drop OLD samples when buffer exceeds this. When
-            the playback buffer grows beyond this level, we have accumulated too
-            much latency. We drop OLD samples to keep latency bounded. This
-            prevents the &quot;latency grows over time&quot; problem where
-            network bursts fill the buffer faster than playback can drain it.
+            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b>When the
+              playback buffer grows beyond this level, we have accumulated too
+              much latency. We drop OLD samples to keep latency bounded. This
+              prevents the &quot;latency grows over time&quot; problem where
+              network bursts fill the buffer faster than playback can drain
+              it.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1364,7 +1340,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             accumulation. 1920 samples @ 48kHz = 40ms = 2 Opus frames
           </p>
           <p class="Pp">
-            Definition at line <b>170</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>185</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_ring_buffer_write()</b>.</p>
         </section>
@@ -1376,13 +1352,10 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             >#define AUDIO_JITTER_LOW_WATER_MARK 2400</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Low water mark - warn when available drops below this. When playback
-            buffer drops below this threshold, we log a warning but keep playing
-            to avoid choppy audio. The jitter buffer should absorb network
-            jitter without constantly pausing/resuming.
+            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b>When
+              playback buffer drops below this threshold, we log a warning but
+              keep playing to avoid choppy audio. The jitter buffer should
+              absorb network jitter without constantly pausing/resuming.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1393,29 +1366,25 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
           <p class="Pp"></p>
           <p class="Pp">2400 samples @ 48kHz = 50ms = 2.5 Opus frames</p>
           <p class="Pp">
-            Definition at line <b>157</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>172</b> of file <b>ringbuffer.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_AUDIO_JITTER_TARGET_LEVEL___(">
             <a class="permalink" href="#_define_AUDIO_JITTER_TARGET_LEVEL___("
             >#define AUDIO_JITTER_TARGET_LEVEL (<b
-              >AUDIO_JITTER_BUFFER_THRESHOLD</b>
-              + 480)</a>
+              >AUDIO_JITTER_BUFFER_THRESHOLD</b> + 480)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Target buffer level after dropping old samples. When we drop old
-            samples due to exceeding HIGH_WATER_MARK, we bring the buffer back
-            down to this level. Set slightly above jitter threshold to avoid
-            immediately triggering underrun detection.
+            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b>When we
+              drop old samples due to exceeding HIGH_WATER_MARK, we bring the
+              buffer back down to this level. Set slightly above jitter
+              threshold to avoid immediately triggering underrun detection.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">1440 samples @ 48kHz = 30ms = 1.5 Opus frames</p>
           <p class="Pp">
-            Definition at line <b>180</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>195</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_ring_buffer_write()</b>.</p>
         </section>
@@ -1425,11 +1394,8 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             >#define AUDIO_RING_BUFFER_SIZE 192000</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Audio ring buffer size in samples (192000 samples = 4 seconds @
-            48kHz). Sized to handle:
+            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b>Sized to
+              handle:</b>
           </p>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -1450,13 +1416,14 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             catch up.
           </p>
           <p class="Pp">
-            Definition at line <b>129</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>144</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_available_read()</b>,
-            <b>audio_ring_buffer_available_write()</b>,
-            <b>audio_ring_buffer_peek()</b>, <b>audio_ring_buffer_read()</b>,
-            <b>audio_ring_buffer_write()</b>, and
+            <b>audio_ring_buffer_available_write()</b>, <b
+            >audio_ring_buffer_peek()</b>,
+            <b>audio_ring_buffer_read()</b>, <b>audio_ring_buffer_write()</b>,
+            and
             <b>session_display_write_audio()</b>.
           </p>
         </section>
@@ -1469,11 +1436,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Magic number indicating a freed frame (0xFEEDFACE) - Alias for
-            backward compatibility.
-          </p>
-          <p class="Pp">
-            Definition at line <b>431</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>464</b> of file <b>ringbuffer.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1485,18 +1448,29 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Magic number indicating a valid frame (0xDEADBEEF) - Alias for
-            backward compatibility.
-          </p>
-          <p class="Pp">
-            Definition at line <b>429</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>461</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_clear()</b>,
             <b>framebuffer_peek_latest_multi_frame()</b>,
-            <b>framebuffer_read_frame()</b>,
-            <b>framebuffer_read_multi_frame()</b>, and
+            <b>framebuffer_read_frame()</b>, <b
+            >framebuffer_read_multi_frame()</b>, and
             <b>framebuffer_write_frame()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_RINGBUFFER_CLIENT_ID_BUFFER_SIZE___64">
+            <a
+              class="permalink"
+              href="#_define_RINGBUFFER_CLIENT_ID_BUFFER_SIZE___64"
+            >#define RINGBUFFER_CLIENT_ID_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>14</b> of file <b>ringbuffer.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>framebuffer_write_multi_frame()</b>.
           </p>
         </section>
       </section>
@@ -1508,17 +1482,13 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
         <section class="Ss">
           <h2 class="Ss" id="typedef_struct_">
             <a class="permalink" href="#typedef_struct_">typedef struct <b
-              >audio_ring_buffer</b>
-              <b>audio_ring_buffer_t</b></a>
+              >audio_ring_buffer</b> <b>audio_ring_buffer_t</b></a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Audio ring buffer for real-time audio streaming. Specialized ring
-            buffer for audio samples with jitter buffering to compensate for
-            network latency and packet timing variations. Uses mutex-protected
-            operations for thread-safe audio access.
+            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b
+            >Specialized ring buffer for audio samples with jitter buffering to
+              compensate for network latency and packet timing variations. Uses
+              mutex-protected operations for thread-safe audio access.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Features:</p>
@@ -1545,12 +1515,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <a class="permalink" href="#void_framebuffer_clear_("
             >void framebuffer_clear (<b>framebuffer_t</b> * fb)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Clear all frames from the buffer, freeing their data.
-          </p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>fb</i> Frame buffer (must not be NULL)</div>
           <p class="Pp">
@@ -1564,89 +1529,97 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             Thread-safe: Protected by mutex for concurrent access.
           </div>
           <p class="Pp">
-            Definition at line <b>332</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>360</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-332                                           {
-333   if (!fb || !fb-&gt;rb)
-334     return;
-335
-336   // Thread-safe access to framebuffer (was missing, causing race conditions)
-337   mutex_lock(&amp;fb-&gt;mutex);
-338
-339   // Check the element size to determine frame type
-340   if (fb-&gt;rb-&gt;element_size == sizeof(multi_source_frame_t)) {
-341     // Multi-source frame buffer - read and free multi_source_frame_t
-342     multi_source_frame_t multi_frame;
-343     while (ringbuffer_read(fb-&gt;rb, &amp;multi_frame)) {
-344       if (IS_FRAME_VALID((frame_t *)&amp;multi_frame)) {
-345         MARK_FRAME_FREED((frame_t *)&amp;multi_frame); // Mark as freed to detect use-after-free
-346         buffer_release(multi_frame.data);
-347       } else if (!IS_MAGIC_VALID(multi_frame.magic, FRAME_MAGIC) &amp;&amp; multi_frame.magic != 0) {
-348         SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid multi-source frame magic 0x%x during clear&quot;,
-349                   multi_frame.magic);
-350       }
-351     }
-352   } else if (fb-&gt;rb-&gt;element_size == sizeof(frame_t)) {
-353     // Single-source frame buffer - read and free frame_t
-354     frame_t frame;
-355     while (ringbuffer_read(fb-&gt;rb, &amp;frame)) {
-356       if (IS_FRAME_VALID(&amp;frame)) {
-357         MARK_FRAME_FREED(&amp;frame); // Mark as freed to detect use-after-free
-358         buffer_release(frame.data);
-359       } else if (!IS_MAGIC_VALID(frame.magic, FRAME_MAGIC) &amp;&amp; frame.magic != 0) {
-360         SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid frame magic 0x%x during clear&quot;, frame.magic);
-361       }
-362     }
-363   } else {
-364     SET_ERRNO(ERROR_INVALID_STATE, &quot;Unknown frame buffer type with element size %zu&quot;, fb-&gt;rb-&gt;element_size);
-365   }
+          <pre>360                                           {
+361   if (!fb || !fb-&gt;rb)
+362     return;
+363
+364   // Thread-safe access to framebuffer (was missing, causing race conditions)
+365   mutex_lock(&amp;fb-&gt;mutex);
 366
-367   // Clear the ringbuffer indices
-368   ringbuffer_clear(fb-&gt;rb);
-369
-370   // Zero out the entire buffer to prevent any dangling pointers
-371   if (fb-&gt;rb-&gt;buffer) {
-372     // Check for integer overflow before multiplication
-373     if (fb-&gt;rb-&gt;capacity &gt; SIZE_MAX / fb-&gt;rb-&gt;element_size) {
-374       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Buffer size would overflow: capacity=%zu, element_size=%zu&quot;, fb-&gt;rb-&gt;capacity,
-375                 fb-&gt;rb-&gt;element_size);
-376       mutex_unlock(&amp;fb-&gt;mutex);
-377       return;
-378     }
-379     size_t buffer_size = fb-&gt;rb-&gt;capacity * fb-&gt;rb-&gt;element_size;
-380     SAFE_MEMSET(fb-&gt;rb-&gt;buffer, buffer_size, 0, buffer_size);
-381   }
-382
-383   mutex_unlock(&amp;fb-&gt;mutex);
-384 }</pre>
+367   // Check the element size to determine frame type
+368   if (fb-&gt;rb-&gt;element_size == sizeof(multi_source_frame_t)) {
+369     // Multi-source frame buffer - read and free multi_source_frame_t
+370     multi_source_frame_t multi_frame;
+371     while (ringbuffer_read(fb-&gt;rb, &amp;multi_frame)) {
+372       if (IS_FRAME_VALID((frame_t *)&amp;multi_frame)) {
+373         MARK_FRAME_FREED(
+374             (frame_t *)&amp;multi_frame); // Mark as freed to detect use-after-free
+375         buffer_release(multi_frame.data);
+376       } else if (!IS_MAGIC_VALID(multi_frame.magic, FRAME_MAGIC) &amp;&amp;
+377                  multi_frame.magic != 0) {
+378         SET_ERRNO(
+379             ERROR_INVALID_STATE,
+380             &quot;CORRUPTION: Invalid multi-source frame magic 0x%x during clear&quot;,
+381             multi_frame.magic);
+382       }
+383     }
+384   } else if (fb-&gt;rb-&gt;element_size == sizeof(frame_t)) {
+385     // Single-source frame buffer - read and free frame_t
+386     frame_t frame;
+387     while (ringbuffer_read(fb-&gt;rb, &amp;frame)) {
+388       if (IS_FRAME_VALID(&amp;frame)) {
+389         MARK_FRAME_FREED(&amp;frame); // Mark as freed to detect use-after-free
+390         buffer_release(frame.data);
+391       } else if (!IS_MAGIC_VALID(frame.magic, FRAME_MAGIC) &amp;&amp;
+392                  frame.magic != 0) {
+393         SET_ERRNO(ERROR_INVALID_STATE,
+394                   &quot;CORRUPTION: Invalid frame magic 0x%x during clear&quot;,
+395                   frame.magic);
+396       }
+397     }
+398   } else {
+399     SET_ERRNO(ERROR_INVALID_STATE,
+400               &quot;Unknown frame buffer type with element size %zu&quot;,
+401               fb-&gt;rb-&gt;element_size);
+402   }
+403
+404   // Clear the ringbuffer indices
+405   ringbuffer_clear(fb-&gt;rb);
+406
+407   // Zero out the entire buffer to prevent any dangling pointers
+408   if (fb-&gt;rb-&gt;buffer) {
+409     // Check for integer overflow before multiplication
+410     if (fb-&gt;rb-&gt;capacity &gt; SIZE_MAX / fb-&gt;rb-&gt;element_size) {
+411       SET_ERRNO(ERROR_INVALID_PARAM,
+412                 &quot;Buffer size would overflow: capacity=%zu, element_size=%zu&quot;,
+413                 fb-&gt;rb-&gt;capacity, fb-&gt;rb-&gt;element_size);
+414       mutex_unlock(&amp;fb-&gt;mutex);
+415       return;
+416     }
+417     size_t buffer_size = fb-&gt;rb-&gt;capacity * fb-&gt;rb-&gt;element_size;
+418     SAFE_MEMSET(fb-&gt;rb-&gt;buffer, buffer_size, 0, buffer_size);
+419   }
+420
+421   mutex_unlock(&amp;fb-&gt;mutex);
+422 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ringbuffer_t::buffer</b>, <b>buffer_release</b>,
-            <b>buffer_size()</b>, <b>ringbuffer_t::capacity</b>,
-            <b>frame_t::data</b>, <b>ringbuffer_t::element_size</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
-            <b>FRAME_MAGIC</b>, <b>framebuffer_clear()</b>,
-            <b>IS_FRAME_VALID</b>, <b>IS_MAGIC_VALID</b>, <b>frame_t::magic</b>,
-            <b>MARK_FRAME_FREED</b>, <b>framebuffer_t::mutex</b>,
-            <b>mutex_lock</b>, <b>mutex_unlock</b>, <b>framebuffer_t::rb</b>,
-            <b>ringbuffer_clear()</b>, <b>ringbuffer_read()</b>,
-            <b>SAFE_MEMSET</b>, and <b>SET_ERRNO</b>.
+            <b>buffer_size</b>, <b>ringbuffer_t::capacity</b>, <b
+            >frame_t::data</b>,
+            <b>ringbuffer_t::element_size</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>FRAME_MAGIC</b>, <b
+            >IS_FRAME_VALID</b>,
+            <b>IS_MAGIC_VALID</b>, <b>frame_t::magic</b>, <b
+            >MARK_FRAME_FREED</b>,
+            <b>framebuffer_t::mutex</b>, <b>framebuffer_t::rb</b>,
+            <b>ringbuffer_clear()</b>, <b>ringbuffer_read()</b>, <b
+            >SAFE_MEMSET</b>, and
+            <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>framebuffer_clear()</b>, and
-            <b>framebuffer_destroy()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>framebuffer_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>framebuffer_t</b> * framebuffer_create (size_t capacity)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
+            #include &lt;<b>lib/ringbuffer.c</b>&gt;<b>Create a frame buffer for
+              ASCII frames</b>
           </p>
-          <p class="Pp">Create a frame buffer for ASCII frames.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>capacity</i> Number of frames to buffer
@@ -1659,58 +1632,49 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             optimal performance.
           </p>
           <p class="Pp">
-            Definition at line <b>156</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>167</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-156                                                    {
-157   if (capacity == 0) {
-158     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid frame buffer parameters&quot;);
-159     return NULL;
-160   }
-161
-162   framebuffer_t *fb;
-163   fb = SAFE_CALLOC(1, sizeof(framebuffer_t), framebuffer_t *);
-164
-165   // Initialize mutex for thread-safe access
-166   if (mutex_init(&amp;fb-&gt;mutex, &quot;framebuffer&quot;) != 0) {
-167     SET_ERRNO(ERROR_THREAD, &quot;Failed to initialize framebuffer mutex&quot;);
-168     SAFE_FREE(fb);
-169     return NULL;
-170   }
-171
-172   // Create ringbuffer to store frame_t structs
-173   fb-&gt;rb = ringbuffer_create(sizeof(frame_t), capacity);
-174   if (!fb-&gt;rb) {
-175     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate frame buffer&quot;);
-176     mutex_destroy(&amp;fb-&gt;mutex);
-177     SAFE_FREE(fb);
+          <pre>167                                                    {
+168   if (capacity == 0) {
+169     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid frame buffer parameters&quot;);
+170     return NULL;
+171   }
+172
+173   SAFE_CALLOC_DEFER_FREE(fb, 1, sizeof(framebuffer_t), framebuffer_t *);
+174
+175   // Initialize mutex for thread-safe access
+176   if (mutex_init(&amp;fb-&gt;mutex, &quot;framebuffer&quot;) != 0) {
+177     SET_ERRNO(ERROR_THREAD, &quot;Failed to initialize framebuffer mutex&quot;);
 178     return NULL;
 179   }
 180
-181   return fb;
-182 }</pre>
+181   defer_named(framebuffer_mutex, mutex_destroy(&amp;fb-&gt;mutex));
+182
+183   // Create ringbuffer to store frame_t structs
+184   fb-&gt;rb = ringbuffer_create(sizeof(frame_t), capacity);
+185   if (!fb-&gt;rb) {
+186     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate frame buffer&quot;);
+187     return NULL;
+188   }
+189
+190   defer_cancel(framebuffer_mutex);
+191   framebuffer_t *result = fb;
+192   fb = NULL;
+193   return result;
+194 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
-            <b>ERROR_THREAD</b>, <b>framebuffer_create()</b>,
-            <b>framebuffer_t::mutex</b>, <b>mutex_destroy()</b>,
-            <b>mutex_init()</b>, <b>framebuffer_t::rb</b>,
-            <b>ringbuffer_create()</b>, <b>SAFE_CALLOC</b>, <b>SAFE_FREE</b>,
-            and <b>SET_ERRNO</b>.
+            <b>ERROR_THREAD</b>, <b>ringbuffer_create()</b>,
+            <b>SAFE_CALLOC_DEFER_FREE</b>, and <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>framebuffer_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>framebuffer_t</b> * framebuffer_create_multi (size_t capacity)
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Create a multi-source frame buffer for multi-user support.
-          </p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>capacity</i> Number of frames to buffer
@@ -1723,56 +1687,50 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             for proper multi-user frame display.
           </p>
           <p class="Pp">
-            Definition at line <b>184</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>196</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-184                                                          {
-185   if (capacity == 0) {
-186     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid capacity: %zu&quot;, capacity);
-187     return NULL;
-188   }
-189
-190   framebuffer_t *fb;
-191   fb = SAFE_CALLOC(1, sizeof(framebuffer_t), framebuffer_t *);
-192
-193   // Initialize mutex for thread-safe access
-194   if (mutex_init(&amp;fb-&gt;mutex, &quot;framebuffer_multi&quot;) != 0) {
-195     SET_ERRNO(ERROR_THREAD, &quot;Failed to initialize framebuffer mutex&quot;);
-196     SAFE_FREE(fb);
-197     return NULL;
-198   }
-199
-200   // Create ringbuffer to store multi_source_frame_t structs
-201   fb-&gt;rb = ringbuffer_create(sizeof(multi_source_frame_t), capacity);
-202
-203   if (!fb-&gt;rb) {
-204     mutex_destroy(&amp;fb-&gt;mutex);
-205     SAFE_FREE(fb);
-206     return NULL;
-207   }
-208
-209   return fb;
-210 }</pre>
+          <pre>196                                                          {
+197   if (capacity == 0) {
+198     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid capacity: %zu&quot;, capacity);
+199     return NULL;
+200   }
+201
+202   SAFE_CALLOC_DEFER_FREE(fb, 1, sizeof(framebuffer_t), framebuffer_t *);
+203
+204   // Initialize mutex for thread-safe access
+205   if (mutex_init(&amp;fb-&gt;mutex, &quot;framebuffer_multi&quot;) != 0) {
+206     SET_ERRNO(ERROR_THREAD, &quot;Failed to initialize framebuffer mutex&quot;);
+207     return NULL;
+208   }
+209
+210   defer_named(framebuffer_mutex, mutex_destroy(&amp;fb-&gt;mutex));
+211
+212   // Create ringbuffer to store multi_source_frame_t structs
+213   fb-&gt;rb = ringbuffer_create(sizeof(multi_source_frame_t), capacity);
+214
+215   if (!fb-&gt;rb) {
+216     return NULL;
+217   }
+218
+219   defer_cancel(framebuffer_mutex);
+220   framebuffer_t *result = fb;
+221   fb = NULL;
+222   return result;
+223 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_THREAD</b>,
-            <b>framebuffer_create_multi()</b>, <b>framebuffer_t::mutex</b>,
-            <b>mutex_destroy()</b>, <b>mutex_init()</b>,
-            <b>framebuffer_t::rb</b>, <b>ringbuffer_create()</b>,
-            <b>SAFE_CALLOC</b>, <b>SAFE_FREE</b>, and <b>SET_ERRNO</b>.
+            <b>ringbuffer_create()</b>, <b>SAFE_CALLOC_DEFER_FREE</b>, and
+            <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>framebuffer_create_multi()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_framebuffer_destroy_(">
             <a class="permalink" href="#void_framebuffer_destroy_("
             >void framebuffer_destroy (<b>framebuffer_t</b> * fb)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Destroy a frame buffer.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>fb</i> Frame buffer to destroy (must not be NULL)
@@ -1783,49 +1741,45 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             threads when this function is called.
           </p>
           <p class="Pp">
-            Definition at line <b>212</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>225</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-212                                             {
-213   if (!fb)
-214     return;
-215
-216   // Add magic number check to detect double-free using rb pointer
-217   if (fb-&gt;rb == (ringbuffer_t *)0xDEADBEEF) {
-218     SET_ERRNO(ERROR_INVALID_STATE, &quot;DOUBLE-FREE DETECTED: framebuffer %p already destroyed!&quot;, fb);
-219     return;
-220   }
-221
-222   framebuffer_clear(fb);
-223   ringbuffer_destroy(fb-&gt;rb);
-224   mutex_destroy(&amp;fb-&gt;mutex);
-225
-226   // Mark as destroyed before freeing
-227   fb-&gt;rb = (ringbuffer_t *)0xDEADBEEF;
-228   SAFE_FREE(fb);
-229 }</pre>
+          <pre>225                                             {
+226   if (!fb)
+227     return;
+228
+229   // Add magic number check to detect double-free using rb pointer
+230   if (fb-&gt;rb == (ringbuffer_t *)(uintptr_t)0xDEADBEEFU) {
+231     SET_ERRNO(ERROR_INVALID_STATE,
+232               &quot;DOUBLE-FREE DETECTED: framebuffer %p already destroyed!&quot;, fb);
+233     return;
+234   }
+235
+236   framebuffer_clear(fb);
+237   ringbuffer_destroy(fb-&gt;rb);
+238   mutex_destroy(&amp;fb-&gt;mutex);
+239
+240   // Mark as destroyed before freeing
+241   fb-&gt;rb = (ringbuffer_t *)(uintptr_t)0xDEADBEEFU;
+242   SAFE_FREE(fb);
+243 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ERROR_INVALID_STATE</b>, <b>framebuffer_clear()</b>,
-            <b>framebuffer_destroy()</b>, <b>framebuffer_t::mutex</b>,
-            <b>mutex_destroy()</b>, <b>framebuffer_t::rb</b>,
+            <b>framebuffer_t::mutex</b>, <b>framebuffer_t::rb</b>,
             <b>ringbuffer_destroy()</b>, <b>SAFE_FREE</b>, and <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>framebuffer_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> framebuffer_peek_latest_multi_frame (<b
-            >framebuffer_t</b>
-            * fb, <b>multi_source_frame_t</b> * frame)
+          <h2 class="Ss" id="bool_framebuffer_peek_latest_multi_frame_(">
+            <a
+              class="permalink"
+              href="#bool_framebuffer_peek_latest_multi_frame_("
+            >bool framebuffer_peek_latest_multi_frame (<b>framebuffer_t</b> *
+              fb,
+              <b>multi_source_frame_t</b> * frame)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Peek at the latest multi-source frame without removing it.
-          </p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>fb</i> Frame buffer (must not be NULL)
@@ -1853,82 +1807,81 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>470</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>520</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-470                                                                                          {
-471   if (!fb || !fb-&gt;rb || !frame) {
-472     return false;
-473   }
-474
-475   // Thread-safe access to framebuffer
-476   mutex_lock(&amp;fb-&gt;mutex);
-477
-478   // Use ringbuffer_peek to get the frame without consuming it
-479   bool result = ringbuffer_peek(fb-&gt;rb, frame);
-480
-481   if (result) {
-482     // Validate frame magic
-483     if (!IS_MAGIC_VALID(frame-&gt;magic, FRAME_MAGIC)) {
-484       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid multi-source frame magic 0x%x (expected 0x%x) in peek&quot;,
-485                 frame-&gt;magic, FRAME_MAGIC);
-486       frame-&gt;data = NULL;
-487       frame-&gt;size = 0;
-488       memset(frame-&gt;source_client_id, 0, sizeof(frame-&gt;source_client_id));
-489       mutex_unlock(&amp;fb-&gt;mutex);
-490       return false;
-491     }
-492
-493     // Additional validation
-494     if (frame-&gt;size == 0 || !frame-&gt;data) {
-495       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid multi-source frame data (size=%zu, data=%p) in peek&quot;,
-496                 frame-&gt;size, frame-&gt;data);
-497       mutex_unlock(&amp;fb-&gt;mutex);
-498       return false;
-499     }
-500
-501     // IMPORTANT: We need to make a copy of the data since we're not consuming the frame
-502     // The original data pointer will remain valid in the ring buffer
-503     // Caller is responsible for freeing this copy with buffer_release()
-504     char *data_copy;
-505     data_copy = (char *)buffer_alloc(NULL, frame-&gt;size);
-506     if (!data_copy) {
-507       SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate memory for frame data copy in peek&quot;);
-508       mutex_unlock(&amp;fb-&gt;mutex);
-509       return false;
-510     }
-511     SAFE_MEMCPY(data_copy, frame-&gt;size, frame-&gt;data, frame-&gt;size);
-512     frame-&gt;data = data_copy;
-513   }
-514
-515   mutex_unlock(&amp;fb-&gt;mutex);
-516   return result;
-517 }</pre>
+          <pre>521                                                                       {
+522   if (!fb || !fb-&gt;rb || !frame) {
+523     return false;
+524   }
+525
+526   // Thread-safe access to framebuffer
+527   mutex_lock(&amp;fb-&gt;mutex);
+528
+529   // Use ringbuffer_peek to get the frame without consuming it
+530   bool result = ringbuffer_peek(fb-&gt;rb, frame);
+531
+532   if (result) {
+533     // Validate frame magic
+534     if (!IS_MAGIC_VALID(frame-&gt;magic, FRAME_MAGIC)) {
+535       SET_ERRNO(ERROR_INVALID_STATE,
+536                 &quot;CORRUPTION: Invalid multi-source frame magic 0x%x (expected &quot;
+537                 &quot;0x%x) in peek&quot;,
+538                 frame-&gt;magic, FRAME_MAGIC);
+539       frame-&gt;data = NULL;
+540       frame-&gt;size = 0;
+541       memset(frame-&gt;source_client_id, 0, sizeof(frame-&gt;source_client_id));
+542       mutex_unlock(&amp;fb-&gt;mutex);
+543       return false;
+544     }
+545
+546     // Additional validation
+547     if (frame-&gt;size == 0 || !frame-&gt;data) {
+548       SET_ERRNO(ERROR_INVALID_STATE,
+549                 &quot;CORRUPTION: Invalid multi-source frame data (size=%zu, &quot;
+550                 &quot;data=%p) in peek&quot;,
+551                 frame-&gt;size, frame-&gt;data);
+552       mutex_unlock(&amp;fb-&gt;mutex);
+553       return false;
+554     }
+555
+556     // IMPORTANT: We need to make a copy of the data since we're not consuming
+557     // the frame The original data pointer will remain valid in the ring buffer
+558     // Caller is responsible for freeing this copy with buffer_release()
+559     char *data_copy;
+560     data_copy = (char *)buffer_alloc(NULL, frame-&gt;size);
+561     if (!data_copy) {
+562       SET_ERRNO(ERROR_MEMORY,
+563                 &quot;Failed to allocate memory for frame data copy in peek&quot;);
+564       mutex_unlock(&amp;fb-&gt;mutex);
+565       return false;
+566     }
+567     SAFE_MEMCPY(data_copy, frame-&gt;size, frame-&gt;data, frame-&gt;size);
+568     frame-&gt;data = data_copy;
+569   }
+570
+571   mutex_unlock(&amp;fb-&gt;mutex);
+572   return result;
+573 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>buffer_alloc()</b>, <b>multi_source_frame_t::data</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>, <b>FRAME_MAGIC</b>,
-            <b>framebuffer_peek_latest_multi_frame()</b>, <b>IS_MAGIC_VALID</b>,
+            References <b>buffer_alloc()</b>,
+            <b>multi_source_frame_t::data</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>ERROR_MEMORY</b>, <b>FRAME_MAGIC</b>, <b>IS_MAGIC_VALID</b>,
             <b>multi_source_frame_t::magic</b>, <b>framebuffer_t::mutex</b>,
-            <b>mutex_lock</b>, <b>mutex_unlock</b>, <b>framebuffer_t::rb</b>,
-            <b>ringbuffer_peek()</b>, <b>SAFE_MEMCPY</b>, <b>SET_ERRNO</b>,
-            <b>multi_source_frame_t::size</b>, and
+            <b>framebuffer_t::rb</b>, <b>ringbuffer_peek()</b>, <b
+            >SAFE_MEMCPY</b>,
+            <b>SET_ERRNO</b>, <b>multi_source_frame_t::size</b>, and
             <b>multi_source_frame_t::source_client_id</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>framebuffer_peek_latest_multi_frame()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> framebuffer_read_frame (<b>framebuffer_t</b> * fb,
-            <b>frame_t</b> * frame)
+          <h2 class="Ss" id="bool_framebuffer_read_frame_(">
+            <a class="permalink" href="#bool_framebuffer_read_frame_("
+            >bool framebuffer_read_frame (<b>framebuffer_t</b> * fb, <b
+              >frame_t</b> * frame)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Read a frame from the buffer.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>fb</i> Frame buffer (must not be NULL)
@@ -1954,77 +1907,78 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>285</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>309</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-285                                                                {
-286   if (!fb || !frame) {
-287     return false;
-288   }
-289
-290   // Initialize frame to safe values
-291   frame-&gt;magic = 0;
-292   frame-&gt;data = NULL;
-293   frame-&gt;size = 0;
-294
-295   // Thread-safe access to framebuffer (fixes TOCTOU race condition)
-296   mutex_lock(&amp;fb-&gt;mutex);
-297
-298   bool result = ringbuffer_read(fb-&gt;rb, frame);
-299
-300   // Validate the frame we just read
-301   if (result) {
-302     if (!IS_MAGIC_VALID(frame-&gt;magic, FRAME_MAGIC)) {
-303       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid frame magic 0x%x (expected 0x%x)&quot;, frame-&gt;magic, FRAME_MAGIC);
-304       frame-&gt;data = NULL;
-305       frame-&gt;size = 0;
-306       mutex_unlock(&amp;fb-&gt;mutex);
-307       return false;
-308     }
-309
-310     if (IS_FRAME_FREED(frame)) {
-311       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Reading already-freed frame!&quot;);
-312       frame-&gt;data = NULL;
-313       frame-&gt;size = 0;
-314       mutex_unlock(&amp;fb-&gt;mutex);
-315       return false;
-316     }
-317
-318     if (frame-&gt;size &gt; 10 * 1024 * 1024) {
-319       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Frame size too large: %zu&quot;, frame-&gt;size);
-320       buffer_release(frame-&gt;data);
-321       frame-&gt;data = NULL;
-322       frame-&gt;size = 0;
-323       mutex_unlock(&amp;fb-&gt;mutex);
-324       return false;
-325     }
-326   }
-327
-328   mutex_unlock(&amp;fb-&gt;mutex);
-329   return result;
-330 }</pre>
+          <pre>309                                                                {
+310   if (!fb || !frame) {
+311     return false;
+312   }
+313
+314   // Initialize frame to safe values
+315   frame-&gt;magic = 0;
+316   frame-&gt;data = NULL;
+317   frame-&gt;size = 0;
+318
+319   // Thread-safe access to framebuffer (fixes TOCTOU race condition)
+320   mutex_lock(&amp;fb-&gt;mutex);
+321
+322   bool result = ringbuffer_read(fb-&gt;rb, frame);
+323
+324   // Validate the frame we just read
+325   if (result) {
+326     if (!IS_MAGIC_VALID(frame-&gt;magic, FRAME_MAGIC)) {
+327       SET_ERRNO(ERROR_INVALID_STATE,
+328                 &quot;CORRUPTION: Invalid frame magic 0x%x (expected 0x%x)&quot;,
+329                 frame-&gt;magic, FRAME_MAGIC);
+330       frame-&gt;data = NULL;
+331       frame-&gt;size = 0;
+332       mutex_unlock(&amp;fb-&gt;mutex);
+333       return false;
+334     }
+335
+336     if (IS_FRAME_FREED(frame)) {
+337       SET_ERRNO(ERROR_INVALID_STATE,
+338                 &quot;CORRUPTION: Reading already-freed frame!&quot;);
+339       frame-&gt;data = NULL;
+340       frame-&gt;size = 0;
+341       mutex_unlock(&amp;fb-&gt;mutex);
+342       return false;
+343     }
+344
+345     if (frame-&gt;size &gt; 10 * 1024 * 1024) {
+346       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Frame size too large: %zu&quot;,
+347                 frame-&gt;size);
+348       buffer_release(frame-&gt;data);
+349       frame-&gt;data = NULL;
+350       frame-&gt;size = 0;
+351       mutex_unlock(&amp;fb-&gt;mutex);
+352       return false;
+353     }
+354   }
+355
+356   mutex_unlock(&amp;fb-&gt;mutex);
+357   return result;
+358 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>buffer_release</b>, <b>frame_t::data</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>FRAME_MAGIC</b>,
-            <b>framebuffer_read_frame()</b>, <b>IS_FRAME_FREED</b>,
-            <b>IS_MAGIC_VALID</b>, <b>frame_t::magic</b>,
-            <b>framebuffer_t::mutex</b>, <b>mutex_lock</b>, <b>mutex_unlock</b>,
-            <b>framebuffer_t::rb</b>, <b>ringbuffer_read()</b>,
-            <b>SET_ERRNO</b>, and <b>frame_t::size</b>.
+            <b>ERROR_INVALID_STATE</b>, <b>FRAME_MAGIC</b>, <b
+            >IS_FRAME_FREED</b>,
+            <b>IS_MAGIC_VALID</b>, <b>frame_t::magic</b>, <b
+            >framebuffer_t::mutex</b>,
+            <b>framebuffer_t::rb</b>, <b>ringbuffer_read()</b>, <b
+            >SET_ERRNO</b>, and
+            <b>frame_t::size</b>.
           </p>
-          <p class="Pp">Referenced by <b>framebuffer_read_frame()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> framebuffer_read_multi_frame (<b>framebuffer_t</b> * fb,
-            <b>multi_source_frame_t</b> * frame)
+          <h2 class="Ss" id="bool_framebuffer_read_multi_frame_(">
+            <a class="permalink" href="#bool_framebuffer_read_multi_frame_("
+            >bool framebuffer_read_multi_frame (<b>framebuffer_t</b> * fb,
+              <b>multi_source_frame_t</b> * frame)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Read a multi-source frame from the buffer.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>fb</i> Frame buffer (must not be NULL)
@@ -2050,66 +2004,66 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>435</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>480</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-435                                                                                   {
-436   if (!fb || !fb-&gt;rb || !frame) {
-437     return false;
-438   }
-439
-440   // Thread-safe access to framebuffer
-441   mutex_lock(&amp;fb-&gt;mutex);
-442
-443   bool result = ringbuffer_read(fb-&gt;rb, frame);
-444
-445   if (result) {
-446     // Validate frame magic
-447     if (!IS_MAGIC_VALID(frame-&gt;magic, FRAME_MAGIC)) {
-448       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid multi-source frame magic 0x%x (expected 0x%x)&quot;, frame-&gt;magic,
-449                 FRAME_MAGIC);
-450       frame-&gt;data = NULL;
-451       frame-&gt;size = 0;
-452       memset(frame-&gt;source_client_id, 0, sizeof(frame-&gt;source_client_id));
-453       mutex_unlock(&amp;fb-&gt;mutex);
-454       return false;
-455     }
-456
-457     // Additional validation
-458     if (frame-&gt;size == 0 || !frame-&gt;data) {
-459       SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid multi-source frame data (size=%zu, data=%p)&quot;, frame-&gt;size,
-460                 frame-&gt;data);
-461       mutex_unlock(&amp;fb-&gt;mutex);
-462       return false;
-463     }
-464   }
-465
-466   mutex_unlock(&amp;fb-&gt;mutex);
-467   return result;
-468 }</pre>
+          <pre>481                                                                {
+482   if (!fb || !fb-&gt;rb || !frame) {
+483     return false;
+484   }
+485
+486   // Thread-safe access to framebuffer
+487   mutex_lock(&amp;fb-&gt;mutex);
+488
+489   bool result = ringbuffer_read(fb-&gt;rb, frame);
+490
+491   if (result) {
+492     // Validate frame magic
+493     if (!IS_MAGIC_VALID(frame-&gt;magic, FRAME_MAGIC)) {
+494       SET_ERRNO(
+495           ERROR_INVALID_STATE,
+496           &quot;CORRUPTION: Invalid multi-source frame magic 0x%x (expected 0x%x)&quot;,
+497           frame-&gt;magic, FRAME_MAGIC);
+498       frame-&gt;data = NULL;
+499       frame-&gt;size = 0;
+500       memset(frame-&gt;source_client_id, 0, sizeof(frame-&gt;source_client_id));
+501       mutex_unlock(&amp;fb-&gt;mutex);
+502       return false;
+503     }
+504
+505     // Additional validation
+506     if (frame-&gt;size == 0 || !frame-&gt;data) {
+507       SET_ERRNO(
+508           ERROR_INVALID_STATE,
+509           &quot;CORRUPTION: Invalid multi-source frame data (size=%zu, data=%p)&quot;,
+510           frame-&gt;size, frame-&gt;data);
+511       mutex_unlock(&amp;fb-&gt;mutex);
+512       return false;
+513     }
+514   }
+515
+516   mutex_unlock(&amp;fb-&gt;mutex);
+517   return result;
+518 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>multi_source_frame_t::data</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>FRAME_MAGIC</b>,
-            <b>framebuffer_read_multi_frame()</b>, <b>IS_MAGIC_VALID</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>FRAME_MAGIC</b>, <b
+            >IS_MAGIC_VALID</b>,
             <b>multi_source_frame_t::magic</b>, <b>framebuffer_t::mutex</b>,
-            <b>mutex_lock</b>, <b>mutex_unlock</b>, <b>framebuffer_t::rb</b>,
-            <b>ringbuffer_read()</b>, <b>SET_ERRNO</b>,
+            <b>framebuffer_t::rb</b>, <b>ringbuffer_read()</b>, <b
+            >SET_ERRNO</b>,
             <b>multi_source_frame_t::size</b>, and
             <b>multi_source_frame_t::source_client_id</b>.
           </p>
-          <p class="Pp">Referenced by <b>framebuffer_read_multi_frame()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> framebuffer_write_frame (<b>framebuffer_t</b> * fb,
-            const char * frame_data, size_t frame_size)
+          <h2 class="Ss" id="bool_framebuffer_write_frame_(">
+            <a class="permalink" href="#bool_framebuffer_write_frame_("
+            >bool framebuffer_write_frame (<b>framebuffer_t</b> * fb, const char
+              * frame_data, size_t frame_size)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Write a frame to the buffer.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>fb</i> Frame buffer (must not be NULL)
@@ -2133,92 +2087,94 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             Thread-safe: Protected by mutex for concurrent access.
           </div>
           <p class="Pp">
-            Definition at line <b>231</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>245</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-231                                                                                            {
-232   if (!fb || !frame_data || frame_size == 0)
-233     return false;
-234
-235   // Validate frame size to prevent overflow
-236   if (frame_size &gt; 10 * 1024 * 1024) { // 10MB max for ASCII frames
-237     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Rejecting oversized frame: %zu bytes&quot;, frame_size);
-238     return false;
-239   }
-240
-241   // Thread-safe access to framebuffer (was missing, causing race conditions)
-242   mutex_lock(&amp;fb-&gt;mutex);
-243
-244   // Check if buffer is full - if so, we need to drop the oldest frame
-245   if (ringbuffer_size(fb-&gt;rb) &gt;= fb-&gt;rb-&gt;capacity) {
-246     // Buffer is full, read and free the oldest frame before writing new one
-247     frame_t old_frame;
-248     if (ringbuffer_read(fb-&gt;rb, &amp;old_frame)) {
-249       if (IS_FRAME_VALID(&amp;old_frame)) {
-250         MARK_FRAME_FREED(&amp;old_frame);
-251         // Use buffer_release since data was allocated with buffer_alloc
-252         buffer_release(old_frame.data);
-253       } else if (!IS_MAGIC_VALID(old_frame.magic, FRAME_MAGIC)) {
-254         SET_ERRNO(ERROR_INVALID_STATE, &quot;CORRUPTION: Invalid old frame magic 0x%x when dropping&quot;, old_frame.magic);
-255       }
-256     }
-257   }
-258
-259   // Allocate a copy of the frame data using buffer domain for better performance
-260   char *frame_copy = (char *)buffer_alloc(NULL, frame_size + 1);
-261   if (!frame_copy) {
-262     mutex_unlock(&amp;fb-&gt;mutex);
-263     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate %zu bytes from buffer domain for frame&quot;, frame_size + 1);
-264     return false;
-265   }
-266
-267   SAFE_MEMCPY(frame_copy, frame_size, frame_data, frame_size);
-268   frame_copy[frame_size] = '\0'; // Ensure null termination
-269
-270   // Create a frame_t struct with the copy (store allocated size for proper cleanup)
-271   frame_t frame = {.magic = MAGIC_FRAME_VALID, .size = frame_size + 1, .data = frame_copy};
-272
-273   bool result = ringbuffer_write(fb-&gt;rb, &amp;frame);
-274
-275   if (!result) {
-276     // If we still couldn't write to ringbuffer, return the buffer to pool
-277     buffer_release(frame_copy);
-278     SET_ERRNO(ERROR_INVALID_STATE, &quot;Failed to write frame to ringbuffer even after dropping oldest&quot;);
-279   }
-280
-281   mutex_unlock(&amp;fb-&gt;mutex);
-282   return result;
-283 }</pre>
+          <pre>246                                                 {
+247   if (!fb || !frame_data || frame_size == 0)
+248     return false;
+249
+250   // Validate frame size to prevent overflow
+251   if (frame_size &gt; 10 * 1024 * 1024) { // 10MB max for ASCII frames
+252     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Rejecting oversized frame: %zu bytes&quot;,
+253               frame_size);
+254     return false;
+255   }
+256
+257   // Thread-safe access to framebuffer (was missing, causing race conditions)
+258   mutex_lock(&amp;fb-&gt;mutex);
+259
+260   // Check if buffer is full - if so, we need to drop the oldest frame
+261   if (ringbuffer_size(fb-&gt;rb) &gt;= fb-&gt;rb-&gt;capacity) {
+262     // Buffer is full, read and free the oldest frame before writing new one
+263     frame_t old_frame;
+264     if (ringbuffer_read(fb-&gt;rb, &amp;old_frame)) {
+265       if (IS_FRAME_VALID(&amp;old_frame)) {
+266         MARK_FRAME_FREED(&amp;old_frame);
+267         // Use buffer_release since data was allocated with buffer_alloc
+268         buffer_release(old_frame.data);
+269       } else if (!IS_MAGIC_VALID(old_frame.magic, FRAME_MAGIC)) {
+270         SET_ERRNO(ERROR_INVALID_STATE,
+271                   &quot;CORRUPTION: Invalid old frame magic 0x%x when dropping&quot;,
+272                   old_frame.magic);
+273       }
+274     }
+275   }
+276
+277   // Allocate a copy of the frame data using buffer domain for better
+278   // performance
+279   char *frame_copy = (char *)buffer_alloc(NULL, frame_size + 1);
+280   if (!frame_copy) {
+281     mutex_unlock(&amp;fb-&gt;mutex);
+282     SET_ERRNO(ERROR_MEMORY,
+283               &quot;Failed to allocate %zu bytes from buffer domain for frame&quot;,
+284               frame_size + 1);
+285     return false;
+286   }
+287
+288   SAFE_MEMCPY(frame_copy, frame_size, frame_data, frame_size);
+289   frame_copy[frame_size] = '\0'; // Ensure null termination
+290
+291   // Create a frame_t struct with the copy (store allocated size for proper
+292   // cleanup)
+293   frame_t frame = {
+294       .magic = MAGIC_FRAME_VALID, .size = frame_size + 1, .data = frame_copy};
+295
+296   bool result = ringbuffer_write(fb-&gt;rb, &amp;frame);
+297
+298   if (!result) {
+299     // If we still couldn't write to ringbuffer, return the buffer to pool
+300     buffer_release(frame_copy);
+301     SET_ERRNO(ERROR_INVALID_STATE,
+302               &quot;Failed to write frame to ringbuffer even after dropping oldest&quot;);
+303   }
+304
+305   mutex_unlock(&amp;fb-&gt;mutex);
+306   return result;
+307 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>buffer_alloc()</b>, <b>buffer_release</b>,
             <b>ringbuffer_t::capacity</b>, <b>frame_t::data</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
-            <b>ERROR_MEMORY</b>, <b>FRAME_MAGIC</b>,
-            <b>framebuffer_write_frame()</b>, <b>IS_FRAME_VALID</b>,
-            <b>IS_MAGIC_VALID</b>, <b>frame_t::magic</b>,
-            <b>MAGIC_FRAME_VALID</b>, <b>MARK_FRAME_FREED</b>,
-            <b>framebuffer_t::mutex</b>, <b>mutex_lock</b>, <b>mutex_unlock</b>,
-            <b>framebuffer_t::rb</b>, <b>ringbuffer_read()</b>,
-            <b>ringbuffer_size()</b>, <b>ringbuffer_write()</b>,
-            <b>SAFE_MEMCPY</b>, and <b>SET_ERRNO</b>.
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >ERROR_MEMORY</b>,
+            <b>FRAME_MAGIC</b>, <b>IS_FRAME_VALID</b>, <b>IS_MAGIC_VALID</b>,
+            <b>frame_t::magic</b>, <b>MAGIC_FRAME_VALID</b>, <b
+            >MARK_FRAME_FREED</b>,
+            <b>framebuffer_t::mutex</b>, <b>framebuffer_t::rb</b>,
+            <b>ringbuffer_read()</b>, <b>ringbuffer_size()</b>,
+            <b>ringbuffer_write()</b>, <b>SAFE_MEMCPY</b>, and <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>framebuffer_write_frame()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> framebuffer_write_multi_frame (<b>framebuffer_t</b> *
-            fb, const char * frame_data, size_t frame_size,
-            <b>uint32_t</b> source_client_id, <b>uint32_t</b> frame_sequence,
-            <b>uint32_t</b> timestamp)
+          <h2 class="Ss" id="bool_framebuffer_write_multi_frame_(">
+            <a class="permalink" href="#bool_framebuffer_write_multi_frame_("
+            >bool framebuffer_write_multi_frame (<b>framebuffer_t</b> * fb,
+              const char * frame_data, size_t frame_size, <b>uint32_t</b>
+              source_client_id,
+              <b>uint32_t</b> frame_sequence, <b>uint32_t</b> timestamp)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Write a multi-source frame to the buffer (for multi-user support).
-          </p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>fb</i> Frame buffer (must not be NULL)
@@ -2253,67 +2209,67 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>388</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>426</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-389                                                                                                            {
-390   if (!fb || !fb-&gt;rb || !frame_data || frame_size == 0) {
-391     return false;
-392   }
-393
-394   // Allocate memory for frame data using buffer domain for better performance
-395   char *data_copy = (char *)buffer_alloc(NULL, frame_size);
-396   if (!data_copy) {
-397     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate %zu bytes from buffer domain for multi-source frame&quot;, frame_size);
-398     return false;
-399   }
-400
-401   // Copy frame data
-402   SAFE_MEMCPY(data_copy, frame_size, frame_data, frame_size);
-403
-404   // Convert client ID number to string for storage in frame metadata
-405   char client_id_str[RINGBUFFER_CLIENT_ID_BUFFER_SIZE];
-406   snprintf(client_id_str, sizeof(client_id_str), &quot;%u&quot;, source_client_id);
-407
-408   // Create multi-source frame
-409   multi_source_frame_t multi_frame = {
-410       .magic = MAGIC_FRAME_VALID,
-411       .source_client_id = {0},
-412       .frame_sequence = frame_sequence,
-413       .timestamp = timestamp,
-414       .size = frame_size,
-415       .data = data_copy,
-416   };
-417   SAFE_MEMCPY(multi_frame.source_client_id, sizeof(multi_frame.source_client_id), client_id_str,
-418               strlen(client_id_str) + 1);
-419
-420   // Thread-safe access to framebuffer
-421   mutex_lock(&amp;fb-&gt;mutex);
-422
-423   // Try to write to ring buffer
-424   bool success = ringbuffer_write(fb-&gt;rb, &amp;multi_frame);
-425   if (!success) {
-426     // Buffer full, return the buffer to pool
-427     buffer_release(data_copy);
-428     log_debug(&quot;Frame buffer full, dropping multi-source frame from client %u&quot;, source_client_id);
-429   }
-430
-431   mutex_unlock(&amp;fb-&gt;mutex);
-432   return success;
-433 }</pre>
+          <pre>429                                                        {
+430   if (!fb || !fb-&gt;rb || !frame_data || frame_size == 0) {
+431     return false;
+432   }
+433
+434   // Allocate memory for frame data using buffer domain for better performance
+435   char *data_copy = (char *)buffer_alloc(NULL, frame_size);
+436   if (!data_copy) {
+437     SET_ERRNO(ERROR_MEMORY,
+438               &quot;Failed to allocate %zu bytes from buffer domain for &quot;
+439               &quot;multi-source frame&quot;,
+440               frame_size);
+441     return false;
+442   }
+443
+444   // Copy frame data
+445   SAFE_MEMCPY(data_copy, frame_size, frame_data, frame_size);
+446
+447   // Convert client ID number to string for storage in frame metadata
+448   char client_id_str[RINGBUFFER_CLIENT_ID_BUFFER_SIZE];
+449   snprintf(client_id_str, sizeof(client_id_str), &quot;%u&quot;, source_client_id);
+450
+451   // Create multi-source frame
+452   multi_source_frame_t multi_frame = {
+453       .magic = MAGIC_FRAME_VALID,
+454       .source_client_id = {0},
+455       .frame_sequence = frame_sequence,
+456       .timestamp = timestamp,
+457       .size = frame_size,
+458       .data = data_copy,
+459   };
+460   SAFE_MEMCPY(multi_frame.source_client_id,
+461               sizeof(multi_frame.source_client_id), client_id_str,
+462               strlen(client_id_str) + 1);
+463
+464   // Thread-safe access to framebuffer
+465   mutex_lock(&amp;fb-&gt;mutex);
+466
+467   // Try to write to ring buffer
+468   bool success = ringbuffer_write(fb-&gt;rb, &amp;multi_frame);
+469   if (!success) {
+470     // Buffer full, return the buffer to pool
+471     buffer_release(data_copy);
+472     log_debug(&quot;Frame buffer full, dropping multi-source frame from client %u&quot;,
+473               source_client_id);
+474   }
+475
+476   mutex_unlock(&amp;fb-&gt;mutex);
+477   return success;
+478 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>buffer_alloc()</b>, <b>buffer_release</b>,
-            <b>ERROR_MEMORY</b>, <b>framebuffer_write_multi_frame()</b>,
-            <b>log_debug</b>, <b>MAGIC_FRAME_VALID</b>,
-            <b>framebuffer_t::mutex</b>, <b>mutex_lock</b>, <b>mutex_unlock</b>,
-            <b>framebuffer_t::rb</b>, <b>RINGBUFFER_CLIENT_ID_BUFFER_SIZE</b>,
-            <b>ringbuffer_write()</b>, <b>SAFE_MEMCPY</b>, <b>SET_ERRNO</b>, and
+            <b>ERROR_MEMORY</b>, <b>log_debug</b>, <b>MAGIC_FRAME_VALID</b>,
+            <b>framebuffer_t::mutex</b>, <b>framebuffer_t::rb</b>,
+            <b>RINGBUFFER_CLIENT_ID_BUFFER_SIZE</b>, <b>ringbuffer_write()</b>,
+            <b>SAFE_MEMCPY</b>, <b>SET_ERRNO</b>, and
             <b>multi_source_frame_t::source_client_id</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>framebuffer_write_multi_frame()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2321,10 +2277,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <a class="permalink" href="#void_ringbuffer_clear_("
             >void ringbuffer_clear (<b>ringbuffer_t</b> * rb)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Clear all elements from the buffer.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>rb</i> Ring buffer (must not be NULL)</div>
           <p class="Pp">
@@ -2339,37 +2292,29 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             still occur during clearing.
           </div>
           <p class="Pp">
-            Definition at line <b>143</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>154</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-143                                         {
-144   if (rb) {
-145     atomic_store_u64(&amp;rb-&gt;head, 0);
-146     atomic_store_u64(&amp;rb-&gt;tail, 0);
-147     atomic_store_u64(&amp;rb-&gt;size, 0);
-148   }
-149 }</pre>
+          <pre>154                                         {
+155   if (rb) {
+156     atomic_store_u64(&amp;rb-&gt;head, 0);
+157     atomic_store_u64(&amp;rb-&gt;tail, 0);
+158     atomic_store_u64(&amp;rb-&gt;size, 0);
+159   }
+160 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_store_u64()</b>, <b>ringbuffer_t::head</b>,
-            <b>ringbuffer_clear()</b>, <b>ringbuffer_t::size</b>, and
+            References <b>ringbuffer_t::head</b>, <b>ringbuffer_t::size</b>, and
             <b>ringbuffer_t::tail</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>framebuffer_clear()</b>, and
-            <b>ringbuffer_clear()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>framebuffer_clear()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>ringbuffer_t</b> * ringbuffer_create (size_t element_size, size_t
             capacity)
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Create a new ring buffer.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>element_size</i> Size of each element in bytes
@@ -2385,35 +2330,35 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             power of 2 to enable fast bit masking optimizations.
           </p>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>40</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-33                                                                       {
-34   if (element_size == 0 || capacity == 0) {
-35     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid ring buffer parameters: element_size=%zu, capacity=%zu&quot;, element_size,
-36               capacity);
-37     return NULL;
-38   }
-39
-40   ringbuffer_t *rb;
-41   rb = SAFE_CALLOC(1, sizeof(ringbuffer_t), ringbuffer_t *);
-42
-43   /* Round capacity up to power of 2 for optimization */
-44   size_t actual_capacity = math_next_power_of_two(capacity);
-45
-46   rb-&gt;buffer = SAFE_CALLOC(actual_capacity, element_size, char *);
+          <pre>40                                                                       {
+41   if (element_size == 0 || capacity == 0) {
+42     SET_ERRNO(ERROR_INVALID_PARAM,
+43               &quot;Invalid ring buffer parameters: element_size=%zu, capacity=%zu&quot;,
+44               element_size, capacity);
+45     return NULL;
+46   }
 47
-48   rb-&gt;element_size = element_size;
-49   rb-&gt;capacity = actual_capacity;
-50   rb-&gt;is_power_of_two = true;
-51   rb-&gt;capacity_mask = actual_capacity - 1;
-52   /* Atomic fields are zero-initialized by SAFE_CALLOC */
-53   NAMED_REGISTER_ATOMIC(&amp;rb-&gt;head, &quot;ringbuffer.head&quot;, NULL);
-54   NAMED_REGISTER_ATOMIC(&amp;rb-&gt;tail, &quot;ringbuffer.tail&quot;, NULL);
-55   NAMED_REGISTER_ATOMIC(&amp;rb-&gt;size, &quot;ringbuffer.size&quot;, NULL);
-56
-57   return rb;
-58 }</pre>
+48   ringbuffer_t *rb;
+49   rb = SAFE_CALLOC(1, sizeof(ringbuffer_t), ringbuffer_t *);
+50
+51   /* Round capacity up to power of 2 for optimization */
+52   size_t actual_capacity = math_next_power_of_two(capacity);
+53
+54   rb-&gt;buffer = SAFE_CALLOC(actual_capacity, element_size, char *);
+55
+56   rb-&gt;element_size = element_size;
+57   rb-&gt;capacity = actual_capacity;
+58   rb-&gt;is_power_of_two = true;
+59   rb-&gt;capacity_mask = actual_capacity - 1;
+60   /* Atomic fields are zero-initialized by SAFE_CALLOC */
+61   NAMED_REGISTER_ATOMIC(&amp;rb-&gt;head, &quot;ringbuffer.head&quot;, NULL);
+62   NAMED_REGISTER_ATOMIC(&amp;rb-&gt;tail, &quot;ringbuffer.tail&quot;, NULL);
+63   NAMED_REGISTER_ATOMIC(&amp;rb-&gt;size, &quot;ringbuffer.size&quot;, NULL);
+64
+65   return rb;
+66 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -2421,14 +2366,15 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <b>ringbuffer_t::capacity</b>, <b>ringbuffer_t::capacity_mask</b>,
             <b>ringbuffer_t::element_size</b>, <b>ERROR_INVALID_PARAM</b>,
             <b>ringbuffer_t::head</b>, <b>ringbuffer_t::is_power_of_two</b>,
-            <b>NAMED_REGISTER_ATOMIC</b>, <b>ringbuffer_create()</b>,
-            <b>SAFE_CALLOC</b>, <b>SET_ERRNO</b>, <b>ringbuffer_t::size</b>, and
-            <b>ringbuffer_t::tail</b>.
+            <b>NAMED_REGISTER_ATOMIC</b>, <b>SAFE_CALLOC</b>, <b>SET_ERRNO</b>,
+            <b>ringbuffer_t::size</b>, and <b>ringbuffer_t::tail</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>framebuffer_create()</b>,
-            <b>framebuffer_create_multi()</b>, <b>ringbuffer_create()</b>,
-            <b>session_host_add_client()</b>, and
+            Referenced by <b>acip_async_tcp_client_create()</b>,
+            <b>acip_async_tcp_transport_create()</b>, <b
+            >framebuffer_create()</b>,
+            <b>framebuffer_create_multi()</b>, <b>session_host_add_client()</b>,
+            and
             <b>session_host_add_memory_participant()</b>.
           </p>
         </section>
@@ -2437,10 +2383,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <a class="permalink" href="#void_ringbuffer_destroy_("
             >void ringbuffer_destroy (<b>ringbuffer_t</b> * rb)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Destroy a ring buffer and free its memory.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>rb</i> Ring buffer to destroy (must not be NULL)
@@ -2450,43 +2393,40 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             not be in use by any threads when this function is called.
           </p>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>68</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-60                                           {
-61   if (rb) {
-62     NAMED_UNREGISTER(&amp;rb-&gt;head);
-63     NAMED_UNREGISTER(&amp;rb-&gt;tail);
-64     NAMED_UNREGISTER(&amp;rb-&gt;size);
-65     SAFE_FREE(rb-&gt;buffer);
-66     SAFE_FREE(rb);
-67   }
-68 }</pre>
+          <pre>68                                           {
+69   if (rb) {
+70     NAMED_UNREGISTER(&amp;rb-&gt;head);
+71     NAMED_UNREGISTER(&amp;rb-&gt;tail);
+72     NAMED_UNREGISTER(&amp;rb-&gt;size);
+73     SAFE_FREE(rb-&gt;buffer);
+74     SAFE_FREE(rb);
+75   }
+76 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ringbuffer_t::buffer</b>, <b>ringbuffer_t::head</b>,
-            <b>NAMED_UNREGISTER</b>, <b>ringbuffer_destroy()</b>,
-            <b>SAFE_FREE</b>, <b>ringbuffer_t::size</b>, and
+            <b>NAMED_UNREGISTER</b>, <b>SAFE_FREE</b>, <b
+            >ringbuffer_t::size</b>, and
             <b>ringbuffer_t::tail</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_websocket_client_transport_create()</b>,
-            <b>framebuffer_destroy()</b>, <b>ringbuffer_destroy()</b>,
-            <b>session_host_add_client()</b>,
-            <b>session_host_add_memory_participant()</b>,
-            <b>session_host_destroy()</b>, and
-            <b>session_host_remove_client()</b>.
+            Referenced by <b>acip_async_tcp_transport_create()</b>,
+            <b>acip_websocket_client_transport_create()</b>,
+            <b>framebuffer_destroy()</b>, <b>session_host_add_client()</b>,
+            <b>session_host_add_memory_participant()</b>, <b
+            >session_host_destroy()</b>, and <b
+            >session_host_remove_client()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ringbuffer_is_empty (const <b>ringbuffer_t</b> * rb)
+          <h2 class="Ss" id="bool_ringbuffer_is_empty_(const_">
+            <a class="permalink" href="#bool_ringbuffer_is_empty_(const_"
+            >bool ringbuffer_is_empty (const <b>ringbuffer_t</b> * rb)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Check if buffer is empty.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>rb</i> Ring buffer (must not be NULL)</div>
           <p class="Pp"><b>Returns</b></p>
@@ -2501,31 +2441,24 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             Thread-safe: Uses atomic operations for lock-free check.
           </div>
           <p class="Pp">
-            Definition at line <b>135</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>146</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-135                                                  {
-136   return ringbuffer_size(rb) == 0;
-137 }</pre>
+          <pre>146                                                  {
+147   return ringbuffer_size(rb) == 0;
+148 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>ringbuffer_size()</b>.</p>
           <p class="Pp">
-            References <b>ringbuffer_is_empty()</b>, and
-            <b>ringbuffer_size()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_websocket_transport_flush()</b>, and
-            <b>ringbuffer_is_empty()</b>.
+            Referenced by <b>acip_websocket_transport_flush()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ringbuffer_is_full (const <b>ringbuffer_t</b> * rb)
+          <h2 class="Ss" id="bool_ringbuffer_is_full_(const_">
+            <a class="permalink" href="#bool_ringbuffer_is_full_(const_"
+            >bool ringbuffer_is_full (const <b>ringbuffer_t</b> * rb)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Check if buffer is full.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>rb</i> Ring buffer (must not be NULL)</div>
           <p class="Pp"><b>Returns</b></p>
@@ -2540,28 +2473,24 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             Thread-safe: Uses atomic operations for lock-free check.
           </div>
           <p class="Pp">
-            Definition at line <b>139</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>150</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-139                                                 {
-140   return rb ? ringbuffer_size(rb) &gt;= rb-&gt;capacity : true;
-141 }</pre>
+          <pre>150                                                 {
+151   return rb ? ringbuffer_size(rb) &gt;= rb-&gt;capacity : true;
+152 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ringbuffer_t::capacity</b>,
-            <b>ringbuffer_is_full()</b>, and <b>ringbuffer_size()</b>.
+            References <b>ringbuffer_t::capacity</b>, and
+            <b>ringbuffer_size()</b>.
           </p>
-          <p class="Pp">Referenced by <b>ringbuffer_is_full()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ringbuffer_peek (<b>ringbuffer_t</b> * rb, void * data)
+          <h2 class="Ss" id="bool_ringbuffer_peek_(">
+            <a class="permalink" href="#bool_ringbuffer_peek_("
+            >bool ringbuffer_peek (<b>ringbuffer_t</b> * rb, void * data)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Peek at the next element without removing it.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>rb</i> Ring buffer (must not be NULL)
@@ -2584,48 +2513,42 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             multiple concurrent peek operations.
           </div>
           <p class="Pp">
-            Definition at line <b>114</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>124</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-114                                                    {
-115   if (!rb || !data)
-116     return false;
-117
-118   size_t current_size = atomic_load_u64(&amp;rb-&gt;size);
-119   if (current_size == 0) {
-120     return false; /* Buffer empty */
-121   }
-122
-123   size_t tail = atomic_load_u64(&amp;rb-&gt;tail);
-124
-125   /* Copy data without updating tail */
-126   SAFE_MEMCPY(data, rb-&gt;element_size, rb-&gt;buffer + (tail * rb-&gt;element_size), rb-&gt;element_size);
+          <pre>124                                                    {
+125   if (!rb || !data)
+126     return false;
 127
-128   return true;
-129 }</pre>
+128   size_t current_size = atomic_load_u64(&amp;rb-&gt;size);
+129   if (current_size == 0) {
+130     return false; /* Buffer empty */
+131   }
+132
+133   size_t tail = atomic_load_u64(&amp;rb-&gt;tail);
+134
+135   /* Copy data without updating tail */
+136   SAFE_MEMCPY(data, rb-&gt;element_size, rb-&gt;buffer + (tail * rb-&gt;element_size),
+137               rb-&gt;element_size);
+138
+139   return true;
+140 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_load_u64()</b>, <b>ringbuffer_t::buffer</b>,
-            <b>ringbuffer_t::element_size</b>, <b>ringbuffer_peek()</b>,
-            <b>SAFE_MEMCPY</b>, <b>ringbuffer_t::size</b>, and
-            <b>ringbuffer_t::tail</b>.
+            References <b>ringbuffer_t::buffer</b>,
+            <b>ringbuffer_t::element_size</b>, <b>SAFE_MEMCPY</b>,
+            <b>ringbuffer_t::size</b>, and <b>ringbuffer_t::tail</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>framebuffer_peek_latest_multi_frame()</b>, and
-            <b>ringbuffer_peek()</b>.
+            Referenced by <b>framebuffer_peek_latest_multi_frame()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ringbuffer_read (<b>ringbuffer_t</b> * rb, void * data)
+          <h2 class="Ss" id="bool_ringbuffer_read_(">
+            <a class="permalink" href="#bool_ringbuffer_read_("
+            >bool ringbuffer_read (<b>ringbuffer_t</b> * rb, void * data)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Try to read an element from the ring buffer (non-blocking).
-          </p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>rb</i> Ring buffer (must not be NULL)
@@ -2649,46 +2572,45 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             multiple consumers - use external synchronization if needed.
           </div>
           <p class="Pp">
-            Definition at line <b>92</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>101</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-92                                                    {
-93   if (!rb || !data)
-94     return false;
-95
-96   size_t current_size = atomic_load_u64(&amp;rb-&gt;size);
-97   if (current_size == 0) {
-98     return false; /* Buffer empty */
-99   }
-100
-101   size_t tail = atomic_load_u64(&amp;rb-&gt;tail);
-102   size_t next_tail = (tail + 1) &amp; rb-&gt;capacity_mask;
-103
-104   /* Copy data */
-105   SAFE_MEMCPY(data, rb-&gt;element_size, rb-&gt;buffer + (tail * rb-&gt;element_size), rb-&gt;element_size);
-106
-107   /* Update tail and size atomically */
-108   atomic_store_u64(&amp;rb-&gt;tail, next_tail);
-109   atomic_fetch_sub_u64(&amp;rb-&gt;size, 1);
-110
-111   return true;
-112 }</pre>
+          <pre>101                                                    {
+102   if (!rb || !data)
+103     return false;
+104
+105   size_t current_size = atomic_load_u64(&amp;rb-&gt;size);
+106   if (current_size == 0) {
+107     return false; /* Buffer empty */
+108   }
+109
+110   size_t tail = atomic_load_u64(&amp;rb-&gt;tail);
+111   size_t next_tail = (tail + 1) &amp; rb-&gt;capacity_mask;
+112
+113   /* Copy data */
+114   SAFE_MEMCPY(data, rb-&gt;element_size, rb-&gt;buffer + (tail * rb-&gt;element_size),
+115               rb-&gt;element_size);
+116
+117   /* Update tail and size atomically */
+118   atomic_store_u64(&amp;rb-&gt;tail, next_tail);
+119   atomic_fetch_sub_u64(&amp;rb-&gt;size, 1);
+120
+121   return true;
+122 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_fetch_sub_u64()</b>, <b>atomic_load_u64()</b>,
-            <b>atomic_store_u64()</b>, <b>ringbuffer_t::buffer</b>,
-            <b>ringbuffer_t::capacity_mask</b>,
-            <b>ringbuffer_t::element_size</b>, <b>ringbuffer_read()</b>,
+            References <b>ringbuffer_t::buffer</b>,
+            <b>ringbuffer_t::capacity_mask</b>, <b
+            >ringbuffer_t::element_size</b>,
             <b>SAFE_MEMCPY</b>, <b>ringbuffer_t::size</b>, and
             <b>ringbuffer_t::tail</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_clear()</b>,
-            <b>framebuffer_read_frame()</b>,
-            <b>framebuffer_read_multi_frame()</b>,
-            <b>framebuffer_write_frame()</b>, <b>ringbuffer_read()</b>,
-            <b>session_host_render_audio()</b>, and
+            <b>framebuffer_read_frame()</b>, <b
+            >framebuffer_read_multi_frame()</b>,
+            <b>framebuffer_write_frame()</b>, <b
+            >session_host_render_audio()</b>, and
             <b>websocket_transport_write_pending()</b>.
           </p>
         </section>
@@ -2697,10 +2619,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             <a class="permalink" href="#size_t_ringbuffer_size_(const_"
             >size_t ringbuffer_size (const <b>ringbuffer_t</b> * rb)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Get current number of elements in the buffer.</p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>rb</i> Ring buffer (must not be NULL)</div>
           <p class="Pp"><b>Returns</b></p>
@@ -2718,35 +2637,26 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             Thread-safe: Uses atomic operations for lock-free size check.
           </div>
           <p class="Pp">
-            Definition at line <b>131</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>142</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-131                                                {
-132   return rb ? atomic_load_u64(&amp;rb-&gt;size) : 0;
-133 }</pre>
+          <pre>142                                                {
+143   return rb ? atomic_load_u64(&amp;rb-&gt;size) : 0;
+144 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>atomic_load_u64()</b>, <b>ringbuffer_size()</b>, and
-            <b>ringbuffer_t::size</b>.
-          </p>
+          <p class="Pp">References <b>ringbuffer_t::size</b>.</p>
           <p class="Pp">
             Referenced by <b>framebuffer_write_frame()</b>,
-            <b>ringbuffer_is_empty()</b>, <b>ringbuffer_is_full()</b>, and
-            <b>ringbuffer_size()</b>.
+            <b>ringbuffer_is_empty()</b>, and <b>ringbuffer_is_full()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ringbuffer_write (<b>ringbuffer_t</b> * rb, const void *
-            data)
+          <h2 class="Ss" id="bool_ringbuffer_write_(">
+            <a class="permalink" href="#bool_ringbuffer_write_("
+            >bool ringbuffer_write (<b>ringbuffer_t</b> * rb, const void *
+              data)</a>
           </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/ringbuffer.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Try to write an element to the ring buffer (non-blocking).
-          </p>
+          <p class="Pp">#include &lt;<b>lib/ringbuffer.c</b>&gt;<b></b></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>rb</i> Ring buffer (must not be NULL)
@@ -2770,43 +2680,42 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
             multiple producers - use external synchronization if needed.
           </div>
           <p class="Pp">
-            Definition at line <b>70</b> of file <b>ringbuffer.c</b>.
+            Definition at line <b>78</b> of file <b>ringbuffer.c</b>.
           </p>
-          <pre>
-70                                                           {
-71   if (!rb || !data)
-72     return false;
-73
-74   size_t current_size = atomic_load_u64(&amp;rb-&gt;size);
-75   if (current_size &gt;= rb-&gt;capacity) {
-76     return false; /* Buffer full */
-77   }
-78
-79   size_t head = atomic_load_u64(&amp;rb-&gt;head);
-80   size_t next_head = (head + 1) &amp; rb-&gt;capacity_mask;
+          <pre>78                                                           {
+79   if (!rb || !data)
+80     return false;
 81
-82   /* Copy data */
-83   SAFE_MEMCPY(rb-&gt;buffer + (head * rb-&gt;element_size), rb-&gt;element_size, data, rb-&gt;element_size);
-84
-85   /* Update head and size atomically */
-86   atomic_store_u64(&amp;rb-&gt;head, next_head);
-87   atomic_fetch_add_u64(&amp;rb-&gt;size, 1);
-88
-89   return true;
-90 }</pre>
+82   size_t current_size = atomic_load_u64(&amp;rb-&gt;size);
+83   if (current_size &gt;= rb-&gt;capacity) {
+84     return false; /* Buffer full */
+85   }
+86
+87   size_t head = atomic_load_u64(&amp;rb-&gt;head);
+88   size_t next_head = (head + 1) &amp; rb-&gt;capacity_mask;
+89
+90   /* Copy data */
+91   SAFE_MEMCPY(rb-&gt;buffer + (head * rb-&gt;element_size), rb-&gt;element_size, data,
+92               rb-&gt;element_size);
+93
+94   /* Update head and size atomically */
+95   atomic_store_u64(&amp;rb-&gt;head, next_head);
+96   atomic_fetch_add_u64(&amp;rb-&gt;size, 1);
+97
+98   return true;
+99 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_fetch_add_u64()</b>, <b>atomic_load_u64()</b>,
-            <b>atomic_store_u64()</b>, <b>ringbuffer_t::buffer</b>,
+            References <b>ringbuffer_t::buffer</b>,
             <b>ringbuffer_t::capacity</b>, <b>ringbuffer_t::capacity_mask</b>,
             <b>ringbuffer_t::element_size</b>, <b>ringbuffer_t::head</b>,
-            <b>ringbuffer_write()</b>, <b>SAFE_MEMCPY</b>, and
-            <b>ringbuffer_t::size</b>.
+            <b>SAFE_MEMCPY</b>, and <b>ringbuffer_t::size</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>framebuffer_write_frame()</b>,
-            <b>framebuffer_write_multi_frame()</b>, <b>ringbuffer_write()</b>,
+            Referenced by <b>acip_async_tcp_client_create()</b>,
+            <b>framebuffer_write_frame()</b>, <b
+            >framebuffer_write_multi_frame()</b>,
             <b>session_host_inject_audio()</b>, and
             <b>session_host_receive_packet()</b>.
           </p>
@@ -2821,7 +2730,7 @@ if (framebuffer_read_frame(fb, &amp;frame)) {
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

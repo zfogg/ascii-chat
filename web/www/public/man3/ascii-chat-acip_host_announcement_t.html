@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_host_announcement_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_host_announcement_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_host_announcement_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_host_announcement_t - HOST_ANNOUNCEMENT
+          (PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT) - Host declaration.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>session_id</b> [16]
+            <br />
+            <b>uint8_t</b> <b>host_id</b> [16]
+            <br />
+            My participant ID. char <b>host_address</b> [<b
+            >ACIP_ADDRESS_SIZE</b>]
+            <br />
+            Where clients should connect. <b>uint16_t</b> <b>host_port</b>
+            <br />
+            Port. <b>uint8_t</b> <b>connection_type</b>
+            <br />
+            <b>acip_connection_type_t</b> <b>uint32_t</b> <b>generation</b>
+            <br />
+            <b>uint32_t</b> <b>sequence</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Direction: Participant -&gt; ACDS</p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Sent by the participant who won host negotiation to announce they are
+          starting the server. ACDS stores this and includes it in future
+          SESSION_JOINED responses.
+        </p>
+        <p class="Pp">Definition at line <b>973</b> of file <b>acds.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_host_announcement_t::connection_type
+          </h2>
+          <p class="Pp">Definition at line <b>978</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint32_t</b> acip_host_announcement_t::generation
+          </h2>
+          <p class="Pp">
+            Handoff generation in network byte order; one for initial host
+          </p>
+          <p class="Pp">Definition at line <b>979</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_host_announcement_t::host_address_">
+            <a
+              class="permalink"
+              href="#char_acip_host_announcement_t::host_address_"
+            >char acip_host_announcement_t::host_address[<b
+              >ACIP_ADDRESS_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>976</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_host_announcement_t::host_id[16]
+          </h2>
+          <p class="Pp">Definition at line <b>975</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint16_t</b> acip_host_announcement_t::host_port
+          </h2>
+          <p class="Pp">Definition at line <b>977</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> acip_host_announcement_t::sequence</h2>
+          <p class="Pp">
+            Committed handoff round in network byte order; zero for initial host
+          </p>
+          <p class="Pp">Definition at line <b>981</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_host_announcement_t::session_id[16]
+          </h2>
+          <p class="Pp">Definition at line <b>974</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

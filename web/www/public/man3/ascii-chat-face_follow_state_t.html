@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>face_follow_state_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">face_follow_state_t</p>
+        <p class="Pp">
+          face_follow_state_t - face follow state keeps the values that move
+          through the subsystem: <b>crop</b><b>, </b><b>target</b><b>,
+          </b><b>face</b><b>, </b><b>last_tick</b><b>. Some members are pointers
+            into caller- or subsystem-owned memory, so lifetime follows the API
+            that populated them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -97,15 +76,15 @@
             <br />
             float <b>zoom_direction</b>
             <br />
-            <b>bool</b> <b>initialized</b>
+            bool <b>initialized</b>
             <br />
-            <b>bool</b> <b>tracking</b>
+            bool <b>tracking</b>
             <br />
-            <b>bool</b> <b>detected</b>
+            bool <b>detected</b>
             <br />
-            <b>bool</b> <b>pan_pending</b>
+            bool <b>pan_pending</b>
             <br />
-            <b>bool</b> <b>zoom_pending</b>
+            bool <b>zoom_pending</b>
             <br />
             unsigned int <b>misses</b>
             <br />
@@ -122,7 +101,7 @@
           One instance per capture source; times are monotonic seconds.
         </p>
         <p class="Pp">
-          Definition at line <b>27</b> of file <b>face_follow.h</b>.
+          Definition at line <b>55</b> of file <b>face_follow.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -136,7 +115,7 @@
             >float face_follow_state_t::anchor_x</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>face_follow.h</b>.
+            Definition at line <b>59</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
@@ -146,7 +125,7 @@
             >float face_follow_state_t::anchor_y</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>face_follow.h</b>.
+            Definition at line <b>59</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
@@ -155,22 +134,24 @@
             <b>face_follow_rect_t</b> face_follow_state_t::crop
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>face_follow.h</b>.
+            Definition at line <b>56</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_init()</b>, <b>face_follow_tick()</b>, and
-            <b>face_web_tick()</b>.
+            <b>face_follow_init()</b>, and <b>face_follow_tick()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> face_follow_state_t::detected</h2>
+          <h2 class="Ss" id="bool_face_follow_state_t::detected">
+            <a class="permalink" href="#bool_face_follow_state_t::detected"
+            >bool face_follow_state_t::detected</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>face_follow.h</b>.
+            Definition at line <b>61</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_observe()</b>, and <b>face_web_tick()</b>.
+            Referenced by <b>face_follow_image_process()</b>, and
+            <b>face_follow_observe()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -178,17 +159,20 @@
             <b>face_follow_rect_t</b> face_follow_state_t::face
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>face_follow.h</b>.
+            Definition at line <b>56</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_observe()</b>, and <b>face_web_tick()</b>.
+            Referenced by <b>face_follow_image_process()</b>, and
+            <b>face_follow_observe()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> face_follow_state_t::initialized</h2>
+          <h2 class="Ss" id="bool_face_follow_state_t::initialized">
+            <a class="permalink" href="#bool_face_follow_state_t::initialized"
+            >bool face_follow_state_t::initialized</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>face_follow.h</b>.
+            Definition at line <b>61</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_tick()</b>.</p>
         </section>
@@ -198,12 +182,11 @@
             >double face_follow_state_t::last_seen</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>face_follow.h</b>.
+            Definition at line <b>57</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>face_follow_image_process()</b>,
-            <b>face_follow_observe()</b>, <b>face_follow_tick()</b>, and
-            <b>face_web_tick()</b>.
+            <b>face_follow_observe()</b>, and <b>face_follow_tick()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -212,7 +195,7 @@
             >double face_follow_state_t::last_tick</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>face_follow.h</b>.
+            Definition at line <b>57</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_tick()</b>.</p>
         </section>
@@ -224,7 +207,7 @@
             >unsigned int face_follow_state_t::misses</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file <b>face_follow.h</b>.
+            Definition at line <b>63</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
@@ -236,7 +219,7 @@
             >float face_follow_state_t::pan_direction_x</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>face_follow.h</b>.
+            Definition at line <b>60</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
@@ -248,7 +231,7 @@
             >float face_follow_state_t::pan_direction_y</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>face_follow.h</b>.
+            Definition at line <b>60</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
@@ -260,14 +243,17 @@
             >double face_follow_state_t::pan_outside_since</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>face_follow.h</b>.
+            Definition at line <b>58</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> face_follow_state_t::pan_pending</h2>
+          <h2 class="Ss" id="bool_face_follow_state_t::pan_pending">
+            <a class="permalink" href="#bool_face_follow_state_t::pan_pending"
+            >bool face_follow_state_t::pan_pending</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>face_follow.h</b>.
+            Definition at line <b>62</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
@@ -276,7 +262,7 @@
             <b>face_follow_rect_t</b> face_follow_state_t::target
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>face_follow.h</b>.
+            Definition at line <b>56</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>face_follow_init()</b>,
@@ -284,13 +270,16 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> face_follow_state_t::tracking</h2>
+          <h2 class="Ss" id="bool_face_follow_state_t::tracking">
+            <a class="permalink" href="#bool_face_follow_state_t::tracking"
+            >bool face_follow_state_t::tracking</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>face_follow.h</b>.
+            Definition at line <b>61</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>face_follow_observe()</b>,
-            <b>face_follow_tick()</b>, and <b>face_web_tick()</b>.
+            Referenced by <b>face_follow_observe()</b>, and
+            <b>face_follow_tick()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -301,7 +290,7 @@
             >float face_follow_state_t::zoom_direction</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>face_follow.h</b>.
+            Definition at line <b>60</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
@@ -313,14 +302,17 @@
             >double face_follow_state_t::zoom_outside_since</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>face_follow.h</b>.
+            Definition at line <b>58</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> face_follow_state_t::zoom_pending</h2>
+          <h2 class="Ss" id="bool_face_follow_state_t::zoom_pending">
+            <a class="permalink" href="#bool_face_follow_state_t::zoom_pending"
+            >bool face_follow_state_t::zoom_pending</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>face_follow.h</b>.
+            Definition at line <b>62</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">Referenced by <b>face_follow_observe()</b>.</p>
           <p class="Pp"></p>
@@ -335,7 +327,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

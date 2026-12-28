@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>buffer_budget_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">buffer_budget_t</p>
+        <p class="Pp">
+          buffer_budget_t - Owns the temporary storage used by buffer budget.
+          The data pointers and size or cursor fields describe the live portion
+          of the allocation; callers must use the type's cleanup path when the
+          buffer or queue is no longer needed.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -85,7 +63,7 @@
         <p class="Pp">
           Non-copyable process budget lease for platform-owned storage.
         </p>
-        <p class="Pp">Definition at line <b>5</b> of file <b>budget.h</b>.</p>
+        <p class="Pp">Definition at line <b>25</b> of file <b>budget.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -97,7 +75,9 @@
             <a class="permalink" href="#size_t_buffer_budget_t::bytes"
             >size_t buffer_budget_t::bytes</a>
           </h2>
-          <p class="Pp">Definition at line <b>6</b> of file <b>budget.h</b>.</p>
+          <p class="Pp">
+            Definition at line <b>26</b> of file <b>budget.h</b>.
+          </p>
           <p class="Pp">
             Referenced by <b>buffer_budget_release()</b>, and
             <b>buffer_budget_reserve()</b>.
@@ -114,7 +94,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

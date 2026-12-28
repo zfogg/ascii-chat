@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>consensus_state(3)</title>
   </head>
@@ -77,7 +49,7 @@
             <br />
             <b>uint8_t</b> <b>my_id</b> [<b>SESSION_ID_SIZE</b>]
             <br />
-            participant_metrics_t * <b>metrics</b>
+            <b>participant_metrics_t</b> * <b>metrics</b>
             <br />
             int <b>metrics_count</b>
             <br />
@@ -94,8 +66,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">State machine instance.</p>
-        <p class="Pp">Definition at line <b>27</b> of file <b>state.c</b>.</p>
+        <p class="Pp">Definition at line <b>35</b> of file <b>state.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -104,15 +75,16 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>consensus_state_machine_t</b> consensus_state::current_state
+            <b>consensus_state_machine_t</b>
+            consensus_state::current_state
           </h2>
           <p class="Pp">Current state</p>
-          <p class="Pp">Definition at line <b>28</b> of file <b>state.c</b>.</p>
+          <p class="Pp">Definition at line <b>36</b> of file <b>state.c</b>.</p>
           <p class="Pp">
             Referenced by <b>consensus_state_add_metrics()</b>,
             <b>consensus_state_collection_complete()</b>,
-            <b>consensus_state_compute_election()</b>,
-            <b>consensus_state_create()</b>,
+            <b>consensus_state_compute_election()</b>, <b
+            >consensus_state_create()</b>,
             <b>consensus_state_get_current_state()</b>,
             <b>consensus_state_get_elected_backup()</b>,
             <b>consensus_state_get_elected_host()</b>,
@@ -127,7 +99,7 @@
             <b>election_result_t</b> consensus_state::election_result
           </h2>
           <p class="Pp">Last election result</p>
-          <p class="Pp">Definition at line <b>38</b> of file <b>state.c</b>.</p>
+          <p class="Pp">Definition at line <b>46</b> of file <b>state.c</b>.</p>
           <p class="Pp">
             Referenced by <b>consensus_state_create()</b>,
             <b>consensus_state_get_elected_backup()</b>,
@@ -137,20 +109,18 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="participant_metrics_t*_consensus_state::metrics">
-            <a
-              class="permalink"
-              href="#participant_metrics_t*_consensus_state::metrics"
-            >participant_metrics_t* consensus_state::metrics</a>
+          <h2 class="Ss">
+            <b>participant_metrics_t</b>* consensus_state::metrics
           </h2>
           <p class="Pp">Dynamic array of collected metrics</p>
-          <p class="Pp">Definition at line <b>33</b> of file <b>state.c</b>.</p>
+          <p class="Pp">Definition at line <b>41</b> of file <b>state.c</b>.</p>
           <p class="Pp">
             Referenced by <b>consensus_state_add_metrics()</b>,
-            <b>consensus_state_compute_election()</b>,
-            <b>consensus_state_create()</b>, <b>consensus_state_destroy()</b>,
-            <b>consensus_state_get_metric_at()</b>, and
-            <b>consensus_state_store_election()</b>.
+            <b>consensus_state_compute_election()</b>, <b
+            >consensus_state_create()</b>,
+            <b>consensus_state_destroy()</b>, <b
+            >consensus_state_get_metric_at()</b>, and <b
+            >consensus_state_store_election()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -159,7 +129,7 @@
             >int consensus_state::metrics_capacity</a>
           </h2>
           <p class="Pp">Allocated capacity</p>
-          <p class="Pp">Definition at line <b>35</b> of file <b>state.c</b>.</p>
+          <p class="Pp">Definition at line <b>43</b> of file <b>state.c</b>.</p>
           <p class="Pp">
             Referenced by <b>consensus_state_add_metrics()</b>, and
             <b>consensus_state_create()</b>.
@@ -171,11 +141,11 @@
             >int consensus_state::metrics_count</a>
           </h2>
           <p class="Pp">Current number of metrics</p>
-          <p class="Pp">Definition at line <b>34</b> of file <b>state.c</b>.</p>
+          <p class="Pp">Definition at line <b>42</b> of file <b>state.c</b>.</p>
           <p class="Pp">
             Referenced by <b>consensus_state_add_metrics()</b>,
-            <b>consensus_state_compute_election()</b>,
-            <b>consensus_state_create()</b>,
+            <b>consensus_state_compute_election()</b>, <b
+            >consensus_state_create()</b>,
             <b>consensus_state_get_metric_at()</b>,
             <b>consensus_state_get_metrics_count()</b>,
             <b>consensus_state_start_collection()</b>, and
@@ -184,10 +154,11 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> consensus_state::my_id[<b>SESSION_ID_SIZE</b>]
+            <b>uint8_t</b>
+            consensus_state::my_id[<b>SESSION_ID_SIZE</b>]
           </h2>
           <p class="Pp">My participant ID</p>
-          <p class="Pp">Definition at line <b>30</b> of file <b>state.c</b>.</p>
+          <p class="Pp">Definition at line <b>38</b> of file <b>state.c</b>.</p>
           <p class="Pp">Referenced by <b>consensus_state_create()</b>.</p>
         </section>
         <section class="Ss">
@@ -195,11 +166,11 @@
             <b>consensus_topology_t</b>* consensus_state::topology
           </h2>
           <p class="Pp">Topology (not owned)</p>
-          <p class="Pp">Definition at line <b>29</b> of file <b>state.c</b>.</p>
+          <p class="Pp">Definition at line <b>37</b> of file <b>state.c</b>.</p>
           <p class="Pp">
             Referenced by <b>consensus_state_collection_complete()</b>,
-            <b>consensus_state_create()</b>, and
-            <b>consensus_state_is_leader()</b>.
+            <b>consensus_state_create()</b>, and <b
+            >consensus_state_is_leader()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -213,7 +184,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

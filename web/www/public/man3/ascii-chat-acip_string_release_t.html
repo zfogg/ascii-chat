@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_string_release_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_string_release_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_string_release_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_string_release_t - STRING_RELEASE
+          (PACKET_TYPE_ACIP_STRING_RELEASE) - Release string reservation.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>identity_pubkey</b> [32]
+            <br />
+            <b>uint8_t</b> <b>signature</b> [64]
+            <br />
+            <b>uint64_t</b> <b>timestamp</b>
+            <br />
+            <b>uint8_t</b> <b>string_len</b>
+            <br />
+            char <b>string</b> [<b>ACIP_MAX_SESSION_STRING_LEN</b>]
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Direction: Client -&gt; Discovery Server</p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>FUTURE FEATURE</b>: Voluntarily releases a reserved string before
+          expiration.
+        </p>
+        <p class="Pp">Definition at line <b>780</b> of file <b>acds.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_string_release_t::identity_pubkey[32]
+          </h2>
+          <p class="Pp">Definition at line <b>781</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_string_release_t::signature[64]
+          </h2>
+          <p class="Pp">Definition at line <b>782</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_string_release_t::string_">
+            <a class="permalink" href="#char_acip_string_release_t::string_"
+            >char acip_string_release_t::string[<b
+              >ACIP_MAX_SESSION_STRING_LEN</b>]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>785</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_string_release_t::string_len</h2>
+          <p class="Pp">Definition at line <b>784</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> acip_string_release_t::timestamp</h2>
+          <p class="Pp">Definition at line <b>783</b> of file <b>acds.h</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

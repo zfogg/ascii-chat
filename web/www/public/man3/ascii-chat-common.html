@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>common(3)</title>
   </head>
@@ -70,6 +42,23 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="Topics">
+            <a class="permalink" href="#Topics">Topics</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            Buffer Sizes
+            <br />
+            Standard buffer size constants. Application Limits
+            <br />
+            Limits for clients, frame rates, display names, and other
+            constraints. String Literal Constants
+            <br />
+            Common string literal constants for boolean and value comparisons.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Files">
             <a class="permalink" href="#Files">Files</a>
           </h2>
@@ -78,20 +67,16 @@
             file <b>common.c</b>
             <br />
             &#x1F527; Core utilities: memory management, safe macros, and
-            cross-platform helpers file <b>fps.c</b>
+            cross-platform helpers file <b>version.c</b>
             <br />
-            &#x23F1;&#xFE0F; FPS tracking utility implementation
-            (nanosecond-precision) file
-            <b>common.h</b>
+            &#x1F3F7;&#xFE0F; Binary-embedded version information in custom
+            ELF/Mach-O sections for runtime inspection file <b>common.h</b>
             <br />
-            &#x2699;&#xFE0F; Common definitions, error codes, macros, and types
-            shared throughout the application file <b>embedded_resources.h</b>
+            file <b>constants.h</b>
             <br />
-            Embedded resource management for production builds. file
-            <b>fps.h</b>
+            file <b>embedded_resources.h</b>
             <br />
-            &#x23F1;&#xFE0F; FPS tracking utility for monitoring frame
-            throughput across all threads
+            Embedded resource management for production builds.
             <br />
           </p>
         </section>
@@ -103,7 +88,7 @@
           <p class="Pp">
             struct <b>fps_t</b>
             <br />
-            FPS tracking state.
+            Counters and timestamps used to calculate and report frame rate.
             <br />
           </p>
         </section>
@@ -116,17 +101,23 @@
             #define <b>ASCII_CHAT_APP_NAME</b> 'ascii-chat'
             <br />
             Application name for key comments (<i>ascii-chat&quot;).</i> #define
-            <b>PLATFORM_MAX_PATH_LENGTH</b> 4096
+            <b>NONSTRING</b> /* nothing */
             <br />
-            #define <b>NONSTRING</b>
+            #define <b>ASCIICHAT_NORETURN</b> _Noreturn
             <br />
             #define <b>FATAL</b>(code, ...)
             <br />
             Exit with error code and custom message, with stack trace in debug
-            builds. #define
+            builds. #define <b>MIN</b>(a, b)
+            <br />
+            Return the minimum of two values. #define <b>MAX</b>(a, b)
+            <br />
+            Return the maximum of two values. #define <b>ARRAY_SIZE</b>(arr)
+            <br />
+            Calculate the number of elements in an array. #define
             <b>RUN_BURST_AND_THROTTLE</b>(burst_ns, throttle_ns, code_block)
             <br />
-            Return the minimum of two values. #define <b>ALLOC_MALLOC</b>(size)
+            #define <b>ALLOC_MALLOC</b>(size)
             <br />
             #define <b>ALLOC_CALLOC</b>(count, size)
             <br />
@@ -136,7 +127,10 @@
             <br />
             #define <b>ASCIICHAT_CHECK_AND_LOG</b>(expr, ok_value, msg, ...)
             <br />
-            Check result and log error if operation failed.
+            Check result and log error if operation failed. #define <b
+            >BINARY_NAME</b>
+            'ascii-chat'
+            <br />
             <br />
           </p>
         </section>
@@ -163,28 +157,68 @@
           </h2>
           <br />
           <p class="Pp">
-            void <b>asciichat_fatal_with_context</b> (<b>asciichat_error_t</b>
+            void <b>shutdown_register_callback</b> (<b>shutdown_check_fn</b>
+            callback)
+            <br />
+            Register application's shutdown check function. void <b
+            >shutdown_request</b>
+            (void)
+            <br />
+            bool <b>shutdown_is_requested</b> (void)
+            <br />
+            Check if shutdown has been requested. void <b
+            >memory_report_set_quiet</b>
+            (bool quiet)
+            <br />
+            bool <b>has_action_flag</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>asciichat_shared_init</b> (const char
+            *<b>log_file</b>, bool is_client, bool quiet_startup)
+            <br />
+            Initialize common subsystems shared by client and server.
+            <b>asciichat_error_t</b> <b>asciichat_shared_init_embedded</b>
+            (void)
+            <br />
+            void <b>asciichat_free</b> (void *buffer)
+            <br />
+            Clean up all shared library subsystems. void <b
+            >asciichat_shared_destroy</b>
+            (void)
+            <br />
+            Clean up shared library subsystems. semantic_version_t <b
+            >version_parse</b>
+            (const char *version_string)
+            <br />
+            int <b>version_compare</b> (semantic_version_t a, semantic_version_t
+            b)
+            <br />
+            _Noreturn void <b>asciichat_fatal_with_context</b> (<b
+            >asciichat_error_t</b>
             code, const char *file, int line, const char *function, const char
             *format,...)
             <br />
-            <b>asciichat_error_t</b> <b>asciichat_shared_init</b> (const char
-            *log_file, <b>bool</b> is_client, <b>bool</b> quiet_startup)
+            int <b>get_manpage_template</b> (FILE **out_file, const char
+            **out_content, size_t *out_len)
             <br />
-            Initialize common subsystems shared by client and server. void
-            <b>asciichat_shared_destroy</b> (void)
+            Get man page template source (embedded or filesystem). int
+            <b>get_manpage_content</b> (FILE **out_file, const char
+            **out_content, size_t *out_len)
             <br />
-            Clean up shared library subsystems. void <b>fps_init</b> (<b
-            >fps_t</b>
-            *tracker, int expected_fps, const char *name)
+            Get man page content source (embedded or filesystem). void
+            <b>release_manpage_resources</b> (FILE *file)
+            <br />
+            Release resources obtained from get_manpage_*. void <b>fps_init</b>
+            (<b>fps_t</b> *tracker, int expected_fps, const char *name)
             <br />
             Initialize FPS tracker. void <b>fps_init_with_interval</b> (<b
             >fps_t</b>
             *tracker, int expected_fps, const char *name, <b>uint64_t</b>
             report_interval_ns)
             <br />
-            Initialize FPS tracker with custom report interval. void
-            <b>fps_frame_ns</b> (<b>fps_t</b> *tracker,
-            <b>uint64_t</b> current_time_ns, const char *context)
+            Initialize FPS tracker with custom report interval. void <b
+            >fps_frame_ns</b>
+            (<b>fps_t</b> *tracker, <b>uint64_t</b> current_time_ns, const char
+            *context)
             <br />
             Track a frame and detect lag conditions (nanosecond version -
             PRIMARY).
@@ -197,26 +231,22 @@
           </h2>
           <br />
           <p class="Pp">
-            int <b>g_argc</b>
+            int <b>g_argc</b> = 0
             <br />
-            Global argc for early argument inspection (e.g., --color flag
-            detection) Set by
-            <b>main()</b> for access from <b>lib/platform/terminal.c</b> during
-            early execution. char ** <b>g_argv</b>
+            Process argument count recorded by the CLI. char ** <b>g_argv</b> =
+            NULL
             <br />
-            Global argv for early argument inspection (e.g., --color flag
-            detection) Set by
-            <b>main()</b> for access from <b>lib/platform/terminal.c</b> during
-            early execution. <b>bool</b> <b>g_color_flag_passed</b>
+            Process argument vector recorded by the CLI. int <b>g_argc</b>
             <br />
-            Was --color explicitly passed in command-line arguments? Set by
-            <b>options_init()</b> before RCU is initialized, used by
-            <b>terminal_should_color_output()</b>. <b>bool</b>
-            <b>g_color_flag_value</b>
+            Process argument count recorded by the CLI. char ** <b>g_argv</b>
             <br />
-            Value of --color flag (true if --color was in argv) Set by
-            <b>options_init()</b> before RCU is initialized, used by
-            <b>terminal_should_color_output()</b>.
+            Process argument vector recorded by the CLI. const char
+            <b>embedded_manpage_template</b> []
+            <br />
+            Behavior based on build type. const size_t
+            <b>embedded_manpage_template_size</b>
+            <br />
+            Size of embedded_manpage_template (excluding null terminator).
             <br />
           </p>
         </section>
@@ -242,6 +272,10 @@
             #define <b>SAFE_CALLOC_SIMD</b>(count, size, cast)
             <br />
             #define <b>SAFE_FREE</b>(ptr)
+            <br />
+            #define <b>SAFE_MALLOC_DEFER_FREE</b>(name, size, cast)
+            <br />
+            #define <b>SAFE_CALLOC_DEFER_FREE</b>(name, count, size, cast)
             <br />
             #define <b>SAFE_FCLOSE</b>(fp)
             <br />
@@ -297,7 +331,16 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x2699;&#xFE0F; Code shared throughout the library</p>
+        <p class="Pp">
+          &#x23F1;&#xFE0F; FPS tracking utility for monitoring frame throughput
+          across all threads
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          &#x2699;&#xFE0F; Common definitions, error codes, macros, and types
+          shared throughout the application
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           This header provides core functionality used throughout ascii-chat:
         </p>
@@ -328,17 +371,12 @@
           <h2 class="Ss" id="USAGE:">
             <a class="permalink" href="#USAGE:">USAGE: </a>
           </h2>
-          <pre>
-fps_t tracker;
-fps_init(&amp;tracker, 60, &quot;WEBCAM&quot;);  // 60 FPS expected
-// In your frame processing loop
-struct timespec now;
-clock_gettime(CLOCK_MONOTONIC, &amp;now);
-fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="FEATURES:">
-            <a class="permalink" href="#FEATURES:">FEATURES: </a>
+            <a class="permalink" href="#FEATURES:">FEATURES:
+            </a>
           </h2>
           <ul class="Bl-bullet">
             <li>Automatic frame counting and interval measurement</li>
@@ -377,11 +415,11 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>calloc((count), (size))</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>252</b> of file <b>common.h</b>.
+            Definition at line <b>258</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">Referenced by <b>buffer_domain_create()</b>.</p>
         </section>
@@ -394,11 +432,11 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>free(ptr)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>254</b> of file <b>common.h</b>.
+            Definition at line <b>260</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -410,11 +448,11 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>malloc(size)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>251</b> of file <b>common.h</b>.
+            Definition at line <b>257</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">Referenced by <b>buffer_acquire()</b>.</p>
         </section>
@@ -427,11 +465,33 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>realloc((ptr), (size))</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>253</b> of file <b>common.h</b>.
+            Definition at line <b>259</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ARRAY_SIZE(_arr)">
+            <a class="permalink" href="#_define_ARRAY_SIZE(_arr)"
+            >#define ARRAY_SIZE( arr)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>180</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>asciichat_error_stats_print()</b>,
+            <b>gpg_agent_connect()</b>, <b>options_preset_unified()</b>,
+            <b>ssh_agent_ensure_running()</b>, and <b
+            >ui_error_popup_preserve()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -443,10 +503,8 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Application name for key comments (&quot;ascii-chat&quot;).
-          </p>
-          <p class="Pp">
-            Definition at line <b>43</b> of file <b>common.h</b>.
+            Definition at line <b>57</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">Referenced by <b>add_known_host()</b>.</p>
         </section>
@@ -464,41 +522,48 @@ fps_frame(&amp;tracker, &amp;now, &quot;frame received&quot;);</pre>
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if ((expr) != (ok_value)) {                                                                                        \
-<br/>
-    log_error(msg, ##__VA_ARGS__);                                                                                   \
-<br/>
-    return (expr);                                                                                                   \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
+          Consolidates the pattern:
           <p class="Pp"></p>
-          <p class="Pp">
-            Check result and log error if operation failed. Consolidates the
-            pattern:
-          </p>
-          <p class="Pp"></p>
-          <pre>operation_result_t result = operation();
-if (result != OK) {
-<br/>
-    log_error(&quot;Operation failed: %d&quot;, result);
-<br/>
-    return result;
-}
+          <pre>
 </pre>
           <p class="Pp">Usage:</p>
           <p class="Pp"></p>
-          <pre>ASCIICHAT_CHECK_AND_LOG(crypto_result = crypto_operation(args),
-<br/>
-                        ASCIICHAT_OK, &quot;Crypto operation failed: %d&quot;,
-<br/>
-                        crypto_result);
+          <pre>
 </pre>
           <p class="Pp">
-            Definition at line <b>629</b> of file <b>common.h</b>.
+            Definition at line <b>714</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_NORETURN____Noreturn">
+            <a class="permalink" href="#_define_ASCIICHAT_NORETURN____Noreturn"
+            >#define ASCIICHAT_NORETURN _Noreturn</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>110</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_BINARY_NAME___'ascii">
+            <a class="permalink" href="#_define_BINARY_NAME___'ascii"
+            >#define BINARY_NAME 'ascii-chat'</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/common/constants.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>20</b> of file <b>constants.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>options_config_calculate_max_col_width()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -510,14 +575,8 @@ if (result != OK) {
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>
-asciichat_fatal_with_context(code, __FILE__, __LINE__, __func__, ##__VA_ARGS__)</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            Exit with error code and custom message, with stack trace in debug
-            builds.
-          </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>code</i> Error code (<b>asciichat_error_t</b>)
@@ -540,18 +599,67 @@ asciichat_fatal_with_context(code, __FILE__, __LINE__, __func__, ##__VA_ARGS__)<
             <p class="Pp"></p>
             <p class="Pp"></p>
             <pre>
-FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
 </pre>
           </div>
           <p class="Pp">
-            Definition at line <b>158</b> of file <b>common.h</b>.
+            Definition at line <b>157</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>asciichat_fatal_with_context()</b>,
-            <b>asciichat_shared_init()</b>, <b>debug_errno_cleanup_thread()</b>,
-            <b>debug_stats_cleanup_thread()</b>,
-            <b>debug_sync_cleanup_thread()</b>, <b>main()</b>,
-            <b>ob_reserve()</b>, and <b>server_main()</b>.
+            <b>client_initialize_devices()</b>, <b
+            >debug_errno_cleanup_thread()</b>,
+            <b>debug_stats_cleanup_thread()</b>, <b>ob_reserve()</b>, and
+            <b>server_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MAX(_a,__b)">
+            <a class="permalink" href="#_define_MAX(_a,__b)"
+            >#define MAX( a, b)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>175</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>receive_packet_secure_with_timeout()</b>,
+            <b>session_display_write_ascii_frame()</b>,
+            <b>ui_error_popup_preserve()</b>, <b>zalgo_field_init()</b>, and
+            <b>zalgo_field_marks()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MIN(_a,__b)">
+            <a class="permalink" href="#_define_MIN(_a,__b)"
+            >#define MIN( a, b)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>170</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>errno_notifications_snapshot()</b>,
+            <b>network_server_create()</b>, <b>packet_decoder_feed()</b>,
+            <b>packet_validate()</b>, <b
+            >session_display_write_ascii_frame()</b>,
+            <b>ui_error_popup_preserve()</b>, <b>ui_error_popup_render()</b>,
+            and
+            <b>zalgo_field_init()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -563,23 +671,10 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if (mutex_init(&amp;(m)) != 0) {                                                                                       \
-<br/>
-    log_error(&quot;Failed to initialize mutex: %s&quot;, #m);                                                                 \
-<br/>
-    return -1;                                                                                                       \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Initialize a mutex or log error and return.</p>
           <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>m</i> Pointer to <b>mutex_t</b> variable
-          </div>
+          <div class="Bd-indent"><i>m</i> Pointer to mutex_t variable</div>
           <p class="Pp">
             Handles common pattern: init mutex, log error if failed, then return
             -1. Example usage:
@@ -590,30 +685,23 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             successfully, continue
           </p>
           <p class="Pp">
-            Definition at line <b>542</b> of file <b>common.h</b>.
+            Definition at line <b>611</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="_define_NONSTRING">
-            <a class="permalink" href="#_define_NONSTRING">#define NONSTRING</a>
+          <h2 class="Ss" id="_define_NONSTRING___/*_nothing_*/">
+            <a class="permalink" href="#_define_NONSTRING___/*_nothing_*/"
+            >#define NONSTRING /* nothing */</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>98</b> of file <b>common.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_PLATFORM_MAX_PATH_LENGTH___4096">
-            <a class="permalink" href="#_define_PLATFORM_MAX_PATH_LENGTH___4096"
-            >#define PLATFORM_MAX_PATH_LENGTH 4096</a>
-          </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Definition at line <b>91</b> of file <b>common.h</b>.
+            Definition at line <b>83</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -630,7 +718,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>484</b> of file <b>common.h</b>.
+            Definition at line <b>549</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -647,7 +736,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>485</b> of file <b>common.h</b>.
+            Definition at line <b>550</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -665,58 +755,14 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  static uint64_t burst_start = 0;                                                                                   \
-<br/>
-  uint64_t now = time_get_ns();                                                                                      \
-<br/>
-                                                                                                                     \
-<br/>
-                                                                                       \
-<br/>
-  if (burst_start == 0) {                                                                                            \
-<br/>
-    burst_start = now;                                                                                               \
-<br/>
-    code_block;                                                                                                      \
-<br/>
-  } else {                                                                                                           \
-<br/>
-    uint64_t elapsed_ns = now - burst_start;                                                                         \
-<br/>
-                                                                                                                     \
-<br/>
-    if (elapsed_ns &lt; (uint64_t)(burst_ns)) {                                                                         \
-<br/>
-                                                                                             \
-<br/>
-      code_block;                                                                                                    \
-<br/>
-    } else if (elapsed_ns &gt;= (uint64_t)(throttle_ns)) {                                                              \
-<br/>
-                                                                     \
-<br/>
-      burst_start = now;                                                                                             \
-<br/>
-      code_block;                                                                                                    \
-<br/>
-    }                                                                                                                \
-<br/>
-                                                                            \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Return the minimum of two values. Return the maximum of two values
+            Definition at line <b>210</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Calculate the number of elements in an array</p>
-          <p class="Pp">
-            Definition at line <b>206</b> of file <b>common.h</b>.
-          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_BUFFER_SIZE(_">
@@ -727,19 +773,16 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>
-((offset) &lt; 0 || (size_t)(offset) &gt;= (buffer_size) ? 0 : (buffer_size) - (size_t)(offset))</pre>
+          <pre></pre>
+          Casts offset to size_t to avoid sign conversion warnings when
+          subtracting from buffer_size. Returns 0 if offset is negative or &gt;=
+          buffer_size (prevents underflow).
+          <p class="Pp">
+            Definition at line <b>567</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            Safe buffer size calculation for snprintf. Casts offset to size_t to
-            avoid sign conversion warnings when subtracting from buffer_size.
-            Returns 0 if offset is negative or &gt;= buffer_size (prevents
-            underflow).
-          </p>
-          <p class="Pp">
-            Definition at line <b>501</b> of file <b>common.h</b>.
-          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_CALLOC(_count,__size,__cast)">
@@ -752,68 +795,103 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>({                                                                                                                   \
-<br/>
-  cast _ptr = (cast)ALLOC_CALLOC((count), (size));                                                                   \
-<br/>
-  if (!_ptr) {                                                                                                       \
-<br/>
-    FATAL(ERROR_MEMORY, &quot;Memory allocation failed: %zu elements x %zu bytes&quot;, (size_t)(count), (size_t)(size));      \
-<br/>
-  }                                                                                                                  \
-<br/>
-  _ptr;                                                                                                              \
-})</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>274</b> of file <b>common.h</b>.
+            Definition at line <b>306</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>acip_async_tcp_transport_create()</b>,
             <b>acip_outbound_create()</b>, <b>acip_security_init_options()</b>,
-            <b>acip_tcp_transport_create()</b>,
-            <b>acip_websocket_runtime_create()</b>, <b>ascii_create_grid()</b>,
-            <b>ascii_render()</b>, <b>ascii_stabilizer_prepare()</b>,
-            <b>asciichat_instr_runtime_get()</b>,
-            <b>audio_processor_create()</b>,
-            <b>audio_recording_create_channels()</b>,
-            <b>browser_discovery_new()</b>,
-            <b>client_audio_pipeline_create()</b>,
-            <b>client_connection_create()</b>, <b>digital_rain_init()</b>,
-            <b>discovery_session_create()</b>,
+            <b>acip_tcp_transport_create()</b>, <b
+            >acip_websocket_runtime_create()</b>,
+            <b>ascii_create_grid()</b>, <b>ascii_legacy_render()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>, <b
+            >ascii_luminance_render()</b>,
+            <b>ascii_stabilizer_prepare()</b>, <b
+            >asciichat_instr_runtime_get()</b>,
+            <b>asciichat_levenshtein_n()</b>, <b>audio_processor_create()</b>,
+            <b>audio_recording_create_channels()</b>, <b
+            >browser_client_init()</b>,
+            <b>browser_session_create()</b>, <b>browser_transport_create()</b>,
+            <b>caption_export_start()</b>, <b
+            >client_audio_pipeline_create()</b>,
+            <b>client_connection_create()</b>, <b>crypto_session_create()</b>,
+            <b>digital_rain_init()</b>, <b>discovery_session_create()</b>,
             <b>face_follow_image_process()</b>,
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>,
+            <b>ffmpeg_decoder_select_subtitles()</b>,
             <b>ffmpeg_encoder_create_scaled()</b>, <b>fps_counter_create()</b>,
-            <b>framebuffer_create()</b>, <b>framebuffer_create_multi()</b>,
-            <b>h265_client_context_create()</b>, <b>h265_decoder_create()</b>,
-            <b>h265_server_context_create()</b>, <b>levenshtein()</b>,
-            <b>levenshtein_n()</b>, <b>mcp_render_execute()</b>,
+            <b>gpg_agent_connect()</b>, <b>h265_client_context_create()</b>,
+            <b>h265_decoder_create()</b>, <b>h265_server_context_create()</b>,
+            <b>http2_connection_create()</b>, <b
+            >http2_connection_submit_response()</b>,
+            <b>http_renderer_init()</b>, <b>http_renderer_process()</b>,
+            <b>http_renderer_submit()</b>, <b>http_response_retain()</b>,
+            <b>http_server_http3_create()</b>, <b>http_server_init()</b>,
             <b>mcp_request_parse()</b>, <b>mcp_server_main()</b>,
-            <b>mixer_add_source()</b>, <b>mutex_stack_get_all_threads()</b>,
-            <b>nat_upnp_open_protocol()</b>, <b>network_server_create()</b>,
-            <b>options_get_enum_entries()</b>,
-            <b>options_json_parse_value()</b>,
-            <b>packet_queue_create_config()</b>, <b>peer_crypto_create()</b>,
+            <b>mirror_render_context_create()</b>, <b>mixer_add_source()</b>,
+            <b>mutex_stack_get_all_threads()</b>, <b
+            >nat_upnp_open_protocol()</b>,
+            <b>network_server_create()</b>, <b>options_apply_patch()</b>,
+            <b>options_collect_identity_keys()</b>, <b
+            >options_get_enum_entries()</b>,
+            <b>options_json_parse_value()</b>, <b>options_state_init()</b>,
+            <b>options_state_set()</b>, <b>parse_gpg_keys_from_response()</b>,
             <b>platform_event_listen()</b>, <b>platform_event_loop_create()</b>,
-            <b>platform_event_loop_work()</b>,
-            <b>platform_event_stream_work()</b>,
-            <b>platform_process_title_init()</b>, <b>render_file_create()</b>,
+            <b>platform_event_loop_work()</b>, <b
+            >platform_event_stream_work()</b>,
+            <b>quic_connection_matches_cid()</b>,
+            <b>quic_connection_submit_datagram()</b>, <b
+            >quic_endpoint_open()</b>,
+            <b>quic_udp_endpoint_create()</b>, <b>render_file_create()</b>,
             <b>render_progress_create()</b>, <b>render_progress_frame()</b>,
             <b>ringbuffer_create()</b>, <b>session_audio_create()</b>,
-            <b>session_av_state_create()</b>, <b>session_capture_create()</b>,
-            <b>session_consensus_create()</b>, <b>session_display_create()</b>,
-            <b>session_host_create()</b>, <b>session_log_buffer_create()</b>,
-            <b>session_network_capture_create()</b>,
-            <b>session_participant_create()</b>,
+            <b>session_av_state_create()</b>, <b>session_consensus_create()</b>,
+            <b>session_display_create()</b>, <b>session_host_create()</b>,
+            <b>session_log_buffer_create()</b>, <b
+            >session_participant_create()</b>,
             <b>session_pipeline_create()</b>, <b>simple_frame_swap_create()</b>,
             <b>spectral_create()</b>, <b>stats_runtime_peer_open()</b>,
             <b>stats_sampler_create()</b>, <b>stats_scope_create()</b>,
-            <b>symbol_cache_resolve_batch()</b>, <b>term_renderer_create()</b>,
-            <b>terminal_fd_reader_create()</b>,
+            <b>term_renderer_create()</b>, <b>terminal_fd_reader_create()</b>,
             <b>terminal_fd_writer_create()</b>, <b>test_pattern_create()</b>,
             <b>ui_password_prompt_present()</b>, <b>ui_session_create()</b>,
-            <b>video_encoder_create()</b>, <b>video_frame_buffer_create()</b>,
+            <b>video_encoder_create()</b>, <b>video_rgb_decode()</b>,
             <b>webrtc_create_datachannel()</b>, and
+            <b>webrtc_create_peer_connection()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_SAFE_CALLOC_DEFER_FREE(_name,__count,__size,__cast)"
+          >
+            <a
+              class="permalink"
+              href="#_define_SAFE_CALLOC_DEFER_FREE(_name,__count,__size,__cast)"
+            >#define SAFE_CALLOC_DEFER_FREE( name, count, size, cast)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>432</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>asciichat_levenshtein()</b>,
+            <b>framebuffer_create()</b>, <b>framebuffer_create_multi()</b>,
+            <b>packet_queue_create_config()</b>, <b
+            >video_frame_buffer_create()</b>, and
             <b>webrtc_create_peer_connection()</b>.
           </p>
         </section>
@@ -828,21 +906,14 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>({                                                                                                                   \
-<br/>
-  size_t total_size = (count) * (size);                                                                              \
-<br/>
-  cast _ptr = SAFE_MALLOC_SIMD(total_size, cast);                                                                    \
-<br/>
-  memset(_ptr, 0, total_size);                                                                                       \
-<br/>
-  _ptr;                                                                                                              \
-})</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>367</b> of file <b>common.h</b>.
+            Definition at line <b>411</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_SAFE_FCLOSE(_fp)">
@@ -853,25 +924,22 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if ((fp) != NULL) {                                                                                                \
-<br/>
-    fclose(fp);                                                                                                      \
-<br/>
-    (fp) = NULL;                                                                                                     \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>386</b> of file <b>common.h</b>.
+            Definition at line <b>438</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>add_known_host()</b>,
-            <b>check_known_host_no_identity()</b>,
-            <b>config_create_default()</b>, and <b>remove_known_host()</b>.
+            <b>check_known_host_no_identity()</b>, <b
+            >check_known_host_with_key()</b>,
+            <b>config_create_default()</b>, <b>parse_keys_from_file()</b>,
+            <b>parse_public_key()</b>, <b>remove_known_host()</b>,
+            <b>update_check_load_cache()</b>, and <b
+            >validate_ssh_key_file()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -883,122 +951,129 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if ((ptr) != NULL) {                                                                                               \
-<br/>
-    ALLOC_FREE((void *)(ptr));                                                                                       \
-<br/>
-    (ptr) = NULL;                                                                                                    \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>376</b> of file <b>common.h</b>.
+            Definition at line <b>420</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
-            Referenced by <b>acds_identity_default_path()</b>,
-            <b>acds_server_shutdown()</b>, <b>acds_strings_destroy()</b>,
-            <b>acip_async_tcp_transport_create()</b>,
+            Referenced by <b>acds_server_shutdown()</b>,
+            <b>acds_strings_destroy()</b>, <b
+            >acip_async_tcp_transport_create()</b>,
             <b>acip_outbound_create()</b>, <b>acip_outbound_destroy()</b>,
-            <b>acip_outbound_submitv()</b>,
-            <b>acip_render_settings_capabilities()</b>,
-            <b>acip_security_cleanup()</b>, <b>acip_settings_request()</b>,
-            <b>acip_settings_send()</b>, <b>acip_tcp_transport_create()</b>,
-            <b>acip_transport_destroy()</b>,
+            <b>acip_render_settings_capabilities()</b>, <b
+            >acip_security_cleanup()</b>,
+            <b>acip_settings_request()</b>, <b>acip_settings_send()</b>,
+            <b>acip_tcp_transport_create()</b>, <b>acip_transport_destroy()</b>,
             <b>acip_websocket_client_transport_create()</b>,
             <b>acip_websocket_runtime_create()</b>,
             <b>acip_websocket_runtime_destroy()</b>, <b>add_known_host()</b>,
-            <b>ascii_convert()</b>,
-            <b>ascii_convert_with_buffers_stabilized()</b>,
+            <b>ascii_convert()</b>, <b
+            >ascii_convert_with_buffers_stabilized()</b>,
             <b>ascii_create_grid()</b>, <b>ascii_frame_finish()</b>,
-            <b>ascii_render()</b>, <b>ascii_stabilizer_prepare()</b>,
-            <b>ascii_stabilizer_reset()</b>, <b>ascii_write()</b>,
+            <b>ascii_legacy_render()</b>, <b
+            >ascii_legacy_stabilizer_prepare()</b>,
+            <b>ascii_legacy_stabilizer_reset()</b>, <b
+            >ascii_luminance_render()</b>,
+            <b>ascii_stabilizer_prepare()</b>, <b>ascii_stabilizer_reset()</b>,
+            <b>ascii_write()</b>, <b>asciichat_free()</b>,
             <b>asciichat_instr_runtime_destroy()</b>,
-            <b>asciichat_instr_runtime_get()</b>,
+            <b>asciichat_instr_runtime_get()</b>, <b
+            >asciichat_levenshtein_n()</b>,
             <b>asciichat_mdns_destroy()</b>, <b>asciichat_mdns_init()</b>,
-            <b>asciichat_pcre2_singleton_compile()</b>,
-            <b>asciichat_pcre2_singleton_free()</b>, <b>audio_destroy()</b>,
-            <b>audio_free_device_list()</b>, <b>audio_init()</b>,
-            <b>audio_processor_create()</b>, <b>audio_processor_destroy()</b>,
-            <b>audio_recording_destroy()</b>,
+            <b>audio_destroy()</b>, <b>audio_free_device_list()</b>,
+            <b>audio_init()</b>, <b>audio_processor_create()</b>,
+            <b>audio_processor_destroy()</b>, <b>audio_recording_destroy()</b>,
             <b>audio_visualization_render_fft()</b>,
             <b>audio_visualization_render_waveform()</b>,
-            <b>browser_discovery_destroy()</b>, <b>buffer_domain_create()</b>,
-            <b>check_known_host_no_identity()</b>,
-            <b>check_known_host_with_key()</b>,
-            <b>client_audio_pipeline_create()</b>,
-            <b>client_audio_pipeline_destroy()</b>,
-            <b>client_audio_render_thread()</b>,
-            <b>client_connection_destroy()</b>, <b>client_free_string()</b>,
-            <b>client_settings_receive()</b>, <b>client_settings_values()</b>,
-            <b>client_video_render_thread()</b>,
+            <b>browser_client_cleanup()</b>, <b
+            >browser_client_settings_receive()</b>,
+            <b>browser_client_settings_values()</b>, <b
+            >browser_session_destroy()</b>,
+            <b>browser_transport_destroy()</b>, <b>buffer_domain_create()</b>,
+            <b>caption_export_close()</b>, <b
+            >check_known_host_no_identity()</b>,
+            <b>check_known_host_with_key()</b>, <b
+            >client_audio_pipeline_create()</b>,
+            <b>client_audio_pipeline_destroy()</b>, <b
+            >client_audio_render_thread()</b>,
+            <b>client_connection_destroy()</b>, <b
+            >client_settings_receive()</b>,
+            <b>client_settings_values()</b>, <b
+            >client_video_render_thread()</b>,
             <b>colorscheme_cleanup_compiled()</b>,
             <b>completions_collect_all_modes_unique()</b>,
             <b>completions_generate_fish()</b>,
-            <b>completions_generate_powershell()</b>,
-            <b>completions_generate_zsh()</b>, <b>config_create_default()</b>,
-            <b>config_load_and_apply()</b>,
-            <b>config_schema_build_from_configs()</b>,
-            <b>config_schema_destroy()</b>,
+            <b>completions_generate_powershell()</b>, <b
+            >completions_generate_zsh()</b>,
+            <b>config_create_default()</b>, <b
+            >config_create_default_with_format()</b>,
+            <b>config_load_and_apply()</b>, <b
+            >config_load_system_and_user()</b>,
+            <b>config_schema_build_from_configs()</b>, <b
+            >config_schema_destroy()</b>,
             <b>consensus_coordinator_create()</b>,
             <b>consensus_coordinator_destroy()</b>,
             <b>consensus_election_choose_hosts()</b>,
             <b>consensus_metrics_collection_add()</b>,
             <b>consensus_metrics_collection_destroy()</b>,
-            <b>consensus_state_destroy()</b>,
-            <b>consensus_topology_create()</b>,
+            <b>consensus_state_destroy()</b>, <b
+            >consensus_topology_create()</b>,
             <b>consensus_topology_destroy()</b>,
             <b>create_mixed_ascii_frame_for_client()</b>,
-            <b>crypto_handshake_client_key_exchange()</b>,
-            <b>crypto_handshake_server_auth_challenge()</b>,
             <b>crypto_handshake_server_start()</b>,
             <b>crypto_regex_match_known_hosts()</b>,
-            <b>crypto_regex_match_public_key()</b>,
-            <b>debug_sync_print_state()</b>,
-            <b>detect_client_utf8_support()</b>,
+            <b>crypto_regex_match_public_key()</b>, <b
+            >crypto_session_create()</b>,
+            <b>crypto_session_destroy()</b>, <b
+            >detect_client_utf8_support()</b>,
             <b>detect_default_ssh_key()</b>, <b>digital_rain_destroy()</b>,
             <b>digital_rain_init()</b>, <b>digital_rain_render_at()</b>,
-            <b>discover_session_parallel()</b>,
-            <b>discovery_keys_get_cache_path()</b>,
-            <b>discovery_mdns_destroy()</b>, <b>discovery_session_create()</b>,
-            <b>discovery_session_destroy()</b>, <b>display_height()</b>,
-            <b>display_width()</b>, <b>ducking_destroy()</b>,
+            <b>discover_session_parallel()</b>, <b>discovery_mdns_destroy()</b>,
+            <b>discovery_session_create()</b>, <b
+            >discovery_session_destroy()</b>,
+            <b>display_height()</b>, <b>display_width()</b>, <b
+            >ducking_destroy()</b>,
             <b>ducking_init()</b>, <b>face_follow_image_destroy()</b>,
             <b>fetch_github_gpg_keys()</b>, <b>fetch_github_ssh_keys()</b>,
             <b>fetch_gitlab_gpg_keys()</b>, <b>fetch_gitlab_ssh_keys()</b>,
             <b>ffmpeg_decoder_create_stdin()</b>,
             <b>ffmpeg_decoder_create_with_request_options()</b>,
-            <b>ffmpeg_decoder_destroy()</b>,
-            <b>ffmpeg_encoder_create_scaled()</b>, <b>format_message()</b>,
-            <b>fps_counter_destroy()</b>, <b>frame_buffer_append()</b>,
-            <b>frame_buffer_create()</b>, <b>frame_buffer_destroy()</b>,
-            <b>frame_buffer_flush()</b>, <b>frame_buffer_printf()</b>,
-            <b>framebuffer_create()</b>, <b>framebuffer_create_multi()</b>,
-            <b>framebuffer_destroy()</b>, <b>get_discovery_database_dir()</b>,
-            <b>get_known_hosts_path()</b>, <b>get_log_dir()</b>,
-            <b>gpg_get_public_key()</b>, <b>gpg_homedir_create()</b>,
-            <b>gpg_homedir_destroy()</b>, <b>grep_destroy()</b>,
-            <b>grep_init()</b>, <b>grep_restore_patterns()</b>,
-            <b>grep_save_patterns()</b>, <b>grep_should_output()</b>,
-            <b>h265_client_context_create()</b>,
+            <b>ffmpeg_decoder_destroy()</b>, <b
+            >ffmpeg_encoder_create_scaled()</b>,
+            <b>format_message()</b>, <b>fps_counter_destroy()</b>,
+            <b>frame_buffer_append()</b>, <b>frame_buffer_create()</b>,
+            <b>frame_buffer_destroy()</b>, <b>frame_buffer_flush()</b>,
+            <b>frame_buffer_printf()</b>, <b>framebuffer_destroy()</b>,
+            <b>get_log_dir()</b>, <b>gpg_agent_disconnect()</b>,
+            <b>gpg_homedir_destroy()</b>, <b>grep_destroy()</b>, <b
+            >grep_init()</b>,
+            <b>grep_restore_patterns()</b>, <b>grep_save_patterns()</b>,
+            <b>grep_should_output()</b>, <b>h265_client_context_create()</b>,
             <b>h265_client_context_destroy()</b>,
-            <b>h265_client_init_media_source()</b>,
-            <b>h265_decoder_create()</b>, <b>h265_decoder_destroy()</b>,
+            <b>h265_client_init_media_source()</b>, <b
+            >h265_decoder_destroy()</b>,
             <b>h265_encoder_destroy()</b>, <b>h265_server_context_destroy()</b>,
-            <b>handle_audio_batch_packet()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
-            <b>handle_audio_packet()</b>,
-            <b>handle_image_frame_h265_packet()</b>,
-            <b>handle_image_frame_packet()</b>, <b>https_get()</b>,
-            <b>keyboard_help_toggle_terminal()</b>,
-            <b>known_hosts_destroy()</b>, <b>layout_print_two_column_row()</b>,
-            <b>levenshtein()</b>, <b>levenshtein_n()</b>,
-            <b>log_mmap_write()</b>, <b>log_net_message()</b>,
-            <b>log_search_render_input_line()</b>,
-            <b>manpage_content_free_environment()</b>,
+            <b>handle_audio_batch_packet()</b>, <b
+            >handle_audio_opus_batch_packet()</b>,
+            <b>handle_audio_packet()</b>, <b>http2_connection_create()</b>,
+            <b>http2_connection_destroy()</b>,
+            <b>http2_connection_submit_response()</b>,
+            <b>http_render_result_destroy()</b>, <b>http_renderer_destroy()</b>,
+            <b>http_renderer_init()</b>, <b>http_renderer_process()</b>,
+            <b>http_renderer_process_result_destroy()</b>, <b
+            >http_renderer_reap()</b>,
+            <b>http_renderer_render_file()</b>, <b>http_renderer_submit()</b>,
+            <b>http_response_clear_body()</b>, <b>http_response_finish()</b>,
+            <b>http_response_release()</b>, <b>http_response_retain()</b>,
+            <b>http_server_destroy()</b>, <b>http_server_dispatch_http3()</b>,
+            <b>http_server_http3_destroy()</b>, <b>http_server_init()</b>,
+            <b>initial_options()</b>, <b>known_hosts_destroy()</b>,
+            <b>layout_print_two_column_row()</b>, <b>log_mmap_write()</b>,
+            <b>log_net_message()</b>, <b>manpage_content_free_environment()</b>,
             <b>manpage_content_free_examples()</b>,
             <b>manpage_content_free_options()</b>,
             <b>manpage_content_free_positional()</b>,
@@ -1006,53 +1081,58 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <b>manpage_content_generate_environment_with_manual()</b>,
             <b>manpage_content_generate_examples()</b>,
             <b>manpage_content_generate_options()</b>,
-            <b>manpage_merger_free_content()</b>,
-            <b>manpage_parser_free_sections()</b>,
-            <b>manpage_resources_destroy()</b>, <b>mcp_render_execute()</b>,
-            <b>mcp_request_destroy()</b>, <b>mcp_server_main()</b>,
-            <b>mcp_stdio_run()</b>, <b>media_source_create_interruptible()</b>,
+            <b>manpage_merger_free_content()</b>, <b
+            >manpage_parser_free_sections()</b>,
+            <b>manpage_resources_destroy()</b>, <b>mcp_request_destroy()</b>,
+            <b>mcp_server_main()</b>, <b>mcp_stdio_run()</b>,
+            <b>media_playlist_destroy()</b>, <b
+            >media_source_create_interruptible()</b>,
             <b>media_source_destroy()</b>, <b>memory_backend_create()</b>,
-            <b>mirror_convert_frame()</b>, <b>mirror_free_string()</b>,
-            <b>mirror_render_audio_visualization()</b>,
-            <b>mixer_add_source()</b>, <b>mixer_create_channels()</b>,
-            <b>mixer_destroy()</b>, <b>mixer_remove_source()</b>,
-            <b>mutex_stack_free_all_threads()</b>,
+            <b>mirror_convert_frame()</b>, <b
+            >mirror_render_audio_visualization()</b>,
+            <b>mirror_render_context_destroy()</b>, <b>mixer_add_source()</b>,
+            <b>mixer_create_channels()</b>, <b>mixer_destroy()</b>,
+            <b>mixer_remove_source()</b>, <b>mutex_stack_free_all_threads()</b>,
             <b>mutex_stack_get_all_threads()</b>, <b>nat_upnp_close()</b>,
             <b>nat_upnp_open_protocol()</b>, <b>network_server_create()</b>,
             <b>network_server_destroy()</b>, <b>openpgp_base64_decode()</b>,
             <b>openpgp_parse_armored_pubkey()</b>,
-            <b>openpgp_parse_armored_seckey()</b>, <b>options_apply_patch()</b>,
-            <b>options_builder_build()</b>, <b>options_builder_create()</b>,
-            <b>options_builder_destroy()</b>, <b>options_config_destroy()</b>,
-            <b>options_config_parse_positional()</b>,
+            <b>KeyParserBinding::openpgpMetadata()</b>, <b
+            >options_builder_build()</b>,
+            <b>options_builder_create()</b>, <b>options_builder_destroy()</b>,
+            <b>options_clear_identity_keys()</b>, <b
+            >options_config_destroy()</b>,
             <b>options_config_print_options_sections_with_width()</b>,
-            <b>options_config_print_usage()</b>,
-            <b>options_config_set_defaults()</b>, <b>options_init()</b>,
-            <b>options_json_parse_value()</b>, <b>options_state_destroy()</b>,
+            <b>options_config_print_usage()</b>, <b
+            >options_json_parse_value()</b>,
             <b>options_struct_destroy()</b>,
             <b>opus_codec_create_decoder_channels()</b>,
-            <b>opus_codec_create_encoder_channels()</b>,
-            <b>opus_codec_destroy()</b>, <b>packet_queue_create_config()</b>,
+            <b>opus_codec_create_encoder_channels()</b>, <b
+            >opus_codec_destroy()</b>,
             <b>packet_queue_destroy()</b>, <b>packet_send_error()</b>,
             <b>packet_send_remote_log()</b>, <b>parse_gpg_key_binary()</b>,
-            <b>parse_gpg_keys_from_response()</b>,
-            <b>parse_keys_from_file()</b>, <b>parse_log_file()</b>,
-            <b>parse_private_key()</b>, <b>parse_public_key()</b>,
+            <b>parse_gpg_keys_from_response()</b>, <b
+            >parse_keys_from_file()</b>,
+            <b>parse_log_file()</b>, <b>parse_public_key()</b>,
             <b>parse_public_keys()</b>, <b>parse_ssh_ed25519_line()</b>,
-            <b>parse_ssh_keys_from_response()</b>,
-            <b>parse_ssh_private_key()</b>, <b>path_validate_user_path()</b>,
-            <b>peer_crypto_destroy()</b>, <b>peer_crypto_output_pop()</b>,
-            <b>platform_directory_list_destroy()</b>,
+            <b>parse_ssh_keys_from_response()</b>, <b
+            >path_validate_user_path()</b>,
             <b>platform_event_listen()</b>, <b>platform_event_loop_create()</b>,
-            <b>platform_event_loop_destroy()</b>,
-            <b>platform_event_loop_work()</b>,
-            <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_work()</b>,
+            <b>platform_event_loop_destroy()</b>, <b
+            >platform_event_loop_work()</b>,
+            <b>platform_event_stream_close()</b>, <b
+            >platform_event_stream_work()</b>,
             <b>platform_event_stream_write()</b>,
-            <b>platform_is_binary_in_path()</b>,
-            <b>platform_process_title_destroy()</b>,
-            <b>platform_process_title_set_args()</b>,
-            <b>platform_wakeup_destroy()</b>, <b>read_password_from_stdin()</b>,
+            <b>ClientSessionBinding::process()</b>, <b
+            >quic_connection_destroy()</b>,
+            <b>quic_connection_matches_cid()</b>, <b
+            >quic_endpoint_destroy()</b>,
+            <b>quic_endpoint_open()</b>, <b>quic_release()</b>,
+            <b>quic_tls_destroy()</b>,
+            <b>quic_transport_destroy_unclaimed_on_lane()</b>,
+            <b>quic_udp_connect()</b>, <b>quic_udp_endpoint_create()</b>,
+            <b>quic_udp_endpoint_destroy()</b>, <b>quic_udp_remove()</b>,
+            <b>quic_worker_stop()</b>, <b>read_password_from_stdin()</b>,
             <b>remove_known_host()</b>, <b>render_file_create()</b>,
             <b>render_file_destroy()</b>, <b>render_progress_create()</b>,
             <b>render_progress_destroy()</b>, <b>render_progress_frame()</b>,
@@ -1060,62 +1140,62 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <b>session_audio_create()</b>, <b>session_audio_destroy()</b>,
             <b>session_av_state_destroy()</b>, <b>session_capture_create()</b>,
             <b>session_capture_destroy()</b>, <b>session_consensus_create()</b>,
-            <b>session_consensus_destroy()</b>,
-            <b>session_display_destroy()</b>,
+            <b>session_consensus_destroy()</b>, <b
+            >session_display_destroy()</b>,
             <b>session_display_encode_frame()</b>,
             <b>session_display_release_ascii()</b>,
             <b>session_display_render_frame()</b>,
-            <b>session_display_write_ascii_frame()</b>,
-            <b>session_entry_destroy()</b>, <b>session_host_create()</b>,
-            <b>session_host_destroy()</b>, <b>session_log_buffer_destroy()</b>,
+            <b>session_display_write_ascii_frame()</b>, <b
+            >session_entry_destroy()</b>,
+            <b>session_host_create()</b>, <b>session_host_destroy()</b>,
+            <b>session_log_buffer_create()</b>, <b
+            >session_log_buffer_destroy()</b>,
             <b>session_network_capture_create()</b>,
-            <b>session_participant_create()</b>,
-            <b>session_participant_destroy()</b>,
+            <b>session_participant_create()</b>, <b
+            >session_participant_destroy()</b>,
             <b>session_participant_receive_settings()</b>,
             <b>session_participant_request_settings()</b>,
             <b>session_pipeline_create()</b>, <b>session_pipeline_destroy()</b>,
-            <b>session_protocol_dispatch()</b>,
-            <b>session_protocol_update_settings()</b>,
-            <b>session_render_loop()</b>,
-            <b>session_settings_from_options()</b>,
-            <b>simd_caches_destroy_all()</b>,
-            <b>simple_frame_swap_destroy()</b>, <b>spectral_destroy()</b>,
-            <b>ssh_agent_sign()</b>, <b>stats_runtime_peer_close()</b>,
-            <b>stats_runtime_peer_open()</b>, <b>stats_sampler_create()</b>,
-            <b>stats_sampler_destroy()</b>, <b>stats_scope_create()</b>,
-            <b>stats_scope_destroy()</b>, <b>symbol_cache_destroy()</b>,
-            <b>symbol_cache_free_symbols()</b>, <b>symbol_cache_insert()</b>,
-            <b>symbol_cache_resolve_batch()</b>, <b>term_renderer_create()</b>,
-            <b>term_renderer_destroy()</b>, <b>term_renderer_feed()</b>,
-            <b>terminal_fd_reader_destroy()</b>,
-            <b>terminal_fd_reader_next()</b>,
-            <b>terminal_fd_writer_destroy()</b>,
+            <b>session_protocol_dispatch()</b>, <b
+            >session_settings_from_options()</b>,
+            <b>simd_caches_destroy_all()</b>, <b
+            >simple_frame_swap_destroy()</b>,
+            <b>spectral_destroy()</b>, <b>ssh_agent_sign()</b>,
+            <b>ssh_extract_ed25519_pubkey_from_private_file()</b>,
+            <b>stats_runtime_peer_close()</b>, <b>stats_runtime_peer_open()</b>,
+            <b>stats_sampler_create()</b>, <b>stats_sampler_destroy()</b>,
+            <b>stats_scope_create()</b>, <b>stats_scope_destroy()</b>,
+            <b>term_renderer_create()</b>, <b>term_renderer_destroy()</b>,
+            <b>term_renderer_feed()</b>, <b>terminal_fd_reader_destroy()</b>,
+            <b>terminal_fd_reader_next()</b>, <b
+            >terminal_fd_writer_destroy()</b>,
             <b>terminal_screen_compose()</b>, <b>terminal_screen_render()</b>,
             <b>test_pattern_destroy()</b>, <b>test_pattern_resize()</b>,
-            <b>thread_pool_create()</b>,
-            <b>thread_pool_create_with_workers()</b>,
+            <b>thread_pool_create()</b>, <b
+            >thread_pool_create_with_workers()</b>,
             <b>thread_pool_destroy()</b>, <b>thread_pool_spawn()</b>,
-            <b>thread_pool_stop_all()</b>, <b>timer_start()</b>,
-            <b>timer_stop()</b>, <b>timer_system_destroy()</b>,
-            <b>ui_notice_present()</b>, <b>ui_notice_present_first_use()</b>,
-            <b>ui_password_prompt_present()</b>,
+            <b>thread_pool_stop_all()</b>, <b>timer_start()</b>, <b
+            >timer_stop()</b>,
+            <b>timer_system_destroy()</b>, <b>ui_notice_present()</b>,
+            <b>ui_notice_present_first_use()</b>, <b
+            >ui_password_prompt_present()</b>,
             <b>ui_prompt_present_kind()</b>, <b>ui_session_destroy()</b>,
             <b>ui_session_help_free()</b>, <b>update_check_load_cache()</b>,
             <b>update_check_perform()</b>, <b>update_check_save_cache()</b>,
-            <b>url_parse()</b>, <b>url_parts_destroy()</b>,
-            <b>utf8_palette_create()</b>, <b>utf8_palette_destroy()</b>,
-            <b>validate_options_and_report()</b>,
-            <b>validate_ssh_key_file()</b>, <b>video_encoder_create()</b>,
-            <b>video_frame_buffer_create()</b>,
-            <b>video_frame_buffer_destroy()</b>, <b>wasm_options_release()</b>,
-            <b>wasm_options_values()</b>, <b>wav_writer_close()</b>,
-            <b>wav_writer_open()</b>, <b>webrtc_close_peer_connection()</b>,
-            <b>webrtc_create_peer_connection()</b>,
-            <b>webrtc_datachannel_destroy()</b>,
+            <b>update_check_verify_release_url()</b>, <b>url_parse()</b>,
+            <b>url_parts_destroy()</b>, <b>usage()</b>, <b
+            >utf8_palette_create()</b>,
+            <b>utf8_palette_destroy()</b>, <b>validate_ssh_key_file()</b>,
+            <b>video_frame_buffer_destroy()</b>, <b
+            >video_rgb_decoder_destroy()</b>,
+            <b>wav_writer_close()</b>, <b>wav_writer_open()</b>,
+            <b>webrtc_close_peer_connection()</b>,
+            <b>webrtc_create_peer_connection()</b>, <b
+            >webrtc_datachannel_destroy()</b>,
             <b>webrtc_peer_connection_destroy()</b>,
-            <b>webrtc_peer_manager_create()</b>,
-            <b>webrtc_peer_manager_destroy()</b>,
-            <b>webrtc_peer_manager_handle_sdp()</b>, and <b>zalgo_apply()</b>.
+            <b>webrtc_peer_manager_create()</b>, <b
+            >webrtc_peer_manager_destroy()</b>, and <b
+            >webrtc_peer_manager_handle_sdp()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1127,35 +1207,39 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>platform_getenv(name)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>434</b> of file <b>common.h</b>.
+            Definition at line <b>495</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ascii_otel_init()</b>,
-            <b>asciichat_instr_log_line()</b>,
-            <b>asciichat_instr_runtime_get()</b>,
-            <b>asciichat_pcre2_singleton_get_code()</b>,
-            <b>client_connection_checkpoint()</b>,
-            <b>detect_client_utf8_support()</b>,
-            <b>detect_terminal_background()</b>,
-            <b>env_has_prompt_response()</b>, <b>env_pop_prompt_response()</b>,
-            <b>env_validate_prompt_response_format()</b>, <b>log_init()</b>,
+            <b>asciichat_instr_log_line()</b>, <b
+            >asciichat_instr_runtime_get()</b>,
+            <b>asciichat_shared_destroy()</b>, <b>caption_model_resolve()</b>,
+            <b>client_connection_checkpoint()</b>, <b
+            >detect_client_utf8_support()</b>,
+            <b>detect_terminal_background()</b>, <b
+            >env_has_prompt_response()</b>,
+            <b>env_pop_prompt_response()</b>,
+            <b>env_validate_prompt_response_format()</b>, <b
+            >gpg_agent_connect()</b>,
+            <b>log_init()</b>, <b>openpgp_gnupg_home()</b>, <b
+            >openpgp_password()</b>,
             <b>options_config_print_options_sections_with_width()</b>,
             <b>options_config_print_usage()</b>,
             <b>options_config_print_usage_section()</b>,
-            <b>options_config_set_defaults()</b>,
-            <b>options_print_help_for_mode()</b>, <b>render_file_create()</b>,
-            <b>sdp_detect_terminal_capabilities()</b>,
-            <b>session_client_like_run()</b>, <b>terminal_can_prompt_user()</b>,
-            <b>terminal_should_color_output()</b>,
-            <b>terminal_should_force_stderr()</b>,
-            <b>terminal_should_use_control_sequences()</b>,
-            <b>test_get_binary_path()</b>,
-            <b>update_banner_install_update()</b>,
-            <b>update_check_perform()</b>, and <b>wav_dump_enabled()</b>.
+            <b>options_config_set_defaults()</b>, <b
+            >options_print_help_for_mode()</b>,
+            <b>render_file_create()</b>, <b
+            >sdp_detect_terminal_capabilities()</b>,
+            <b>session_client_like_run()</b>,
+            <b>session_display_write_ascii_frame()</b>, <b
+            >test_get_binary_path()</b>,
+            <b>update_banner_install_update()</b>, <b
+            >update_check_perform()</b>, and
+            <b>wav_dump_enabled()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1167,70 +1251,66 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>({                                                                                                                   \
-<br/>
-  cast _ptr = (cast)ALLOC_MALLOC(size);                                                                              \
-<br/>
-  if (!_ptr) {                                                                                                       \
-<br/>
-    FATAL(ERROR_MEMORY, &quot;Memory allocation failed: %zu bytes&quot;, (size_t)(size));                                      \
-<br/>
-  }                                                                                                                  \
-<br/>
-  _ptr;                                                                                                              \
-})</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>264</b> of file <b>common.h</b>.
+            Definition at line <b>295</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
-            Referenced by <b>acip_outbound_submitv()</b>,
-            <b>acip_render_settings_capabilities()</b>,
+            Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_settings_request()</b>, <b>acip_tcp_transport_create()</b>,
             <b>add_known_host()</b>, <b>ansi_strip_escapes()</b>,
             <b>ascii_create_grid()</b>, <b>ascii_frame_init()</b>,
             <b>ascii_half_frame_init()</b>, <b>ascii_pad_frame_height()</b>,
             <b>ascii_pad_frame_width()</b>, <b>ascii_write()</b>,
-            <b>asciichat_mdns_init()</b>,
-            <b>asciichat_pcre2_extract_group()</b>,
-            <b>asciichat_pcre2_extract_named_group()</b>,
-            <b>asciichat_pcre2_singleton_compile()</b>, <b>audio_init()</b>,
+            <b>asciichat_mdns_init()</b>, <b
+            >asciichat_pcre2_extract_group()</b>,
+            <b>asciichat_pcre2_extract_named_group()</b>, <b>audio_init()</b>,
             <b>audio_visualization_render_fft()</b>,
             <b>audio_visualization_render_waveform()</b>,
-            <b>client_audio_render_thread()</b>,
-            <b>client_get_public_key_hex()</b>, <b>client_parse_packet()</b>,
-            <b>client_settings_receive()</b>, <b>client_settings_values()</b>,
-            <b>colorscheme_compile_scheme()</b>, <b>config_create_default()</b>,
-            <b>config_load_and_apply()</b>,
+            <b>browser_client_settings_receive()</b>,
+            <b>browser_client_settings_values()</b>,
+            <b>client_audio_render_thread()</b>, <b
+            >client_settings_receive()</b>,
+            <b>client_settings_values()</b>, <b
+            >colorscheme_compile_scheme()</b>,
+            <b>config_create_default()</b>, <b>config_load_and_apply()</b>,
+            <b>config_load_system_and_user()</b>,
             <b>config_schema_build_from_configs()</b>,
             <b>consensus_coordinator_create()</b>,
             <b>consensus_election_choose_hosts()</b>,
             <b>consensus_metrics_collection_add()</b>,
             <b>consensus_metrics_collection_create()</b>,
             <b>consensus_state_create()</b>, <b>consensus_topology_create()</b>,
-            <b>crypto_handshake_client_key_exchange()</b>,
-            <b>crypto_handshake_server_auth_challenge()</b>,
-            <b>crypto_handshake_server_start()</b>,
-            <b>debug_sync_print_state()</b>, <b>digital_rain_render_at()</b>,
+            <b>crypto_handshake_server_start()</b>, <b
+            >digital_rain_render_at()</b>,
             <b>discover_session_parallel()</b>, <b>discovery_mdns_query()</b>,
             <b>ducking_init()</b>, <b>expand_path()</b>,
             <b>ffmpeg_decoder_create_stdin()</b>,
             <b>ffmpeg_decoder_create_with_request_options()</b>,
-            <b>format_message()</b>, <b>frame_buffer_append()</b>,
-            <b>frame_buffer_create()</b>, <b>frame_buffer_flush()</b>,
-            <b>frame_buffer_printf()</b>, <b>get_known_hosts_path()</b>,
-            <b>get_log_dir()</b>, <b>get_modes_by_group()</b>,
-            <b>get_utf8_palette_cache()</b>, <b>gpg_homedir_create()</b>,
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>, <b
+            >format_message()</b>,
+            <b>frame_buffer_append()</b>, <b>frame_buffer_create()</b>,
+            <b>frame_buffer_flush()</b>, <b>frame_buffer_printf()</b>,
+            <b>get_known_hosts_path()</b>, <b>get_log_dir()</b>,
+            <b>get_modes_by_group()</b>, <b>get_utf8_palette_cache()</b>,
             <b>grep_highlight_colored_copy()</b>, <b>grep_init()</b>,
-            <b>grep_restore_patterns()</b>, <b>grep_save_patterns()</b>,
             <b>grep_should_output()</b>, <b>h265_client_context_create()</b>,
-            <b>h265_client_init_media_source()</b>,
-            <b>handle_audio_batch_packet()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
-            <b>handle_audio_packet()</b>,
-            <b>handle_image_frame_h265_packet()</b>, <b>https_get()</b>,
-            <b>levenshtein()</b>, <b>manpage_content_generate_environment()</b>,
+            <b>h265_client_init_media_source()</b>, <b
+            >handle_audio_batch_packet()</b>,
+            <b>handle_audio_opus_batch_packet()</b>, <b
+            >handle_audio_packet()</b>,
+            <b>http2_connection_submit_response()</b>,
+            <b>http_render_result_add_file_frame()</b>,
+            <b>http_render_result_add_text_frame()</b>, <b
+            >http_renderer_process()</b>,
+            <b>http_renderer_render_file()</b>, <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, <b>initial_options()</b>,
+            <b>log_search_filter_buffer()</b>,
+            <b>manpage_content_generate_environment()</b>,
             <b>manpage_content_generate_environment_with_manual()</b>,
             <b>manpage_content_generate_examples()</b>,
             <b>manpage_content_generate_options()</b>,
@@ -1240,63 +1320,57 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <b>manpage_merger_generate_usage()</b>,
             <b>manpage_merger_merge_environment()</b>,
             <b>manpage_merger_merge_options()</b>,
-            <b>manpage_merger_merge_positional()</b>,
-            <b>mcp_render_execute()</b>, <b>mcp_stdio_run()</b>,
-            <b>media_source_create_interruptible()</b>,
+            <b>manpage_merger_merge_positional()</b>, <b>mcp_stdio_run()</b>,
+            <b>media_playlist_copy()</b>, <b
+            >media_source_create_interruptible()</b>,
             <b>memory_backend_create()</b>, <b>mirror_convert_frame()</b>,
             <b>mixer_add_source()</b>, <b>mixer_create_channels()</b>,
-            <b>mutex_stack_get_all_threads()</b>,
-            <b>openpgp_base64_decode()</b>, <b>options_apply_patch()</b>,
+            <b>mutex_stack_get_all_threads()</b>, <b
+            >openpgp_base64_decode()</b>,
+            <b>options_builder_add_example()</b>, <b
+            >options_builder_add_string()</b>,
             <b>options_builder_build()</b>, <b>options_builder_create()</b>,
             <b>options_config_print_options_sections_with_width()</b>,
-            <b>options_config_print_usage()</b>,
-            <b>options_get_enum_values()</b>,
-            <b>options_registry_get_binary_options()</b>,
+            <b>options_config_print_usage()</b>, <b
+            >options_get_enum_values()</b>,
             <b>options_registry_get_for_display()</b>,
-            <b>options_registry_get_for_mode()</b>, <b>options_state_init()</b>,
-            <b>options_state_set()</b>,
+            <b>options_registry_get_for_mode()</b>, <b>options_state_set()</b>,
             <b>opus_codec_create_decoder_channels()</b>,
-            <b>opus_codec_create_encoder_channels()</b>,
-            <b>packet_send_error()</b>, <b>packet_send_remote_log()</b>,
-            <b>parse_gpg_key_binary()</b>,
-            <b>parse_gpg_keys_from_response()</b>,
-            <b>parse_keys_from_file()</b>, <b>parse_private_key()</b>,
-            <b>parse_public_key()</b>, <b>parse_public_keys()</b>,
-            <b>parse_ssh_keys_from_response()</b>,
-            <b>path_validate_user_path()</b>,
-            <b>platform_event_stream_write()</b>,
-            <b>platform_is_binary_in_path()</b>,
-            <b>platform_process_title_init()</b>,
-            <b>platform_process_title_set_args()</b>,
-            <b>platform_wakeup_create()</b>, <b>rainbow_render_ansi_at()</b>,
-            <b>read_password_from_stdin()</b>, <b>render_file_create()</b>,
-            <b>sdp_generate_answer()</b>, <b>sdp_generate_offer()</b>,
-            <b>sdp_parse()</b>, <b>session_capture_create()</b>,
+            <b>opus_codec_create_encoder_channels()</b>, <b
+            >packet_send_error()</b>,
+            <b>packet_send_remote_log()</b>, <b>parse_gpg_key_binary()</b>,
+            <b>parse_gpg_keys_from_response()</b>, <b>parse_public_keys()</b>,
+            <b>parse_ssh_ed25519_line()</b>, <b
+            >parse_ssh_keys_from_response()</b>,
+            <b>path_validate_user_path()</b>, <b
+            >platform_event_stream_write()</b>,
+            <b>rainbow_render_ansi_at()</b>, <b>read_password_from_stdin()</b>,
+            <b>render_file_create()</b>, <b>sdp_generate_answer()</b>,
+            <b>sdp_generate_offer()</b>, <b>sdp_parse()</b>,
             <b>session_display_write_ascii_frame()</b>,
-            <b>session_network_capture_create()</b>,
+            <b>session_log_buffer_snapshot_acquire()</b>,
             <b>session_participant_receive_settings()</b>,
             <b>session_participant_request_settings()</b>,
-            <b>session_protocol_dispatch()</b>,
-            <b>session_protocol_update_settings()</b>,
-            <b>session_settings_from_options()</b>,
+            <b>session_protocol_dispatch()</b>, <b
+            >session_settings_from_options()</b>,
             <b>simple_frame_swap_create()</b>, <b>ssh_agent_sign()</b>,
-            <b>symbol_cache_resolve_batch()</b>, <b>term_renderer_create()</b>,
-            <b>term_renderer_feed()</b>, <b>terminal_fd_reader_create()</b>,
-            <b>terminal_fd_reader_next()</b>, <b>terminal_screen_compose()</b>,
-            <b>terminal_screen_render()</b>, <b>test_pattern_rgba()</b>,
-            <b>thread_pool_create()</b>,
-            <b>thread_pool_create_with_workers()</b>,
-            <b>thread_pool_queue_work()</b>, <b>thread_pool_spawn()</b>,
-            <b>timer_start()</b>, <b>ui_notice_present()</b>,
-            <b>ui_notice_present_first_use()</b>,
-            <b>ui_prompt_present_kind()</b>,
-            <b>ui_session_context_help_render()</b>,
-            <b>ui_session_help_render()</b>, <b>utf8_palette_create()</b>,
-            <b>video_encoder_create()</b>, <b>video_frame_buffer_create()</b>,
-            <b>visualization_encode()</b>, <b>wasm_options_values()</b>,
-            <b>wav_writer_open()</b>, <b>webrtc_create_peer_connection()</b>,
-            <b>webrtc_peer_manager_create()</b>,
-            <b>webrtc_peer_manager_handle_sdp()</b>, and <b>zalgo_apply()</b>.
+            <b>term_renderer_create()</b>, <b>term_renderer_feed()</b>,
+            <b>terminal_fd_reader_create()</b>, <b
+            >terminal_fd_reader_next()</b>,
+            <b>terminal_screen_compose()</b>, <b>terminal_screen_render()</b>,
+            <b>test_pattern_rgba()</b>, <b>thread_pool_create()</b>,
+            <b>thread_pool_create_with_workers()</b>, <b
+            >thread_pool_queue_work()</b>,
+            <b>thread_pool_spawn()</b>, <b>timer_start()</b>,
+            <b>ui_notice_present()</b>, <b>ui_notice_present_first_use()</b>,
+            <b>ui_prompt_present_kind()</b>, <b
+            >ui_session_context_help_render()</b>,
+            <b>ui_session_help_render()</b>, <b>url_parse()</b>,
+            <b>utf8_palette_create()</b>, <b>video_encoder_create()</b>,
+            <b>visualization_encode()</b>, <b>wav_writer_open()</b>,
+            <b>webrtc_create_peer_connection()</b>, <b
+            >webrtc_peer_manager_create()</b>, and <b
+            >webrtc_peer_manager_handle_sdp()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1313,28 +1387,46 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>({                                                                                                                   \
-<br/>
-  size_t aligned_size = (((size) + (alignment) - 1) / (alignment)) * (alignment);                                    \
-<br/>
-  cast _ptr = (cast)aligned_alloc((alignment), aligned_size);                                                        \
-<br/>
-  if (!_ptr) {                                                                                                       \
-<br/>
-    FATAL(ERROR_MEMORY, &quot;Aligned memory allocation failed: %zu bytes, %zu alignment&quot;, aligned_size,                  \
-<br/>
-          (size_t)(alignment));                                                                                      \
-<br/>
-  }                                                                                                                  \
-<br/>
-  TRACK_ALIGNED_ALLOC(_ptr, aligned_size, __FILE__, __LINE__);                                                       \
-<br/>
-  _ptr;                                                                                                              \
-})</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>349</b> of file <b>common.h</b>.
+            Definition at line <b>391</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_SAFE_MALLOC_DEFER_FREE(_name,__size,__cast)"
+          >
+            <a
+              class="permalink"
+              href="#_define_SAFE_MALLOC_DEFER_FREE(_name,__size,__cast)"
+            >#define SAFE_MALLOC_DEFER_FREE( name, size, cast)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>429</b> of file
+            <b>include/ascii-chat/common.h</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>asciichat_levenshtein()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>,
+            <b>crypto_handshake_server_auth_challenge()</b>,
+            <b>gpg_homedir_create()</b>, <b>https_get()</b>,
+            <b>openpgp_base64_decode()</b>, <b>parse_keys_from_file()</b>,
+            <b>parse_public_key()</b>, <b
+            >session_protocol_update_settings()</b>, and
+            <b>video_frame_buffer_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1346,11 +1438,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>SAFE_MALLOC_ALIGNED(size, 16, cast)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>364</b> of file <b>common.h</b>.
+            Definition at line <b>408</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1367,35 +1459,41 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>platform_memcpy((dest), (dest_size), (src), (count))</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>468</b> of file <b>common.h</b>.
+            Definition at line <b>529</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>ansi_expand_rle()</b>, <b>ansi_rle_finish()</b>,
             <b>ascii_create_grid()</b>, <b>ascii_pad_frame_height()</b>,
             <b>ascii_pad_frame_width()</b>, <b>audio_ring_buffer_peek()</b>,
             <b>audio_ring_buffer_read()</b>, <b>audio_ring_buffer_write()</b>,
-            <b>backtrace_format_styled()</b>,
-            <b>client_audio_render_thread()</b>,
-            <b>crypto_create_auth_challenge()</b>,
+            <b>client_audio_render_thread()</b>, <b
+            >crypto_create_auth_challenge()</b>,
             <b>crypto_create_encrypted_packet()</b>,
-            <b>crypto_create_public_key_packet()</b>, <b>crypto_encrypt()</b>,
-            <b>crypto_get_public_key()</b>,
-            <b>crypto_process_auth_challenge()</b>,
+            <b>crypto_create_public_key_packet()</b>, <b
+            >crypto_encrypt_aad()</b>,
+            <b>crypto_get_public_key()</b>, <b
+            >crypto_process_auth_challenge()</b>,
             <b>crypto_process_auth_response()</b>,
             <b>crypto_process_encrypted_packet()</b>,
-            <b>crypto_process_public_key_packet()</b>,
-            <b>crypto_rekey_commit()</b>, <b>crypto_set_peer_public_key()</b>,
+            <b>crypto_process_public_key_packet()</b>, <b
+            >crypto_rekey_commit()</b>,
+            <b>crypto_set_peer_public_key()</b>,
             <b>framebuffer_peek_latest_multi_frame()</b>,
-            <b>framebuffer_write_frame()</b>,
-            <b>framebuffer_write_multi_frame()</b>,
-            <b>initialize_client_palette()</b>, <b>ob_write()</b>,
-            <b>ringbuffer_peek()</b>, <b>ringbuffer_read()</b>,
-            <b>ringbuffer_write()</b>, <b>simple_frame_swap_update()</b>, and
-            <b>utf8_palette_create()</b>.
+            <b>framebuffer_write_frame()</b>, <b
+            >framebuffer_write_multi_frame()</b>,
+            <b>http_render_result_add_text_frame()</b>,
+            <b>http_renderer_render_file()</b>, <b
+            >initialize_client_palette()</b>,
+            <b>ob_write()</b>, <b>ringbuffer_peek()</b>, <b
+            >ringbuffer_read()</b>,
+            <b>ringbuffer_write()</b>, <b>simple_frame_swap_update()</b>,
+            <b>url_parse()</b>, and <b>utf8_palette_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1412,12 +1510,14 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>platform_memmove((dest), (dest_size), (src), (count))</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>470</b> of file <b>common.h</b>.
+            Definition at line <b>533</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
         </section>
         <section class="Ss">
           <h2
@@ -1433,18 +1533,21 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>platform_memset((dest), (dest_size), (ch), (count))</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>469</b> of file <b>common.h</b>.
+            Definition at line <b>531</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>ascii_pad_frame_width()</b>,
             <b>audio_analysis_init()</b>, <b>audio_init()</b>,
-            <b>audio_ring_buffer_clear()</b>,
-            <b>detect_client_utf8_support()</b>, <b>ducking_init()</b>,
-            <b>framebuffer_clear()</b>, <b>image_clear()</b>,
+            <b>audio_ring_buffer_clear()</b>, <b
+            >detect_client_utf8_support()</b>,
+            <b>ducking_init()</b>, <b>framebuffer_clear()</b>, <b
+            >image_clear()</b>,
             <b>mixer_create_channels()</b>, <b>mixer_process()</b>,
             <b>mixer_process_excluding_source()</b>, <b>resample_linear()</b>,
             <b>session_protocol_build_capabilities()</b>,
@@ -1463,37 +1566,29 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>({                                                                                                                   \
-<br/>
-  void *tmp_ptr = ALLOC_REALLOC((ptr), (size));                                                                      \
-<br/>
-  if (!tmp_ptr) {                                                                                                    \
-<br/>
-    FATAL(ERROR_MEMORY, &quot;Memory reallocation failed: %zu bytes&quot;, (size_t)(size));                                    \
-<br/>
-  }                                                                                                                  \
-<br/>
-  (cast)(tmp_ptr);                                                                                                   \
-})</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>284</b> of file <b>common.h</b>.
+            Definition at line <b>318</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>completions_collect_all_modes_unique()</b>,
-            <b>consensus_state_add_metrics()</b>,
-            <b>ensure_dependency_capacity()</b>,
+            <b>consensus_state_add_metrics()</b>, <b
+            >ensure_dependency_capacity()</b>,
             <b>ensure_descriptor_capacity()</b>,
             <b>ensure_positional_arg_capacity()</b>, <b>grep_init()</b>,
-            <b>grep_restore_patterns()</b>, <b>https_get()</b>,
+            <b>http_response_write()</b>, <b>https_get()</b>,
             <b>manpage_content_generate_environment()</b>,
             <b>manpage_content_generate_environment_with_manual()</b>,
             <b>manpage_content_generate_examples()</b>,
             <b>manpage_content_generate_options()</b>,
             <b>manpage_content_generate_positional()</b>,
             <b>manpage_content_generate_usage()</b>,
-            <b>manpage_merger_generate_usage()</b>, <b>ob_reserve()</b>,
+            <b>manpage_merger_generate_usage()</b>, <b>mcp_stdio_run()</b>,
+            <b>media_playlist_append()</b>, <b>ob_reserve()</b>,
             <b>remove_known_host()</b>, and
             <b>session_display_write_ascii_frame()</b>.
           </p>
@@ -1509,7 +1604,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>488</b> of file <b>common.h</b>.
+            Definition at line <b>553</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_audio_batch_packet()</b>, and
@@ -1525,33 +1621,36 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>(size_t)safe_snprintf((buffer), (buffer_size), __VA_ARGS__)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>492</b> of file <b>common.h</b>.
+            Definition at line <b>557</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, <b>client_crypto_init()</b>,
+            Referenced by <b>ascii_otel_init()</b>,
+            <b>client_crypto_init()</b>, <b>connection_endpoint_resolve()</b>,
             <b>crypto_get_status()</b>, <b>detect_default_ssh_key()</b>,
             <b>expand_ipv6()</b>, <b>format_available_modes()</b>,
-            <b>format_ip_with_port()</b>, <b>ipv4_to_ipv6_mapped()</b>,
-            <b>mcp_http_run()</b>, <b>mcp_render_execute()</b>,
-            <b>mcp_request_parse()</b>, <b>options_json_parse_value()</b>,
-            <b>parse_client_address()</b>, <b>parse_mirror_media()</b>,
-            <b>parse_server_bind_address()</b>, <b>parse_volume()</b>,
-            <b>rgb_to_ansi_bg()</b>, <b>rgb_to_ansi_fg()</b>,
-            <b>strip_equals_prefix()</b>, <b>symbol_cache_resolve_batch()</b>,
-            <b>thread_pool_create_with_workers()</b>,
-            <b>thread_pool_spawn()</b>,
-            <b>threaded_send_client_join_packet()</b>,
-            <b>validate_opt_color_mode()</b>,
+            <b>format_ip_with_port()</b>, <b>http_renderer_process()</b>,
+            <b>ipv4_to_ipv6_mapped()</b>, <b>mcp_download_finalize()</b>,
+            <b>mcp_request_parse()</b>, <b>mcp_server_main()</b>,
+            <b>options_json_parse_value()</b>, <b>parse_client_address()</b>,
+            <b>parse_mirror_media()</b>, <b>parse_server_bind_address()</b>,
+            <b>parse_volume()</b>, <b>rgb_to_ansi_bg()</b>, <b
+            >rgb_to_ansi_fg()</b>,
+            <b>session_connection_establish()</b>, <b>strip_equals_prefix()</b>,
+            <b>thread_pool_create_with_workers()</b>, <b
+            >thread_pool_spawn()</b>,
+            <b>threaded_send_client_join_packet()</b>, <b
+            >validate_opt_color_mode()</b>,
             <b>validate_opt_device_index()</b>,
-            <b>validate_opt_float_non_negative()</b>,
-            <b>validate_opt_ip_address()</b>, <b>validate_opt_log_level()</b>,
-            <b>validate_opt_palette()</b>, <b>validate_opt_password()</b>,
-            <b>validate_opt_port()</b>, <b>validate_opt_reconnect()</b>,
-            <b>validate_opt_render_mode()</b>, <b>validate_opt_volume()</b>, and
+            <b>validate_opt_float_non_negative()</b>, <b
+            >validate_opt_ip_address()</b>,
+            <b>validate_opt_log_level()</b>, <b>validate_opt_palette()</b>,
+            <b>validate_opt_password()</b>, <b>validate_opt_port()</b>,
+            <b>validate_opt_reconnect()</b>, <b>validate_opt_render_mode()</b>,
+            <b>validate_opt_volume()</b>, and
             <b>webrtc_create_peer_connection()</b>.
           </p>
         </section>
@@ -1564,11 +1663,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>sscanf(str, format, __VA_ARGS__)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>440</b> of file <b>common.h</b>.
+            Definition at line <b>501</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">Referenced by <b>parse_hex_color()</b>.</p>
         </section>
@@ -1583,16 +1682,19 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>platform_strcpy((dest), (dest_size), (src))</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>471</b> of file <b>common.h</b>.
+            Definition at line <b>535</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>h265_client_init_media_source()</b>,
-            <b>log_named_format_or_original()</b>, <b>main()</b>,
-            <b>mixer_add_source()</b>, and <b>video_frame_buffer_create()</b>.
+            <b>log_named_format_or_original()</b>, <b>mixer_add_source()</b>,
+            and
+            <b>video_frame_buffer_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1604,38 +1706,21 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if (src) {                                                                                                         \
-<br/>
-    size_t _len = strlen(src) + 1;                                                                                   \
-<br/>
-    (dst) = SAFE_MALLOC(_len, char *);                                                                               \
-<br/>
-    if (dst) {                                                                                                       \
-<br/>
-      SAFE_MEMCPY((dst), _len, (src), _len);                                                                         \
-<br/>
-    } else {                                                                                                         \
-<br/>
-      SET_ERRNO(ERROR_MEMORY, &quot;String duplication failed for: %s&quot;, (src));                                           \
-<br/>
-    }                                                                                                                \
-<br/>
-  } else {                                                                                                           \
-<br/>
-    (dst) = NULL;                                                                                                    \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>418</b> of file <b>common.h</b>.
+            Definition at line <b>479</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
-            Referenced by <b>detect_client_utf8_support()</b>, and
-            <b>url_parse()</b>.
+            Referenced by <b>config_create_default()</b>,
+            <b>config_create_default_with_format()</b>, <b
+            >config_load_and_apply()</b>,
+            <b>detect_client_utf8_support()</b>, <b>expand_path()</b>,
+            <b>media_source_create_interruptible()</b>, and
+            <b>options_config_validate()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1647,17 +1732,15 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>platform_strerror(errnum)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>465</b> of file <b>common.h</b>.
+            Definition at line <b>526</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_tcp_transport_create()</b>,
-            <b>gpg_sign_with_key()</b>,
-            <b>gpg_verify_signature_with_binary()</b>, <b>packet_send()</b>, and
-            <b>platform_get_executable_path()</b>.
+            Referenced by <b>acip_tcp_transport_create()</b>, and
+            <b>packet_send()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1669,12 +1752,14 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>platform_strlcpy((dst), (src), (size))</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>414</b> of file <b>common.h</b>.
+            Definition at line <b>468</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>acds_client_config_init_defaults()</b>,
             <b>acds_identity_save()</b>, <b>acds_protocol_create()</b>,
@@ -1683,65 +1768,82 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <b>acds_session_create()</b>, <b>acds_session_join()</b>,
             <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>,
-            <b>acip_security_init_options()</b>,
-            <b>asciichat_instr_log_line()</b>,
-            <b>asciichat_mdns_advertise()</b>, <b>asciichat_mdns_query()</b>,
-            <b>backtrace_format_styled()</b>, <b>build_github_gpg_url()</b>,
-            <b>build_gitlab_gpg_url()</b>, <b>client_audio_render_thread()</b>,
-            <b>client_configure_crypto_options()</b>,
-            <b>client_crypto_init()</b>, <b>client_main()</b>,
-            <b>client_set_server_address()</b>,
-            <b>client_video_render_thread()</b>,
-            <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_load_from_file()</b>, <b>config_create_default()</b>,
+            <b>acip_render_settings_prepare()</b>, <b
+            >acip_security_init_options()</b>,
+            <b>asciichat_instr_log_line()</b>, <b
+            >asciichat_mdns_advertise()</b>,
+            <b>asciichat_mdns_query()</b>,
+            <b>AsciiRendererBinding::AsciiRendererBinding()</b>,
+            <b>browser_client_configure_crypto_options()</b>,
+            <b>browser_client_set_server_address()</b>, <b
+            >build_github_gpg_url()</b>,
+            <b>build_gitlab_gpg_url()</b>, <b>caption_export_start()</b>,
+            <b>caption_model_resolve()</b>, <b>client_audio_render_thread()</b>,
+            <b>client_configure_crypto_options()</b>, <b
+            >client_crypto_init()</b>,
+            <b>client_main()</b>, <b>client_select_destination()</b>,
+            <b>client_set_server_address()</b>, <b
+            >client_video_render_thread()</b>,
+            <b>colorscheme_compile_scheme()</b>, <b
+            >colorscheme_load_from_file()</b>,
+            <b>config_create_default()</b>, <b>config_load_and_apply()</b>,
             <b>config_schema_build_from_configs()</b>,
+            <b>connection_endpoint_resolve()</b>,
             <b>crypto_handshake_init_with_password()</b>,
             <b>database_session_join()</b>, <b>database_session_leave()</b>,
             <b>detect_client_utf8_support()</b>,
             <b>disconnect_client_for_bad_data()</b>,
             <b>discovery_config_init_defaults()</b>, <b>discovery_main()</b>,
             <b>discovery_session_create()</b>, <b>env_pop_prompt_response()</b>,
-            <b>escape_path_for_shell()</b>, <b>extract_gpg_key_comment()</b>,
-            <b>extract_ip_from_address()</b>, <b>format_gpg_key_display()</b>,
+            <b>extract_ip_from_address()</b>, <b
+            >ffmpeg_decoder_poll_video()</b>,
+            <b>ffmpeg_decoder_video_subtitle()</b>, <b
+            >format_gpg_key_display()</b>,
             <b>format_ip_with_port()</b>, <b>get_utf8_palette_cache()</b>,
-            <b>gpg_get_public_key()</b>, <b>grep_highlight_colored()</b>,
-            <b>handle_client_join_packet()</b>, <b>is_valid_ipv4()</b>,
-            <b>is_valid_ipv6()</b>, <b>layout_print_wrapped_description()</b>,
-            <b>log_init()</b>, <b>log_mmap_init()</b>,
-            <b>log_recolor_plain_entry()</b>, <b>log_search_init()</b>,
-            <b>main()</b>, <b>mcp_dispatch()</b>, <b>mcp_render_execute()</b>,
+            <b>grep_highlight_colored()</b>, <b>handle_client_join_packet()</b>,
+            <b>http_renderer_process()</b>, <b>is_valid_ipv4()</b>,
+            <b>is_valid_ipv6()</b>, <b>log_init()</b>, <b>log_mmap_init()</b>,
+            <b>log_recolor_plain_entry()</b>, <b
+            >log_search_get_match_info()</b>,
+            <b>log_search_init()</b>, <b>log_set_json_file()</b>, <b
+            >mcp_dispatch()</b>,
+            <b>mcp_request_parse()</b>, <b>mcp_server_main()</b>,
             <b>mirror_convert_frame()</b>, <b>nat_upnp_get_endpoint()</b>,
-            <b>nat_upnp_open_protocol()</b>,
+            <b>nat_upnp_open_protocol()</b>, <b>native_captions_init()</b>,
+            <b>native_captions_media_text()</b>, <b
+            >native_captions_snapshot()</b>,
             <b>negotiate_determine_result()</b>,
             <b>network_connection_prepare_security()</b>,
-            <b>options_collect_identity_keys()</b>,
-            <b>options_json_parse_value()</b>, <b>options_t_new()</b>,
-            <b>parse_address_with_optional_port()</b>,
-            <b>parse_gpg_keys_from_response()</b>, <b>parse_ip_with_port()</b>,
-            <b>parse_log_file()</b>, <b>parse_palette_chars()</b>,
-            <b>parse_palette_chars_option()</b>,
+            <b>options_collect_identity_keys()</b>, <b
+            >options_json_parse_value()</b>,
+            <b>options_t_new()</b>, <b>parse_address_with_optional_port()</b>,
+            <b>parse_ip_with_port()</b>, <b>parse_log_file()</b>,
+            <b>parse_palette_chars()</b>, <b>parse_palette_chars_option()</b>,
             <b>path_validate_user_path()</b>, <b>render_file_create()</b>,
             <b>sdp_generate_answer()</b>, <b>sdp_parse()</b>,
-            <b>send_error_packet_message()</b>,
-            <b>server_connection_set_ip()</b>, <b>session_host_add_client()</b>,
-            <b>session_host_add_memory_participant()</b>,
-            <b>session_host_create()</b>, <b>session_host_find_client()</b>,
-            <b>session_participant_connect()</b>,
+            <b>send_error_packet_message()</b>, <b
+            >server_connection_set_ip()</b>,
+            <b>session_host_add_client()</b>,
+            <b>session_host_add_memory_participant()</b>, <b
+            >session_host_create()</b>,
+            <b>session_host_find_client()</b>, <b
+            >session_participant_connect()</b>,
             <b>session_participant_create()</b>,
             <b>session_protocol_build_capabilities()</b>,
-            <b>session_settings_from_values()</b>,
-            <b>session_settings_to_options()</b>,
+            <b>session_settings_from_values()</b>, <b
+            >session_settings_to_options()</b>,
             <b>splash_set_discovery_session()</b>,
-            <b>splash_set_update_notification()</b>,
-            <b>thread_pool_create()</b>,
-            <b>thread_pool_create_with_workers()</b>,
-            <b>thread_pool_spawn()</b>, <b>time_pretty()</b>,
-            <b>timer_start()</b>, <b>ui_session_loading()</b>,
-            <b>ui_status_gather()</b>, <b>ui_status_render_header()</b>,
-            <b>update_check_load_cache()</b>, <b>update_check_perform()</b>,
-            <b>utf8_palette_create()</b>, and
-            <b>wasm_renderer_config_write()</b>.
+            <b>splash_set_update_notification()</b>, <b
+            >thread_pool_create()</b>,
+            <b>thread_pool_create_with_workers()</b>, <b
+            >thread_pool_spawn()</b>,
+            <b>time_pretty()</b>, <b>timer_start()</b>,
+            <b>ui_reconnect_controller_set()</b>, <b>ui_session_loading()</b>,
+            <b>ui_session_reconnecting()</b>, <b>ui_status_gather()</b>,
+            <b>ui_status_render_header()</b>, <b>update_check_load_cache()</b>,
+            <b>update_check_perform()</b>, <b>utf8_palette_create()</b>,
+            <b>webrtc_turn_servers_parse()</b>, and
+            <b>yt_dlp_extract_with_subtitle()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1758,19 +1860,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if (acthread_create(&amp;(thread), (func), (arg)) != 0) {                                                              \
-<br/>
-    log_error(&quot;Failed to create thread: %s&quot;, #func);                                                                 \
-<br/>
-    return -1;                                                                                                       \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Create a thread or log error and return.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>thread</i> Pointer to thread_t variable
@@ -1790,8 +1881,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             created successfully, continue
           </p>
           <p class="Pp">
-            Definition at line <b>522</b> of file <b>common.h</b>.
+            Definition at line <b>591</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
         </section>
         <section class="Ss">
           <h2
@@ -1807,11 +1901,11 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>((void)0)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>303</b> of file <b>common.h</b>.
+            Definition at line <b>341</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1823,21 +1917,14 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if ((ptr) != NULL) {                                                                                               \
-<br/>
-    free((void *)(ptr));                                                                                             \
-<br/>
-    (ptr) = NULL;                                                                                                    \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>405</b> of file <b>common.h</b>.
+            Definition at line <b>459</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>debug_sync_check_cond_deadlocks()</b>,
             <b>named_registry_for_each()</b>, <b>named_update_name()</b>, and
@@ -1853,23 +1940,14 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>({                                                                                                                   \
-<br/>
-  cast _ptr = (cast)malloc(size);                                                                                    \
-<br/>
-  if (!_ptr) {                                                                                                       \
-<br/>
-    FATAL(ERROR_MEMORY, &quot;Memory allocation failed: %zu bytes&quot;, (size_t)(size));                                      \
-<br/>
-  }                                                                                                                  \
-<br/>
-  _ptr;                                                                                                              \
-})</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>396</b> of file <b>common.h</b>.
+            Definition at line <b>449</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>debug_sync_check_cond_deadlocks()</b>, and
             <b>named_registry_for_each()</b>.
@@ -1889,7 +1967,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>486</b> of file <b>common.h</b>.
+            Definition at line <b>551</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1906,7 +1985,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>487</b> of file <b>common.h</b>.
+            Definition at line <b>552</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
       </section>
@@ -1924,7 +2004,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>57</b> of file <b>common.h</b>.
+            Definition at line <b>72</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1936,7 +2017,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>common.h</b>.
+            Definition at line <b>73</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1948,7 +2030,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>59</b> of file <b>common.h</b>.
+            Definition at line <b>74</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1960,7 +2043,8 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>56</b> of file <b>common.h</b>.
+            Definition at line <b>71</b> of file
+            <b>include/ascii-chat/common.h</b>.
           </p>
         </section>
       </section>
@@ -1970,48 +2054,67 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
           >Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="void_asciichat_fatal_with_context_(">
-            <a class="permalink" href="#void_asciichat_fatal_with_context_("
-            >void asciichat_fatal_with_context (<b>asciichat_error_t</b> code,
-              const char * file, int line, const char * function, const char *
-              format, ...)</a>
+          <h2 class="Ss" id="_Noreturn_void_asciichat_fatal_with_context_(">
+            <a
+              class="permalink"
+              href="#_Noreturn_void_asciichat_fatal_with_context_("
+            >_Noreturn void asciichat_fatal_with_context (<b
+              >asciichat_error_t</b> code, const char * file, int line, const
+              char * function, const char * format, ...)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>873</b> of file <b>asciichat_errno.c</b>.
+            Definition at line <b>978</b> of file
+            <b>asciichat_errno.c</b>.
           </p>
-          <pre>
-874                                                            {
-875   // This path must also work when an allocator or a diagnostic itself failed.
-876   bool previous = g_recording;
-877   g_recording = true;
-878   char message[ASCIICHAT_ERRNO_MESSAGE_MAX];
-879   va_list args;
-880   va_start(args, format);
-881   vsnprintf(message, sizeof(message), format ? format : &quot;&quot;, args);
-882   va_end(args);
-883   NOTICE(FATAL, &quot;FATAL ERROR&quot;, &quot;%s&quot;, asciichat_error_format(message, code));
-884   log_error(&quot;Fatal: %s (at %s:%d in %s)&quot;, asciichat_error_format(message, code), file ? file : &quot;?&quot;, line,
-885             function ? function : &quot;?&quot;);
-886   errno_print_stacks();
-887   g_recording = previous;
-888 #ifdef EMSCRIPTEN_BUILD
-889   SET_ERRNO(code, &quot;%s&quot;, message);
-890 #else
-891   exit(code);
-892 #endif
-893 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ASCIICHAT_ERRNO_MESSAGE_MAX</b>,
-            <b>asciichat_error_format()</b>,
-            <b>asciichat_fatal_with_context()</b>, <b>errno_print_stacks()</b>,
-            <b>FATAL</b>, <b>log_error</b>, <b>NOTICE</b>, and <b>SET_ERRNO</b>.
+            References <b>args</b>, <b>ASCIICHAT_ERRNO_MESSAGE_MAX</b>,
+            <b>asciichat_error_format()</b>, <b>errno_print_stacks()</b>, <b
+            >FATAL</b>,
+            <b>log_error</b>, <b>NOTICE</b>, and <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>asciichat_fatal_with_context()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_asciichat_free_(void_*_buffer)">
+            <a class="permalink" href="#void_asciichat_free_(void_*_buffer)"
+            >void asciichat_free (void * buffer)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/common.c</b>&gt;<b>Performs comprehensive
+              cleanup of all subsystems initialized by
+            </b><b>asciichat_shared_init()</b><b>. All cleanup functions are
+              idempotent (safe to call multiple times), so this can be called
+              explicitly and also via atexit() without issues.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Cleanup order is carefully chosen to be the reverse of
+            initialization, ensuring dependencies are respected (e.g., timer
+            cleanup before memory reporting, memory reporting before errno
+            cleanup).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This function is safe to call even if init failed or wasn't called.
+            <p class="Pp"></p>
+            <p class="Pp">
+              All subsystem cleanup functions must remain idempotent.
+            </p>
+          </div>
+          <p class="Pp">
+            Release an owned text buffer returned by the native rendering SDK.
+          </p>
+          <p class="Pp">
+            Definition at line <b>267</b> of file <b>common.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SAFE_FREE</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_asciichat_shared_destroy_(void_)">
@@ -2019,17 +2122,10 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             >void asciichat_shared_destroy (void )</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Clean up shared library subsystems. Clean up all shared library
-            subsystems.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Performs cleanup of all subsystems initialized by
-            <b>asciichat_shared_init()</b>. All cleanup functions are idempotent
-            and safe to call multiple times.
+            #include &lt;<b>lib/common.c</b>&gt;<b>Performs cleanup of all
+              subsystems initialized by
+            </b><b>asciichat_shared_init()</b><b>. All cleanup functions are
+              idempotent and safe to call multiple times.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -2050,234 +2146,43 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
               Library code never calls atexit() - only application code should.
             </p>
           </div>
-          <p class="Pp">Clean up shared library subsystems.</p>
-          <p class="Pp"></p>
           <p class="Pp">
-            Performs comprehensive cleanup of all subsystems initialized by
-            <b>asciichat_shared_init()</b>. All cleanup functions are idempotent
-            (safe to call multiple times), so this can be called explicitly and
-            also via atexit() without issues.
+            Definition at line <b>269</b> of file <b>common.c</b>.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Cleanup order is carefully chosen to be the reverse of
-            initialization, ensuring dependencies are respected (e.g., timer
-            cleanup before memory reporting, memory reporting before errno
-            cleanup).
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Note</b></p>
-          <div class="Bd-indent">
-            This function is safe to call even if init failed or wasn't called.
-            <p class="Pp"></p>
-            <p class="Pp">
-              All subsystem cleanup functions must remain idempotent.
-            </p>
-          </div>
-          <p class="Pp">
-            Definition at line <b>212</b> of file <b>common.c</b>.
-          </p>
-          <pre>
-212                                     {
-213   // Guard against double cleanup (can be called explicitly + via atexit)
-214   static bool shutdown_done = false;
-215   if (shutdown_done) {
-216     return;
-217   }
-218   shutdown_done = true;
-219
-220   // Stop diagnostic readers before destroying symbols or synchronization state.
-221   debug_sync_cleanup_thread();
-222   debug_errno_cleanup_thread();
-223   debug_stats_cleanup_thread();
-224
-225   stats_runtime_stop();
-226   ui_controller_shutdown();
-227   ui_input_shutdown();
-228   keyboard_destroy();
-229   symbol_cache_destroy();
-230
-231   // Cleanup in reverse order of initialization (LIFO)
-232   // This ensures dependencies are properly handled
-233
-234   // 0. Stop background threads first (before any cleanup that might use them)
-235   // Terminal resize detection thread (Windows only, checks if active)
-236   terminal_stop_resize_detection();
-237
-238 #ifndef NDEBUG
-239
-240   // Clean up all remaining mutex stacks before memory report
-241   mutex_stack_cleanup();
-242
-243   // Clean up current thread's allocations
-244   debug_sync_final_cleanup();
-245
-246   // Memory debug thread - prints memory report (must be last)
-247 #if defined(DEBUG_MEMORY)
-248   debug_memory_thread_cleanup();
-249 #endif
-250
-251   // Atomic debug cleanup
-252   debug_atomic_shutdown();
-253 #endif
-254   debug_sync_destroy();
-255   debug_errno_destroy();
-256   debug_stats_destroy();
-257
-258   // 1. Terminal screen - cleanup frame buffer
-259   terminal_screen_cleanup();
-260
-261   // 2. SIMD caches - cleanup CPU-specific caches
-262   simd_caches_destroy_all();
-263
-264   // 3. Discovery service strings cache - cleanup session string cache
-265   acds_strings_destroy();
-266
-267   // 4. Logging - in correct order (end first, then begin)
-268   log_shutdown_end();
-269   log_shutdown_begin();
-270
-271   // 5. Known hosts - cleanup authentication state
-272   known_hosts_destroy();
-273
-274   // 6. Options state - cleanup RCU-based options
-275   options_state_destroy();
-276
-277   // 7. buffer domain - cleanup global buffer domain
-278   buffer_system_cleanup();
-279
-280   // 8. Platform cleanup - restores terminal, cleans up platform resources
-281   // (includes symbol cache cleanup on Windows)
-282   platform_destroy();
-283
-284   // 9. Keyboard - restore terminal settings (redundant with platform_destroy but safe)
-285   keyboard_destroy();
-286
-287   // Workers have stopped; restore argv/environment before releasing title storage.
-288   platform_process_title_destroy();
-289
-290   // 10. Timer system - cleanup timers (may still log!)
-291   timer_system_destroy();
-292
-293   // 11. Error context cleanup
-294   errno_destroy();
-295
-296   // 12. Logging cleanup - free log format buffers and system state
-297   log_destroy();
-298   log_system_destroy();
-299
-300   // 13. Mutex stack cleanup - must be before memory report so stacks are freed
-301 #ifndef NDEBUG
-302   mutex_stack_cleanup();
-303   // Final cleanup: free the main thread's debug allocations
-304   debug_sync_final_cleanup();
-305 #endif
-306
-307   // Release regex caches before reporting live allocations. Owner slots are reset
-308   // so any later shutdown code can safely recreate a cache if needed.
-309   asciichat_pcre2_cleanup_all();
-310
-311   // 14. Memory stats (debug builds only) - runs with colors still available
-312   //     Note: debug_memory_report() is also called manually during shutdown in server_main()
-313   //     The function is safe to call multiple times with polling-based locking
-314 #if defined(USE_MIMALLOC_DEBUG) &amp;&amp; !defined(NDEBUG)
-315   print_mimalloc_stats();
-316 #endif
-317
-318 #if defined(DEBUG_MEMORY) &amp;&amp; !defined(NDEBUG)
-319   debug_memory_report();
-320 #endif
-321
-322   // 15. Color cleanup - free compiled ANSI strings (AFTER memory report)
-323   log_cleanup_colors();
-324   colorscheme_destroy();
-325
-326   // 16. Clean up binary path cache explicitly
-327   // Note: This is also called by platform_destroy() via atexit(), but it's idempotent
-328   platform_cleanup_binary_path_cache();
-329
-330   // 17. Clean up RCU-based options state
-331   options_state_destroy();
-332
-333   // 18. Clean up errno context (allocated strings, backtrace symbols)
-334   errno_shutdown();
-335
-336 #ifndef NDEBUG
-337   // 19. Named registry - cleanup all registered thread names and debug entries
-338   named_destroy();
-339 #endif
-340
-341   // 20. PCRE2 - cleanup all regex singletons together (after named_destroy)
-342   asciichat_pcre2_cleanup_all();
-343
-344   // 21. timer resolution restore
-345   platform_restore_timer_resolution(); // Restore timer resolution (no-op on POSIX)
-346
-347   // 22. Clean up SIMD caches
-348   simd_caches_destroy_all();
-349
-350   // 23. Clean up symbol cache
-351   // This must be called BEFORE log_destroy() as symbol_cache_destroy() uses log_debug()
-352   // Safe to call even if atexit() runs - it's idempotent (checks g_symbol_cache_initialized)
-353   // Also called via platform_destroy() atexit handler, but explicit call ensures proper ordering
-354   symbol_cache_destroy();
-355
-356   // 24. Clean up global buffer domain (explicitly, as atexit may not run on Ctrl-C)
-357   // Note: This is also registered with atexit(), but calling it explicitly is safe (idempotent)
-358   // Safe to call even if atexit() runs - it checks the default domain and sets it to NULL
-359   buffer_system_cleanup();
-360
-361 #ifndef NDEBUG
-362   // 25. Symbol cache cleanup
-363   symbol_cache_destroy();
-364 #endif
-365   // No more shutdown diagnostics may scroll pending terminal errors away.
-366   ui_error_popup_flush();
-367 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>acds_strings_destroy()</b>,
-            <b>asciichat_pcre2_cleanup_all()</b>,
-            <b>asciichat_shared_destroy()</b>, <b>buffer_system_cleanup()</b>,
-            <b>colorscheme_destroy()</b>, <b>debug_atomic_shutdown()</b>,
+            <b>buffer_system_cleanup()</b>, <b>colorscheme_destroy()</b>,
             <b>debug_errno_cleanup_thread()</b>, <b>debug_errno_destroy()</b>,
-            <b>debug_memory_report()</b>, <b>debug_memory_thread_cleanup()</b>,
             <b>debug_stats_cleanup_thread()</b>, <b>debug_stats_destroy()</b>,
-            <b>debug_sync_cleanup_thread()</b>, <b>debug_sync_destroy()</b>,
-            <b>debug_sync_final_cleanup()</b>, <b>errno_destroy()</b>,
-            <b>errno_shutdown()</b>, <b>keyboard_destroy()</b>,
-            <b>known_hosts_destroy()</b>, <b>log_cleanup_colors()</b>,
-            <b>log_destroy()</b>, <b>log_shutdown_begin()</b>,
-            <b>log_shutdown_end()</b>, <b>log_system_destroy()</b>,
-            <b>mutex_stack_cleanup()</b>, <b>named_destroy()</b>,
-            <b>options_state_destroy()</b>,
-            <b>platform_cleanup_binary_path_cache()</b>,
-            <b>platform_destroy()</b>, <b>platform_process_title_destroy()</b>,
-            <b>platform_restore_timer_resolution()</b>,
+            <b>errno_destroy()</b>, <b>errno_shutdown()</b>, <b>GET_OPTION</b>,
+            <b>keyboard_destroy()</b>, <b>known_hosts_destroy()</b>,
+            <b>log_cleanup_colors()</b>, <b>log_destroy()</b>,
+            <b>log_shutdown_begin()</b>, <b>log_shutdown_end()</b>,
+            <b>log_system_destroy()</b>, <b>mutex_stack_cleanup()</b>,
+            <b>named_destroy()</b>, <b>options_state_destroy()</b>,
+            <b>platform_destroy()</b>, <b
+            >platform_restore_timer_resolution()</b>,
+            <b>SAFE_GETENV</b>, <b>shutdown_is_requested()</b>,
             <b>simd_caches_destroy_all()</b>, <b>stats_runtime_stop()</b>,
-            <b>symbol_cache_destroy()</b>, <b>terminal_screen_cleanup()</b>,
-            <b>terminal_stop_resize_detection()</b>,
-            <b>timer_system_destroy()</b>, <b>ui_controller_shutdown()</b>,
-            <b>ui_error_popup_flush()</b>, and <b>ui_input_shutdown()</b>.
+            <b>terminal_screen_cleanup()</b>, <b
+            >terminal_stop_resize_detection()</b>,
+            <b>timer_system_destroy()</b>,
+            <b>ui_controller_restore_terminal_output()</b>,
+            <b>ui_controller_shutdown()</b>, <b>ui_error_popup_flush()</b>, and
+            <b>ui_input_shutdown()</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>asciichat_shared_destroy()</b>,
-            <b>client_main()</b>, and <b>main()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>client_main()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> asciichat_shared_init (const char *
-            log_file, <b>bool</b> is_client, <b>bool</b> quiet_startup)
+            log_file, bool is_client, bool quiet_startup)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Initialize common subsystems shared by client and server. This
-            function performs initialization that is common to both client and
-            server modes:
+            #include &lt;<b>lib/common.c</b>&gt;<b>This function performs
+              initialization that is common to both client and server modes:</b>
           </p>
           <ul class="Bl-bullet">
             <li>Platform initialization (Winsock, etc.)</li>
@@ -2314,106 +2219,42 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             ASCIICHAT_OK on success, error code on failure
           </div>
           <p class="Pp">
-            Definition at line <b>130</b> of file <b>common.c</b>.
+            Definition at line <b>243</b> of file <b>common.c</b>.
           </p>
-          <pre>
-130                                                                                                   {
-131   // Initialize shared subsystems BEFORE options_init()
-132   // This allows options_init() to use properly configured logging with colors
-133   //
-134   // NOTE: This function is called BEFORE options_init(), so we can't use GET_OPTION()
-135   // Palette config and quiet mode will be applied after options_init() is called
-136
-137   // Only register initialization tracking once
-138   if (!g_shared_initialized) {
-139     // 1. TIMER SYSTEM - Initialize first so timing is available for everything else
-140     if (!timer_system_init()) {
-141       FATAL(ERROR_PLATFORM_INIT, &quot;Failed to initialize timer system&quot;);
-142     }
-143
-144     // KEYBOARD SYSTEM must be initialized BEFORE logging since keyboard_init() calls log_info()
-145     // But we need to initialize logging AFTER timer_system_init() and BEFORE keyboard_init()
-146     // So we move keyboard_init() to AFTER log_init()
-147
-148 #ifndef NDEBUG
-149     if (named_init() != ASCIICHAT_OK) {
-150       return SET_ERRNO(ERROR_PLATFORM_INIT, &quot;Failed to initialize named.&quot;);
-151     }
-152     debug_memory_ensure_init();
-153     symbol_cache_init();
-154 #endif
-155
-156     // 2. LOGGING - Initialize system state first, then user-level logging
-157     // Initialize logging system internal state (terminal caps, colors)
-158     log_system_init();
-159
-160     // Initialize with provided log file
-161     // Force stderr for client-like modes when stdout is piped to keep stdout clean
-162     bool force_stderr = is_client &amp;&amp; terminal_is_piped_output();
-163
-164     if (quiet_startup) {
-165       log_set_terminal_output(false);
-166     }
-167
-168     // Use LOG_DEBUG by default; will be reconfigured after options_init()
-169     log_init(log_file, LOG_DEBUG, force_stderr, false /* don't use_mmap */);
-170
-171     // 2. KEYBOARD SYSTEM - Initialize keyboard input AFTER logging (may fail if stdin/tty not available)
-172     // Failure is not fatal - keyboard_read_nonblocking() safely handles uninitialized state
-173     if (terminal_is_stdin_tty()) {
-174       keyboard_init();
-175     }
-176
-177     // 3. PLATFORM - Initialize platform-specific functionality (Winsock, etc)
-178     if (platform_init() != ASCIICHAT_OK) {
-179       FATAL(ERROR_PLATFORM_INIT, &quot;Failed to initialize platform&quot;);
-180     }
-181
-182     // 4. buffer domain - Initialize global shared buffer domain
-183     buffer_system_init();
-184
-185     // Mark that we've initialized (prevents re-registration of subsystems)
-186     g_shared_initialized = true;
-187   }
-188
-189   // NOTE: This library function does NOT register atexit() handlers.
-190   // Library code should not own the process lifecycle. The application
-191   // is responsible for calling atexit(asciichat_shared_destroy) if it
-192   // wants automatic cleanup on normal exit.
-193
-194   return ASCIICHAT_OK;
-195 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>log_file</b>.</p>
           <p class="Pp">
-            References <b>ASCIICHAT_OK</b>, <b>asciichat_shared_init()</b>,
-            <b>buffer_system_init()</b>, <b>debug_memory_ensure_init()</b>,
-            <b>ERROR_PLATFORM_INIT</b>, <b>FATAL</b>, <b>keyboard_init()</b>,
-            <b>LOG_DEBUG</b>, <b>log_file</b>, <b>log_init()</b>,
-            <b>log_set_terminal_output()</b>, <b>log_system_init()</b>,
-            <b>named_init()</b>, <b>platform_init()</b>, <b>SET_ERRNO</b>,
-            <b>symbol_cache_init()</b>, <b>terminal_is_piped_output()</b>,
-            <b>terminal_is_stdin_tty()</b>, and <b>timer_system_init()</b>.
+            Referenced by <b>browser_client_init()</b>, and
+            <b>mirror_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> asciichat_shared_init_embedded (void )
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/common.c</b>&gt;<b>Initialize shared services
+              for a caller that owns console input and output.</b>
           </p>
           <p class="Pp">
-            Referenced by <b>asciichat_shared_init()</b>, and <b>main()</b>.
+            Definition at line <b>248</b> of file <b>common.c</b>.
           </p>
+          <pre></pre>
+          <p class="Pp"></p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_fps_frame_ns_(">
             <a class="permalink" href="#void_fps_frame_ns_("
-            >void fps_frame_ns (<b>fps_t</b> * tracker,
-              <b>uint64_t</b> current_time_ns, const char * context)</a>
+            >void fps_frame_ns (<b>fps_t</b> * tracker, <b>uint64_t</b>
+              current_time_ns, const char * context)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Track a frame and detect lag conditions (nanosecond version -
-            PRIMARY). Call this function when a frame is processed.
-            Automatically detects when frames arrive late and generates periodic
-            FPS reports every report_interval_ns. This is the primary API that
-            all code should use going forward.
+            #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b>Call this
+              function when a frame is processed. Automatically detects when
+              frames arrive late and generates periodic FPS reports every
+              report_interval_ns. This is the primary API that all code should
+              use going forward.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2421,7 +2262,7 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
             <i>tracker</i> FPS tracker state
             <br />
             <i>current_time_ns</i> Timestamp of this frame in nanoseconds (from
-            <b>time_get_ns()</b>)
+            time_get_ns())
             <br />
             <i>context</i> Optional context string for lag logging (e.g.,
             &quot;ASCII frame received&quot;)
@@ -2429,74 +2270,19 @@ FATAL(ERROR_NETWORK_BIND, &quot;Cannot bind to port %d&quot;, port_number);
           <p class="Pp">Example usage:</p>
           <p class="Pp"></p>
           <pre>
-fps_t tracker;
-fps_init(&amp;tracker, 60, &quot;RENDER&quot;);
-// In your frame loop
-uint64_t now = time_get_ns();
-fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
 </pre>
-          <p class="Pp">Definition at line <b>52</b> of file <b>fps.c</b>.</p>
-          <pre>
-52                                                                                  {
-53   if (!tracker) {
-54     return;
-55   }
-56
-57   // Initialize on first frame
-58   if (tracker-&gt;last_fps_report_ns == 0) {
-59     tracker-&gt;last_fps_report_ns = current_time_ns;
-60     tracker-&gt;last_frame_time_ns = current_time_ns;
-61   }
-62
-63   tracker-&gt;frame_count++;
-64
-65   // Calculate time since last frame in nanoseconds
-66   uint64_t frame_interval_ns = time_elapsed_ns(tracker-&gt;last_frame_time_ns, current_time_ns);
-67   tracker-&gt;last_frame_time_ns = current_time_ns;
-68
-69   // Expected frame interval in nanoseconds
-70   // For 60 FPS: 1 second / 60 = 16,666,666 ns per frame
-71   uint64_t expected_interval_ns = NS_PER_SEC_INT / (uint64_t)tracker-&gt;expected_fps;
-72   uint64_t lag_threshold_ns = expected_interval_ns + (expected_interval_ns / 2); // 50% over expected
-73
-74   // Log error if frame arrived too late (only after first frame)
-75   if (tracker-&gt;frame_count &gt; 1 &amp;&amp; frame_interval_ns &gt; lag_threshold_ns) {
-76     const char *context_str = context ? context : &quot;Frame&quot;;
-77
-78     // Convert to milliseconds for display (but calculations stay in nanoseconds)
-79     double late_ms = time_ns_to_us(frame_interval_ns - expected_interval_ns) / 1000.0;
-80     double expected_ms = time_ns_to_us(expected_interval_ns) / 1000.0;
-81     double actual_ms = time_ns_to_us(frame_interval_ns) / 1000.0;
-82     double actual_fps = 1e9 / (double)frame_interval_ns;
-83
-84     log_lag_event(tracker-&gt;tracker_name, context_str, late_ms, expected_ms, actual_ms, actual_fps);
-85   }
-86
-87   // Report FPS every report_interval_ns
-88   uint64_t elapsed_ns = time_elapsed_ns(tracker-&gt;last_fps_report_ns, current_time_ns);
-89
-90   if (elapsed_ns &gt;= tracker-&gt;report_interval_ns) {
-91     double elapsed_seconds = time_ns_to_s(elapsed_ns);
-92     double actual_fps = (double)tracker-&gt;frame_count / elapsed_seconds;
-93     log_fps_report(tracker-&gt;tracker_name, actual_fps, tracker-&gt;frame_count, elapsed_seconds);
-94
-95     // Reset counters for next interval
-96     tracker-&gt;frame_count = 0;
-97     tracker-&gt;last_fps_report_ns = current_time_ns;
-98   }
-99 }</pre>
+          <p class="Pp">Definition at line <b>63</b> of file <b>fps.c</b>.</p>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>fps_t::expected_fps</b>, <b>fps_frame_ns()</b>,
-            <b>fps_t::frame_count</b>, <b>fps_t::last_fps_report_ns</b>,
-            <b>fps_t::last_frame_time_ns</b>, <b>NS_PER_SEC_INT</b>,
-            <b>fps_t::report_interval_ns</b>, <b>time_elapsed_ns()</b>, and
-            <b>fps_t::tracker_name</b>.
+            References <b>fps_t::expected_fps</b>, <b>fps_t::frame_count</b>,
+            <b>fps_t::last_fps_report_ns</b>, <b>fps_t::last_frame_time_ns</b>,
+            <b>NS_PER_SEC_INT</b>, <b>fps_t::report_interval_ns</b>,
+            <b>time_elapsed_ns()</b>, and <b>fps_t::tracker_name</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_audio_render_thread()</b>,
-            <b>client_video_render_thread()</b>, and <b>fps_frame_ns()</b>.
+            Referenced by <b>client_audio_render_thread()</b>, and
+            <b>client_video_render_thread()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2506,12 +2292,9 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
               * name)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Initialize FPS tracker. Sets up the tracker with expected FPS and
-            default reporting interval (10 seconds). Should be called once
-            before using the tracker.
+            #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b>Sets up the
+              tracker with expected FPS and default reporting interval (10
+              seconds). Should be called once before using the tracker.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2524,22 +2307,17 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
             <i>name</i> Display name for logging (e.g., &quot;CLIENT&quot;,
             &quot;WEBCAM&quot;, &quot;AUDIO&quot;, &quot;KEEPALIVE&quot;)
           </div>
-          <p class="Pp">Definition at line <b>32</b> of file <b>fps.c</b>.</p>
-          <pre>
-32                                                                   {
-33   // Default report interval: 1 second
-34   fps_init_with_interval(tracker, expected_fps, name, 1 * NS_PER_SEC_INT);
-35 }</pre>
+          <p class="Pp">Definition at line <b>42</b> of file <b>fps.c</b>.</p>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>fps_init()</b>, <b>fps_init_with_interval()</b>, and
+            References <b>fps_init_with_interval()</b>, and
             <b>NS_PER_SEC_INT</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_render_thread()</b>,
-            <b>client_video_render_thread()</b>, <b>fps_init()</b>,
-            <b>session_capture_create()</b>, and
+            <b>client_video_render_thread()</b>, <b
+            >session_capture_create()</b>, and
             <b>session_network_capture_create()</b>.
           </p>
         </section>
@@ -2547,17 +2325,14 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
           <h2 class="Ss" id="void_fps_init_with_interval_(">
             <a class="permalink" href="#void_fps_init_with_interval_("
             >void fps_init_with_interval (<b>fps_t</b> * tracker, int
-              expected_fps, const char * name,
-              <b>uint64_t</b> report_interval_ns)</a>
+              expected_fps, const char * name, <b>uint64_t</b>
+              report_interval_ns)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Initialize FPS tracker with custom report interval. Sets up the
-            tracker with expected FPS and custom reporting interval in
-            nanoseconds. Useful for different threads that may need different
-            reporting frequencies.
+            #include &lt;<b>include/ascii-chat/util/fps.h</b>&gt;<b>Sets up the
+              tracker with expected FPS and custom reporting interval in
+              nanoseconds. Useful for different threads that may need different
+              reporting frequencies.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -2572,33 +2347,309 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
             <i>report_interval_ns</i> Custom report interval in nanoseconds
             (e.g., 10000000000 = 10 seconds)
           </div>
-          <p class="Pp">Definition at line <b>37</b> of file <b>fps.c</b>.</p>
-          <pre>
-37                                                                                                              {
-38   if (!tracker) {
-39     return;
-40   }
-41
-42   tracker-&gt;frame_count = 0;
-43   tracker-&gt;expected_fps = expected_fps &gt; 0 ? expected_fps : 60;
-44   tracker-&gt;tracker_name = name ? name : &quot;FPS&quot;;
-45   tracker-&gt;report_interval_ns = report_interval_ns;
-46
-47   // Initialize timestamps to zero (will be set on first frame)
-48   tracker-&gt;last_fps_report_ns = 0;
-49   tracker-&gt;last_frame_time_ns = 0;
-50 }</pre>
+          <p class="Pp">Definition at line <b>47</b> of file <b>fps.c</b>.</p>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>fps_t::expected_fps</b>,
-            <b>fps_init_with_interval()</b>, <b>fps_t::frame_count</b>,
+            References <b>fps_t::expected_fps</b>, <b>fps_t::frame_count</b>,
             <b>fps_t::last_fps_report_ns</b>, <b>fps_t::last_frame_time_ns</b>,
             <b>fps_t::report_interval_ns</b>, and <b>fps_t::tracker_name</b>.
           </p>
+          <p class="Pp">Referenced by <b>fps_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_get_manpage_content_(FILE_**_out_file,_const_char_**_out_content,_size_t_*_out_len)"
+          >
+            <a
+              class="permalink"
+              href="#int_get_manpage_content_(FILE_**_out_file,_const_char_**_out_content,_size_t_*_out_len)"
+            >int get_manpage_content (FILE ** out_file, const char **
+              out_content, size_t * out_len)</a>
+          </h2>
           <p class="Pp">
-            Referenced by <b>fps_init()</b>, and
-            <b>fps_init_with_interval()</b>.
+            #include &lt;<b>include/ascii-chat/embedded_resources.h</b>&gt;<b
+            >Same behavior as
+            </b><b>get_manpage_template()</b><b>
+              but for the content file. See
+            </b><b>get_manpage_template()</b><b>
+              documentation for usage details.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>out_file</i> Output pointer for FILE* (development) or NULL
+            (production)
+            <br />
+            <i>out_content</i> Output pointer for const char* (production) or
+            NULL (dev)
+            <br />
+            <i>out_len</i> Output pointer for size_t (production) or NULL
+            (development)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>84</b> of file <b>embedded.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>log_debug</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_get_manpage_template_(FILE_**_out_file,_const_char_**_out_content,_size_t_*_out_len)"
+          >
+            <a
+              class="permalink"
+              href="#int_get_manpage_template_(FILE_**_out_file,_const_char_**_out_content,_size_t_*_out_len)"
+            >int get_manpage_template (FILE ** out_file, const char **
+              out_content, size_t * out_len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/embedded_resources.h</b>&gt;<b
+            >Automatically selects between embedded and filesystem resources
+              based on build type:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>Release builds</b> (NDEBUG defined): Returns embedded string
+            </li>
+            <li>
+              <b>Debug builds</b> (NDEBUG undefined): Reads from filesystem
+            </li>
+          </ul>
+          <p class="Pp"><b>Parameter Usage:</b></p>
+          <ul class="Bl-bullet">
+            <li>
+              In production: out_content and out_len are set, out_file is NULL
+            </li>
+            <li>
+              In development: out_file is set to open FILE*, others are NULL
+            </li>
+            <li>Caller must check which one is non-NULL to determine source</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>out_file</i> Output pointer for FILE* (development) or NULL
+            (production)
+            <br />
+            <i>out_content</i> Output pointer for const char* (production) or
+            NULL (dev)
+            <br />
+            <i>out_len</i> Output pointer for size_t (production) or NULL
+            (development)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Caller must call release_manpage_resources(out_file) when done
+            <p class="Pp"></p>
+            <p class="Pp">
+              Do NOT free out_content - it's either static or managed elsewhere
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>embedded.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>embedded_manpage_template</b>,
+            <b>embedded_manpage_template_size</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_debug</b>, <b
+            >platform_fopen()</b>,
+            <b>SET_ERRNO</b>, and <b>SET_ERRNO_SYS</b>.
+          </p>
+          <p class="Pp">Referenced by <b>manpage_resources_load()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_has_action_flag_(void_)">
+            <a class="permalink" href="#bool_has_action_flag_(void_)"
+            >bool has_action_flag (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/common.c</b>&gt;<b>Compatibility accessor for
+              automatic memory report suppression.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>109</b> of file <b>common.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_memory_report_set_quiet_(bool_quiet)">
+            <a
+              class="permalink"
+              href="#void_memory_report_set_quiet_(bool_quiet)"
+            >void memory_report_set_quiet (bool quiet)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/common.c</b>&gt;<b>Suppress the automatic
+              allocator report for commands with dedicated output.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>105</b> of file <b>common.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>options_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_release_manpage_resources_(FILE_*_file)">
+            <a
+              class="permalink"
+              href="#void_release_manpage_resources_(FILE_*_file)"
+            >void release_manpage_resources (FILE * file)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/embedded_resources.h</b>&gt;<b
+            >Properly cleans up resources based on build type:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li><b>Production</b>: No-op (embedded strings are static)</li>
+            <li><b>Development</b>: Closes FILE* if non-NULL</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>file</i> FILE* obtained from get_manpage_template/content(), or
+            NULL
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Safe to call with NULL
+            <p class="Pp"></p>
+            <p class="Pp">Only closes file, does NOT free content pointer</p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>101</b> of file <b>embedded.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_shutdown_is_requested_(void_)">
+            <a class="permalink" href="#bool_shutdown_is_requested_(void_)"
+            >bool shutdown_is_requested (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/common.c</b>&gt;<b></b></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if shutdown has been requested, false otherwise
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Use this in library code to check for shutdown requests without
+            accessing application state directly. The callback must be
+            registered first with <b>shutdown_register_callback()</b>.
+          </div>
+          <p class="Pp">
+            Definition at line <b>86</b> of file <b>common.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>asciichat_shared_destroy()</b>,
+            <b>log_plain_msg()</b>, <b>log_plain_stderr_msg()</b>,
+            <b>log_plain_stderr_nonewline_msg()</b>, <b
+            >log_plain_stdout_msg()</b>,
+            <b>session_pipeline_destroy()</b>, <b
+            >splash_wait_for_animation()</b>,
+            <b>stats_runtime_start()</b>, <b>ui_controller_shutdown()</b>,
+            <b>ui_controller_write()</b>, <b>ui_input_wait_key()</b>, and
+            <b>update_banner_show_prompt()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_shutdown_register_callback_(">
+            <a class="permalink" href="#void_shutdown_register_callback_("
+            >void shutdown_register_callback (<b>shutdown_check_fn</b>
+              callback)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/common.c</b>&gt;<b></b></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>callback</i> Function to call to check if shutdown has been
+            requested
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Call this from <b>main()</b> to register the application's shutdown
+            detection function. Library code should use
+            <b>shutdown_is_requested()</b> instead of accessing application
+            state directly.
+          </div>
+          <p class="Pp">
+            Definition at line <b>80</b> of file <b>common.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_shutdown_request_(void_)">
+            <a class="permalink" href="#void_shutdown_request_(void_)"
+            >void shutdown_request (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/common.c</b>&gt;<b>Request a clean application
+              shutdown from shared library code.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>84</b> of file <b>common.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>ui_input_password()</b>, and
+            <b>update_banner_install_update()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_version_compare_(semantic_version_t_a,_semantic_version_t_b)"
+          >
+            <a
+              class="permalink"
+              href="#int_version_compare_(semantic_version_t_a,_semantic_version_t_b)"
+            >int version_compare (semantic_version_t a, semantic_version_t
+              b)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/version.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>118</b> of file <b>version.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>update_check_load_cache()</b>, and
+            <b>update_check_perform()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="semantic_version_t_version_parse_(const_char_*_version_string)"
+          >
+            <a
+              class="permalink"
+              href="#semantic_version_t_version_parse_(const_char_*_version_string)"
+            >semantic_version_t version_parse (const char * version_string)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/version.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>55</b> of file <b>version.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>update_check_load_cache()</b>, and
+            <b>update_check_perform()</b>.
           </p>
         </section>
       </section>
@@ -2608,6 +2659,43 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
           >Variable Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="const_char_embedded_manpage_template__">
+            <a class="permalink" href="#const_char_embedded_manpage_template__"
+            >const char embedded_manpage_template[] [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/embedded_resources.h</b>&gt;<b>In
+              CMake:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              NDEBUG is defined in Release/RelWithDebInfo builds &#x2192; use
+              embedded resources
+            </li>
+            <li>
+              NDEBUG is undefined in Debug/Dev builds &#x2192; use filesystem
+              resources
+            </li>
+          </ul>
+          <p class="Pp">
+            Embedded man page template content (auto-generated at build time)
+          </p>
+          <p class="Pp">Referenced by <b>get_manpage_template()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_size_t_embedded_manpage_template_size">
+            <a
+              class="permalink"
+              href="#const_size_t_embedded_manpage_template_size"
+            >const size_t embedded_manpage_template_size [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/embedded_resources.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Referenced by <b>get_manpage_template()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="int_g_argc">
             <a class="permalink" href="#int_g_argc">int g_argc [extern]</a>
           </h2>
@@ -2615,17 +2703,16 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Global argc for early argument inspection (e.g., --color flag
-            detection) Set by
-            <b>main()</b> for access from <b>lib/platform/terminal.c</b> during
-            early execution.
+            Definition at line <b>67</b> of file <b>common.c</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_g_argc_=_0">
+            <a class="permalink" href="#int_g_argc_=_0">int g_argc = 0</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/common.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>common.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>main()</b>, and
-            <b>terminal_should_color_output()</b>.
+            Definition at line <b>67</b> of file <b>common.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2637,52 +2724,17 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
             #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Global argv for early argument inspection (e.g., --color flag
-            detection) Set by
-            <b>main()</b> for access from <b>lib/platform/terminal.c</b> during
-            early execution.
-          </p>
-          <p class="Pp">
-            Definition at line <b>61</b> of file <b>common.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>main()</b>,
-            <b>platform_process_title_destroy()</b>, and
-            <b>terminal_should_color_output()</b>.
+            Definition at line <b>68</b> of file <b>common.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> g_color_flag_passed [extern]</h2>
+          <h2 class="Ss" id="char**_g_argv_=_NULL">
+            <a class="permalink" href="#char**_g_argv_=_NULL"
+            >char** g_argv = NULL</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/common.c</b>&gt;<b></b></p>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Was --color explicitly passed in command-line arguments? Set by
-            <b>options_init()</b> before RCU is initialized, used by
-            <b>terminal_should_color_output()</b>.
-          </p>
-          <p class="Pp">
-            Definition at line <b>64</b> of file <b>common.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>colored_string()</b>, and <b>main()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> g_color_flag_value [extern]</h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/common.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Value of --color flag (true if --color was in argv) Set by
-            <b>options_init()</b> before RCU is initialized, used by
-            <b>terminal_should_color_output()</b>.
-          </p>
-          <p class="Pp">
-            Definition at line <b>65</b> of file <b>common.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>colored_string()</b>, and <b>main()</b>.
+            Definition at line <b>68</b> of file <b>common.c</b>.
           </p>
         </section>
       </section>
@@ -2695,7 +2747,7 @@ fps_frame_ns(&amp;tracker, now, &quot;frame rendered&quot;);
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

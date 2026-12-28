@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>websocket.h(3)</title>
   </head>
@@ -86,80 +58,10 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Libwebsockets logging integration.</p>
         <p class="Pp">
           Routes libwebsockets log output through our logging system.
         </p>
         <p class="Pp">Definition in file <b>websocket.h</b>.</p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="void_lws_log_init_client_(void_)">
-            <a class="permalink" href="#void_lws_log_init_client_(void_)"
-            >void lws_log_init_client (void )</a>
-          </h2>
-          <p class="Pp">
-            Initialize libwebsockets logging for client mode. Sets up the
-            lws_set_log_level() callback to route client logs through our
-            logging system with [LWS:client] prefix.
-          </p>
-          <p class="Pp">
-            Definition at line <b>99</b> of file <b>websocket.c</b>.
-          </p>
-          <pre>
-99                                {
-100   // Enable libwebsockets logging with our custom callback
-101   // Keep libwebsockets protocol chatter out of normal logs. NOTICE still
-102   // reports lifecycle events; detailed traces remain available in dev builds.
-103 #ifdef CMAKE_BUILD_TYPE_DEBUG
-104   int log_level = LLL_ERR | LLL_WARN | LLL_NOTICE | LLL_DEBUG;
-105 #else
-106   int log_level = LLL_ERR | LLL_WARN | LLL_NOTICE;
-107 #endif
-108   lws_set_log_level(log_level, websocket_client_lws_log_callback);
-109 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">References <b>lws_log_init_client()</b>.</p>
-          <p class="Pp">Referenced by <b>lws_log_init_client()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_lws_log_init_server_(void_)">
-            <a class="permalink" href="#void_lws_log_init_server_(void_)"
-            >void lws_log_init_server (void )</a>
-          </h2>
-          <p class="Pp">
-            Initialize libwebsockets logging for server mode. Sets up the
-            lws_set_log_level() callback to route server logs through our
-            logging system with [LWS:server] prefix.
-          </p>
-          <p class="Pp">
-            Definition at line <b>87</b> of file <b>websocket.c</b>.
-          </p>
-          <pre>
-87                                {
-88   // Enable libwebsockets logging with our custom callback
-89   // Keep libwebsockets protocol chatter out of normal logs. NOTICE still
-90   // reports lifecycle events; detailed traces remain available in dev builds.
-91 #ifdef CMAKE_BUILD_TYPE_DEBUG
-92   int log_level = LLL_ERR | LLL_WARN | LLL_NOTICE | LLL_DEBUG;
-93 #else
-94   int log_level = LLL_ERR | LLL_WARN | LLL_NOTICE;
-95 #endif
-96   lws_set_log_level(log_level, websocket_server_lws_log_callback);
-97 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">References <b>lws_log_init_server()</b>.</p>
-          <p class="Pp">
-            Referenced by <b>lws_log_init_server()</b>, and
-            <b>websocket_server_init()</b>.
-          </p>
-        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -170,7 +72,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

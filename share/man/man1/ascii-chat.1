@@ -1,0 +1,2191 @@
+.TH ascii-chat 1 "2026-12-27" "ascii-chat 0.17.49" "User Commands"
+.SH NAME
+.B ascii-chat
+\- Video chat in your terminal
+
+.SH DESCRIPTION
+.B ascii-chat
+is a terminal-based video chat application that converts webcam video to ASCII
+art in real-time. It enables video chat directly in your terminal, whether you're
+using a local console, a remote SSH session, or any terminal emulator.
+
+.SH SYNOPSIS
+.B ascii-chat
+[\fIoptions\fR]
+[\fIsession-string\fR]
+.PP
+.B ascii-chat server
+[\fIbind-address\fR]
+[\fIbind-address\fR]
+[\fImode-options\fR]
+.PP
+.B ascii-chat client
+[\fIaddress\fR]
+[\fImode-options\fR]
+.PP
+.B ascii-chat mirror
+[\fImode-options\fR]
+[\fIfile|url\fR]
+.PP
+.B ascii-chat discovery-service
+[\fIbind-address\fR]
+[\fIbind-address\fR]
+[\fImode-options\fR]
+.PP
+.B ascii-chat mcp-server
+[\fB\-\-transport\fR \fIhttp|stdio\fR]
+[\fB\-\-server\fR]
+[\fIbind-address\fR]
+[\fIbind-address\fR]
+[\fImode-options\fR]
+
+.SH MODES
+The program operates in six modes:
+.TP
+.B default
+The default operating mode when running
+.B ascii-chat
+without specifying a mode.
+Starts or joins an ascii-chat Discovery Service session with a session string.
+Attempts direct TCP and WebRTC connections.
+Internally known as 'discovery' mode.
+.TP
+.B server
+Runs a video chat server that accepts connections from multiple clients, renders
+pixels to ascii art, mixes their audio and video streams together, and broadcasts
+the mixed streams out to all connected clients.
+.TP
+.B client
+Connects to an ascii-chat server via TCP or Websocket an ip address or domain name, captures
+video from the local webcam, sends it to the server, and displays
+the video feed from all participants that the server sends.
+.TP
+.B mirror
+Displays local webcam or file or URL media as text art without any network
+connection or ascii-chat server.  Use mirror mode if you just want to watch
+a YouTube video or other URL or file as ASCII art, or render ASCII art to
+or from a binary file format, or play with your webcam and the
+different --flags and animation settings that ascii-chat offers.
+.TP
+.B discovery-service
+Runs an ACDS (ascii-chat Discovery Service) server for session discovery.
+Allows users of ascii-chat's default mode to discover each other using memorable session
+strings instead of IP addresses. See the SECURITY section for
+notes on the official instance and its keys.
+.TP
+.B mcp-server
+Exposes ASCII rendering as Model Context Protocol (MCP) tools over stdio.
+Use \fB\-\-transport http\fR for Streamable HTTP at /mcp (default 127.0.0.1:27228).
+See MCP SERVER below.
+
+.SH MCP SERVER
+.SS "Local stdio (default)"
+.EX
+ascii-chat mcp-server --transport stdio
+.EE
+.PP
+Without \fB\-\-transport http\fR, the MCP client launches this process and communicates
+through its stdin and stdout. No network listener is opened.
+MCP mode automatically skips startup update checks for both transports.
+.PP
+Start \fBascii-chat mcp-server\fR from an MCP client for newline-delimited
+JSON-RPC over stdio. Protocol output uses stdout; diagnostics use stderr.
+The local tools are \fBrender_file\fR (path or base64 bytes),
+\fBrender_url\fR (media URL), \fBrender_webcam\fR (camera device), and
+\fBrender_visualization\fR (waveform or fft with test, file, URL, or microphone audio).
+.PP
+\fBdevice_list\fR takes no arguments and lists video_devices and audio_devices
+(microphones), each with index, name, and is_default. The result also contains
+default_video_device and default_audio_device (null when absent).
+The default webcam is index 0; the default microphone is selected by the OS.
+Device enumeration and webcam capture are hidden with \fB\-\-server\fR.
+.PP
+\fBrender_webcam\fR accepts video_device, audio_device, and volume.
+\fBrender_visualization\fR accepts audio_device and volume for microphone input.
+An omitted audio_device or -1 selects the system microphone; volume is
+microphone gain from 0 (mute) to 1 (normal). Timed webcam exports capture the
+default microphone unless options.audio is false. Use output_path ending in
+.mp4 and a positive snapshot-delay to save an audiovisual clip.
+.PP
+Tools accept an \fBoptions\fR object using CLI long names without leading dashes.
+Use \fBcolor-mode\fR for rendered color. Defaults are 100 by 40 characters,
+monochrome, and one snapshot. Use \fBseek\fR for a media timestamp;
+\fBsnapshot-delay\fR is capture duration after the first rendered frame.
+\fBtimeout_ms\fR bounds each request (1000 to 60000; default 45000).
+.PP
+Local \fBoutput_path\fR saves an image or video selected by filename extension.
+Its parent directory must exist. Existing files and symlinks are never replaced.
+Set \fBrender-font-size\fR (for example 28) to enlarge images and videos;
+set \fBsnapshot-delay\fR above zero to record a clip.
+Results include text and \fBstructuredContent\fR with ascii, elapsed_ms, and saved_files.
+.SS "Claude Code configuration"
+Build the binary first. Place this project-scoped entry in .mcp.json at the checkout root,
+then start Claude Code from that checkout. Approve the project server when prompted
+and use /mcp to inspect the connection.
+.EX
+{
+  "mcpServers": {
+    "ascii_chat": {
+      "type": "stdio",
+      "command": "./build/bin/ascii-chat",
+      "args": ["mcp-server"]
+    }
+  }
+}
+.EE
+.PP
+For an independently running HTTP server, replace the entry with
+\fB{"type":"http","url":"http://127.0.0.1:27228/mcp"}\fR.
+.SS "Networked Streamable HTTP"
+.EX
+ascii-chat mcp-server --transport http --address 127.0.0.1 --port 27228
+.EE
+.PP
+With \fB\-\-transport http\fR, run the process independently and configure the MCP
+client with the URL \fBhttp://127.0.0.1:27228/mcp\fR instead of a launch command.
+The default bind address is loopback; use \fB\-\-address 0.0.0.0\fR to accept
+remote connections and configure the client with the server hostname or IP.
+.PP
+HTTP mode uses \fB\-\-port\fR, \fB\-\-address\fR, \fB\-\-address6\fR,
+and positional bind addresses. TLS uses the http-tls-cert and
+http-tls-key options. Add \fB\-\-server\fR to disable devices, caller-selected filesystem paths,
+output_path, custom fonts, and arbitrary yt-dlp options. Uploaded bytes remain supported
+(limit 16 MiB decoded; request limit 24 MiB; returned ASCII limit 8 MiB).
+Public deployments require an unprivileged sandbox and network egress controls for
+media decoders, plus reverse-proxy authentication and rate limits as appropriate.
+.PP
+.EX
+ascii-chat --log-level debug mcp-server --transport http --status-screen
+.EE
+.PP
+HTTP status supports the usual log viewer, error stacks, error popups, and sync diagnostics.
+The normal \fB\-\-otel-*\fR options enable request/render traces, HTTP response
+status, and counters for failures, cancellation, deadlines, and output. Render spans
+preserve request context across worker threads. Test processes never export telemetry.
+MCP counters and durations use the shared stats scope and canonical telemetry
+metrics. Press = in HTTP mode for live statistics, or use
+\fB\-\-stats-interval 1\fR with either transport for stderr summaries.
+Stdio reserves stdin for MCP and does not read terminal shortcuts.
+Full setup and tool examples: https://ascii-chat.com/docs/mcp
+
+.SH ANIMATIONS
+.SS "Matrix Digital Rain"
+Use \fB\-\-matrix\fR to overlay falling Matrix-style characters on the video
+rendering. The effect uses the digital palette by default and can be combined
+with color filters. Press \fB1\fR while rendering to toggle Matrix rain.
+.PP
+For example, enable Matrix rain with the default colors or a green filter:
+.PP
+.EX
+ascii-chat mirror --matrix
+ascii-chat mirror --matrix --color-filter green
+.EE
+.SS "Audio Visualizations"
+Use \fB\-\-waveform\fR to view the selected audio as a live waveform whose
+height follows the signal level, or \fB\-\-fft\fR to view a scrolling
+frequency display. Both replace the video image and follow the source selected
+by \fB\-\-audio-source\fR (all sources by default). The colors adapt to dark and light terminal
+backgrounds. Choose one visualization at a time.
+.PP
+For example, inspect a local video's audio track with either visualization:
+.PP
+.EX
+ascii-chat mirror --file music.mp4 --audio-source media --waveform
+ascii-chat mirror --file music.mp4 --audio-source media --fft
+.EE
+.PP
+To inspect received audio during a call, use either visualization:
+.PP
+.EX
+ascii-chat client --audio-source call --waveform
+ascii-chat client --audio-source call --fft
+.EE
+.PP
+The default \fB--audio-capture-source auto\fR uses media audio without
+capturing the local microphone while a media file is playing. To visualize the
+local microphone, local media, and audio received from other call participants
+together while playing an MP4, select \fBboth\fR for capture. The visualization
+source defaults to \fBall\fR:
+.PP
+.EX
+ascii-chat client --file music.mp4 --audio-capture-source both --waveform
+.EE
+
+.SH POSITIONAL ARGUMENTS
+.TP
+.B session-string
+(optional) Random three words in format adjective-noun-noun that connect you to a call.
+.RS
+.B Examples:
+.RS
+.nf
+(empty/unset) start new session. generates a session string to give someone to connect to you.
+momentous-chain-identity
+sinister-thick-dial
+worst-observer-neglect
+sneaky-gunpowder-beta
+.fi
+.RE
+.RE
+.TP
+.B bind-address
+(optional) 0-2 addresses for a server to bind to, one IPv4 and the other IPv6.
+.RS
+.B Examples:
+.RS
+.nf
+localhost
+ascii-chat.com
+0.0.0.0
+::
+234.50.188.236
+9631:54e7:5b5c:80dc:0f62:1f01:7ccf:5512
+105.137.19.11 3a08:7276:ccb4:7b31:e934:5330:9b3a:9598
+::1 192.168.1.100
+.fi
+.RE
+.RE
+.TP
+.B address
+(optional) Server address for client to connect to.
+.RS
+.B Examples:
+.RS
+.nf
+localhost
+ascii-chat.com
+0.0.0.0
+::
+192.168.1.1:8080
+[2001:db8::42]:27224
+233.27.48.203:27224
+62fb:759e:2bce:21d7:9e5d:13f8:3c11:5084:27224
+ws://example.com:8080
+wss://secure.example.com:443
+.fi
+.RE
+.RE
+.TP
+.B file|url
+(optional) Media file path or URL to stream. If omitted, uses webcam. Cannot be combined with --file or --url.
+.RS
+.B Examples:
+.RS
+.nf
+/path/to/video.mp4
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+https://example.com/stream.m3u8
+.fi
+.RE
+.RE
+
+.SH USAGE
+.TP
+.B ascii-chat [options...]
+Start a new session (share the session string)
+.TP
+.B ascii-chat <session-string> [options...]
+Join an existing session
+.TP
+.B ascii-chat <mode> [options...]
+Run in a specific mode
+.TP
+.B ascii-chat mcp-server [--transport http|stdio] [--server] [bind-address] [bind-address] [mode-options...]
+MCP rendering tools (stdio locally, HTTP with --transport http, default port 27228)
+.TP
+.B ascii-chat server [bind-address] [bind-address] [mode-options...]
+Start server (can specify 0-2 bind addresses, one IPv4 and the other IPv6)
+.TP
+.B ascii-chat client [address] [mode-options...]
+Connect to server (defaults to localhost:27224)
+.TP
+.B ascii-chat mirror [file|url] [mode-options...]
+View local webcam or media file or URL as ASCII art
+.TP
+.B ascii-chat discovery-service [bind-address] [bind-address] [mode-options...]
+Start discovery service (can specify 0-2 bind addresses, one IPv4 and the other IPv6)
+.TP
+.B ascii-chat api-server [mode-options...]
+Start the HTTP image-to-ASCII API
+.TP
+.B ascii-chat mcp-server [--transport http|stdio] [--server] [bind-address] [bind-address] [mode-options...]
+MCP rendering tools (stdio locally, HTTP with --transport http, default port 27228)
+.TP
+.B ascii-chat [mode] --help
+Show help for a specific mode
+
+.SH EXAMPLES
+.TP
+.B ascii-chat mcp-server 
+Local MCP tools over stdio
+.TP
+.B ascii-chat mcp-server --transport http --address 127.0.0.1 --port 27228
+Local MCP tools over Streamable HTTP
+.TP
+.B ascii-chat mcp-server 
+Local MCP tools over stdio
+.TP
+.B ascii-chat mcp-server --transport http --address 127.0.0.1 --port 27228
+Local MCP tools over Streamable HTTP
+.TP
+.B ascii-chat
+Start new session (share the session string)
+.TP
+.B ascii-chat mormon-pulley-bad
+Join a session using the session string
+.TP
+.B ascii-chat extinct-staff-sleeve --file video.mp4
+Join session and stream from local video file
+.TP
+.B ascii-chat arch-license-comet --url 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+Join session and stream from YouTube video
+.TP
+.B ascii-chat somber-european-orphanage -f -
+Join session and stream media from stdin
+.TP
+.B ascii-chat hostile-conference-specialty --palette-chars '@%#*+=-:. '
+Join session with custom ASCII palette characters
+.TP
+.B ascii-chat size-shrimp-psaltery --discovery-service wss://discovery.ascii.chat
+Join session via custom discovery server
+.TP
+.B ascii-chat discovery-service
+Start on localhost (127.0.0.1 and ::1)
+.TP
+.B ascii-chat server 0.0.0.0
+Start on all IPv4 interfaces
+.TP
+.B ascii-chat discovery-service 0.0.0.0 ::
+Start on all IPv4 and IPv6 interfaces (dual-stack)
+.TP
+.B ascii-chat server --port 8080
+Start on custom port
+.TP
+.B ascii-chat server --key ~/.ssh/id_ed25519 --discovery
+Start with identity key and discovery registration
+.TP
+.B ascii-chat client --url 'https://youtu.be/7ynHVGCehoM'
+Stream from YouTube URL (also supports RTSP, HTTP, and HTTPS URLs)
+.TP
+.B ascii-chat mirror --url 'https://www.twitch.tv/ludwig'
+Stream Ludwig from videogames on Twitch
+.TP
+.B ascii-chat client -f video.mp4
+Stream from local video file
+.TP
+.B ascii-chat mirror --palette-chars '@%#*+=-:. '
+Custom palette characters to use. UTF-8 is allowed.
+.TP
+.B ascii-chat client --snapshot
+Print ascii art for --snapshot-delay's value of seconds then print the last frame and exit. In snapshot mode, --width, --height, and --color are NOT autodetected when piping stdin in or redirecting output.
+.TP
+.B ascii-chat mirror --color-filter cyan --palette cool
+Apply cyan color filter and cool palette
+.TP
+.B ascii-chat client example.com
+Connect to remote server
+.TP
+.B ascii-chat client example.com:8080
+Connect to remote server on custom port
+.TP
+.B ascii-chat client --color-mode mono --render-mode half-block --width 120
+Connect with custom display options
+.TP
+.B ascii-chat mirror
+View the webcam or files or URLs as ASCII art. Like client mode but without network connectivity or a server.
+.TP
+.B ascii-chat mirror --color-mode mono
+View webcam in black and white
+.TP
+.B ascii-chat mirror --color-filter green
+View webcam with green monochromatic color filter
+.TP
+.B ascii-chat mirror --matrix --color-filter rainbow
+Matrix rain effect with rainbow colors cycling over 3.5s
+.TP
+.B ascii-chat mirror --file '-'
+Stream media from stdin (cat file.gif | ascii-chat mirror -f '-')
+.TP
+.B ascii-chat mirror cat video.avi | ascii-chat mirror -f '-' -l -s 00:30
+Stream .avi from stdin, looped, seeking to 00:30
+.TP
+.B ascii-chat mirror --file video.mov --seek 22:10
+Start playback at exactly 22:10 (also works with --url)
+.TP
+.B ascii-chat mirror -f 'https://youtu.be/LS9W8SO-Two' -S -D 0 -s 5:12
+Print a single frame from a YouTube video at exactly 5:12 and exit
+.TP
+.B ascii-chat mirror -S -D 0 | tee frame.txt | pbcopy
+Capture single ASCII frame to clipboard (macOS) and file
+.TP
+.B ascii-chat mirror pbpaste | cat -
+View ASCII frame from clipboard (macOS)
+.TP
+.B ascii-chat discovery-service --require-server-identity --require-client-identity
+Enforce identity verification for all parties
+
+.SH OPTIONS
+Each option shows which modes it applies to with
+.B (modes: ...)
+notation. Default values are shown with
+.B (default: ...).
+See the
+.B ENVIRONMENT
+section for environment variable equivalents.
+.PP
+Configuration precedence (lowest to highest):
+.B config.toml
+(see
+.BR ascii-chat (5))
+< environment variables <
+.B command-line flags.
+Later values override earlier ones.
+.PP
+Options marked
+.B global
+must be passed before any mode and apply to all modes.
+Mode-specific options are passed after the mode name.
+.PP
+The default mode (running
+.B ascii-chat
+with no mode) accepts both global and default mode options with no mode specified.
+.PP
+.SS MCP
+.TP
+.B \-\-server \fIBOOLEAN\fR
+Restrict MCP capabilities for cloud deployment (no webcam or caller-selected filesystem paths).
+(modes: mcp-server)
+.TP
+.B \-\-downloads-dir \fISTRING\fR
+Directory for temporary hosted MCP downloads (default: application data directory). (modes: mcp-server)
+.TP
+.B \-\-downloads-url-prefix \fISTRING\fR
+Public HTTP(S) base URL for hosted download links, e.g. https://mcp.example.com. (modes: mcp-server)
+.TP
+.B \-\-transport \fISTRING\fR
+MCP transport: http or stdio (default). --server independently restricts cloud capabilities. (default: stdio)
+(modes: mcp-server)
+.TP
+.B \-\-http-origin \fISTRING\fR
+Allowed browser Origin for MCP HTTP requests. (default: https://mcp.ascii-chat.com)
+(modes: mcp-server)
+.SS GENERAL
+.TP
+.B \-\-seed \fITEXT\fR
+Seed non-security randomness with UTF-8 text. Pass before the mode. Defaults to the current time.
+(mode: global)
+.TP
+.B \-h, \-\-help
+Show this help message and exit.
+(modes: global, default, client, server, mirror, discovery-service)
+.TP
+.B \-v, \-\-version
+Show version information and exit.
+(mode: global)
+.TP
+.B \-\-splash-screen \fIBOOLEAN\fR
+Enable or disable splash screen with ASCII art. Overrides CLAUDECODE environment variable. (default: true)
+(modes: default, client, mirror)
+.TP
+.B \-\-status-screen \fIBOOLEAN\fR
+Enable or disable live status screen display. Overrides non-interactive terminal checks. (default: true)
+(modes: server, discovery-service, mcp-server)
+.TP
+.B \-\-keepawake \fIBOOLEAN\fR
+Explicitly enable system sleep prevention (keepawake mode). (default: false)
+(mode: global)
+.TP
+.B \-\-no-keepawake \fIBOOLEAN\fR
+Disable system sleep prevention (allow OS to sleep). (default: false)
+(mode: global)
+.TP
+.B \-\-check-update
+Check for updates from GitHub releases and exit.
+(mode: global)
+.TP
+.B \-\-no-check-update \fIBOOLEAN\fR
+Disable automatic update checks at startup. (default: false)
+(modes: global, client, server, mirror, discovery-service, mcp-server)
+.SS OTEL
+.TP
+.B \-\-otel-log-level \fILEVEL\fR
+Minimum exported log level: dev,debug,info,warn,error,fatal. (default: info)
+(mode: global)
+.TP
+.B \-\-otel-endpoint \fIVALUE\fR
+Collector base URL; enables telemetry. OTEL_EXPORTER_OTLP_PROTOCOL selects http/protobuf or grpc. (mode: global)
+.TP
+.B \-\-otel-ca-file \fIVALUE\fR
+PEM CA bundle for HTTPS telemetry; replaces system roots.
+(mode: global)
+.TP
+.B \-\-otel-enabled-telemetry \fIVALUE\fR
+Comma-separated traces,logs,metrics, or none. (mode: global)
+.TP
+.B \-\-otel-realtime-sample-rate \fIVALUE\fR
+Sampling probability for frame/audio/packet operations (0..1). (default: 0.01)
+(mode: global)
+.TP
+.B \-\-otel-realtime-max-per-second \fIVALUE\fR
+Maximum sampled realtime root operations per process per second. (default: 10)
+(mode: global)
+.TP
+.B \-\-otel-metrics-interval \fIVALUE\fR
+Metrics export interval in milliseconds. (default: 10000)
+(mode: global)
+.TP
+.B \-\-otel-timeout \fIVALUE\fR
+Export timeout in milliseconds; shutdown flush is capped at 400 ms. (default: 5000)
+(mode: global)
+.TP
+.B \-\-otel-queue-capacity \fIVALUE\fR
+Bounded exporter queue capacity (power of two). (default: 4096)
+(mode: global)
+.SS LOGGING
+.TP
+.B \-\-stats-interval \fISECONDS\fR
+Write plain statistics to stdout (stderr for MCP) every N seconds (0 disables). Press = for live statistics. (default: 0)
+(modes: server, discovery-service, mcp-server)
+.TP
+.B \-L, \-\-log-file \fIFILE\fR
+Set FILE as path for log file (default: $TMPDIR/ascii-chat/ or %TEMP%\ascii-chat\; filenames: server.log, client.log, mirror.log, acds.log, discovery.log).
+(mode: global)
+.TP
+.B \-\-log-level \fIVALUE\fR
+Set log level: dev, debug, info, warn, error, fatal. Logs at or above this level are written. (mode: global)
+.TP
+.B \-V, \-\-verbose \fIVALUE\fR
+Increase log verbosity (stackable: -VV, -VVV).
+(mode: global)
+.TP
+.B \-q, \-\-quiet \fIBOOLEAN\fR
+Disable console logging (log to file only). (default: false)
+(mode: global)
+.TP
+.B \-\-grep \fIPATTERN\fR
+Filter console logs with perl compatible regular expressions or fixed strings. Format 1: /pattern/flags (with flags). Format 2: pattern (plain regex, no flags). Flags (format 1 only): i(case-insensitive), m(multiline), s(dotall), x(extended), g(global highlight), I(invert match), F(fixed string), A<n>(n lines after), B<n>(n lines before), C<n>(n lines of context). Multiple --grep allowed (OR).
+(mode: global)
+.TP
+.B \-\-color-scheme \fINAME\fR
+Color scheme for logging output. Built-in schemes: pastel, nord, solarized, dracula, gruvbox, monokai, base16-default. All schemes with light variants auto-adapt to terminal background. (default: pastel)
+(mode: global)
+.TP
+.B \-\-json \fIBOOLEAN\fR
+Enable JSON logging (machine-readable NDJSON format). Disabled by default (text format). (default: false)
+(mode: global)
+.TP
+.B \-\-log-template \fITEMPLATE\fR
+Custom log format string. Format specifiers: %time(fmt) - time with strftime format (see man 3 strftime); %level - log level (DEV/DEBUG/INFO/WARN/ERROR/FATAL); %level_aligned - level padded to 5 chars; %file - full file path; %file_relative - file path relative to project root; %line - line number; %func - function name; %tid - thread ID; %message - log message; %color(LEVEL, text) - colorize text using LEVEL's color from current scheme. Escape %% for literal %, \\ for literal backslash.
+(mode: global)
+.TP
+.B \-\-log-format-console \fIBOOLEAN\fR
+Apply custom log template (--log-template) only to console output (file logs use default format). See --log-template for supported format specifiers.
+(mode: global)
+.SS TERMINAL
+.TP
+.B \-x, \-\-width \fIINTEGER\fR
+Terminal width in characters. Can be controlled using $COLUMNS. Auto-detection updates the width when the terminal resizes. (default: auto) (default: 110)
+(modes: default, client, mirror)
+.TP
+.B \-y, \-\-height \fIINTEGER\fR
+Terminal height in characters. Can be controlled using $ROWS. Auto-detection updates the height when the terminal resizes. (default: auto) (default: 70)
+(modes: default, client, mirror)
+.TP
+.B \-\-color-mode \fIVALUE\fR
+Terminal color level (auto, none, 16, 256, truecolor). This controls what ANSI escape codes ascii-chat will use for console logging and display output if color is enabled. Press 'c' during rendering to cycle. See also --color. (modes: global, client, server, mirror, discovery-service, mcp-server)
+.TP
+.B \-\-show-capabilities
+Show detected terminal capabilities and exit (useful for debugging and scripting).
+(modes: global, client, server, mirror, discovery-service, mcp-server)
+.TP
+.B \-\-utf8 \fIVALUE\fR
+UTF-8 support setting: 'auto' (default, auto-detect), 'true' (force UTF-8 on), or 'false' (force UTF-8 off). (modes: global, client, server, mirror, discovery-service, mcp-server)
+.TP
+.B \-\-strip-ansi \fIBOOLEAN\fR
+Strip ANSI escape sequences from output before printing. Useful for scripting and debugging. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-color \fIVALUE\fR
+Color output setting: 'auto' (default, smart detection), 'true' (force colors on), or 'false' (force colors off). (mode: global)
+.SS CONFIGURATION
+.TP
+.B \-\-config \fIFILE\fR
+Load configuration from a TOML, JSON, or YAML file. (mode: global)
+.TP
+.B \-\-config-create \fI[yaml|yml|toml|json] [FILE]\fR
+Create a configuration template in TOML (default), JSON, or YAML. Write to FILE or stdout.
+(mode: global)
+.TP
+.B \-\-completions \fISHELL [FILE]\fR
+Generate shell completions (bash, fish, zsh, powershell) and output to stdout (or optional file path).
+(mode: global)
+.TP
+.B \-\-man-page-create \fI[FILE]\fR
+Generate man page and write to FILE or stdout if not specified.
+(mode: global)
+.SS DISPLAY
+.TP
+.B \-\-zalgo \fILEVEL\fR
+Animate combining marks at intensity 1-10 (default when enabled: 7). Omit to disable. Terminal/text output only.
+(modes: default, client, mirror)
+.TP
+.B \-\-waveform \fIBOOLEAN\fR
+Replace the video image with a live waveform of the source selected by --audio-source. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-fft \fIBOOLEAN\fR
+Replace the video image with a live scrolling frequency display for the source selected by --audio-source. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-fft-scale \fISCALE\fR
+FFT amplitude scale: linear, log, or MIN:MAX dB (default -62:-6). (default: -62:-6)
+(modes: default, client, mirror)
+.TP
+.B \-\-color-filter \fIVALUE\fR
+Apply a monochromatic color tint to grayscale video. Values: none, black, white, green, magenta, fuchsia, orange, teal, cyan, pink, red, yellow, rainbow. Using --color-filter automatically sets --color-mode to mono. (modes: default, client, mirror)
+.TP
+.B \-M, \-\-render-mode \fIVALUE\fR
+Render mode of text for your client to display. Values: foreground, background, half-block. Press 'r' during rendering to cycle. (modes: default, client, mirror)
+.TP
+.B \-P, \-\-palette \fIVALUE\fR
+Palette type with which to render images to text art. Values: standard, blocks, digital, minimal, cool, braille, custom. Some require UTF-8 output (--utf8). (modes: default, client, mirror)
+.TP
+.B \-C, \-\-palette-chars \fISTRING\fR
+Ordered sequence of characters from darkest to brightest to use with custom palette (--palette=custom) for rendering images to text art for your client. These characters only will be used to create the rendered output. Can be UTF-8 content (see --utf8). (modes: default, client, mirror)
+.TP
+.B \-\-renderer \fIluminance|glyph\fR
+Character selection: glyph (default) or luminance matching. Glyph supports printable ASCII, Unicode block elements, and Braille. (modes: default, client, mirror)
+.TP
+.B \-\-stabilize \fIBOOLEAN\fR
+Reduce character and color flicker between video frames in all render modes. (default: true)
+(modes: default, client, mirror)
+.TP
+.B \-\-stretch \fIBOOLEAN\fR
+Allow aspect ratio distortion of image for rendering ascii output. This can allow the rendered ascii to fill your terminal. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-fps \fIINTEGER\fR
+Target framerate for rendering (0 = auto, 1-144). (default: 0)
+(modes: default, client, mirror)
+.TP
+.B \-\-fps-counter \fIBOOLEAN\fR
+Show FPS counter overlay in top-right corner. Press '-' to toggle. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-S, \-\-snapshot \fIBOOLEAN\fR
+Snapshot mode (one frame and exit). (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-D, \-\-snapshot-delay \fISECONDS\fR
+Snapshot delay in seconds. The timer starts right before the client-side program prints the first frame. --snapshot --snapshot-delay=0 will print the first frame and exit. (default: 3.00)
+(modes: default, client, mirror)
+.TP
+.B \-\-matrix \fIBOOLEAN\fR
+Enable Matrix-style digital rain effect. Works with --render-mode truecolor|256 and --color-filter [color]. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-face-follow \fIBOOLEAN\fR
+Automatically zoom and pan to follow your face, with smooth full-frame fallback. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-flip-x \fIBOOLEAN\fR
+Flip video horizontally (X-axis). Webcam defaults to mirrored; media and audio animations do not. Explicit choices apply to all sources until exit. (default: true)
+(modes: default, client, mirror)
+.TP
+.B \-\-flip-y \fIBOOLEAN\fR
+Flip video vertically (Y-axis). Works with webcam, files, and streams. (default: false)
+(modes: default, client, mirror)
+.SS WEBCAM
+.TP
+.B \-c, \-\-webcam-index \fIINTEGER\fR
+Webcam device index to use for video input. (default: 0)
+(modes: default, client, mirror)
+.TP
+.B \-\-test-pattern \fI[0|1]\fR
+Use synthetic video: 0 = gradient and square (default), 1 = rainbow and circle.
+(modes: default, client, mirror)
+.TP
+.B \-\-list-webcams
+List available webcam devices by index and exit.
+(mode: global)
+.SS AUDIO
+.TP
+.B \-\-test-audio \fIBOOLEAN\fR
+Send a gentle repeating test signal instead of microphone audio and monitor it on speakers; enables audio. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-audio-spectral-agc \fIBOOLEAN\fR
+Enable spectral RMS gain control with --spectral-audio. (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-audio-pitch-correct \fIBOOLEAN\fR
+Experimental monophonic semitone correction with --spectral-audio. (default: false)
+(modes: default, client)
+.TP
+.B \-\-spectral-audio \fIBOOLEAN\fR
+Process microphone audio with FFTW (default on; media/test audio bypass it). Disable with --spectral-audio=false. (default: true)
+(modes: default, client, server)
+.TP
+.B \-\-reduce-noise \fIBOOLEAN\fR
+Enable neural microphone noise reduction for client-like modes; disable with --reduce-noise=false. (default: true)
+(modes: default, client, mirror)
+.TP
+.B \-\-audio-spectral-mixer \fIBOOLEAN\fR
+Opt in to FFTW processing of the entire server mix, including media and test signals (default off). (default: false)
+(modes: server)
+.TP
+.B \-\-audio-spectral-gate \fIBOOLEAN\fR
+Enable adaptive spectral noise reduction with --spectral-audio. (default: true)
+(modes: default, client, server)
+.TP
+.B \-\-audio-multiband \fIBOOLEAN\fR
+Enable four-band compression with --spectral-audio. (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-audio-adaptive-eq \fIBOOLEAN\fR
+Enable bounded spectral EQ balancing with --spectral-audio. (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-audio-fft-size \fIINTEGER\fR
+Spectral FFT size: 512, 1024, or 2048 (latency versus frequency resolution). (default: 1024)
+(modes: default, client, server)
+.TP
+.B \-A, \-\-audio \fIBOOLEAN\fR
+Enable audio streaming (press 'm' during rendering to toggle). (default: true)
+(modes: default, client, mirror)
+.TP
+.B \-\-microphone-channels \fIINTEGER\fR
+Microphone layout: 1 for centered speech, 2 for a stereo pair. (default: 1)
+(modes: default, client, mirror)
+.TP
+.B \-\-microphone-channel \fIINTEGER\fR
+First zero-based microphone channel; -1 averages all inputs to mono. (default: 0)
+(modes: default, client, mirror)
+.TP
+.B \-\-microphone-index \fIINTEGER\fR
+Microphone device index for audio input. (default: -1)
+(modes: default, client, mirror)
+.TP
+.B \-\-speakers-index \fIINTEGER\fR
+Speakers device index to use for audio output. (default: -1)
+(modes: default, client)
+.TP
+.B \-\-microphone-volume \fIVALUE\fR
+Microphone volume multiplier (0.0-1.0). (modes: default, client, mirror)
+.TP
+.B \-\-ivolume \fIVALUE\fR
+Alias for --microphone-volume. (modes: default, client, mirror)
+.TP
+.B \-\-speakers-volume \fIVALUE\fR
+Speakers volume multiplier (0.0-1.0; press =/- during rendering to adjust). (modes: default, client, mirror)
+.TP
+.B \-\-volume \fIVALUE\fR
+Alias for --speakers-volume. (modes: default, client, mirror)
+.TP
+.B \-\-audio-source \fIVALUE\fR
+Select audio shown by --waveform/--fft: all (default), call, mic, or media. (modes: default, client, mirror)
+.TP
+.B \-\-audio-capture-source \fIVALUE\fR
+Select local audio capture and media playback: auto, mic, media, both, or remote. (modes: default, client, mirror)
+.TP
+.B \-\-no-audio-playback \fIBOOLEAN\fR
+Disable speakers output. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-encode-audio \fIBOOLEAN\fR
+Enable Opus audio encoding. (default: true)
+(modes: default, client)
+.TP
+.B \-\-no-encode-audio \fIBOOLEAN\fR
+Disable Opus audio encoding. (default: false)
+(modes: default, client)
+.TP
+.B \-\-no-audio-mixer \fIBOOLEAN\fR
+Use simple audio mixing without ducking or compression (debug mode only). (default: false)
+(modes: server)
+.TP
+.B \-\-list-microphones
+List available audio input devices by index and exit.
+(mode: global)
+.TP
+.B \-\-list-speakers
+List available audio output devices by index and exit.
+(mode: global)
+.SS MEDIA
+.TP
+.B \-f, \-\-file \fISTRING\fR
+Append a media file to the playback playlist (repeat --file/--url in order). Stream from media file or stdin (use '-' for stdin). Supported formats: see man ffmpeg-formats; codecs: see man ffmpeg-codecs. (modes: default, client, mirror)
+.TP
+.B \-u, \-\-url \fISTRING\fR
+Append a network URL to the playback playlist (repeat --file/--url in order). Direct HTTP/HTTPS/RTSP streams use FFmpeg; complex sites (YouTube, TikTok, etc.) use yt-dlp. Supported formats: see man ffmpeg-formats; codecs: see man ffmpeg-codecs; sites: yt-dlp https://github.com/yt-dlp/yt-dlp/blob/master/README.md#supported-sites. (modes: default, client, mirror)
+.TP
+.B \-l, \-\-loop \fIBOOLEAN\fR
+Loop single media or repeat the complete playlist. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-pause \fIBOOLEAN\fR
+Start playback paused (toggle with spacebar, requires --file or --url). (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-s, \-\-seek \fIVALUE\fR
+Seek to timestamp before playback (format: seconds, MM:SS, or HH:MM:SS.ms). (modes: default, client, mirror)
+.TP
+.B \-\-yt-dlp-options \fISTRING\fR
+Arbitrary yt-dlp options passed to the extraction subprocess for URL resolution. Examples: --no-warnings or --proxy socks5://127.0.0.1:1080 or --cookies-from-browser=firefox.
+(modes: default, client, mirror)
+.TP
+.B \-\-video-codec \fICODEC\fR
+Video codec: auto (default) tries HEVC, H.264, then raw RGB. Explicit hevc, h264, or raw never falls back. (default: auto)
+(modes: default, client, mirror)
+.TP
+.B \-\-render-kitty \fIBOOLEAN\fR
+Display a snapshot using Kitty graphics (requires --snapshot). Combine with --render-file to save it. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-render-file \fIPATH\fR
+Render ASCII frames to stdout or video/image file. Use '-' for stdout; extension determines format: .mp4, .mov, .webm, .avi, .gif, .png, .jpg. Named files retain ASCII on stdout and show terminal progress while finishing; redirect stdout to hide it. (modes: default, client, mirror)
+.TP
+.B \-\-captions \fIBOOLEAN\fR
+Show live captions and make them visible in video recordings. (default: false)
+(modes: default, client, mirror)
+.TP
+.B \-\-caption-model \fIPATH\fR
+Path to the local Whisper ggml model used for captions. (modes: default, client, mirror)
+.TP
+.B \-\-caption-language \fILANGUAGE\fR
+Spoken language for caption recognition, or auto. (default: auto)
+(modes: default, client, mirror)
+.TP
+.B \-\-captions-file \fIPATH\fR
+Write timed SRT subtitles alongside the video or to PATH. PATH is required when video goes to stdout.
+(modes: default, client, mirror)
+.TP
+.B \-\-render-theme \fITHEME\fR
+Terminal color scheme for rendered output: dark, light, auto. (modes: default, client, mirror)
+.TP
+.B \-\-render-font \fIFONT\fR
+Font for render-file output: bundled names (matrix or default), system font names, or absolute .ttf/.otf path. Examples: matrix, default, JetBrains Mono, Nerd Font Mono, /path/to/font.ttf. (default: default (bundled DejaVu Sans Mono)) (modes: default, client, mirror)
+.TP
+.B \-\-render-font-size \fISIZE\fR
+Font size in points for render-file output (default: 0, auto-scales video; positive fractional sizes supported). (default: 0.00)
+(modes: default, client, mirror)
+.SS NETWORK
+.TP
+.B \-\-address \fISTRING\fR
+MCP bind address (IPv4 or IPv6); also accepts positional bind addresses. (default: 127.0.0.1)
+(modes: mcp-server)
+.TP
+.B \-\-address6 \fISTRING\fR
+Additional MCP IPv6 bind address. (modes: mcp-server)
+.TP
+.B \-p, \-\-port \fIPORT\fR
+TCP connection port in client mode, direct TCP hosting port in discovery mode, or listen port in server, discovery-service, api-server, or mcp-server (HTTP) mode. Uses PORT when ASCII_CHAT_PORT is unset. (default: 27224 for server/client, 27225 for discovery-service, 27228 for MCP HTTP, 27229 for the HTTP API)
+(modes: default, client, server, discovery-service, mcp-server)
+.TP
+.B \-\-tls-cert \fISTRING\fR
+TLS certificate chain as a readable PEM file or inline PEM.
+(modes: default, server, discovery-service, mcp-server)
+.TP
+.B \-\-tls-key \fISTRING\fR
+TLS private key as a readable PEM file or inline PEM.
+(modes: default, server, discovery-service, mcp-server)
+.TP
+.B \-\-tls-key-password \fISTRING\fR
+Password for the TLS private key, as literal text or a readable text file. Also accepts ASCII_CHAT_TLS_KEY_PASSWORD.
+(modes: default, server, discovery-service, mcp-server)
+.TP
+.B \-\-tls-ca-cert \fISTRING\fR
+CA certificates as a readable PEM file or inline PEM for QUIC client verification (default: system trust).
+(modes: default, client)
+.TP
+.B \-\-max-clients \fIINTEGER\fR
+Maximum concurrent clients. (default: 9)
+(modes: server, discovery-service, mcp-server)
+.TP
+.B \-\-http-upload-limit \fISIZE\fR
+Maximum upload size (default: 512 MiB for API server, 1 GiB decoded for MCP server). Use 0 for the mode default.
+(modes: mcp-server)
+.TP
+.B \-\-http-renderer-max-output \fISIZE\fR
+Maximum rendered output file size. (modes: mcp-server)
+.TP
+.B \-\-http-renderer-max-frames \fIN\fR
+Maximum rendered frames per job. (modes: mcp-server)
+.TP
+.B \-\-reconnect-attempts \fIINTEGER\fR
+Number of reconnection attempts before giving up (-1=infinite, 0=none). (default: -1)
+(modes: default, client)
+.TP
+.B \-\-port-forwarding \fIBOOLEAN\fR
+Map active TCP/WebSocket listeners and native WebRTC UDP ports with UPnP/NAT-PMP (router support required). (default: false)
+(modes: default, client, server, discovery-service, mcp-server)
+.TP
+.B \-\-scan \fIBOOLEAN\fR
+Scan for servers on local network via mDNS. (default: false)
+(modes: default, client)
+.TP
+.B \-\-quic-bind-address \fISTRING\fR
+Enable the native QUIC listener on a concrete numeric IPv4 or IPv6 address.
+(modes: default, server, discovery-service)
+.TP
+.B \-\-quic-port \fIINTEGER\fR
+Shared native QUIC and HTTP/3 UDP port (0 uses the server port).
+(modes: default, server)
+.TP
+.B \-\-quic-fallback-port \fIINTEGER\fR
+TCP fallback port after QUIC timeout (requires --server-key; 0 disables fallback).
+(modes: default, client)
+.TP
+.B \-\-quic-audio-datagrams \fIBOOLEAN\fR
+Prefer QUIC datagrams for audio when negotiated; otherwise use reliable streams. (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-quic-visual-datagrams \fIBOOLEAN\fR
+Prefer QUIC datagrams for visual media when negotiated; otherwise use reliable streams. (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-discovery-quic \fIBOOLEAN\fR
+Connect to a disclosed discovery host using its advertised native QUIC endpoint. (default: false)
+(modes: default)
+.TP
+.B \-\-webtransport-bind-address \fISTRING\fR
+Enable a browser WebTransport listener on a concrete numeric IP address.
+(modes: default, server)
+.TP
+.B \-\-webtransport-path \fISTRING\fR
+WebTransport CONNECT path (default: /acip). (default: /acip)
+(modes: default, server)
+.TP
+.B \-\-webtransport-origin \fISTRING\fR
+Exact HTTPS origin allowed to connect to WebTransport.
+(modes: default, server)
+.TP
+.B \-\-webtransport-public-url \fISTRING\fR
+Public HTTPS WebTransport endpoint advertised after discovery authentication.
+(modes: default, server)
+.TP
+.B \-\-compression-level \fIINTEGER\fR
+zstd compression level (1-9). (default: 3)
+(modes: default, client, server)
+.TP
+.B \-\-no-compress \fIBOOLEAN\fR
+Disable compression. (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-discovery-service \fISTRING\fR
+Discovery signaling endpoint (for example, host:27225 over TCP, ws://host:27227 over WebSocket, or wss://host:443 over TLS). (default: discovery-service.ascii-chat.com)
+(modes: default, client, server)
+.TP
+.B \-\-discovery-service-port \fIINTEGER\fR
+Override the port in --discovery-service (1-65535). (default: 27225)
+(modes: default, client, server)
+.TP
+.B \-\-discovery-expose-ip \fIBOOLEAN\fR
+Allow public IP disclosure in discovery sessions (requires confirmation). (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-discovery \fIBOOLEAN\fR
+Enable discovery session registration. (default: false)
+(modes: server)
+.TP
+.B \-\-webrtc-bind-address \fISTRING\fR
+Bind WebRTC ICE sockets to a local IPv4 or IPv6 address (default: all interfaces). (modes: default, client, server)
+.TP
+.B \-\-websocket-port \fIINTEGER\fR
+WebSocket server port. (default: 27226 for server, 27227 for discovery-service, 443 with TLS)
+(modes: server, discovery-service)
+.TP
+.B \-\-no-webrtc \fIBOOLEAN\fR
+Disable WebRTC, use direct TCP only. (default: false)
+(modes: default, client)
+.TP
+.B \-\-prefer-webrtc \fIBOOLEAN\fR
+Try WebRTC before direct TCP. (default: false)
+(modes: default, client)
+.TP
+.B \-\-webrtc-relay-only \fIBOOLEAN\fR
+Require TURN relay for WebRTC connections (no direct connection or TCP fallback). (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-webrtc-skip-stun \fIBOOLEAN\fR
+Skip WebRTC+STUN stage, go straight to TURN relay. (default: false)
+(modes: default, client)
+.TP
+.B \-\-webrtc-disable-turn \fIBOOLEAN\fR
+Disable WebRTC+TURN relay, use STUN only. (default: false)
+(modes: default, client)
+.TP
+.B \-\-webrtc-skip-host \fIBOOLEAN\fR
+Skip host candidates, force STUN/TURN (for testing). (default: false)
+(modes: default, client, server)
+.TP
+.B \-\-webrtc-ice-timeout \fIINTEGER\fR
+ICE gathering timeout in milliseconds. (default: 10000)
+(modes: default, client, server)
+.TP
+.B \-\-stun-servers \fISTRING\fR
+Comma-separated list of WebRTC+STUN server URLs. (default: stun:stun.ascii-chat.com:3478,stun:stun.l.google.com:19302)
+(modes: default, client, server, discovery-service)
+.TP
+.B \-\-turn-servers \fISTRING\fR
+Comma-separated list of WebRTC+TURN server URLs. (default: turn:discovery.ascii-chat.com:3479)
+(modes: default, client, server, discovery-service)
+.TP
+.B \-\-turn-username \fISTRING\fR
+Username for WebRTC+TURN authentication, as text or a readable file. (modes: default, client, server, discovery-service)
+.TP
+.B \-\-turn-credential \fISTRING\fR
+WebRTC+TURN credential, as text or a readable file. (modes: default, client, server, discovery-service)
+.TP
+.B \-\-turn-secret \fISTRING\fR
+Shared TURN credential generation secret, as text or a readable file. (modes: default, client, server, discovery-service)
+.SS SECURITY
+.TP
+.B \-E, \-\-encrypt \fIBOOLEAN\fR
+Explicitly enable ACIP payload encryption, including over WSS. (default: false)
+(modes: default, client, server, discovery-service)
+.TP
+.B \-K, \-\-key \fISTRING\fR
+Identity key (SSH Ed25519 or GPG file or inline armor, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTPS URL like https://example.com/key.pub or .gpg). (modes: default, client, server, discovery-service)
+.TP
+.B \-\-password \fISTRING\fR
+Shared authentication password (8-256 bytes), as text or a readable file. (modes: default, client, server, discovery-service)
+.TP
+.B \-\-no-encrypt \fIBOOLEAN\fR
+Disable ACIP payload encryption; configured keys/password still authenticate. (default: false)
+(modes: default, client, server, discovery-service)
+.TP
+.B \-\-no-auth \fIBOOLEAN\fR
+Disable authentication layer (--no-auth). Use with --no-encrypt to bypass ACIP entirely. (default: false)
+(modes: default, client, server, discovery-service)
+.TP
+.B \-\-server-key \fISTRING\fR
+Expected server public key for verification. Supports: raw base64 public key (AAAAC3Nz...), SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg]. (modes: default, client)
+.TP
+.B \-\-client-keys \fISTRING\fR
+Allowed client keys (comma-separated). Supports: raw base64 public keys (AAAAC3Nz...), file paths with one key per line, github:USER[.gpg], gitlab:USER[.gpg], gpg:KEYID, or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg]. (modes: default, server, discovery-service)
+.TP
+.B \-\-discovery-insecure \fIBOOLEAN\fR
+Skip server key verification (MITM-vulnerable, requires explicit opt-in). (default: false)
+(modes: default, client)
+.TP
+.B \-\-discovery-service-key \fISTRING\fR
+Discovery server public key for verification. Supports: raw base64 public key (AAAAC3Nz...), SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg]. (modes: default, client, server)
+.TP
+.B \-\-require-server-identity \fIBOOLEAN\fR
+Require servers to provide signed Ed25519 identity.
+(modes: discovery-service)
+.TP
+.B \-\-require-client-identity \fIBOOLEAN\fR
+Require clients to provide signed Ed25519 identity.
+(modes: discovery-service)
+
+
+.SH CONFIGURATION
+Configuration is stored in TOML, JSON, or YAML and can be specified via \fB\-\-config\fR
+or placed in the default configuration directory. Use \fB\-\-config\-create\fR
+to generate a default configuration file.
+Values are applied in order of precedence: command-line arguments override
+environment variables (ASCII_CHAT_*), which override config file values, which
+override defaults.
+.PP
+Mode-specific sections such as
+.B [server.network]
+can override shared settings such as those in
+.B [network]
+for the selected mode. See
+.BR ascii-chat (5).
+
+.SH PALETTES
+ascii-chat uses character palettes to render ASCII from images and chooses a
+character from it based on luminance. We actually support UTF-8 character
+palettes despite the name of the program. The palette characters are ordered
+from darkest to brightest, and ascii-chat uses this when making luminance-based
+decisions. With that in mind, when making custom palettes you might want to
+place the character made of the fewest pixels first, and the character that
+fills the most pixels when rendered last. Or the inverse, for fun. All of the
+built-in palettes follow this except for "digital".
+.PP
+Here are the built-in palettes:
+.RS
+.TP
+.B standard
+Default palette using ASCII characters only (no UTF-8 required).
+.br
+Characters: \fC   ...',;:clodxkO0KXNWM\fR
+.TP
+.B blocks
+Unicode block shading characters for smooth gradients (requires UTF-8).
+.br
+Characters: \fC   \[u2591]\[u2591]\[u2592]\[u2592]\[u2593]\[u2593]\[u2588]\[u2588]\fR
+.TP
+.B digital
+Digital/tech aesthetic with Unicode characters (requires UTF-8).
+.br
+Characters: \fC   -=\[u2261]\[u2263]\[u25B0]\[u25B1]\[u25FC]\fR
+.TP
+.B minimal
+Minimal palette with basic ASCII characters only.
+.br
+Characters: \fC   .-+*#\fR
+.TP
+.B cool
+Vertical bar progression for unique visual effect (requires UTF-8).
+.br
+Characters: \fC   \[u2581]\[u2582]\[u2583]\[u2584]\[u2585]\[u2586]\[u2587]\[u2588]\fR
+.TP
+.B custom
+User-defined palette via \fB\-\-palette\-chars\fR option.
+.PP
+Use \fB\-\-utf8\fR to force UTF-8 support when using Unicode palettes if
+terminal support is not automatically detected. Check with
+\fB\-\-show\-capabilities\fR to see what was detected.
+
+.SH RENDER MODES
+Three rendering modes control how colors are applied:
+.TP
+.B foreground
+The default render mode. ASCII characters are colored and displayed on the terminal's
+default background.
+.TP
+.B background
+Terminal background cells are colored and characters are not. Characters
+appear in the default foreground color. The inverse of the foreground mode.
+.TP
+.B half\-block
+Uses Unicode half-block characters (\[u2580], \[u2584]) to render at 2x vertical
+resolution. Each character cell displays two pixels (top and bottom halves).
+Requires UTF-8 support (\fB\-\-show\-capabilities\fR and \fB\-\-utf8\fR).
+
+.SH KEYBOARD CONTROLS
+Keyboard controls are available when running with local media sources
+(\fB--file\fR or \fB--url\fR).  Keyboard controls work in \fBmirror\fR,
+\fBclient\fR, and \fBdefault\fR modes.
+.PP
+.B Global Controls
+.TP
+.B ?
+Toggle the current keyboard-help screen.
+.TP
+.B Q / ESC
+Quit normally. Shift-Q or Shift-Esc requests a panic exit without cleanup.
+.TP
+.B V
+Open media from the clipboard.
+.TP
+.B O / o / CTRL-O
+Open the media-input prompt for a path or URL.
+.TP
+.B PASTE
+Queue dropped or pasted media.
+.TP
+.B < / >
+Select the previous or next media item and restart it.
+.TP
+.B [
+Toggle media playback for file sources.
+.TP
+.B ]
+Open the live log viewer/searcher TUI.
+.TP
+.B =
+Open the runtime statistics TUI.
+.TP
+.B 0
+Open or close the sync-primitives diagnostics TUI in debug builds.
+.TP
+.B `
+Open the errno-stacks diagnostic TUI when diagnostic UI support is enabled.
+.TP
+.B F12
+Open or close the version-update checker TUI.
+.PP
+.B Media Playback Controls
+.TP
+.B LEFT ARROW
+Seek backward 30 seconds in the media file.
+.TP
+.B RIGHT ARROW
+Seek forward 30 seconds in the media file.
+.TP
+.B SPACE
+Toggle play/pause.
+.PP
+.B Audio Controls
+.TP
+.B UP ARROW
+Increase volume by 10%.
+.TP
+.B DOWN ARROW
+Decrease volume by 10%.
+.TP
+.B M
+Toggle audio mute/unmute.
+.PP
+.B Display Controls
+.TP
+.B C
+Cycle through color modes: Mono → 16-color → 256-color → truecolor → mono.
+.TP
+.B F
+Cycle through color filters.
+.TP
+.B X
+Flip the webcam horizontally.
+.TP
+.B Y
+Flip the webcam vertically.
+.TP
+.B W
+Toggle face follow.
+.TP
+.B SHIFT-R
+Cycle between luminance and glyph text renderers.
+.TP
+.B SHIFT-S
+Toggle frame stabilization.
+.TP
+.B R
+Cycle through render modes: Foreground → background → half-block → foreground.
+.TP
+.B -
+Toggle FPS counter overlay in the top-right corner.
+.PP
+.B Animation Controls
+.TP
+.B 1
+Toggle Matrix-style digital rain effect, disabling both audio visualizations.
+.TP
+.B 2
+Toggle the live audio waveform, disabling Matrix rain and the frequency display.
+.TP
+.B 3
+Toggle the live audio frequency display (FFT), disabling Matrix rain and the waveform.
+Both visualizations use the source selected by --audio-source.
+Press the active visualization's key again to return to video.
+.PP
+.B Modal and Diagnostic TUI Controls
+.TP
+.B LOG VIEWER: UP / DOWN, J / K
+Scroll older or newer log entries.
+.TP
+.B LOG VIEWER: PAGEUP / PAGEDOWN, HOME / END
+Scroll by a page, jump to the oldest entry, or jump to the newest entry.
+.TP
+.B LOG VIEWER: LEFT / RIGHT, CTRL-U / CTRL-D
+Scroll by a larger page-sized step.
+.TP
+.B LOG VIEWER: ? / ESC
+Open or close the log viewer's local help.
+.TP
+.B SYNC TUI: ARROWS, PAGEUP / PAGEDOWN, HOME / END
+Navigate the selected synchronization primitive.
+.TP
+.B SYNC TUI: ESC
+Close the synchronization diagnostics screen.
+.TP
+.B ERROR POPUP: Q / ESC / ENTER
+Dismiss the displayed error notifications.
+.TP
+.B ERROR POPUP: ARROWS, PAGEUP / PAGEDOWN, HOME / END
+Select errors and scroll their details.
+.TP
+.B PROMPTS: ENTER / ESC / CTRL-C
+Accept or cancel a prompt. Text prompts also support Backspace, Delete,
+Left/Right, Home/End, and Shift-Enter in multiline input.
+.TP
+.B UPDATE CHECKER: ARROWS / ENTER / ESC
+Navigate actions, activate the selected action, or close the update checker.
+.TP
+.B UPDATE CHECKER: O / R
+Open the release page, or retry the update check.
+.TP
+.B UPDATE CONFIRMATION: Y / N / ESC
+Confirm or cancel an update installation.
+.TP
+.B RUNTIME STATS: = / ESC
+Close the runtime statistics TUI.
+.TP
+.B RUNTIME STATS: TAB / LEFT / RIGHT
+Switch between statistics pages.
+.TP
+.B MDNS/DISCOVERY: UP / DOWN, K / J
+Select the previous or next discovered service or session.
+.TP
+.B MDNS/DISCOVERY: HOME / END
+Jump to the first or last discovered item.
+.TP
+.B MDNS/DISCOVERY: ENTER
+Select the highlighted item.
+.TP
+.B MDNS/DISCOVERY: BACKSPACE / DELETE
+Edit the discovery or filter text.
+.TP
+.B MDNS/DISCOVERY: Q / ESC
+Cancel or close the discovery screen.
+.TP
+.B ERRNO STACKS: TAB
+Switch the selected diagnostic category or view.
+.TP
+.B ERRNO STACKS: S / X
+Toggle current/history view or clear the selected current error.
+.TP
+.B ERRNO STACKS: UP / DOWN, K / J
+Navigate diagnostic entries.
+.TP
+.B ERRNO STACKS: ` / ESC
+Close the errno-stacks diagnostic TUI.
+.TP
+.B NOTICES: ?
+Open the notice's contextual help.
+.TP
+.B NOTICES: LEFT / RIGHT / ENTER
+Navigate notice pages or acknowledge the current notice.
+.TP
+.B NOTICES: Q / ESC / CTRL-C
+Dismiss the notice.
+.TP
+.B LOG SEARCH: /
+Enter log-search mode.
+.TP
+.B LOG SEARCH: ENTER / ESC / CTRL-C
+Accept or cancel the search.
+.TP
+.B LOG SEARCH: BACKSPACE / DELETE / LEFT / RIGHT / HOME / END
+Edit and navigate the search query.
+.TP
+.B LOG SEARCH: CTRL-W / CTRL-DELETE
+Delete the previous or next word.
+.TP
+.B LOG SEARCH: CTRL-V / PASTE
+Insert clipboard or bracketed-paste text.
+.PP
+The keyboard-help overlay shown by \fB?\fR is the authoritative list for the
+current mode. Server, discovery-service, browser, release, and diagnostic
+builds may omit controls that are unavailable in that build or screen.
+.PP
+.B Keyboard Configuration
+.RS
+.PP
+These keyboard mappings are currently hardcoded in the application.
+Future versions will support custom keyboard bindings via a configuration file.
+.PP
+.B Developer TODO:
+Implement remappable keyboard controls via a configuration file (e.g., \fI~/.config/ascii-chat/keybindings.toml\fR).
+This will allow users to customize keyboard shortcuts without rebuilding the application.
+.RE
+
+.SH EXIT STATUS
+Exit codes correspond to the
+.BR asciichat_error_t (3)
+enum values:
+.TP
+.B 0
+Success (ASCIICHAT_OK).
+.TP
+.B 1
+General unspecified error (ERROR_GENERAL).
+.TP
+.B 2
+Invalid command-line arguments or options (ERROR_USAGE).
+.TP
+.B 3
+Memory allocation failed (ERROR_MEMORY).
+.TP
+.B 4
+Configuration file or settings error (ERROR_CONFIG).
+.TP
+.B 5\-7
+Initialization errors (crypto, logging, platform).
+.TP
+.B 20\-25
+Device errors (webcam, audio, terminal).
+.TP
+.B 40\-45
+Network errors (bind, connect, timeout, protocol).
+.TP
+.B 60\-64
+Cryptographic errors (key, auth, handshake, verification).
+.TP
+.B 80\-90
+Runtime errors (thread, buffer, display, invalid state/param).
+.TP
+.B 100\-104
+Signal and compression errors.
+
+.SH SECURITY
+.B ascii-chat
+implements end-to-end encryption by default using libsodium (the same cryptographic library used by Signal, WireGuard, and Zcash). All video and audio data is encrypted after the handshake using \fBXChaCha20-Poly1305\fR AEAD encryption. ACIP version 3 authenticates the visible ACIP and record headers as associated data. It rejects ACIP version 2 peers and peers without the current record cipher before key exchange. Session establishment uses \fBX25519\fR elliptic curve Diffie-Hellman for key exchange and \fBEd25519\fR for optional identity verification. Encryption cannot be disabled in production builds (use \fB\-\-no\-encrypt\fR only for trusted local testing).
+.PP
+Unlike HTTPS, ascii-chat has no global certificate authority to bootstrap trust.
+This creates a fundamental design choice: you get \fIprivacy\fR (encryption
+against passive eavesdropping) by default, but identity verification is optional
+and progressive. By default, each connection uses ephemeral keys (generated
+fresh, never reused) providing perfect forward secrecy but offering no MITM
+protection. For stronger security, use password authentication, SSH key
+verification, or the ACDS discovery service to bind identity to sessions. This
+"progressive security ladder" lets users choose their trust model based on
+threat level, from quick private sessions (ephemeral DH) to paranoid mode
+(password + SSH key + whitelist). The ascii-chat developer hosts the primary
+ACDS server at discovery-service.ascii-chat.com whose keys are hosted at
+discovery.ascii-chat.com and trusted automatically by ascii-chat.
+.PP
+.SS "Authentication Methods"
+\fBDefault (Ephemeral DH):\fR Protects against passive eavesdropping but not MITM attacks. Works with zero configuration. Good for low-threat environments or quick sessions.
+.br
+\fBPassword Authentication:\fR Both sides prove password knowledge (8-256 characters), bound cryptographically to the DH shared secret. Prevents MITM attacks even without pre-arranged keys. Enable with \fB\-\-password SECRET\fR on both server and client.
+.br
+\fBKey-Based Authentication:\fR Server and client can authenticate using Ed25519 SSH keys or GPG keys (see
+.BR ascii-chat (5)
+for file format details). Keys can be specified as:
+.RS
+.TP
+.B Local file paths:
+\fB\-\-key ~/.ssh/id_ed25519\fR or \fB\-\-server\-key ~/.ssh/server.pub\fR
+.TP
+.B HTTPS URLs:
+\fB\-\-server\-key https://example.com/key.pub\fR or \fB\-\-client\-keys https://example.com/keys.gpg\fR (verified by system CA certificates)
+.TP
+.B GitHub/GitLab SSH keys:
+\fB\-\-server\-key github:zfogg\fR or \fB\-\-server\-key gitlab:zfogg\fR (fetches all Ed25519 SSH keys from the user's public profile)
+.TP
+.B GitHub/GitLab GPG keys:
+\fB\-\-server\-key github:zfogg.gpg\fR or \fB\-\-client\-keys gitlab:zfogg.gpg\fR
+.TP
+.B GPG key fingerprints:
+\fB\-\-server\-key gpg:897607FA43DC66F6\fR or \fB\-\-key gpg:MYKEYID\fR (reads the local OpenPGP keyring)
+.RE
+.PP
+\fBClient Whitelisting:\fR Server restricts connections to pre-approved client keys via \fB\-\-client\-keys\fR (accepts local file, HTTPS URL, or GitHub/GitLab shorthand). Prevents unauthorized client connections. See
+.BR ascii-chat (5)
+for authorized_keys file format.
+.br
+\fBDefense in Depth:\fR Combine multiple methods (password + SSH key + whitelist) for maximum security.
+.PP
+.SS "Known Hosts and Trust-On-First-Use (TOFU)"
+When first connecting to a server without \fB\-\-server\-key\fR, ascii-chat stores the server's public key fingerprint in \fIknown_hosts\fR using SSH-style TOFU verification. Subsequent connections verify the server's key matches the stored fingerprint. This protects against MITM attacks on later connections, similar to SSH. If a server's key changes, the connection is rejected with a MITM warning showing both old and new fingerprints for comparison. Verify the change is legitimate (server reinstalled, key rotated) through a separate channel before removing the old entry from \fIknown_hosts\fR. See
+.BR ascii-chat (5)
+for known_hosts file format.
+.PP
+.SS "ascii-chat Discovery Service (ACDS)"
+The ascii-chat Discovery Service bootstraps trust using the existing HTTPS PKI. By default, the public discovery service runs at \fBdiscover-server.ascii-chat.com:27225\fR. ascii-chat automatically downloads and verifies the discovery server's public keys over HTTPS from \fIdiscovery.ascii-chat.com/key.pub\fR (SSH Ed25519) and \fIdiscovery.ascii-chat.com/key.gpg\fR (GPG), verified by system CA certificates. Servers register with ACDS using a discoverable session string (e.g., "purple-mountain-lake"). Clients connect to the discovery service to look up the server's public key by session string, then pin that key for the subsequent TCP connection to the server. This avoids the chicken-and-egg problem of distributing server keys before the connection exists. The discovery service only stores connection metadata (session strings, public keys, NAT traversal ICE candidates); your video and audio flow peer-to-peer with end-to-end encryption. ACDS never sees your media.
+.PP
+.SS "WebSocket Connections (Browser Clients)"
+When connecting via WebSocket URLs (\\fBws://\\fR or \\fBwss://\\fR), ascii-chat handles encryption differently to work efficiently with browser clients.
+.PP
+For \\fBwss://\\fR connections (WebSocket Secure), ascii-chat disables ACIP application-level encryption by default. Why? Because TLS (the "S" in wss) already encrypts everything in transit—adding another layer would be redundant and slow. So TLS handles the transport encryption, and ascii-chat focuses on what matters: authenticating the connection if you want to.
+.PP
+If you specify authentication flags like \\fB\\-\\-key\\fR, \\fB\\-\\-server\\-key\\fR, or \\fB\\-\\-client\\-keys\\fR, those still work normally with \\fBwss://\\fR. The authentication handshake happens after the TLS connection is established, so your connection gets both transport encryption and verification.
+.PP
+You can override this behavior with \\fB\\-\\-encrypt\\fR and \\fB\\-\\-auth\\fR flags:
+.RS
+.TP
+\\fB\\-\\-encrypt=true\\fR
+Force application-level encryption even over \\fBwss://\\fR
+.TP
+\\fB\\-\\-encrypt=false\\fR
+Disable application-level encryption (the \\fBwss://\\fR default)
+.TP
+\\fB\\-\\-auth=true\\fR
+Force authentication (default if you specify \\fB\\-\\-key\\fR or \\fB\\-\\-server\\-key\\fR)
+.TP
+\\fB\\-\\-auth=false\\fR
+Skip authentication even if keys are provided
+.RE
+.PP
+In short: \\fBwss://\\fR is TLS-encrypted by default, and ascii-chat's application encryption is optional. Authentication still works if you want it, regardless of the transport layer.
+.PP
+.SS "Session Rekeying and Forward Secrecy"
+All session keys are rotated automatically after 1 hour or 1 million packets (whichever comes first) to limit exposure from key compromise. The rekey protocol is transparent: both sides generate new ephemeral keys, perform a new DH exchange, and atomically switch to new session keys without interruption. Old keys are securely wiped using \fCsodium_memzero()\fR. A nonce starts with a 16-byte random prefix, refreshed at rekey, followed by an 8-byte counter. This avoids nonce reuse. Receivers reject replayed records using authenticated sequence numbers and a replay window for media datagrams.
+.PP
+.SS "SSH Agent and GPG Agent Integration"
+For Ed25519 SSH keys with passphrases, ascii-chat uses
+.BR ssh-agent (1)
+to avoid repeated passphrase prompts. Ensure your key is added with
+.BR ssh-add (1)
+before connecting. For GPG keys, ascii-chat uses
+.BR gpg-agent (1)
+for passphrase management. Both agents must be running and properly configured for seamless authentication. If not running, ascii-chat will prompt for passphrases interactively. See
+.BR ssh-agent (1),
+.BR ssh-add (1),
+and
+.BR gpg-agent (1)
+for configuration details.
+.PP
+
+.SH DISCOVERY DATABASE
+Persistent discovery-service databases use authenticated XChaCha20-Poly1305.
+Use a protected UTF-8 password file with
+.B --database-password-file
+or set
+.B ASCII_CHAT_DATABASE_PASSWORD_FILE
+to its path. A trailing LF or CRLF is allowed. Alternatively set
+.B ASCII_CHAT_DATABASE_PASSWORD
+to the password; environment variables can be exposed to other processes or
+diagnostics, so a protected file is preferred. Literal passwords supplied with
+.B --database-password
+may appear in process listings or shell history. Interactive use warns you to
+delete the command from your shell history file. Supply only one password source.
+.PP
+Use 12 to 256 Unicode code points from at least three classes: uppercase
+letters, lowercase letters, decimal digits, and punctuation or symbols.
+Passwords made only of digits and symbols require four distinct digits and four
+distinct punctuation characters or symbols. Whitespace, controls, NUL and
+malformed UTF-8 are rejected. The service does not normalize passwords.
+.PP
+Stop all database readers and writers before migrating a plaintext or legacy
+ChaCha20 database. Run discovery-service with its database path, the protected
+password file and
+.BR --database-migrate .
+For a legacy encrypted database, use its existing password. The command
+retains a recovery copy in the sibling .migration directory.
+Keep the password separately from database backups. At-rest encryption does
+not protect unlocked process memory or earlier plaintext copies.
+
+.SH ENVIRONMENT
+.TP
+.B APPDATA
+Windows configuration directory for user-specific application data (%APPDATA%\\ascii-chat). Primary location for config files on Windows.
+.TP
+.B ASCII_CHAT_ADDRESS
+See: \fB\-\-address\fR
+.TP
+.B ASCII_CHAT_ADDRESS6
+See: \fB\-\-address6\fR
+.TP
+.B ASCII_CHAT_AUDIO
+See: \fB\-\-audio\fR
+.TP
+.B ASCII_CHAT_AUDIO_ADAPTIVE_EQ
+See: \fB\-\-audio-adaptive-eq\fR
+.TP
+.B ASCII_CHAT_AUDIO_CAPTURE_SOURCE
+See: \fB\-\-audio-capture-source\fR
+.TP
+.B ASCII_CHAT_AUDIO_FFT_SIZE
+See: \fB\-\-audio-fft-size\fR
+.TP
+.B ASCII_CHAT_AUDIO_MULTIBAND
+See: \fB\-\-audio-multiband\fR
+.TP
+.B ASCII_CHAT_AUDIO_PITCH_CORRECT
+See: \fB\-\-audio-pitch-correct\fR
+.TP
+.B ASCII_CHAT_AUDIO_SOURCE
+See: \fB\-\-audio-source\fR
+.TP
+.B ASCII_CHAT_AUDIO_SPECTRAL_AGC
+See: \fB\-\-audio-spectral-agc\fR
+.TP
+.B ASCII_CHAT_AUDIO_SPECTRAL_GATE
+See: \fB\-\-audio-spectral-gate\fR
+.TP
+.B ASCII_CHAT_AUDIO_SPECTRAL_MIXER
+See: \fB\-\-audio-spectral-mixer\fR
+.TP
+.B ASCII_CHAT_CAPTIONS
+See: \fB\-\-captions\fR
+.TP
+.B ASCII_CHAT_CAPTIONS_FILE
+See: \fB\-\-captions-file\fR
+.TP
+.B ASCII_CHAT_CAPTION_LANGUAGE
+See: \fB\-\-caption-language\fR
+.TP
+.B ASCII_CHAT_CAPTION_MODEL
+See: \fB\-\-caption-model\fR
+.TP
+.B ASCII_CHAT_CLIENT_KEYS
+See: \fB\-\-client-keys\fR
+.TP
+.B ASCII_CHAT_COLOR
+See: \fB\-\-color\fR
+.TP
+.B ASCII_CHAT_COLOR_FILTER
+See: \fB\-\-color-filter\fR
+.TP
+.B ASCII_CHAT_COLOR_MODE
+See: \fB\-\-color-mode\fR
+.TP
+.B ASCII_CHAT_COLOR_SCHEME
+See: \fB\-\-color-scheme\fR
+.TP
+.B ASCII_CHAT_COMPRESSION_LEVEL
+See: \fB\-\-compression-level\fR
+.TP
+.B ASCII_CHAT_DATABASE
+See: \fB\-\-database\fR
+.TP
+.B ASCII_CHAT_DATABASE_PASSWORD_FILE
+See: \fB\-\-database-password-file\fR
+.TP
+.B ASCII_CHAT_DISCOVERY
+See: \fB\-\-discovery\fR
+.TP
+.B ASCII_CHAT_DISCOVERY_EXPOSE_IP
+See: \fB\-\-discovery-expose-ip\fR
+.TP
+.B ASCII_CHAT_DISCOVERY_INSECURE
+See: \fB\-\-discovery-insecure\fR
+.TP
+.B ASCII_CHAT_DISCOVERY_QUIC
+See: \fB\-\-discovery-quic\fR
+.TP
+.B ASCII_CHAT_DISCOVERY_SERVER
+See: \fB\-\-discovery-service\fR
+.TP
+.B ASCII_CHAT_DISCOVERY_SERVER_KEY
+See: \fB\-\-discovery-service-key\fR
+.TP
+.B ASCII_CHAT_DISCOVERY_SERVICE_PORT
+See: \fB\-\-discovery-service-port\fR
+.TP
+.B ASCII_CHAT_DOWNLOADS_DIR
+See: \fB\-\-downloads-dir\fR
+.TP
+.B ASCII_CHAT_DOWNLOADS_URL_PREFIX
+See: \fB\-\-downloads-url-prefix\fR
+.TP
+.B ASCII_CHAT_ENCODE_AUDIO
+See: \fB\-\-encode-audio\fR
+.TP
+.B ASCII_CHAT_ENCRYPT
+See: \fB\-\-encrypt\fR
+.TP
+.B ASCII_CHAT_FACE_FOLLOW
+See: \fB\-\-face-follow\fR
+.TP
+.B ASCII_CHAT_FFT
+See: \fB\-\-fft\fR
+.TP
+.B ASCII_CHAT_FFT_SCALE
+See: \fB\-\-fft-scale\fR
+.TP
+.B ASCII_CHAT_FILE
+See: \fB\-\-file\fR
+.TP
+.B ASCII_CHAT_FLIP_X
+See: \fB\-\-flip-x\fR
+.TP
+.B ASCII_CHAT_FLIP_Y
+See: \fB\-\-flip-y\fR
+.TP
+.B ASCII_CHAT_FPS
+See: \fB\-\-fps\fR
+.TP
+.B ASCII_CHAT_FPS_COUNTER
+See: \fB\-\-fps-counter\fR
+.TP
+.B ASCII_CHAT_GREP
+See: \fB\-\-grep\fR
+.TP
+.B ASCII_CHAT_HEIGHT
+See: \fB\-\-height\fR
+.TP
+.B ASCII_CHAT_HTTP_ORIGIN
+See: \fB\-\-http-origin\fR
+.TP
+.B ASCII_CHAT_HTTP_RENDERER_MAX_FRAMES
+See: \fB\-\-http-renderer-max-frames\fR
+.TP
+.B ASCII_CHAT_HTTP_RENDERER_MAX_OUTPUT
+See: \fB\-\-http-renderer-max-output\fR
+.TP
+.B ASCII_CHAT_HTTP_UPLOAD_LIMIT
+See: \fB\-\-http-upload-limit\fR
+.TP
+.B ASCII_CHAT_IVOLUME
+See: \fB\-\-ivolume\fR
+.TP
+.B ASCII_CHAT_JSON
+See: \fB\-\-json\fR
+.TP
+.B ASCII_CHAT_KEEPAWAKE
+See: \fB\-\-keepawake\fR
+.TP
+.B ASCII_CHAT_KEY
+See: \fB\-\-key\fR
+.TP
+.B ASCII_CHAT_KEY_PASSWORD
+Passphrase for encrypted SSH or GPG private keys. Prefer to use ssh-agent or gpg-agent.
+.TP
+.B ASCII_CHAT_LOG_FILE
+See: \fB\-\-log-file\fR
+.TP
+.B ASCII_CHAT_LOG_FORMAT_CONSOLE
+See: \fB\-\-log-format-console\fR
+.TP
+.B ASCII_CHAT_LOG_LEVEL
+See: \fB\-\-log-level\fR
+.TP
+.B ASCII_CHAT_LOG_TEMPLATE
+See: \fB\-\-log-template\fR
+.TP
+.B ASCII_CHAT_LOOP
+See: \fB\-\-loop\fR
+.TP
+.B ASCII_CHAT_MATRIX
+See: \fB\-\-matrix\fR
+.TP
+.B ASCII_CHAT_MAX_CLIENTS
+See: \fB\-\-max-clients\fR
+.TP
+.B ASCII_CHAT_MICROPHONE_CHANNEL
+See: \fB\-\-microphone-channel\fR
+.TP
+.B ASCII_CHAT_MICROPHONE_CHANNELS
+See: \fB\-\-microphone-channels\fR
+.TP
+.B ASCII_CHAT_MICROPHONE_INDEX
+See: \fB\-\-microphone-index\fR
+.TP
+.B ASCII_CHAT_MICROPHONE_VOLUME
+See: \fB\-\-microphone-volume\fR
+.TP
+.B ASCII_CHAT_NO_AUDIO_MIXER
+See: \fB\-\-no-audio-mixer\fR
+.TP
+.B ASCII_CHAT_NO_AUDIO_PLAYBACK
+See: \fB\-\-no-audio-playback\fR
+.TP
+.B ASCII_CHAT_NO_AUTH
+See: \fB\-\-no-auth\fR
+.TP
+.B ASCII_CHAT_NO_CHECK_UPDATE
+See: \fB\-\-no-check-update\fR
+.TP
+.B ASCII_CHAT_NO_COMPRESS
+See: \fB\-\-no-compress\fR
+.TP
+.B ASCII_CHAT_NO_ENCODE_AUDIO
+See: \fB\-\-no-encode-audio\fR
+.TP
+.B ASCII_CHAT_NO_ENCRYPT
+See: \fB\-\-no-encrypt\fR
+.TP
+.B ASCII_CHAT_NO_KEEPAWAKE
+See: \fB\-\-no-keepawake\fR
+.TP
+.B ASCII_CHAT_NO_WEBRTC
+See: \fB\-\-no-webrtc\fR
+.TP
+.B ASCII_CHAT_OTEL_CA_FILE
+See: \fB\-\-otel-ca-file\fR
+.TP
+.B ASCII_CHAT_OTEL_ENABLED_TELEMETRY
+See: \fB\-\-otel-enabled-telemetry\fR
+.TP
+.B ASCII_CHAT_OTEL_ENDPOINT
+See: \fB\-\-otel-endpoint\fR
+.TP
+.B ASCII_CHAT_OTEL_LOG_LEVEL
+See: \fB\-\-otel-log-level\fR
+.TP
+.B ASCII_CHAT_OTEL_METRICS_INTERVAL
+See: \fB\-\-otel-metrics-interval\fR
+.TP
+.B ASCII_CHAT_OTEL_QUEUE_CAPACITY
+See: \fB\-\-otel-queue-capacity\fR
+.TP
+.B ASCII_CHAT_OTEL_REALTIME_MAX_PER_SECOND
+See: \fB\-\-otel-realtime-max-per-second\fR
+.TP
+.B ASCII_CHAT_OTEL_REALTIME_SAMPLE_RATE
+See: \fB\-\-otel-realtime-sample-rate\fR
+.TP
+.B ASCII_CHAT_OTEL_TIMEOUT
+See: \fB\-\-otel-timeout\fR
+.TP
+.B ASCII_CHAT_PALETTE
+See: \fB\-\-palette\fR
+.TP
+.B ASCII_CHAT_PALETTE_CHARS
+See: \fB\-\-palette-chars\fR
+.TP
+.B ASCII_CHAT_PASSWORD
+See: \fB\-\-password\fR
+.TP
+.B ASCII_CHAT_PAUSE
+See: \fB\-\-pause\fR
+.TP
+.B ASCII_CHAT_PORT
+See: \fB\-\-port\fR
+.TP
+.B ASCII_CHAT_PORT_FORWARDING
+See: \fB\-\-port-forwarding\fR
+.TP
+.B ASCII_CHAT_PREFER_WEBRTC
+See: \fB\-\-prefer-webrtc\fR
+.TP
+.B ASCII_CHAT_QUESTION_PROMPT_RESPONSE
+Stack-based automated responses for interactive prompts. Format: semicolon-separated values like 'y;n;password'. Supports escaping: \\; for literal semicolon, \\\\ for backslash. Useful for scripting. Examples: 'pass\\;word;y' sends "pass;word" then "y". Invalid formats (';', ';;', ';y') are rejected and fall back to interactive prompting with warning logs.
+.TP
+.B ASCII_CHAT_QUIC_AUDIO_DATAGRAMS
+See: \fB\-\-quic-audio-datagrams\fR
+.TP
+.B ASCII_CHAT_QUIC_BIND_ADDRESS
+See: \fB\-\-quic-bind-address\fR
+.TP
+.B ASCII_CHAT_QUIC_FALLBACK_PORT
+See: \fB\-\-quic-fallback-port\fR
+.TP
+.B ASCII_CHAT_QUIC_PORT
+See: \fB\-\-quic-port\fR
+.TP
+.B ASCII_CHAT_QUIC_VISUAL_DATAGRAMS
+See: \fB\-\-quic-visual-datagrams\fR
+.TP
+.B ASCII_CHAT_QUIET
+See: \fB\-\-quiet\fR
+.TP
+.B ASCII_CHAT_RECONNECT_ATTEMPTS
+See: \fB\-\-reconnect-attempts\fR
+.TP
+.B ASCII_CHAT_REDUCE_NOISE
+See: \fB\-\-reduce-noise\fR
+.TP
+.B ASCII_CHAT_RENDERER
+See: \fB\-\-renderer\fR
+.TP
+.B ASCII_CHAT_RENDER_FILE
+See: \fB\-\-render-file\fR
+.TP
+.B ASCII_CHAT_RENDER_FONT
+See: \fB\-\-render-font\fR
+.TP
+.B ASCII_CHAT_RENDER_FONT_SIZE
+See: \fB\-\-render-font-size\fR
+.TP
+.B ASCII_CHAT_RENDER_KITTY
+See: \fB\-\-render-kitty\fR
+.TP
+.B ASCII_CHAT_RENDER_MODE
+See: \fB\-\-render-mode\fR
+.TP
+.B ASCII_CHAT_RENDER_THEME
+See: \fB\-\-render-theme\fR
+.TP
+.B ASCII_CHAT_REQUIRE_CLIENT_IDENTITY
+See: \fB\-\-require-client-identity\fR
+.TP
+.B ASCII_CHAT_REQUIRE_SERVER_IDENTITY
+See: \fB\-\-require-server-identity\fR
+.TP
+.B ASCII_CHAT_SCAN
+See: \fB\-\-scan\fR
+.TP
+.B ASCII_CHAT_SEEK
+See: \fB\-\-seek\fR
+.TP
+.B ASCII_CHAT_SERVER
+See: \fB\-\-server\fR
+.TP
+.B ASCII_CHAT_SERVER_KEY
+See: \fB\-\-server-key\fR
+.TP
+.B ASCII_CHAT_SNAPSHOT
+See: \fB\-\-snapshot\fR
+.TP
+.B ASCII_CHAT_SNAPSHOT_DELAY
+See: \fB\-\-snapshot-delay\fR
+.TP
+.B ASCII_CHAT_SPEAKERS_INDEX
+See: \fB\-\-speakers-index\fR
+.TP
+.B ASCII_CHAT_SPEAKERS_VOLUME
+See: \fB\-\-speakers-volume\fR
+.TP
+.B ASCII_CHAT_SPECTRAL_AUDIO
+See: \fB\-\-spectral-audio\fR
+.TP
+.B ASCII_CHAT_SPLASH_SCREEN
+See: \fB\-\-splash-screen\fR
+.TP
+.B ASCII_CHAT_STABILIZE
+See: \fB\-\-stabilize\fR
+.TP
+.B ASCII_CHAT_STATS_INTERVAL
+See: \fB\-\-stats-interval\fR
+.TP
+.B ASCII_CHAT_STATUS_SCREEN
+See: \fB\-\-status-screen\fR
+.TP
+.B ASCII_CHAT_STRETCH
+See: \fB\-\-stretch\fR
+.TP
+.B ASCII_CHAT_STRIP_ANSI
+See: \fB\-\-strip-ansi\fR
+.TP
+.B ASCII_CHAT_STUN_SERVERS
+See: \fB\-\-stun-servers\fR
+.TP
+.B ASCII_CHAT_TEST_AUDIO
+See: \fB\-\-test-audio\fR
+.TP
+.B ASCII_CHAT_TLS_CA_CERT
+See: \fB\-\-tls-ca-cert\fR
+.TP
+.B ASCII_CHAT_TLS_CERT
+See: \fB\-\-tls-cert\fR
+.TP
+.B ASCII_CHAT_TLS_KEY
+See: \fB\-\-tls-key\fR
+.TP
+.B ASCII_CHAT_TLS_KEY_PASSWORD
+See: \fB\-\-tls-key-password\fR
+.TP
+.B ASCII_CHAT_TRANSPORT
+See: \fB\-\-transport\fR
+.TP
+.B ASCII_CHAT_TURN_CREDENTIAL
+See: \fB\-\-turn-credential\fR
+.TP
+.B ASCII_CHAT_TURN_SECRET
+See: \fB\-\-turn-secret\fR
+.TP
+.B ASCII_CHAT_TURN_SERVERS
+See: \fB\-\-turn-servers\fR
+.TP
+.B ASCII_CHAT_TURN_USERNAME
+See: \fB\-\-turn-username\fR
+.TP
+.B ASCII_CHAT_URL
+See: \fB\-\-url\fR
+.TP
+.B ASCII_CHAT_UTF8
+See: \fB\-\-utf8\fR
+.TP
+.B ASCII_CHAT_VERBOSE
+See: \fB\-\-verbose\fR
+.TP
+.B ASCII_CHAT_VIDEO_CODEC
+See: \fB\-\-video-codec\fR
+.TP
+.B ASCII_CHAT_VOLUME
+See: \fB\-\-volume\fR
+.TP
+.B ASCII_CHAT_WAVEFORM
+See: \fB\-\-waveform\fR
+.TP
+.B ASCII_CHAT_WEBCAM_INDEX
+See: \fB\-\-webcam-index\fR
+.TP
+.B ASCII_CHAT_WEBRTC_BIND_ADDRESS
+See: \fB\-\-webrtc-bind-address\fR
+.TP
+.B ASCII_CHAT_WEBRTC_DISABLE_TURN
+See: \fB\-\-webrtc-disable-turn\fR
+.TP
+.B ASCII_CHAT_WEBRTC_ICE_TIMEOUT
+See: \fB\-\-webrtc-ice-timeout\fR
+.TP
+.B ASCII_CHAT_WEBRTC_RELAY_ONLY
+See: \fB\-\-webrtc-relay-only\fR
+.TP
+.B ASCII_CHAT_WEBRTC_SKIP_HOST
+See: \fB\-\-webrtc-skip-host\fR
+.TP
+.B ASCII_CHAT_WEBRTC_SKIP_STUN
+See: \fB\-\-webrtc-skip-stun\fR
+.TP
+.B ASCII_CHAT_WEBSOCKET_PORT
+See: \fB\-\-websocket-port\fR
+.TP
+.B ASCII_CHAT_WEBTRANSPORT_BIND_ADDRESS
+See: \fB\-\-webtransport-bind-address\fR
+.TP
+.B ASCII_CHAT_WEBTRANSPORT_ORIGIN
+See: \fB\-\-webtransport-origin\fR
+.TP
+.B ASCII_CHAT_WEBTRANSPORT_PATH
+See: \fB\-\-webtransport-path\fR
+.TP
+.B ASCII_CHAT_WEBTRANSPORT_PUBLIC_URL
+See: \fB\-\-webtransport-public-url\fR
+.TP
+.B ASCII_CHAT_WIDTH
+See: \fB\-\-width\fR
+.TP
+.B ASCII_CHAT_YT_DLP_OPTIONS
+See: \fB\-\-yt-dlp-options\fR
+.TP
+.B ASCII_CHAT_ZALGO
+See: \fB\-\-zalgo\fR
+.TP
+.B COLORTERM
+Terminal color capability indicator. Set by your terminal emulator to indicate
+.TP
+.B GNUPGHOME
+GPG home directory for gpg-agent and key management. Defaults to ~/.gnupg if not set. Used when authenticating with GPG keys.
+.TP
+.B HOME
+User home directory on Unix/macOS and Windows. Used to locate config files (.ascii-chat/ on Unix, third fallback on Windows), SSH keys (.ssh/), and GPG keys. Required for path expansion.
+.TP
+.B LLVM_SYMBOLIZER_PATH
+Path to llvm-symbolizer executable (debug builds only). When set, enables line-by-line stack traces in crash reports and panic messages. Improves debugging information quality.
+.TP
+.B LOG_LEVEL
+Override log level via environment variable. Values: dev, debug, info, warn,
+.TP
+.B PORT
+Alternative name for \fBASCII_CHAT_PORT\fR. Sets the server or client port. Takes lower priority than \fBASCII_CHAT_PORT\fR. See \fB\-\-port\fR.
+.TP
+.B PROGRAMDATA
+Windows program data directory for shared application data. Used as fallback directory for global configuration on Windows.
+.TP
+.B SSH_AUTH_SOCK
+Path to the SSH agent socket. Set automatically by ssh-agent. Use this for
+.TP
+.B TERM
+Terminal type identifier. Used for terminal capability detection and color mode
+.TP
+.B USER
+Current user identifier on Unix/macOS. Used for TOFU host verification to associate server keys with specific users.
+.TP
+.B USERNAME
+Current user identifier on Windows. Used for TOFU host verification and user identification.
+.TP
+.B USERPROFILE
+Windows user home directory (%USERPROFILE% or %HOMEDRIVE%%HOMEPATH%). Used for expanding ~ in paths. When APPDATA is not set, %USERPROFILE%\eAppData\eRoaming\eascii-chat\e is used for config files (first fallback in the chain).
+.TP
+.B WEBCAM_DISABLED
+See: \fB\-\-test-pattern\fR
+.TP
+.B WS_PORT
+Alternative name for \fBASCII_CHAT_WEBSOCKET_PORT\fR. Sets the WebSocket server port. Takes lower priority than \fBASCII_CHAT_WEBSOCKET_PORT\fR. See \fB\-\-websocket\-port\fR.
+.TP
+.B XDG_CONFIG_DIRS
+Colon-separated list of additional system configuration directories (default: /etc/xdg). ascii-chat searches these directories (in order) for config files at $XDG_CONFIG_DIRS/ascii-chat/ after checking XDG_CONFIG_HOME. Multiple directories are searched in priority order: first match wins for override semantics, all matched files are cascaded for config.toml, or all matched files are searched for known_hosts. Example: \fC/etc/xdg:/opt/xdg\fR
+.TP
+.B XDG_CONFIG_HOME
+XDG Base Directory specification config directory on Linux (default: ~/.config). When set, ascii-chat searches for config files in $XDG_CONFIG_HOME/ascii-chat/ instead of ~/.config/ascii-chat/. Follows the freedesktop.org XDG specification for application configuration.
+.TP
+.B XDG_DATA_HOME
+XDG Base Directory specification data directory on Linux (default: ~/.local/share). Can be used for application data storage following XDG conventions.
+.TP
+.B _NT_SYMBOL_PATH
+Windows NT symbol path for debugging symbols (debug builds only). Helps locate PDB files for better crash reports. Example: \fCsrv*C:\\\\symbols*https://msdl.microsoft.com/download/symbols\fR
+.PP
+
+.SH NOTES
+.IP \(bu 2
+\fBFrame Rate\fR: The default \fB\-\-fps 0\fR selects the negotiated webcam
+capture rate or the media source frame rate when available. If the rate cannot
+be determined, capture falls back to 60 FPS. Set \fB\-\-fps\fR to a value
+from 1 to 144 to request a specific frame rate.
+.IP \(bu 2
+\fBEd25519 Keys Only\fR: Only Ed25519 SSH keys are supported. RSA and ECDSA keys
+are NOT supported due to libsodium limitations. Generate Ed25519 keys with:
+\fCssh-keygen -t ed25519\fR
+.IP \(bu 2
+\fBTerminal Detection\fR: Color capabilities are auto-detected from $COLORTERM,
+$TERM, and terminal queries. Use \fB\-\-show\-capabilities\fR to see what was detected.
+If detection fails, terminal size falls back to 110x70 characters.
+.IP \(bu 2
+\fBWebcam Warmup\fR: Many webcams need 1-3 seconds to adjust exposure and focus.
+The \fB\-\-snapshot\-delay\fR option allows time for this.
+.IP \(bu 2
+\fBSSH/GPG Agent\fR: For password-free authentication with encrypted SSH or GPG
+keys, use ssh-agent or gpg-agent. Make sure $SSH_AUTH_SOCK is set to the agent socket
+path. Keys stay in the agent and never touch disk in plaintext. Tip: put
+\fBeval $(ssh-agent) > /dev/null\fR in your shell profile and use \fCssh-add
+-s\fR to add keys to the agent. Check \fBgpg-agent \-\-help\fR for help.
+.IP \(bu 2
+\fBGitHub/GitLab Keys\fR: Use \fBgithub:username\fR or \fBgitlab:username\fR
+to fetch public keys directly. All Ed25519 keys from the user's profile are
+used, so users with multiple SSH keys (e.g., for different machines) can
+authenticate with any of them. RSA and ECDSA keys are ignored.
+.IP \(bu 2
+\fBRemote Sessions\fR: When using ascii-chat over SSH or in tmux/screen,
+truecolor may not work if $COLORTERM isn't forwarded. Try
+\fB\-\-color\-mode truecolor\fR to force it, or add \fCset -g default-terminal "xterm-256color"\fR
+to your tmux.conf.
+.IP \(bu 2
+\fBUTF-8 Palettes\fR: The "blocks", "digital", and "cool" palettes require UTF-8
+terminal support. Use \fB\-\-utf8\fR to force UTF-8 mode if auto-detection fails.
+.IP \(bu 2
+\fBHalf-Block Mode\fR: The \fB\-\-render\-mode half\-block\fR option doubles vertical
+resolution but requires UTF-8 support. Always use \fB\-\-utf8\fR with half-block mode.
+.IP \(bu 2
+\fBPerformance\fR: For best performance, use truecolor mode with a modern
+terminal emulator (kitty, alacritty, iTerm2, Windows Terminal).
+256-color mode requires color distance calculations which are slower.
+.IP \(bu 2
+\fBAspect Ratio\fR: By default, the video preserves aspect ratio with letterboxing.
+Use \fB\-\-stretch\fR to fill the entire terminal (may distort the image).
+.IP \(bu 2
+\fBPiping Output\fR: When piping or redirecting stdout in snapshot mode
+(\fBmirror \-\-snapshot > file\fR), ascii-chat automatically detects
+that stdout is not a terminal and outputs the ASCII art to stdout and all logs to stderr, even INFO. If you want only a single frame use \fB\-\-snapshot\-delay 0\fR. Use
+\fB\-\-color\-mode mono\fR for completely plain ASCII with no escape codes at all.
+.IP \(bu 2
+\fBEncrypted Keys\fR: Encrypted private keys (SSH/GPG) work well with either ssh-agent/gpg-agent or
+the $ASCII_CHAT_KEY_PASSWORD environment variable. The passphrase prompt
+only works in interactive terminals.
+.PP
+
+.SH BUGS
+Report bugs at: https://github.com/zfogg/ascii-chat/issues
+.
+.SH AUTHOR
+
+
+.SH SEE ALSO
+.BR ascii-chat (5),
+.BR ssh (1),
+.BR ssh-keygen (1),
+.BR ssh-agent (1),
+.BR ssh-keyscan (1),
+.BR gpg-agent (1),
+.BR stty (1),
+.BR ffmpeg-formats (1),
+.BR ffmpeg-codecs (1),
+.BR yt-dlp (1),
+.BR v4l2-ctl (1)
+.PP
+.B ascii-chat
+API documentation (section 3):
+.BR ascii-chat-build (3),
+.BR ascii-chat-config (3),
+.BR ascii-chat-crypto (3),
+.BR ascii-chat-client (3),
+.BR ascii-chat-server (3),
+.BR ascii-chat-errno (3),
+.BR ascii-chat-options (3),
+.BR ascii-chat-network (3),
+.BR ascii-chat-platform (3)
+.PP
+Project homepage: https://ascii-chat.com
+.PP
+Web Client: https://web.ascii-chat.com
+.PP
+Discovery service: https://discover.ascii-chat.com
+.PP
+GitHub repository: https://github.com/zfogg/ascii-chat
+.PP
+Releases: https://github.com/zfogg/ascii-chat/releases
+.PP
+API documentation: https://zfogg.github.io/ascii-chat/
+
+.SH LICENSE
+.B ascii-chat
+is licensed under the MIT License.
+.PP
+Copyright (c) 2013-2026 Zachary Fogg
+.PP
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+.PP
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+.PP
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

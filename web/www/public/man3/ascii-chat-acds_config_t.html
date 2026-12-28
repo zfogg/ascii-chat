@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_config_t(3)</title>
   </head>
@@ -76,34 +48,29 @@
             <br />
             TCP listen port (default 27225). char <b>address</b> [256]
             <br />
-            IPv4 bind address (empty = all interfaces). char
-            <b>address6</b> [256]
+            char <b>address6</b> [256]
             <br />
-            IPv6 bind address (empty = all interfaces). char
-            <b>database_path</b> [512]
+            const char * <b>database_password</b>
             <br />
-            SQLite database path. char <b>key_path</b> [512]
+            Borrowed only during initialization. size_t <b
+            >database_password_size</b>
             <br />
-            Ed25519 identity key file path. char <b>log_file</b> [512]
+            char <b>database_path</b> [512]
             <br />
-            Log file path (empty = stderr). <b>log_level_t</b> <b>log_level</b>
+            char <b>key_path</b> [512]
             <br />
-            Logging verbosity level. <b>bool</b> <b>require_server_identity</b>
+            char <b>log_file</b> [512]
             <br />
-            Require servers to provide signed identity when creating sessions.
-            <b>bool</b>
-            <b>require_client_identity</b>
+            <b>log_level_t</b> <b>log_level</b>
             <br />
-            Require clients to provide signed identity when joining sessions.
-            <b>bool</b>
-            <b>require_server_verify</b>
+            Logging verbosity level. bool <b>require_server_identity</b>
             <br />
-            ACDS policy: require servers to verify client identity during
-            handshake.
-            <b>bool</b> <b>require_client_verify</b>
+            bool <b>require_client_identity</b>
             <br />
-            ACDS policy: require clients to verify server identity during
-            handshake.
+            bool <b>require_server_verify</b>
+            <br />
+            bool <b>require_client_verify</b>
+            <br />
             <b>uint8_t</b> <b>stun_count</b>
             <br />
             Number of configured STUN servers (0-4). <b>stun_server_t</b>
@@ -116,7 +83,6 @@
             <br />
             TURN server configurations. char <b>turn_secret</b> [256]
             <br />
-            (HMAC-SHA1)
             <br />
           </p>
         </section>
@@ -126,13 +92,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Discovery server configuration.</p>
         <p class="Pp">
           Stores all runtime configuration for the discovery server, parsed from
           command-line arguments.
         </p>
         <p class="Pp">
-          Definition at line <b>79</b> of file <b>discovery-service/main.h</b>.
+          Definition at line <b>89</b> of file
+          <b>discovery-service/main.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -145,9 +111,9 @@
             <a class="permalink" href="#char_acds_config_t::address_256_"
             >char acds_config_t::address[256]</a>
           </h2>
-          <p class="Pp">IPv4 bind address (empty = all interfaces).</p>
+          <p class="Pp">IPv4 bind address (empty = all interfaces)</p>
           <p class="Pp">
-            Definition at line <b>81</b> of file
+            Definition at line <b>92</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
@@ -156,20 +122,46 @@
             <a class="permalink" href="#char_acds_config_t::address6_256_"
             >char acds_config_t::address6[256]</a>
           </h2>
-          <p class="Pp">IPv6 bind address (empty = all interfaces).</p>
+          <p class="Pp">IPv6 bind address (empty = all interfaces)</p>
           <p class="Pp">
-            Definition at line <b>82</b> of file
+            Definition at line <b>95</b> of file
             <b>discovery-service/main.h</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_acds_config_t::database_password">
+            <a
+              class="permalink"
+              href="#const_char*_acds_config_t::database_password"
+            >const char* acds_config_t::database_password</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>99</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_acds_config_t::database_password_size">
+            <a
+              class="permalink"
+              href="#size_t_acds_config_t::database_password_size"
+            >size_t acds_config_t::database_password_size</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>100</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_acds_config_t::database_path_512_">
             <a class="permalink" href="#char_acds_config_t::database_path_512_"
             >char acds_config_t::database_path[512]</a>
           </h2>
-          <p class="Pp">SQLite database path.</p>
+          <p class="Pp">SQLite database path</p>
           <p class="Pp">
-            Definition at line <b>83</b> of file
+            Definition at line <b>101</b> of file
             <b>discovery-service/main.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
@@ -179,9 +171,9 @@
             <a class="permalink" href="#char_acds_config_t::key_path_512_"
             >char acds_config_t::key_path[512]</a>
           </h2>
-          <p class="Pp">Ed25519 identity key file path.</p>
+          <p class="Pp">Ed25519 identity key file path</p>
           <p class="Pp">
-            Definition at line <b>84</b> of file
+            Definition at line <b>105</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
@@ -190,17 +182,16 @@
             <a class="permalink" href="#char_acds_config_t::log_file_512_"
             >char acds_config_t::log_file[512]</a>
           </h2>
-          <p class="Pp">Log file path (empty = stderr).</p>
+          <p class="Pp">Log file path (empty = stderr)</p>
           <p class="Pp">
-            Definition at line <b>85</b> of file
+            Definition at line <b>108</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>log_level_t</b> acds_config_t::log_level</h2>
-          <p class="Pp">Logging verbosity level.</p>
           <p class="Pp">
-            Definition at line <b>86</b> of file
+            Definition at line <b>111</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
@@ -209,61 +200,79 @@
             <a class="permalink" href="#int_acds_config_t::port"
             >int acds_config_t::port</a>
           </h2>
-          <p class="Pp">TCP listen port (default 27225).</p>
-          <p class="Pp">
-            Definition at line <b>80</b> of file
-            <b>discovery-service/main.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acds_config_t::require_client_identity</h2>
-          <p class="Pp">
-            Require clients to provide signed identity when joining sessions.
-          </p>
-          <p class="Pp">
-            Definition at line <b>88</b> of file
-            <b>discovery-service/main.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acds_config_t::require_client_verify</h2>
-          <p class="Pp">
-            ACDS policy: require clients to verify server identity during
-            handshake.
-          </p>
           <p class="Pp">
             Definition at line <b>90</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_config_t::require_client_identity">
+            <a
+              class="permalink"
+              href="#bool_acds_config_t::require_client_identity"
+            >bool acds_config_t::require_client_identity</a>
+          </h2>
+          <p class="Pp">
+            Require clients to provide signed identity when joining sessions
+          </p>
+          <p class="Pp">
+            Definition at line <b>114</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_config_t::require_client_verify">
+            <a
+              class="permalink"
+              href="#bool_acds_config_t::require_client_verify"
+            >bool acds_config_t::require_client_verify</a>
+          </h2>
+          <p class="Pp">
+            ACDS policy: require clients to verify server identity during
+            handshake
+          </p>
+          <p class="Pp">
+            Definition at line <b>118</b> of file
             <b>discovery-service/main.h</b>.
           </p>
           <p class="Pp">Referenced by <b>database_session_lookup()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acds_config_t::require_server_identity</h2>
+          <h2 class="Ss" id="bool_acds_config_t::require_server_identity">
+            <a
+              class="permalink"
+              href="#bool_acds_config_t::require_server_identity"
+            >bool acds_config_t::require_server_identity</a>
+          </h2>
           <p class="Pp">
-            Require servers to provide signed identity when creating sessions.
+            Require servers to provide signed identity when creating sessions
           </p>
           <p class="Pp">
-            Definition at line <b>87</b> of file
+            Definition at line <b>112</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acds_config_t::require_server_verify</h2>
+          <h2 class="Ss" id="bool_acds_config_t::require_server_verify">
+            <a
+              class="permalink"
+              href="#bool_acds_config_t::require_server_verify"
+            >bool acds_config_t::require_server_verify</a>
+          </h2>
           <p class="Pp">
             ACDS policy: require servers to verify client identity during
-            handshake.
+            handshake
           </p>
           <p class="Pp">
-            Definition at line <b>89</b> of file
+            Definition at line <b>116</b> of file
             <b>discovery-service/main.h</b>.
           </p>
           <p class="Pp">Referenced by <b>database_session_lookup()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> acds_config_t::stun_count</h2>
-          <p class="Pp">Number of configured STUN servers (0-4).</p>
           <p class="Pp">
-            Definition at line <b>93</b> of file
+            Definition at line <b>122</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
@@ -272,17 +281,15 @@
             <b>stun_server_t</b>
             acds_config_t::stun_servers[<b>MAX_CONFIGURED_STUN_SERVERS</b>]
           </h2>
-          <p class="Pp">STUN server configurations.</p>
           <p class="Pp">
-            Definition at line <b>94</b> of file
+            Definition at line <b>124</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> acds_config_t::turn_count</h2>
-          <p class="Pp">Number of configured TURN servers (0-4).</p>
           <p class="Pp">
-            Definition at line <b>95</b> of file
+            Definition at line <b>125</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
@@ -292,10 +299,10 @@
             >char acds_config_t::turn_secret[256]</a>
           </h2>
           <p class="Pp">
-            (HMAC-SHA1) Shared secret for TURN credential generation
+            Shared secret for TURN credential generation (HMAC-SHA1)
           </p>
           <p class="Pp">
-            Definition at line <b>97</b> of file
+            Definition at line <b>128</b> of file
             <b>discovery-service/main.h</b>.
           </p>
         </section>
@@ -304,9 +311,8 @@
             <b>turn_server_t</b>
             acds_config_t::turn_servers[<b>MAX_CONFIGURED_TURN_SERVERS</b>]
           </h2>
-          <p class="Pp">TURN server configurations.</p>
           <p class="Pp">
-            Definition at line <b>96</b> of file
+            Definition at line <b>127</b> of file
             <b>discovery-service/main.h</b>.
           </p>
           <p class="Pp"></p>
@@ -321,7 +327,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

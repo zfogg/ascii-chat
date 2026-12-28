@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>stun(3)</title>
   </head>
@@ -58,18 +30,36 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">stun - Stun</p>
+        <p class="Pp">stun - STUN</p>
+        <p class="Pp">
+          <br />
+          - Public endpoint discovery and STUN probing.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>stun_server_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Macros">
             <a class="permalink" href="#Macros">Macros</a>
           </h2>
           <br />
           <p class="Pp">
+            #define <b>ASCIICHAT_STUN_PACKED</b> __attribute__((packed))
+            <br />
             #define <b>STUN_URL_BUFFER_SIZE</b> 64
             <br />
             STUN server configuration.
@@ -82,39 +72,11 @@
           </h2>
           <br />
           <p class="Pp">
-            struct <b>__attribute__</b> ((packed))
-            <br />
             int <b>stun_servers_parse</b> (const char *csv_servers, const char
             *default_csv, <b>stun_server_t</b> *out_servers, int max_count)
             <br />
-            Parse comma-separated STUN server URLs into stun_server_t array.
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Variables">
-            <a class="permalink" href="#Variables">Variables</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            <b>stun_server_t</b>
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="STUN_Protocol_Constants">
-            <a class="permalink" href="#STUN_Protocol_Constants"
-            >STUN Protocol Constants</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            #define <b>STUN_DEFAULT_PORT</b> 3478
-            <br />
-            Standard STUN port (RFC 5389). #define
-            <b>STUN_TLS_DEFAULT_PORT</b> 5349
-            <br />
-            STUN over TLS port (RFC 5389).
+            Parse comma-separated STUN server URLs into <b>stun_server_t</b>
+            array.
             <br />
           </p>
         </section>
@@ -125,20 +87,25 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
+          STUN (Session Traversal Utilities for NAT) Protocol Support .
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
           This module defines STUN server configuration structures for WebRTC
           connectivity. STUN servers help clients discover their public IP
           addresses and port mappings when behind NAT.
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>RFC 5389</b>: Session Traversal Utilities for NAT (STUN)
-          <b>RFC 8489</b>: Session Traversal Utilities for NAT (STUN) - updated
+          <b>RFC 5389</b>: Session Traversal Utilities for NAT (STUN) <b>RFC
+            8489</b>: Session Traversal Utilities for NAT (STUN) - updated
         </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="STUN_SERVER_ROLE:">
-          <a class="permalink" href="#STUN_SERVER_ROLE:">STUN SERVER ROLE: </a>
+          <a class="permalink" href="#STUN_SERVER_ROLE:">STUN SERVER ROLE:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -152,7 +119,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="USAGE_IN_ACDS:">
-          <a class="permalink" href="#USAGE_IN_ACDS:">USAGE IN ACDS: </a>
+          <a class="permalink" href="#USAGE_IN_ACDS:">USAGE IN ACDS:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -180,28 +148,20 @@
           >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="_define_STUN_DEFAULT_PORT___3478">
-            <a class="permalink" href="#_define_STUN_DEFAULT_PORT___3478"
-            >#define STUN_DEFAULT_PORT 3478</a>
+          <h2
+            class="Ss"
+            id="_define_ASCIICHAT_STUN_PACKED_____attribute__((packed))"
+          >
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_STUN_PACKED_____attribute__((packed))"
+            >#define ASCIICHAT_STUN_PACKED __attribute__((packed))</a>
           </h2>
           <p class="Pp">
             #include &lt;<b
             >include/ascii-chat/network/webrtc/stun.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Standard STUN port (RFC 5389).</p>
-          <p class="Pp">Definition at line <b>87</b> of file <b>stun.h</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_STUN_TLS_DEFAULT_PORT___5349">
-            <a class="permalink" href="#_define_STUN_TLS_DEFAULT_PORT___5349"
-            >#define STUN_TLS_DEFAULT_PORT 5349</a>
-          </h2>
-          <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/stun.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">STUN over TLS port (RFC 5389).</p>
-          <p class="Pp">Definition at line <b>90</b> of file <b>stun.h</b>.</p>
+          <p class="Pp">Definition at line <b>51</b> of file <b>stun.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_STUN_URL_BUFFER_SIZE___64">
@@ -209,12 +169,9 @@
             >#define STUN_URL_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/stun.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            STUN server configuration. Used in ACDS SESSION_CREATED response to
-            provide WebRTC connectivity information.
+            #include &lt;<b>include/ascii-chat/network/webrtc/stun.h</b>&gt;<b
+            >Used in ACDS SESSION_CREATED response to provide WebRTC
+              connectivity information.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Protocol Format</b>:</p>
@@ -225,17 +182,16 @@
           <p class="Pp"><b>URL Format Examples</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>Stun</b>:discovery.ascii.chat:3478<b> (standard port)</b>
+              <b>STUN</b>:discovery.ascii.chat:3478<b> (standard port)</b>
             </li>
             <li>
-              <b>Stun</b>:stun.l.google.com:19302<b> (Google public STUN)</b>
+              <b>STUN</b>:stun.l.google.com:19302<b> (Google public STUN)</b>
             </li>
-            <li><b>Stun</b>:stun.example.com:5349<b> (custom port)</b></li>
+            <li><b>STUN</b>:stun.example.com:5349<b> (custom port)</b></li>
           </ul>
           <p class="Pp"><b>Wire Format</b> (65 bytes total):</p>
           <p class="Pp"></p>
-          <pre>
-+----------+----------------------------------------+
+          <pre>+----------+----------------------------------------+
 | host_len |              host[64]                  |
 +----------+----------------------------------------+
 | 1 byte   |              64 bytes                  |
@@ -245,7 +201,7 @@
             <br />
             STUN wire URL capacity in bytes, including NUL (63 URL bytes).
           </p>
-          <p class="Pp">Definition at line <b>73</b> of file <b>stun.h</b>.</p>
+          <p class="Pp">Definition at line <b>81</b> of file <b>stun.h</b>.</p>
           <p class="Pp">Referenced by <b>stun_servers_parse()</b>.</p>
         </section>
       </section>
@@ -255,29 +211,6 @@
           >Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="struct___attribute___((packed)_)">
-            <a class="permalink" href="#struct___attribute___((packed)_)"
-            >struct __attribute__ ((packed) )</a>
-          </h2>
-          <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/stun.h</b>&gt;<b
-            >&lt; Length of host string (actual URL length)</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            &lt; STUN server URL (e.g.,
-            &quot;stun:discovery.ascii.chat:3478&quot;)
-          </p>
-          <p class="Pp">Definition at line <b>1</b> of file <b>stun.h</b>.</p>
-          <pre>
-75                                        {
-76   uint8_t host_len;
-77   char host[STUN_URL_BUFFER_SIZE];
-78 } stun_server_t;</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
           <h2
             class="Ss"
             id="int_stun_servers_parse_(const_char_*_csv_servers,_const_char_*_default_csv,_"
@@ -286,19 +219,16 @@
               class="permalink"
               href="#int_stun_servers_parse_(const_char_*_csv_servers,_const_char_*_default_csv,_"
             >int stun_servers_parse (const char * csv_servers, const char *
-              default_csv, <b>stun_server_t</b> * out_servers, int
-              max_count)</a>
+              default_csv,
+              <b>stun_server_t</b> * out_servers, int max_count)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/stun.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Parse comma-separated STUN server URLs into stun_server_t array.
-            Parses a comma-separated string of STUN server URLs (e.g.,
-            &quot;stun:server1:3478,stun:server2:3478&quot;) into an array of
-            stun_server_t structs. If the input string is empty or NULL, uses
-            the default endpoints from the options system.
+            #include &lt;<b>include/ascii-chat/network/webrtc/stun.h</b>&gt;<b
+            >Parses a comma-separated string of STUN server URLs (e.g.,
+              &quot;stun:server1:3478,stun:server2:3478&quot;) into an array of
+            </b><b>stun_server_t</b><b>
+              structs. If the input string is empty or NULL, uses the default
+              endpoints from the options system.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Example Input Formats</b>:</p>
@@ -319,8 +249,8 @@
             <br />
             <i>default_csv</i> Default servers to use if csv_servers is empty
             <br />
-            <i>out_servers</i> Output array of stun_server_t structs (must be
-            pre-allocated)
+            <i>out_servers</i> Output array of <b>stun_server_t</b> structs
+            (must be pre-allocated)
             <br />
             <i>max_count</i> Maximum number of servers to parse
           </div>
@@ -340,8 +270,8 @@
           </div>
           <p class="Pp">
             Parses a comma-separated string of STUN server URLs into
-            stun_server_t structs. If the input string is empty or NULL, uses
-            the provided default string.
+            <b>stun_server_t</b> structs. If the input string is empty or NULL,
+            uses the provided default string.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -350,8 +280,8 @@
             <br />
             <i>default_csv</i> Default servers to use if csv_servers is empty
             <br />
-            <i>out_servers</i> Output array of stun_server_t structs (must be
-            pre-allocated)
+            <i>out_servers</i> Output array of <b>stun_server_t</b> structs
+            (must be pre-allocated)
             <br />
             <i>max_count</i> Maximum number of servers to parse
           </div>
@@ -359,156 +289,142 @@
           <div class="Bd-indent">
             Number of servers parsed (0-max_count), or -1 on error
           </div>
-          <p class="Pp">Definition at line <b>46</b> of file <b>stun.c</b>.</p>
-          <pre>
-46                                                                                                                     {
-47   if (!out_servers || max_count &lt;= 0) {
-48     log_warn(&quot;Invalid output array or max_count&quot;);
-49     return -1;
-50   }
-51
-52   // Use defaults if input is empty
-53   const char *servers_to_parse = csv_servers;
-54   if (!servers_to_parse || servers_to_parse[0] == '\0') {
-55     servers_to_parse = default_csv;
-56   }
-57
-58   if (!servers_to_parse || servers_to_parse[0] == '\0') {
-59     log_warn(&quot;No servers to parse and no defaults provided&quot;);
-60     return 0;
-61   }
-62
-63   // Get compiled regex (lazy initialization)
-64   pcre2_code *regex = stun_entry_regex_get();
+          <p class="Pp">Definition at line <b>53</b> of file <b>stun.c</b>.</p>
+          <pre>54                                                                   {
+55   if (!out_servers || max_count &lt;= 0) {
+56     log_warn(&quot;Invalid output array or max_count&quot;);
+57     return -1;
+58   }
+59
+60   // Use defaults if input is empty
+61   const char *servers_to_parse = csv_servers;
+62   if (!servers_to_parse || servers_to_parse[0] == '\0') {
+63     servers_to_parse = default_csv;
+64   }
 65
-66   // If regex not available, fall back to manual parsing
-67   if (!regex) {
-68     log_warn(&quot;PCRE2 regex not available, falling back to manual parsing&quot;);
-69     // Fallback: manual character-by-character parsing (original implementation)
-70     int count = 0;
-71     const char *current = servers_to_parse;
-72     const char *end;
+66   if (!servers_to_parse || servers_to_parse[0] == '\0') {
+67     log_warn(&quot;No servers to parse and no defaults provided&quot;);
+68     return 0;
+69   }
+70
+71   // Get compiled regex (owned by the caller)
+72   pcre2_code *regex = stun_entry_regex_get();
 73
-74     while (count &lt; max_count &amp;&amp; *current != '\0') {
-75       while (isspace(*current)) {
-76         current++;
-77       }
-78       if (*current == '\0')
-79         break;
-80
-81       end = strchr(current, ',');
-82       if (!end) {
-83         end = current + strlen(current);
-84       }
-85
-86       while (end &gt; current &amp;&amp; isspace(*(end - 1))) {
-87         end--;
-88       }
-89
-90       size_t len = end - current;
-91       if (len == 0) {
-92         current = *end ? end + 1 : end;
-93         continue;
-94       }
-95
-96       if (len &gt;= STUN_URL_BUFFER_SIZE) {
-97         log_warn(&quot;STUN server URL too long (max %d): %.*s&quot;, STUN_URL_BUFFER_SIZE - 1, (int)len, current);
-98         return -1;
-99       }
-100
-101       out_servers[count].host_len = (uint8_t)len;
-102       memcpy(out_servers[count].host, current, len);
-103       out_servers[count].host[len] = '\0';
-104       count++;
-105
-106       current = *end ? end + 1 : end;
-107     }
-108     return count;
-109   }
-110
-111   // Parse using PCRE2 regex: match each trimmed entry
-112   int count = 0;
-113   pcre2_match_data *match_data = pcre2_match_data_create_from_pattern(regex, NULL);
-114   if (!match_data) {
-115     pcre2_code_free(regex);
-116     log_warn(&quot;Failed to allocate PCRE2 match data&quot;);
-117     return -1;
+74   // If regex not available, fall back to manual parsing
+75   if (!regex) {
+76     log_warn(&quot;PCRE2 regex not available, falling back to manual parsing&quot;);
+77     // Fallback: manual character-by-character parsing (original implementation)
+78     int count = 0;
+79     const char *current = servers_to_parse;
+80     const char *end;
+81
+82     while (count &lt; max_count &amp;&amp; *current != '\0') {
+83       while (isspace(*current)) {
+84         current++;
+85       }
+86       if (*current == '\0')
+87         break;
+88
+89       end = strchr(current, ',');
+90       if (!end) {
+91         end = current + strlen(current);
+92       }
+93
+94       while (end &gt; current &amp;&amp; isspace(*(end - 1))) {
+95         end--;
+96       }
+97
+98       size_t len = end - current;
+99       if (len == 0) {
+100         current = *end ? end + 1 : end;
+101         continue;
+102       }
+103
+104       if (len &gt;= STUN_URL_BUFFER_SIZE) {
+105         log_warn(&quot;STUN server URL too long (max %d): %.*s&quot;,
+106                  STUN_URL_BUFFER_SIZE - 1, (int)len, current);
+107         return -1;
+108       }
+109
+110       out_servers[count].host_len = (uint8_t)len;
+111       memcpy(out_servers[count].host, current, len);
+112       out_servers[count].host[len] = '\0';
+113       count++;
+114
+115       current = *end ? end + 1 : end;
+116     }
+117     return count;
 118   }
 119
-120   size_t offset = 0;
-121   int rc;
-122
-123   while (count &lt; max_count) {
-124     rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)servers_to_parse, strlen(servers_to_parse), offset, 0, match_data,
-125                                NULL);
-126
-127     if (rc &lt; 0) {
-128       // No more matches (PCRE2_ERROR_NOMATCH or other error)
-129       break;
-130     }
-131
-132     // Extract the captured group (group 1)
-133     size_t len;
-134     const char *server_url = asciichat_pcre2_extract_group_ptr(match_data, 1, servers_to_parse, &amp;len);
-135
-136     if (!server_url) {
-137       break; // Group not matched
-138     }
-139
-140     if (len &gt;= STUN_URL_BUFFER_SIZE) {
-141       log_warn(&quot;STUN server URL too long (max %d): %.*s&quot;, STUN_URL_BUFFER_SIZE - 1, (int)len, server_url);
-142       pcre2_match_data_free(match_data);
-143       pcre2_code_free(regex);
-144       return -1;
-145     }
-146
-147     // Copy trimmed entry to output
-148     out_servers[count].host_len = (uint8_t)len;
-149     memcpy(out_servers[count].host, server_url, len);
-150     out_servers[count].host[len] = '\0';
+120   // Parse using PCRE2 regex: match each trimmed entry
+121   int count = 0;
+122   pcre2_match_data *match_data =
+123       pcre2_match_data_create_from_pattern(regex, NULL);
+124   if (!match_data) {
+125     pcre2_code_free(regex);
+126     log_warn(&quot;Failed to allocate PCRE2 match data&quot;);
+127     return -1;
+128   }
+129
+130   size_t offset = 0;
+131   int rc;
+132
+133   while (count &lt; max_count) {
+134     rc = asciichat_pcre2_match(regex, (PCRE2_SPTR8)servers_to_parse,
+135                                strlen(servers_to_parse), offset, 0, match_data,
+136                                NULL);
+137
+138     if (rc &lt; 0) {
+139       // No more matches (PCRE2_ERROR_NOMATCH or other error)
+140       break;
+141     }
+142
+143     // Extract the captured group (group 1)
+144     size_t len;
+145     const char *server_url = asciichat_pcre2_extract_group_ptr(
+146         match_data, 1, servers_to_parse, &amp;len);
+147
+148     if (!server_url) {
+149       break; // Group not matched
+150     }
 151
-152     count++;
-153
-154     // Move offset to end of this match (need ovector for overall match end)
-155     PCRE2_SIZE *ovector = pcre2_get_ovector_pointer(match_data);
-156     offset = ovector[1];
-157
-158     // Skip comma if present
-159     if (offset &lt; strlen(servers_to_parse) &amp;&amp; servers_to_parse[offset] == ',') {
-160       offset++;
-161     }
-162   }
-163
-164   pcre2_match_data_free(match_data);
-165   pcre2_code_free(regex);
-166   return count;
-167 }</pre>
+152     if (len &gt;= STUN_URL_BUFFER_SIZE) {
+153       log_warn(&quot;STUN server URL too long (max %d): %.*s&quot;,
+154                STUN_URL_BUFFER_SIZE - 1, (int)len, server_url);
+155       pcre2_match_data_free(match_data);
+156       pcre2_code_free(regex);
+157       return -1;
+158     }
+159
+160     // Copy trimmed entry to output
+161     out_servers[count].host_len = (uint8_t)len;
+162     memcpy(out_servers[count].host, server_url, len);
+163     out_servers[count].host[len] = '\0';
+164
+165     count++;
+166
+167     // Move offset to end of this match (need ovector for overall match end)
+168     PCRE2_SIZE *ovector = pcre2_get_ovector_pointer(match_data);
+169     offset = ovector[1];
+170
+171     // Skip comma if present
+172     if (offset &lt; strlen(servers_to_parse) &amp;&amp; servers_to_parse[offset] == ',') {
+173       offset++;
+174     }
+175   }
+176
+177   pcre2_match_data_free(match_data);
+178   pcre2_code_free(regex);
+179   return count;
+180 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>asciichat_pcre2_extract_group_ptr()</b>,
-            <b>asciichat_pcre2_match()</b>, <b>log_warn</b>,
-            <b>stun_server_t</b>, <b>stun_servers_parse()</b>, and
+            <b>asciichat_pcre2_match()</b>, <b>stun_server_t::host</b>,
+            <b>stun_server_t::host_len</b>, <b>log_warn</b>, and
             <b>STUN_URL_BUFFER_SIZE</b>.
           </p>
-          <p class="Pp">Referenced by <b>stun_servers_parse()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Variable_Documentation">
-          <a class="permalink" href="#Variable_Documentation"
-          >Variable Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="stun_server_t">
-            <a class="permalink" href="#stun_server_t">stun_server_t</a>
-          </h2>
-          <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/stun.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Definition at line <b>78</b> of file <b>stun.h</b>.</p>
-          <p class="Pp">Referenced by <b>stun_servers_parse()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -520,7 +436,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

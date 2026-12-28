@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>query_tool(3)</title>
   </head>
@@ -69,16 +41,267 @@
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>query.c</b>
+            <br />
+            Query tool runtime library implementation. file <b
+            >http_server.cpp</b>
+            <br />
+            Minimal single-threaded HTTP/1.1 server implementation. file
+            <b>http_server.h</b>
+            <br />
+            Minimal single-threaded HTTP/1.1 server. file <b>json.h</b>
+            <br />
+            Minimal JSON serialization helpers (header-only). file
+            <b>lldb_controller.cpp</b>
+            <br />
+            LLDB process attachment and control implementation. file
+            <b>lldb_controller.h</b>
+            <br />
+            LLDB process attachment and control wrapper. file <b>main.cpp</b>
+            <br />
+            ascii-query-server entry point file <b>query.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Namespaces">
+            <a class="permalink" href="#Namespaces">Namespaces</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            namespace <b>ascii_query</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>ascii_query::HttpRequest</b>
+            <br />
+            Parsed HTTP request. struct <b>ascii_query::HttpResponse</b>
+            <br />
+            HTTP response builder. class <b>ascii_query::HttpServer</b>
+            <br />
+            Simple single-threaded HTTP server. class <b
+            >ascii_query::json::JsonValue</b>
+            <br />
+            JSON value wrapper (can hold any JSON type). class
+            <b>ascii_query::json::JsonArray</b>
+            <br />
+            JSON array builder. class <b>ascii_query::json::JsonObject</b>
+            <br />
+            JSON object builder. struct <b>ascii_query::ThreadInfo</b>
+            <br />
+            Thread information. struct <b>ascii_query::FrameInfo</b>
+            <br />
+            Stack frame information. struct <b>ascii_query::VariableInfo</b>
+            <br />
+            Variable information (from LLDB SBValue). struct
+            <b>ascii_query::BreakpointInfo</b>
+            <br />
+            Breakpoint information. class <b>ascii_query::LLDBController</b>
+            <br />
+            LLDB process controller.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>TOOLING_QUERY_CMDLINE_BUFFER_SIZE</b> 2048
+            <br />
+            #define <b>TOOLING_QUERY_PORT_BUFFER_SIZE</b> 16
+            <br />
+            #define <b>TOOLING_QUERY_PID_BUFFER_SIZE</b> 16
+            <br />
+            #define <b>HEALTH_CHECK_TIMEOUT_NS</b> (10000LL * <b
+            >NS_PER_MS_INT</b>)
+            <br />
+            #define <b>HEALTH_CHECK_INTERVAL_NS</b> (100LL * <b
+            >NS_PER_MS_INT</b>)
+            <br />
+            #define <b>HEALTH_CHECK_CONNECT_TIMEOUT_NS</b> (500LL * <b
+            >NS_PER_MS_INT</b>)
+            <br />
+            #define <b>TOOLING_QUERY_HTTP_SERVER_BUFFER_BUFFER_SIZE</b> 65536
+            <br />
+            #define <b>INVALID_SOCKET_VAL</b> (-1)
+            <br />
+            #define <b>SOCKET_ERROR_VAL</b> (-1)
+            <br />
+            #define <b>close_socket</b> close
+            <br />
+            #define <b>JSON_UNICODE_ESCAPE_BUFFER_SIZE</b> 8
+            <br />
+            #define <b>TOOLING_QUERY_LLDB_CONTROLLER_PATH_BUFFER_SIZE</b> 1024
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            using <b>socket_t</b> = int
+            <br />
+            using <b>ascii_query::RouteHandler</b> = std::function&lt;<b
+            >HttpResponse</b>(const <b>HttpRequest</b> &amp;)&gt;
+            <br />
+            Route handler function type.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum class <b>ascii_query::ProcessState</b> {
+            <b>ascii_query::ProcessState::Invalid</b>,
+            <b>ascii_query::ProcessState::Running</b>,
+            <b>ascii_query::ProcessState::Stopped</b>,
+            <b>ascii_query::ProcessState::Exited</b>,
+            <b>ascii_query::ProcessState::Crashed</b>,
+            <b>ascii_query::ProcessState::Detached</b> }
+            <br />
+            This is the handoff point for ThreadInfo. Callers fill its members
+            before passing it on; consumers read the values during the operation
+            and return ownership only where the member contract explicitly says
+            they do.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int <b>query_init</b> (int preferred_port)
+            <br />
+            Initialize the query tool by spawning the controller process. void
+            <b>query_destroy</b> (void)
+            <br />
+            Shutdown the query tool and terminate the controller process. bool
+            <b>query_is_active</b> (void)
+            <br />
+            Check if the query tool controller is currently active. int
+            <b>query_get_port</b> (void)
+            <br />
+            Get the port number of the active query server. std::string
+            <b>ascii_query::json::escape</b> (const std::string &amp;str)
+            <br />
+            Escape a string for JSON output. int <b>main</b> (int argc, char
+            *argv[])
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Convenience_Macros">
+            <a class="permalink" href="#Convenience_Macros"
+            >Convenience Macros</a>
+          </h2>
+          <p class="Pp">
+            These macros provide a convenient interface that compiles out
+            completely in release builds. Use these instead of calling the
+            functions directly.
+            <br />
+            #define <b>QUERY_INIT</b>(port)
+            <br />
+            Initialize query tool (debug builds only). #define <b
+            >QUERY_SHUTDOWN</b>()
+            <br />
+            Shutdown query tool (debug builds only). #define <b
+            >QUERY_ACTIVE</b>()
+            <br />
+            Check if query tool is active (debug builds only). #define <b
+            >QUERY_PORT</b>()
+            <br />
+            Get query server port (debug builds only).
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
+        <p class="Pp">Runtime variable query tool API for debug builds .</p>
+        <p class="Pp"></p>
         <p class="Pp">
-          HTTP-based runtime variable inspection using external LLDB.
+          This header provides the public C API for the query tool, which
+          enables runtime variable inspection via HTTP queries. The tool uses an
+          external LLDB process to attach to the running application and read
+          variable values.
         </p>
-        <p class="Pp">Query Tool README</p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Architecture">
+            <a class="permalink" href="#Architecture">Architecture</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              Target process (ascii-chat) runs normally with debug symbols
+            </li>
+            <li>Controller process (ascii-query-server) attaches via LLDB</li>
+            <li>HTTP server in controller accepts curl requests</li>
+            <li>
+              When target is stopped at breakpoint, controller is still running
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Example_Usage">
+            <a class="permalink" href="#Example_Usage">Example Usage</a>
+          </h2>
+          <pre>// In your application startup (debug builds only)
+int port = QUERY_INIT(9999);
+if (port &gt; 0) {
+<br/>
+    printf(&quot;Query server at http://localhost:%d\n&quot;, port);
+}
+// ... application runs ...
+// Query variables via curl:
+// curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
+// curl
+// curl -X POST 'localhost:9999/continue'
+// On shutdown
+QUERY_SHUTDOWN();</pre>
+          <p class="Pp">
+            Note: All functions and macros compile out completely in release
+            builds (when NDEBUG is defined). The query tool has zero runtime
+            overhead in production builds.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            docs/tooling/query.md for full documentation
+            <p class="Pp"></p>
+            <p class="Pp">
+              docs/tooling/QUERY_TOOL_PLAN.md for implementation details
+            </p>
+          </div>
+          <p class="Pp">Query Tool README</p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Overview">
@@ -91,8 +314,7 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
-        <pre>
-# Query a variable while your program runs
+        <pre># Query a variable while your program runs
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
 # {&quot;status&quot;:&quot;ok&quot;,&quot;result&quot;:{&quot;name&quot;:&quot;client_count&quot;,&quot;value&quot;:&quot;5&quot;,&quot;type&quot;:&quot;int&quot;}}</pre>
         <p class="Pp">
@@ -204,8 +426,8 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Architecture">
-          <a class="permalink" href="#Architecture">Architecture</a>
+        <h1 class="Sh" id="Architecture~2">
+          <a class="permalink" href="#Architecture~2">Architecture</a>
         </h1>
         <pre>+-----------------------+           +-----------------------+
 |  ascii-chat (TARGET)  |           |  ascii-query-server   |
@@ -258,8 +480,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count'</pre>
+          <pre>curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count'</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Breakpoint_Mode">
@@ -272,8 +493,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count'</pre>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Stop at line 100, read 'count', stay stopped
+          <pre># Stop at line 100, read 'count', stay stopped
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count&amp;break'
 # While stopped, query more variables (no file:line needed)
 curl 'localhost:9999/query?name=options.port'
@@ -321,8 +541,7 @@ curl -X POST 'localhost:9999/continue'</pre>
           <p class="Pp">Query a simple variable at a specific location:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Query 'client_count' when execution reaches server.c line 100
+          <pre># Query 'client_count' when execution reaches server.c line 100
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'</pre>
           <p class="Pp">Response:</p>
           <p class="Pp"></p>
@@ -350,8 +569,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
           <p class="Pp">Access struct members and pointer dereferences:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Access nested struct member
+          <pre># Access nested struct member
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client.socket.fd'
 # Access through pointer
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=opts-&gt;port'
@@ -370,8 +588,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=server-&gt;cl
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Stop at breakpoint and read variable
+          <pre># Stop at breakpoint and read variable
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count&amp;break'</pre>
           <p class="Pp">Response:</p>
           <p class="Pp"></p>
@@ -389,8 +606,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count&amp;bre
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# No file:line needed - process is already stopped
+          <pre># No file:line needed - process is already stopped
 curl 'localhost:9999/query?name=other_var'
 curl 'localhost:9999/query?name=options.debug_mode'
 # Resume when done
@@ -406,8 +622,7 @@ curl -X POST 'localhost:9999/continue'</pre>
           <p class="Pp">Expand structs to see all members:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Expand struct with default depth (3 levels)
+          <pre># Expand struct with default depth (3 levels)
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client&amp;expand'</pre>
           <p class="Pp">Response:</p>
           <p class="Pp"></p>
@@ -443,8 +658,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client&amp;ex
           <p class="Pp">Control expansion depth:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Shallow expansion (1 level only)
+          <pre># Shallow expansion (1 level only)
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client&amp;expand&amp;depth=1'
 # Deep expansion (5 levels for complex nested structs)
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=config&amp;expand&amp;depth=5'</pre>
@@ -457,8 +671,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=config&amp;ex
           <p class="Pp">Adjust breakpoint wait timeout (default 5000ms):</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Short timeout for frequently-hit code paths
+          <pre># Short timeout for frequently-hit code paths
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count&amp;timeout=1000'
 # Long timeout for rarely-hit code (e.g., error handlers)
 curl 'localhost:9999/query?file=src/server.c&amp;line=500&amp;name=error_code&amp;timeout=30000'</pre>
@@ -482,8 +695,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=500&amp;name=error_code&am
           <p class="Pp">Query variables from caller's stack frame:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Query from parent frame (index 1)
+          <pre># Query from parent frame (index 1)
 curl 'localhost:9999/query?name=argc&amp;frame=1'
 # Query from grandparent frame (index 2)
 curl 'localhost:9999/query?name=config&amp;frame=2'
@@ -499,8 +711,7 @@ curl 'localhost:9999/query?name=request&amp;frame=handle_client'</pre>
           <p class="Pp">Parameters can be combined for complex queries:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Stop at breakpoint, expand struct, use custom timeout
+          <pre># Stop at breakpoint, expand struct, use custom timeout
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client&amp;break&amp;expand&amp;depth=2&amp;timeout=10000'
 # Query from specific frame while stopped, with expansion
 curl 'localhost:9999/query?name=options&amp;frame=main&amp;expand&amp;depth=1'</pre>
@@ -512,8 +723,7 @@ curl 'localhost:9999/query?name=options&amp;frame=main&amp;expand&amp;depth=1'</
           <p class="Pp">Query array elements and ranges:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Single element
+          <pre># Single element
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=buffer[0]'
 # Element range (returns array of values)
 curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=buffer[0..10]'
@@ -534,8 +744,7 @@ curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=clients[clien
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-# Terminal 1: Start your application
+          <pre># Terminal 1: Start your application
 ./build/bin/ascii-chat server --port 8080
 # Terminal 2: Attach the query controller
 ./build/bin/ascii-query-server --attach $(pgrep ascii-chat) --port 9999
@@ -588,8 +797,7 @@ int main(void) {
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-codesign -s - --entitlements query.entitlements ./ascii-query-server</pre>
+          <pre>codesign -s - --entitlements query.entitlements ./ascii-query-server</pre>
           <p class="Pp">
             CMake handles this automatically when building the query tool.
           </p>
@@ -601,8 +809,7 @@ codesign -s - --entitlements query.entitlements ./ascii-query-server</pre>
           <p class="Pp">Check ptrace permissions:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-cat /proc/sys/kernel/yama/ptrace_scope
+          <pre>cat /proc/sys/kernel/yama/ptrace_scope
 # 0 = permissive (debugging works)
 # 1 = restricted (may need sudo or capabilities)
 # For Docker containers:
@@ -672,6 +879,987 @@ docker run --cap-add=SYS_PTRACE ...</pre>
         </div>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_close_socket___close">
+            <a class="permalink" href="#_define_close_socket___close"
+            >#define close_socket close</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/http_server.cpp</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>http_server.cpp</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_query::HttpServer::start()</b>, and
+            <b>ascii_query::HttpServer::stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_HEALTH_CHECK_CONNECT_TIMEOUT_NS___(500LL_*_"
+          >
+            <a
+              class="permalink"
+              href="#_define_HEALTH_CHECK_CONNECT_TIMEOUT_NS___(500LL_*_"
+            >#define HEALTH_CHECK_CONNECT_TIMEOUT_NS (500LL * <b
+              >NS_PER_MS_INT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>53</b> of file <b>query.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HEALTH_CHECK_INTERVAL_NS___(100LL_*_">
+            <a
+              class="permalink"
+              href="#_define_HEALTH_CHECK_INTERVAL_NS___(100LL_*_"
+            >#define HEALTH_CHECK_INTERVAL_NS (100LL * <b>NS_PER_MS_INT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>52</b> of file <b>query.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HEALTH_CHECK_TIMEOUT_NS___(10000LL_*_">
+            <a
+              class="permalink"
+              href="#_define_HEALTH_CHECK_TIMEOUT_NS___(10000LL_*_"
+            >#define HEALTH_CHECK_TIMEOUT_NS (10000LL * <b
+              >NS_PER_MS_INT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>51</b> of file <b>query.c</b>.</p>
+          <p class="Pp">Referenced by <b>query_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_INVALID_SOCKET_VAL___(">
+            <a class="permalink" href="#_define_INVALID_SOCKET_VAL___("
+            >#define INVALID_SOCKET_VAL (-1)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/http_server.cpp</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>39</b> of file <b>http_server.cpp</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_query::HttpServer::processOneRequest()</b>,
+            and <b>ascii_query::HttpServer::start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_JSON_UNICODE_ESCAPE_BUFFER_SIZE___8">
+            <a
+              class="permalink"
+              href="#_define_JSON_UNICODE_ESCAPE_BUFFER_SIZE___8"
+            >#define JSON_UNICODE_ESCAPE_BUFFER_SIZE 8</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/json.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>26</b> of file
+            <b>src/tooling/query/json.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_query::json::escape()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_QUERY_ACTIVE()">
+            <a class="permalink" href="#_define_QUERY_ACTIVE()"
+            >#define QUERY_ACTIVE()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/tooling/query/query.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>query_is_active()</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if active, false otherwise (always false in release builds)
+          </div>
+          <p class="Pp">
+            Definition at line <b>139</b> of file <b>query.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_QUERY_INIT(_port)">
+            <a class="permalink" href="#_define_QUERY_INIT(_port)"
+            >#define QUERY_INIT( port)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/tooling/query/query.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>query_init(port)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>port</i> Preferred HTTP server port</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Port number on success, -1 on failure (or in release builds)
+          </div>
+          <p class="Pp">
+            Definition at line <b>128</b> of file <b>query.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_QUERY_PORT()">
+            <a class="permalink" href="#_define_QUERY_PORT()"
+            >#define QUERY_PORT()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/tooling/query/query.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>query_get_port()</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Port number if active, -1 otherwise (always -1 in release builds)
+          </div>
+          <p class="Pp">
+            Definition at line <b>145</b> of file <b>query.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_QUERY_SHUTDOWN()">
+            <a class="permalink" href="#_define_QUERY_SHUTDOWN()"
+            >#define QUERY_SHUTDOWN()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/tooling/query/query.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>query_destroy()</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>133</b> of file <b>query.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SOCKET_ERROR_VAL___(">
+            <a class="permalink" href="#_define_SOCKET_ERROR_VAL___("
+            >#define SOCKET_ERROR_VAL (-1)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/http_server.cpp</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>40</b> of file <b>http_server.cpp</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_TOOLING_QUERY_CMDLINE_BUFFER_SIZE___2048">
+            <a
+              class="permalink"
+              href="#_define_TOOLING_QUERY_CMDLINE_BUFFER_SIZE___2048"
+            >#define TOOLING_QUERY_CMDLINE_BUFFER_SIZE 2048</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>20</b> of file <b>query.c</b>.</p>
+          <p class="Pp">Referenced by <b>query_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_TOOLING_QUERY_HTTP_SERVER_BUFFER_BUFFER_SIZE___65536"
+          >
+            <a
+              class="permalink"
+              href="#_define_TOOLING_QUERY_HTTP_SERVER_BUFFER_BUFFER_SIZE___65536"
+            >#define TOOLING_QUERY_HTTP_SERVER_BUFFER_BUFFER_SIZE 65536</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/http_server.cpp</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file <b>http_server.cpp</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_TOOLING_QUERY_LLDB_CONTROLLER_PATH_BUFFER_SIZE___1024"
+          >
+            <a
+              class="permalink"
+              href="#_define_TOOLING_QUERY_LLDB_CONTROLLER_PATH_BUFFER_SIZE___1024"
+            >#define TOOLING_QUERY_LLDB_CONTROLLER_PATH_BUFFER_SIZE 1024</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/lldb_controller.cpp</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file
+            <b>lldb_controller.cpp</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_TOOLING_QUERY_PID_BUFFER_SIZE___16">
+            <a
+              class="permalink"
+              href="#_define_TOOLING_QUERY_PID_BUFFER_SIZE___16"
+            >#define TOOLING_QUERY_PID_BUFFER_SIZE 16</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>22</b> of file <b>query.c</b>.</p>
+          <p class="Pp">Referenced by <b>query_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_TOOLING_QUERY_PORT_BUFFER_SIZE___16">
+            <a
+              class="permalink"
+              href="#_define_TOOLING_QUERY_PORT_BUFFER_SIZE___16"
+            >#define TOOLING_QUERY_PORT_BUFFER_SIZE 16</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>21</b> of file <b>query.c</b>.</p>
+          <p class="Pp">Referenced by <b>query_init()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            using <b>ascii_query::RouteHandler</b> = std::function&lt;<b
+            >HttpResponse</b>(const <b>HttpRequest</b> &amp;)&gt;
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/http_server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>176</b> of file <b>http_server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">using <b>socket_t</b> = int</h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/http_server.cpp</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>38</b> of file <b>http_server.cpp</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="enum_class_">
+            <a class="permalink" href="#enum_class_"
+            >enum class <b>ascii_query::ProcessState</b> [strong]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/lldb_controller.h</b>&gt;<b>The
+              useful part of
+            </b><b>FrameInfo</b><b>
+              is in its fields: together they describe what is pending, who owns
+              it, and how much data is valid. Keep the object with its parent
+              operation and use the parent cleanup path.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Variable information (from LLDB SBValue)</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            When code needs to work with <b>BreakpointInfo</b>, it keeps the
+            associated state here instead of scattering it across globals.
+            Initialization establishes the handles and sizes; teardown must
+            release any allocation, lock, thread, or callback context recorded
+            in those fields.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Process state enumeration</p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="Invalid">
+              <a class="permalink" href="#Invalid"><b><i>Invalid
+                  </i></b></a>
+            </dt>
+            <dd>No valid process attached.</dd>
+            <dt id="Running">
+              <a class="permalink" href="#Running"><b><i>Running
+                  </i></b></a>
+            </dt>
+            <dd>Process is running normally.</dd>
+            <dt id="Stopped">
+              <a class="permalink" href="#Stopped"><b><i>Stopped
+                  </i></b></a>
+            </dt>
+            <dd>Process is stopped (breakpoint, signal, etc.).</dd>
+            <dt id="Exited">
+              <a class="permalink" href="#Exited"><b><i>Exited
+                  </i></b></a>
+            </dt>
+            <dd>Process has exited.</dd>
+            <dt id="Crashed">
+              <a class="permalink" href="#Crashed"><b><i>Crashed
+                  </i></b></a>
+            </dt>
+            <dd>Process crashed.</dd>
+            <dt id="Detached">
+              <a class="permalink" href="#Detached"><b><i>Detached
+                  </i></b></a>
+            </dt>
+            <dd>Detached from process.</dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>lldb_controller.h</b>.
+          </p>
+          <pre>53                         {
+54   Invalid,
+55   Running,
+56   Stopped,
+57   Exited,
+58   Crashed,
+59   Detached,
+60 };</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="std::string_ascii_query::json::escape_(const_std::string_&amp;_str)"
+          >
+            <a
+              class="permalink"
+              href="#std::string_ascii_query::json::escape_(const_std::string_&amp;_str)"
+            >std::string ascii_query::json::escape (const std::string &amp; str)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/json.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>40</b> of file
+            <b>src/tooling/query/json.h</b>.
+          </p>
+          <pre>40                                               {
+41   std::string result;
+42   result.reserve(str.size() + 16);
+43
+44   for (char c : str) {
+45     switch (c) {
+46     case '&quot;':
+47       result += &quot;\\\&quot;&quot;;
+48       break;
+49     case '\\':
+50       result += &quot;\\\\&quot;;
+51       break;
+52     case '\b':
+53       result += &quot;\\b&quot;;
+54       break;
+55     case '\f':
+56       result += &quot;\\f&quot;;
+57       break;
+58     case '\n':
+59       result += &quot;\\n&quot;;
+60       break;
+61     case '\r':
+62       result += &quot;\\r&quot;;
+63       break;
+64     case '\t':
+65       result += &quot;\\t&quot;;
+66       break;
+67     default:
+68       if (static_cast&lt;unsigned char&gt;(c) &lt; 0x20) {
+69         // Control character - escape as \uXXXX
+70         char buf[JSON_UNICODE_ESCAPE_BUFFER_SIZE];
+71         snprintf(buf, sizeof(buf), &quot;\\u%04x&quot;, static_cast&lt;unsigned char&gt;(c));
+72         result += buf;
+73       } else {
+74         result += c;
+75       }
+76       break;
+77     }
+78   }
+79
+80   return result;
+81 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>JSON_UNICODE_ESCAPE_BUFFER_SIZE</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ascii_query::HttpResponse::badRequest()</b>,
+            <b>ascii_query::HttpResponse::notFound()</b>,
+            <b>ascii_query::HttpResponse::serverError()</b>,
+            <b>ascii_query::json::JsonObject::toString()</b>, and
+            <b>ascii_query::json::JsonValue::toString()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_main_(int_argc,_char_*_argv__)">
+            <a class="permalink" href="#int_main_(int_argc,_char_*_argv__)"
+            >int main (int argc, char * argv[])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/tooling/query/main.cpp</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>437</b> of file
+            <b>tooling/query/main.cpp</b>.
+          </p>
+          <pre>437                                  {
+438   // Parse command line arguments
+439   pid_t attach_pid = 0;
+440   std::string attach_name;
+441   bool wait_for = false;
+442   bool attach_ascii_chat = false;
+443   bool list_processes = false;
+444   uint16_t port = 9999;
+445
+446   for (int i = 1; i &lt; argc; i++) {
+447     if (strcmp(argv[i], &quot;--help&quot;) == 0 || strcmp(argv[i], &quot;-h&quot;) == 0) {
+448       printUsage(argv[0]);
+449       return 0;
+450     } else if (strcmp(argv[i], &quot;--attach&quot;) == 0 &amp;&amp; i + 1 &lt; argc) {
+451       // Parse PID using safe parsing utility
+452       unsigned long pid_val = 0;
+453       if (parse_ulong(argv[++i], &amp;pid_val, 1, ULONG_MAX) != ASCIICHAT_OK) {
+454         fprintf(stderr, &quot;Error: Invalid PID value\n&quot;);
+455         return 1;
+456       }
+457       attach_pid = static_cast&lt;pid_t&gt;(pid_val);
+458     } else if (strcmp(argv[i], &quot;--attach-name&quot;) == 0 &amp;&amp; i + 1 &lt; argc) {
+459       attach_name = argv[++i];
+460     } else if (strcmp(argv[i], &quot;--attach-ascii-chat&quot;) == 0) {
+461       attach_ascii_chat = true;
+462     } else if (strcmp(argv[i], &quot;--list-processes&quot;) == 0 ||
+463                strcmp(argv[i], &quot;--list&quot;) == 0) {
+464       list_processes = true;
+465     } else if (strcmp(argv[i], &quot;--wait&quot;) == 0) {
+466       wait_for = true;
+467     } else if (strcmp(argv[i], &quot;--port&quot;) == 0 &amp;&amp; i + 1 &lt; argc) {
+468       // Parse port using safe parsing utility with proper range validation
+469       if (parse_port(argv[++i], &amp;port) != ASCIICHAT_OK) {
+470         fprintf(stderr, &quot;Error: Invalid port number (must be 1-65535)\n&quot;);
+471         return 1;
+472       }
+473     } else {
+474       fprintf(stderr, &quot;Unknown option: %s\n&quot;, argv[i]);
+475       printUsage(argv[0]);
+476       return 1;
+477     }
+478   }
+479
+480   if (list_processes) {
+481     for (const auto &amp;process : listAsciiChatProcesses()) {
+482       fprintf(stdout, &quot;%llu\t%s\n&quot;,
+483               static_cast&lt;unsigned long long&gt;(process.pid),
+484               process.name.c_str());
+485     }
+486     return 0;
+487   }
+488
+489   if (attach_ascii_chat) {
+490     const auto processes = listAsciiChatProcesses();
+491     if (processes.empty()) {
+492       fprintf(stderr,
+493               &quot;Error: No running process with 'ascii-chat' in its name\n&quot;);
+494       return 1;
+495     }
+496     attach_pid = processes.front().pid;
+497   }
+498
+499   // Validate arguments
+500   if (attach_pid == 0 &amp;&amp; attach_name.empty()) {
+501     fprintf(stderr,
+502             &quot;Error: Must specify --attach &lt;pid&gt; or --attach-name &lt;name&gt;\n\n&quot;);
+503     printUsage(argv[0]);
+504     return 1;
+505   }
+506
+507   // Setup signal handlers
+508   signal(SIGINT, signalHandler);
+509   signal(SIGTERM, signalHandler);
+510 #ifndef _WIN32
+511   signal(SIGPIPE, SIG_IGN);
+512 #endif
+513
+514   // Initialize LLDB controller
+515   ascii_query::LLDBController controller;
+516   g_controller = &amp;controller;
+517
+518   if (!controller.initialize()) {
+519     fprintf(stderr, &quot;Error: Failed to initialize LLDB: %s\n&quot;,
+520             controller.lastError().c_str());
+521     return 1;
+522   }
+523
+524   // Attach to target
+525   fprintf(stderr, &quot;[ascii-query-server] Attaching to &quot;);
+526   if (attach_pid &gt; 0) {
+527     fprintf(stderr, &quot;PID %llu...\n&quot;,
+528             static_cast&lt;unsigned long long&gt;(attach_pid));
+529     if (!controller.attach(attach_pid)) {
+530       fprintf(stderr, &quot;Error: Failed to attach: %s\n&quot;,
+531               controller.lastError().c_str());
+532       return 1;
+533     }
+534   } else {
+535     fprintf(stderr, &quot;process '%s'%s...\n&quot;, attach_name.c_str(),
+536             wait_for ? &quot; (waiting)&quot; : &quot;&quot;);
+537     if (!controller.attachByName(attach_name, wait_for)) {
+538       fprintf(stderr, &quot;Error: Failed to attach: %s\n&quot;,
+539               controller.lastError().c_str());
+540       return 1;
+541     }
+542   }
+543
+544   fprintf(stderr, &quot;[ascii-query-server] Attached to %s (PID %llu)\n&quot;,
+545           controller.targetName().c_str(),
+546           static_cast&lt;unsigned long long&gt;(controller.targetPid()));
+547
+548   // Resume the target (it's stopped after attach)
+549   if (controller.state() == ascii_query::ProcessState::Stopped) {
+550     fprintf(stderr, &quot;[ascii-query-server] Resuming target...\n&quot;);
+551     controller.resume();
+552   }
+553
+554   // Setup HTTP server
+555   ascii_query::HttpServer server;
+556   g_server = &amp;server;
+557
+558   setupRoutes(server, controller);
+559
+560   // Start HTTP server
+561   if (!server.start(port)) {
+562     fprintf(stderr, &quot;Error: Failed to start HTTP server: %s\n&quot;,
+563             server.lastError().c_str());
+564     controller.detach();
+565     return 1;
+566   }
+567
+568   fprintf(stderr,
+569           &quot;[ascii-query-server] HTTP server listening on http://localhost:%d\n&quot;,
+570           port);
+571   fprintf(stderr, &quot;[ascii-query-server] Press Ctrl+C to stop\n&quot;);
+572
+573   // Wait for shutdown
+574   while (!g_shutdown_requested &amp;&amp; controller.isAttached()) {
+575 #ifdef _WIN32
+576     Sleep(100);
+577 #else
+578     usleep(100000);
+579 #endif
+580     ascii_query::ProcessState state = controller.state();
+581     if (state == ascii_query::ProcessState::Exited ||
+582         state == ascii_query::ProcessState::Crashed) {
+583       fprintf(stderr, &quot;[ascii-query-server] Target %s, shutting down\n&quot;,
+584               state == ascii_query::ProcessState::Exited ? &quot;exited&quot;
+585                                                          : &quot;crashed&quot;);
+586       break;
+587     }
+588   }
+589
+590   // Cleanup
+591   fprintf(stderr, &quot;[ascii-query-server] Shutting down...\n&quot;);
+592   server.stop();
+593   controller.detach();
+594   controller.shutdown();
+595
+596   fprintf(stderr, &quot;[ascii-query-server] Done\n&quot;);
+597   return 0;
+598 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>ascii_query::LLDBController::attach()</b>,
+            <b>ascii_query::LLDBController::attachByName()</b>,
+            <b>ascii_query::Crashed</b>, <b
+            >ascii_query::LLDBController::detach()</b>,
+            <b>ascii_query::Exited</b>,
+            <b>ascii_query::LLDBController::initialize()</b>,
+            <b>ascii_query::LLDBController::isAttached()</b>,
+            <b>ascii_query::HttpServer::lastError()</b>,
+            <b>ascii_query::LLDBController::lastError()</b>, <b
+            >parse_port()</b>,
+            <b>parse_ulong()</b>, <b>ascii_query::LLDBController::resume()</b>,
+            <b>ascii_query::LLDBController::shutdown()</b>,
+            <b>ascii_query::HttpServer::start()</b>,
+            <b>ascii_query::LLDBController::state()</b>,
+            <b>ascii_query::HttpServer::stop()</b>, <b>ascii_query::Stopped</b>,
+            <b>ascii_query::LLDBController::targetName()</b>, and
+            <b>ascii_query::LLDBController::targetPid()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_query_destroy_(void_)">
+            <a class="permalink" href="#void_query_destroy_(void_)"
+            >void query_destroy (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b>This function
+              cleanly terminates the ascii-query-server process. The target
+              process continues running normally after shutdown.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Safe to call even if <b>query_init()</b> was not called or failed
+            <p class="Pp"></p>
+            <p class="Pp">
+              Only available in debug builds (NDEBUG not defined)
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>331</b> of file <b>query.c</b>.
+          </p>
+          <pre>331                          {
+332   if (!g_query_active &amp;&amp; g_controller_pid &lt;= 0) {
+333     return;
+334   }
+335
+336   fprintf(stderr, &quot;[query] Shutting down query server...\n&quot;);
+337
+338 #ifdef _WIN32
+339   if (g_controller_handle != NULL) {
+340     // Send termination signal
+341     TerminateProcess(g_controller_handle, 0);
+342
+343     // Wait for process to exit (with timeout)
+344     WaitForSingleObject(g_controller_handle, 3000);
+345
+346     CloseHandle(g_controller_handle);
+347     g_controller_handle = NULL;
+348     g_controller_pid = 0;
+349   }
+350
+351   // Winsock cleanup handled by platform_cleanup()
+352 #else
+353   if (g_controller_pid &gt; 0) {
+354     // Send SIGTERM for graceful shutdown
+355     kill(g_controller_pid, SIGTERM);
+356
+357     // Wait for process to exit (with timeout)
+358     int status;
+359     int wait_count = 0;
+360     while (wait_count &lt; 30) { // 3 second timeout
+361       pid_t result = waitpid(g_controller_pid, &amp;status, WNOHANG);
+362       if (result == g_controller_pid) {
+363         break;
+364       }
+365       if (result &lt; 0) {
+366         break;
+367       }
+368       usleep(100 * US_PER_MS_INT); // 100ms
+369       wait_count++;
+370     }
+371
+372     // If still running, force kill
+373     if (wait_count &gt;= 30) {
+374       kill(g_controller_pid, SIGKILL);
+375       waitpid(g_controller_pid, &amp;status, 0);
+376     }
+377
+378     g_controller_pid = -1;
+379   }
+380 #endif
+381
+382   g_query_active = false;
+383   g_query_port = -1;
+384
+385   fprintf(stderr, &quot;[query] Query server stopped\n&quot;);
+386 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>US_PER_MS_INT</b>.</p>
+          <p class="Pp">Referenced by <b>query_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_query_get_port_(void_)">
+            <a class="permalink" href="#int_query_get_port_(void_)"
+            >int query_get_port (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            The port number if active, -1 if not active
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Only available in debug builds (NDEBUG not defined)
+          </div>
+          <p class="Pp">
+            Definition at line <b>420</b> of file <b>query.c</b>.
+          </p>
+          <pre>420 { return g_query_port; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_query_init_(int_preferred_port)">
+            <a class="permalink" href="#int_query_init_(int_preferred_port)"
+            >int query_init (int preferred_port)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b>This function
+              spawns the ascii-query-server process, which attaches to the
+              current process via LLDB and starts an HTTP server on the
+              specified port.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The controller process is completely separate from the target
+            process:
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              Target can be stopped at breakpoints while controller serves HTTP
+            </li>
+            <li>
+              Controller sends LLDB commands to read variables and control
+              execution
+            </li>
+            <li>
+              No instrumentation or code modification in the target is required
+            </li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>preferred_port</i> The port number for the HTTP server (e.g.,
+            9999)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            The actual port number on success, -1 on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Only available in debug builds (NDEBUG not defined)
+            <p class="Pp"></p>
+            <p class="Pp">
+              The controller may take a moment to attach; this function waits
+              for the HTTP server to become ready before returning
+            </p>
+          </div>
+          <p class="Pp">Platform notes:</p>
+          <ul class="Bl-bullet">
+            <li>
+              macOS: May require code signing with get-task-allow entitlement
+            </li>
+            <li>
+              Linux: May require ptrace permissions (check
+              /proc/sys/kernel/yama/ptrace_scope)
+            </li>
+            <li>Windows: Uses CreateProcess instead of fork/exec</li>
+          </ul>
+          <p class="Pp">
+            Definition at line <b>227</b> of file <b>query.c</b>.
+          </p>
+          <pre>227                                    {
+228   // Already initialized?
+229   if (g_query_active) {
+230     return g_query_port;
+231   }
+232
+233   // Find the query server executable
+234   char server_path[PLATFORM_MAX_PATH_LENGTH];
+235   if (!find_query_server_path(server_path, sizeof(server_path))) {
+236     fprintf(stderr, &quot;[query] Could not find ascii-query-server executable\n&quot;);
+237     fprintf(stderr,
+238             &quot;[query] Set ASCIICHAT_QUERY_SERVER environment variable or ensure &quot;
+239             &quot;it's in .deps-cache/query-tool/\n&quot;);
+240     return -1;
+241   }
+242
+243 #ifdef _WIN32
+244   // Windows implementation using CreateProcess
+245   // Winsock is already initialized by platform_init()
+246
+247   char cmdline[TOOLING_QUERY_CMDLINE_BUFFER_SIZE];
+248   safe_snprintf(cmdline, sizeof(cmdline), &quot;\&quot;%s\&quot; --attach %lu --port %d&quot;,
+249                 server_path, (unsigned long)GetCurrentProcessId(),
+250                 preferred_port);
+251
+252   STARTUPINFOA si;
+253   PROCESS_INFORMATION pi;
+254   memset(&amp;si, 0, sizeof(si));
+255   si.cb = sizeof(si);
+256   memset(&amp;pi, 0, sizeof(pi));
+257
+258   // Create the controller process
+259   if (!CreateProcessA(NULL,               // Use command line
+260                       cmdline,            // Command line
+261                       NULL,               // Process security attributes
+262                       NULL,               // Thread security attributes
+263                       FALSE,              // Don't inherit handles
+264                       CREATE_NEW_CONSOLE, // Creation flags
+265                       NULL,               // Use parent's environment
+266                       NULL,               // Use parent's directory
+267                       &amp;si, &amp;pi)) {
+268     fprintf(stderr, &quot;[query] Failed to start query server: error %lu\n&quot;,
+269             GetLastError());
+270     return -1;
+271   }
+272
+273   g_controller_handle = pi.hProcess;
+274   g_controller_pid = pi.dwProcessId;
+275   CloseHandle(pi.hThread); // Don't need the thread handle
+276
+277   fprintf(stderr, &quot;[query] Started query server (PID %lu) on port %d\n&quot;,
+278           (unsigned long)g_controller_pid, preferred_port);
+279
+280 #else
+281   // Unix implementation using fork/exec
+282   pid_t self_pid = getpid();
+283
+284   char port_str[TOOLING_QUERY_PORT_BUFFER_SIZE];
+285   char pid_str[TOOLING_QUERY_PID_BUFFER_SIZE];
+286   safe_snprintf(port_str, sizeof(port_str), &quot;%d&quot;, preferred_port);
+287   safe_snprintf(pid_str, sizeof(pid_str), &quot;%d&quot;, self_pid);
+288
+289   pid_t child = fork();
+290   if (child &lt; 0) {
+291     fprintf(stderr, &quot;[query] fork() failed: %s\n&quot;, strerror(errno));
+292     return -1;
+293   }
+294
+295   if (child == 0) {
+296     // Child process: exec the controller
+297     // Redirect stdout/stderr to /dev/null or a log file to avoid clutter
+298     // (The controller has its own logging)
+299
+300     execl(server_path, &quot;ascii-query-server&quot;, &quot;--attach&quot;, pid_str, &quot;--port&quot;,
+301           port_str, (char *)NULL);
+302
+303     // If exec fails
+304     fprintf(stderr, &quot;[query] exec(%s) failed: %s\n&quot;, server_path,
+305             strerror(errno));
+306     exit(1);
+307   }
+308
+309   // Parent process
+310   g_controller_pid = child;
+311   fprintf(stderr, &quot;[query] Started query server (PID %d) on port %d\n&quot;, child,
+312           preferred_port);
+313 #endif
+314
+315   // Wait for the HTTP server to become ready
+316   fprintf(stderr, &quot;[query] Waiting for HTTP server to be ready...\n&quot;);
+317   if (!wait_for_http_ready(preferred_port, HEALTH_CHECK_TIMEOUT_NS)) {
+318     fprintf(stderr, &quot;[query] Timeout waiting for query server to start\n&quot;);
+319     query_destroy();
+320     return -1;
+321   }
+322
+323   g_query_active = true;
+324   g_query_port = preferred_port;
+325
+326   fprintf(stderr, &quot;[query] Query server ready at http://localhost:%d\n&quot;,
+327           preferred_port);
+328   return preferred_port;
+329 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>HEALTH_CHECK_TIMEOUT_NS</b>, <b>query_destroy()</b>,
+            <b>TOOLING_QUERY_CMDLINE_BUFFER_SIZE</b>,
+            <b>TOOLING_QUERY_PID_BUFFER_SIZE</b>, and
+            <b>TOOLING_QUERY_PORT_BUFFER_SIZE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_query_is_active_(void_)">
+            <a class="permalink" href="#bool_query_is_active_(void_)"
+            >bool query_is_active (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/tooling/query/query.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if the controller process is running and responsive
+            <p class="Pp"></p>
+            <p class="Pp">
+              false if the controller is not running or not responding
+            </p>
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Only available in debug builds (NDEBUG not defined)
+          </div>
+          <p class="Pp">
+            Definition at line <b>388</b> of file <b>query.c</b>.
+          </p>
+          <pre>388                            {
+389   if (!g_query_active) {
+390     return false;
+391   }
+392
+393 // Verify the controller is still running
+394 #ifdef _WIN32
+395   if (g_controller_handle != NULL) {
+396     DWORD exit_code;
+397     if (GetExitCodeProcess(g_controller_handle, &amp;exit_code)) {
+398       if (exit_code != STILL_ACTIVE) {
+399         g_query_active = false;
+400         g_controller_handle = NULL;
+401         g_controller_pid = 0;
+402         return false;
+403       }
+404     }
+405   }
+406 #else
+407   if (g_controller_pid &gt; 0) {
+408     // Check if process is still alive
+409     if (kill(g_controller_pid, 0) != 0) {
+410       g_query_active = false;
+411       g_controller_pid = -1;
+412       return false;
+413     }
+414   }
+415 #endif
+416
+417   return g_query_active;
+418 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -680,7 +1868,7 @@ docker run --cap-add=SYS_PTRACE ...</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

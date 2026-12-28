@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>stats.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">stats.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">stats.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">stats.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>stats_runtime_start</b> (const char
+            *mode, unsigned interval_seconds)
+            <br />
+            void <b>stats_runtime_stop</b> (void)
+            <br />
+            <b>stats_scope_t</b> * <b>stats_runtime_scope</b> (void)
+            <br />
+            <b>stats_scope_t</b> * <b>stats_runtime_peer_scope</b> (<b
+            >stats_peer_t</b>
+            *peer)
+            <br />
+            void <b>stats_runtime_set_provider</b> (<b>stats_provider_fn</b>
+            provider, void *data)
+            <br />
+            void <b>stats_view_add</b> (<b>stats_view_t</b> *view, const char
+            *format,...)
+            <br />
+            void <b>stats_runtime_toggle</b> (void)
+            <br />
+            bool <b>stats_runtime_active</b> (void)
+            <br />
+            <b>stats_peer_t</b> * <b>stats_runtime_peer_open</b> (const char
+            *transport)
+            <br />
+            void <b>stats_runtime_peer_close</b> (<b>stats_peer_t</b> *peer)
+            <br />
+            void <b>stats_runtime_packet</b> (<b>stats_peer_t</b> *peer,
+            unsigned type, size_t bytes, bool sent, bool success)
+            <br />
+            void <b>stats_runtime_connection_state</b> (const char *state)
+            <br />
+            void <b>stats_runtime_media</b> (unsigned <b>width</b>, unsigned
+            <b>height</b>, double position, double duration)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

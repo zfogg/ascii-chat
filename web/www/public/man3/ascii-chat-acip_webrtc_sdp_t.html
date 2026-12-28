@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_webrtc_sdp_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_webrtc_sdp_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_webrtc_sdp_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_webrtc_sdp_t - WEBRTC_SDP (PACKET_TYPE_ACIP_WEBRTC_SDP) - SDP
+          offer/answer relay.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>session_id</b> [16]
+            <br />
+            Session UUID. <b>uint8_t</b> <b>sender_id</b> [16]
+            <br />
+            Participant UUID. <b>uint8_t</b> <b>recipient_id</b> [16]
+            <br />
+            All zeros = broadcast to all. <b>uint8_t</b> <b>sdp_type</b>
+            <br />
+            0 = offer, 1 = answer <b>uint16_t</b> <b>sdp_len</b>
+            <br />
+            Length of SDP data.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Direction: Bidirectional (relayed through discovery server)
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Payload structure (fixed + variable):</p>
+        <ul class="Bl-bullet">
+          <li>Fixed: <b>acip_webrtc_sdp_t</b> (50 bytes minimum)</li>
+          <li>Variable: sdp_data (SDP string, null-terminated)</li>
+        </ul>
+        <section class="Ss">
+          <h2 class="Ss" id="Packet_Format">
+            <a class="permalink" href="#Packet_Format">Packet Format</a>
+          </h2>
+          <pre>Offset  Size  Field           Value/Description
+------  ----  -----           -----------------
+0       16    session_id      Session UUID
+16      16    from_id         Sender's participant UUID
+32      16    to_id           Recipient's participant UUID (or all if
+broadcast) 48      2     sdp_len         Length of SDP data (0-2MB) 50      N
+sdp_data        UTF-8 SDP string (null-terminated)
+------
+Total: 50 + sdp_len bytes</pre>
+          <p class="Pp">
+            <b>SDP Format</b>: RFC 4566 Session Description Protocol
+          </p>
+          <ul class="Bl-bullet">
+            <li>Offer: Media offer with local capabilities</li>
+            <li>Answer: Media answer matching peer capabilities</li>
+            <li>Both include ICE ufrag/pwd for candidate exchange</li>
+          </ul>
+          <p class="Pp">
+            WebRTC session description protocol messages are relayed through the
+            discovery server to facilitate peer-to-peer connection
+            establishment.
+          </p>
+          <p class="Pp">Definition at line <b>651</b> of file <b>acds.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_webrtc_sdp_t::recipient_id[16]</h2>
+          <p class="Pp">Definition at line <b>654</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>signaling_relay_sdp()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> acip_webrtc_sdp_t::sdp_len</h2>
+          <p class="Pp">Definition at line <b>656</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>webrtc_peer_manager_handle_sdp()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_webrtc_sdp_t::sdp_type</h2>
+          <p class="Pp">Definition at line <b>655</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>webrtc_peer_manager_handle_sdp()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_webrtc_sdp_t::sender_id[16]</h2>
+          <p class="Pp">Definition at line <b>653</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>signaling_relay_sdp()</b>, and
+            <b>webrtc_peer_manager_handle_sdp()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_webrtc_sdp_t::session_id[16]</h2>
+          <p class="Pp">Definition at line <b>652</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>signaling_relay_sdp()</b>, and
+            <b>webrtc_peer_manager_handle_sdp()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

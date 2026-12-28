@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_discovery_startup_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server_discovery_startup_t</p>
+        <p class="Pp">
+          server_discovery_startup_t - This is the handoff point for server
+          discovery policy. Callers fill password, has_password, has_identity,
+          explicit_expose before passing it on; consumers read the values during
+          the operation and return ownership only where the member contract
+          explicitly says they do.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -72,7 +51,7 @@
           <p class="Pp">
             char <b>session_string</b> [64]
             <br />
-            <b>bool</b> <b>mdns_only</b>
+            bool <b>mdns_only</b>
             <br />
             <br />
           </p>
@@ -84,7 +63,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>1241</b> of file <b>server/main.c</b>.
+          Definition at line <b>1369</b> of file <b>server/main.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -93,9 +72,14 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> server_discovery_startup_t::mdns_only</h2>
+          <h2 class="Ss" id="bool_server_discovery_startup_t::mdns_only">
+            <a
+              class="permalink"
+              href="#bool_server_discovery_startup_t::mdns_only"
+            >bool server_discovery_startup_t::mdns_only</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1243</b> of file <b>server/main.c</b>.
+            Definition at line <b>1371</b> of file <b>server/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -109,7 +93,7 @@
             >char server_discovery_startup_t::session_string[64]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1242</b> of file <b>server/main.c</b>.
+            Definition at line <b>1370</b> of file <b>server/main.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -123,7 +107,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>websocket_transport_data_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          websocket_transport_data_t - WebSocket transport implementation data.
+          websocket_transport_data_t - Private state for one
+          libwebsockets-backed ACIP transport.
         </p>
         <p class="Pp"></p>
       </section>
@@ -80,69 +53,61 @@
             <br />
             libwebsockets instance (owned) struct lws_context * <b>context</b>
             <br />
-            libwebsockets context (may be owned or borrowed) <b>bool</b>
-            <b>owns_context</b>
+            libwebsockets context (may be owned or borrowed) bool <b
+            >owns_context</b>
             <br />
-            True if transport owns context (client), false if borrowed (server).
             <b>ringbuffer_t</b> * <b>recv_queue</b>
             <br />
             Receive message queue. <b>ringbuffer_t</b> * <b>send_queue</b>
             <br />
-            Send message queue (for server-side transports). <b>mutex_t</b>
-            <b>recv_mutex</b>
+            Send message queue (for server-side transports). mutex_t <b
+            >recv_mutex</b>
             <br />
-            Protect recv_queue operations only. <b>cond_t</b> <b>recv_cond</b>
+            Protect recv_queue operations only. cond_t <b>recv_cond</b>
             <br />
-            Signal when recv_queue messages arrive. <b>mutex_t</b>
-            <b>send_mutex</b>
+            Signal when recv_queue messages arrive. mutex_t <b>send_mutex</b>
             <br />
-            Protect send_queue operations only. <b>bool</b> <b>is_connected</b>
+            Protect send_queue operations only. bool <b>is_connected</b>
             <br />
-            Connection state. <b>bool</b> <b>connection_failed</b>
+            Connection state. bool <b>connection_failed</b>
             <br />
-            Connection attempt failed (for client-side detection).
-            <b>mutex_t</b>
-            <b>state_mutex</b>
+            mutex_t <b>state_mutex</b>
             <br />
-            Protect state changes. <b>cond_t</b> <b>state_cond</b>
+            Protect state changes. cond_t <b>state_cond</b>
             <br />
             Signal when is_connected changes (for connection wait).
-            <b>asciichat_thread_t</b> <b>service_thread</b>
+            platform_thread_t
+            <b>service_thread</b>
             <br />
-            Thread that services libwebsockets context. <b>bool</b>
-            <b>service_running</b>
+            Thread that services libwebsockets context. bool <b
+            >service_running</b>
             <br />
-            Owner must join the service thread before freeing storage.
-            <b>uint8_t</b> *
-            <b>partial_buffer</b>
+            <b>uint8_t</b> * <b>partial_buffer</b>
             <br />
             Partial message buffer being assembled. size_t <b>partial_size</b>
             <br />
             Current size of partial buffer. size_t <b>partial_capacity</b>
             <br />
-            Capacity of partial buffer. <b>uint64_t</b>
-            <b>reassembly_start_ns</b>
+            Capacity of partial buffer. <b>uint64_t</b> <b
+            >reassembly_start_ns</b>
             <br />
-            Start time of current reassembly (for timeout detection). int
-            <b>fragment_count</b>
+            int <b>fragment_count</b>
             <br />
-            Fragment count for current reassembly. <b>bool</b>
-            <b>reassembling</b>
+            Fragment count for current reassembly. bool <b>reassembling</b>
             <br />
-            True if currently assembling a message. size_t
-            <b>pending_send_bytes</b>
+            True if currently assembling a message. size_t <b
+            >pending_send_bytes</b>
             <br />
-            Includes the inflight owner until writable completion. size_t
-            <b>inflight_bytes</b>
+            size_t <b>inflight_bytes</b>
             <br />
             <b>uint8_t</b> * <b>inflight_buffer</b>
             <br />
-            Owned until the next writable callback or teardown. <b>atomic_t</b>
+            Owned until the next writable callback or teardown. atomic_t
             <b>server_handler_owned</b>
             <br />
-            <b>atomic_t</b> <b>server_detached</b>
+            atomic_t <b>server_detached</b>
             <br />
-            <b>atomic_t</b> <b>is_destroying</b>
+            atomic_t <b>is_destroying</b>
             <br />
             True when destruction has started.
             <br />
@@ -154,9 +119,15 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WebSocket transport implementation data.</p>
         <p class="Pp">
-          Definition at line <b>41</b> of file
+          It owns or borrows the libwebsockets handles according to
+          <b>owns_context</b><b>, holds synchronized send/receive queues, tracks
+            connection and service-thread state, and retains partial-fragment
+            and in-flight-send buffers until their completion callbacks release
+            them.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>59</b> of file
           <b>network/websocket/internal.h</b>.
         </p>
       </section>
@@ -166,14 +137,20 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> websocket_transport_data_t::connection_failed
+          <h2
+            class="Ss"
+            id="bool_websocket_transport_data_t::connection_failed"
+          >
+            <a
+              class="permalink"
+              href="#bool_websocket_transport_data_t::connection_failed"
+            >bool websocket_transport_data_t::connection_failed</a>
           </h2>
           <p class="Pp">
-            Connection attempt failed (for client-side detection).
+            Connection attempt failed (for client-side detection)
           </p>
           <p class="Pp">
-            Definition at line <b>51</b> of file
+            Definition at line <b>71</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -192,9 +169,8 @@
               href="#struct_lws_context*_websocket_transport_data_t::context"
             >struct lws_context* websocket_transport_data_t::context</a>
           </h2>
-          <p class="Pp">libwebsockets context (may be owned or borrowed)</p>
           <p class="Pp">
-            Definition at line <b>43</b> of file
+            Definition at line <b>62</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -209,9 +185,8 @@
               href="#int_websocket_transport_data_t::fragment_count"
             >int websocket_transport_data_t::fragment_count</a>
           </h2>
-          <p class="Pp">Fragment count for current reassembly.</p>
           <p class="Pp">
-            Definition at line <b>66</b> of file
+            Definition at line <b>90</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
@@ -219,9 +194,8 @@
           <h2 class="Ss">
             <b>uint8_t</b>* websocket_transport_data_t::inflight_buffer
           </h2>
-          <p class="Pp">Owned until the next writable callback or teardown.</p>
           <p class="Pp">
-            Definition at line <b>71</b> of file
+            Definition at line <b>97</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -237,7 +211,7 @@
             >size_t websocket_transport_data_t::inflight_bytes</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>70</b> of file
+            Definition at line <b>95</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -245,12 +219,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> websocket_transport_data_t::is_connected
+          <h2 class="Ss" id="bool_websocket_transport_data_t::is_connected">
+            <a
+              class="permalink"
+              href="#bool_websocket_transport_data_t::is_connected"
+            >bool websocket_transport_data_t::is_connected</a>
           </h2>
-          <p class="Pp">Connection state.</p>
           <p class="Pp">
-            Definition at line <b>50</b> of file
+            Definition at line <b>70</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -261,12 +237,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> websocket_transport_data_t::is_destroying
+          <h2
+            class="Ss"
+            id="atomic_t_websocket_transport_data_t::is_destroying"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_transport_data_t::is_destroying"
+            >atomic_t websocket_transport_data_t::is_destroying</a>
           </h2>
-          <p class="Pp">True when destruction has started.</p>
           <p class="Pp">
-            Definition at line <b>78</b> of file
+            Definition at line <b>104</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -274,14 +255,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> websocket_transport_data_t::owns_context
+          <h2 class="Ss" id="bool_websocket_transport_data_t::owns_context">
+            <a
+              class="permalink"
+              href="#bool_websocket_transport_data_t::owns_context"
+            >bool websocket_transport_data_t::owns_context</a>
           </h2>
           <p class="Pp">
-            True if transport owns context (client), false if borrowed (server).
+            True if transport owns context (client), false if borrowed (server)
           </p>
           <p class="Pp">
-            Definition at line <b>44</b> of file
+            Definition at line <b>63</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -294,9 +278,8 @@
           <h2 class="Ss">
             <b>uint8_t</b>* websocket_transport_data_t::partial_buffer
           </h2>
-          <p class="Pp">Partial message buffer being assembled.</p>
           <p class="Pp">
-            Definition at line <b>62</b> of file
+            Definition at line <b>85</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
@@ -310,9 +293,8 @@
               href="#size_t_websocket_transport_data_t::partial_capacity"
             >size_t websocket_transport_data_t::partial_capacity</a>
           </h2>
-          <p class="Pp">Capacity of partial buffer.</p>
           <p class="Pp">
-            Definition at line <b>64</b> of file
+            Definition at line <b>87</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
@@ -323,9 +305,8 @@
               href="#size_t_websocket_transport_data_t::partial_size"
             >size_t websocket_transport_data_t::partial_size</a>
           </h2>
-          <p class="Pp">Current size of partial buffer.</p>
           <p class="Pp">
-            Definition at line <b>63</b> of file
+            Definition at line <b>86</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
@@ -343,7 +324,7 @@
             Includes the inflight owner until writable completion.
           </p>
           <p class="Pp">
-            Definition at line <b>69</b> of file
+            Definition at line <b>93</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -351,34 +332,39 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> websocket_transport_data_t::reassembling
+          <h2 class="Ss" id="bool_websocket_transport_data_t::reassembling">
+            <a
+              class="permalink"
+              href="#bool_websocket_transport_data_t::reassembling"
+            >bool websocket_transport_data_t::reassembling</a>
           </h2>
-          <p class="Pp">True if currently assembling a message.</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file
+            Definition at line <b>91</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> websocket_transport_data_t::reassembly_start_ns
+            <b>uint64_t</b>
+            websocket_transport_data_t::reassembly_start_ns
           </h2>
           <p class="Pp">
-            Start time of current reassembly (for timeout detection).
+            Start time of current reassembly (for timeout detection)
           </p>
           <p class="Pp">
-            Definition at line <b>65</b> of file
+            Definition at line <b>88</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>cond_t</b> websocket_transport_data_t::recv_cond
+          <h2 class="Ss" id="cond_t_websocket_transport_data_t::recv_cond">
+            <a
+              class="permalink"
+              href="#cond_t_websocket_transport_data_t::recv_cond"
+            >cond_t websocket_transport_data_t::recv_cond</a>
           </h2>
-          <p class="Pp">Signal when recv_queue messages arrive.</p>
           <p class="Pp">
-            Definition at line <b>48</b> of file
+            Definition at line <b>68</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -386,12 +372,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>mutex_t</b> websocket_transport_data_t::recv_mutex
+          <h2 class="Ss" id="mutex_t_websocket_transport_data_t::recv_mutex">
+            <a
+              class="permalink"
+              href="#mutex_t_websocket_transport_data_t::recv_mutex"
+            >mutex_t websocket_transport_data_t::recv_mutex</a>
           </h2>
-          <p class="Pp">Protect recv_queue operations only.</p>
           <p class="Pp">
-            Definition at line <b>47</b> of file
+            Definition at line <b>67</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -402,9 +390,8 @@
           <h2 class="Ss">
             <b>ringbuffer_t</b>* websocket_transport_data_t::recv_queue
           </h2>
-          <p class="Pp">Receive message queue.</p>
           <p class="Pp">
-            Definition at line <b>45</b> of file
+            Definition at line <b>65</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -412,12 +399,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>mutex_t</b> websocket_transport_data_t::send_mutex
+          <h2 class="Ss" id="mutex_t_websocket_transport_data_t::send_mutex">
+            <a
+              class="permalink"
+              href="#mutex_t_websocket_transport_data_t::send_mutex"
+            >mutex_t websocket_transport_data_t::send_mutex</a>
           </h2>
-          <p class="Pp">Protect send_queue operations only.</p>
           <p class="Pp">
-            Definition at line <b>49</b> of file
+            Definition at line <b>69</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -429,9 +418,8 @@
           <h2 class="Ss">
             <b>ringbuffer_t</b>* websocket_transport_data_t::send_queue
           </h2>
-          <p class="Pp">Send message queue (for server-side transports).</p>
           <p class="Pp">
-            Definition at line <b>46</b> of file
+            Definition at line <b>66</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -441,32 +429,47 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> websocket_transport_data_t::server_detached
+          <h2
+            class="Ss"
+            id="atomic_t_websocket_transport_data_t::server_detached"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_transport_data_t::server_detached"
+            >atomic_t websocket_transport_data_t::server_detached</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>77</b> of file
+            Definition at line <b>103</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> websocket_transport_data_t::server_handler_owned
+          <h2
+            class="Ss"
+            id="atomic_t_websocket_transport_data_t::server_handler_owned"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_transport_data_t::server_handler_owned"
+            >atomic_t websocket_transport_data_t::server_handler_owned</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>76</b> of file
+            Definition at line <b>102</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> websocket_transport_data_t::service_running
+          <h2 class="Ss" id="bool_websocket_transport_data_t::service_running">
+            <a
+              class="permalink"
+              href="#bool_websocket_transport_data_t::service_running"
+            >bool websocket_transport_data_t::service_running</a>
           </h2>
           <p class="Pp">
-            Owner must join the service thread before freeing storage.
+            Owner must join the service thread before freeing storage
           </p>
           <p class="Pp">
-            Definition at line <b>57</b> of file
+            Definition at line <b>79</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -474,12 +477,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> websocket_transport_data_t::service_thread
+          <h2
+            class="Ss"
+            id="platform_thread_t_websocket_transport_data_t::service_thread"
+          >
+            <a
+              class="permalink"
+              href="#platform_thread_t_websocket_transport_data_t::service_thread"
+            >platform_thread_t websocket_transport_data_t::service_thread</a>
           </h2>
-          <p class="Pp">Thread that services libwebsockets context.</p>
           <p class="Pp">
-            Definition at line <b>56</b> of file
+            Definition at line <b>78</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -487,14 +495,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>cond_t</b> websocket_transport_data_t::state_cond
+          <h2 class="Ss" id="cond_t_websocket_transport_data_t::state_cond">
+            <a
+              class="permalink"
+              href="#cond_t_websocket_transport_data_t::state_cond"
+            >cond_t websocket_transport_data_t::state_cond</a>
           </h2>
           <p class="Pp">
-            Signal when is_connected changes (for connection wait).
-          </p>
-          <p class="Pp">
-            Definition at line <b>53</b> of file
+            Definition at line <b>74</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -503,12 +511,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>mutex_t</b> websocket_transport_data_t::state_mutex
+          <h2 class="Ss" id="mutex_t_websocket_transport_data_t::state_mutex">
+            <a
+              class="permalink"
+              href="#mutex_t_websocket_transport_data_t::state_mutex"
+            >mutex_t websocket_transport_data_t::state_mutex</a>
           </h2>
-          <p class="Pp">Protect state changes.</p>
           <p class="Pp">
-            Definition at line <b>52</b> of file
+            Definition at line <b>73</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -524,9 +534,8 @@
               href="#struct_lws*_websocket_transport_data_t::wsi"
             >struct lws* websocket_transport_data_t::wsi</a>
           </h2>
-          <p class="Pp">libwebsockets instance (owned)</p>
           <p class="Pp">
-            Definition at line <b>42</b> of file
+            Definition at line <b>60</b> of file
             <b>network/websocket/internal.h</b>.
           </p>
           <p class="Pp">
@@ -546,7 +555,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

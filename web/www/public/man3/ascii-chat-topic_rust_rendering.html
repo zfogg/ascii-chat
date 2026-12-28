@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>topic_rust_rendering(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">topic_rust_rendering(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">topic_rust_rendering(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">topic_rust_rendering - Rendering RGB Frames from Rust</p>
+        <p class="Pp">
+          The ascii-chat crate under rust/ lets a Rust application render
+          borrowed RGB888 frame buffers using ascii-chat's native glyph and
+          luminance renderers. It links against the matching shared libasciichat
+          build.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          A RenderContext owns its resize workspace, output buffers, and
+          optional temporal history. Retain one context per stream. Apply a
+          validated options update before rendering the next frame. Applications
+          that process input on a separate thread can send settings to the
+          rendering thread over a channel.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Terminal output is UTF-8 text with optional ANSI color. RGBA output
+          uses the native terminal rasterizer and supports font and theme
+          changes between frames. The returned text and pixel buffers borrow the
+          renderer. Input pixels remain owned by the caller, and padded RGB rows
+          are accepted with an explicit byte stride.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Rust viewports can sample up to 61,440 columns or 34,560 rows, with
+          the sampled RGB888 workspace smaller than 4 GiB. Glyph matching
+          samples eight pixels per cell on each axis. Half-block mode samples
+          two rows per cell.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          See the Rust crate guide for shared library setup, a consumer example,
+          and the ascii-cat example that writes ANSI output or a PNG, JPEG, or
+          GIF.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_video
+          <p class="Pp"></p>
+          <p class="Pp">topic_palette</p>
+        </div>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

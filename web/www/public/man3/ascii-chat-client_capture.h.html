@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>capture.h(3)</title>
   </head>
@@ -75,25 +47,21 @@
           <p class="Pp">
             int <b>capture_init</b> ()
             <br />
-            Initialize capture subsystem. int <b>capture_start_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Initialize capture subsystem. int <b>capture_start_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Start capture thread. void <b>capture_stop_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Start capture thread. void <b>capture_stop_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Stop capture thread. <b>bool</b> <b>capture_thread_exited</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Stop capture thread. bool <b>capture_thread_exited</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Check if capture thread has exited. void <b>capture_cleanup</b> ()
             <br />
-            Cleanup capture subsystem. void *
-            <b>capture_get_media_source</b> (void)
+            Cleanup capture subsystem. void * <b>capture_get_media_source</b>
+            (void)
             <br />
-            struct <b>session_capture_ctx</b> *
-            <b>capture_get_context</b> (void)
+            <b>session_capture_ctx_t</b> * <b>capture_get_context</b> (void)
             <br />
             <br />
           </p>
@@ -104,7 +72,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">ascii-chat Client Media Capture Management Interface</p>
         <p class="Pp">
           Defines the interface for video capture and transmission management in
           the ascii-chat client. Abstracts over multiple media sources (webcam,
@@ -132,7 +99,8 @@
           </h2>
           <p class="Pp">
             The capture subsystem supports four media source types via the
-            <b>media_source_t</b> abstraction (see <b>Media</b>):
+            <b>media_source_t</b> abstraction (see <b>Media Sources and
+              Output</b>):
           </p>
           <p class="Pp"></p>
           <dl class="Bl-tag">
@@ -201,11 +169,6 @@
           </p>
           <p class="Pp"></p>
           <pre>
-./ascii-chat client --test-pattern           # Use test pattern
-./ascii-chat client --file video.mp4         # Play file
-./ascii-chat client --file -                 # Read from stdin
-./ascii-chat client --webcam-index 0         # Use default camera
-./ascii-chat client                          # Auto-detect (webcam or test)
 </pre>
         </section>
         <section class="Ss">
@@ -239,13 +202,7 @@
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-// Get frame from any media source (format already normalized)
-image_t *frame = media_source_read_video(source);
-// Frame is guaranteed to be:
-// - RGB format (8-bit per channel)
-// - Dimensions: frame-&gt;width x frame-&gt;height pixels
-// - Memory: frame-&gt;data[y * frame-&gt;width * 3 + x * 3 + channel]</pre>
+          <pre></pre>
           <p class="Pp">Different input types undergo conversion:</p>
           <ul class="Bl-bullet">
             <li>
@@ -347,9 +304,6 @@ image_t *frame = media_source_read_video(source);
           <p class="Pp">FPS configuration:</p>
           <p class="Pp"></p>
           <pre>
-./ascii-chat client --fps 30               # 30 FPS (slower, less bandwidth)
-./ascii-chat client --fps 60               # 60 FPS (default, balanced)
-./ascii-chat client --fps 144              # 144 FPS (max, high refresh)
 </pre>
           <p class="Pp">FPS behavior by source type:</p>
           <ul class="Bl-bullet">
@@ -435,49 +389,6 @@ image_t *frame = media_source_read_video(source);
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="struct_">
-            <a class="permalink" href="#struct_"
-            >struct <b>session_capture_ctx</b> * capture_get_context (void )</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>558</b> of file <b>client/capture.c</b>.
-          </p>
-          <pre>
-558                                                  {
-559   return g_capture_capture_ctx;
-560 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">References <b>capture_get_context()</b>.</p>
-          <p class="Pp">Referenced by <b>capture_get_context()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_*_capture_get_media_source_(void_)">
-            <a class="permalink" href="#void_*_capture_get_media_source_(void_)"
-            >void * capture_get_media_source (void )</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>554</b> of file <b>client/capture.c</b>.
-          </p>
-          <pre>
-554                                      {
-555   return session_capture_get_media_source(g_capture_capture_ctx);
-556 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>capture_get_media_source()</b>, and
-            <b>session_capture_get_media_source()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>capture_get_media_source()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -486,7 +397,7 @@ image_t *frame = media_source_read_video(source);
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

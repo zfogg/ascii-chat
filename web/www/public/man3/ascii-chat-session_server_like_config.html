@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_server_like_config(3)</title>
   </head>
@@ -58,26 +30,21 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">session_server_like_config</p>
+        <p class="Pp">
+          session_server_like_config - The useful part of session server like
+          config is in [struct].<b>mdns</b><b>, </b>[struct].<b>upnp</b><b>,
+          </b><b>init_fn</b><b>, </b><b>init_user_data</b><b>: together they
+            describe what is pending, who owns it, and how much data is valid.
+            Keep the object with its parent operation and use the parent cleanup
+            path.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <p class="Pp">#include &lt;src/common/session/server_like.h&gt;</p>
-        <section class="Ss">
-          <h2 class="Ss" id="Data_Structures">
-            <a class="permalink" href="#Data_Structures">Data Structures</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            struct <b>[struct].mdns</b>
-            <br />
-            struct <b>[struct].upnp</b>
-            <br />
-            <br />
-          </p>
-        </section>
         <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
             <a class="permalink" href="#Data_Fields">Data Fields</a>
@@ -86,11 +53,13 @@
           <p class="Pp">
             <b>session_server_like_init_fn</b> <b>init_fn</b>
             <br />
+            void(* <b>ready_fn</b> )(void)
+            <br />
             void * <b>init_user_data</b>
             <br />
             <b>session_server_like_interrupt_fn</b> <b>interrupt_fn</b>
             <br />
-            void(*) <b>tick_fn</b> (void *user_data)
+            void(* <b>tick_fn</b> )(void *user_data)
             <br />
             void * <b>tick_user_data</b>
             <br />
@@ -106,7 +75,7 @@
             <br />
             void * <b>connection_user_data</b>
             <br />
-            <b>bool</b> <b>websocket_enabled</b>
+            bool <b>websocket_enabled</b>
             <br />
             size_t <b>max_payload</b>
             <br />
@@ -114,11 +83,25 @@
             <br />
             <b>uint64_t</b> <b>idle_timeout_ms</b>
             <br />
-            <b>struct </b> <b>mdns</b>
+            struct {
             <br />
-            <b>struct </b> <b>upnp</b>
+            bool <b>enabled</b>
             <br />
-            <b>bool</b> <b>raise_fd_limit</b>
+            const char * <b>service_name</b>
+            <br />
+            const char * <b>service_type</b>
+            <br />
+            } <b>mdns</b>
+            <br />
+            struct {
+            <br />
+            bool <b>enabled</b>
+            <br />
+            const char * <b>description</b>
+            <br />
+            } <b>upnp</b>
+            <br />
+            bool <b>raise_fd_limit</b>
             <br />
             int <b>fd_limit_target</b>
             <br />
@@ -132,7 +115,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>27</b> of file <b>server_like.h</b>.
+          Definition at line <b>48</b> of file <b>server_like.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -146,7 +129,7 @@
             session_server_like_config::cleanup_fn
           </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file <b>server_like.h</b>.
+            Definition at line <b>59</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -161,7 +144,7 @@
             >void* session_server_like_config::cleanup_user_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>server_like.h</b>.
+            Definition at line <b>60</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -176,7 +159,7 @@
             >void* session_server_like_config::connection_user_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>server_like.h</b>.
+            Definition at line <b>66</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -186,7 +169,34 @@
             session_server_like_config::connections
           </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>server_like.h</b>.
+            Definition at line <b>65</b> of file <b>server_like.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="const_char*_session_server_like_config::description"
+          >
+            <a
+              class="permalink"
+              href="#const_char*_session_server_like_config::description"
+            >const char* session_server_like_config::description</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>84</b> of file <b>server_like.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_session_server_like_config::enabled">
+            <a
+              class="permalink"
+              href="#bool_session_server_like_config::enabled"
+            >bool session_server_like_config::enabled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>73</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -198,7 +208,7 @@
             >int session_server_like_config::fd_limit_target</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>server_like.h</b>.
+            Definition at line <b>89</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -207,7 +217,7 @@
             <b>uint64_t</b> session_server_like_config::idle_timeout_ms
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>server_like.h</b>.
+            Definition at line <b>69</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -217,7 +227,7 @@
             session_server_like_config::init_fn
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>server_like.h</b>.
+            Definition at line <b>50</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -229,7 +239,7 @@
             >void* session_server_like_config::init_user_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>server_like.h</b>.
+            Definition at line <b>52</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -239,7 +249,7 @@
             session_server_like_config::interrupt_fn
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>server_like.h</b>.
+            Definition at line <b>54</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -251,33 +261,78 @@
             >size_t session_server_like_config::max_payload</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file <b>server_like.h</b>.
+            Definition at line <b>68</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            struct
-            <b>session_server_like_config::[struct].mdns</b>
-            session_server_like_config::mdns
-          </h2>
+          <h2 class="Ss">struct { ... } session_server_like_config::mdns</h2>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> session_server_like_config::partial_timeout_ms
+            <b>uint64_t</b>
+            session_server_like_config::partial_timeout_ms
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>server_like.h</b>.
+            Definition at line <b>69</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_server_like_config::raise_fd_limit
+          <h2 class="Ss" id="bool_session_server_like_config::raise_fd_limit">
+            <a
+              class="permalink"
+              href="#bool_session_server_like_config::raise_fd_limit"
+            >bool session_server_like_config::raise_fd_limit</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file <b>server_like.h</b>.
+            Definition at line <b>87</b> of file <b>server_like.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void(*_session_server_like_config::ready_fn)_(void)"
+          >
+            <a
+              class="permalink"
+              href="#void(*_session_server_like_config::ready_fn)_(void)"
+            >void(* session_server_like_config::ready_fn) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>server_like.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="const_char*_session_server_like_config::service_name"
+          >
+            <a
+              class="permalink"
+              href="#const_char*_session_server_like_config::service_name"
+            >const char* session_server_like_config::service_name</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>75</b> of file <b>server_like.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="const_char*_session_server_like_config::service_type"
+          >
+            <a
+              class="permalink"
+              href="#const_char*_session_server_like_config::service_type"
+            >const char* session_server_like_config::service_type</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>77</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -287,7 +342,7 @@
             session_server_like_config::status_fn
           </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>server_like.h</b>.
+            Definition at line <b>62</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -302,22 +357,22 @@
             >void* session_server_like_config::status_user_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>server_like.h</b>.
+            Definition at line <b>63</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="void(*)_session_server_like_config::tick_fn(void_*user_data)"
+            id="void(*_session_server_like_config::tick_fn)_(void_*user_data)"
           >
             <a
               class="permalink"
-              href="#void(*)_session_server_like_config::tick_fn(void_*user_data)"
-            >void(*) session_server_like_config::tick_fn(void *user_data)</a>
+              href="#void(*_session_server_like_config::tick_fn)_(void_*user_data)"
+            >void(* session_server_like_config::tick_fn) (void *user_data)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>server_like.h</b>.
+            Definition at line <b>56</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
@@ -329,24 +384,26 @@
             >void* session_server_like_config::tick_user_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file <b>server_like.h</b>.
+            Definition at line <b>57</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            struct
-            <b>session_server_like_config::[struct].upnp</b>
-            session_server_like_config::upnp
-          </h2>
+          <h2 class="Ss">struct { ... } session_server_like_config::upnp</h2>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_server_like_config::websocket_enabled
+          <h2
+            class="Ss"
+            id="bool_session_server_like_config::websocket_enabled"
+          >
+            <a
+              class="permalink"
+              href="#bool_session_server_like_config::websocket_enabled"
+            >bool session_server_like_config::websocket_enabled</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>45</b> of file <b>server_like.h</b>.
+            Definition at line <b>67</b> of file <b>server_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_server_like_run()</b>.</p>
           <p class="Pp"></p>
@@ -361,7 +418,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

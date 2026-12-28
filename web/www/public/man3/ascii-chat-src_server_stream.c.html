@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>stream.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">stream.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">stream.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          stream.c - &#x1F3AC; Multi-client video mixer: frame generation, ASCII
+          conversion, and
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>image_source_t</b>
+            <br />
+            One client's video input as seen by the compositor.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>SERVER_STREAM_HEX_BUFFER_SIZE</b> 300
+            <br />
+            #define <b>SERVER_STREAM_ASCII_BUFFER_SIZE</b> 100
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            char * <b>create_mixed_ascii_frame_for_client</b> (const char
+            *target_client_id, unsigned short <b>width</b>, unsigned short
+            <b>height</b>, bool wants_stretch, size_t *out_size, bool
+            *out_grid_changed, int *out_sources_count, <b
+            >acip_render_settings_t</b> *out_rendering)
+            <br />
+            Generate personalized ASCII frame for a specific client. bool
+            <b>any_clients_sending_video</b> (void)
+            <br />
+            Queue ASCII frame for delivery to specific client.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="per-client_personalized_rendering">
+          <a
+            class="permalink"
+            href="#per-client_personalized_rendering"
+          >per-client personalized rendering
+          </a>
+        </h1>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>Collect video frames from all active clients</dd>
+          <dt>2.</dt>
+          <dd>
+            Create composite video layouts (single client, 2x2, 3x3 grids)
+          </dd>
+          <dt>3.</dt>
+          <dd>
+            Generate client-specific ASCII art with terminal capability
+            awareness
+          </dd>
+          <dt>4.</dt>
+          <dd>
+            Process latest frames from double-buffer system for real-time
+            performance
+          </dd>
+          <dt>5.</dt>
+          <dd>
+            Manage memory efficiently with owned buffers and zero-copy
+            operations
+          </dd>
+          <dt>6.</dt>
+          <dd>
+            Support advanced rendering modes (half-block, color, custom
+            palettes)
+          </dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="VIDEO_MIXING_ARCHITECTURE:">
+          <a class="permalink" href="#VIDEO_MIXING_ARCHITECTURE:">VIDEO MIXING
+            ARCHITECTURE:
+          </a>
+        </h1>
+        <p class="Pp">The mixing system operates in several stages:</p>
+        <p class="Pp"></p>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>FRAME COLLECTION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Scans all active clients for available video frames</dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Uses per-client double-buffer system for smooth frame handling
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Implements aggressive frame dropping to maintain real-time
+            performance
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Always uses the latest available frame for professional-grade
+            performance
+          </dd>
+          <dt>2.</dt>
+          <dd>LAYOUT CALCULATION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Determines grid size based on number of active video sources</dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Supports: single (1x1), side-by-side (2x1), 2x2, 3x2, 3x3 layouts
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>Calculates aspect-ratio preserving dimensions for each cell</dd>
+          <dt>3.</dt>
+          <dd>COMPOSITE GENERATION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Creates composite image with proper aspect ratio handling</dd>
+          <dt>&#x2022;</dt>
+          <dd>Places each client's video in appropriate grid cell</dd>
+          <dt>&#x2022;</dt>
+          <dd>Supports both normal and half-block rendering modes</dd>
+          <dt>4.</dt>
+          <dd>ASCII CONVERSION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Converts composite to ASCII using client-specific capabilities
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>
+            Respects terminal color support, palette preferences, UTF-8
+            capability
+          </dd>
+          <dt>&#x2022;</dt>
+          <dd>Generates ANSI escape sequences for color output</dd>
+          <dt>5.</dt>
+          <dd>PACKET GENERATION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Wraps ASCII frames in protocol packets with metadata</dd>
+          <dt>&#x2022;</dt>
+          <dd>Includes checksums, dimensions, and capability flags</dd>
+          <dt>&#x2022;</dt>
+          <dd>Queues packets for delivery via client send threads</dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="PER-CLIENT_CUSTOMIZATION:">
+          <a class="permalink" href="#PER-CLIENT_CUSTOMIZATION:">PER-CLIENT
+            CUSTOMIZATION:
+          </a>
+        </h1>
+        <p class="Pp">
+          Unlike traditional video mixing that generates one output, this system
+          creates personalized frames for each client:
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">TERMINAL CAPABILITY AWARENESS:</p>
+        <ul class="Bl-bullet">
+          <li>
+            Color depth: 1-bit (mono), 8-color, 16-color, 256-color, 24-bit RGB
+          </li>
+          <li>Character support: ASCII-only vs UTF-8 box drawing</li>
+          <li>
+            Render modes: foreground, background, half-block (2x resolution)
+          </li>
+          <li>Custom ASCII palettes: brightness-to-character mapping</li>
+        </ul>
+        <p class="Pp">PERFORMANCE OPTIMIZATIONS:</p>
+        <ul class="Bl-bullet">
+          <li>Per-client palette caches (avoid repeated initialization)</li>
+          <li>Double-buffer system for smooth frame delivery</li>
+          <li>buffer domain allocation to reduce malloc/free overhead</li>
+          <li>Aggressive frame dropping under load</li>
+          <li>Zero-copy operations where possible</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="THREADING_AND_CONCURRENCY:">
+          <a class="permalink" href="#THREADING_AND_CONCURRENCY:">THREADING AND
+            CONCURRENCY:
+          </a>
+        </h1>
+        <p class="Pp">
+          This module operates in a high-concurrency environment:
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">THREAD SAFETY MECHANISMS:</p>
+        <ul class="Bl-bullet">
+          <li>Double-buffer thread safety (atomic operations)</li>
+          <li>
+            Reader-writer locks on client manager (allows concurrent reads)
+          </li>
+          <li>buffer domain thread safety (lock-free where possible)</li>
+          <li>Atomic snapshot operations for client state</li>
+        </ul>
+        <p class="Pp">PERFORMANCE CHARACTERISTICS:</p>
+        <ul class="Bl-bullet">
+          <li>Supports 60fps per client with linear scaling</li>
+          <li>Handles burst traffic with frame buffer overruns</li>
+          <li>Minimal CPU overhead with double-buffer system</li>
+          <li>Memory usage scales with number of active clients</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="FRAME_BUFFER_MANAGEMENT:">
+          <a class="permalink" href="#FRAME_BUFFER_MANAGEMENT:">FRAME BUFFER
+            MANAGEMENT:
+          </a>
+        </h1>
+        <p class="Pp">
+          DOUBLE-BUFFER STRATEGY: Each client uses a double-buffer system for
+          smooth frame delivery:
+        </p>
+        <ul class="Bl-bullet">
+          <li>Always provides the latest available frame</li>
+          <li>No frame caching complexity or stale data concerns</li>
+          <li>
+            Professional-grade real-time performance like Zoom/Google Meet
+          </li>
+          <li>Memory managed via owned buffers</li>
+        </ul>
+        <p class="Pp">
+          BUFFER OVERFLOW HANDLING: When clients send frames faster than
+          processing:
+        </p>
+        <ul class="Bl-bullet">
+          <li>Aggressive frame dropping (keep only latest)</li>
+          <li>Logarithmic drop rate based on buffer occupancy</li>
+          <li>Maintains real-time performance under load</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="INTEGRATION_WITH_OTHER_MODULES:">
+          <a
+            class="permalink"
+            href="#INTEGRATION_WITH_OTHER_MODULES:"
+          >INTEGRATION WITH OTHER MODULES:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>
+            render.c: Calls frame generation functions at 60fps per client
+          </li>
+          <li>client.c: Provides client state and capabilities</li>
+          <li>
+            protocol.c: Stores incoming video frames in per-client buffers
+          </li>
+          <li>video/: Performs actual RGB-to-ASCII conversion</li>
+          <li><b>palette.c</b>: Manages client-specific character palettes</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="WHY_THIS_MODULAR_DESIGN:">
+          <a class="permalink" href="#WHY_THIS_MODULAR_DESIGN:">WHY THIS MODULAR
+            DESIGN:
+          </a>
+        </h1>
+        <p class="Pp">
+          The original server.c contained all video mixing logic inline, making
+          it:
+        </p>
+        <ul class="Bl-bullet">
+          <li>Impossible to understand the video pipeline</li>
+          <li>Difficult to optimize performance bottlenecks</li>
+          <li>Hard to add new rendering features</li>
+          <li>Challenging to debug frame generation issues</li>
+        </ul>
+        <p class="Pp">This separation provides:</p>
+        <ul class="Bl-bullet">
+          <li>Clear video processing pipeline</li>
+          <li>Isolated performance optimization</li>
+          <li>Easier feature development</li>
+          <li>Better error isolation and debugging</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="MEMORY_MANAGEMENT_PHILOSOPHY:">
+          <a class="permalink" href="#MEMORY_MANAGEMENT_PHILOSOPHY:">MEMORY
+            MANAGEMENT PHILOSOPHY:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>All allocations use owned buffers where possible</li>
+          <li>Frame data is reference-counted (avoid copies)</li>
+          <li>Double-buffer system eliminates need for frame copies</li>
+          <li>Automatic cleanup on client disconnect</li>
+          <li>Graceful degradation on allocation failures</li>
+        </ul>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">September 2025</div>
+        <p class="Pp"><b>Version</b></p>
+        <div class="Bd-indent">2.0 (Post-Modularization)</div>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          render.c For frame generation scheduling
+          <p class="Pp"></p>
+          <p class="Pp">video/ For RGB-to-ASCII conversion implementation</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>palette.c</b> For client <b>Character Palettes</b>
+            management
+          </p>
+        </div>
+        <p class="Pp">Definition in file <b>src/server/stream.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

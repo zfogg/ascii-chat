@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_string_reserved_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_string_reserved_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_string_reserved_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_string_reserved_t - STRING_RESERVED
+          (PACKET_TYPE_ACIP_STRING_RESERVED) - String reservation response.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>success</b>
+            <br />
+            <b>uint8_t</b> <b>error_code</b>
+            <br />
+            char <b>error_message</b> [<b>ACIP_ERROR_MESSAGE_SIZE</b>]
+            <br />
+            <b>uint64_t</b> <b>expires_at</b>
+            <br />
+            Unix ms.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Direction: Discovery Server -&gt; Client</p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>FUTURE FEATURE</b>: Confirms successful string reservation or
+          reports error.
+        </p>
+        <p class="Pp">Definition at line <b>744</b> of file <b>acds.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_string_reserved_t::error_code</h2>
+          <p class="Pp">Definition at line <b>746</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_string_reserved_t::error_message_">
+            <a
+              class="permalink"
+              href="#char_acip_string_reserved_t::error_message_"
+            >char acip_string_reserved_t::error_message[<b
+              >ACIP_ERROR_MESSAGE_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>747</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> acip_string_reserved_t::expires_at</h2>
+          <p class="Pp">Definition at line <b>748</b> of file <b>acds.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_string_reserved_t::success</h2>
+          <p class="Pp">Definition at line <b>745</b> of file <b>acds.h</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

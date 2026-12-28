@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>render_progress(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">render_progress</p>
+        <p class="Pp">
+          render_progress - render progress keeps the values that move through
+          the subsystem: <b>mutex</b><b>, </b><b>snapshot</b><b>,
+          </b><b>fd</b><b>, </b><b>last_preview_ns</b><b>. Some members are
+            pointers into caller- or subsystem-owned memory, so lifetime follows
+            the API that populated them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,7 +49,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>mutex_t</b> <b>mutex</b>
+            mutex_t <b>mutex</b>
             <br />
             <b>progress_snapshot_t</b> * <b>snapshot</b>
             <br />
@@ -78,7 +57,7 @@
             <br />
             <b>uint64_t</b> <b>last_preview_ns</b>
             <br />
-            <b>bool</b> <b>active</b>
+            bool <b>active</b>
             <br />
             <br />
           </p>
@@ -90,7 +69,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>38</b> of file <b>render_progress.c</b>.
+          Definition at line <b>62</b> of file <b>render_progress.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -99,9 +78,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> render_progress::active</h2>
+          <h2 class="Ss" id="bool_render_progress::active">
+            <a class="permalink" href="#bool_render_progress::active"
+            >bool render_progress::active</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>render_progress.c</b>.
+            Definition at line <b>67</b> of file <b>render_progress.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_progress_begin()</b>, and
@@ -114,7 +96,7 @@
             >int render_progress::fd</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>render_progress.c</b>.
+            Definition at line <b>65</b> of file <b>render_progress.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_progress_create()</b>, and
@@ -124,20 +106,23 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> render_progress::last_preview_ns</h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>render_progress.c</b>.
+            Definition at line <b>66</b> of file <b>render_progress.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_progress_frame()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> render_progress::mutex</h2>
+          <h2 class="Ss" id="mutex_t_render_progress::mutex">
+            <a class="permalink" href="#mutex_t_render_progress::mutex"
+            >mutex_t render_progress::mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>render_progress.c</b>.
+            Definition at line <b>63</b> of file <b>render_progress.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_progress_begin()</b>,
             <b>render_progress_create()</b>, <b>render_progress_destroy()</b>,
-            <b>render_progress_finalize()</b>, and
-            <b>render_progress_frame()</b>.
+            <b>render_progress_finalize()</b>, and <b
+            >render_progress_frame()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -145,13 +130,13 @@
             <b>progress_snapshot_t</b>* render_progress::snapshot
           </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>render_progress.c</b>.
+            Definition at line <b>64</b> of file <b>render_progress.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_progress_begin()</b>,
             <b>render_progress_create()</b>, <b>render_progress_destroy()</b>,
-            <b>render_progress_finalize()</b>, and
-            <b>render_progress_frame()</b>.
+            <b>render_progress_finalize()</b>, and <b
+            >render_progress_frame()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -165,7 +150,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

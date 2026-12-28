@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server.c(3)</title>
   </head>
@@ -58,7 +30,11 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server.c</p>
+        <p class="Pp">
+          server.c - &#x1F310; Generic TCP server with dual-stack IPv4/IPv6
+          support
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -83,8 +59,9 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b> <b>tcp_server_init</b> (<b>tcp_server_t</b>
-            *server, const <b>tcp_server_config_t</b> *config)
+            <b>asciichat_error_t</b> <b>tcp_server_init</b>
+            (<b>tcp_server_t</b> *server, const <b>tcp_server_config_t</b>
+            *config)
             <br />
             <b>asciichat_error_t</b> <b>tcp_server_run</b> (<b>tcp_server_t</b>
             *server)
@@ -92,210 +69,6 @@
             void <b>tcp_server_destroy</b> (<b>tcp_server_t</b> *server)
             <br />
             <br />
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_NETWORK_TCP_SERVER_PORT_BUFFER_SIZE___16">
-            <a
-              class="permalink"
-              href="#_define_NETWORK_TCP_SERVER_PORT_BUFFER_SIZE___16"
-            >#define NETWORK_TCP_SERVER_PORT_BUFFER_SIZE 16</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>7</b> of file <b>lib/network/tcp/server.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_NETWORK_TCP_SERVER_PORT_NAME_BUFFER_SIZE___32"
-          >
-            <a
-              class="permalink"
-              href="#_define_NETWORK_TCP_SERVER_PORT_NAME_BUFFER_SIZE___32"
-            >#define NETWORK_TCP_SERVER_PORT_NAME_BUFFER_SIZE 32</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>8</b> of file <b>lib/network/tcp/server.c</b>.
-          </p>
-          <p class="Pp">Referenced by <b>tcp_server_init()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="void_tcp_server_destroy_(">
-            <a class="permalink" href="#void_tcp_server_destroy_("
-            >void tcp_server_destroy (<b>tcp_server_t</b> * server)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>203</b> of file
-            <b>lib/network/tcp/server.c</b>.
-          </p>
-          <pre>
-203                                               {
-204   if (!server) {
-205     return;
-206   }
-207
-208   log_debug(&quot;Shutting down TCP server...&quot;);
-209
-210   // Signal server to stop
-211   atomic_store_bool(&amp;server-&gt;running, false);
-212
-213   // Close listen sockets
-214   if (server-&gt;listen_socket != INVALID_SOCKET_VALUE) {
-215     log_debug(&quot;Closing IPv4 listen socket&quot;);
-216     socket_close(server-&gt;listen_socket);
-217     server-&gt;listen_socket = INVALID_SOCKET_VALUE;
-218   }
-219
-220   if (server-&gt;listen_socket6 != INVALID_SOCKET_VALUE) {
-221     log_debug(&quot;Closing IPv6 listen socket&quot;);
-222     socket_close(server-&gt;listen_socket6);
-223     server-&gt;listen_socket6 = INVALID_SOCKET_VALUE;
-224   }
-225
-226   log_debug(&quot;TCP listener shutdown complete&quot;);
-227   NAMED_UNREGISTER(&amp;server-&gt;running);
-228   NAMED_UNREGISTER(server);
-229 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>atomic_store_bool()</b>, <b>INVALID_SOCKET_VALUE</b>,
-            <b>tcp_server::listen_socket</b>, <b>tcp_server::listen_socket6</b>,
-            <b>log_debug</b>, <b>NAMED_UNREGISTER</b>,
-            <b>tcp_server::running</b>, <b>socket_close()</b>, and
-            <b>tcp_server_destroy()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>network_server_destroy()</b>, and
-            <b>tcp_server_destroy()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> tcp_server_init (<b>tcp_server_t</b> *
-            server, const <b>tcp_server_config_t</b> * config)
-          </h2>
-          <p class="Pp">
-            Definition at line <b>108</b> of file
-            <b>lib/network/tcp/server.c</b>.
-          </p>
-          <pre>
-108                                                                                            {
-109   if (!server || !config) {
-110     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;server or config is NULL&quot;);
-111   }
-112
-113   // Initialize server state
-114   memset(server, 0, sizeof(*server));
-115   server-&gt;listen_socket = INVALID_SOCKET_VALUE;
-116   server-&gt;listen_socket6 = INVALID_SOCKET_VALUE;
-117   atomic_store_bool(&amp;server-&gt;running, true);
-118   server-&gt;config = *config; // Copy config
-119
-120   // Determine which IP versions to bind
-121   bool should_bind_ipv4 = config-&gt;bind_ipv4;
-122   bool should_bind_ipv6 = config-&gt;bind_ipv6;
-123
-124   // Bind IPv4 socket if requested
-125   if (should_bind_ipv4) {
-126     const char *ipv4_addr = (config-&gt;ipv4_address &amp;&amp; config-&gt;ipv4_address[0] != '\0') ? config-&gt;ipv4_address : NULL;
-127     server-&gt;listen_socket = bind_and_listen(ipv4_addr, AF_INET, config-&gt;port);
-128
-129     if (server-&gt;listen_socket == INVALID_SOCKET_VALUE) {
-130       log_warn(&quot;Failed to bind IPv4 socket&quot;);
-131     }
-132   }
-133
-134   // Bind IPv6 socket if requested
-135   if (should_bind_ipv6) {
-136     const char *ipv6_addr = (config-&gt;ipv6_address &amp;&amp; config-&gt;ipv6_address[0] != '\0') ? config-&gt;ipv6_address : NULL;
-137     server-&gt;listen_socket6 = bind_and_listen(ipv6_addr, AF_INET6, config-&gt;port);
-138
-139     if (server-&gt;listen_socket6 == INVALID_SOCKET_VALUE) {
-140       log_warn(&quot;Failed to bind IPv6 socket&quot;);
-141     }
-142   }
-143
-144   // Ensure at least one socket bound successfully
-145   if (server-&gt;listen_socket == INVALID_SOCKET_VALUE &amp;&amp; server-&gt;listen_socket6 == INVALID_SOCKET_VALUE) {
-146     NAMED_UNREGISTER(&amp;server-&gt;running);
-147     return SET_ERRNO(ERROR_NETWORK_BIND, &quot;Failed to bind any sockets (IPv4 and IPv6 both failed)&quot;);
-148   }
-149
-150   /* Register server with named registry, identified by port */
-151   char port_name[NETWORK_TCP_SERVER_PORT_NAME_BUFFER_SIZE];
-152   snprintf(port_name, sizeof(port_name), &quot;server:%d&quot;, server-&gt;config.port);
-153   NAMED_REGISTER(server, port_name, &quot;tcp_server&quot;, &quot;0x%tx&quot;, NULL);
-154
-155   /* Register server's sync primitives with hierarchical naming */
-156   NAMED_REGISTER_ATOMIC(&amp;server-&gt;running, &quot;is_running&quot;, (uintptr_t)(const void *)(server));
-157
-158   return ASCIICHAT_OK;
-159 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCIICHAT_OK</b>, <b>atomic_store_bool()</b>,
-            <b>tcp_server_config_t::bind_ipv4</b>,
-            <b>tcp_server_config_t::bind_ipv6</b>, <b>tcp_server::config</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_BIND</b>,
-            <b>INVALID_SOCKET_VALUE</b>,
-            <b>tcp_server_config_t::ipv4_address</b>,
-            <b>tcp_server_config_t::ipv6_address</b>,
-            <b>tcp_server::listen_socket</b>, <b>tcp_server::listen_socket6</b>,
-            <b>log_warn</b>, <b>NAMED_REGISTER</b>,
-            <b>NAMED_REGISTER_ATOMIC</b>, <b>NAMED_UNREGISTER</b>,
-            <b>NETWORK_TCP_SERVER_PORT_NAME_BUFFER_SIZE</b>,
-            <b>tcp_server_config_t::port</b>, <b>tcp_server::running</b>,
-            <b>SET_ERRNO</b>, and <b>tcp_server_init()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>network_server_create()</b>, and
-            <b>tcp_server_init()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> tcp_server_run (<b>tcp_server_t</b> *
-            server)
-          </h2>
-          <p class="Pp">
-            Definition at line <b>193</b> of file
-            <b>lib/network/tcp/server.c</b>.
-          </p>
-          <pre>
-193                                                        {
-194   if (!server) {
-195     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;server is NULL&quot;);
-196   }
-197
-198   if (!server-&gt;config.event_handler)
-199     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;TCP event handler is required&quot;);
-200   return tcp_server_run_events(server);
-201 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>tcp_server::config</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>tcp_server_config_t::event_handler</b>, <b>SET_ERRNO</b>, and
-            <b>tcp_server_run()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>network_server_run()</b>, and
-            <b>tcp_server_run()</b>.
           </p>
         </section>
       </section>
@@ -308,7 +81,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

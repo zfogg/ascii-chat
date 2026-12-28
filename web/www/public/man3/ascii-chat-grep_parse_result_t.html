@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>grep_parse_result_t(3)</title>
   </head>
@@ -79,20 +51,19 @@
             <br />
             Parsed pattern string. <b>uint32_t</b> <b>pcre2_options</b>
             <br />
-            PCRE2 compile options. <b>bool</b> <b>is_fixed_string</b>
+            PCRE2 compile options. bool <b>is_fixed_string</b>
             <br />
-            True if fixed string (not regex). <b>bool</b>
-            <b>case_insensitive</b>
+            True if fixed string (not regex). bool <b>case_insensitive</b>
             <br />
-            Case-insensitive (i flag). <b>bool</b> <b>invert</b>
+            Case-insensitive (i flag). bool <b>invert</b>
             <br />
-            Invert match (I flag). <b>bool</b> <b>global_flag</b>
+            Invert match (I flag). bool <b>global_flag</b>
             <br />
             Highlight all matches (g flag). int <b>context_before</b>
             <br />
             Lines before match (B&lt;n&gt; flag). int <b>context_after</b>
             <br />
-            Lines after match (A&lt;n&gt; flag). <b>bool</b> <b>valid</b>
+            Lines after match (A&lt;n&gt; flag). bool <b>valid</b>
             <br />
             True if parsing succeeded.
             <br />
@@ -104,11 +75,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Parsed pattern result from /pattern/flags syntax.</p>
+        <p class="Pp">Parsed pattern result from /pattern/flags syntax</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Shared between --grep CLI filtering and interactive grep.
         </p>
-        <p class="Pp">Definition at line <b>21</b> of file <b>grep.h</b>.</p>
+        <p class="Pp">Definition at line <b>33</b> of file <b>grep.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -116,12 +88,17 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> grep_parse_result_t::case_insensitive</h2>
-          <p class="Pp">Case-insensitive (i flag).</p>
-          <p class="Pp">Definition at line <b>25</b> of file <b>grep.h</b>.</p>
+          <h2 class="Ss" id="bool_grep_parse_result_t::case_insensitive">
+            <a
+              class="permalink"
+              href="#bool_grep_parse_result_t::case_insensitive"
+            >bool grep_parse_result_t::case_insensitive</a>
+          </h2>
+          <p class="Pp">Definition at line <b>37</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_init()</b>, <b>grep_parse_pattern()</b>,
-            <b>log_search_enter_mode()</b>, and <b>log_search_init()</b>.
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>, and
+            <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -129,11 +106,11 @@
             <a class="permalink" href="#int_grep_parse_result_t::context_after"
             >int grep_parse_result_t::context_after</a>
           </h2>
-          <p class="Pp">Lines after match (A&lt;n&gt; flag).</p>
-          <p class="Pp">Definition at line <b>29</b> of file <b>grep.h</b>.</p>
+          <p class="Pp">Definition at line <b>41</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_init()</b>, <b>grep_parse_pattern()</b>,
-            <b>log_search_enter_mode()</b>, and <b>log_search_init()</b>.
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>, and
+            <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -141,38 +118,49 @@
             <a class="permalink" href="#int_grep_parse_result_t::context_before"
             >int grep_parse_result_t::context_before</a>
           </h2>
-          <p class="Pp">Lines before match (B&lt;n&gt; flag).</p>
-          <p class="Pp">Definition at line <b>28</b> of file <b>grep.h</b>.</p>
+          <p class="Pp">Definition at line <b>40</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_init()</b>, <b>grep_parse_pattern()</b>,
-            <b>log_search_enter_mode()</b>, and <b>log_search_init()</b>.
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>, and
+            <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> grep_parse_result_t::global_flag</h2>
-          <p class="Pp">Highlight all matches (g flag).</p>
-          <p class="Pp">Definition at line <b>27</b> of file <b>grep.h</b>.</p>
+          <h2 class="Ss" id="bool_grep_parse_result_t::global_flag">
+            <a class="permalink" href="#bool_grep_parse_result_t::global_flag"
+            >bool grep_parse_result_t::global_flag</a>
+          </h2>
+          <p class="Pp">Definition at line <b>39</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_init()</b>, <b>grep_parse_pattern()</b>,
-            <b>log_search_enter_mode()</b>, and <b>log_search_init()</b>.
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>, and
+            <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> grep_parse_result_t::invert</h2>
-          <p class="Pp">Invert match (I flag).</p>
-          <p class="Pp">Definition at line <b>26</b> of file <b>grep.h</b>.</p>
+          <h2 class="Ss" id="bool_grep_parse_result_t::invert">
+            <a class="permalink" href="#bool_grep_parse_result_t::invert"
+            >bool grep_parse_result_t::invert</a>
+          </h2>
+          <p class="Pp">Definition at line <b>38</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_init()</b>, <b>grep_parse_pattern()</b>,
-            <b>log_search_enter_mode()</b>, and <b>log_search_init()</b>.
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>, and
+            <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> grep_parse_result_t::is_fixed_string</h2>
-          <p class="Pp">True if fixed string (not regex).</p>
-          <p class="Pp">Definition at line <b>24</b> of file <b>grep.h</b>.</p>
+          <h2 class="Ss" id="bool_grep_parse_result_t::is_fixed_string">
+            <a
+              class="permalink"
+              href="#bool_grep_parse_result_t::is_fixed_string"
+            >bool grep_parse_result_t::is_fixed_string</a>
+          </h2>
+          <p class="Pp">Definition at line <b>36</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_init()</b>, <b>grep_parse_pattern()</b>,
-            <b>log_search_enter_mode()</b>, and <b>log_search_init()</b>.
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>, and
+            <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -180,30 +168,34 @@
             <a class="permalink" href="#char_grep_parse_result_t::pattern_4096_"
             >char grep_parse_result_t::pattern[4096]</a>
           </h2>
-          <p class="Pp">Parsed pattern string.</p>
-          <p class="Pp">Definition at line <b>22</b> of file <b>grep.h</b>.</p>
+          <p class="Pp">Definition at line <b>34</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_highlight_colored()</b>, <b>grep_init()</b>,
-            <b>grep_parse_pattern()</b>, <b>log_search_enter_mode()</b>, and
-            <b>log_search_init()</b>.
+            <b>grep_parse_pattern()</b>, <b>log_search_enter_mode()</b>,
+            <b>log_search_exit_mode()</b>, <b>log_search_filter_entries()</b>,
+            <b>log_search_get_match_info()</b>, and <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> grep_parse_result_t::pcre2_options</h2>
-          <p class="Pp">PCRE2 compile options.</p>
-          <p class="Pp">Definition at line <b>23</b> of file <b>grep.h</b>.</p>
+          <p class="Pp">Definition at line <b>35</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_init()</b>, <b>grep_parse_pattern()</b>,
-            <b>log_search_enter_mode()</b>, and <b>log_search_init()</b>.
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>, and
+            <b>log_search_init()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> grep_parse_result_t::valid</h2>
-          <p class="Pp">True if parsing succeeded.</p>
-          <p class="Pp">Definition at line <b>30</b> of file <b>grep.h</b>.</p>
+          <h2 class="Ss" id="bool_grep_parse_result_t::valid">
+            <a class="permalink" href="#bool_grep_parse_result_t::valid"
+            >bool grep_parse_result_t::valid</a>
+          </h2>
+          <p class="Pp">Definition at line <b>42</b> of file <b>grep.h</b>.</p>
           <p class="Pp">
             Referenced by <b>grep_highlight_colored()</b>, <b>grep_init()</b>,
-            <b>grep_parse_pattern()</b>, <b>log_search_enter_mode()</b>, and
+            <b>grep_parse_pattern()</b>, <b>log_search_enter_mode()</b>,
+            <b>log_search_exit_mode()</b>, <b>log_search_get_match_info()</b>,
+            and
             <b>log_search_init()</b>.
           </p>
           <p class="Pp"></p>
@@ -218,7 +210,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

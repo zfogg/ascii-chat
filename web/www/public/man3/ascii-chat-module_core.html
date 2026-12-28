@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>module_core(3)</title>
   </head>
@@ -76,46 +48,27 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>Common Definitions</b>
+            Session Management Module
             <br />
-            &#x2699;&#xFE0F; Code shared throughout the library
-            <b>Buffer Sizes</b>
+            Real-time audio-video session abstraction layer. Common Definitions
             <br />
-            Standard buffer size constants. <b>Error and Exit Codes</b>
-            <br />
-            Error codes and status values for ascii-chat.
-            <b>Application Limits</b>
-            <br />
-            Limits for clients, frame rates, display names, and other
-            constraints.
-            <b>Logging Rate Limits</b>
-            <br />
-            Standard rate limits for log_*_every() macros.
-            <b>Protocol Constants</b>
-            <br />
-            Protocol version, feature flags, compression, and frame constants.
-            <b>Shutdown System</b>
+            &#x2699;&#xFE0F; Code shared throughout the library Shutdown System
             <br />
             Clean shutdown detection without library accessing application
-            state.
-            <b>String Literal Constants</b>
-            <br />
-            Common string literal constants for boolean and value comparisons.
-            <b>Logging System</b>
+            state. Logging System
             <br />
             &#x1F4DD; Logging API with multiple log levels and terminal output
-            control
-            <b>Config Module</b>
-            <br />
-            The toml text file configuration file module. <b>Options Module</b>
+            control Options Module
             <br />
             &#x2699;&#xFE0F; Command-line option parsing with unified mode
-            detection, builder API, and RCU-based thread-safe access
-            <b>Validation Helpers</b>
+            detection, builder API, and RCU-based thread-safe access main()
             <br />
-            Reusable validation macros for protocol handlers. <b>main()</b>
+            &#x1F680; The binary's entry point Shared Statistics
             <br />
-            &#x1F680; The binary's entry point
+            Counters, timers, rate samplers, and runtime metrics. User Interface
+            <br />
+            Terminal presentation, input routing, widgets, and interactive
+            screens.
             <br />
           </p>
         </section>
@@ -125,10 +78,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x2699;&#xFE0F; Core functionality including error handling, logging,
-          and configuration
-        </p>
         <p class="Pp">
           Common definitions, error handling, logging system, and configuration.
           Common Definitions
@@ -399,8 +348,7 @@ if (HAS_ERRNO(&amp;err_ctx)) {
 </pre>
           <p class="Pp"><b>CLEAR_ERRNO</b>: Clear error state</p>
           <p class="Pp"></p>
-          <pre>
-CLEAR_ERRNO();  // Resets thread-local error state
+          <pre>CLEAR_ERRNO();  // Resets thread-local error state
 </pre>
           <p class="Pp"><b>GET_ERRNO</b>: Get current error code</p>
           <p class="Pp"></p>
@@ -467,8 +415,7 @@ buffer = new_buffer;
 </pre>
           <p class="Pp"><b>SAFE_FREE</b>: Free memory and set to NULL</p>
           <p class="Pp"></p>
-          <pre>
-SAFE_FREE(buffer);  // Frees and sets buffer = NULL
+          <pre>SAFE_FREE(buffer);  // Frees and sets buffer = NULL
 // In debug builds, removes from leak tracker
 </pre>
         </section>
@@ -504,8 +451,7 @@ Total leaked: 1024 bytes in 1 allocation
 </pre>
           <p class="Pp"><b>Allocation Logging</b>:</p>
           <p class="Pp"></p>
-          <pre>
-#define DEBUG_MEMORY 1
+          <pre>#define DEBUG_MEMORY 1
 // Every allocation is logged:
 // [MEMORY] malloc(1024) = 0x7f1234567890 at src/client.c:123
 // [MEMORY] free(0x7f1234567890) at src/client.c:456
@@ -517,8 +463,7 @@ Total leaked: 1024 bytes in 1 allocation
           </ul>
           <p class="Pp"><b>Memory Reports</b>:</p>
           <p class="Pp"></p>
-          <pre>
-void asciichat_common_print_memory_stats(void);
+          <pre>void asciichat_common_print_memory_stats(void);
 // Prints:
 // Current allocations: 5 (total 4096 bytes)
 // Peak allocations: 10 (total 8192 bytes)
@@ -550,8 +495,7 @@ void asciichat_common_print_memory_stats(void);
 } log_level_t;</pre>
           <p class="Pp"><b>Control via environment</b>:</p>
           <p class="Pp"></p>
-          <pre>
-export LOG_LEVEL=0  # DEBUG (all messages)
+          <pre>export LOG_LEVEL=0  # DEBUG (all messages)
 export LOG_LEVEL=1  # INFO and above
 export LOG_LEVEL=2  # WARN and above
 export LOG_LEVEL=3  # ERROR and above
@@ -563,16 +507,14 @@ export LOG_LEVEL=4  # FATAL only
             <a class="permalink" href="#Standard_Logging_Macros"
             >Standard Logging Macros</a>
           </h2>
-          <pre>
-log_debug(&quot;Frame captured: %dx%d&quot;, width, height);
+          <pre>log_debug(&quot;Frame captured: %dx%d&quot;, width, height);
 log_info(&quot;Client connected from %s:%d&quot;, ip, port);
 log_warn(&quot;Audio buffer underrun detected&quot;);
 log_error(&quot;Failed to send packet: %s&quot;, strerror(errno));
 log_fatal(&quot;Critical error, terminating&quot;);  // Exits program</pre>
           <p class="Pp">Output format:</p>
           <p class="Pp"></p>
-          <pre>
-[2025-01-15 14:32:45.123] [DEBUG] Frame captured: 1920x1080
+          <pre>[2025-01-15 14:32:45.123] [DEBUG] Frame captured: 1920x1080
 [2025-01-15 14:32:45.456] [INFO] Client connected from 192.168.1.100:12345
 [2025-01-15 14:32:45.789] [WARN] Audio buffer underrun detected
 [2025-01-15 14:32:46.012] [ERROR] Failed to send packet: Broken pipe
@@ -587,8 +529,7 @@ log_fatal(&quot;Critical error, terminating&quot;);  // Exits program</pre>
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-// Log at most once per second (1000000 &#x00B5;s)
+          <pre>// Log at most once per second (1000000 &#x00B5;s)
 log_debug_every(1000000, &quot;Processing frame %d&quot;, frame_count);
 // Log at most once per 5 seconds
 log_info_every(5000000, &quot;Client status: %d connected&quot;, num_clients);
@@ -624,8 +565,7 @@ log_warn_every(10000000, &quot;High CPU usage: %.1f%%&quot;, cpu_usage);</pre>
             <a class="permalink" href="#Logging_Configuration"
             >Logging Configuration</a>
           </h2>
-          <pre>
-// Initialize logging system
+          <pre>// Initialize logging system
 asciichat_error_t log_init(const char *log_file, log_level_t level);
 // Change log level at runtime
 void log_set_level(log_level_t level);
@@ -635,8 +575,7 @@ void log_set_color(bool enable);
 void log_destroy(void);</pre>
           <p class="Pp">Usage:</p>
           <p class="Pp"></p>
-          <pre>
-// Log to file and stderr
+          <pre>// Log to file and stderr
 log_init(&quot;/tmp/ascii-chat.log&quot;, LOG_INFO);
 // Later: increase verbosity
 log_set_level(LOG_DEBUG);
@@ -652,8 +591,7 @@ log_destroy();
         </h1>
         <p class="Pp"><b>Fixed-width integers</b> (platform-independent):</p>
         <p class="Pp"></p>
-        <pre>
-#include &lt;stdint.h&gt;
+        <pre>#include &lt;stdint.h&gt;
 int8_t, uint8_t      // 8-bit signed/unsigned
 int16_t, uint16_t    // 16-bit signed/unsigned
 int32_t, uint32_t    // 32-bit signed/unsigned
@@ -663,22 +601,19 @@ ssize_t              // Signed size type
 </pre>
         <p class="Pp"><b>Boolean</b> (C99 style):</p>
         <p class="Pp"></p>
-        <pre>
-#include &lt;stdbool.h&gt;
+        <pre>#include &lt;stdbool.h&gt;
 bool, true, false
 </pre>
         <p class="Pp"><b>NULL pointer</b>:</p>
         <p class="Pp"></p>
-        <pre>
-#define NULL ((void*)0)
+        <pre>#define NULL ((void*)0)
 </pre>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Common_Constants">
           <a class="permalink" href="#Common_Constants">Common Constants</a>
         </h1>
-        <pre>
-// Buffer sizes
+        <pre>// Buffer sizes
 #define MAX_PACKET_SIZE 65536         // Maximum network packet payload
 #define MAX_PATH_LEN 4096             // Maximum path length
 #define MAX_CLIENTS 9                 // Maximum simultaneous clients
@@ -882,8 +817,8 @@ bool, true, false
             >Configuration README</a>
           </h2>
           <p class="Pp">
-            Command-line argument parsing and TOML-based configuration file
-            management for flexible server and client setup.
+            Command-line argument parsing and configuration file management for
+            flexible server and client setup.
           </p>
         </section>
       </section>
@@ -899,8 +834,8 @@ bool, true, false
           </dd>
           <dt>2.</dt>
           <dd>
-            <b>TOML configuration files</b>: Persistent, structured
-            configuration
+            <b>TOML, JSON, and YAML configuration files</b>: Persistent,
+            structured configuration
           </dd>
         </dl>
         <p class="Pp">
@@ -918,9 +853,46 @@ bool, true, false
           >TOML Configuration Files</a>
         </h1>
         <p class="Pp">
-          ascii-chat uses TOML (Tom's Obvious, Minimal Language) for
-          configuration files, parsed by the tomlc17 library.
+          TOML is the default for generated templates. The same schema keys work
+          in JSON objects and YAML mappings. A setting under [terminal] in TOML
+          goes inside the terminal object or mapping in JSON or YAML.
         </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Settings_for_one_mode">
+            <a class="permalink" href="#Settings_for_one_mode"
+            >Settings for one mode</a>
+          </h2>
+          <p class="Pp">
+            Prefix a section with a mode name to apply its settings only in that
+            mode. The supported names are server, client, <b>Mirror Mode</b><b>,
+            </b><b>Discovery Mode</b><b>, </b>discovery-service<b>,
+            </b>mcp-server<b>, and
+            </b>api-server<b>. Use </b><b>Discovery Mode</b><b>
+              for the mode selected when no explicit mode is given.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>[network]
+port = 27224
+[discovery-service.network]
+port = 28225</pre>
+          <p class="Pp">
+            The discovery service uses port 28225 in this example. Other modes
+            that support the port option use 27224. A file can contain only
+            [discovery-service.network] to leave other modes at their defaults.
+            In JSON, nest the same section as {&quot;discovery-service&quot;:
+            {&quot;<b>Network Module</b>&quot;: {&quot;port&quot;: 28225}}}<b>.
+              In YAML, use nested mappings with the same keys.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Within a file, each setting in the selected mode takes precedence
+            over the corresponding shared setting. The existing precedence
+            between files still applies, followed by environment variables and
+            command-line options. A generated template leaves the runtime
+            defaults for each mode in effect.
+          </p>
+        </section>
         <section class="Ss">
           <h2 class="Ss" id="File_Format">
             <a class="permalink" href="#File_Format">File Format</a>
@@ -1007,9 +979,9 @@ color = true
           </h2>
           <p class="Pp">
             <b>Section Names</b>: The section names in the TOML file ([server],
-            [client], [<b>Video to ASCII Conversion</b>]<b>, </b>[<b
-            >Audio</b>]<b>, </b>[<b>Logging System</b>]<b>) correspond directly
-              to the option categories displayed in
+            [client], [<b>Video to ASCII Conversion</b>]<b>,
+            </b>[<b>audio</b>]<b>, </b>[<b>Logging System</b>]<b>) correspond
+              directly to the option categories displayed in
             </b>ascii-chat --help<b>
               and the man page. You can find the complete list of available
               sections by running
@@ -1022,7 +994,9 @@ color = true
             option names with dashes converted to underscores. For example:
           </p>
           <ul class="Bl-bullet">
-            <li>--color-mode flag becomes color_mode key in config</li>
+            <li>
+              --color-mode flag becomes <b>color_mode</b><b> key in config</b>
+            </li>
             <li>--max-clients flag becomes max_clients key in config</li>
             <li>--server-key flag becomes server_key key in config</li>
           </ul>
@@ -1077,8 +1051,7 @@ options_destroy(&amp;opts);
 </pre>
           <p class="Pp"><b>Apply Defaults</b>:</p>
           <p class="Pp"></p>
-          <pre>
-// Initialize with default values
+          <pre>// Initialize with default values
 options_t opts = {0};
 apply_default_options(&amp;opts);
 </pre>
@@ -1093,8 +1066,7 @@ apply_default_options(&amp;opts);
           <h2 class="Ss" id="Server_Options">
             <a class="permalink" href="#Server_Options">Server Options</a>
           </h2>
-          <pre>
-# Start server with defaults
+          <pre># Start server with defaults
 ./ascii-chat server
 # Bind to specific address and port
 ./ascii-chat server :: --port 27224
@@ -1128,8 +1100,7 @@ apply_default_options(&amp;opts);
           <h2 class="Ss" id="Client_Options">
             <a class="permalink" href="#Client_Options">Client Options</a>
           </h2>
-          <pre>
-# Connect to localhost (default)
+          <pre># Connect to localhost (default)
 ./ascii-chat client
 # Connect to specific server
 ./ascii-chat client example.com:27224
@@ -1159,15 +1130,21 @@ apply_default_options(&amp;opts);
               --port, -p PORT: Server port (default: 27224) - conflicts with
               port in positional argument
             </li>
-            <li>--width, -w WIDTH: Terminal width (default: auto-detect)</li>
-            <li>--height, -h HEIGHT: Terminal height (default: auto-detect)</li>
+            <li>
+              --<b>width</b>, -w WIDTH<b>: Terminal width (default:
+                auto-detect)</b>
+            </li>
+            <li>
+              --<b>height</b>, -h HEIGHT<b>: Terminal height (default:
+                auto-detect)</b>
+            </li>
             <li>--color, -c: Enable color output</li>
             <li>
               --half-blocks: Use half-block characters (2x vertical resolution)
             </li>
             <li>
               --palette, -P PALETTE: ASCII palette type (standard, blocks,
-              digital, minimal, cool, custom)
+              digital, minimal, cool, braille, custom)
             </li>
             <li>--palette-chars, -C CHARS: Custom palette characters string</li>
             <li>--audio, -A: Enable audio capture/playback</li>
@@ -1194,8 +1171,14 @@ apply_default_options(&amp;opts);
           >Default Config Locations</a>
         </h1>
         <p class="Pp">
-          All ascii-chat data files (config.toml, known_hosts) are stored in a
-          single directory:
+          ascii-chat discovers config.toml, config.json, config.yaml, and
+          config.yml in the standard user and system configuration locations.
+          Files with the same extension can layer across locations, with the
+          user settings taking priority. Different extensions cause a startup
+          error, including .yaml and .yml together. Malformed files and invalid
+          values for settings that apply to the selected mode stop startup with
+          an error notice that names the configuration file. This also applies
+          to files selected with --<b>Config Module</b><b>.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"><b>Linux/macOS</b>:</p>
@@ -1208,27 +1191,44 @@ apply_default_options(&amp;opts);
           <li>APPDATA%\ascii-chat\\endiskip (if APPDATA is set)</li>
           <li>~\.ascii-chat\\endiskip (default when APPDATA is not set)</li>
         </ul>
-        <p class="Pp"><b>Creating a Default Config</b>:</p>
+        <p class="Pp"><b>Creating a Config Template</b>:</p>
         <p class="Pp"></p>
-        <pre>
-# Create config at default location
+        <p class="Pp">
+          --config-create [yaml|yml|toml|json] [FILE] writes to stdout when FILE
+          is omitted or is -. With no arguments it writes TOML. A lone file path
+          selects the format by extension, with TOML as the fallback. When both
+          arguments are given, the format argument selects the output format.
+          Existing files require confirmation before they are overwritten. The
+          command also asks before writing a format that conflicts with the
+          filename extension or writing beside a config.toml, config.json,
+          config.yaml, or config.yml with a different extension. These prompts
+          default to No. The yaml and yml format names work with either YAML
+          extension.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          TOML templates provide commented settings. JSON and YAML templates
+          start with an empty mapping. Both approaches preserve runtime defaults
+          until you add settings.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre># Print the config template to stdout
 ./ascii-chat --config-create
-# Create config at custom location
-./ascii-chat --config-create ~/.my-config.toml
+# Print a JSON template to stdout
+./ascii-chat --config-create json
+# Write a YAML template to a file
+./ascii-chat --config-create yaml ~/.my-config.yaml
 # Overwrite existing config (scripted - supports piped input)
-echo &quot;y&quot; | ./ascii-chat --config-create
-yes | ./ascii-chat --config-create /tmp/server.toml
-</pre>
+yes | ./ascii-chat --config-create /tmp/server.toml</pre>
         <p class="Pp"><b>Using a Config File</b>:</p>
         <p class="Pp"></p>
-        <pre>
-./ascii-chat --config ~/.ascii-chat/config.toml server
+        <pre>./ascii-chat --config ./settings.json server
 ./ascii-chat --config ~/.ascii-chat/config.toml client example.com
 </pre>
         <p class="Pp"><b>Overriding Config with CLI</b>:</p>
         <p class="Pp"></p>
-        <pre>
-# Config file sets port=27224, but override it with --port
+        <pre># Config file sets port=27224, but override it with --port
 ./ascii-chat --config ~/.ascii-chat/config.toml client --port 8080
 </pre>
       </section>
@@ -1245,8 +1245,8 @@ yes | ./ascii-chat --config-create /tmp/server.toml
           <dd><b>Built-in defaults</b> - Hardcoded default values</dd>
           <dt>2.</dt>
           <dd>
-            <b>Config file</b> - Values from TOML configuration (if specified
-            with --config)
+            <b>Config file</b> - Values from discovered files and the explicit
+            --<b>Config Module</b><b> file</b>
           </dd>
           <dt>3.</dt>
           <dd><b>Environment variables</b> - LOG_LEVEL, etc.</dd>
@@ -1255,8 +1255,7 @@ yes | ./ascii-chat --config-create /tmp/server.toml
         </dl>
         <p class="Pp"><b>Example</b>:</p>
         <p class="Pp"></p>
-        <pre>
-# Config file has port=27224
+        <pre># Config file has port=27224
 # Environment has LOG_LEVEL=1
 # Command line has --port 8080
 # Result: port=8080 (CLI wins), log_level=1 (from env)
@@ -1466,7 +1465,7 @@ if (err != ASCIICHAT_OK) {
             <p class="Pp"></p>
             <p class="Pp">options.h</p>
             <p class="Pp"></p>
-            <p class="Pp"><b>config.h</b></p>
+            <p class="Pp">config.h</p>
           </div>
         </section>
         <section class="Ss">
@@ -1613,8 +1612,7 @@ if (err != ASCIICHAT_OK) {
           </h2>
           <p class="Pp"><b>Log Messages</b>:</p>
           <p class="Pp"></p>
-          <pre>
-log_debug(&quot;Processing frame %d&quot;, frame_number);
+          <pre>log_debug(&quot;Processing frame %d&quot;, frame_number);
 log_info(&quot;Client connected: %s:%d&quot;, ip, port);
 log_warn(&quot;Buffer nearly full: %zu/%zu&quot;, used, capacity);
 log_error(&quot;Failed to send packet: %s&quot;, error_msg);
@@ -1622,8 +1620,7 @@ log_fatal(&quot;Cannot initialize crypto: %s&quot;, reason);
 </pre>
           <p class="Pp"><b>Format Specifiers</b>:</p>
           <p class="Pp"></p>
-          <pre>
-log_info(&quot;Integer: %d&quot;, 42);
+          <pre>log_info(&quot;Integer: %d&quot;, 42);
 log_info(&quot;String: %s&quot;, &quot;hello&quot;);
 log_info(&quot;Pointer: %p&quot;, ptr);
 log_info(&quot;Size: %zu bytes&quot;, size);
@@ -1680,8 +1677,7 @@ while (video_running) {
           </h2>
           <p class="Pp"><b>Runtime Configuration</b>:</p>
           <p class="Pp"></p>
-          <pre>
-// Set log level to DEBUG
+          <pre>// Set log level to DEBUG
 set_log_level(LOG_LEVEL_DEBUG);
 // Set log level to INFO (hide debug messages)
 set_log_level(LOG_LEVEL_INFO);
@@ -1690,8 +1686,7 @@ set_log_level(LOG_LEVEL_ERROR);
 </pre>
           <p class="Pp"><b>Environment Variable</b>:</p>
           <p class="Pp"></p>
-          <pre>
-# Set log level via environment
+          <pre># Set log level via environment
 export LOG_LEVEL=0  # DEV
 export LOG_LEVEL=1  # DEBUG
 export LOG_LEVEL=2  # INFO
@@ -1708,8 +1703,7 @@ LOG_LEVEL=1 ./bin/ascii-chat server
           </h2>
           <p class="Pp"><b>Configure File Logging</b>:</p>
           <p class="Pp"></p>
-          <pre>
-// Enable logging to file
+          <pre>// Enable logging to file
 set_log_file(&quot;/tmp/ascii-chat-server.log&quot;);
 // Logs now go to both console and file
 log_info(&quot;This appears in both console and file&quot;);
@@ -1718,11 +1712,19 @@ close_log_file();
 </pre>
           <p class="Pp"><b>Command-line Option</b>:</p>
           <p class="Pp"></p>
-          <pre>
-# Log to file via command line
+          <pre># Log to file via command line
 ./bin/ascii-chat server --log-file=/tmp/server.log
 ./bin/ascii-chat client --log-file=/tmp/client.log
 </pre>
+          <p class="Pp">
+            If the active text or JSON log is removed, the next file record
+            recreates the log and any missing parent directories. If another
+            process has already installed a replacement at that path, records
+            append to it. The logger warns when it detects the interruption and
+            reports a general filesystem error to OpenTelemetry when enabled. If
+            the path remains unavailable, the logger retries on subsequent
+            records while other outputs stay active.
+          </p>
         </section>
       </section>
       <section class="Sh">
@@ -1743,8 +1745,7 @@ close_log_file();
           </h2>
           <p class="Pp"><b>Log Message Format</b>:</p>
           <p class="Pp"></p>
-          <pre>
-[TIMESTAMP] LEVEL [file:line] message
+          <pre>[TIMESTAMP] LEVEL [file:line] message
 </pre>
           <p class="Pp">
             The format is simple and consistent&#x2014;timestamp first (so you
@@ -1755,8 +1756,7 @@ close_log_file();
           <p class="Pp"></p>
           <p class="Pp"><b>Example Output</b>:</p>
           <p class="Pp"></p>
-          <pre>
-[2025-01-15 14:23:45] DEBUG [server.c:234] Starting video capture thread
+          <pre>[2025-01-15 14:23:45] DEBUG [server.c:234] Starting video capture thread
 [2025-01-15 14:23:45] INFO  [network.c:456] Client connected: 192.168.1.100:54321
 [2025-01-15 14:23:46] WARN  [audio.c:123] Audio buffer 80% full
 [2025-01-15 14:23:47] ERROR [crypto.c:789] Handshake failed: invalid signature
@@ -2014,15 +2014,38 @@ log_error(&quot;Send failed&quot;);
           and manages application configuration.
         </p>
         <p class="Pp"></p>
-        <p class="Pp"><b>Implementation</b>: lib/options.h, lib/config.h</p>
+        <p class="Pp">
+          <b>Implementation</b>: libflags schemas and command trees, with
+          ascii-chat application callbacks and mode-specific positional parsing
+          in
+          <b>lib/options/options.c</b><b>.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Put mode-specific flags after the mode name. For example, ascii-chat
+          <b>Mirror Mode</b> --render-mode foreground<b>
+            selects foreground rendering in mirror mode. Client and discovery
+            also accept
+          </b>--render-mode<b>, and discovery is the default when no mode is
+            supplied.</b>
+        </p>
         <p class="Pp"></p>
         <p class="Pp"><b>Key Features</b>:</p>
         <ul class="Bl-bullet">
-          <li>Command-line argument parsing with getopt</li>
+          <li>Command-line argument parsing with libflags</li>
+          <li>Nested commands with a default command for discovery mode</li>
+          <li>Shared root flags and mode-specific command flags</li>
           <li>Server and client mode options</li>
           <li>Automatic help generation</li>
           <li>Configuration validation</li>
           <li>Default value management</li>
+          <li>
+            Automatic ASCII_CHAT_* environment variables with configurable
+            prefixes
+          </li>
+          <li>
+            TOML, JSON, shell completion, and manpage generation from one schema
+          </li>
         </ul>
       </section>
       <section class="Sh">
@@ -2031,14 +2054,18 @@ log_error(&quot;Send failed&quot;);
         </h1>
         <p class="Pp"><b>Server Mode</b>:</p>
         <p class="Pp"></p>
-        <pre>
-./ascii-chat server [options]
+        <pre>./ascii-chat server [options]
 </pre>
         <p class="Pp"><b>Client Mode</b>:</p>
         <p class="Pp"></p>
-        <pre>
-./ascii-chat client [options]
+        <pre>./ascii-chat client [options]
 </pre>
+        <p class="Pp">
+          With no command, ascii-chat resolves the libflags root default
+          command, which is discovery mode. --file and --url select mirror mode
+          implicitly. The command tree is used only for command resolution; the
+          application retains mode-specific positional and policy callbacks.
+        </p>
       </section>
       <section class="Sh">
         <h1 class="Sh">Common Options</h1>
@@ -2052,13 +2079,58 @@ log_error(&quot;Send failed&quot;);
             [address1] [address2] (positional for server) - Bind addresses, 0-2
             IPv4/IPv6 addresses
           </li>
-          <li>--port PORT - Server port (default: 27224)</li>
+          <li>
+            --port PORT defaults to 27224 for server and client TCP, 27225 for
+            discovery-service, 27228 for MCP over HTTP, and 27229 for
+            api-server. Implicit discovery also defaults to 27224 for direct TCP
+            hosting. Its WebRTC peer connections obtain UDP ports through ICE. A
+            self-hosted discovery service uses 27225 for TCP signaling and 27227
+            for WebSocket signaling when TLS is disabled. Each networked mode's
+            --help displays its default, with discovery shown by ascii-chat
+            --help. For this option, precedence from highest to lowest is
+            --port, ASCII_CHAT_PORT, PORT, the config file, and the built-in
+            default.
+          </li>
         </ul>
+        <p class="Pp"><b>Credentials and keys</b></p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          --password, --tls-key-password, and the TURN username, credential, and
+          secret options accept literal text or a readable file. The matching
+          environment variables and configuration settings accept the same
+          values. A text file may end with a newline. --key accepts an OpenSSH
+          or OpenPGP private-key file or complete inline armor, and
+          ASCII_CHAT_KEY_PASSWORD accepts a passphrase or readable file for
+          protected OpenSSH and OpenPGP keys. References such as gpg:FINGERPRINT
+          still use the keyring.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          --tls-cert, --tls-key, and --tls-ca-cert accept readable PEM files or
+          complete multiline PEM. Quote shell variable expansions to preserve
+          line breaks. The established network.tls_ca_file config key accepts
+          either form. See <b>QUIC and WebTransport</b> for QUIC trust and
+          listener examples.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp"><b>Display Options</b>:</p>
         <ul class="Bl-bullet">
-          <li>--width WIDTH - Terminal width (default: auto-detect)</li>
-          <li>--height HEIGHT - Terminal height (default: auto-detect)</li>
-          <li>--color - Enable color output</li>
+          <li>
+            --<b>width</b> WIDTH<b> - Terminal width (default: auto-detect)</b>
+          </li>
+          <li>
+            --<b>height</b> HEIGHT<b>
+              - Terminal height (default: auto-detect)</b>
+          </li>
+          <li>
+            --color or --color=true forces color, --color=false disables it, and
+            --color=auto follows whether the output is a terminal. These CLI
+            settings apply to startup and shutdown output.
+          </li>
+          <li>
+            --show-capabilities reports terminal capabilities after option
+            validation and includes any explicit width and height.
+          </li>
           <li>--stretch - Stretch video to fill terminal</li>
           <li>
             --half-block - Use half-block rendering (2x vertical resolution)
@@ -2078,7 +2150,7 @@ log_error(&quot;Send failed&quot;);
         <p class="Pp"><b>Audio Options</b>:</p>
         <ul class="Bl-bullet">
           <li>
-            --<b>Audio</b><b>
+            --<b>audio</b><b>
               - Enable audio (client only, server always has audio)</b>
           </li>
           <li>--no-audio - Disable audio</li>
@@ -2109,6 +2181,12 @@ log_error(&quot;Send failed&quot;);
           </li>
           <li>--config-create [PATH] - Create default config file and exit</li>
         </ul>
+        <p class="Pp">
+          Every value-taking option also has a derived environment name using
+          the configured prefix (normally ASCII_CHAT_), with hyphens converted
+          to underscores. Explicit environment aliases are supported by
+          libflags.
+        </p>
       </section>
       <section class="Sh">
         <h1 class="Sh">Usage Examples</h1>
@@ -2118,23 +2196,19 @@ log_error(&quot;Send failed&quot;);
           </h2>
           <p class="Pp"><b>Basic Server</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat server
+          <pre>./ascii-chat server
 </pre>
           <p class="Pp"><b>Server with Authentication</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat server --key ~/.ssh/id_ed25519 --client-keys github:user1,github:user2
+          <pre>./ascii-chat server --key ~/.ssh/id_ed25519 --client-keys github:user1,github:user2
 </pre>
           <p class="Pp"><b>Server with Custom Port</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat server --port 8080
+          <pre>./ascii-chat server --port 8080
 </pre>
           <p class="Pp"><b>Server with Logging</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat server --log-file /var/log/ascii-chat.log --log-level 1
+          <pre>./ascii-chat --log-file /var/log/ascii-chat.log --log-level INFO server
 </pre>
         </section>
         <section class="Ss">
@@ -2143,33 +2217,33 @@ log_error(&quot;Send failed&quot;);
           </h2>
           <p class="Pp"><b>Basic Client</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat client
+          <pre>./ascii-chat client
 </pre>
           <p class="Pp"><b>Connect to Remote Server</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat client 192.168.1.100:27224
+          <pre>./ascii-chat client 192.168.1.100:27224
 </pre>
           <p class="Pp"><b>Client with Audio and Color</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat client --audio --color
+          <pre>./ascii-chat client --audio --color
 </pre>
           <p class="Pp"><b>Client with Custom Webcam</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat client --webcam 1 --webcam-flip
+          <pre>./ascii-chat client --webcam 1 --webcam-flip
 </pre>
           <p class="Pp"><b>Snapshot Mode</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat client --snapshot --snapshot-delay 5
+          <pre>./ascii-chat client --snapshot --snapshot-delay 0 &gt; frame.txt
 </pre>
           <p class="Pp"><b>Client with Server Verification</b>:</p>
           <p class="Pp"></p>
-          <pre>
-./ascii-chat client --server-key github:zfogg
+          <pre>./ascii-chat client --server-key github:zfogg
+</pre>
+          <p class="Pp"><b>Media and playlist examples</b>:</p>
+          <p class="Pp"></p>
+          <pre>./ascii-chat mirror --file &quot;first.mp4&quot; --file &quot;second.webm&quot; --loop
+./ascii-chat mirror --url &quot;https://example.com/live.m3u8&quot; --pause
+ffmpeg -i input.mp4 -f matroska - | ./ascii-chat mirror --file -
 </pre>
         </section>
       </section>
@@ -2180,7 +2254,7 @@ log_error(&quot;Send failed&quot;);
         <p class="Pp"><b>Parse Options</b>:</p>
         <p class="Pp"></p>
         <pre>options_t opts;
-asciichat_error_t err = parse_options(argc, argv, &amp;opts);
+asciichat_error_t err = options_init(argc, argv, &amp;opts);
 if (err != ASCIICHAT_OK) {
 <br/>
     return err;
@@ -2204,31 +2278,292 @@ if (err != ASCIICHAT_OK) {
 </pre>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Reproducible_randomness">
+          <a class="permalink" href="#Reproducible_randomness"
+          >Reproducible randomness</a>
+        </h1>
+        <p class="Pp">
+          Pass --seed TEXT before the mode to reproduce the same random choices
+          with the same UTF-8 text. Use quotes for whitespace. The --seed=TEXT
+          form is also supported. All modes use a seed derived from the current
+          time when the flag is omitted.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>ascii-chat --seed &quot;nebula 42&quot; mirror --test-pattern --zalgo=8
+ascii-chat --seed &quot;nebula 42&quot; mirror --test-pattern --matrix</pre>
+        <p class="Pp">
+          The seed controls Zalgo, Matrix rain, synthetic audio noise, reconnect
+          retry jitter, cosmetic client names, and documentation examples. With
+          an explicit seed, video effects use frame order and the target frame
+          rate (30 when set to auto) to advance their animation. This reproduces
+          the random choices when frame sizes, settings, and input samples
+          match. Live media, terminal fonts, and frame delivery still depend on
+          the environment.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Secure randomness for keys, nonces, discovery identifiers, and opaque
+          MCP tokens comes from the operating system.
+        </p>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Help_System">
           <a class="permalink" href="#Help_System">Help System</a>
         </h1>
         <p class="Pp"><b>Show Help</b>:</p>
         <p class="Pp"></p>
-        <pre>
-./ascii-chat --help
+        <pre>./ascii-chat --help
 ./ascii-chat server --help
 ./ascii-chat client --help
+./ascii-chat --color=false --utf8=false --help
+./ascii-chat mirror --color=true --utf8=true --help
 </pre>
-        <p class="Pp"><b>Help Output</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Lists all available options</li>
-          <li>Shows default values</li>
-          <li>Provides usage examples</li>
-          <li>Displays mode-specific options</li>
-        </ul>
+        <p class="Pp">
+          <b>Help Output</b>: Help includes usage examples, positional
+          arguments, and grouped options with inline defaults where available
+          and a section explaining environment variables. Top-level help lists
+          the commands and shows options for starting or joining a session. A
+          command's help shows the options that apply to that command.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Help follows the terminal's color and UTF-8 capabilities by default.
+          Use --color=true or --color=false to control ANSI colors and
+          --utf8=true or --utf8=false to control Unicode decoration
+          independently.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp"><b>See also</b></p>
         <div class="Bd-indent">
           <b>Configuration</b> for configuration files and precedence
           <p class="Pp"></p>
           <p class="Pp">options.h</p>
           <p class="Pp"></p>
-          <p class="Pp"><b>config.h</b></p>
+          <p class="Pp">config.h</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            https://github.com/zfogg/libflags for the reusable schema, context,
+            command, environment, TOML, JSON, completion, and manpage APIs.
+          </p>
         </div>
+        <section class="Ss">
+          <h2 class="Ss">Runtime settings</h2>
+          <p class="Pp">
+            Migrated from docs/runtime-settings.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Runtime settings</h1>
+        <p class="Pp">
+          Rendering changes apply while a call is running. CLI keyboard controls
+          and the browser settings panel use the same C validation and
+          transaction machinery. Changes affect the viewer who requested them. A
+          viewer cannot change another viewer&#x2019;s palette, dimensions,
+          colors, or frame rate.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The browser reports when the host accepts a change. Hosts may cap the
+          requested frame rate; the acknowledgment contains the actual value.
+          Saved preferences stay separate from effective remote settings, so a
+          temporary server limit does not rewrite the user&#x2019;s preferences.
+          Invalid requests leave all prior values intact. Credentials,
+          encryption, authentication, and session administration are outside the
+          rendering endpoint.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Local_C_transactions">
+            <a class="permalink" href="#Local_C_transactions"
+            >Local C transactions</a>
+          </h2>
+          <p class="Pp">
+            Use <b>options_apply_patch()</b><b> from </b>runtime.h<b>
+              for related edits:</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>options_edit_t edits[] = {
+<br/>
+  {.name = &quot;color_mode&quot;, .type = OPTIONS_VALUE_INT,
+<br/>
+   .value.integer = TERM_COLOR_TRUECOLOR},
+<br/>
+  {.name = &quot;fps&quot;, .type = OPTIONS_VALUE_INT, .value.integer = 30},
+};
+options_patch_t patch = {
+<br/>
+  .edits = edits, .count = 2,
+<br/>
+  .expected_revision = OPTIONS_REVISION_ANY,
+<br/>
+  .origin = OPTIONS_ORIGIN_LOCAL,
+};
+asciichat_error_t error = options_apply_patch(&amp;patch, NULL);</pre>
+          <p class="Pp">
+            The writer mutex covers reading the latest state, copying it,
+            applying every edit, validating the final candidate, and publishing
+            one immutable snapshot. An invalid field rejects the whole
+            transaction. No-op edits do not advance the revision. Existing typed
+            setters are single-edit transactions.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Horizontal orientation starts with a default based on the media
+            source. A user selection persists across source changes and
+            publication of defaults. Selecting the current orientation also
+            records the preference. The snapshot contains both the effective
+            value and whether the orientation was selected.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Use <b>options_toggle()</b><b>, </b><b>options_adjust()</b><b>, or
+            </b><b>options_cycle()</b><b>
+              for relative keyboard actions. They compute the new value inside
+              the transaction. When an edit depends on a previously inspected
+              state, capture it with
+            </b><b>options_read_snapshot()</b><b>
+              and pass its revision as
+            </b>expected_revision<b>; a stale edit returns
+            </b><b>ERROR_INVALID_STATE</b><b> and must be refreshed.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>options_revision()</b><b>
+              lets an owner loop coalesce notifications. Read values and
+              revision together with
+            </b><b>options_read_snapshot()</b><b>. Network sends, UI callbacks,
+              and observer notifications happen outside the options writer
+              mutex.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Borrowed <b>options_get()</b><b>
+              pointers remain valid until options shutdown. Retired snapshots
+              are retained until then: the previous fixed-capacity deferred list
+              could free a snapshot still held by a reader. Retention grows with
+              successful local changes (approximately
+            </b>sizeof(options_t)<b>
+              per change); remote rendering updates use per-participant state
+              and do not retain global snapshots. Playlists and identity key
+              arguments allocate storage in proportion to the number of entries.
+              Runtime revisions share unchanged lists. A full options
+              publication copies caller-provided lists into storage owned by the
+              options state. Capture sessions own the playlists they use for
+              playback and loading.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Browser_state">
+            <a class="permalink" href="#Browser_state">Browser state</a>
+          </h2>
+          <p class="Pp">
+            runtimeOptions(module) returns a store for that specific C/WASM
+            instance. applyPatch() submits one JSON transaction. getSnapshot()
+            returns committed values and revision together. subscribe() observes
+            changes from C keyboard actions as well as JavaScript edits; React
+            uses useSyncExternalStore.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            There is no JavaScript palette/flip cache. Renderer and client
+            modules do not replace each other&#x2019;s options accessors. UI
+            submissions include only fields changed since the preceding
+            submission, preserving intervening engine changes.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Per-participant_protocol">
+            <a class="permalink" href="#Per-participant_protocol"
+            >Per-participant protocol</a>
+          </h2>
+          <p class="Pp">
+            All live remote rendering changes use ACIP_SETTINGS_SYNC (6063) and
+            ACIP_SETTINGS_ACK (6064), over the connection&#x2019;s normal
+            encrypted transport. CLIENT_CAPABILITIES initializes terminal
+            capabilities and advertises codec support. Later codec
+            advertisements cannot overwrite rendering preferences. There is no
+            feature negotiation or alternate runtime settings path. Hosts and
+            clients must both be updated for live rendering controls; older
+            clients that only send capability updates cannot change rendering
+            after initialization.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Each payload begins with five network-order 32-bit integers:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Offset Field Meaning 0 schema 1 4 request Connection-local
+            correlation ID; 0 for initial host state 8 expected_revision Host
+            revision to compare, or UINT32_MAX 12 revision Committed host
+            revision in replies 16 status <b>ASCIICHAT_OK</b><b> or an </b><b
+            >asciichat_error_t</b><b></b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The remaining bytes contain a JSON object, limited to 4096 bytes. A
+            header-only request queries effective settings. Allowed fields are
+            <b>width</b><b>, </b><b>height</b><b>, </b>fps<b>, </b><b
+            >color_mode</b><b>,
+            </b>color_filter<b>, </b><b>render_mode</b><b>, </b>palette_type<b>,
+            </b>palette_custom<b>, and </b>matrix_rain<b>. Unknown fields,
+              duplicate aliases, invalid types, oversized payloads, invalid
+              palettes, and stale revisions are rejected.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The host prepares dimensions, capabilities, and palette together
+            before publishing per-participant render state under its owner
+            mutex. Every validly framed request receives a full effective
+            snapshot, including on rejection. Clients correlate replies within
+            the current connection and commit effective state in C before
+            exposing it to JavaScript.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>session_participant_request_settings()</b><b>
+              submits this request;
+            </b><b>session_participant_receive_settings()</b><b>
+              consumes the acknowledgment and invokes the participant callbacks
+              after releasing its settings mutex. It never applies another
+              viewer&#x2019;s preferences to global options. Requests may retain
+              the default
+            </b>TERM_COLOR_AUTO<b>: the participant resolves it to detected
+              terminal capabilities (or monochrome when detection is unreliable)
+              before validating and sending, without rewriting the
+              caller&#x2019;s preferences.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Verification">
+            <a class="permalink" href="#Verification">Verification</a>
+          </h2>
+          <p class="Pp">
+            test-runtime-settings is a standalone native test, including
+            Windows. It checks concurrent updates, atomic rejection, revision
+            conflicts, snapshot lifetime, animation exclusion, and independent
+            remote viewers.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            On Windows, uv run --frozen python
+            tests/integration/runtime_settings_cli.py build/bin/ascii-chat.exe
+            drives real keyboard controls in isolated hidden child consoles over
+            TCP and WebSocket. Browser coverage uses the rebuilt WASM artifacts
+            and an isolated Vite server: vp exec playwright test -c
+            tests/e2e/runtime-settings.config.ts from web/web. It checks
+            native-host/browser rendering, independent viewers, C host requests,
+            invalid transactions, and the shared C keyboard UI.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -2239,7 +2574,7 @@ if (err != ASCIICHAT_OK) {
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

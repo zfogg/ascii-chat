@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_audio_pipeline_flags_t(3)</title>
   </head>
@@ -76,23 +48,23 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>echo_cancel</b>
+            bool <b>echo_cancel</b>
             <br />
-            <b>bool</b> <b>noise_suppress</b>
+            bool <b>noise_suppress</b>
             <br />
-            <b>bool</b> <b>agc</b>
+            bool <b>agc</b>
             <br />
-            <b>bool</b> <b>vad</b>
+            bool <b>vad</b>
             <br />
-            <b>bool</b> <b>jitter_buffer</b>
+            bool <b>jitter_buffer</b>
             <br />
-            <b>bool</b> <b>compressor</b>
+            bool <b>compressor</b>
             <br />
-            <b>bool</b> <b>noise_gate</b>
+            bool <b>noise_gate</b>
             <br />
-            <b>bool</b> <b>highpass</b>
+            bool <b>highpass</b>
             <br />
-            <b>bool</b> <b>lowpass</b>
+            bool <b>lowpass</b>
             <br />
             <br />
           </p>
@@ -103,13 +75,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Component enable/disable flags.</p>
         <p class="Pp">
           Each flag controls whether a specific processing component is active.
           Disabling components can help with debugging or reduce CPU usage.
         </p>
         <p class="Pp">
-          Definition at line <b>89</b> of file <b>client_pipeline.h</b>.
+          Definition at line <b>92</b> of file <b>client_pipeline.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -118,36 +89,48 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_audio_pipeline_flags_t::agc</h2>
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::agc">
+            <a class="permalink" href="#bool_client_audio_pipeline_flags_t::agc"
+            >bool client_audio_pipeline_flags_t::agc</a>
+          </h2>
           <p class="Pp">Enable Speex automatic gain control</p>
           <p class="Pp">
-            Definition at line <b>95</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>98</b> of file <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>audio_connection_init()</b>, and
-            <b>client_audio_pipeline_create()</b>.
+            Referenced by <b>audio_connection_init()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_audio_pipeline_flags_t::compressor
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::compressor">
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_flags_t::compressor"
+            >bool client_audio_pipeline_flags_t::compressor</a>
           </h2>
           <p class="Pp">Enable dynamic range compressor</p>
           <p class="Pp">
-            Definition at line <b>101</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>104</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>audio_connection_init()</b>, and
-            <b>client_audio_pipeline_create()</b>.
+            Referenced by <b>audio_connection_init()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_audio_pipeline_flags_t::echo_cancel
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::echo_cancel">
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_flags_t::echo_cancel"
+            >bool client_audio_pipeline_flags_t::echo_cancel</a>
           </h2>
           <p class="Pp">Enable Speex acoustic echo cancellation</p>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>94</b> of file <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_connection_init()</b>,
@@ -156,69 +139,100 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_audio_pipeline_flags_t::highpass
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::highpass">
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_flags_t::highpass"
+            >bool client_audio_pipeline_flags_t::highpass</a>
           </h2>
           <p class="Pp">
             Enable high-pass filter (removes low-frequency rumble)
           </p>
           <p class="Pp">
-            Definition at line <b>105</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>108</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>audio_connection_init()</b>, and
-            <b>client_audio_pipeline_create()</b>.
+            Referenced by <b>audio_connection_init()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_audio_pipeline_flags_t::jitter_buffer
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::jitter_buffer">
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_flags_t::jitter_buffer"
+            >bool client_audio_pipeline_flags_t::jitter_buffer</a>
           </h2>
           <p class="Pp">Enable Speex jitter buffer for playback</p>
           <p class="Pp">
-            Definition at line <b>99</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>102</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_connection_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_audio_pipeline_flags_t::lowpass</h2>
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::lowpass">
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_flags_t::lowpass"
+            >bool client_audio_pipeline_flags_t::lowpass</a>
+          </h2>
           <p class="Pp">Enable low-pass filter (removes high-frequency hiss)</p>
           <p class="Pp">
-            Definition at line <b>107</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>110</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>audio_connection_init()</b>, and
-            <b>client_audio_pipeline_create()</b>.
+            Referenced by <b>audio_connection_init()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_audio_pipeline_flags_t::noise_gate
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::noise_gate">
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_flags_t::noise_gate"
+            >bool client_audio_pipeline_flags_t::noise_gate</a>
           </h2>
           <p class="Pp">Enable noise gate</p>
           <p class="Pp">
-            Definition at line <b>103</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>106</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>audio_connection_init()</b>, and
-            <b>client_audio_pipeline_create()</b>.
+            Referenced by <b>audio_connection_init()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_audio_pipeline_flags_t::noise_suppress
+          <h2
+            class="Ss"
+            id="bool_client_audio_pipeline_flags_t::noise_suppress"
+          >
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_flags_t::noise_suppress"
+            >bool client_audio_pipeline_flags_t::noise_suppress</a>
           </h2>
           <p class="Pp">Enable Speex noise suppression</p>
           <p class="Pp">
-            Definition at line <b>93</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>96</b> of file <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_connection_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_audio_pipeline_flags_t::vad</h2>
+          <h2 class="Ss" id="bool_client_audio_pipeline_flags_t::vad">
+            <a class="permalink" href="#bool_client_audio_pipeline_flags_t::vad"
+            >bool client_audio_pipeline_flags_t::vad</a>
+          </h2>
           <p class="Pp">Enable Speex voice activity detection</p>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>100</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_connection_init()</b>.</p>
           <p class="Pp"></p>
@@ -233,7 +247,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

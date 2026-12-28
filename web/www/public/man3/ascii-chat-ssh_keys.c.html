@@ -31,8 +31,7 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          ssh_keys.c - &#x1F510; SSH key parsing and management for RSA, ECDSA,
-          and Ed25519 key types
+          ssh_keys.c - SSH key parsing and decryption backed by libssh.
         </p>
         <p class="Pp"></p>
       </section>
@@ -41,29 +40,12 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="Data_Structures">
-            <a class="permalink" href="#Data_Structures">Data Structures</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            struct <b>ssh_private_key_parse_t</b>
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Macros">
             <a class="permalink" href="#Macros">Macros</a>
           </h2>
           <br />
           <p class="Pp">
-            #define <b>CRYPTO_SSH_SSH_KEYS_CIPHERNAME_BUFFER_SIZE</b> 32
-            <br />
-            #define <b>CRYPTO_SSH_SSH_KEYS_KDFNAME_BUFFER_SIZE</b> 32
-            <br />
             #define <b>SSH_PASSWORD_INPUT_BUFFER_SIZE</b> 1024
-            <br />
-            #define <b>SSH_BCRYPT_SALT_SIZE</b> 16
             <br />
             <br />
           </p>
@@ -87,7 +69,16 @@
             >private_key_t</b>
             *key_out)
             <br />
-            Parse SSH Ed25519 private key from file.
+            Parse SSH Ed25519 private key from file. <b>asciichat_error_t</b>
+            <b>validate_ssh_private_key</b> (const char *<b>source</b>)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >ssh_extract_ed25519_pubkey_from_private_file</b>
+            (const char *key_path, <b>uint8_t</b>
+            pubkey_out[<b>ED25519_PUBLIC_KEY_SIZE</b>])
+            <br />
+            Extract the unencrypted Ed25519 public key from an OpenSSH private
+            key file without decrypting it or prompting for a passphrase.
             <br />
             <br />
           </p>
@@ -121,26 +112,6 @@
             <br />
             <br />
           </p>
-          <p class="Pp"><b>Ed25519 Signing and Verification</b></p>
-          <p class="Pp">
-            <br />
-            <br />
-            <b>asciichat_error_t</b> <b>ed25519_sign_message</b> (const
-            <b>private_key_t</b> *key, const <b>uint8_t</b> *message, size_t
-            message_len, <b>uint8_t</b> signature[<b
-            >ED25519_SIGNATURE_SIZE</b>])
-            <br />
-            Sign a message with Ed25519 (uses SSH agent if available, otherwise
-            in-memory key). <b>asciichat_error_t</b> <b
-            >ed25519_verify_signature</b> (const
-            <b>uint8_t</b> public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], const
-            <b>uint8_t</b> *message, size_t message_len, const <b>uint8_t</b>
-            signature[<b>ED25519_SIGNATURE_SIZE</b>], const char *gpg_key_id)
-            <br />
-            Verify an Ed25519 signature.
-            <br />
-            <br />
-          </p>
         </section>
       </section>
       <section class="Sh">
@@ -152,7 +123,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>quic_worker(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">quic_worker(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">quic_worker(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          quic_worker - For acip quic worker, this is the live record that ties
+          <b>endpoint</b><b>, </b><b>lane</b><b>, </b><b>failure</b><b>,
+          </b><b>context</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>quic_udp_endpoint_t</b> * <b>endpoint</b>
+            <br />
+            mutex_t * <b>lane</b>
+            <br />
+            <b>quic_worker_failure_fn</b> <b>failure</b>
+            <br />
+            void * <b>context</b>
+            <br />
+            platform_thread_t <b>thread</b>
+            <br />
+            atomic_t <b>stopping</b>
+            <br />
+            atomic_t <b>wake_pending</b>
+            <br />
+            bool <b>failure_on_lane</b>
+            <br />
+            <b>asciichat_error_t</b> <b>result</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>24</b> of file <b>worker.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_worker::context">
+            <a class="permalink" href="#void*_quic_worker::context"
+            >void* quic_worker::context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>quic_udp_endpoint_t</b>* quic_worker::endpoint</h2>
+          <p class="Pp">
+            Definition at line <b>25</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>quic_worker_failure_fn</b> quic_worker::failure</h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_worker::failure_on_lane">
+            <a class="permalink" href="#bool_quic_worker::failure_on_lane"
+            >bool quic_worker::failure_on_lane</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="mutex_t*_quic_worker::lane">
+            <a class="permalink" href="#mutex_t*_quic_worker::lane"
+            >mutex_t* quic_worker::lane</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>26</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>asciichat_error_t</b> quic_worker::result</h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_quic_worker::stopping">
+            <a class="permalink" href="#atomic_t_quic_worker::stopping"
+            >atomic_t quic_worker::stopping</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>30</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="platform_thread_t_quic_worker::thread">
+            <a class="permalink" href="#platform_thread_t_quic_worker::thread"
+            >platform_thread_t quic_worker::thread</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>worker.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_quic_worker::wake_pending">
+            <a class="permalink" href="#atomic_t_quic_worker::wake_pending"
+            >atomic_t quic_worker::wake_pending</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>worker.c</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

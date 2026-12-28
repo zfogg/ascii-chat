@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>help_mode_descriptor_t(3)</title>
   </head>
@@ -80,8 +52,6 @@
             Mode name (e.g., <i>server&quot;,</i>client<i>).</i> const char *
             <b>description</b>
             <br />
-            Mode description (e.g.,
-            <i>Run</i>as<i>multi-client</i>video<i>chat</i>server&quot;).<i></i>
             <br />
           </p>
         </section>
@@ -92,10 +62,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Mode descriptor for programmatic MODES generation (for help output).
-        </p>
-        <p class="Pp">
-          Definition at line <b>321</b> of file <b>builder.h</b>.
+          Definition at line <b>373</b> of file <b>builder.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -112,10 +79,10 @@
           </h2>
           <p class="Pp">
             Mode description (e.g., &quot;Run as multi-client video chat
-            server&quot;).
+            server&quot;)
           </p>
           <p class="Pp">
-            Definition at line <b>323</b> of file <b>builder.h</b>.
+            Definition at line <b>375</b> of file <b>builder.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -126,10 +93,7 @@
             >const char* help_mode_descriptor_t::name</a>
           </h2>
           <p class="Pp">
-            Mode name (e.g., &quot;server&quot;, &quot;client&quot;).
-          </p>
-          <p class="Pp">
-            Definition at line <b>322</b> of file <b>builder.h</b>.
+            Definition at line <b>374</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_config_calculate_max_col_width()</b>.
@@ -146,7 +110,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

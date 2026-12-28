@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>log_rates(3)</title>
   </head>
@@ -77,7 +49,6 @@
           <p class="Pp">
             file <b>log_rates.h</b>
             <br />
-            Logging rate limit constants (in microseconds).
             <br />
           </p>
         </section>
@@ -111,7 +82,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Standard rate limits for log_*_every() macros.</p>
+        <p class="Pp">Logging rate limit constants (in microseconds)</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Standard rate limits for log_*_every() macros to reduce log spam in
           high-frequency code paths.
@@ -135,16 +107,12 @@
             #include &lt;<b>include/ascii-chat/common/log_rates.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Log rate limit: 5 seconds (5,000,000 microseconds) - default for
-            audio/video packets.
-          </p>
-          <p class="Pp">
-            Definition at line <b>32</b> of file <b>log_rates.h</b>.
+            Definition at line <b>39</b> of file <b>log_rates.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>create_mixed_ascii_frame_for_client()</b>,
-            <b>handle_audio_batch_packet()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
+            <b>handle_audio_batch_packet()</b>, <b
+            >handle_audio_opus_batch_packet()</b>,
             <b>handle_audio_opus_packet()</b>, and
             <b>mixer_process_excluding_source()</b>.
           </p>
@@ -157,9 +125,8 @@
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/log_rates.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Log rate limit: 1 second (1,000,000 microseconds).</p>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>log_rates.h</b>.
+            Definition at line <b>32</b> of file <b>log_rates.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_write()</b>, and
@@ -174,9 +141,8 @@
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/common/log_rates.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Log rate limit: 3 seconds (3,000,000 microseconds).</p>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>log_rates.h</b>.
+            Definition at line <b>35</b> of file <b>log_rates.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -188,16 +154,13 @@
             #include &lt;<b>include/ascii-chat/common/log_rates.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Log rate limit: 10 seconds (10,000,000 microseconds).
-          </p>
-          <p class="Pp">
-            Definition at line <b>35</b> of file <b>log_rates.h</b>.
+            Definition at line <b>42</b> of file <b>log_rates.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_render_thread()</b>,
             <b>create_mixed_ascii_frame_for_client()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
-            <b>send_packet_secure()</b>, and <b>threaded_send_packet()</b>.
+            <b>handle_audio_opus_batch_packet()</b>, and
+            <b>threaded_send_packet()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -209,11 +172,7 @@
             #include &lt;<b>include/ascii-chat/common/log_rates.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Log rate limit: 0.1 seconds (100,000 microseconds) - for very high
-            frequency operations.
-          </p>
-          <p class="Pp">
-            Definition at line <b>23</b> of file <b>log_rates.h</b>.
+            Definition at line <b>29</b> of file <b>log_rates.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_audio_opus_packet()</b>,
@@ -230,7 +189,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

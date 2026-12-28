@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio_processor_flags_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">audio_processor_flags_t</p>
+        <p class="Pp">
+          audio_processor_flags_t - audio processor config keeps the values that
+          move through the subsystem: channels, sample_rate, flags,
+          spectral_enabled. Some members are pointers into caller- or
+          subsystem-owned memory, so lifetime follows the API that populated
+          them rather than the struct copy itself.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -71,15 +50,15 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>agc</b>
+            bool <b>agc</b>
             <br />
-            <b>bool</b> <b>compressor</b>
+            bool <b>compressor</b>
             <br />
-            <b>bool</b> <b>noise_gate</b>
+            bool <b>noise_gate</b>
             <br />
-            <b>bool</b> <b>highpass</b>
+            bool <b>highpass</b>
             <br />
-            <b>bool</b> <b>lowpass</b>
+            bool <b>lowpass</b>
             <br />
             <br />
           </p>
@@ -91,7 +70,15 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>14</b> of file <b>processor.h</b>.
+          This is the handoff point for audio processor flags. Callers fill
+          <b>agc</b><b>, </b><b>compressor</b><b>, </b><b>noise_gate</b><b>,
+          </b><b>highpass</b><b>
+            before passing it on; consumers read the values during the operation
+            and return ownership only where the member contract explicitly says
+            they do.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>37</b> of file <b>processor.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -100,39 +87,78 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_processor_flags_t::agc</h2>
+          <h2 class="Ss" id="bool_audio_processor_flags_t::agc">
+            <a class="permalink" href="#bool_audio_processor_flags_t::agc"
+            >bool audio_processor_flags_t::agc</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>processor.h</b>.
+            Definition at line <b>38</b> of file <b>processor.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>audio_processor_process()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>audio_processor_process()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_processor_flags_t::compressor</h2>
+          <h2 class="Ss" id="bool_audio_processor_flags_t::compressor">
+            <a
+              class="permalink"
+              href="#bool_audio_processor_flags_t::compressor"
+            >bool audio_processor_flags_t::compressor</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>processor.h</b>.
+            Definition at line <b>38</b> of file <b>processor.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>audio_processor_process()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>audio_processor_process()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_processor_flags_t::highpass</h2>
+          <h2 class="Ss" id="bool_audio_processor_flags_t::highpass">
+            <a class="permalink" href="#bool_audio_processor_flags_t::highpass"
+            >bool audio_processor_flags_t::highpass</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>processor.h</b>.
+            Definition at line <b>38</b> of file <b>processor.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>audio_processor_process()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>audio_processor_process()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_processor_flags_t::lowpass</h2>
+          <h2 class="Ss" id="bool_audio_processor_flags_t::lowpass">
+            <a class="permalink" href="#bool_audio_processor_flags_t::lowpass"
+            >bool audio_processor_flags_t::lowpass</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>processor.h</b>.
+            Definition at line <b>38</b> of file <b>processor.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>audio_processor_process()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>audio_processor_process()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_processor_flags_t::noise_gate</h2>
+          <h2 class="Ss" id="bool_audio_processor_flags_t::noise_gate">
+            <a
+              class="permalink"
+              href="#bool_audio_processor_flags_t::noise_gate"
+            >bool audio_processor_flags_t::noise_gate</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>processor.h</b>.
+            Definition at line <b>38</b> of file <b>processor.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>audio_processor_process()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>audio_processor_process()</b>,
+            <b>client_audio_pipeline_create()</b>, and
+            <b>client_audio_pipeline_set_flags()</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -145,7 +171,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

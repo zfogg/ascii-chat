@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>websocket_callback_stats_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          websocket_callback_stats_t - Per-callback timing statistics.
+          websocket_callback_stats_t - Counters and timing aggregates for one
+          WebSocket callback kind.
         </p>
         <p class="Pp"></p>
       </section>
@@ -77,15 +50,15 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>atomic_t</b> <b>count</b>
+            atomic_t <b>count</b>
             <br />
-            <b>atomic_t</b> <b>last_ns</b>
+            atomic_t <b>last_ns</b>
             <br />
-            <b>atomic_t</b> <b>min_interval_ns</b>
+            atomic_t <b>min_interval_ns</b>
             <br />
-            <b>atomic_t</b> <b>max_interval_ns</b>
+            atomic_t <b>max_interval_ns</b>
             <br />
-            <b>atomic_t</b> <b>total_duration_ns</b>
+            atomic_t <b>total_duration_ns</b>
             <br />
             <br />
           </p>
@@ -96,13 +69,21 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Per-callback timing statistics.</p>
+        <p class="Pp">
+          Timing aggregates for protocol-init, teardown, writable, and receive
+          callbacks
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Counters and timing aggregates for one WebSocket callback kind.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           Tracks invocation counts, timestamps, and durations for a single
           callback type.
         </p>
         <p class="Pp">
-          Definition at line <b>25</b> of file <b>callback_timing.h</b>.
+          Definition at line <b>38</b> of file <b>callback_timing.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -111,61 +92,82 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> websocket_callback_stats_t::count</h2>
-          <p class="Pp">
-            Definition at line <b>26</b> of file <b>callback_timing.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>websocket_callback_timing_log_stats()</b>, and
-            <b>websocket_callback_timing_record()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> websocket_callback_stats_t::last_ns
+          <h2 class="Ss" id="atomic_t_websocket_callback_stats_t::count">
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_callback_stats_t::count"
+            >atomic_t websocket_callback_stats_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>callback_timing.h</b>.
+            Definition at line <b>39</b> of file <b>callback_timing.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>websocket_callback_timing_record()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> websocket_callback_stats_t::max_interval_ns
+          <h2 class="Ss" id="atomic_t_websocket_callback_stats_t::last_ns">
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_callback_stats_t::last_ns"
+            >atomic_t websocket_callback_stats_t::last_ns</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>callback_timing.h</b>.
+            Definition at line <b>40</b> of file <b>callback_timing.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>websocket_callback_timing_log_stats()</b>, and
-            <b>websocket_callback_timing_record()</b>.
+            Referenced by <b>websocket_callback_timing_record()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> websocket_callback_stats_t::min_interval_ns
+          <h2
+            class="Ss"
+            id="atomic_t_websocket_callback_stats_t::max_interval_ns"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_callback_stats_t::max_interval_ns"
+            >atomic_t websocket_callback_stats_t::max_interval_ns</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>callback_timing.h</b>.
+            Definition at line <b>42</b> of file <b>callback_timing.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>websocket_callback_timing_log_stats()</b>,
-            <b>websocket_callback_timing_record()</b>, and
-            <b>websocket_callback_timing_reset()</b>.
+            Referenced by <b>websocket_callback_timing_record()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> websocket_callback_stats_t::total_duration_ns
+          <h2
+            class="Ss"
+            id="atomic_t_websocket_callback_stats_t::min_interval_ns"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_callback_stats_t::min_interval_ns"
+            >atomic_t websocket_callback_stats_t::min_interval_ns</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>callback_timing.h</b>.
+            Definition at line <b>41</b> of file <b>callback_timing.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>websocket_callback_timing_log_stats()</b>, and
-            <b>websocket_callback_timing_record()</b>.
+            Referenced by <b>websocket_callback_timing_record()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="atomic_t_websocket_callback_stats_t::total_duration_ns"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_websocket_callback_stats_t::total_duration_ns"
+            >atomic_t websocket_callback_stats_t::total_duration_ns</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>callback_timing.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>websocket_callback_timing_record()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -179,7 +181,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

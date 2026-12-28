@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ansi(3)</title>
   </head>
@@ -65,6 +37,18 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>ansi.h</b>
+            <br />
+            ANSI escape sequence utilities and fast color code generation.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Data_Structures">
             <a class="permalink" href="#Data_Structures">Data Structures</a>
           </h2>
@@ -80,14 +64,25 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>ANSI_RESET</b> '&#x00A0;33[0m'
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Enumerations">
             <a class="permalink" href="#Enumerations">Enumerations</a>
           </h2>
           <br />
           <p class="Pp">
             enum <b>ansi_color_mode_t</b> { <b>ANSI_MODE_FOREGROUND</b> = 0,
-            <b>ANSI_MODE_BACKGROUND</b>,
-            <b>ANSI_MODE_FOREGROUND_BACKGROUND</b> }
+            <b>ANSI_MODE_BACKGROUND</b>, <b>ANSI_MODE_FOREGROUND_BACKGROUND</b>
+            }
             <br />
             <br />
           </p>
@@ -101,29 +96,36 @@
             char * <b>ansi_strip_escapes</b> (const char *input, size_t
             input_len)
             <br />
-            Strip all ANSI escape sequences from a string. const char *
-            <b>ansi_skip_escape</b> (const char *ptr, const char *end)
+            When code needs to work with rgb error, it keeps r, g, b here
+            instead of scattering it across globals. Initialization establishes
+            the handles and sizes; teardown must release any allocation, lock,
+            thread, or callback context recorded in those fields. const char *
+            <b>ansi_skip_escape</b>
+            (const char *ptr, const char *end)
             <br />
-            Find the end of an ANSI CSI escape sequence. <b>bool</b>
+            Find the end of an ANSI CSI escape sequence. bool
             <b>ansi_is_already_colorized</b> (const char *message, size_t pos)
             <br />
             Check if a position in text is already colored. char *
-            <b>append_truecolor_fg</b> (char *dst, <b>uint8_t</b> r,
-            <b>uint8_t</b> g, <b>uint8_t</b> b)
+            <b>append_truecolor_fg</b> (char *dst, <b>uint8_t</b> r, <b
+            >uint8_t</b> g,
+            <b>uint8_t</b> b)
             <br />
-            char * <b>append_truecolor_bg</b> (char *dst, <b>uint8_t</b> r,
-            <b>uint8_t</b> g, <b>uint8_t</b> b)
+            char * <b>append_truecolor_bg</b> (char *dst, <b>uint8_t</b> r, <b
+            >uint8_t</b>
+            g, <b>uint8_t</b> b)
             <br />
-            char * <b>append_truecolor_fg_bg</b> (char *dst,
-            <b>uint8_t</b> fg_r, <b>uint8_t</b> fg_g, <b>uint8_t</b> fg_b,
-            <b>uint8_t</b> bg_r, <b>uint8_t</b> bg_g, <b>uint8_t</b> bg_b)
+            char * <b>append_truecolor_fg_bg</b> (char *dst, <b>uint8_t</b>
+            fg_r,
+            <b>uint8_t</b> fg_g, <b>uint8_t</b> fg_b, <b>uint8_t</b> bg_r,
+            <b>uint8_t</b> bg_g, <b>uint8_t</b> bg_b)
             <br />
             void <b>ansi_rle_init</b> (<b>ansi_rle_context_t</b> *ctx, char
             *buffer, size_t capacity, <b>ansi_color_mode_t</b> mode)
             <br />
-            void <b>ansi_rle_add_pixel</b> (<b>ansi_rle_context_t</b> *ctx,
-            <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b, char
-            ascii_char)
+            void <b>ansi_rle_add_pixel</b> (<b>ansi_rle_context_t</b> *ctx, <b
+            >uint8_t</b>
+            r, <b>uint8_t</b> g, <b>uint8_t</b> b, char ascii_char)
             <br />
             void <b>ansi_rle_finish</b> (<b>ansi_rle_context_t</b> *ctx)
             <br />
@@ -133,37 +135,40 @@
             <br />
             void <b>ansi_fast_init_16color</b> (void)
             <br />
-            char * <b>append_256color_fg</b> (char *dst,
-            <b>uint8_t</b> color_index)
+            char * <b>append_256color_fg</b> (char *dst, <b>uint8_t</b>
+            color_index)
             <br />
-            char * <b>append_256color_bg</b> (char *dst,
-            <b>uint8_t</b> color_index)
+            char * <b>append_256color_bg</b> (char *dst, <b>uint8_t</b>
+            color_index)
             <br />
-            <b>uint8_t</b> <b>rgb_to_256color</b> (<b>uint8_t</b> r,
-            <b>uint8_t</b> g, <b>uint8_t</b> b)
+            <b>uint8_t</b> <b>rgb_to_256color</b> (<b>uint8_t</b> r, <b
+            >uint8_t</b> g,
+            <b>uint8_t</b> b)
             <br />
-            void <b>get_256color_rgb</b> (<b>uint8_t</b> index,
-            <b>uint8_t</b> *r, <b>uint8_t</b> *g, <b>uint8_t</b> *b)
+            void <b>get_256color_rgb</b> (<b>uint8_t</b> index, <b>uint8_t</b>
+            *r,
+            <b>uint8_t</b> *g, <b>uint8_t</b> *b)
             <br />
-            char * <b>append_16color_fg</b> (char *dst,
-            <b>uint8_t</b> color_index)
+            char * <b>append_16color_fg</b> (char *dst, <b>uint8_t</b>
+            color_index)
             <br />
-            char * <b>append_16color_bg</b> (char *dst,
-            <b>uint8_t</b> color_index)
+            char * <b>append_16color_bg</b> (char *dst, <b>uint8_t</b>
+            color_index)
             <br />
-            <b>uint8_t</b> <b>rgb_to_16color</b> (<b>uint8_t</b> r,
-            <b>uint8_t</b> g, <b>uint8_t</b> b)
+            <b>uint8_t</b> <b>rgb_to_16color</b> (<b>uint8_t</b> r, <b
+            >uint8_t</b> g,
+            <b>uint8_t</b> b)
             <br />
-            void <b>get_16color_rgb</b> (<b>uint8_t</b> color_index,
-            <b>uint8_t</b> *r, <b>uint8_t</b> *g, <b>uint8_t</b> *b)
+            void <b>get_16color_rgb</b> (<b>uint8_t</b> color_index, <b
+            >uint8_t</b> *r,
+            <b>uint8_t</b> *g, <b>uint8_t</b> *b)
             <br />
             <b>uint8_t</b> <b>rgb_to_16color_dithered</b> (int r, int g, int b,
-            int x, int y, int width, int height,
-            <b>rgb_error_t</b> *error_buffer)
+            int x, int y, int <b>width</b>, int <b>height</b>, <b
+            >rgb_error_t</b> *error_buffer)
             <br />
             char * <b>append_color_fg_for_mode</b> (char *dst, <b>uint8_t</b> r,
-            <b>uint8_t</b> g, <b>uint8_t</b> b,
-            <b>terminal_color_mode_t</b> mode)
+            <b>uint8_t</b> g, <b>uint8_t</b> b, terminal_color_mode_t mode)
             <br />
             <br />
           </p>
@@ -176,13 +181,31 @@
         </h1>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ANSI_RESET___'">
+            <a class="permalink" href="#_define_ANSI_RESET___'"
+            >#define ANSI_RESET '&#x00A0;33[0m'</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/video/terminal/ansi.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>28</b> of file <b>ansi.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Enumeration_Type_Documentation">
           <a class="permalink" href="#Enumeration_Type_Documentation"
           >Enumeration Type Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_">enum <b>ansi_color_mode_t</b></a>
+            <a class="permalink" href="#enum_">enum
+              <b>ansi_color_mode_t</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b
@@ -212,13 +235,12 @@
             </dt>
             <dd></dd>
           </dl>
-          <p class="Pp">Definition at line <b>38</b> of file <b>ansi.h</b>.</p>
-          <pre>
-38              {
-39   ANSI_MODE_FOREGROUND = 0,
-40   ANSI_MODE_BACKGROUND,
-41   ANSI_MODE_FOREGROUND_BACKGROUND,
-42 } ansi_color_mode_t;</pre>
+          <p class="Pp">Definition at line <b>41</b> of file <b>ansi.h</b>.</p>
+          <pre>41              {
+42   ANSI_MODE_FOREGROUND = 0,
+43   ANSI_MODE_BACKGROUND,
+44   ANSI_MODE_FOREGROUND_BACKGROUND,
+45 } ansi_color_mode_t;</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -237,21 +259,17 @@
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
             >Initialize fast ANSI generation (call once at startup)</b>
           </p>
-          <p class="Pp">Definition at line <b>227</b> of file <b>ansi.c</b>.</p>
-          <pre>
-227                           {
-228   // Initialize the dec3 cache used by truecolor functions
-229   ascii_simd_init();
-230 }</pre>
+          <p class="Pp">Definition at line <b>244</b> of file <b>ansi.c</b>.</p>
+          <pre>244                           {
+245   // Initialize the dec3 cache used by truecolor functions
+246   ascii_simd_init();
+247 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>ascii_simd_init()</b>.</p>
           <p class="Pp">
-            References <b>ansi_fast_init()</b>, and <b>ascii_simd_init()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ansi_fast_init()</b>,
-            <b>client_init_with_args()</b>, <b>mirror_init_with_args()</b>, and
-            <b>session_display_create()</b>.
+            Referenced by <b>browser_client_init()</b>, <b>client_init()</b>,
+            <b>mirror_init()</b>, and <b>session_display_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -263,24 +281,18 @@
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
             >Initialize 16-color mode (thread-safe, called on first use)</b>
           </p>
-          <p class="Pp">Definition at line <b>315</b> of file <b>ansi.c</b>.</p>
-          <pre>
-315                                   {
-316   if (!lifecycle_init(&amp;g_color16_lc, &quot;ansi_16color&quot;)) {
-317     return; // Already initialized
-318   }
-319   do_init_16color();
-320 }</pre>
+          <p class="Pp">Definition at line <b>335</b> of file <b>ansi.c</b>.</p>
+          <pre>335                                   {
+336   if (!lifecycle_init(&amp;g_color16_lc, &quot;ansi_16color&quot;)) {
+337     return; // Already initialized
+338   }
+339   do_init_16color();
+340 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ansi_fast_init_16color()</b>, and
-            <b>lifecycle_init()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ansi_fast_init_16color()</b>,
-            <b>append_16color_bg()</b>, <b>append_16color_fg()</b>, and
-            <b>session_display_create()</b>.
+            Referenced by <b>append_16color_bg()</b>,
+            <b>append_16color_fg()</b>, and <b>session_display_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -292,35 +304,29 @@
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
             >Initialize 256-color mode (thread-safe, called on first use)</b>
           </p>
-          <p class="Pp">Definition at line <b>232</b> of file <b>ansi.c</b>.</p>
-          <pre>
-232                                    {
-233   prewarm_sgr256_cache();
-234 }</pre>
+          <p class="Pp">Definition at line <b>249</b> of file <b>ansi.c</b>.</p>
+          <pre>249 { prewarm_sgr256_cache(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ansi_fast_init_256color()</b>, and
-            <b>prewarm_sgr256_cache()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ansi_fast_init_256color()</b>, and
-            <b>session_display_create()</b>.
-          </p>
+          <p class="Pp">References <b>prewarm_sgr256_cache()</b>.</p>
+          <p class="Pp">Referenced by <b>session_display_create()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ansi_is_already_colorized (const char * message, size_t
-            pos)
+          <h2
+            class="Ss"
+            id="bool_ansi_is_already_colorized_(const_char_*_message,_size_t_pos)"
+          >
+            <a
+              class="permalink"
+              href="#bool_ansi_is_already_colorized_(const_char_*_message,_size_t_pos)"
+            >bool ansi_is_already_colorized (const char * message, size_t
+              pos)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/terminal/ansi.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Check if a position in text is already colored. Scans from the start
-            of the message to the given position, tracking ANSI escape codes.
-            Returns true if there is an active color code (not in reset state).
+            #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
+            >Scans from the start of the message to the given position, tracking
+              ANSI escape codes. Returns true if there is an active color code
+              (not in reset state).</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Detects reset codes: \x1b[0m and \x1b[m</p>
@@ -336,50 +342,47 @@
             true if already colored (not in reset state), false if in reset
             state
           </div>
-          <p class="Pp">Definition at line <b>102</b> of file <b>ansi.c</b>.</p>
-          <pre>
-102                                                                 {
-103   if (!message) {
-104     return false;
-105   }
-106
-107   bool in_reset = true; // Start in reset state
-108
-109   // Scan from beginning to current position looking for ANSI codes
-110   for (size_t i = 0; i &lt; pos &amp;&amp; message[i] != '\0'; i++) {
-111     if (message[i] == '\x1b' &amp;&amp; message[i + 1] == '[') {
-112       // Found ANSI escape sequence start
-113       // Look for the end marker 'm'
-114       size_t j = i + 2;
-115       while (message[j] != '\0' &amp;&amp; message[j] != 'm') {
-116         j++;
-117       }
-118
-119       if (message[j] == 'm') {
-120         // Extract the color code part (between [ and m)
-121         // Check if it's a reset code: \x1b[0m or \x1b[m
-122         in_reset = ((j == i + 3 &amp;&amp; message[i + 2] == '0') || (j == i + 2));
-123       }
-124     }
-125   }
-126
-127   // Return true if NOT in reset state (already colorized)
-128   return !in_reset;
-129 }</pre>
+          <p class="Pp">Definition at line <b>109</b> of file <b>ansi.c</b>.</p>
+          <pre>109                                                                 {
+110   if (!message) {
+111     return false;
+112   }
+113
+114   bool in_reset = true; // Start in reset state
+115
+116   // Scan from beginning to current position looking for ANSI codes
+117   for (size_t i = 0; i &lt; pos &amp;&amp; message[i] != '\0'; i++) {
+118     if (message[i] == '\x1b' &amp;&amp; message[i + 1] == '[') {
+119       // Found ANSI escape sequence start
+120       // Look for the end marker 'm'
+121       size_t j = i + 2;
+122       while (message[j] != '\0' &amp;&amp; message[j] != 'm') {
+123         j++;
+124       }
+125
+126       if (message[j] == 'm') {
+127         // Extract the color code part (between [ and m)
+128         // Check if it's a reset code: \x1b[0m or \x1b[m
+129         in_reset = ((j == i + 3 &amp;&amp; message[i + 2] == '0') || (j == i + 2));
+130       }
+131     }
+132   }
+133
+134   // Return true if NOT in reset state (already colorized)
+135   return !in_reset;
+136 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">References <b>ansi_is_already_colorized()</b>.</p>
           <p class="Pp">
-            Referenced by <b>ansi_is_already_colorized()</b>, and
-            <b>colorize_log_message_with_color()</b>.
+            Referenced by <b>colorize_log_message_with_color()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_ansi_rle_add_pixel_(">
             <a class="permalink" href="#void_ansi_rle_add_pixel_("
-            >void ansi_rle_add_pixel (<b>ansi_rle_context_t</b> * ctx,
-              <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b, char
-              ascii_char)</a>
+            >void ansi_rle_add_pixel (<b>ansi_rle_context_t</b> * ctx, <b
+              >uint8_t</b> r,
+              <b>uint8_t</b> g, <b>uint8_t</b> b, char ascii_char)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -398,64 +401,69 @@
             <br />
             <i>ascii_char</i> ASCII character to append
           </div>
-          <p class="Pp">Definition at line <b>169</b> of file <b>ansi.c</b>.</p>
-          <pre>
-169                                                                                                    {
-170   // Check if we need to emit a new SGR sequence
-171   bool color_changed = ctx-&gt;first_pixel || (r != ctx-&gt;last_r) || (g != ctx-&gt;last_g) || (b != ctx-&gt;last_b);
-172
-173   if (color_changed) {
-174     if (ctx-&gt;length + 40 &gt;= ctx-&gt;capacity) {
-175       // Log when we can't add a color change due to buffer capacity
-176       log_warn_every(US_PER_SEC_INT, &quot;RLE_CAPACITY: Cannot add SGR at length=%zu, capacity=%zu (need 40 bytes)&quot;,
-177                      ctx-&gt;length, ctx-&gt;capacity);
-178     }
-179   }
-180
-181   if (color_changed &amp;&amp; (ctx-&gt;length + 40 &lt; ctx-&gt;capacity)) { // Reserve 40 bytes for SGR (FG+BG max is 38)
-182     char *pos = ctx-&gt;buffer + ctx-&gt;length;
+          <p class="Pp">Definition at line <b>178</b> of file <b>ansi.c</b>.</p>
+          <pre>179                                                     {
+180   // Check if we need to emit a new SGR sequence
+181   bool color_changed = ctx-&gt;first_pixel || (r != ctx-&gt;last_r) ||
+182                        (g != ctx-&gt;last_g) || (b != ctx-&gt;last_b);
 183
-184     switch (ctx-&gt;mode) {
-185     case ANSI_MODE_FOREGROUND:
-186       pos = append_truecolor_fg(pos, r, g, b);
-187       break;
-188     case ANSI_MODE_BACKGROUND:
-189       pos = append_truecolor_bg(pos, r, g, b);
-190       break;
-191     case ANSI_MODE_FOREGROUND_BACKGROUND:
-192       // For FG+BG mode, use a default background (black) or implement dual-color logic
-193       pos = append_truecolor_fg_bg(pos, r, g, b, 0, 0, 0);
-194       break;
-195     }
-196
-197     ctx-&gt;length = (size_t)(pos - ctx-&gt;buffer);
-198     ctx-&gt;last_r = r;
-199     ctx-&gt;last_g = g;
-200     ctx-&gt;last_b = b;
-201     ctx-&gt;first_pixel = false;
-202   }
-203
-204   // Add the ASCII character
-205   if (ctx-&gt;length &lt; ctx-&gt;capacity - 1) {
-206     ctx-&gt;buffer[ctx-&gt;length++] = ascii_char;
-207   }
-208 }</pre>
+184   if (color_changed) {
+185     if (ctx-&gt;length + 40 &gt;= ctx-&gt;capacity) {
+186       // Log when we can't add a color change due to buffer capacity
+187       log_warn_every(US_PER_SEC_INT,
+188                      &quot;RLE_CAPACITY: Cannot add SGR at length=%zu, capacity=%zu &quot;
+189                      &quot;(need 40 bytes)&quot;,
+190                      ctx-&gt;length, ctx-&gt;capacity);
+191     }
+192   }
+193
+194   if (color_changed &amp;&amp;
+195       (ctx-&gt;length + 40 &lt;
+196        ctx-&gt;capacity)) { // Reserve 40 bytes for SGR (FG+BG max is 38)
+197     char *pos = ctx-&gt;buffer + ctx-&gt;length;
+198
+199     switch (ctx-&gt;mode) {
+200     case ANSI_MODE_FOREGROUND:
+201       pos = append_truecolor_fg(pos, r, g, b);
+202       break;
+203     case ANSI_MODE_BACKGROUND:
+204       pos = append_truecolor_bg(pos, r, g, b);
+205       break;
+206     case ANSI_MODE_FOREGROUND_BACKGROUND:
+207       // For FG+BG mode, use a default background (black) or implement
+208       // dual-color logic
+209       pos = append_truecolor_fg_bg(pos, r, g, b, 0, 0, 0);
+210       break;
+211     }
+212
+213     ctx-&gt;length = (size_t)(pos - ctx-&gt;buffer);
+214     ctx-&gt;last_r = r;
+215     ctx-&gt;last_g = g;
+216     ctx-&gt;last_b = b;
+217     ctx-&gt;first_pixel = false;
+218   }
+219
+220   // Add the ASCII character
+221   if (ctx-&gt;length &lt; ctx-&gt;capacity - 1) {
+222     ctx-&gt;buffer[ctx-&gt;length++] = ascii_char;
+223   }
+224 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ANSI_MODE_BACKGROUND</b>, <b>ANSI_MODE_FOREGROUND</b>,
-            <b>ANSI_MODE_FOREGROUND_BACKGROUND</b>, <b>ansi_rle_add_pixel()</b>,
+            References <b>ANSI_MODE_BACKGROUND</b>,
+            <b>ANSI_MODE_FOREGROUND</b>, <b>ANSI_MODE_FOREGROUND_BACKGROUND</b>,
             <b>append_truecolor_bg()</b>, <b>append_truecolor_fg()</b>,
             <b>append_truecolor_fg_bg()</b>, <b>ansi_rle_context_t::buffer</b>,
-            <b>ansi_rle_context_t::capacity</b>,
-            <b>ansi_rle_context_t::first_pixel</b>,
-            <b>ansi_rle_context_t::last_b</b>,
-            <b>ansi_rle_context_t::last_g</b>,
-            <b>ansi_rle_context_t::last_r</b>,
-            <b>ansi_rle_context_t::length</b>, <b>log_warn_every</b>,
-            <b>ansi_rle_context_t::mode</b>, and <b>US_PER_SEC_INT</b>.
+            <b>ansi_rle_context_t::capacity</b>, <b
+            >ansi_rle_context_t::first_pixel</b>,
+            <b>ansi_rle_context_t::last_b</b>, <b
+            >ansi_rle_context_t::last_g</b>,
+            <b>ansi_rle_context_t::last_r</b>, <b
+            >ansi_rle_context_t::length</b>,
+            <b>log_warn_every</b>, <b>ansi_rle_context_t::mode</b>, and
+            <b>US_PER_SEC_INT</b>.
           </p>
-          <p class="Pp">Referenced by <b>ansi_rle_add_pixel()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_ansi_rle_finish_(">
@@ -468,29 +476,28 @@
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>ctx</i> RLE context</div>
-          <p class="Pp">Definition at line <b>211</b> of file <b>ansi.c</b>.</p>
-          <pre>
-211                                               {
-212   // Add reset sequence (requires 4 bytes + 1 for null terminator = 5 bytes total)
-213   if (ctx-&gt;length + 5 &lt;= ctx-&gt;capacity) {
-214     SAFE_MEMCPY(ctx-&gt;buffer + ctx-&gt;length, 4, &quot;\033[0m&quot;, 4);
-215     ctx-&gt;length += 4;
-216   }
-217
-218   // Null terminate
-219   if (ctx-&gt;length &lt; ctx-&gt;capacity) {
-220     ctx-&gt;buffer[ctx-&gt;length] = '\0';
-221   }
-222 }</pre>
+          <p class="Pp">Definition at line <b>227</b> of file <b>ansi.c</b>.</p>
+          <pre>227                                               {
+228   // Add reset sequence (requires 4 bytes + 1 for null terminator = 5 bytes
+229   // total)
+230   if (ctx-&gt;length + 5 &lt;= ctx-&gt;capacity) {
+231     SAFE_MEMCPY(ctx-&gt;buffer + ctx-&gt;length, 4, &quot;\033[0m&quot;, 4);
+232     ctx-&gt;length += 4;
+233   }
+234
+235   // Null terminate
+236   if (ctx-&gt;length &lt; ctx-&gt;capacity) {
+237     ctx-&gt;buffer[ctx-&gt;length] = '\0';
+238   }
+239 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ansi_rle_finish()</b>,
-            <b>ansi_rle_context_t::buffer</b>,
-            <b>ansi_rle_context_t::capacity</b>,
-            <b>ansi_rle_context_t::length</b>, and <b>SAFE_MEMCPY</b>.
+            References <b>ansi_rle_context_t::buffer</b>,
+            <b>ansi_rle_context_t::capacity</b>, <b
+            >ansi_rle_context_t::length</b>, and
+            <b>SAFE_MEMCPY</b>.
           </p>
-          <p class="Pp">Referenced by <b>ansi_rle_finish()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_ansi_rle_init_(">
@@ -512,33 +519,30 @@
             <br />
             <i>mode</i> Color mode (foreground/background/both)
           </div>
-          <p class="Pp">Definition at line <b>156</b> of file <b>ansi.c</b>.</p>
-          <pre>
-156                                                                                                    {
-157   ctx-&gt;buffer = buffer;
-158   ctx-&gt;capacity = capacity;
-159   ctx-&gt;length = 0;
-160   ctx-&gt;mode = mode;
-161   ctx-&gt;first_pixel = true;
-162   // Initialize with impossible color values to force first SGR
-163   ctx-&gt;last_r = 0xFF;
-164   ctx-&gt;last_g = 0xFF;
-165   ctx-&gt;last_b = 0xFF;
-166 }</pre>
+          <p class="Pp">Definition at line <b>164</b> of file <b>ansi.c</b>.</p>
+          <pre>165                                            {
+166   ctx-&gt;buffer = buffer;
+167   ctx-&gt;capacity = capacity;
+168   ctx-&gt;length = 0;
+169   ctx-&gt;mode = mode;
+170   ctx-&gt;first_pixel = true;
+171   // Initialize with impossible color values to force first SGR
+172   ctx-&gt;last_r = 0xFF;
+173   ctx-&gt;last_g = 0xFF;
+174   ctx-&gt;last_b = 0xFF;
+175 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ansi_rle_init()</b>,
-            <b>ansi_rle_context_t::buffer</b>,
-            <b>ansi_rle_context_t::capacity</b>,
-            <b>ansi_rle_context_t::first_pixel</b>,
-            <b>ansi_rle_context_t::last_b</b>,
-            <b>ansi_rle_context_t::last_g</b>,
-            <b>ansi_rle_context_t::last_r</b>,
-            <b>ansi_rle_context_t::length</b>, and
+            References <b>ansi_rle_context_t::buffer</b>,
+            <b>ansi_rle_context_t::capacity</b>, <b
+            >ansi_rle_context_t::first_pixel</b>,
+            <b>ansi_rle_context_t::last_b</b>, <b
+            >ansi_rle_context_t::last_g</b>,
+            <b>ansi_rle_context_t::last_r</b>, <b
+            >ansi_rle_context_t::length</b>, and
             <b>ansi_rle_context_t::mode</b>.
           </p>
-          <p class="Pp">Referenced by <b>ansi_rle_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -552,14 +556,11 @@
               end)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/terminal/ansi.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Find the end of an ANSI CSI escape sequence. Given a pointer to an
-            ESC character (\x1b) that starts a CSI sequence, returns a pointer
-            past the final byte of the sequence. If the pointer does not point
-            to a valid CSI sequence start, returns ptr + 1.
+            #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
+            >Given a pointer to an ESC character (\x1b) that starts a CSI
+              sequence, returns a pointer past the final byte of the sequence.
+              If the pointer does not point to a valid CSI sequence start,
+              returns ptr + 1.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -572,35 +573,33 @@
           <div class="Bd-indent">
             Pointer to the first byte after the escape sequence
           </div>
-          <p class="Pp">Definition at line <b>78</b> of file <b>ansi.c</b>.</p>
-          <pre>
-78                                                                {
-79   if (!ptr || ptr &gt;= end || *ptr != '\x1b') {
-80     return ptr ? ptr + 1 : ptr;
-81   }
-82
-83   const char *p = ptr + 1;
-84   if (p &gt;= end || *p != '[') {
-85     return p; // Not a CSI sequence, skip just the ESC byte
-86   }
-87   p++; // Skip '['
+          <p class="Pp">Definition at line <b>84</b> of file <b>ansi.c</b>.</p>
+          <pre>84                                                                {
+85   if (!ptr || ptr &gt;= end || *ptr != '\x1b') {
+86     return ptr ? ptr + 1 : ptr;
+87   }
 88
-89   // Skip parameter bytes (0x30-0x3F) and intermediate bytes (0x20-0x2F)
-90   while (p &lt; end &amp;&amp; ((*p &gt;= 0x30 &amp;&amp; *p &lt;= 0x3F) || (*p &gt;= 0x20 &amp;&amp; *p &lt;= 0x2F))) {
-91     p++;
+89   const char *p = ptr + 1;
+90   if (p &gt;= end || *p != '[') {
+91     return p; // Not a CSI sequence, skip just the ESC byte
 92   }
-93
-94   // Skip final byte (0x40-0x7E)
-95   if (p &lt; end &amp;&amp; *p &gt;= 0x40 &amp;&amp; *p &lt;= 0x7E) {
-96     p++;
-97   }
-98
-99   return p;
-100 }</pre>
+93   p++; // Skip '['
+94
+95   // Skip parameter bytes (0x30-0x3F) and intermediate bytes (0x20-0x2F)
+96   while (p &lt; end &amp;&amp;
+97          ((*p &gt;= 0x30 &amp;&amp; *p &lt;= 0x3F) || (*p &gt;= 0x20 &amp;&amp; *p &lt;= 0x2F))) {
+98     p++;
+99   }
+100
+101   // Skip final byte (0x40-0x7E)
+102   if (p &lt; end &amp;&amp; *p &gt;= 0x40 &amp;&amp; *p &lt;= 0x7E) {
+103     p++;
+104   }
+105
+106   return p;
+107 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">References <b>ansi_skip_escape()</b>.</p>
-          <p class="Pp">Referenced by <b>ansi_skip_escape()</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -614,14 +613,14 @@
               input_len)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/video/terminal/ansi.h</b>&gt;<b></b>
+            #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
+            >Strip all ANSI escape sequences from a string</b>
           </p>
+          <p class="Pp"></p>
           <p class="Pp">
-            Strip all ANSI escape sequences from a string. Removes all ANSI CSI
-            sequences (ESC [ ... final_byte) from the input, leaving only
-            printable text. Useful for creating plain text output from colorized
-            ASCII art.
+            Removes all ANSI CSI sequences (ESC [ ... final_byte) from the
+            input, leaving only printable text. Useful for creating plain text
+            output from colorized ASCII art.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -635,74 +634,70 @@
             Newly allocated string with escapes removed (caller must free), or
             NULL on error
           </div>
-          <p class="Pp">Definition at line <b>27</b> of file <b>ansi.c</b>.</p>
-          <pre>
-27                                                               {
-28   if (!input || input_len == 0) {
-29     return NULL;
-30   }
-31
-32   // Allocate buffer directly for output (at most input_len bytes)
-33   char *output = SAFE_MALLOC(input_len + 1, char *);
-34   if (!output) {
+          <p class="Pp">Definition at line <b>33</b> of file <b>ansi.c</b>.</p>
+          <pre>33                                                               {
+34   if (!input || input_len == 0) {
 35     return NULL;
 36   }
 37
-38   size_t out_pos = 0;
-39   size_t i = 0;
-40
-41   while (i &lt; input_len) {
-42     // Check for ESC character (start of ANSI sequence)
-43     if (input[i] == '\x1b' &amp;&amp; i + 1 &lt; input_len &amp;&amp; input[i + 1] == '[') {
-44       // Skip ESC[
-45       i += 2;
+38   // Allocate buffer directly for output (at most input_len bytes)
+39   char *output = SAFE_MALLOC(input_len + 1, char *);
+40   if (!output) {
+41     return NULL;
+42   }
+43
+44   size_t out_pos = 0;
+45   size_t i = 0;
 46
-47       // Skip parameter bytes (digits, semicolons, and intermediate bytes)
-48       while (i &lt; input_len) {
-49         char c = input[i];
-50         // Parameter bytes: 0x30-0x3F (digits, semicolon, etc.)
-51         // Intermediate bytes: 0x20-0x2F (space, !, &quot;, etc.)
-52         if ((c &gt;= 0x30 &amp;&amp; c &lt;= 0x3F) || (c &gt;= 0x20 &amp;&amp; c &lt;= 0x2F)) {
-53           i++;
-54         } else {
-55           break;
-56         }
-57       }
-58
-59       // Skip final byte (0x40-0x7E: @, A-Z, [, \, ], ^, _, `, a-z, {, |, }, ~)
-60       if (i &lt; input_len) {
-61         char final = input[i];
-62         if (final &gt;= 0x40 &amp;&amp; final &lt;= 0x7E) {
-63           i++;
-64         }
-65       }
-66     } else {
-67       // Regular character - copy to output
-68       output[out_pos++] = input[i];
-69       i++;
-70     }
-71   }
-72
-73   // Null-terminate the output
-74   output[out_pos] = '\0';
-75   return output;
-76 }</pre>
+47   while (i &lt; input_len) {
+48     // Check for ESC character (start of ANSI sequence)
+49     if (input[i] == '\x1b' &amp;&amp; i + 1 &lt; input_len &amp;&amp; input[i + 1] == '[') {
+50       // Skip ESC[
+51       i += 2;
+52
+53       // Skip parameter bytes (digits, semicolons, and intermediate bytes)
+54       while (i &lt; input_len) {
+55         char c = input[i];
+56         // Parameter bytes: 0x30-0x3F (digits, semicolon, etc.)
+57         // Intermediate bytes: 0x20-0x2F (space, !, &quot;, etc.)
+58         if ((c &gt;= 0x30 &amp;&amp; c &lt;= 0x3F) || (c &gt;= 0x20 &amp;&amp; c &lt;= 0x2F)) {
+59           i++;
+60         } else {
+61           break;
+62         }
+63       }
+64
+65       // Skip final byte (0x40-0x7E: @, A-Z, [, \, ], ^, _, `, a-z, {, |, }, ~)
+66       if (i &lt; input_len) {
+67         char final = input[i];
+68         if (final &gt;= 0x40 &amp;&amp; final &lt;= 0x7E) {
+69           i++;
+70         }
+71       }
+72     } else {
+73       // Regular character - copy to output
+74       output[out_pos++] = input[i];
+75       i++;
+76     }
+77   }
+78
+79   // Null-terminate the output
+80   output[out_pos] = '\0';
+81   return output;
+82 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>SAFE_MALLOC</b>.</p>
           <p class="Pp">
-            References <b>ansi_strip_escapes()</b>, and <b>SAFE_MALLOC</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ansi_strip_escapes()</b>, <b>display_height()</b>,
-            <b>display_width()</b>, <b>layout_print_two_column_row()</b>, and
-            <b>log_mmap_write()</b>.
+            Referenced by <b>display_height()</b>, <b>display_width()</b>,
+            <b>layout_print_two_column_row()</b>, and <b>log_mmap_write()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_*_append_16color_bg_(char_*_dst,_">
             <a class="permalink" href="#char_*_append_16color_bg_(char_*_dst,_"
-            >char * append_16color_bg (char * dst,
-              <b>uint8_t</b> color_index)</a>
+            >char * append_16color_bg (char * dst, <b>uint8_t</b>
+              color_index)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -716,36 +711,31 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>338</b> of file <b>ansi.c</b>.</p>
-          <pre>
-338                                                         {
-339   // Ensure initialization before use
-340   ansi_fast_init_16color();
-341
-342   if (color_index &gt;= 16) {
-343     color_index = 0; // Default to black background
-344   }
-345
-346   const char *color_str = color16_bg_strings[color_index];
-347   while (*color_str) {
-348     *dst++ = *color_str++;
-349   }
-350
-351   return dst;
-352 }</pre>
+          <p class="Pp">Definition at line <b>358</b> of file <b>ansi.c</b>.</p>
+          <pre>358                                                         {
+359   // Ensure initialization before use
+360   ansi_fast_init_16color();
+361
+362   if (color_index &gt;= 16) {
+363     color_index = 0; // Default to black background
+364   }
+365
+366   const char *color_str = color16_bg_strings[color_index];
+367   while (*color_str) {
+368     *dst++ = *color_str++;
+369   }
+370
+371   return dst;
+372 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ansi_fast_init_16color()</b>, and
-            <b>append_16color_bg()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>append_16color_bg()</b>.</p>
+          <p class="Pp">References <b>ansi_fast_init_16color()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_*_append_16color_fg_(char_*_dst,_">
             <a class="permalink" href="#char_*_append_16color_fg_(char_*_dst,_"
-            >char * append_16color_fg (char * dst,
-              <b>uint8_t</b> color_index)</a>
+            >char * append_16color_fg (char * dst, <b>uint8_t</b>
+              color_index)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -759,39 +749,32 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>322</b> of file <b>ansi.c</b>.</p>
-          <pre>
-322                                                         {
-323   // Ensure initialization before use
-324   ansi_fast_init_16color();
-325
-326   if (color_index &gt;= 16) {
-327     color_index = 7; // Default to white
-328   }
-329
-330   const char *color_str = color16_fg_strings[color_index];
-331   while (*color_str) {
-332     *dst++ = *color_str++;
-333   }
-334
-335   return dst;
-336 }</pre>
+          <p class="Pp">Definition at line <b>342</b> of file <b>ansi.c</b>.</p>
+          <pre>342                                                         {
+343   // Ensure initialization before use
+344   ansi_fast_init_16color();
+345
+346   if (color_index &gt;= 16) {
+347     color_index = 7; // Default to white
+348   }
+349
+350   const char *color_str = color16_fg_strings[color_index];
+351   while (*color_str) {
+352     *dst++ = *color_str++;
+353   }
+354
+355   return dst;
+356 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ansi_fast_init_16color()</b>, and
-            <b>append_16color_fg()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>append_16color_fg()</b>, and
-            <b>append_color_fg_for_mode()</b>.
-          </p>
+          <p class="Pp">References <b>ansi_fast_init_16color()</b>.</p>
+          <p class="Pp">Referenced by <b>append_color_fg_for_mode()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_*_append_256color_bg_(char_*_dst,_">
             <a class="permalink" href="#char_*_append_256color_bg_(char_*_dst,_"
-            >char * append_256color_bg (char * dst,
-              <b>uint8_t</b> color_index)</a>
+            >char * append_256color_bg (char * dst, <b>uint8_t</b>
+              color_index)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -805,27 +788,22 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>243</b> of file <b>ansi.c</b>.</p>
-          <pre>
-243                                                    {
-244   uint8_t length;
-245   const char *sequence = get_sgr256_bg_string(index, &amp;length);
-246   memcpy(dst, sequence, length);
-247   return dst + length;
-248 }</pre>
+          <p class="Pp">Definition at line <b>258</b> of file <b>ansi.c</b>.</p>
+          <pre>258                                                    {
+259   uint8_t length;
+260   const char *sequence = get_sgr256_bg_string(index, &amp;length);
+261   memcpy(dst, sequence, length);
+262   return dst + length;
+263 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>append_256color_bg()</b>, and
-            <b>get_sgr256_bg_string()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>append_256color_bg()</b>.</p>
+          <p class="Pp">References <b>get_sgr256_bg_string()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_*_append_256color_fg_(char_*_dst,_">
             <a class="permalink" href="#char_*_append_256color_fg_(char_*_dst,_"
-            >char * append_256color_fg (char * dst,
-              <b>uint8_t</b> color_index)</a>
+            >char * append_256color_fg (char * dst, <b>uint8_t</b>
+              color_index)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -839,33 +817,26 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>236</b> of file <b>ansi.c</b>.</p>
-          <pre>
-236                                                    {
-237   uint8_t length;
-238   const char *sequence = get_sgr256_fg_string(index, &amp;length);
-239   memcpy(dst, sequence, length);
-240   return dst + length;
-241 }</pre>
+          <p class="Pp">Definition at line <b>251</b> of file <b>ansi.c</b>.</p>
+          <pre>251                                                    {
+252   uint8_t length;
+253   const char *sequence = get_sgr256_fg_string(index, &amp;length);
+254   memcpy(dst, sequence, length);
+255   return dst + length;
+256 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>append_256color_fg()</b>, and
-            <b>get_sgr256_fg_string()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>append_256color_fg()</b>, and
-            <b>append_color_fg_for_mode()</b>.
-          </p>
+          <p class="Pp">References <b>get_sgr256_fg_string()</b>.</p>
+          <p class="Pp">Referenced by <b>append_color_fg_for_mode()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_*_append_color_fg_for_mode_(char_*_dst,_">
             <a
               class="permalink"
               href="#char_*_append_color_fg_for_mode_(char_*_dst,_"
-            >char * append_color_fg_for_mode (char * dst, <b>uint8_t</b> r,
-              <b>uint8_t</b> g, <b>uint8_t</b> b,
-              <b>terminal_color_mode_t</b> mode)</a>
+            >char * append_color_fg_for_mode (char * dst, <b>uint8_t</b> r, <b
+              >uint8_t</b> g,
+              <b>uint8_t</b> b, terminal_color_mode_t mode)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -886,49 +857,48 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>505</b> of file <b>ansi.c</b>.</p>
-          <pre>
-505                                                                                                        {
-506   switch (mode) {
-507   case COLOR_MODE_TRUECOLOR:
-508     return append_truecolor_fg(dst, r, g, b);
-509
-510   case COLOR_MODE_256_COLOR: {
-511     uint8_t color_index = rgb_to_256color(r, g, b);
-512     return append_256color_fg(dst, color_index);
-513   }
-514
-515   case COLOR_MODE_16_COLOR: {
-516     uint8_t color_index = rgb_to_16color(r, g, b);
-517     return append_16color_fg(dst, color_index);
-518   }
-519
-520   case COLOR_MODE_NONE:
-521   case COLOR_MODE_AUTO:
-522   default:
-523     // No color output for monochrome mode or auto mode (fallback)
-524     return dst;
-525   }
-526 }</pre>
+          <p class="Pp">Definition at line <b>527</b> of file <b>ansi.c</b>.</p>
+          <pre>528                                                            {
+529   switch (mode) {
+530   case COLOR_MODE_TRUECOLOR:
+531     return append_truecolor_fg(dst, r, g, b);
+532
+533   case COLOR_MODE_256_COLOR: {
+534     uint8_t color_index = rgb_to_256color(r, g, b);
+535     return append_256color_fg(dst, color_index);
+536   }
+537
+538   case COLOR_MODE_16_COLOR: {
+539     uint8_t color_index = rgb_to_16color(r, g, b);
+540     return append_16color_fg(dst, color_index);
+541   }
+542
+543   case COLOR_MODE_NONE:
+544   case COLOR_MODE_AUTO:
+545   default:
+546     // No color output for monochrome mode or auto mode (fallback)
+547     return dst;
+548   }
+549 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>append_16color_fg()</b>, <b>append_256color_fg()</b>,
-            <b>append_color_fg_for_mode()</b>, <b>append_truecolor_fg()</b>,
+            References <b>append_16color_fg()</b>,
+            <b>append_256color_fg()</b>, <b>append_truecolor_fg()</b>,
             <b>COLOR_MODE_16_COLOR</b>, <b>COLOR_MODE_256_COLOR</b>,
-            <b>COLOR_MODE_AUTO</b>, <b>COLOR_MODE_NONE</b>,
-            <b>COLOR_MODE_TRUECOLOR</b>, <b>rgb_to_16color()</b>, and
-            <b>rgb_to_256color()</b>.
+            <b>COLOR_MODE_AUTO</b>, <b>COLOR_MODE_NONE</b>, <b
+            >COLOR_MODE_TRUECOLOR</b>,
+            <b>rgb_to_16color()</b>, and <b>rgb_to_256color()</b>.
           </p>
-          <p class="Pp">Referenced by <b>append_color_fg_for_mode()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_*_append_truecolor_bg_(char_*_dst,_">
             <a
               class="permalink"
               href="#char_*_append_truecolor_bg_(char_*_dst,_"
-            >char * append_truecolor_bg (char * dst, <b>uint8_t</b> r,
-              <b>uint8_t</b> g, <b>uint8_t</b> b)</a>
+            >char * append_truecolor_bg (char * dst, <b>uint8_t</b> r, <b
+              >uint8_t</b> g,
+              <b>uint8_t</b> b)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -947,20 +917,16 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>145</b> of file <b>ansi.c</b>.</p>
-          <pre>
-145                                                                       {
-146   return append_sgr_truecolor_bg(dst, r, g, b);
-147 }</pre>
+          <p class="Pp">Definition at line <b>152</b> of file <b>ansi.c</b>.</p>
+          <pre>152                                                                       {
+153   return append_sgr_truecolor_bg(dst, r, g, b);
+154 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>append_sgr_truecolor_bg()</b>.</p>
           <p class="Pp">
-            References <b>append_sgr_truecolor_bg()</b>, and
-            <b>append_truecolor_bg()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ansi_rle_add_pixel()</b>,
-            <b>append_truecolor_bg()</b>, and <b>grep_highlight_colored()</b>.
+            Referenced by <b>ansi_rle_add_pixel()</b>, and
+            <b>grep_highlight_colored()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -968,8 +934,9 @@
             <a
               class="permalink"
               href="#char_*_append_truecolor_fg_(char_*_dst,_"
-            >char * append_truecolor_fg (char * dst, <b>uint8_t</b> r,
-              <b>uint8_t</b> g, <b>uint8_t</b> b)</a>
+            >char * append_truecolor_fg (char * dst, <b>uint8_t</b> r, <b
+              >uint8_t</b> g,
+              <b>uint8_t</b> b)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -988,20 +955,16 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>141</b> of file <b>ansi.c</b>.</p>
-          <pre>
-141                                                                       {
-142   return append_sgr_truecolor_fg(dst, r, g, b);
-143 }</pre>
+          <p class="Pp">Definition at line <b>148</b> of file <b>ansi.c</b>.</p>
+          <pre>148                                                                       {
+149   return append_sgr_truecolor_fg(dst, r, g, b);
+150 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>append_sgr_truecolor_fg()</b>.</p>
           <p class="Pp">
-            References <b>append_sgr_truecolor_fg()</b>, and
-            <b>append_truecolor_fg()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ansi_rle_add_pixel()</b>,
-            <b>append_color_fg_for_mode()</b>, and <b>append_truecolor_fg()</b>.
+            Referenced by <b>ansi_rle_add_pixel()</b>, and
+            <b>append_color_fg_for_mode()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1009,9 +972,11 @@
             <a
               class="permalink"
               href="#char_*_append_truecolor_fg_bg_(char_*_dst,_"
-            >char * append_truecolor_fg_bg (char * dst, <b>uint8_t</b> fg_r,
-              <b>uint8_t</b> fg_g, <b>uint8_t</b> fg_b, <b>uint8_t</b> bg_r,
-              <b>uint8_t</b> bg_g, <b>uint8_t</b> bg_b)</a>
+            >char * append_truecolor_fg_bg (char * dst, <b>uint8_t</b> fg_r, <b
+              >uint8_t</b>
+              fg_g, <b>uint8_t</b> fg_b, <b>uint8_t</b> bg_r, <b>uint8_t</b>
+              bg_g,
+              <b>uint8_t</b> bg_b)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -1036,27 +1001,21 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Pointer to end of written data</div>
-          <p class="Pp">Definition at line <b>149</b> of file <b>ansi.c</b>.</p>
-          <pre>
-149                                                                                                                 {
-150   return append_sgr_truecolor_fg_bg(dst, fr, fg, fb, br, bg, bb);
-151 }</pre>
+          <p class="Pp">Definition at line <b>156</b> of file <b>ansi.c</b>.</p>
+          <pre>157                                                                  {
+158   return append_sgr_truecolor_fg_bg(dst, fr, fg, fb, br, bg, bb);
+159 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>append_sgr_truecolor_fg_bg()</b>, and
-            <b>append_truecolor_fg_bg()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ansi_rle_add_pixel()</b>, and
-            <b>append_truecolor_fg_bg()</b>.
-          </p>
+          <p class="Pp">References <b>append_sgr_truecolor_fg_bg()</b>.</p>
+          <p class="Pp">Referenced by <b>ansi_rle_add_pixel()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_get_16color_rgb_(">
             <a class="permalink" href="#void_get_16color_rgb_("
-            >void get_16color_rgb (<b>uint8_t</b> color_index,
-              <b>uint8_t</b> * r, <b>uint8_t</b> * g, <b>uint8_t</b> * b)</a>
+            >void get_16color_rgb (<b>uint8_t</b> color_index, <b>uint8_t</b> *
+              r,
+              <b>uint8_t</b> * g, <b>uint8_t</b> * b)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -1072,89 +1031,85 @@
             <br />
             <i>b</i> Output blue component
           </div>
-          <p class="Pp">Definition at line <b>397</b> of file <b>ansi.c</b>.</p>
-          <pre>
-397                                                                               {
-398   // Same color table as rgb_to_16color()
-399   static const uint8_t ansi_colors[16][3] = {
-400       {0, 0, 0},       // 0: Black
-401       {128, 0, 0},     // 1: Dark Red
-402       {0, 128, 0},     // 2: Dark Green
-403       {128, 128, 0},   // 3: Dark Yellow (Brown)
-404       {0, 0, 128},     // 4: Dark Blue
-405       {128, 0, 128},   // 5: Dark Magenta
-406       {0, 128, 128},   // 6: Dark Cyan
-407       {192, 192, 192}, // 7: Light Gray
-408       {128, 128, 128}, // 8: Dark Gray
-409       {255, 0, 0},     // 9: Bright Red
-410       {0, 255, 0},     // 10: Bright Green
-411       {255, 255, 0},   // 11: Bright Yellow
-412       {0, 0, 255},     // 12: Bright Blue
-413       {255, 0, 255},   // 13: Bright Magenta
-414       {0, 255, 255},   // 14: Bright Cyan
-415       {255, 255, 255}  // 15: White
-416   };
-417
-418   if (color_index &gt;= 16) {
-419     color_index = 7; // Default to light gray
-420   }
-421
-422   *r = ansi_colors[color_index][0];
-423   *g = ansi_colors[color_index][1];
-424   *b = ansi_colors[color_index][2];
-425 }</pre>
+          <p class="Pp">Definition at line <b>417</b> of file <b>ansi.c</b>.</p>
+          <pre>417                                                                               {
+418   // Same color table as rgb_to_16color()
+419   static const uint8_t ansi_colors[16][3] = {
+420       {0, 0, 0},       // 0: Black
+421       {128, 0, 0},     // 1: Dark Red
+422       {0, 128, 0},     // 2: Dark Green
+423       {128, 128, 0},   // 3: Dark Yellow (Brown)
+424       {0, 0, 128},     // 4: Dark Blue
+425       {128, 0, 128},   // 5: Dark Magenta
+426       {0, 128, 128},   // 6: Dark Cyan
+427       {192, 192, 192}, // 7: Light Gray
+428       {128, 128, 128}, // 8: Dark Gray
+429       {255, 0, 0},     // 9: Bright Red
+430       {0, 255, 0},     // 10: Bright Green
+431       {255, 255, 0},   // 11: Bright Yellow
+432       {0, 0, 255},     // 12: Bright Blue
+433       {255, 0, 255},   // 13: Bright Magenta
+434       {0, 255, 255},   // 14: Bright Cyan
+435       {255, 255, 255}  // 15: White
+436   };
+437
+438   if (color_index &gt;= 16) {
+439     color_index = 7; // Default to light gray
+440   }
+441
+442   *r = ansi_colors[color_index][0];
+443   *g = ansi_colors[color_index][1];
+444   *b = ansi_colors[color_index][2];
+445 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">References <b>get_16color_rgb()</b>.</p>
           <p class="Pp">
-            Referenced by <b>ascii_frame_emit_row()</b>,
-            <b>get_16color_rgb()</b>, <b>get_256color_rgb()</b>, and
+            Referenced by <b>ascii_background_contrast()</b>,
+            <b>ascii_legacy_frame_emit_row()</b>, <b>get_256color_rgb()</b>, and
             <b>rgb_to_16color_dithered()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_get_256color_rgb_(">
             <a class="permalink" href="#void_get_256color_rgb_("
-            >void get_256color_rgb (<b>uint8_t</b> index, <b>uint8_t</b> * r,
-              <b>uint8_t</b> * g, <b>uint8_t</b> * b)</a>
+            >void get_256color_rgb (<b>uint8_t</b> index, <b>uint8_t</b> * r, <b
+              >uint8_t</b> * g, <b>uint8_t</b> * b)</a>
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
             >Expand an xterm 256-color palette entry to RGB.</b>
           </p>
-          <p class="Pp">Definition at line <b>278</b> of file <b>ansi.c</b>.</p>
-          <pre>
-278                                                                          {
-279   if (!r || !g || !b) {
-280     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing palette RGB output&quot;);
-281     return;
-282   }
-283   if (index &lt; 16) {
-284     get_16color_rgb(index, r, g, b);
-285     return;
-286   }
-287   if (index &gt;= 232) {
-288     *r = *g = *b = (uint8_t)(8 + (index - 232) * 10);
-289     return;
-290   }
-291   static const uint8_t levels[] = {0, 95, 135, 175, 215, 255};
-292   int cube = index - 16;
-293   *r = levels[cube / 36];
-294   *g = levels[(cube / 6) % 6];
-295   *b = levels[cube % 6];
-296 }</pre>
+          <p class="Pp">Definition at line <b>293</b> of file <b>ansi.c</b>.</p>
+          <pre>293                                                                          {
+294   if (!r || !g || !b) {
+295     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing palette RGB output&quot;);
+296     return;
+297   }
+298   if (index &lt; 16) {
+299     get_16color_rgb(index, r, g, b);
+300     return;
+301   }
+302   if (index &gt;= 232) {
+303     *r = *g = *b = (uint8_t)(8 + (index - 232) * 10);
+304     return;
+305   }
+306   static const uint8_t levels[] = {0, 95, 135, 175, 215, 255};
+307   int cube = index - 16;
+308   *r = levels[cube / 36];
+309   *g = levels[(cube / 6) % 6];
+310   *b = levels[cube % 6];
+311 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_INVALID_PARAM</b>, <b>get_16color_rgb()</b>,
-            <b>get_256color_rgb()</b>, and <b>SET_ERRNO</b>.
+            References <b>ERROR_INVALID_PARAM</b>, <b>get_16color_rgb()</b>, and
+            <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>get_256color_rgb()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> rgb_to_16color (<b>uint8_t</b> r, <b>uint8_t</b> g,
-            <b>uint8_t</b> b)
+            <b>uint8_t</b> rgb_to_16color (<b>uint8_t</b> r, <b>uint8_t</b>
+            g, <b>uint8_t</b> b)
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -1171,56 +1126,54 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">16-color index (0-15)</div>
-          <p class="Pp">Definition at line <b>354</b> of file <b>ansi.c</b>.</p>
-          <pre>
-354                                                         {
-355   // Convert RGB to the closest 16-color ANSI color
-356   // This uses a simple distance-based approach
-357
-358   // Define the 16 ANSI colors in RGB
-359   static const uint8_t ansi_colors[16][3] = {
-360       {0, 0, 0},       // 0: Black
-361       {128, 0, 0},     // 1: Dark Red
-362       {0, 128, 0},     // 2: Dark Green
-363       {128, 128, 0},   // 3: Dark Yellow (Brown)
-364       {0, 0, 128},     // 4: Dark Blue
-365       {128, 0, 128},   // 5: Dark Magenta
-366       {0, 128, 128},   // 6: Dark Cyan
-367       {192, 192, 192}, // 7: Light Gray
-368       {128, 128, 128}, // 8: Dark Gray
-369       {255, 0, 0},     // 9: Bright Red
-370       {0, 255, 0},     // 10: Bright Green
-371       {255, 255, 0},   // 11: Bright Yellow
-372       {0, 0, 255},     // 12: Bright Blue
-373       {255, 0, 255},   // 13: Bright Magenta
-374       {0, 255, 255},   // 14: Bright Cyan
-375       {255, 255, 255}  // 15: White
-376   };
+          <p class="Pp">Definition at line <b>374</b> of file <b>ansi.c</b>.</p>
+          <pre>374                                                         {
+375   // Convert RGB to the closest 16-color ANSI color
+376   // This uses a simple distance-based approach
 377
-378   uint8_t best_match = 0;
-379   int min_distance = INT_MAX;
-380
-381   for (int i = 0; i &lt; 16; i++) {
-382     int dr = (int)r - (int)ansi_colors[i][0];
-383     int dg = (int)g - (int)ansi_colors[i][1];
-384     int db = (int)b - (int)ansi_colors[i][2];
-385     int distance = dr * dr + dg * dg + db * db;
-386
-387     if (distance &lt; min_distance) {
-388       min_distance = distance;
-389       best_match = i;
-390     }
-391   }
-392
-393   return best_match;
-394 }</pre>
+378   // Define the 16 ANSI colors in RGB
+379   static const uint8_t ansi_colors[16][3] = {
+380       {0, 0, 0},       // 0: Black
+381       {128, 0, 0},     // 1: Dark Red
+382       {0, 128, 0},     // 2: Dark Green
+383       {128, 128, 0},   // 3: Dark Yellow (Brown)
+384       {0, 0, 128},     // 4: Dark Blue
+385       {128, 0, 128},   // 5: Dark Magenta
+386       {0, 128, 128},   // 6: Dark Cyan
+387       {192, 192, 192}, // 7: Light Gray
+388       {128, 128, 128}, // 8: Dark Gray
+389       {255, 0, 0},     // 9: Bright Red
+390       {0, 255, 0},     // 10: Bright Green
+391       {255, 255, 0},   // 11: Bright Yellow
+392       {0, 0, 255},     // 12: Bright Blue
+393       {255, 0, 255},   // 13: Bright Magenta
+394       {0, 255, 255},   // 14: Bright Cyan
+395       {255, 255, 255}  // 15: White
+396   };
+397
+398   uint8_t best_match = 0;
+399   int min_distance = INT_MAX;
+400
+401   for (int i = 0; i &lt; 16; i++) {
+402     int dr = (int)r - (int)ansi_colors[i][0];
+403     int dg = (int)g - (int)ansi_colors[i][1];
+404     int db = (int)b - (int)ansi_colors[i][2];
+405     int distance = dr * dr + dg * dg + db * db;
+406
+407     if (distance &lt; min_distance) {
+408       min_distance = distance;
+409       best_match = (uint8_t)i;
+410     }
+411   }
+412
+413   return best_match;
+414 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">References <b>rgb_to_16color()</b>.</p>
           <p class="Pp">
             Referenced by <b>append_color_fg_for_mode()</b>,
-            <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>, <b>rgb_to_16color()</b>,
+            <b>colorscheme_compile_scheme()</b>, <b
+            >colorscheme_current_palette()</b>,
             <b>rgb_to_16color_dithered()</b>, and <b>simd_quantize_scalar()</b>.
           </p>
         </section>
@@ -1253,97 +1206,97 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">16-color index with dithering applied</div>
-          <p class="Pp">Definition at line <b>428</b> of file <b>ansi.c</b>.</p>
-          <pre>
-428                                                                                                                      {
-429   // Add accumulated error from previous pixels
-430   if (error_buffer) {
-431     // Use size_t for index calculation to prevent integer overflow on large images
-432     size_t error_idx = (size_t)y * (size_t)width + (size_t)x;
-433     r += error_buffer[error_idx].r;
-434     g += error_buffer[error_idx].g;
-435     b += error_buffer[error_idx].b;
-436
-437     // Reset error for this pixel
-438     error_buffer[error_idx].r = 0;
-439     error_buffer[error_idx].g = 0;
-440     error_buffer[error_idx].b = 0;
-441   }
-442
-443   // Clamp values to [0, 255]
-444   uint8_t r_clamped = clamp_rgb((int)r);
-445   uint8_t g_clamped = clamp_rgb((int)g);
-446   uint8_t b_clamped = clamp_rgb((int)b);
-447
-448   // Find the closest 16-color match
-449   uint8_t closest_color = rgb_to_16color(r_clamped, g_clamped, b_clamped);
-450
-451   // Calculate quantization error if dithering is enabled
-452   if (error_buffer) {
-453     uint8_t actual_r, actual_g, actual_b;
-454     get_16color_rgb(closest_color, &amp;actual_r, &amp;actual_g, &amp;actual_b);
-455
-456     int error_r = r - (int)actual_r;
-457     int error_g = g - (int)actual_g;
-458     int error_b = b - (int)actual_b;
-459
-460     // Distribute error using Floyd-Steinberg weights:
-461     //     * 7/16
-462     // 3/16 5/16 1/16
-463
-464     // Error to right pixel (x+1, y)
-465     // Use size_t for all index calculations to prevent integer overflow
-466     if (x + 1 &lt; width) {
-467       size_t right_idx = (size_t)y * (size_t)width + (size_t)(x + 1);
-468       error_buffer[right_idx].r += (error_r * 7) / 16;
-469       error_buffer[right_idx].g += (error_g * 7) / 16;
-470       error_buffer[right_idx].b += (error_b * 7) / 16;
-471     }
+          <p class="Pp">Definition at line <b>448</b> of file <b>ansi.c</b>.</p>
+          <pre>449                                                                        {
+450   // Add accumulated error from previous pixels
+451   if (error_buffer) {
+452     // Use size_t for index calculation to prevent integer overflow on large
+453     // images
+454     size_t error_idx = (size_t)y * (size_t)width + (size_t)x;
+455     r += error_buffer[error_idx].r;
+456     g += error_buffer[error_idx].g;
+457     b += error_buffer[error_idx].b;
+458
+459     // Reset error for this pixel
+460     error_buffer[error_idx].r = 0;
+461     error_buffer[error_idx].g = 0;
+462     error_buffer[error_idx].b = 0;
+463   }
+464
+465   // Clamp values to [0, 255]
+466   uint8_t r_clamped = clamp_rgb((int)r);
+467   uint8_t g_clamped = clamp_rgb((int)g);
+468   uint8_t b_clamped = clamp_rgb((int)b);
+469
+470   // Find the closest 16-color match
+471   uint8_t closest_color = rgb_to_16color(r_clamped, g_clamped, b_clamped);
 472
-473     // Error to pixels on next row (y+1)
-474     if (y + 1 &lt; height) {
-475       // Bottom-left pixel (x-1, y+1)
-476       if (x - 1 &gt;= 0) {
-477         size_t bl_idx = (size_t)(y + 1) * (size_t)width + (size_t)(x - 1);
-478         error_buffer[bl_idx].r += (error_r * 3) / 16;
-479         error_buffer[bl_idx].g += (error_g * 3) / 16;
-480         error_buffer[bl_idx].b += (error_b * 3) / 16;
-481       }
-482
-483       // Bottom pixel (x, y+1)
-484       size_t bottom_idx = (size_t)(y + 1) * (size_t)width + (size_t)x;
-485       error_buffer[bottom_idx].r += (error_r * 5) / 16;
-486       error_buffer[bottom_idx].g += (error_g * 5) / 16;
-487       error_buffer[bottom_idx].b += (error_b * 5) / 16;
-488
-489       // Bottom-right pixel (x+1, y+1)
-490       if (x + 1 &lt; width) {
-491         size_t br_idx = (size_t)(y + 1) * (size_t)width + (size_t)(x + 1);
-492         error_buffer[br_idx].r += (error_r * 1) / 16;
-493         error_buffer[br_idx].g += (error_g * 1) / 16;
-494         error_buffer[br_idx].b += (error_b * 1) / 16;
-495       }
-496     }
-497   }
-498
-499   return closest_color;
-500 }</pre>
+473   // Calculate quantization error if dithering is enabled
+474   if (error_buffer) {
+475     uint8_t actual_r, actual_g, actual_b;
+476     get_16color_rgb(closest_color, &amp;actual_r, &amp;actual_g, &amp;actual_b);
+477
+478     int error_r = r - (int)actual_r;
+479     int error_g = g - (int)actual_g;
+480     int error_b = b - (int)actual_b;
+481
+482     // Distribute error using Floyd-Steinberg weights:
+483     //     * 7/16
+484     // 3/16 5/16 1/16
+485
+486     // Error to right pixel (x+1, y)
+487     // Use size_t for all index calculations to prevent integer overflow
+488     if (x + 1 &lt; width) {
+489       size_t right_idx = (size_t)y * (size_t)width + (size_t)(x + 1);
+490       error_buffer[right_idx].r += (error_r * 7) / 16;
+491       error_buffer[right_idx].g += (error_g * 7) / 16;
+492       error_buffer[right_idx].b += (error_b * 7) / 16;
+493     }
+494
+495     // Error to pixels on next row (y+1)
+496     if (y + 1 &lt; height) {
+497       // Bottom-left pixel (x-1, y+1)
+498       if (x - 1 &gt;= 0) {
+499         size_t bl_idx = (size_t)(y + 1) * (size_t)width + (size_t)(x - 1);
+500         error_buffer[bl_idx].r += (error_r * 3) / 16;
+501         error_buffer[bl_idx].g += (error_g * 3) / 16;
+502         error_buffer[bl_idx].b += (error_b * 3) / 16;
+503       }
+504
+505       // Bottom pixel (x, y+1)
+506       size_t bottom_idx = (size_t)(y + 1) * (size_t)width + (size_t)x;
+507       error_buffer[bottom_idx].r += (error_r * 5) / 16;
+508       error_buffer[bottom_idx].g += (error_g * 5) / 16;
+509       error_buffer[bottom_idx].b += (error_b * 5) / 16;
+510
+511       // Bottom-right pixel (x+1, y+1)
+512       if (x + 1 &lt; width) {
+513         size_t br_idx = (size_t)(y + 1) * (size_t)width + (size_t)(x + 1);
+514         error_buffer[br_idx].r += (error_r * 1) / 16;
+515         error_buffer[br_idx].g += (error_g * 1) / 16;
+516         error_buffer[br_idx].b += (error_b * 1) / 16;
+517       }
+518     }
+519   }
+520
+521   return closest_color;
+522 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>rgb_error_t::b</b>, <b>rgb_error_t::g</b>,
-            <b>get_16color_rgb()</b>, <b>rgb_error_t::r</b>,
-            <b>rgb_to_16color()</b>, and <b>rgb_to_16color_dithered()</b>.
+            <b>get_16color_rgb()</b>, <b>height</b>, <b>rgb_error_t::r</b>,
+            <b>rgb_to_16color()</b>, and <b>width</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ascii_render()</b>, and
-            <b>rgb_to_16color_dithered()</b>.
+            Referenced by <b>ascii_legacy_render()</b>, and
+            <b>ascii_luminance_render()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> rgb_to_256color (<b>uint8_t</b> r, <b>uint8_t</b> g,
-            <b>uint8_t</b> b)
+            <b>uint8_t</b> rgb_to_256color (<b>uint8_t</b> r, <b>uint8_t</b>
+            g, <b>uint8_t</b> b)
           </h2>
           <p class="Pp">
             #include &lt;<b>include/ascii-chat/video/terminal/ansi.h</b>&gt;<b
@@ -1360,40 +1313,38 @@
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">256-color palette index (0-255)</div>
-          <p class="Pp">Definition at line <b>251</b> of file <b>ansi.c</b>.</p>
-          <pre>
-251                                                          {
-252   // Xterm cube levels are nonuniform. Compare the nearest cube entry with
-253   // the nearest gray, including cube black/white rather than clipping them.
-254   static const int levels[] = {0, 95, 135, 175, 215, 255};
-255   int values[] = {r, g, b}, cube[3], error = 0;
-256   for (int c = 0; c &lt; 3; c++) {
-257     cube[c] = 0;
-258     for (int i = 1; i &lt; 6; i++)
-259       if (abs(values[c] - levels[i]) &lt; abs(values[c] - levels[cube[c]]))
-260         cube[c] = i;
-261     int delta = values[c] - levels[cube[c]];
-262     error += delta * delta;
-263   }
-264   int gray = ((int)r + g + b - 9) / 30;
-265   if (gray &lt; 0)
-266     gray = 0;
-267   if (gray &gt; 23)
-268     gray = 23;
-269   int level = 8 + 10 * gray;
-270   int dr = r - level, dg = g - level, db = b - level;
-271   if (dr * dr + dg * dg + db * db &lt; error)
-272     return (uint8_t)(232 + gray);
-273   return (uint8_t)(16 + cube[0] * 36 + cube[1] * 6 + cube[2]);
-274 }</pre>
+          <p class="Pp">Definition at line <b>266</b> of file <b>ansi.c</b>.</p>
+          <pre>266                                                          {
+267   // Xterm cube levels are nonuniform. Compare the nearest cube entry with
+268   // the nearest gray, including cube black/white rather than clipping them.
+269   static const int levels[] = {0, 95, 135, 175, 215, 255};
+270   int values[] = {r, g, b}, cube[3], error = 0;
+271   for (int c = 0; c &lt; 3; c++) {
+272     cube[c] = 0;
+273     for (int i = 1; i &lt; 6; i++)
+274       if (abs(values[c] - levels[i]) &lt; abs(values[c] - levels[cube[c]]))
+275         cube[c] = i;
+276     int delta = values[c] - levels[cube[c]];
+277     error += delta * delta;
+278   }
+279   int gray = ((int)r + g + b - 9) / 30;
+280   if (gray &lt; 0)
+281     gray = 0;
+282   if (gray &gt; 23)
+283     gray = 23;
+284   int level = 8 + 10 * gray;
+285   int dr = r - level, dg = g - level, db = b - level;
+286   if (dr * dr + dg * dg + db * db &lt; error)
+287     return (uint8_t)(232 + gray);
+288   return (uint8_t)(16 + cube[0] * 36 + cube[1] * 6 + cube[2]);
+289 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">References <b>rgb_to_256color()</b>.</p>
           <p class="Pp">
             Referenced by <b>append_color_fg_for_mode()</b>,
-            <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>, <b>rgb_to_256color()</b>, and
-            <b>simd_quantize_scalar()</b>.
+            <b>colorscheme_compile_scheme()</b>, <b
+            >colorscheme_current_palette()</b>, and <b
+            >simd_quantize_scalar()</b>.
           </p>
         </section>
       </section>
@@ -1406,7 +1357,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

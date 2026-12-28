@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_crypto(3)</title>
   </head>
@@ -70,36 +42,26 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>crypto.c</b>
+            <br />
+            file <b>crypto.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>crypto_client_should_rekey</b> (<b
-            >client_connection_t</b>
-            *connection)
-            <br />
-            <b>asciichat_error_t</b> <b>crypto_client_initiate_rekey</b> (<b
-            >client_connection_t</b>
-            *connection)
-            <br />
-            <b>asciichat_error_t</b>
-            <b>crypto_client_process_rekey_request</b> (<b
-            >client_connection_t</b>
-            *connection, const <b>uint8_t</b> *packet, size_t packet_len)
-            <br />
-            <b>asciichat_error_t</b>
-            <b>crypto_client_send_rekey_response</b> (<b>client_connection_t</b>
-            *connection)
-            <br />
-            <b>asciichat_error_t</b>
-            <b>crypto_client_process_rekey_response</b> (<b
-            >client_connection_t</b>
-            *connection, const <b>uint8_t</b> *packet, size_t packet_len)
-            <br />
-            <b>asciichat_error_t</b>
-            <b>crypto_client_send_rekey_complete</b> (<b>client_connection_t</b>
-            *connection)
+            <b>asciichat_error_t</b> <b>client_crypto_init</b>
+            (<b>client_connection_t</b> *connection, const char *password)
             <br />
             <br />
           </p>
@@ -110,9 +72,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F510; Client-side cryptographic handshake and key management
-        </p>
         <p class="Pp">Cryptographic Operations</p>
       </section>
       <section class="Sh">
@@ -219,10 +178,12 @@
         </dl>
         <p class="Pp"><b>Note</b></p>
         <div class="Bd-indent">
-          <b>Native Decryption</b>: Encrypted SSH keys are decrypted natively
-          using bcrypt_pbkdf (from libsodium-bcrypt-pbkdf) + BearSSL
-          AES-256-CTR. No external tools required. Alternatively, use
-          $SSH_AUTH_SOCK (ssh-agent) for password-free authentication.
+          <b>Native Decryption</b>: Encrypted SSH keys are parsed and decrypted
+          via libssh (with native libsodium-bcrypt-pbkdf + AEAD support for
+          aes256-gcm@openssh.com and chacha20-poly1305@openssh.com), with no
+          external ssh-keygen required. Decrypted keys are cached in ssh-agent
+          (launched on demand when SSH_AUTH_SOCK is not explicitly overridden)
+          for password-free subsequent connections.
         </div>
       </section>
       <section class="Sh">
@@ -258,289 +219,154 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b> crypto_client_initiate_rekey (<b
-            >client_connection_t</b>
-            * connection)
+            <b>asciichat_error_t</b> client_crypto_init (<b
+            >client_connection_t</b> * connection, const char * password)
           </h2>
+          <p class="Pp">#include &lt;<b>src/client/crypto.c</b>&gt;<b></b></p>
           <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Initiate session
-              rekeying (client-initiated)</b>
+            Definition at line <b>25</b> of file
+            <b>src/client/crypto.c</b>.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">0 on success, -1 on failure</div>
-          <p class="Pp">
-            Definition at line <b>122</b> of file <b>src/client/crypto.c</b>.
-          </p>
-          <pre>
-122                                                                                 {
-123   if (!crypto_client_is_ready(connection)) {
-124     log_error(&quot;Cannot initiate rekey: crypto not initialized or not ready&quot;);
-125     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-126   }
-127
-128   acip_transport_t *transport = server_connection_get_transport(connection);
-129   if (!transport) {
-130     log_error(&quot;Cannot initiate rekey: invalid transport&quot;);
-131     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-132   }
-133
-134   asciichat_error_t result = crypto_handshake_rekey_request(connection-&gt;crypto_ctx, transport);
-135   if (result != ASCIICHAT_OK) {
-136     log_error(&quot;Failed to send REKEY_REQUEST: %d&quot;, result);
-137     return result;
-138   }
-139
-140   return ASCIICHAT_OK;
-141 }</pre>
+          <pre>26                                                            {
+27   asciichat_error_t result =
+28       network_connection_prepare_security(connection-&gt;network, false, password);
+29   if (result != ASCIICHAT_OK)
+30     return result;
+31   connection-&gt;crypto_ctx = network_connection_handshake(connection-&gt;network);
+32   connection-&gt;crypto_mode = network_connection_crypto_mode(connection-&gt;network);
+33   result = client_connection_checkpoint(&quot;crypto&quot;);
+34   if (result != ASCIICHAT_OK)
+35     return result;
+36   // If --require-client-verify is set, perform ACDS session lookup for server
+37   // identity
+38   if (GET_OPTION(require_client_verify) &amp;&amp;
+39       strlen(GET_OPTION(session_string)) &gt; 0) {
+40     log_debug(&quot;--require-client-verify enabled: performing ACDS session lookup &quot;
+41               &quot;for '%s'&quot;,
+42               GET_OPTION(session_string));
+43
+44     // Connect to the discovery service URL; an explicit URL port overrides the
+45     // default.
+46     acds_client_config_t acds_config;
+47     acds_client_config_init_defaults(&amp;acds_config);
+48     char discovery_url[URL_BUFFER_SIZE];
+49     const char *discovery_service = GET_OPTION(discovery_server);
+50     if (GET_OPTION(discovery_port) != ACIP_DISCOVERY_DEFAULT_PORT) {
+51       asciichat_error_t override_result = connection_endpoint_override_port(
+52           discovery_service, (uint16_t)GET_OPTION(discovery_port),
+53           discovery_url, sizeof(discovery_url));
+54       if (override_result != ASCIICHAT_OK)
+55         return SET_ERRNO(ERROR_USAGE, &quot;Invalid --discovery-service URL for &quot;
+56                                       &quot;--discovery-service-port override&quot;);
+57       discovery_service = discovery_url;
+58     }
+59     SAFE_STRNCPY(acds_config.server_address, discovery_service,
+60                  sizeof(acds_config.server_address));
+61     acds_config.server_port = ACIP_DISCOVERY_DEFAULT_PORT;
+62     acds_config.timeout_ms = 5 * MS_PER_SEC_INT;
+63     acds_config.identity_key = GET_OPTION(encrypt_key);
+64
+65     // Authenticate discovery before trusting the identity returned by lookup.
+66     const char *key_spec = GET_OPTION(discovery_service_key);
+67     uint8_t acds_server_key[ED25519_PUBLIC_KEY_SIZE];
+68     bool acds_server_key_set = false;
+69     if (!GET_OPTION(discovery_insecure) || key_spec[0]) {
+70       connection_endpoint_t endpoint = {0};
+71       asciichat_error_t endpoint_result = connection_endpoint_resolve(
+72           acds_config.server_address, acds_config.server_port, &amp;endpoint);
+73       if (endpoint_result != ASCIICHAT_OK)
+74         return SET_ERRNO(ERROR_USAGE, &quot;Invalid --discovery-service URL&quot;);
+75       log_debug(&quot;Verifying ACDS server key for %s...&quot;, endpoint.host);
+76       asciichat_error_t verify_result = discovery_keys_verify(
+77           endpoint.host, key_spec[0] ? key_spec : NULL, acds_server_key);
+78       if (verify_result != ASCIICHAT_OK) {
+79         NOTICE(DANGER, &quot;ACDS VERIFICATION FAILED&quot;,
+80                &quot;ACDS key verification failed for %s&quot;, endpoint.host);
+81         return SET_ERRNO(ERROR_CRYPTO_AUTH,
+82                          &quot;Cannot verify discovery host identity&quot;);
+83       }
+84       acds_server_key_set = true;
+85       log_debug(&quot;ACDS server key verified successfully&quot;);
+86     }
+87
+88     acds_client_t acds_client;
+89     asciichat_error_t acds_result =
+90         acds_server_key_set
+91             ? acds_client_connect_verified(&amp;acds_client, &amp;acds_config,
+92                                            acds_server_key,
+93                                            key_spec[0] ? key_spec : NULL)
+94             : acds_client_connect(&amp;acds_client, &amp;acds_config);
+95     if (acds_result != ASCIICHAT_OK) {
+96       log_error(&quot;Failed to connect to ACDS server at %s&quot;,
+97                 acds_config.server_address);
+98       return SET_ERRNO(ERROR_CRYPTO_AUTH,
+99                        &quot;Cannot verify discovery host identity&quot;);
+100     }
+101
+102     // Perform SESSION_LOOKUP to get server's identity
+103     acds_session_lookup_result_t lookup_result;
+104     acds_result = acds_session_lookup(&amp;acds_client, GET_OPTION(session_string),
+105                                       &amp;lookup_result);
+106     acds_client_disconnect(&amp;acds_client);
+107
+108     if (acds_result != ASCIICHAT_OK || !lookup_result.found) {
+109       log_error(&quot;ACDS session lookup failed for '%s': %s&quot;,
+110                 GET_OPTION(session_string),
+111                 lookup_result.found ? &quot;session not found&quot; : &quot;lookup error&quot;);
+112       return SET_ERRNO(ERROR_CRYPTO_AUTH,
+113                        &quot;Cannot verify discovery host identity&quot;);
+114     }
+115
+116     // Convert server's Ed25519 public key (32 bytes) to hex string
+117     char server_key_hex[HEX_STRING_SIZE_32]; // 32 bytes * 2 + null terminator
+118     for (size_t i = 0; i &lt; 32; i++) {
+119       SAFE_SNPRINTF(&amp;server_key_hex[i * 2], 3, &quot;%02x&quot;,
+120                     lookup_result.host_pubkey[i]);
+121     }
+122     server_key_hex[64] = '\0';
+123
+124     // Set expected server key for verification during handshake
+125     connection-&gt;crypto_ctx-&gt;verify_server_key = true;
+126     SAFE_STRNCPY(connection-&gt;crypto_ctx-&gt;expected_server_key, server_key_hex,
+127                  sizeof(connection-&gt;crypto_ctx-&gt;expected_server_key) - 1);
+128     log_debug(
+129         &quot;ACDS session lookup succeeded - server identity will be verified&quot;);
+130     log_debug(&quot;Expected server key (from ACDS): %s&quot;, server_key_hex);
+131   }
+132
+133   return ASCIICHAT_OK;
+134 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ASCIICHAT_OK</b>,
-            <b>crypto_client_initiate_rekey()</b>,
-            <b>client_connection::crypto_ctx</b>,
-            <b>crypto_handshake_rekey_request()</b>, <b>ERROR_INVALID_STATE</b>,
-            <b>log_error</b>, <b>server_connection_get_transport()</b>, and
-            <b>SET_ERRNO</b>.
+            References <b>acds_client_config_init_defaults()</b>,
+            <b>acds_client_connect()</b>, <b>acds_client_connect_verified()</b>,
+            <b>acds_client_disconnect()</b>, <b>acds_session_lookup()</b>,
+            <b>ACIP_DISCOVERY_DEFAULT_PORT</b>, <b>ASCIICHAT_OK</b>,
+            <b>client_connection_checkpoint()</b>,
+            <b>connection_endpoint_override_port()</b>,
+            <b>connection_endpoint_resolve()</b>, <b
+            >client_connection::crypto_ctx</b>,
+            <b>client_connection::crypto_mode</b>, <b
+            >discovery_keys_verify()</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ERROR_CRYPTO_AUTH</b>,
+            <b>ERROR_USAGE</b>, <b
+            >crypto_handshake_context_t::expected_server_key</b>,
+            <b>acds_session_lookup_result_t::found</b>, <b>GET_OPTION</b>,
+            <b>HEX_STRING_SIZE_32</b>, <b>connection_endpoint_t::host</b>,
+            <b>acds_session_lookup_result_t::host_pubkey</b>,
+            <b>acds_client_config_t::identity_key</b>, <b>log_debug</b>,
+            <b>log_error</b>, <b>MS_PER_SEC_INT</b>, <b
+            >client_connection::network</b>,
+            <b>network_connection_crypto_mode()</b>,
+            <b>network_connection_handshake()</b>,
+            <b>network_connection_prepare_security()</b>, <b>NOTICE</b>,
+            <b>SAFE_SNPRINTF</b>, <b>SAFE_STRNCPY</b>,
+            <b>acds_client_config_t::server_address</b>,
+            <b>acds_client_config_t::server_port</b>, <b>SET_ERRNO</b>,
+            <b>acds_client_config_t::timeout_ms</b>, <b>URL_BUFFER_SIZE</b>, and
+            <b>crypto_handshake_context_t::verify_server_key</b>.
           </p>
-          <p class="Pp">Referenced by <b>crypto_client_initiate_rekey()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> crypto_client_process_rekey_request (<b
-            >client_connection_t</b>
-            * connection, const <b>uint8_t</b> * packet, size_t packet_len)
-          </h2>
-          <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Process received
-              REKEY_REQUEST packet from server</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>packet</i> Packet data
-            <br />
-            <i>packet_len</i> Packet length
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">0 on success, -1 on failure</div>
-          <p class="Pp">
-            Definition at line <b>152</b> of file <b>src/client/crypto.c</b>.
-          </p>
-          <pre>
-153                                                                          {
-154   if (!crypto_client_is_ready(connection)) {
-155     log_error(&quot;Cannot process rekey request: crypto not initialized or not ready&quot;);
-156     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-157   }
-158
-159   asciichat_error_t result = crypto_handshake_process_rekey_request(connection-&gt;crypto_ctx, packet, packet_len);
-160   if (result != ASCIICHAT_OK) {
-161     log_error(&quot;Failed to process REKEY_REQUEST: %d&quot;, result);
-162     return result;
-163   }
-164
-165   return ASCIICHAT_OK;
-166 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCIICHAT_OK</b>,
-            <b>crypto_client_process_rekey_request()</b>,
-            <b>client_connection::crypto_ctx</b>,
-            <b>crypto_handshake_process_rekey_request()</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>log_error</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>crypto_client_process_rekey_request()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> crypto_client_process_rekey_response (<b
-            >client_connection_t</b>
-            * connection, const <b>uint8_t</b> * packet, size_t packet_len)
-          </h2>
-          <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Process received
-              REKEY_RESPONSE packet from server</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>packet</i> Packet data
-            <br />
-            <i>packet_len</i> Packet length
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">0 on success, -1 on failure</div>
-          <p class="Pp">
-            Definition at line <b>205</b> of file <b>src/client/crypto.c</b>.
-          </p>
-          <pre>
-206                                                                           {
-207   if (!crypto_client_is_ready(connection)) {
-208     log_error(&quot;Cannot process rekey response: crypto not initialized or not ready&quot;);
-209     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-210   }
-211
-212   asciichat_error_t result = crypto_handshake_process_rekey_response(connection-&gt;crypto_ctx, packet, packet_len);
-213   if (result != ASCIICHAT_OK) {
-214     log_error(&quot;Failed to process REKEY_RESPONSE: %d&quot;, result);
-215     return result;
-216   }
-217
-218   return ASCIICHAT_OK;
-219 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCIICHAT_OK</b>,
-            <b>crypto_client_process_rekey_response()</b>,
-            <b>client_connection::crypto_ctx</b>,
-            <b>crypto_handshake_process_rekey_response()</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>log_error</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>crypto_client_process_rekey_response()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> crypto_client_send_rekey_complete (<b
-            >client_connection_t</b>
-            * connection)
-          </h2>
-          <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Send REKEY_COMPLETE
-              packet to server and commit to new key</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">0 on success, -1 on failure</div>
-          <p class="Pp">
-            Definition at line <b>228</b> of file <b>src/client/crypto.c</b>.
-          </p>
-          <pre>
-228                                                                                      {
-229   if (!crypto_client_is_ready(connection)) {
-230     log_error(&quot;Cannot send rekey complete: crypto not initialized or not ready&quot;);
-231     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-232   }
-233
-234   acip_transport_t *transport = server_connection_get_transport(connection);
-235   if (!transport) {
-236     log_error(&quot;Cannot send rekey complete: invalid transport&quot;);
-237     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-238   }
-239
-240   asciichat_error_t result = crypto_handshake_rekey_complete(connection-&gt;crypto_ctx, transport);
-241   if (result != ASCIICHAT_OK) {
-242     log_error(&quot;Failed to send REKEY_COMPLETE: %d&quot;, result);
-243     return result;
-244   }
-245
-246   return ASCIICHAT_OK;
-247 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCIICHAT_OK</b>,
-            <b>crypto_client_send_rekey_complete()</b>,
-            <b>client_connection::crypto_ctx</b>,
-            <b>crypto_handshake_rekey_complete()</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>log_error</b>,
-            <b>server_connection_get_transport()</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>crypto_client_send_rekey_complete()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> crypto_client_send_rekey_response (<b
-            >client_connection_t</b>
-            * connection)
-          </h2>
-          <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Send REKEY_RESPONSE
-              packet to server</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">0 on success, -1 on failure</div>
-          <p class="Pp">
-            Definition at line <b>175</b> of file <b>src/client/crypto.c</b>.
-          </p>
-          <pre>
-175                                                                                      {
-176   if (!crypto_client_is_ready(connection)) {
-177     log_error(&quot;Cannot send rekey response: crypto not initialized or not ready&quot;);
-178     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-179   }
-180
-181   acip_transport_t *transport = server_connection_get_transport(connection);
-182   if (!transport) {
-183     log_error(&quot;Cannot send rekey response: invalid transport&quot;);
-184     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Connection is not ready for rekeying&quot;);
-185   }
-186
-187   asciichat_error_t result = crypto_handshake_rekey_response(connection-&gt;crypto_ctx, transport);
-188   if (result != ASCIICHAT_OK) {
-189     log_error(&quot;Failed to send REKEY_RESPONSE: %d&quot;, result);
-190     return result;
-191   }
-192
-193   return ASCIICHAT_OK;
-194 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCIICHAT_OK</b>,
-            <b>crypto_client_send_rekey_response()</b>,
-            <b>client_connection::crypto_ctx</b>,
-            <b>crypto_handshake_rekey_response()</b>,
-            <b>ERROR_INVALID_STATE</b>, <b>log_error</b>,
-            <b>server_connection_get_transport()</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>crypto_client_send_rekey_response()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_client_should_rekey (<b>client_connection_t</b> *
-            connection)
-          </h2>
-          <p class="Pp">
-            #include &lt;<b>src/client/crypto.c</b>&gt;<b>Check if session
-              rekeying should be triggered</b>
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            true if rekey should be initiated, false otherwise
-          </div>
-          <p class="Pp">
-            Definition at line <b>108</b> of file <b>src/client/crypto.c</b>.
-          </p>
-          <pre>
-108                                                                  {
-109   if (!crypto_client_is_ready(connection) || !connection-&gt;crypto_ctx-&gt;crypto_ctx.encrypt_data) {
-110     return false;
-111   }
-112   return crypto_handshake_should_rekey(connection-&gt;crypto_ctx);
-113 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>crypto_client_should_rekey()</b>,
-            <b>client_connection::crypto_ctx</b>,
-            <b>crypto_handshake_context_t::crypto_ctx</b>,
-            <b>crypto_handshake_should_rekey()</b>, and
-            <b>crypto_context_t::encrypt_data</b>.
-          </p>
-          <p class="Pp">Referenced by <b>crypto_client_should_rekey()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -552,7 +378,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -81,13 +81,14 @@
           <p class="Pp">
             <br />
             <br />
-            #define <b>CRYPTO_MAX_PLAINTEXT_SIZE</b> ((size_t)1024 * 1024)
+            #define <b>CRYPTO_MAX_PLAINTEXT_SIZE</b> ((size_t)20 * 1024 * 1024)
             <br />
-            Maximum plaintext size (1MB). #define <b
-            >CRYPTO_MAX_CIPHERTEXT_SIZE</b>
-            (<b>CRYPTO_MAX_PLAINTEXT_SIZE</b> + <b>CRYPTO_MAC_SIZE</b>)
+            Maximum plaintext size (20 MiB), including the ACIP record. #define
+            <b>CRYPTO_MAX_CIPHERTEXT_SIZE</b> (<b>CRYPTO_MAX_PLAINTEXT_SIZE</b>
+            +
+            <b>CRYPTO_MAC_SIZE</b>)
             <br />
-            Maximum ciphertext size (plaintext + MAC, ~1MB + 16 bytes).
+            Maximum ciphertext size (plaintext + MAC).
             <br />
             <br />
           </p>
@@ -283,7 +284,7 @@
             Convert crypto result to human-readable string. void <b
             >crypto_get_status</b>
             (const <b>crypto_context_t</b> *ctx, char *status_buffer, size_t
-            buffer_size)
+            <b>buffer_size</b>)
             <br />
             Get crypto context status information for debugging. bool
             <b>crypto_secure_compare</b> (const <b>uint8_t</b> *lhs, const
@@ -558,7 +559,7 @@
             Abort rekeying and fallback to old keys. void <b
             >crypto_get_rekey_status</b>
             (const <b>crypto_context_t</b> *ctx, char *status_buffer, size_t
-            buffer_size)
+            <b>buffer_size</b>)
             <br />
             Get the current rekeying state for debugging/logging.
             <br />
@@ -574,7 +575,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

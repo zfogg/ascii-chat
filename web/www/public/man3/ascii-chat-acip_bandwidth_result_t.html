@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_bandwidth_result_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_bandwidth_result_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_bandwidth_result_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_bandwidth_result_t - Bandwidth test result packet.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint32_t</b> <b>measured_upload_kbps</b>
+            <br />
+            Upload bandwidth in kilobits/sec. <b>uint32_t</b>
+            <b>measured_download_kbps</b>
+            <br />
+            Download bandwidth in kilobits/sec. <b>uint32_t</b> <b>rtt_ns</b>
+            <br />
+            Round-trip time in nanoseconds. <b>uint32_t</b> <b>jitter_ns</b>
+            <br />
+            Packet timing variance in nanoseconds. <b>uint8_t</b> <b
+            >packet_loss_pct</b>
+            <br />
+            Packet loss percentage (0-100).
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Sent by ACDS to client with measured bandwidth results. Includes
+          upload speed (measured by ACDS), download speed (echo test), RTT,
+          jitter, and packet loss metrics.
+        </p>
+        <p class="Pp">Definition at line <b>1111</b> of file <b>acds.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> acip_bandwidth_result_t::jitter_ns</h2>
+          <p class="Pp">
+            Definition at line <b>1115</b> of file <b>acds.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint32_t</b>
+            acip_bandwidth_result_t::measured_download_kbps
+          </h2>
+          <p class="Pp">
+            Definition at line <b>1113</b> of file <b>acds.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint32_t</b>
+            acip_bandwidth_result_t::measured_upload_kbps
+          </h2>
+          <p class="Pp">
+            Definition at line <b>1112</b> of file <b>acds.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_bandwidth_result_t::packet_loss_pct
+          </h2>
+          <p class="Pp">
+            Definition at line <b>1116</b> of file <b>acds.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> acip_bandwidth_result_t::rtt_ns</h2>
+          <p class="Pp">
+            Definition at line <b>1114</b> of file <b>acds.h</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

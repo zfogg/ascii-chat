@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>buffer_header(3)</title>
   </head>
@@ -86,6 +58,12 @@
             <br />
             size_t <b>alignment</b>
             <br />
+            atomic_t <b>references</b>
+            <br />
+            <b>uint64_t</b> <b>returned_at</b>
+            <br />
+            unsigned <b>bin</b>
+            <br />
             <br />
           </p>
         </section>
@@ -95,7 +73,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>28</b> of file <b>buffer.c</b>.</p>
+        <p class="Pp">Definition at line <b>42</b> of file <b>buffer.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -108,7 +86,7 @@
             >size_t buffer_header::alignment</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>36</b> of file <b>buffer.c</b>.
+            Definition at line <b>50</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>buffer_acquire()</b>.</p>
         </section>
@@ -118,9 +96,22 @@
             >void* buffer_header::allocation</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>buffer.c</b>.
+            Definition at line <b>45</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>buffer_acquire()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_buffer_header::bin">
+            <a class="permalink" href="#unsigned_buffer_header::bin"
+            >unsigned buffer_header::bin</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>buffer.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>buffer_acquire()</b>, and
+            <b>buffer_unref()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_buffer_header::capacity">
@@ -128,10 +119,10 @@
             >size_t buffer_header::capacity</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>buffer.c</b>.
+            Definition at line <b>47</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, <b>buffer_capacity()</b>, and
+            Referenced by <b>buffer_acquire()</b>, and
             <b>buffer_unref()</b>.
           </p>
         </section>
@@ -141,10 +132,11 @@
             >size_t buffer_header::charge</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file <b>buffer.c</b>.
+            Definition at line <b>49</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, and <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>, and
+            <b>buffer_unref()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -153,16 +145,17 @@
             >void* buffer_header::data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>buffer.c</b>.
+            Definition at line <b>46</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, and <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>, and
+            <b>buffer_unref()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>buffer_domain_t</b>* buffer_header::domain</h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>buffer.c</b>.
+            Definition at line <b>44</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>buffer_acquire()</b>, <b>buffer_set_size()</b>, and
@@ -175,24 +168,46 @@
             >size_t buffer_header::length</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>buffer.c</b>.
+            Definition at line <b>48</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, <b>buffer_set_size()</b>,
-            <b>buffer_size()</b>, and <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>, <b>buffer_set_size()</b>, and
+            <b>buffer_unref()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-            >struct <b>buffer_header</b>* buffer_header::next</a>
+            >struct
+              <b>buffer_header</b>* buffer_header::next</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>buffer.c</b>.
+            Definition at line <b>43</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, and <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>, and
+            <b>buffer_unref()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_buffer_header::references">
+            <a class="permalink" href="#atomic_t_buffer_header::references"
+            >atomic_t buffer_header::references</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>buffer.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>buffer_acquire()</b>, <b>buffer_set_size()</b>,
+            <b>buffer_share()</b>, and <b>buffer_unref()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> buffer_header::returned_at</h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file <b>buffer.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>buffer_unref()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -205,7 +220,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

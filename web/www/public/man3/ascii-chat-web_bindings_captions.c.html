@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>captions.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">captions.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">captions.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">captions.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_TEXT_BYTES</b> 512
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            EMSCRIPTEN_KEEPALIVE void <b>caption_reset</b> (void)
+            <br />
+            EMSCRIPTEN_KEEPALIVE void <b>caption_close</b> (void)
+            <br />
+            EMSCRIPTEN_KEEPALIVE int <b>caption_begin</b> (void *weights, size_t
+            size, const char *selected_language, int thread_count)
+            <br />
+            EMSCRIPTEN_KEEPALIVE unsigned <b>caption_feed</b> (const float *pcm,
+            size_t count, int catch_up)
+            <br />
+            EMSCRIPTEN_KEEPALIVE unsigned <b>caption_finish</b> (void)
+            <br />
+            EMSCRIPTEN_KEEPALIVE const char * <b>caption_text</b> (void)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_TEXT_BYTES___512">
+            <a class="permalink" href="#_define_CAPTION_TEXT_BYTES___512"
+            >#define CAPTION_TEXT_BYTES 512</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>8</b> of file
+            <b>web/bindings/captions.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="EMSCRIPTEN_KEEPALIVE_int_caption_begin_(void_*_weights,_size_t_size,_const_char_*_selected_language,_int_thread_count)"
+          >
+            <a
+              class="permalink"
+              href="#EMSCRIPTEN_KEEPALIVE_int_caption_begin_(void_*_weights,_size_t_size,_const_char_*_selected_language,_int_thread_count)"
+            >EMSCRIPTEN_KEEPALIVE int caption_begin (void * weights, size_t
+              size, const char * selected_language, int thread_count)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file
+            <b>web/bindings/captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>caption_close()</b>,
+            <b>caption_whisper_load_buffer()</b>, <b>DEFAULT_LOG_LEVEL</b>,
+            <b>language</b>, <b>log_init()</b>, and <b>model</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="EMSCRIPTEN_KEEPALIVE_void_caption_close_(void_)">
+            <a
+              class="permalink"
+              href="#EMSCRIPTEN_KEEPALIVE_void_caption_close_(void_)"
+            >EMSCRIPTEN_KEEPALIVE void caption_close (void )</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>55</b> of file
+            <b>web/bindings/captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>caption_reset()</b>, <b>caption_whisper_free()</b>,
+            and <b>model</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_begin()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="EMSCRIPTEN_KEEPALIVE_unsigned_caption_feed_(const_float_*_pcm,_size_t_count,_int_catch_up)"
+          >
+            <a
+              class="permalink"
+              href="#EMSCRIPTEN_KEEPALIVE_unsigned_caption_feed_(const_float_*_pcm,_size_t_count,_int_catch_up)"
+            >EMSCRIPTEN_KEEPALIVE unsigned caption_feed (const float * pcm,
+              size_t count, int catch_up)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>83</b> of file
+            <b>web/bindings/captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CAPTION_FRAME_SAMPLES</b>,
+            <b>caption_stream_feed()</b>, and <b>model</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="EMSCRIPTEN_KEEPALIVE_unsigned_caption_finish_(void_)"
+          >
+            <a
+              class="permalink"
+              href="#EMSCRIPTEN_KEEPALIVE_unsigned_caption_finish_(void_)"
+            >EMSCRIPTEN_KEEPALIVE unsigned caption_finish (void )</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>94</b> of file
+            <b>web/bindings/captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>caption_stream_finish()</b>, and <b>model</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="EMSCRIPTEN_KEEPALIVE_void_caption_reset_(void_)">
+            <a
+              class="permalink"
+              href="#EMSCRIPTEN_KEEPALIVE_void_caption_reset_(void_)"
+            >EMSCRIPTEN_KEEPALIVE void caption_reset (void )</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file
+            <b>web/bindings/captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>caption_stream_reset()</b>.</p>
+          <p class="Pp">Referenced by <b>caption_close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="EMSCRIPTEN_KEEPALIVE_const_char_*_caption_text_(void_)"
+          >
+            <a
+              class="permalink"
+              href="#EMSCRIPTEN_KEEPALIVE_const_char_*_caption_text_(void_)"
+            >EMSCRIPTEN_KEEPALIVE const char * caption_text (void )</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>100</b> of file
+            <b>web/bindings/captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>quic_stream_reader_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">quic_stream_reader_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">quic_stream_reader_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">quic_stream_reader_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;lib/network/quic/stream.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>preamble</b> [8]
+            <br />
+            size_t <b>preamble_used</b>
+            <br />
+            <b>acip_traffic_class_t</b> <b>traffic_class</b>
+            <br />
+            <b>packet_decoder_t</b> <b>packets</b>
+            <br />
+            bool <b>failed</b>
+            <br />
+            bool <b>finished</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>29</b> of file
+          <b>lib/network/quic/stream.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_stream_reader_t::failed">
+            <a class="permalink" href="#bool_quic_stream_reader_t::failed"
+            >bool quic_stream_reader_t::failed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>34</b> of file
+            <b>lib/network/quic/stream.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_stream_finish()</b>, and
+            <b>quic_stream_read()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_stream_reader_t::finished">
+            <a class="permalink" href="#bool_quic_stream_reader_t::finished"
+            >bool quic_stream_reader_t::finished</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>35</b> of file
+            <b>lib/network/quic/stream.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_received_fin()</b>,
+            <b>quic_stream_finish()</b>, and <b>quic_stream_read()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>packet_decoder_t</b> quic_stream_reader_t::packets
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file
+            <b>lib/network/quic/stream.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_stream_finish()</b>,
+            <b>quic_stream_read()</b>, and <b>quic_stream_reset()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> quic_stream_reader_t::preamble[8]</h2>
+          <p class="Pp">
+            Definition at line <b>30</b> of file
+            <b>lib/network/quic/stream.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_stream_finish()</b>, and
+            <b>quic_stream_read()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_quic_stream_reader_t::preamble_used">
+            <a
+              class="permalink"
+              href="#size_t_quic_stream_reader_t::preamble_used"
+            >size_t quic_stream_reader_t::preamble_used</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file
+            <b>lib/network/quic/stream.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_stream_finish()</b>, and
+            <b>quic_stream_read()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>acip_traffic_class_t</b>
+            quic_stream_reader_t::traffic_class
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file
+            <b>lib/network/quic/stream.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_received_fin()</b>, and
+            <b>quic_stream_read()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

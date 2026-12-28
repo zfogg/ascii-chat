@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>AudioSessionBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">AudioSessionBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">AudioSessionBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">AudioSessionBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>AudioSessionBinding</b> (int sample_rate, bool bypass, int
+            encoder_channels, int bitrate, unsigned frame_samples)
+            <br />
+            <b>~AudioSessionBinding</b> ()
+            <br />
+            <b>AudioSessionBinding</b> (const <b>AudioSessionBinding</b>
+            &amp;)=delete
+            <br />
+            <b>AudioSessionBinding</b> &amp; <b>operator=</b> (const
+            <b>AudioSessionBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            emscripten::val <b>process</b> (AudioSamples microphone,
+            AudioSamples media)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>242</b> of file <b>audio.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="AudioSessionBinding::AudioSessionBinding_(int_sample_rate,_bool_bypass,_int_encoder_channels,_int_bitrate,_unsigned_frame_samples)"
+          >
+            <a
+              class="permalink"
+              href="#AudioSessionBinding::AudioSessionBinding_(int_sample_rate,_bool_bypass,_int_encoder_channels,_int_bitrate,_unsigned_frame_samples)"
+            >AudioSessionBinding::AudioSessionBinding (int sample_rate, bool
+              bypass, int encoder_channels, int bitrate, unsigned frame_samples)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>244</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>246       : sample_rate_(sample_rate), encoder_channels_(encoder_channels),
+247         frame_samples_(frame_samples),
+248         processor_(create_processor(sample_rate, bypass, frame_samples, 2)) {
+249     if (!processor_ || (encoder_channels != 1 &amp;&amp; encoder_channels != 2) ||
+250         sample_rate &lt;= 0 || bitrate &lt;= 0 || frame_samples == 0) {
+251       SET_ERRNO(ERROR_INVALID_PARAM,
+252                 &quot;Invalid browser audio session configuration&quot;);
+253       close();
+254       return;
+255     }
+256     int error = OPUS_OK;
+257     const int application =
+258         bitrate &gt;= 128000 ? OPUS_APPLICATION_AUDIO : OPUS_APPLICATION_VOIP;
+259     encoder_ =
+260         opus_encoder_create(sample_rate, encoder_channels, application, &amp;error);
+261     if (error != OPUS_OK || !encoder_) {
+262       SET_ERRNO(ERROR_AUDIO,
+263                 &quot;Cannot initialize browser audio session encoder: %s&quot;,
+264                 opus_strerror(error));
+265       close();
+266       return;
+267     }
+268     if (opus_encoder_ctl(encoder_, OPUS_SET_BITRATE(bitrate)) != OPUS_OK) {
+269       SET_ERRNO(ERROR_AUDIO, &quot;Cannot configure browser audio session encoder&quot;);
+270       close();
+271       return;
+272     }
+273     scratch_.resize(frame_samples);
+274     pcm_.resize((frame_samples / 2) * static_cast&lt;unsigned&gt;(encoder_channels));
+275     encoded_.resize(4000);
+276     initialized_ = true;
+277   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>close()</b>, <b>error()</b>, <b>ERROR_AUDIO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>OPUS_APPLICATION_AUDIO</b>,
+            <b>OPUS_APPLICATION_VOIP</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>AudioSessionBinding()</b>, and
+            <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AudioSessionBinding::_AudioSessionBinding_()">
+            <a
+              class="permalink"
+              href="#AudioSessionBinding::_AudioSessionBinding_()"
+            >AudioSessionBinding::~AudioSessionBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>278</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>278 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AudioSessionBinding::AudioSessionBinding_(const_">
+            <a
+              class="permalink"
+              href="#AudioSessionBinding::AudioSessionBinding_(const_"
+            >AudioSessionBinding::AudioSessionBinding (const <b
+              >AudioSessionBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>AudioSessionBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_AudioSessionBinding::close_()">
+            <a class="permalink" href="#void_AudioSessionBinding::close_()"
+            >void AudioSessionBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>283</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>283                {
+284     if (processor_)
+285       audio_processor_destroy(processor_);
+286     if (encoder_)
+287       opus_encoder_destroy(encoder_);
+288     processor_ = nullptr;
+289     encoder_ = nullptr;
+290     initialized_ = false;
+291     scratch_.clear();
+292     pcm_.clear();
+293     encoded_.clear();
+294   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>audio_processor_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>AudioSessionBinding()</b>,
+            <b>EMSCRIPTEN_BINDINGS()</b>, and <b>~AudioSessionBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_AudioSessionBinding::error_()_const">
+            <a class="permalink" href="#int_AudioSessionBinding::error_()_const"
+            >int AudioSessionBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>282</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>282 { return initialized_ ? 0 : ERROR_INIT; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ERROR_INIT</b>.</p>
+          <p class="Pp">
+            Referenced by <b>AudioSessionBinding()</b>, and
+            <b>EMSCRIPTEN_BINDINGS()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>AudioSessionBinding</b> &amp; AudioSessionBinding::operator=
+            (const <b>AudioSessionBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>AudioSessionBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_AudioSessionBinding::process_(AudioSamples_microphone,_AudioSamples_media)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_AudioSessionBinding::process_(AudioSamples_microphone,_AudioSamples_media)"
+            >emscripten::val AudioSessionBinding::process (AudioSamples
+              microphone, AudioSamples media) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>295</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>295                                                                      {
+296     const size_t count = microphone[&quot;length&quot;].as&lt;size_t&gt;();
+297     if (!initialized_)
+298       return failure(
+299           SET_ERRNO(ERROR_INVALID_STATE, &quot;Audio session is not initialized&quot;));
+300     if (count != frame_samples_ || media[&quot;length&quot;].as&lt;size_t&gt;() != count)
+301       return failure(SET_ERRNO(ERROR_INVALID_PARAM,
+302                                &quot;Invalid browser audio frame size: %zu&quot;, count));
+303     emscripten::val scratch =
+304         emscripten::val(emscripten::typed_memory_view(count, scratch_.data()));
+305     scratch.call&lt;void&gt;(&quot;set&quot;, microphone);
+306     const int processed = audio_processor_process(processor_, scratch_.data(),
+307                                                   scratch_.data(), count);
+308     if (processed)
+309       return failure(processed);
+310     emscripten::val result_samples =
+311         emscripten::val::global(&quot;Float32Array&quot;).new_(count);
+312     std::vector&lt;float&gt; media_copy(count);
+313     emscripten::val media_view = emscripten::val(
+314         emscripten::typed_memory_view(count, media_copy.data()));
+315     media_view.call&lt;void&gt;(&quot;set&quot;, media);
+316     for (size_t index = 0; index &lt; count; ++index) {
+317       scratch_[index] =
+318           std::max(-1.0f, std::min(1.0f, scratch_[index] +
+319                                              media_view[index].as&lt;float&gt;()));
+320     }
+321     result_samples.call&lt;void&gt;(
+322         &quot;set&quot;,
+323         emscripten::val(emscripten::typed_memory_view(count, scratch_.data())));
+324     for (size_t index = 0; index &lt; pcm_.size(); ++index) {
+325       const float sample =
+326           encoder_channels_ == 2
+327               ? scratch_[index]
+328               : (scratch_[index * 2] + scratch_[index * 2 + 1]) * 0.5f;
+329       pcm_[index] = static_cast&lt;int16_t&gt;(
+330           std::round(sample * (sample &lt; 0 ? 32768.0f : 32767.0f)));
+331     }
+332     const int encoded =
+333         opus_encode(encoder_, pcm_.data(), static_cast&lt;int&gt;(frame_samples_ / 2),
+334                     encoded_.data(), static_cast&lt;int&gt;(encoded_.size()));
+335     if (encoded &lt; 0)
+336       return failure(
+337           SET_ERRNO(ERROR_AUDIO, &quot;Browser audio session encoding failed&quot;));
+338     const size_t payload_size = 18 + static_cast&lt;size_t&gt;(encoded);
+339     std::vector&lt;uint8_t&gt; payload(payload_size);
+340     auto put32 = [&amp;payload](size_t offset, uint32_t value) {
+341       payload[offset] = static_cast&lt;uint8_t&gt;(value &gt;&gt; 24);
+342       payload[offset + 1] = static_cast&lt;uint8_t&gt;(value &gt;&gt; 16);
+343       payload[offset + 2] = static_cast&lt;uint8_t&gt;(value &gt;&gt; 8);
+344       payload[offset + 3] = static_cast&lt;uint8_t&gt;(value);
+345     };
+346     put32(0, static_cast&lt;uint32_t&gt;(sample_rate_));
+347     put32(4, 20);
+348     put32(8, 1);
+349     payload[16] = static_cast&lt;uint8_t&gt;(encoded &gt;&gt; 8);
+350     payload[17] = static_cast&lt;uint8_t&gt;(encoded);
+351     memcpy(payload.data() + 18, encoded_.data(), static_cast&lt;size_t&gt;(encoded));
+352     emscripten::val result = emscripten::val::object();
+353     result.set(&quot;samples&quot;, result_samples);
+354     result.set(&quot;payload&quot;, binding_copy_output(payload.data(), payload.size()));
+355     return result;
+356   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>audio_processor_process()</b>,
+            <b>binding_copy_output()</b>, <b>ERROR_AUDIO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_AudioSessionBinding::valid_()_const">
+            <a
+              class="permalink"
+              href="#bool_AudioSessionBinding::valid_()_const"
+            >bool AudioSessionBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>281</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>281 { return initialized_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

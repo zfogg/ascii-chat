@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>systemd(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">systemd(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">systemd(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">systemd - systemd integration</p>
+        <p class="Pp">
+          ascii-chat can run under systemd on Linux. The application sends logs
+          directly to journald and disables terminal-only startup UI and update
+          checks. The packaged units discard stdout and stderr.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          When systemd provides NOTIFY_SOCKET, the process sends READY=1 and
+          startup STATUS= notifications. Support is optional at runtime, so the
+          same binary works outside systemd. Install the packaged units with
+          scripts/install-systemd-units.sh; pass --user for user services and
+          --uninstall to remove them. System-wide changes require root.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="MCP_HTTP_server">
+          <a class="permalink" href="#MCP_HTTP_server">MCP HTTP server</a>
+        </h1>
+        <p class="Pp">
+          The ascii-chat-mcp-server.service unit runs ascii-chat mcp-server
+          --transport=http. It serves /mcp on 127.0.0.1:27228 and [::1]:27228 by
+          default.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">For a user session, install and enable the unit with:</p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+        <p class="Pp">
+          For a system-wide service, install the units and enable the MCP unit
+          with:
+        </p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+        <p class="Pp">
+          Set ASCII_CHAT_BINARY when running the installer to select an absolute
+          executable path. See <b>MCP rendering server</b> for HTTP transport
+          options.
+        </p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

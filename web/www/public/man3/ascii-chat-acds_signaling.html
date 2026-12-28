@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_signaling(3)</title>
   </head>
@@ -58,26 +30,370 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acds_signaling - ACDS Signaling</p>
-        <p class="Pp">
-          <br />
-          - &#x1F3AC; WebRTC SDP/ICE signaling relay
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">acds_signaling - Acds_signaling</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>signaling.c</b>
+            <br />
+            file <b>signaling.h</b>
+            <br />
+            &#x1F3AC; WebRTC SDP/ICE signaling relay
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>find_client_context_t</b>
+            <br />
+            Context for finding client by participant_id. struct
+            <b>broadcast_context_t</b>
+            <br />
+            Context for broadcasting to session participants.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>signaling_relay_sdp</b> (sqlite3 *db,
+            <b>network_server_t</b> *<b>network_server</b>, const
+            <b>acip_webrtc_sdp_t</b> *sdp, size_t total_packet_len)
+            <br />
+            Relay SDP offer/answer to recipient. <b>asciichat_error_t</b>
+            <b>signaling_relay_ice</b> (sqlite3 *db, <b>network_server_t</b>
+            *<b>network_server</b>, const <b>acip_webrtc_ice_t</b> *ice, size_t
+            total_packet_len)
+            <br />
+            Relay ICE candidate to recipient. <b>asciichat_error_t</b>
+            <b>signaling_broadcast</b> (sqlite3 *db, <b>network_server_t</b>
+            *<b>network_server</b>, const <b>uint8_t</b>
+            <b>session_id</b>[<b>SESSION_ID_SIZE</b>], <b>packet_type_t</b>
+            packet_type, const void *packet, size_t packet_len, const <b
+            >uint8_t</b>
+            *exclude_participant_id)
+            <br />
+            Broadcast packet to all session participants.
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F3AC; WebRTC SDP/ICE signaling relay</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> signaling_broadcast (sqlite3 * db,
+            <b>network_server_t</b> * network_server, const <b>uint8_t</b>
+            session_id[SESSION_ID_SIZE], <b>packet_type_t</b> packet_type, const
+            void * packet, size_t packet_len, const <b>uint8_t</b> *
+            exclude_participant_id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/signaling.c</b>&gt;<b>Sends
+              packet to all participants in a session (optionally excluding
+              one). Used internally by SDP/ICE relay when recipient_id is all
+              zeros.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> SQLite database handle (for session validation)
+            <br />
+            <i>server</i> Shared connection registry
+            <br />
+            <i>session_id</i> Session UUID
+            <br />
+            <i>packet_type</i> Packet type to send
+            <br />
+            <i>packet</i> Packet data to broadcast
+            <br />
+            <i>packet_len</i> Packet length
+            <br />
+            <i>exclude_participant_id</i> Participant to exclude (NULL = no
+            exclusion, typically sender)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>270</b> of file <b>signaling.c</b>.
+          </p>
+          <pre>275                                                                              {
+276   if (!db || !network_server || !session_id || !packet) {
+277     return SET_ERRNO(ERROR_INVALID_PARAM,
+278                      &quot;db, network server, session_id, or packet is NULL&quot;);
+279   }
+280
+281   log_debug(&quot;&#x2605; SIGNALING_BROADCAST_START: packet_type=%u, packet_len=%zu, &quot;
+282             &quot;session=%02x%02x...&quot;,
+283             packet_type, packet_len, session_id[0], session_id[1]);
+284   if (exclude_participant_id) {
+285     log_debug(&quot;&#x2605; SIGNALING_BROADCAST: excluding participant=%02x%02x...&quot;,
+286               exclude_participant_id[0], exclude_participant_id[1]);
+287   }
+288
+289   /* Find session by UUID using database lookup */
+290   session_entry_t *session = database_session_find_by_id(db, session_id);
+291   if (!session) {
+292     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Session not found for broadcast&quot;);
+293   }
+294   session_entry_destroy(session); // We only need to validate existence
+295
+296   // Broadcast to all participants in session (excluding sender if specified)
+297   broadcast_context_t ctx = {.target_session_id = session_id,
+298                              .exclude_participant_id = exclude_participant_id,
+299                              .packet_type = packet_type,
+300                              .packet = packet,
+301                              .packet_len = packet_len,
+302                              .sent_count = 0};
+303
+304   network_server_foreach(network_server, broadcast_callback, &amp;ctx);
+305
+306   if (ctx.sent_count == 0) {
+307     log_warn(&quot;&#x2605; SIGNALING_BROADCAST_COMPLETE: sent to 0 participants (all &quot;
+308              &quot;offline or not joined yet)&quot;);
+309   } else {
+310     log_debug(
+311         &quot;&#x2605; SIGNALING_BROADCAST_COMPLETE: successfully sent to %zu participants&quot;,
+312         ctx.sent_count);
+313   }
+314
+315   return ASCIICHAT_OK;
+316 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>database_session_find_by_id()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>log_debug</b>, <b>log_warn</b>,
+            <b>network_server_foreach()</b>, <b
+            >broadcast_context_t::sent_count</b>,
+            <b>session_entry_destroy()</b>, <b>session_id</b>, <b
+            >SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>signaling_relay_ice()</b>, and
+            <b>signaling_relay_sdp()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> signaling_relay_ice (sqlite3 * db,
+            <b>network_server_t</b> * network_server, const <b
+            >acip_webrtc_ice_t</b> * ice, size_t total_packet_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/signaling.c</b>&gt;<b>Relays
+              ICE packet to specific participant or broadcasts to all
+              participants in the session if recipient_id is all zeros.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> SQLite database handle (for session validation)
+            <br />
+            <i>server</i> Shared connection registry
+            <br />
+            <i>ice</i> ICE packet to relay (with variable-length candidate data
+            following struct)
+            <br />
+            <i>total_packet_len</i> Total packet length including variable data
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>220</b> of file <b>signaling.c</b>.
+          </p>
+          <pre>223                                                                {
+224   if (!db || !network_server || !ice) {
+225     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db, network server, or ice is NULL&quot;);
+226   }
+227
+228   /* Find session by UUID using database lookup */
+229   session_entry_t *session = database_session_find_by_id(db, ice-&gt;session_id);
+230   if (!session) {
+231     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Session not found for ICE relay&quot;);
+232   }
+233   session_entry_destroy(session); // We only need to validate existence
+234
+235   // Check if broadcast (recipient_id all zeros) or unicast
+236   if (is_broadcast_uuid(ice-&gt;recipient_id)) {
+237     // Broadcast to all participants in session (except sender)
+238     log_debug(&quot;Broadcasting ICE candidate to all participants in session &quot;
+239               &quot;(excluding sender)&quot;);
+240     return signaling_broadcast(db, network_server, ice-&gt;session_id,
+241                                PACKET_TYPE_ACIP_WEBRTC_ICE, ice,
+242                                total_packet_len, ice-&gt;sender_id);
+243   } else {
+244     // Unicast to specific recipient
+245     find_client_context_t ctx = {.target_participant_id = ice-&gt;recipient_id,
+246                                  .found = false,
+247                                  .type = PACKET_TYPE_ACIP_WEBRTC_ICE,
+248                                  .packet = ice,
+249                                  .length = total_packet_len};
+250
+251     network_server_foreach(network_server, find_participant_callback, &amp;ctx);
+252
+253     if (!ctx.found) {
+254       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+255                        &quot;Recipient participant not found (may be offline)&quot;);
+256     }
+257
+258     // Send ICE packet to recipient
+259     asciichat_error_t result = ctx.result;
+260     if (result != ASCIICHAT_OK) {
+261       return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send ICE packet to recipient&quot;);
+262     }
+263
+264     log_debug(&quot;Relayed ICE candidate to participant&quot;);
+265   }
+266
+267   return ASCIICHAT_OK;
+268 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>database_session_find_by_id()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>find_client_context_t::found</b>, <b>log_debug</b>,
+            <b>network_server_foreach()</b>, <b>PACKET_TYPE_ACIP_WEBRTC_ICE</b>,
+            <b>acip_webrtc_ice_t::recipient_id</b>,
+            <b>find_client_context_t::result</b>, <b
+            >acip_webrtc_ice_t::sender_id</b>,
+            <b>session_entry_destroy()</b>, <b
+            >acip_webrtc_ice_t::session_id</b>,
+            <b>SET_ERRNO</b>, and <b>signaling_broadcast()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> signaling_relay_sdp (sqlite3 * db,
+            <b>network_server_t</b> * network_server, const <b
+            >acip_webrtc_sdp_t</b> * sdp, size_t total_packet_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/signaling.c</b>&gt;<b>Relays
+              SDP packet to specific participant or broadcasts to all
+              participants in the session if recipient_id is all zeros.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> SQLite database handle (for session validation)
+            <br />
+            <i>server</i> Shared connection registry
+            <br />
+            <i>sdp</i> SDP packet to relay (with variable-length SDP data
+            following struct)
+            <br />
+            <i>total_packet_len</i> Total packet length including variable data
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>161</b> of file <b>signaling.c</b>.
+          </p>
+          <pre>164                                                                {
+165   if (!db || !network_server || !sdp) {
+166     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db, network server, or sdp is NULL&quot;);
+167   }
+168
+169   /* Find session by UUID using database lookup */
+170   log_debug(&quot;SDP relay: Looking up &quot;
+171             &quot;session_id=%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%&quot;
+172             &quot;02x%02x%02x&quot;,
+173             sdp-&gt;session_id[0], sdp-&gt;session_id[1], sdp-&gt;session_id[2],
+174             sdp-&gt;session_id[3], sdp-&gt;session_id[4], sdp-&gt;session_id[5],
+175             sdp-&gt;session_id[6], sdp-&gt;session_id[7], sdp-&gt;session_id[8],
+176             sdp-&gt;session_id[9], sdp-&gt;session_id[10], sdp-&gt;session_id[11],
+177             sdp-&gt;session_id[12], sdp-&gt;session_id[13], sdp-&gt;session_id[14],
+178             sdp-&gt;session_id[15]);
+179   session_entry_t *session = database_session_find_by_id(db, sdp-&gt;session_id);
+180   if (!session) {
+181     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Session not found for SDP relay&quot;);
+182   }
+183   session_entry_destroy(session); // We only need to validate existence
+184
+185   // Check if broadcast (recipient_id all zeros) or unicast
+186   if (is_broadcast_uuid(sdp-&gt;recipient_id)) {
+187     // Broadcast to all participants in session (except sender)
+188     log_debug(
+189         &quot;Broadcasting SDP to all participants in session (excluding sender)&quot;);
+190     return signaling_broadcast(db, network_server, sdp-&gt;session_id,
+191                                PACKET_TYPE_ACIP_WEBRTC_SDP, sdp,
+192                                total_packet_len, sdp-&gt;sender_id);
+193   } else {
+194     // Unicast to specific recipient
+195     find_client_context_t ctx = {.target_participant_id = sdp-&gt;recipient_id,
+196                                  .found = false,
+197                                  .type = PACKET_TYPE_ACIP_WEBRTC_SDP,
+198                                  .packet = sdp,
+199                                  .length = total_packet_len};
+200
+201     network_server_foreach(network_server, find_participant_callback, &amp;ctx);
+202
+203     if (!ctx.found) {
+204       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+205                        &quot;Recipient participant not found (may be offline)&quot;);
+206     }
+207
+208     // Send SDP packet to recipient
+209     asciichat_error_t result = ctx.result;
+210     if (result != ASCIICHAT_OK) {
+211       return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send SDP packet to recipient&quot;);
+212     }
+213
+214     log_debug(&quot;Relayed SDP to participant&quot;);
+215   }
+216
+217   return ASCIICHAT_OK;
+218 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>database_session_find_by_id()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>find_client_context_t::found</b>, <b>log_debug</b>,
+            <b>network_server_foreach()</b>, <b>PACKET_TYPE_ACIP_WEBRTC_SDP</b>,
+            <b>acip_webrtc_sdp_t::recipient_id</b>,
+            <b>find_client_context_t::result</b>, <b
+            >acip_webrtc_sdp_t::sender_id</b>,
+            <b>session_entry_destroy()</b>, <b
+            >acip_webrtc_sdp_t::session_id</b>,
+            <b>SET_ERRNO</b>, and <b>signaling_broadcast()</b>.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -88,7 +404,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

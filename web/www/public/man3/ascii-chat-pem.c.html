@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>pem.c(3)</title>
   </head>
@@ -78,7 +50,7 @@
             <br />
             Dynamic byte vector for PEM decoding. struct <b>pem_object_t</b>
             <br />
-            Parsed PEM object with name and data.
+            One decoded PEM (Privacy-Enhanced Mail) block.
             <br />
           </p>
         </section>
@@ -113,8 +85,14 @@
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
-          <br />
           <p class="Pp">
+            <b>Trust Anchor Management</b>
+            <br />
+            Vector type for trust anchors
+          </p>
+          <p class="Pp">
+            <br />
+            <br />
             void <b>free_ta_contents</b> (br_x509_trust_anchor *ta)
             <br />
             Free the contents of a trust anchor. size_t
@@ -122,6 +100,7 @@
             const unsigned char *pem_data, size_t pem_len)
             <br />
             Read trust anchors from PEM-encoded data in memory.
+            <br />
             <br />
           </p>
         </section>
@@ -131,10 +110,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F4C4; PEM format encoding/decoding utilities for certificates and
-          keys (adapted from BearSSL)
-        </p>
         <p class="Pp">
           Copyright (c) 2016 Thomas Pornin pornin@bolet.org Adapted for
           ascii-chat by Zachary Fogg me@zfo.gg
@@ -167,164 +142,6 @@
         <p class="Pp">Definition in file <b>pem.c</b>.</p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_ADD(_vec,__x)">
-            <a class="permalink" href="#_define_VEC_ADD(_vec,__x)"
-            >#define VEC_ADD( vec, x)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>do {                                                                                                                 \
-<br/>
-  (vec).buf = vector_expand((vec).buf, sizeof *((vec).buf), &amp;(vec).ptr, &amp;(vec).len, 1);                              \
-<br/>
-  (vec).buf[(vec).ptr++] = (x);                                                                                      \
-} while (0)</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>68</b> of file <b>pem.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>read_trust_anchors_from_memory()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_ADDMANY(_vec,__xp,__num)">
-            <a class="permalink" href="#_define_VEC_ADDMANY(_vec,__xp,__num)"
-            >#define VEC_ADDMANY( vec, xp, num)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>do {                                                                                                                 \
-<br/>
-  size_t vec_num = (num);                                                                                            \
-<br/>
-  (vec).buf = vector_expand((vec).buf, sizeof *((vec).buf), &amp;(vec).ptr, &amp;(vec).len, vec_num);                        \
-<br/>
-  memcpy((vec).buf + (vec).ptr, (xp), vec_num * sizeof *((vec).buf));                                                \
-<br/>
-  (vec).ptr += vec_num;                                                                                              \
-} while (0)</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>74</b> of file <b>pem.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>read_trust_anchors_from_memory()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_CLEAR(_vec)">
-            <a class="permalink" href="#_define_VEC_CLEAR(_vec)"
-            >#define VEC_CLEAR( vec)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>do {                                                                                                                 \
-<br/>
-  SAFE_FREE((vec).buf);                                                                                              \
-<br/>
-  (vec).buf = NULL;                                                                                                  \
-<br/>
-  (vec).ptr = 0;                                                                                                     \
-<br/>
-  (vec).len = 0;                                                                                                     \
-} while (0)</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>51</b> of file <b>pem.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>read_trust_anchors_from_memory()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_CLEAREXT(_vec,__fun)">
-            <a class="permalink" href="#_define_VEC_CLEAREXT(_vec,__fun)"
-            >#define VEC_CLEAREXT( vec, fun)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>do {                                                                                                                 \
-<br/>
-  size_t vec_tmp;                                                                                                    \
-<br/>
-  for (vec_tmp = 0; vec_tmp &lt; (vec).ptr; vec_tmp++) {                                                                \
-<br/>
-    (fun)(&amp;(vec).buf[vec_tmp]);                                                                                      \
-<br/>
-  }                                                                                                                  \
-<br/>
-  VEC_CLEAR(vec);                                                                                                    \
-} while (0)</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>59</b> of file <b>pem.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>read_trust_anchors_from_memory()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_ELT(_vec,__idx)">
-            <a class="permalink" href="#_define_VEC_ELT(_vec,__idx)"
-            >#define VEC_ELT( vec, idx)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>((vec).buf[idx])</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>82</b> of file <b>pem.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>read_trust_anchors_from_memory()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_INIT____0,_0,_0_">
-            <a class="permalink" href="#_define_VEC_INIT____0,_0,_0_"
-            >#define VEC_INIT {0, 0, 0}</a>
-          </h2>
-          <p class="Pp">Definition at line <b>48</b> of file <b>pem.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>read_trust_anchors_from_memory()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_LEN(_vec)">
-            <a class="permalink" href="#_define_VEC_LEN(_vec)"
-            >#define VEC_LEN( vec)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>((vec).ptr)</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>83</b> of file <b>pem.c</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VEC_TOARRAY(_vec)">
-            <a class="permalink" href="#_define_VEC_TOARRAY(_vec)"
-            >#define VEC_TOARRAY( vec)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>xblobdup((vec).buf, sizeof *((vec).buf) * (vec).ptr)</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>84</b> of file <b>pem.c</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_VECTOR(_type)">
-            <a class="permalink" href="#_define_VECTOR(_type)"
-            >#define VECTOR( type)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>struct {                                                                                                             \
-<br/>
-  type *buf;                                                                                                         \
-<br/>
-  size_t ptr, len;                                                                                                   \
-}</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>41</b> of file <b>pem.c</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -333,7 +150,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

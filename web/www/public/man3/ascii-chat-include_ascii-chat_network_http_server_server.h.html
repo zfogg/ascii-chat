@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>server.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">server.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">server.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          server.h - Backend-neutral HTTP request/response contract.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>http_header_t</b>
+            <br />
+            struct <b>http_request_info</b>
+            <br />
+            struct <b>http_server_config_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>http_server</b> <b>http_server_t</b>
+            <br />
+            typedef struct <b>http_request</b> <b>http_request_t</b>
+            <br />
+            typedef struct <b>http_response</b> <b>http_response_t</b>
+            <br />
+            typedef struct <b>http_request_info</b> <b>http_request_info_t</b>
+            <br />
+            typedef void(* <b>http_request_fn</b>) (<b>http_request_t</b>
+            *request,
+            <b>http_response_t</b> *response, void *user_data)
+            <br />
+            typedef void(* <b>http_connection_fn</b>) (const char *peer_address,
+            bool connected, void *user_data)
+            <br />
+            typedef void(* <b>http_error_fn</b>) (<b>asciichat_error_t</b>
+            error, const char *message, void *user_data)
+            <br />
+            typedef void(* <b>http_wakeup_fn</b>) (void *user_data)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>http_protocol_t</b> { <b>HTTP_PROTOCOL_10</b> = 0,
+            <b>HTTP_PROTOCOL_11</b>, <b>HTTP_PROTOCOL_2</b>, <b
+            >HTTP_PROTOCOL_3</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>http_server_init</b>
+            (<b>http_server_t</b> **out, const <b>http_server_config_t</b> *cfg)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_start</b> (<b
+            >http_server_t</b> *s)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_adopt_socket</b> (<b
+            >http_server_t</b>
+            *s, intptr_t socket_handle)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_wakeup</b> (<b
+            >http_server_t</b> *s)
+            <br />
+            void <b>http_server_stop</b> (<b>http_server_t</b> *s)
+            <br />
+            void <b>http_server_destroy</b> (<b>http_server_t</b> **p)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_run</b> (<b
+            >http_server_t</b> *s)
+            <br />
+            const <b>http_request_info_t</b> * <b>http_request_info</b> (const
+            <b>http_request_t</b> *r)
+            <br />
+            const void * <b>http_request_body</b> (const <b>http_request_t</b>
+            *r, size_t *n)
+            <br />
+            bool <b>http_request_is_cancelled</b> (const <b>http_request_t</b>
+            *r)
+            <br />
+            <b>asciichat_error_t</b> <b>http_request_cancel</b> (<b
+            >http_request_t</b> *r)
+            <br />
+            bool <b>http_response_is_cancelled</b> (const <b>http_response_t</b>
+            *r)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_set_status</b>
+            (<b>http_response_t</b> *r, unsigned s)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_retain</b> (<b
+            >http_response_t</b>
+            *r, <b>http_response_t</b> **retained)
+            <br />
+            void <b>http_response_release</b> (<b>http_response_t</b>
+            **response)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_set_header</b>
+            (<b>http_response_t</b> *r, const char *n, const char *v)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_write</b> (<b
+            >http_response_t</b>
+            *r, const void *d, size_t n)
+            <br />
+            size_t <b>http_response_body_length</b> (const <b
+            >http_response_t</b> *r)
+            <br />
+            void <b>http_response_clear_body</b> (<b>http_response_t</b> *r)
+            <br />
+            <b>asciichat_error_t</b> <b>http_response_finish</b> (<b
+            >http_response_t</b>
+            *r)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          The public API deliberately contains no libuv, TLS, HTTP/2, HTTP/3, or
+          libwebsockets types. Backends translate their protocol into this
+          contract; handlers can therefore be shared by MCP, API, discovery, and
+          WebTransport.
+        </p>
+        <p class="Pp">
+          Definition in file
+          <b>include/ascii-chat/network/http/server/server.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

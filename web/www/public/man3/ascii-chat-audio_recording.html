@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio_recording(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">audio_recording</p>
+        <p class="Pp">
+          audio_recording - The useful part of audio recording is in
+          <b>mix</b><b>, </b><b>channels</b><b>, </b><b>epoch_ns</b><b>,
+          </b><b>read_position</b><b>: together they describe what is pending,
+            who owns it, and how much data is valid. Keep the object with its
+            parent operation and use the parent cleanup path.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -78,13 +57,12 @@
             <br />
             <b>uint64_t</b> <b>read_position</b>
             <br />
-            <b>uint64_t</b>
-            <b>source_position</b> [<b>AUDIO_RECORDING_SOURCE_COUNT</b>]
+            <b>uint64_t</b> <b>source_position</b> [<b
+            >AUDIO_RECORDING_SOURCE_COUNT</b>]
             <br />
-            <b>bool</b> <b>started</b>
+            bool <b>started</b>
             <br />
-            <b>bool</b>
-            <b>source_started</b> [<b>AUDIO_RECORDING_SOURCE_COUNT</b>]
+            bool <b>source_started</b> [<b>AUDIO_RECORDING_SOURCE_COUNT</b>]
             <br />
             <br />
           </p>
@@ -96,7 +74,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>11</b> of file <b>recording.c</b>.
+          Definition at line <b>28</b> of file <b>recording.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -110,21 +88,13 @@
             >unsigned audio_recording::channels</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>13</b> of file <b>recording.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>audio_recording_create_channels()</b>,
-            <b>audio_recording_read()</b>, and <b>audio_recording_submit()</b>.
+            Definition at line <b>30</b> of file <b>recording.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> audio_recording::epoch_ns</h2>
           <p class="Pp">
-            Definition at line <b>14</b> of file <b>recording.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>audio_recording_start()</b>, and
-            <b>audio_recording_submit()</b>.
+            Definition at line <b>31</b> of file <b>recording.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -133,22 +103,13 @@
             >float* audio_recording::mix</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file <b>recording.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>audio_recording_create_channels()</b>,
-            <b>audio_recording_destroy()</b>, <b>audio_recording_read()</b>, and
-            <b>audio_recording_submit()</b>.
+            Definition at line <b>29</b> of file <b>recording.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> audio_recording::read_position</h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>recording.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>audio_recording_read()</b>, and
-            <b>audio_recording_submit()</b>.
+            Definition at line <b>32</b> of file <b>recording.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -158,28 +119,26 @@
             >AUDIO_RECORDING_SOURCE_COUNT</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file <b>recording.c</b>.
+            Definition at line <b>33</b> of file <b>recording.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>audio_recording_submit()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>
-            audio_recording::source_started[<b>AUDIO_RECORDING_SOURCE_COUNT</b>]
+          <h2 class="Ss" id="bool_audio_recording::source_started_">
+            <a class="permalink" href="#bool_audio_recording::source_started_"
+            >bool audio_recording::source_started[<b
+              >AUDIO_RECORDING_SOURCE_COUNT</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>recording.c</b>.
+            Definition at line <b>35</b> of file <b>recording.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>audio_recording_submit()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_recording::started</h2>
+          <h2 class="Ss" id="bool_audio_recording::started">
+            <a class="permalink" href="#bool_audio_recording::started"
+            >bool audio_recording::started</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file <b>recording.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>audio_recording_start()</b>, and
-            <b>audio_recording_submit()</b>.
+            Definition at line <b>34</b> of file <b>recording.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -193,7 +152,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

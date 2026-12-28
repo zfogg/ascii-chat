@@ -81,36 +81,12 @@
           <p class="Pp">
             Definition at line <b>29</b> of file <b>verification.c</b>.
           </p>
-          <pre>32                                                                         {
-33   if (!key_id || !*key_id || !message || !message_len || !signature)
-34     return SET_ERRNO(ERROR_INVALID_PARAM,
-35                      &quot;Missing OpenPGP key ID, message, or raw signature&quot;);
-36
-37   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
-38   asciichat_error_t result = gpg_get_public_key(key_id, public_key, NULL);
-39   if (result != ASCIICHAT_OK)
-40     return result;
-41
-42   uint8_t digest[crypto_hash_sha512_BYTES];
-43   crypto_hash_sha512(digest, message, message_len);
-44   if (crypto_sign_verify_detached(signature, digest, sizeof(digest),
-45                                   public_key))
-46     return SET_ERRNO(ERROR_INVALID_SIGNATURE,
-47                      &quot;Invalid GnuPG agent Ed25519 signature&quot;);
-48   return ASCIICHAT_OK;
-49 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
             <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_SIGNATURE</b>,
-            <b>gpg_get_public_key()</b>, <b>gpg_verify_detached_ed25519()</b>,
-            and
-            <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>gpg_verify_detached_ed25519()</b>, and
-            <b>gpg_verify_detached_ed25519()</b>.
+            <b>gpg_get_public_key()</b>, and <b>SET_ERRNO</b>.
           </p>
         </section>
       </section>
@@ -123,7 +99,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

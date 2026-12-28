@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>PeerCryptoBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">PeerCryptoBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">PeerCryptoBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">PeerCryptoBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>PeerCryptoBinding</b> (bool server, int encryption, PeerBytes
+            password, PeerBytes identity, PeerBytes expected)
+            <br />
+            <b>PeerCryptoBinding</b> (const <b>PeerCryptoBinding</b>
+            &amp;)=delete
+            <br />
+            <b>PeerCryptoBinding</b> &amp; <b>operator=</b> (const
+            <b>PeerCryptoBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            bool <b>ready</b> () const
+            <br />
+            std::string <b>error</b> () const
+            <br />
+            int <b>send</b> (PeerBytes packet)
+            <br />
+            int <b>receive</b> (PeerBytes packet)
+            <br />
+            int <b>tick</b> ()
+            <br />
+            int <b>beginQuic</b> ()
+            <br />
+            int <b>initQuic</b> ()
+            <br />
+            int <b>tickQuic</b> ()
+            <br />
+            double <b>quicEpoch</b> ()
+            <br />
+            NullablePeerBytes <b>takeOutput</b> ()
+            <br />
+            NullablePeerBytes <b>received</b> ()
+            <br />
+            QuicControlResult <b>takeQuicOutput</b> ()
+            <br />
+            QuicPacketResult <b>quicPacket</b> (bool seal, unsigned flow,
+            unsigned delivery, PeerBytes packet)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>55</b> of file <b>peer_crypto.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="PeerCryptoBinding::PeerCryptoBinding_(bool_server,_int_encryption,_PeerBytes_password,_PeerBytes_identity,_PeerBytes_expected)"
+          >
+            <a
+              class="permalink"
+              href="#PeerCryptoBinding::PeerCryptoBinding_(bool_server,_int_encryption,_PeerBytes_password,_PeerBytes_identity,_PeerBytes_expected)"
+            >PeerCryptoBinding::PeerCryptoBinding (bool server, int encryption,
+              PeerBytes password, PeerBytes identity, PeerBytes expected)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>57</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>58                                                             {
+59     auto pass = binding_copy_input(password);
+60     auto secret = binding_copy_input(identity);
+61     auto key = binding_copy_input(expected);
+62     if ((!secret.empty() &amp;&amp; secret.size() != 64) ||
+63         (!key.empty() &amp;&amp; key.size() != 32)) {
+64       SET_ERRNO(ERROR_INVALID_PARAM,
+65                 &quot;Invalid peer identity or verification key length&quot;);
+66     } else {
+67       pass.push_back(0);
+68       peer_.reset(peer_crypto_create(
+69           server, encryption,
+70           pass.size() &gt; 1 ? reinterpret_cast&lt;char *&gt;(pass.data()) : nullptr,
+71           secret.empty() ? nullptr : secret.data(),
+72           key.empty() ? nullptr : key.data()));
+73     }
+74     if (!pass.empty())
+75       sodium_memzero(pass.data(), pass.size());
+76     if (!secret.empty())
+77       sodium_memzero(secret.data(), secret.size());
+78     if (!key.empty())
+79       sodium_memzero(key.data(), key.size());
+80   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>binding_copy_input()</b>,
+            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>operator=()</b>, and
+            <b>PeerCryptoBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="PeerCryptoBinding::PeerCryptoBinding_(const_">
+            <a
+              class="permalink"
+              href="#PeerCryptoBinding::PeerCryptoBinding_(const_"
+            >PeerCryptoBinding::PeerCryptoBinding (const <b
+              >PeerCryptoBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>PeerCryptoBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_PeerCryptoBinding::beginQuic_()">
+            <a class="permalink" href="#int_PeerCryptoBinding::beginQuic_()"
+            >int PeerCryptoBinding::beginQuic () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>90</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>90 { return peer_crypto_quic_begin(peer_.get()); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="std::string_PeerCryptoBinding::error_()_const">
+            <a
+              class="permalink"
+              href="#std::string_PeerCryptoBinding::error_()_const"
+            >std::string PeerCryptoBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>86</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>86 { return peer_crypto_error(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_PeerCryptoBinding::initQuic_()">
+            <a class="permalink" href="#int_PeerCryptoBinding::initQuic_()"
+            >int PeerCryptoBinding::initQuic () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>91</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>91                  {
+92     return browser_security_init(peer_security_context(peer_.get()));
+93   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>PeerCryptoBinding</b> &amp; PeerCryptoBinding::operator= (const
+            <b>PeerCryptoBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>PeerCryptoBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_PeerCryptoBinding::quicEpoch_()">
+            <a class="permalink" href="#double_PeerCryptoBinding::quicEpoch_()"
+            >double PeerCryptoBinding::quicEpoch () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>97</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>97                      {
+98     return browser_security_epoch(peer_security_context(peer_.get()));
+99   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="QuicPacketResult_PeerCryptoBinding::quicPacket_(bool_seal,_unsigned_flow,_unsigned_delivery,_PeerBytes_packet)"
+          >
+            <a
+              class="permalink"
+              href="#QuicPacketResult_PeerCryptoBinding::quicPacket_(bool_seal,_unsigned_flow,_unsigned_delivery,_PeerBytes_packet)"
+            >QuicPacketResult PeerCryptoBinding::quicPacket (bool seal, unsigned
+              flow, unsigned delivery, PeerBytes packet) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>119</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>120                                                 {
+121     return network_quic_packet(peer_security_context(peer_.get()), seal, flow,
+122                                delivery, packet);
+123   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_PeerCryptoBinding::ready_()_const">
+            <a class="permalink" href="#bool_PeerCryptoBinding::ready_()_const"
+            >bool PeerCryptoBinding::ready () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>85</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>85 { return peer_ &amp;&amp; peer_crypto_ready(peer_.get()); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_PeerCryptoBinding::receive_(PeerBytes_packet)">
+            <a
+              class="permalink"
+              href="#int_PeerCryptoBinding::receive_(PeerBytes_packet)"
+            >int PeerCryptoBinding::receive (PeerBytes packet) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>88</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>88 { return input(packet, true); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="NullablePeerBytes_PeerCryptoBinding::received_()">
+            <a
+              class="permalink"
+              href="#NullablePeerBytes_PeerCryptoBinding::received_()"
+            >NullablePeerBytes PeerCryptoBinding::received () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>110</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>110                                {
+111     const void *data = peer_crypto_received_data(peer_.get());
+112     const size_t length = peer_crypto_received_size(peer_.get());
+113     return NullablePeerBytes(data &amp;&amp; length ? binding_copy_output(data, length)
+114                                             : emscripten::val::null());
+115   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>binding_copy_output()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_PeerCryptoBinding::send_(PeerBytes_packet)">
+            <a
+              class="permalink"
+              href="#int_PeerCryptoBinding::send_(PeerBytes_packet)"
+            >int PeerCryptoBinding::send (PeerBytes packet) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>87</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>87 { return input(packet, false); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="NullablePeerBytes_PeerCryptoBinding::takeOutput_()"
+          >
+            <a
+              class="permalink"
+              href="#NullablePeerBytes_PeerCryptoBinding::takeOutput_()"
+            >NullablePeerBytes PeerCryptoBinding::takeOutput () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>101</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>101                                  {
+102     const void *data = peer_crypto_output_data(peer_.get());
+103     if (!data)
+104       return NullablePeerBytes(emscripten::val::null());
+105     emscripten::val output =
+106         binding_copy_output(data, peer_crypto_output_size(peer_.get()));
+107     peer_crypto_output_pop(peer_.get());
+108     return NullablePeerBytes(output);
+109   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>binding_copy_output()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="QuicControlResult_PeerCryptoBinding::takeQuicOutput_()"
+          >
+            <a
+              class="permalink"
+              href="#QuicControlResult_PeerCryptoBinding::takeQuicOutput_()"
+            >QuicControlResult PeerCryptoBinding::takeQuicOutput () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>116</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>116                                      {
+117     return network_quic_output(peer_security_context(peer_.get()));
+118   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_PeerCryptoBinding::tick_()">
+            <a class="permalink" href="#int_PeerCryptoBinding::tick_()"
+            >int PeerCryptoBinding::tick () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>89</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>89 { return peer_crypto_tick(peer_.get()); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_PeerCryptoBinding::tickQuic_()">
+            <a class="permalink" href="#int_PeerCryptoBinding::tickQuic_()"
+            >int PeerCryptoBinding::tickQuic () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>94</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>94                  {
+95     return browser_security_tick(peer_security_context(peer_.get()));
+96   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_PeerCryptoBinding::valid_()_const">
+            <a class="permalink" href="#bool_PeerCryptoBinding::valid_()_const"
+            >bool PeerCryptoBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>84</b> of file <b>peer_crypto.cpp</b>.
+          </p>
+          <pre>84 { return static_cast&lt;bool&gt;(peer_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

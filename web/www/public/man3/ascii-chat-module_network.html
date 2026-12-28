@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>module_network(3)</title>
   </head>
@@ -75,19 +47,32 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>Network Module</b>
+            Network Module
             <br />
-            &#x1F310; Core network I/O operations with timeout support
-            <b>Shared Packet Parsing Utilities</b>
+            &#x1F310; Core network I/O operations with timeout support WebRTC
+            P2P Connections
             <br />
-            &#x1F4E1; Shared protocol parsing utilities for server and client
-            packet handlers
-            <b>Compression Module</b>
+            Event hooks and caller context for one WebRTC DataChannel.
+            Compression Module
             <br />
-            &#x1F4E6; Network compression utilities for ascii-chat
-            <b>Packet Types</b>
+            &#x1F4E6; Network compression utilities for ascii-chat HTTP API
+            Server
             <br />
-            &#x1F4E8; Network protocol packet type definitions and structures
+            HTTP image conversion routes, request handling, and render job
+            lifecycle. ACIP
+            <br />
+            ascii-chat's binary packet protocol and transport-facing message
+            layer. Session Consensus
+            <br />
+            Peer state, host selection, election, and handoff. HTTP Transport
+            <br />
+            HTTP request, response, client, and server interfaces. NAT Traversal
+            <br />
+            Port mapping and network traversal helpers. Service Discovery
+            <br />
+            LAN service announcement and lookup. QUIC and WebTransport
+            <br />
+            QUIC streams, datagrams, HTTP/3, and WebTransport sessions.
             <br />
           </p>
         </section>
@@ -98,1029 +83,2188 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          &#x1F310; Network I/O, packet protocol, and audio/video streaming
+          Network operations, packet types, and audio/video networking. ACIP
+          packet preparation
         </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="ACIP_packet_preparation">
+          <a class="permalink" href="#ACIP_packet_preparation"
+          >ACIP packet preparation</a>
+        </h1>
         <p class="Pp">
-          Network operations, packet types, and audio/video networking.
-          Audio/Video Networking
+          Sending a packet sounds simple until the same payload has to work over
+          a synchronous socket, an asynchronous queue, WebSockets, and WebRTC.
+          The preparation layer is the small piece that makes those paths agree
+          on what is being sent. It inspects the ACIP header, applies the
+          negotiated security policy, and hands the transport the buffers it
+          should actually transmit.
         </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The important rule is ownership. A plaintext packet can keep borrowing
+          the caller's iovec storage. An encrypted packet cannot: its ciphertext
+          belongs to the transport's queued send operation and must stay alive
+          until that operation releases it. WebRTC uses the same encrypted ACIP
+          envelope after peer negotiation; DTLS remains transport security, not
+          a replacement for the ACIP policy.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="What_preparation_does">
+            <a class="permalink" href="#What_preparation_does"
+            >What preparation does</a>
+          </h2>
+          <p class="Pp">
+            Preparation reads enough of the header to decide whether the packet
+            is eligible for the current connection. It then chooses one of three
+            outcomes:
+          </p>
+          <p class="Pp"></p>
+          <dl class="Bl-tag">
+            <dt>1.</dt>
+            <dd>borrow plaintext vectors without copying their payload;</dd>
+            <dt>2.</dt>
+            <dd>seal an encrypted packet into transport-owned storage; or</dd>
+            <dt>3.</dt>
+            <dd>reject the packet before it reaches a queue or socket.</dd>
+          </dl>
+          <p class="Pp">
+            The caller does not need to know whether the transport is TCP,
+            WebSocket, or WebRTC. The caller supplies packet fragments and the
+            negotiated policy; the prepared result carries the lifetime and
+            output contract.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>acip_packet_plan_t plan = {0};
+asciichat_error_t err = acip_packet_plan(crypto, buffers, buffer_count, &amp;plan);
+if (err != ASCIICHAT_OK) {
+<br/>
+  // Nothing was encrypted or queued.
+<br/>
+  return err;
+}
+if (plan.encrypt) {
+<br/>
+  size_t wire_length = 0;
+<br/>
+  err = acip_packet_encrypt(crypto, &amp;plan, control_domain,
+<br/>
+                            ciphertext, ciphertext_capacity,
+<br/>
+                            &amp;wire_header, &amp;wire_length);
+<br/>
+  if (err != ASCIICHAT_OK) {
+<br/>
+    return err;
+<br/>
+  }
+<br/>
+  // Submit ciphertext and keep it alive until the async send consumes it.
+} else {
+<br/>
+  // Submit the borrowed buffers while they remain immutable and alive.
+}</pre>
+          <p class="Pp">
+            The plan is intentionally a borrowing description, not an owning
+            packet. Synchronous callers may use the original buffers directly.
+            Asynchronous callers must arrange for the queue to retain or copy
+            them before returning; encrypted callers must also keep their
+            ciphertext storage alive until the transport has consumed it.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Why_the_header_is_inspected_first">
+            <a class="permalink" href="#Why_the_header_is_inspected_first"
+            >Why the header is inspected first</a>
+          </h2>
+          <p class="Pp">
+            The preparation path must not encrypt or allocate blindly. Header
+            validation catches impossible lengths, unsupported packet families,
+            and packets that violate the connection's state before expensive
+            work begins. That is also why a plaintext path still reads the
+            header: policy and bounds are shared by every transport.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The encrypted path prepares one ACR3 envelope. The outer ACIP header
+            and clear ACR3 record header are XChaCha20-Poly1305 associated data.
+            The record carries a nonce, the encrypted inner ACIP packet, and a
+            tag. See
+            <b>Records and replay</b> for the byte layout.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Testing_the_contract">
+            <a class="permalink" href="#Testing_the_contract"
+            >Testing the contract</a>
+          </h2>
+          <p class="Pp">
+            The focused unit test covers borrowed vectors, handshake exceptions,
+            contiguous and fragmented ciphertext, decryption, bounds, allocation
+            and crypto failures, synchronous and asynchronous TCP, and queue
+            rejection. Run it from the build directory:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake --build build --target test-acip-prepare
+ctest --test-dir build -R test-acip-prepare --output-on-failure</pre>
+          <p class="Pp">
+            The integration tests then exercise the same contract through real
+            binary WebSocket frames, WebRTC peers, TCP/WS/WSS policy
+            combinations, and browser DataChannels. A successful test means more
+            than &#x201C;the bytes arrived&#x201D;: it means the packet was
+            admitted under the same security and ownership rules on both sides.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen \
+<br/>
+  python -m pytest tests/python/tests/integration/acip \
+<br/>
+  --acip-websocket-probe build/bin/test-acip-prepare
+uv run --frozen \
+<br/>
+  python tests/integration/crypto_policy.py build/bin/ascii-chat</pre>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Reading_the_benchmark_numbers">
+            <a class="permalink" href="#Reading_the_benchmark_numbers"
+            >Reading the benchmark numbers</a>
+          </h2>
+          <p class="Pp">
+            The benchmark measures preparation, not network throughput. It
+            counts allocations and explicit payload copies around 64 KiB
+            packets, using real encryption where the path requires it. A lower
+            copy count is useful, but it is not permission to trade away
+            ownership correctness or validation.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The most meaningful result from the October 2026 Windows/Clang run
+            was that contiguous encrypted asynchronous TCP and WebSocket
+            preparation avoided the old full-payload copy while plaintext
+            vectors stayed borrowed. Results vary by compiler, CPU, queue
+            pressure, and packet shape, so rerun the benchmark when changing the
+            preparation contract.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>ACIP</b>
+            <p class="Pp"></p>
+            <p class="Pp"><b>Network I/O</b></p>
+          </div>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Audio/Video_Networking">
+            <a class="permalink" href="#Audio/Video_Networking"
+            >Audio/Video Networking</a>
+          </h2>
+          <p class="Pp">
+            Video and audio share the ACIP transport but use different admission
+            and processing paths. Control packets are reliable and ordered;
+            disposable media is bounded and may be dropped under pressure.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Video">
+          <a class="permalink" href="#Video">Video</a>
+        </h1>
+        <p class="Pp">
+          Clients capture or decode frames, encode when the selected format
+          requires it, and send image or encoded-frame messages through the
+          client ACIP API. Servers collect participant frames, create per-client
+          layouts, render to terminal capabilities, and send ASCII or encoded
+          output. The renderer consumes decoded frame buffers; it does not know
+          about sockets.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Audio">
+          <a class="permalink" href="#Audio">Audio</a>
+        </h1>
+        <p class="Pp">
+          Audio capture produces PCM or Opus batches. The server keeps
+          per-client input buffers, mixes other participants, and sends PCM/Opus
+          batches to each peer. The client playback callback reads a bounded
+          jitter buffer and outputs silence on underrun. The old single-sample
+          packet remains only for compatibility.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Admission">
+          <a class="permalink" href="#Admission">Admission</a>
+        </h1>
+        <p class="Pp">
+          Media producers send through the shared outbound scheduler. It
+          prioritizes control, then audio, then visual traffic and applies
+          transport-specific datagram preferences without creating parallel
+          media queues in each mode. Failed admission is an explicit error;
+          producers must stop or drop according to the media policy rather than
+          blocking a realtime loop.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_network
+          <p class="Pp"></p>
+          <p class="Pp">topic_packet_types</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_client_capture</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_client_audio</p>
+        </div>
+        <section class="Ss">
+          <h2 class="Ss">Discovery session authentication keys</h2>
+          <p class="Pp">
+            Migrated from docs/discovery-key-sets.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Discovery session authentication keys</h1>
+        <p class="Pp">
+          ACDS stores session identity as a set of (key_type, public_key)
+          identities. The current ACIP create/join packets carry only 32-byte
+          Ed25519 identities; key_type is therefore explicitly ed25519. X25519
+          encryption keys, GPG key identifiers, fingerprints and textual SSH key
+          encodings are not interchangeable with these identities. Other key
+          types require a future protocol change.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Admission_policy">
+            <a class="permalink" href="#Admission_policy">Admission policy</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              Existing database sessions and creates with total_keys equal to
+              zero (legacy) or one retain the existing admission policy: the
+              session name and any required password permit a join, subject to
+              the service's identity requirements. Their stored host identity is
+              not a guest allowlist.
+            </li>
+            <li>
+              A create with total_keys &gt; 1 explicitly creates a restricted
+              session. Each supplied identity must provide its own valid Ed25519
+              create signature and a timestamp within the existing five-minute
+              window. Anonymous and duplicate keys are rejected. The creator
+              must possess every registered private key; this protocol does not
+              delegate registration of arbitrary third-party keys.
+            </li>
+            <li>
+              Any active member of that restricted set may join, including
+              multiple devices using different listed keys. Every join must
+              provide a current signature for that key over the existing join
+              message, even when service-wide identity verification is optional.
+              An unlisted, revoked, forged or stale identity is rejected before
+              participant insertion or connection details are returned.
+            </li>
+            <li>
+              Password checks remain additional requirements. Revoking every
+              member leaves a restricted session closed; re-adding a revoked key
+              does not reactivate it. The existing key-management C APIs are
+              trusted database administration APIs; this change adds no network
+              key-management command.
+            </li>
+          </ul>
+          <p class="Pp">
+            This policy does not change media authentication, key algorithms,
+            host election, or notification behavior. Lookup continues to
+            advertise the original primary host key for wire compatibility; it
+            does not publish the full authorization set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Create_sequence">
+            <a class="permalink" href="#Create_sequence">Create sequence</a>
+          </h2>
+          <p class="Pp">
+            On one connection, send exactly total_keys SESSION_CREATE packets,
+            with indexes 0..total_keys-1. The first packet supplies the session
+            configuration. Each later packet supplies its own key, timestamp and
+            signature, with the same total, capabilities and participant limit
+            as the first packet. Later session settings are not applied. Each
+            signature uses the existing ACIP create signing format; the set is
+            assembled on one connection under the existing transport crypto
+            policy. No new signing algorithm or signature format is introduced.
+            The final packet commits the set and returns one SESSION_CREATED. A
+            legacy total_keys=0 request completes immediately. Zero-key
+            terminators were unreachable legacy server code and are not part of
+            the counted protocol.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Missing, reordered, repeated, oversized or changed-count sequences
+            fail and clear the pending state. Partial sets are connection-local
+            and never persisted. Disconnecting discards them. Requests with
+            truncated reserved names or unterminated fixed string fields are
+            rejected before callbacks read them.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Storage_migration">
+            <a class="permalink" href="#Storage_migration">Storage migration</a>
+          </h2>
+          <p class="Pp">
+            Startup runs an idempotent SQLite transaction creating
+            session_key_policy and session_identity_keys. It copies the existing
+            rotation keys (including their versions, timestamps and
+            revocations), then backfills each non-anonymous host key without
+            overriding a pre-existing revocation. Existing sessions get an
+            unrestricted policy row. Session IDs, names, passwords,
+            participants, timestamps and host state remain in their original
+            tables. The old untyped session_keys table, when present, remains
+            available for inspection; new key APIs use the typed table. Fresh
+            databases no longer create the superseded table or its indexes.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Policy rows mark migrated sessions. Reopening the database does not
+            recopy stale legacy keys or resurrect a revoked key. Foreign keys
+            cascade key sets and policy rows when a session is deleted. New
+            session creation, policy and all member keys commit in one
+            savepoint; storage failure rolls back the whole session. SQLite's
+            connection mutex protects these multi-statement operations on the
+            shared handle. Password verification runs outside that mutex so
+            Argon2 work cannot block other clients' database operations.
+            Restricted admission is checked before password verification and
+            checked again with fresh capacity, session identity and password
+            state inside the insertion transaction. Changes during password
+            verification therefore reject the join or require a retry without
+            rehashing under the lock.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Native_event">
+            <a class="permalink" href="#Native_event"
+            >Native event-driven I/O</a>
+          </h2>
+          <p class="Pp">
+            Migrated from docs/event-driven-io.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Native_event-driven_I/O">
+          <a class="permalink" href="#Native_event-driven_I/O"
+          >Native event-driven I/O</a>
+        </h1>
+        <p class="Pp">
+          Native server and discovery-service TCP connections use one libuv
+          event loop per listener group. The native client adopts its connected
+          socket into a dedicated event loop before the crypto handshake. Libuv
+          uses epoll on Linux, kqueue on macOS/BSD, and IOCP on Windows. IOCP
+          reports completed operations; epoll and kqueue report readiness.
+          platform/event.h exposes asynchronous reads and writes so networking
+          code does not depend on either model.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          libplatform owns handles, wakeups, deadlines, and worker lifetimes. <b
+          >lib/network/packet/decoder.c</b><b>
+            incrementally assembles ACIP headers and payloads, validates lengths
+            before allocation, checks CRCs, and emits complete packets.
+          </b><b>lib/network/tcp/async.c</b><b>
+            implements the ACIP transport with owned output buffers and
+            encryption. The server mode owns handshake state and media
+            scheduling.</b>
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Ownership_and_shutdown">
+            <a class="permalink" href="#Ownership_and_shutdown"
+            >Ownership and shutdown</a>
+          </h2>
+          <p class="Pp">
+            Adoption invalidates the caller's socket. Only the event loop closes
+            it. Reads borrow a 64 KiB stream buffer; a stream worker pauses
+            reads until its completion callback. At most one worker runs per
+            stream. Handshakes, packet handlers, SQLite work, and client cleanup
+            execute outside the event loop in libuv's worker pool. Render
+            threads remain per client, but the server TCP path no longer creates
+            per-client socket receive, dispatch, and send threads.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Writes copy caller buffers before returning and preserve enqueue
+            order. Accepted writes invoke their completion callback exactly
+            once, including cancellation, before the stream's close callback.
+            Completion reports a local write, not peer acknowledgement. A
+            successful ACIP send and the frame-send counter mean admission to
+            the output queue. An error after encryption closes the stream
+            because its sequence counter may already have advanced.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Shutdown stops acceptance, closes streams, cancels pending output,
+            and drains worker and close callbacks before destroying the loop.
+            External producers must stop before destroying their transport. The
+            client retains a blocking receive adapter for application consumers,
+            backed by a condition variable and complete packet queue; that
+            consumer does not perform socket I/O.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Bounds_and_deadlines">
+            <a class="permalink" href="#Bounds_and_deadlines"
+            >Bounds and deadlines</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              Each stream permits at most 16 MiB or 4096 pending writes,
+              including submitted writes. The client receive queue permits 16
+              MiB or 4096 packets.
+            </li>
+            <li>
+              Packet assembly, encryption workspace, and queued payloads also
+              use the shared process buffer budget. Exhaustion rejects the
+              operation instead of bypassing that budget with an untracked
+              payload allocation.
+            </li>
+            <li>
+              New ASCII frames are skipped while output exceeds 256 KiB. New
+              audio batches are skipped above 512 KiB. Already queued encrypted
+              packets are never removed or reordered. Control traffic can use
+              the remaining queue capacity; exhaustion terminates the
+              connection.
+            </li>
+            <li>
+              Each loop admits at most 512 simultaneous streams and 1024 posted
+              commands.
+            </li>
+            <li>
+              Media handshakes have a 30-second absolute deadline. Partial
+              application packets have a 30-second deadline; receiving another
+              fragment does not extend the current packet's deadline.
+            </li>
+            <li>
+              Discovery handshakes have a 30-second deadline, partial packets
+              five seconds, and idle connections 60 seconds. Discovery payloads
+              are limited to 64 KiB.
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Compatibility_boundaries">
+            <a class="permalink" href="#Compatibility_boundaries"
+            >Compatibility boundaries</a>
+          </h2>
+          <p class="Pp">
+            WebSocket and WebRTC continue to use libwebsockets and
+            libdatachannel's event loops and their existing ACIP adapters.
+            Browser/WASM builds do not link libuv. DNS resolution and outbound
+            connection establishment retain the existing connection code.
+            Outbound discovery requests retain their synchronous adapter. Native
+            client, server, and discovery-service TCP stream I/O always uses the
+            event backend; there is no alternate threaded TCP path or backend
+            selection option. Linux copy avoidance is attempted automatically
+            inside that event loop. Large writes use owned mappings and
+            nonblocking MSG_ZEROCOPY submissions, with one outstanding
+            submission per stream. A timer drains the error queue without
+            blocking other connections; completion releases the mapping.
+            Unsupported or copied submissions fall back to ordinary libuv writes
+            on the same stream. All writes have a 30-second progress deadline;
+            cancellation discards mappings without recycling kernel-pinned
+            pages. This implementation does not claim a measured throughput
+            improvement.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Build_and_verification">
+            <a class="permalink" href="#Build_and_verification"
+            >Build and verification</a>
+          </h2>
+          <p class="Pp">
+            Install libuv development files (libuv1-dev on Debian/Ubuntu, libuv
+            with Homebrew or vcpkg). The musl build fetches libuv as a static
+            dependency.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake --preset default -B build
+cmake --build build --target ascii-chat test-network-events
+./build/bin/test-network-events
+uv run --frozen python -m pytest tests/python/tests/integration/event_io --ascii-chat-binary build/bin/ascii-chat
+uv run --frozen python -m pytest tests/python/tests/integration/network --ascii-chat-binary build/bin/ascii-chat
+uv run --frozen python -m pytest tests/python/tests/integration/network/test_server_client_lifecycle.py --ascii-chat-binary build/bin/ascii-chat</pre>
+          <p class="Pp">
+            Use .exe executable names on Windows. The standalone test covers
+            fragmented and coalesced packets, corrupt and oversized input,
+            worker-driven echo, deadlines, queue saturation, and exactly-once
+            cancellation. Integration tests exercise encrypted snapshots with
+            stalled peers, reconnects, password, pinned identity and plaintext
+            modes, WebSocket coexistence, automatic copy avoidance, discovery
+            sessions, and graceful shutdown. With BUILD_TESTS=ON, the new tests
+            register as network-events and event-io-integration in CTest.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Discovery host designation</h2>
+          <p class="Pp">
+            Migrated from docs/host-designation.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Discovery host designation</h1>
+        <p class="Pp">
+          ACDS is authoritative about the current host. Host election and
+          quality policy remain in the existing handoff implementation.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          A joined connection may announce only its own participant ID in its
+          own session. ACDS accepts the announcement only when its host ID and
+          generation match the current handoff authority, including its
+          committed round. Before a handoff exists, authority is initialized
+          from the persisted host, or the session initiator. The endpoint must
+          be terminated, have a nonzero port and a known connection type. An
+          empty address uses the connection source address, as session creation
+          already does. Once accepted, an endpoint is immutable within a
+          committed decision; a conflicting replacement is rejected. An exact
+          duplicate can repeat delivery.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Authority validation, database updates and fanout are serialized with
+          handoff commits using the existing handoff mutex. HOST_DESIGNATED goes
+          to every joined connection in the session, including the announcing
+          host, through the existing pinned registry visitor. Other sessions and
+          connections that have not joined are excluded. Individual failed sends
+          are logged without stopping delivery to others. A subsequent
+          announcement can repair delivery; a joining/reconnecting participant
+          receives the persisted designation immediately after SESSION_JOINED.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Addresses follow the same disclosure rule as SESSION_JOINED: only
+          password protected sessions or sessions with explicit public IP
+          exposure disclose them. WebRTC participants can reconcile by
+          participant ID without an address.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          HOST_ANNOUNCEMENT and HOST_DESIGNATED include a 32-bit handoff
+          generation in network byte order, initially one, plus the committed
+          handoff round (initially zero). The pair orders decisions: multiple
+          hosts may be committed within one membership generation. Preparing a
+          successor does not advance the current host decision. The extended
+          payload requires matching client/server versions; old announcement
+          sizes fail closed. The generation is scoped to the active ACDS handoff
+          lifetime, not a durable epoch across ACDS restarts.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Clients consume designations on the ACDS signaling transport, validate
+          exact size, session, endpoint and generation, and ignore stale or
+          duplicate authority. An endpoint-less designation may be completed by
+          an endpoint for the same host and generation. Repeated handoff commits
+          also cannot queue another teardown. An unchanged host updates metadata
+          without restarting healthy media. A changed host uses the existing
+          deferred role dispatcher, which joins media workers before releasing
+          transports. TCP participants wait for a disclosed replacement
+          endpoint; WebRTC participants can switch by host ID.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          An actual host change uses the shared NOTICE_ANNOUNCE component with
+          &#x201C;The session has a new host.&#x201D; It does not capture input,
+          require acknowledgment, or introduce a modal popup over live video.
+          Initial joins and duplicate events stay quiet. This is related to #280
+          (popup windows) and #297 (OS notifications). It does not implement a
+          generic popup/help refactor or platform OS notifications.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Telemetry uses the existing OpenTelemetry adapter. Host-selection
+          spans distinguish initial negotiation from successor decisions, with
+          selected/committed/failed outcomes, generation/round, eligible
+          candidate count and the selected candidate's upload/NAT quality.
+          Selection, commit and failure counters and a recovery-duration
+          histogram record decisions rather than periodic ticks. Recovery
+          duration measures observed host loss to commit/failure, rather than
+          media resumption. Designation/reconciliation spans describe
+          announcement/replay/commit sources, accepted/ignored/failed outcomes
+          and local role. Ignored designation and applied role-change counters
+          distinguish duplicates from actual transitions. Broadcast-attempted
+          means the registry visit completed, not that every recipient
+          acknowledged delivery. Attributes omit session strings, participant
+          identifiers and network addresses.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss">Measured host selection and handoff</h2>
+          <p class="Pp">
+            Migrated from docs/measured-host-handoff.md into the rendered
+            Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Measured host selection and handoff</h1>
+        <p class="Pp">
+          Discovery participants share one C selector (<b
+          >network/consensus/election.c</b><b>). The handoff coordinator (</b><b
+          >network/consensus/handoff.c</b><b>) runs on ACDS, whose authenticated
+            connection registry supplies membership and fences host changes.
+            Native discovery and the browser use the same control codec. Browser
+            hosting uses
+          </b><b>session/host.c</b><b>; TypeScript schedules browser APIs and
+            manages peer connections, without a second election algorithm.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          PARTICIPANT_LIMIT, defined in common.h, is 128. Discovery admission,
+          membership storage, ring topology, native hosting, browser hosting,
+          and audio source bounds use this shared limit. This is a capacity
+          bound, not a claim that every machine can mix 128 simultaneous video
+          streams at the maximum frame rate.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Measurements">
+            <a class="permalink" href="#Measurements">Measurements</a>
+          </h2>
+          <p class="Pp">
+            Every five seconds each participant sends a start marker followed by
+            a bounded 64 KiB probe on its existing authenticated ACDS
+            connection. ACDS measures the interval between the complete packets
+            with its own monotonic clock. It derives delivered kilobits per
+            second from bytes actually received. A probe taking over five
+            seconds is invalid; a completed observation expires after fifteen
+            seconds. Sequence numbers prevent reuse of a completed probe. The
+            coordinator never compares clocks from different machines.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This is an <b>ACDS-path throughput observation</b>, including
+            transport and scheduling effects. It is not an estimate of the
+            maximum Internet uplink, the capacity of every
+            candidate-to-participant route, or wire bandwidth. The traffic meter
+            remains an application-byte meter and is not used as capacity
+            evidence.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Native adapters reuse positively observed
+            LAN/public-interface/router-mapping information when available. A
+            STUN reflexive address alone is not proof of a public interface or a
+            particular NAT type. Browser NAT classification, RTT, and STUN
+            success percentage remain unknown unless the adapter can actually
+            measure them. Unknown fields earn no favorable score contribution. A
+            missing observation never becomes the old 50 Mbps/25 ms/90 percent
+            default.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Selection_and_readiness">
+            <a class="permalink" href="#Selection_and_readiness"
+            >Selection and readiness</a>
+          </h2>
+          <p class="Pp">
+            The active host is excluded from successor selection. Candidates
+            need fresh, valid observations and a supported hosting capability.
+            The existing weighted integer score is authoritative; ties compare
+            NAT tier, upload throughput, then participant UUID bytes.
+            Array/arrival order does not resolve ties. The legacy ring state
+            machine stores results from this same selector rather than
+            calculating a different score.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            ACDS sends PREPARE to the selected candidate. Native discovery
+            creates and starts its host context; a browser creates its C host
+            engine. Only a matching READY acknowledgment publishes a PLAN.
+            Membership generations and round numbers fence late acknowledgments.
+            A rejected or timed-out preparation is excluded, allowing the next
+            eligible candidate to be tried. Preparation does not change the
+            active media host.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            On host departure, ACDS commits the prepared successor and updates
+            the session record. An expired host observation also triggers
+            recovery when a stalled host retains its signaling socket. Native
+            discovery stops its old media workers before applying the new role.
+            Participants negotiate fresh WebRTC connections to the committed
+            participant ID; the successor starts its host media loop. Browser
+            capture and page settings remain owned by the existing page while
+            its session adapter changes role.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The control stream uses versioned packet 6090, a fixed 64-byte
+            header, explicit big-endian integers, and exact-length validation.
+            ACDS checks session and sender IDs against the joined transport
+            identity. Clients cannot submit election decisions. Legacy host
+            announcements cannot overwrite an already fenced host. No eligible
+            successor produces an explicit failure after a bounded recovery
+            window.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The current discovery creation path creates WebRTC sessions.
+            Native-only testing therefore uses native executables over WebRTC,
+            including real ACDS TCP signaling. The TCP-listener capability is
+            reserved in the codec; adapters do not claim it without a supported,
+            verified migration route. Discovery recovery requires ACDS; the
+            earlier draft's claim of ACDS-independent failover does not describe
+            this implementation.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Validation">
+            <a class="permalink" href="#Validation">Validation</a>
+          </h2>
+          <p class="Pp">
+            The consensus unit suite covers wire validation, missing/stale
+            observations, ties, preparation rejection, membership changes,
+            failure deadlines, and the 128/129 participant boundary. Coordinator
+            fixtures inject observations explicitly.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            web/web/tests/e2e/run-handoff.mjs starts actual ACDS and native
+            processes and launches Chromium through Playwright. Its socket proxy
+            throttles one participant's probe path so the expected successor is
+            known before killing the host. Scenarios:
+          </p>
+          <p class="Pp"></p>
+          <ul class="Bl-bullet">
+            <li>
+              Native host and two native participants: kill the host with
+              SIGKILL, assert that the expected successor enters its host media
+              loop, and require freshly rendered frames after the other
+              participant reconnects.
+            </li>
+            <li>
+              Browser host and two browser participants: kill the host's
+              separate browser process and require new, distinct decoded ASCII
+              images on both survivors.
+            </li>
+            <li>
+              Native host, browser successor, and the React /discovery page:
+              kill the native host, require a new connected peer connection on
+              the page, then require new changing ASCII images after that
+              reconnection.
+            </li>
+          </ul>
+          <p class="Pp">
+            Set ASCII_CHAT_TEST_BINARY, PLAYWRIGHT_CORE_PATH, CHROMIUM_PATH,
+            HANDOFF_WEB_URL, and HANDOFF_ARTIFACTS for the test environment.
+            Serve web/web with Vite+, with the test origin allowed and
+            cross-origin isolation enabled. The browser and native processes
+            must be able to reach each other's ICE addresses. Set
+            HANDOFF_SCENARIOS=native,browser,mixed to run the complete matrix.
+            Result JSON, process logs, and screenshots are written to the
+            artifact directory. The test uses changing synthetic video, disables
+            native audio devices, and does not claim audio continuity or
+            TURN-route coverage.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Audio_and_forced_relay_experiment">
+            <a class="permalink" href="#Audio_and_forced_relay_experiment"
+            >Audio and forced relay experiment</a>
+          </h2>
+          <p class="Pp">
+            Run web/web/tests/e2e/run-handoff-audio.mjs with the same binary,
+            Chromium, website, Playwright and artifact settings as the video
+            runner. HANDOFF_AUDIO_SCENARIOS=browser,mixed selects a browser host
+            or native host followed by browser successors. Native-only audio
+            uses the companion runner below. The probe uses the production
+            AudioPipeline, deterministic test2 capture, Opus packets, the C host
+            mixer and decoded remote PCM playback callback. The native host uses
+            --test-audio; hardware microphones are unnecessary. The visible page
+            reports decoded non-silent blocks and sample counts. These
+            observations establish decode and playback submission, not physical
+            speaker output, perceptual audio quality or exact sample
+            preservation.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The default is three abrupt host process kills, with 30 seconds of
+            media activity before each loss. Each round creates a replacement
+            participant, waits for an acknowledged successor, then kills the
+            current host. Both survivors must observe a new commit and receive
+            five changing images plus 25 new non-silent decoded audio blocks
+            after that commit. Set HANDOFF_LOSSES (2&#x2013;20) and
+            HANDOFF_DWELL_MS (at least 1000) to extend sessions; record
+            overrides with the result. HANDOFF_PORT selects the base signaling
+            port (default 31000; mixed uses base + 20).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            HANDOFF_ROUTE=relay additionally requires HANDOFF_TURN_URL,
+            HANDOFF_TURN_USERNAME and HANDOFF_TURN_PASSWORD. Use a reachable
+            credentialed TURN server; the runner does not silently fall back to
+            direct routing. Both browser ICE policies and the native host use
+            relay-only mode. In relay mode, before and after every loss,
+            getStats must identify selected successful candidate pairs with
+            nonzero sent/received bytes; every selected pair must have relay
+            candidates at both ends. Direct mode records available selected-pair
+            diagnostics but relies on decoded media for continuity: native
+            interop may omit selected-pair traffic counters. Credentials are not
+            written into result JSON. A configured TURN URL or a gathered relay
+            candidate alone is insufficient.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Each result records pre-loss and post-commit counters, selected
+            pairs, wall-clock recovery-observation time, and decoded-audio
+            callback gaps using the receiver's monotonic clock. The interruption
+            includes the last pre-kill observation through the first new block
+            after commit; it is an upper bound on the audible gap, not a
+            synchronized one-way latency. Screenshots and browser/native logs
+            accompany the JSON, and failed runs retain an explicit passed: false
+            result. A failed or unexecuted scenario is not covered by the
+            original video-only validation claims.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The experiment exposed browser worker admission dropping the
+            synchronous SERVER_STATE emitted before the C participant ID is
+            registered. The worker now retains the logical admission recipient
+            during that call; the focused worker regression checks delivery and
+            rejection of unknown recipients.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Validation on Windows x64, Clang/Ninja and Chrome 155 executed all
+            six rows below with three real host process losses per session and
+            30-second dwell periods. Four invocations ran concurrently on one
+            Windows host, sharing CPU, Chromium and local coturn resources; this
+            shared load can lengthen measured interruptions. HANDOFF_PORT bases
+            were 38200 (browser/mixed direct), 38400 (browser/mixed relay),
+            38600 (slow mixed relay) and 38800 (native direct). Each
+            browser/mixed invocation ran its two scenarios sequentially, with
+            mixed using base + 20. Browser runs used the rebuilt source-matched
+            Release WASM bundle. Both browser observers recovered new changing
+            video and non-silent decoded audio after every commit. Mixed runs
+            first proved native host audio while only one browser receiver was
+            connected. Every forced-relay measurement verified selected
+            relay-to-relay pairs carrying bytes before and after loss.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Scenario Host losses Callback interruption upper bound Recovery
+            observation browser-audio-direct 3 2.81&#x2013;4.19 s
+            3.50&#x2013;4.85 s browser-audio-relay 3 1.44&#x2013;2.55 s
+            2.28&#x2013;3.17 s mixed-audio-direct 3 0.41&#x2013;1.83 s
+            1.31&#x2013;2.42 s mixed-audio-relay 3 0.16&#x2013;1.33 s
+            0.86&#x2013;1.92 s native-audio-direct 3 1.56&#x2013;2.12 s
+            2.42&#x2013;2.83 s mixed-audio-relay-slow-video-and-promotion 3
+            7.14&#x2013;9.11 s 7.91&#x2013;9.70 s
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Raw result JSON records counters, selected pairs, timestamps, binary
+            hashes and the WASM manifest. Logs, screenshots and process exit
+            evidence remain local test artifacts under
+            .tmp/handoff-integrated-{direct,relay,slow,native}. Set
+            HANDOFF_ARTIFACTS to retain equivalent evidence when reproducing the
+            runs. These results demonstrate recovery with interruptions, not
+            seamless audio or general Internet reliability.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Run web/web/tests/e2e/run-handoff-native-audio.mjs for native-only
+            audio. It keeps three live participants by adding a replacement
+            between losses, uses --test-audio with muted local speakers, and
+            requires fresh decoded remote PCM plus 25 decoded video frames after
+            reconnect. Test-source decode observations are emitted after
+            successful playback submission. Saved log offsets use the
+            chronological log file; stderr is retained separately. Strictly
+            newer receiver monotonic timestamps prevent buffered pre-loss
+            observations from satisfying recovery. HANDOFF_NATIVE_LOSSES accepts
+            2&#x2013;3; HANDOFF_DWELL_MS and HANDOFF_PORT work as above.
+            Native-only TURN routing was not exercised. Physical speaker output,
+            sample-perfect recovery and large participant counts are not
+            covered.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Both WASM targets were rebuilt using Emscripten 5.0.0 with its
+            default dlmalloc allocator. An experimental emmalloc override
+            aborted actual C client initialization despite loading assets
+            successfully. The added Playwright runtime-init regression exercises
+            initClientWasm before cleanup so asset-only checks cannot miss that
+            failure. Publication verifies the source fingerprint and each
+            generated file hash.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Additional production repairs transfer the live probe protocol and
+            its five-second clock into the promoted host, preserving sequence,
+            generation and freshness during slow runtime initialization (ACDS
+            replay/rate limits remain unchanged), preserve healthy ACDS
+            signaling while a failed media queue enters its bounded successor
+            wait (queue congestion limits remain unchanged), send native
+            SERVER_STATE only after peer negotiation is ready, and inject native
+            host audio into its local memory participant on an independent
+            capture worker, joined before the host role destroys its capture
+            context. Audio draining is independent of video frame rate. Adopted
+            browser startup has a 30-second deadline; readiness cancels it.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The final relay stress row sets HANDOFF_NATIVE_FPS=1 and
+            HANDOFF_PROMOTION_DELAY_MS=7000. An eight-second exclusive
+            native-source observation decoded 401 blocks, including 268
+            non-silent blocks (66.8 percent), before introducing another browser
+            sender. Every injected loss produced exactly one host commit while
+            the promoted worker start was delayed seven seconds. The longer
+            measured interruptions in that row include the intentional delay. A
+            fake-clock regression also holds runtime initialization for twelve
+            seconds and verifies uninterrupted five-second probing; lifecycle
+            tests cover ready and hung startup cleanup. All 388 web unit tests
+            in 56 files passed.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            These runtime results use integrated implementation commit
+            38e9f02b0454be22eeb9d614d4682111ac688d9e, including master
+            b1090964d6898fa2525289936a6c535a696efa1b. Both WASM targets and the
+            native executable were rebuilt after integration. Source/artifact
+            verification, all six Chromium asset/runtime-init tests, all 388 web
+            unit tests, and the Linux host-render contract (CTest 1/1) passed on
+            that source. The Linux native executable also rebuilt successfully.
+            Earlier synthetic-merge stale-bundle validation is addressed by that
+            actual rebuild. macOS amd64 CI configuration separately failed while
+            resolving ffmpeg.org, before compiling the changed source.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Network copy reduction</h2>
+          <p class="Pp">
+            Migrated from docs/network-copy-reduction.md into the rendered
+            Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Network copy reduction</h1>
+        <p class="Pp">
+          Issue #36 is implemented through a portable scatter/gather path and an
+          automatic Linux kernel-copy-avoidance path. The ACIP wire format,
+          encryption coverage, nonce generation, compression format, and CRC32-C
+          polynomial are unchanged.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Implementation">
+            <a class="permalink" href="#Implementation">Implementation</a>
+          </h2>
+          <p class="Pp">
+            Work item Implementation Baseline and measurement Native
+            correctness/benchmark executable, reconstructed assembly baseline,
+            process CPU measurements, send/completion counters, repeatable JSON
+            output Portable scatter/gather socket_buffer_t, socket_sendv,
+            socket_sendv_all; Linux/macOS sendmsg, Windows synchronous WSASend
+            Transport and media integration ACIP payload vectors; PCM, Opus,
+            ASCII-frame and raw-image slices; one gather for encryption; encrypt
+            directly into final owned wire storage Reception Transfer the
+            existing decrypted allocation, removing the normalization copy;
+            validate framing before allocating payloads; tolerate zero-copy
+            completion readiness on the receive side Validation Native Windows,
+            Docker/Linux, and macOS tests; encrypted exchanges between each OS
+            pair; existing Linux transport, CRC, compression and crypto suites
+            Linux kernel copy avoidance SO_ZEROCOPY/MSG_ZEROCOPY, completion
+            consumption, bounded mapping lifetime, cancellation,
+            copied-completion detection, unsupported/resource-pressure fallback
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The original basic packet sender already avoided concatenating the
+            packet header and payload, but used two separate send operations. It
+            now submits both slices together. ACIP previously concatenated them,
+            and its audio/video helpers also assembled media headers and
+            payloads. Those intermediate media copies are removed. Incremental
+            CRC32-C permits checksumming slices without assembling them.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Unencrypted TCP borrows the slices until the synchronous send
+            completes. Encrypted TCP gathers the inner packet once because the
+            existing authenticated encryption API requires contiguous input. It
+            writes ciphertext directly after space reserved for the outer
+            header, eliminating the separate ciphertext-to-wire-buffer copy.
+            Existing mixer, encoder, compressor and buffer-pool outputs remain
+            usable; network I/O is not moved into an audio callback. WebSocket
+            and WebRTC use a contiguous fallback and retain their existing queue
+            ownership and message boundaries.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Vectored I/O removes application assembly copies; it does not itself
+            eliminate the ordinary kernel copy. Ordinary anonymous mappings do
+            not eliminate receive copies either. TCP is a byte stream, so
+            receiving vectors or recvmmsg entries cannot be interpreted as
+            individual ACIP packets. The receive path therefore keeps explicit
+            header/payload framing rather than introducing packet batching.
+            File-transfer APIs (sendfile, splice, TransmitFile) do not apply to
+            this transformed, encrypted in-memory media path.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Deadlines_and_ownership">
+            <a class="permalink" href="#Deadlines_and_ownership"
+            >Deadlines and ownership</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              One deadline covers every partial write and retry of a vectored
+              packet.
+            </li>
+            <li>
+              The TCP transport's send mutex covers encryption/nonce allocation
+              and the complete send, including partial writes and Linux
+              completion processing.
+            </li>
+            <li>
+              A failure after transmission may have started terminates the
+              stream. Retrying a whole partially written packet would corrupt
+              framing.
+            </li>
+            <li>
+              macOS and Windows also bound the underlying send syscall using the
+              remaining SO_SNDTIMEO, then restore the original timeout. The Mac
+              blocked-peer test exposed a large sendmsg(MSG_DONTWAIT) stalling
+              against a tiny socket buffer; polling alone was insufficient.
+              Socket blocking mode is preserved.
+            </li>
+            <li>
+              Library callers using raw packet/socket APIs must serialize
+              complete packets; a TCP send syscall is not an application-packet
+              atomicity guarantee.
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Linux_kernel_zero-copy">
+            <a class="permalink" href="#Linux_kernel_zero-copy"
+            >Linux kernel zero-copy</a>
+          </h2>
+          <p class="Pp">
+            Copy avoidance is automatic; there is no CLI or environment switch.
+            Native TCP streams submit large owned buffers through the event
+            loop. Linux completion checks are nonblocking, and unsupported or
+            copied submissions fall back within the same event backend. See <b
+            >event-driven I/O</b> for ownership, deadlines, and shutdown
+            behavior. Portable copy reductions are always active.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            TCP wire buffers at least 64 KiB are eligible. Linux allocates
+            private mappings for those owned buffers. The synchronous utility
+            adapter encrypts directly into them; the native event adapter copies
+            each queued wire packet into owned storage. One submission is
+            outstanding at a time, with an allocation ceiling of 32 MiB; the
+            protocol/crypto limits impose smaller practical packet sizes. The
+            sender consumes the socket's IPv4/IPv6 zero-copy error-queue
+            completion before submitting again. This avoids an unbounded
+            pinned-memory queue and cookie ordering or wraparound assumptions.
+            The sender must exclusively own zero-copy submissions and
+            error-queue consumption on that socket.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Unsupported kernels and resource pressure fall back to ordinary
+            sends. After a copied completion, the unsent remainder is sent
+            normally and future zero-copy attempts on that transport are
+            disabled. Already-sent bytes are never resubmitted. On
+            timeout/disconnect the stream is shut down and the mapping discarded
+            with munmap, never overwritten or recycled by a userspace allocator.
+            Kernel references keep any still-pinned physical pages alive
+            independently of the mapping.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The Linux kernel documentation describes completion ownership and
+            copied notifications. Docker loopback and the tested Docker
+            Desktop/SSH routes returned copied completions. These tests validate
+            submission, completion and fallback; they do not establish a
+            real-NIC zero-copy speedup. Small audio packets never request kernel
+            zero-copy.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Reproduce">
+            <a class="permalink" href="#Reproduce">Reproduce</a>
+          </h2>
+          <pre>cmake --preset default -B build -DBUILD_TESTS=ON
+cmake --build build --target test-network-vectors
+ctest --test-dir build -R '^network-vectors$' --output-on-failure
+uv run --frozen python tests/benchmarks/network_copy_benchmark.py \
+<br/>
+  build/bin/test-network-vectors --runs 3 --output network-results.json</pre>
+          <p class="Pp">
+            On Windows use python and the .exe binary. CTest configures vcpkg
+            DLL paths; direct benchmark invocation also needs the dependency DLL
+            directories on PATH. The test does not require Catch2 and links the
+            production library.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The suite verifies CRC continuity, empty slices, length rejection,
+            short writes, blocked-peer deadlines, malformed headers/CRCs,
+            partial-header disconnects, concurrent senders, full-duplex
+            encrypted traffic, maximum sizes, ownership transfer, media payload
+            compatibility, message-transport fallback, and Linux zero-copy
+            cancellation. Round trips exercise kernel zero-copy explicitly; the
+            application automatically attempts copy avoidance for eligible
+            writes and falls back within the same event backend when unsupported
+            or when the kernel reports copied completions.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            For cross-host checks, run test-network-vectors --serve PORT and
+            test-network-vectors --peer PORT IPV4. This test-only listener
+            accepts one connection with a 60-second accept deadline, exchanges
+            ephemeral keys, then verifies encrypted payloads in both directions.
+            The Mac exchanges were run through an SSH tunnel; Windows/Linux used
+            Docker Desktop's host route.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The benchmark alternates assembled/vectored processes, three runs
+            per mode. Each process sends 100 packets per size (0, 256, 4096,
+            65536, and 1048554 bytes), both plaintext and encrypted. A 4 KiB
+            send buffer forces partial writes. Every received payload is
+            checked. The assembled baseline reconstructs the prior ACIP/TCP
+            assembly copies, using the same current socket helper and receive
+            path; it is not a benchmark of the entire historical application.
+            Results include process CPU seconds, throughput, send latency
+            percentiles, syscall attempts, and zero-copy completions. CPU
+            includes sender/receiver threads, crypto setup and logging. These
+            are synthetic packet measurements, not end-to-end audio latency or
+            memory-bus measurements.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Validation_results_(2026-10-10)">
+            <a class="permalink" href="#Validation_results_(2026-10-10)"
+            >Validation results (2026-10-10)</a>
+          </h2>
+          <p class="Pp">
+            All three native test runs passed before opening the PR:
+          </p>
+          <p class="Pp"></p>
+          <ul class="Bl-bullet">
+            <li>
+              Windows x64 on the development machine, Clang 23 Debug build.
+            </li>
+            <li>
+              Linux x86_64 in Docker (ascii-chat-tests-local:latest), Clang
+              23.1.1 Debug build. Existing TCP transport, CRC32, compression and
+              crypto-network suites also passed.
+            </li>
+            <li>
+              Intel MacBook (loomen@zachbook-pro), Clang 23.1.2 Debug build with
+              sanitizers.
+            </li>
+          </ul>
+          <p class="Pp">
+            Encrypted bidirectional exchanges passed Windows/macOS, Linux/macOS
+            and Linux/Windows. The Linux peers recorded matching
+            submissions/completions and the copied-completion fallback.
+            Unrelated remote/local checkouts were preserved.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Representative medians from three runs per mode:</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Environment CPU seconds, assembled &#x2192; vectored Encrypted 4 KiB
+            p95 &#x00B5;s, assembled &#x2192; vectored Encrypted ~1 MiB MiB/s,
+            assembled &#x2192; vectored Windows 3.297 &#x2192; 3.078 180.2
+            &#x2192; 142.8 74.22 &#x2192; 74.85 Docker/Linux 4.166 &#x2192;
+            4.002 273.0 &#x2192; 258.5 64.33 &#x2192; 67.35 macOS 4.450 &#x2192;
+            4.287 318.3 &#x2192; 229.3 54.56 &#x2192; 56.50
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The measurements support lower overall CPU cost in this workload,
+            but throughput and tail latency vary; earlier Windows samples also
+            showed lower large-packet throughput. They do not substantiate the
+            issue's projected universal percentage improvements. Kernel
+            zero-copy is attempted automatically for eligible writes. These
+            routes required copied completions, which disable further
+            copy-avoidance attempts on that connection while ordinary writes
+            continue through the same event backend.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Network_and_Transport_Architecture">
+            <a class="permalink" href="#Network_and_Transport_Architecture"
+            >Network and Transport Architecture</a>
+          </h2>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="HTTP_image_API">
+            <a class="permalink" href="#HTTP_image_API">HTTP image API</a>
+          </h2>
+          <p class="Pp">
+            ascii-chat api-server exposes the shared HTTP listener for
+            image-to-ASCII conversion. GET /health returns a minimal JSON
+            readiness response. POST /convert accepts an image body with image/*
+            or application/octet-stream, or one <b>image</b><b>
+              multipart field. Width, height, palette, and output format are
+              query parameters; output can be text, JSON, or escaped HTML. URL
+              fetching, local paths, and batch conversion are not part of this
+              public surface.</b>
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Overview">
           <a class="permalink" href="#Overview">Overview</a>
         </h1>
         <p class="Pp">
-          The Audio/Video Networking module provides the network protocol
-          implementation for audio, video, and ASCII frame packets in
-          ascii-chat. The system handles packet serialization, compression,
-          encryption integration, and message formatting for real-time media
-          streaming over TCP.
+          ascii-chat separates network work into three layers. Connections own
+          lifecycle, callbacks, deadlines, security state, and packet delivery.
+          Transports own the details of delivery: framing, readiness,
+          backpressure, optional datagrams, and backend resources. ACIP owns
+          packet types, negotiation, authentication, encryption, compression,
+          and dispatch above both. The same protocol handlers therefore work
+          across native and browser-facing transports.
         </p>
         <p class="Pp"></p>
-        <p class="Pp"><b>Implementation</b>: lib/network/av.h</p>
-        <p class="Pp"></p>
-        <p class="Pp"><b>Key Features</b>:</p>
+        <p class="Pp">The main boundaries are:</p>
         <ul class="Bl-bullet">
-          <li>ASCII frame packet transmission (text-based video frames)</li>
-          <li>Image frame packet transmission (raw pixel data)</li>
-          <li>Audio packet transmission (single and batched)</li>
-          <li>Protocol message handling (size, audio, text)</li>
-          <li>Compression integration for large packets</li>
-          <li>Cryptographic encryption support</li>
-          <li>Error handling and validation</li>
+          <li>
+            <b>include/ascii-chat/network/connection.h</b><b>
+              &#x2014; connection and server lifecycle</b>
+          </li>
+          <li>
+            <b>include/ascii-chat/network/acip/transport.h</b><b>
+              &#x2014; transport contract</b>
+          </li>
+          <li>
+            <b>include/ascii-chat/network/acip/protocol.h</b><b>
+              &#x2014; ACIP dispatch and callbacks</b>
+          </li>
+          <li>
+            <b>include/ascii-chat/network/packet/packet.h</b><b>
+              &#x2014; packet encoding and decoding</b>
+          </li>
+          <li>
+            <b>include/ascii-chat/network/negotiation.h</b><b>
+              &#x2014; connection establishment</b>
+          </li>
+          <li>
+            <b>include/ascii-chat/network/acip/send.h</b><b>
+              &#x2014; shared outbound scheduling</b>
+          </li>
+          <li>
+            <b>include/ascii-chat/network/http/server/server.h</b><b>
+              &#x2014; backend-neutral HTTP server contract</b>
+          </li>
         </ul>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Packet_Types">
-          <a class="permalink" href="#Packet_Types">Packet Types</a>
-        </h1>
-        <p class="Pp">The system handles multiple packet types:</p>
-        <p class="Pp"></p>
-        <p class="Pp"><b>Frame Packets</b>:</p>
-        <ul class="Bl-bullet">
-          <li>ASCII frames: Text-based video frames for terminal display</li>
-          <li>Image frames: Raw pixel data (RGB, RGBA, BGR, etc.)</li>
-        </ul>
-        <p class="Pp"><b>Audio Packets</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            Single audio packets: Legacy single-packet format
-            (PACKET_TYPE_AUDIO)
-          </li>
-          <li>
-            Audio batch packets: Batched audio samples (PACKET_TYPE_AUDIO_BATCH)
-            - efficient
-          </li>
-        </ul>
-        <p class="Pp"><b>Message Packets</b>:</p>
-        <ul class="Bl-bullet">
-          <li>
-            Size messages: Terminal dimension notifications
-            (PACKET_TYPE_SIZE_MESSAGE)
-          </li>
-          <li>
-            Audio messages: Audio metadata announcements
-            (PACKET_TYPE_AUDIO_MESSAGE)
-          </li>
-          <li>Text messages: Text chat messages (PACKET_TYPE_TEXT_MESSAGE)</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Operations">
-          <a class="permalink" href="#Operations">Operations</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="Frame_Operations">
-            <a class="permalink" href="#Frame_Operations">Frame Operations</a>
-          </h2>
-          <p class="Pp"><b>ASCII Frame Transmission</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send ASCII frame with compression support
-int result = av_send_ascii_frame(sockfd, frame_data, frame_size);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to send ASCII frame&quot;);
-}
-</pre>
-          <p class="Pp"><b>Image Frame Transmission</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send image frame with compression support
-int result = av_send_image_frame(sockfd, image_data, width, height, format);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to send image frame&quot;);
-}
-</pre>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Audio_Operations">
-            <a class="permalink" href="#Audio_Operations">Audio Operations</a>
-          </h2>
-          <p class="Pp"><b>Single Audio Packet (Legacy)</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send single audio packet (legacy - less efficient)
-int result = av_send_audio(sockfd, samples, num_samples);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to send audio packet&quot;);
-}
-</pre>
-          <p class="Pp"><b>Audio Batch Packet (Efficient)</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send batched audio with encryption support
-int result = send_audio_batch_packet(sockfd, samples, total_samples,
-<br/>
-                                      batch_count, crypto_ctx);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to send audio batch&quot;);
-}
-// Or use convenience function without encryption
-result = av_send_audio_batch(sockfd, samples, total_samples, sample_rate);
-</pre>
-          <p class="Pp"><b>Benefits of Batching</b>:</p>
-          <ul class="Bl-bullet">
-            <li>Reduced packet overhead (75% fewer packets)</li>
-            <li>Better bandwidth efficiency (80% reduction in overhead)</li>
-            <li>At 44.1 kHz: 47 packets/second (was 188)</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Message_Operations">
-            <a class="permalink" href="#Message_Operations"
-            >Message Operations</a>
-          </h2>
-          <p class="Pp"><b>Terminal Size Message</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send terminal size notification
-int result = av_send_size_message(sockfd, width, height);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to send size message&quot;);
-}
-</pre>
-          <p class="Pp"><b>Audio Message</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send audio metadata announcement
-int result = av_send_audio_message(sockfd, num_samples);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to send audio message&quot;);
-}
-</pre>
-          <p class="Pp"><b>Text Message</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send text chat message
-int result = av_send_text_message(sockfd, &quot;Hello, world!&quot;);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to send text message&quot;);
-}
-</pre>
-          <p class="Pp"><b>Message Parsing</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Parse size message string
-unsigned short width, height;
-int result = av_parse_size_message(&quot;SIZE:160,45\n&quot;, &amp;width, &amp;height);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Failed to parse size message&quot;);
-}
-</pre>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Protocol_Integration">
-          <a class="permalink" href="#Protocol_Integration"
-          >Protocol Integration</a>
-        </h1>
-        <p class="Pp">The Audio/Video Networking module integrates with:</p>
-        <p class="Pp"></p>
-        <p class="Pp"><b>Packet System</b>:</p>
-        <ul class="Bl-bullet">
-          <li>network/packet.h: Packet header system for framing</li>
-          <li>network/packet_types.h: Packet type definitions</li>
-        </ul>
-        <p class="Pp"><b>Compression</b>:</p>
-        <ul class="Bl-bullet">
-          <li><b>compression.h</b>: Automatic compression for large packets</li>
-          <li>Compression threshold-based decision making</li>
-          <li>Decompression on receive path</li>
-        </ul>
-        <p class="Pp"><b>Cryptography</b>:</p>
-        <ul class="Bl-bullet">
-          <li><b>crypto/crypto.h</b>: Encryption/decryption support</li>
-          <li>Automatic encryption when crypto context provided</li>
-          <li>Encryption policy enforcement</li>
-        </ul>
-        <p class="Pp"><b>Network Layer</b>:</p>
-        <ul class="Bl-bullet">
-          <li><b>network/network.h</b>: Socket I/O operations</li>
-          <li><b>platform/socket.h</b>: Platform socket abstraction</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Message_Formats">
-          <a class="permalink" href="#Message_Formats">Message Formats</a>
+        <h1 class="Sh" id="Shared_HTTP_services">
+          <a class="permalink" href="#Shared_HTTP_services"
+          >Shared HTTP services</a>
         </h1>
         <p class="Pp">
-          Protocol messages use text-based formats for compatibility:
+          HTTP-only services use <b>http_server_t</b><b>
+            and the request/response types in
+          </b><b>network/http/server/server.h</b><b>. The native listener is a
+            bounded libuv service accepting HTTP/1.0, HTTP/1.1, and
+            prior-knowledge HTTP/2 over TCP. It owns sockets and event-loop
+            callbacks, while handlers own routing and application behavior. The
+            public contract intentionally does not expose libuv, libwebsockets,
+            TLS, nghttp2, nghttp3, or ngtcp2 types, so MCP, API, and discovery
+            can share the same handler code. Generic HTTP/3 request streams
+            attach to a pre-opened QUIC endpoint through the same handler
+            contract; WebTransport CONNECT streams remain a separate ACIP
+            transport use of that endpoint. A supervisor-owned listening socket
+            can be passed to
+          </b><b>http_server_adopt_socket()</b><b>
+            before start, avoiding a duplicate bind. An explicitly enabled HTTP
+            version is never silently downgraded.</b>
         </p>
         <p class="Pp"></p>
-        <p class="Pp"><b>Size Message</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Format: &quot;SIZE:width,height\n&quot;</li>
-          <li>Example: &quot;SIZE:160,45\n&quot;</li>
-          <li>Prefix: SIZE_MESSAGE_PREFIX (&quot;SIZE:&quot;)</li>
-          <li>Format string: SIZE_MESSAGE_FORMAT (&quot;SIZE:%u,%u\n&quot;)</li>
-        </ul>
-        <p class="Pp"><b>Audio Message</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Format: &quot;AUDIO:num_samples\n&quot;</li>
-          <li>Example: &quot;AUDIO:1024\n&quot;</li>
-          <li>Prefix: AUDIO_MESSAGE_PREFIX (&quot;AUDIO:&quot;)</li>
-          <li>Format string: AUDIO_MESSAGE_FORMAT (&quot;AUDIO:%u\n&quot;)</li>
-        </ul>
-        <p class="Pp"><b>Text Message</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Format: Plain text with packet headers</li>
-          <li>No special formatting required</li>
-        </ul>
+        <p class="Pp">The protocol mapping is deliberate:</p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          HTTP version Entry point Notes HTTP/1.0 libuv TCP listener
+          Request/response completion is connection-oriented; keep-alive is not
+          assumed. HTTP/1.1 libuv TCP listener Persistent connections,
+          Content-Length, chunked bodies, and trailers are supported. HTTP/2
+          libuv TCP listener or negotiated TLS endpoint nghttp2 streams use the
+          shared request/response handler and output backpressure. HTTP/3 QUIC
+          endpoint nghttp3 streams use the same handler contract; WebTransport
+          CONNECT remains the ACIP path.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          HTTP/2 and HTTP/3 are required protocol implementations. A listener
+          configured for a specific protocol reports setup or negotiation
+          failure instead of silently changing endpoint semantics. HTTP/3
+          attaches to the existing QUIC endpoint: it does not create a second
+          UDP listener or authentication path.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Request bodies, headers, connections, in-flight requests, and
+          responses are bounded by the shared server policy. Handlers may retain
+          a response for asynchronous work, but must release it after
+          completion; cancellation invalidates retained responses and prevents
+          late writes after a stream or connection closes. Wakeups and graceful
+          shutdown remain server-owned.
+        </p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Compression">
-          <a class="permalink" href="#Compression">Compression</a>
-        </h1>
-        <p class="Pp">Large packets automatically support compression:</p>
-        <ul class="Bl-bullet">
-          <li><b>ASCII frames</b>: Compressed if size exceeds threshold</li>
-          <li><b>Image frames</b>: Compressed for large images</li>
-          <li><b>Audio batches</b>: Compressed for large audio data</li>
-        </ul>
-        <p class="Pp"><b>Compression Decision</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Size threshold-based (e.g., 100KB)</li>
-          <li>Compression ratio check (only if &gt;80% size reduction)</li>
-          <li>Automatic compression/decompression</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Encryption">
-          <a class="permalink" href="#Encryption">Encryption</a>
+        <h1 class="Sh" id="Connections">
+          <a class="permalink" href="#Connections">Connections</a>
         </h1>
         <p class="Pp">
-          All packet functions handle encryption when crypto context is
-          provided:
+          <b>network_connection_t</b><b>
+            moves through
+          </b><b>NETWORK_NEGOTIATING</b><b>, </b><b>NETWORK_READY</b><b>,
+          </b><b>NETWORK_CLOSING</b><b>, and </b><b>NETWORK_CLOSED</b><b>. Its
+            callbacks run serially outside backend event loops:</b>
+        </p>
+        <ul class="Bl-bullet">
+          <li>open allocates application state and may reject startup.</li>
+          <li>
+            packet receives a borrowed payload valid until the callback returns.
+          </li>
+          <li>closing stops and joins application producers.</li>
+          <li>
+            closed releases application state after transport callbacks drain.
+          </li>
+        </ul>
+        <p class="Pp">
+          Use <b>network_connection_transport()</b><b>
+            to reach the transport. Do not keep a socket descriptor, invent a
+            second receive loop, or destroy the transport behind the
+            connection's back.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Transports">
+          <a class="permalink" href="#Transports">Transports</a>
+        </h1>
+        <p class="Pp">
+          <b>acip_transport_t</b><b>
+            is the stable delivery boundary. Its method table covers
+            send/receive, close, interruption, readiness, capabilities, and
+            backend cleanup. The transport owns its implementation state;
+            application
+          </b>user_data<b>
+            is an association owned by the connection or protocol owner.</b>
         </p>
         <p class="Pp"></p>
-        <p class="Pp"><b>Automatic Encryption</b>:</p>
-        <p class="Pp"></p>
-        <pre>// Send encrypted audio batch
-send_audio_batch_packet(sockfd, samples, total_samples,
-<br/>
-                        batch_count, crypto_ctx);
-</pre>
-        <p class="Pp"><b>Encryption Policy</b>:</p>
         <ul class="Bl-bullet">
-          <li>Handshake packets: Always unencrypted (plaintext)</li>
-          <li>Session packets: Encrypted when crypto context provided</li>
-          <li>Encryption enforcement: Optional or required based on policy</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh">Error Handling</h1>
-        <p class="Pp">All functions return error codes:</p>
-        <ul class="Bl-bullet">
-          <li><b>0</b>: Success</li>
           <li>
-            <b>-1</b>: Error (check errno or use <b>network_error_string()</b>)
+            <b>acip_transport_send()</b><b> and </b><b
+            >acip_transport_sendv()</b><b>
+              borrow buffers until the method returns. Queued backends copy data
+              when they retain it.</b>
+          </li>
+          <li>
+            <b>acip_transport_sendv_ex()</b><b>
+              carries deadlines and datagram preferences. Unsupported semantics
+              return an error; they are not silently downgraded.</b>
+          </li>
+          <li>
+            acip_transport_interrupt() stops pending I/O without freeing the
+            object.
+          </li>
+          <li>
+            <b>acip_transport_destroy()</b><b>
+              is an ownership operation, not cancellation. Stop producers, drain
+              callbacks, and join users before destroying it.</b>
           </li>
         </ul>
-        <p class="Pp"><b>Error Reporting</b>:</p>
-        <p class="Pp"></p>
-        <pre>if (av_send_ascii_frame(sockfd, frame_data, frame_size) &lt; 0) {
-<br/>
-    log_error(&quot;Frame send failed: %s&quot;, network_error_string());
-}
-</pre>
+        <section class="Ss">
+          <h2 class="Ss" id="Backends">
+            <a class="permalink" href="#Backends">Backends</a>
+          </h2>
+          <p class="Pp">
+            Backend Endpoint or use Delivery TCP Native address/port or tcp://
+            Ordered byte stream with ACIP framing WebSocket ws:// or wss:// ACIP
+            packets in WebSocket messages WebRTC Discovery-negotiated peer
+            DataChannel transport; signaling is separate QUIC quic:// Reliable
+            streams and negotiated datagrams WebTransport Advertised https://
+            endpoint HTTP/3 transport backed by QUIC
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            A backend may expose an underlying socket for event integration, but
+            callers must not bypass the transport contract. WebRTC and
+            WebTransport may not have a useful application socket at all.
+          </p>
+        </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Performance">
-          <a class="permalink" href="#Performance">Performance</a>
+        <h1 class="Sh" id="Packet_flow">
+          <a class="permalink" href="#Packet_flow">Packet flow</a>
         </h1>
-        <p class="Pp"><b>Batched Audio Packets</b>:</p>
-        <ul class="Bl-bullet">
-          <li>75% reduction in packet count (4 chunks per packet)</li>
-          <li>80% reduction in packet overhead</li>
-          <li>At 44.1 kHz: 47 packets/second (was 188)</li>
-          <li>Packet overhead: 846 bytes/sec (was 3.4 KB/sec)</li>
-        </ul>
-        <p class="Pp"><b>Compression Benefits</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Reduces bandwidth for large frames</li>
-          <li>Automatic compression threshold-based decision</li>
-          <li>Only compresses if beneficial (&gt;80% size reduction)</li>
-        </ul>
-        <p class="Pp"><b>Message Format</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Text-based for compatibility</li>
-          <li>Simple parsing (no complex binary formats)</li>
-          <li>
-            Maximum message length: 32 bytes (SIZE_MESSAGE_MAX_LEN,
-            AUDIO_MESSAGE_MAX_LEN)
-          </li>
-        </ul>
+        <p class="Pp">
+          Application code normally sends through a type-specific ACIP helper:
+        </p>
+        <p class="Pp"></p>
+        <pre>acip_transport_t *transport = network_connection_transport(connection);
+asciichat_error_t result = acip_send_ascii_frame(
+<br/>
+    transport, frame, frame_length, frame_metadata);
+</pre>
+        <p class="Pp">
+          Lower-level code can use <b>packet_send_via_transport()</b><b>
+            when it already owns a packet type and payload. The receive side
+            validates ACIP framing, applies negotiated security and compression,
+            and dispatches the borrowed payload to the registered handler.</b>
+        </p>
       </section>
       <section class="Sh">
-        <h1 class="Sh">Best Practices</h1>
-        <dl class="Bl-tag">
-          <dt>1.</dt>
-          <dd><b>Use batched audio for efficiency</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>
-// Prefer batched audio
-av_send_audio_batch(sockfd, samples, total_samples, sample_rate);
-// Avoid single-packet audio (legacy)
-// av_send_audio(sockfd, samples, num_samples);
-</pre>
-        <dl class="Bl-tag">
-          <dt>2.</dt>
-          <dd><b>Handle compression automatically</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>
-// Compression is automatic - no manual intervention needed
-av_send_ascii_frame(sockfd, frame_data, frame_size);
-</pre>
-        <dl class="Bl-tag">
-          <dt>3.</dt>
-          <dd><b>Use encryption when available</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>// Use encryption context when available
-send_audio_batch_packet(sockfd, samples, total_samples,
-<br/>
-                        batch_count, crypto_ctx);
-</pre>
-        <dl class="Bl-tag">
-          <dt>4.</dt>
-          <dd><b>Validate message formats</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>// Parse messages with validation
-if (av_parse_size_message(message, &amp;width, &amp;height) &lt; 0) {
-<br/>
-    log_error(&quot;Invalid size message format&quot;);
-}
-</pre>
-        <dl class="Bl-tag">
-          <dt>5.</dt>
-          <dd><b>Handle errors gracefully</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>if (av_send_ascii_frame(sockfd, frame_data, frame_size) &lt; 0) {
-<br/>
-    // Handle error - connection may be lost
-<br/>
-    handle_network_error();
-}
-</pre>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Packet_Details">
-          <a class="permalink" href="#Packet_Details">Packet Details</a>
+        <h1 class="Sh" id="Media_admission_and_backpressure">
+          <a class="permalink" href="#Media_admission_and_backpressure"
+          >Media admission and backpressure</a>
         </h1>
-        <p class="Pp"><b>ASCII Frame Packet</b> (PACKET_TYPE_ASCII_FRAME):</p>
-        <ul class="Bl-bullet">
-          <li>Contains ASCII frame data with metadata</li>
-          <li>Metadata: width, height, compression status, checksum</li>
-          <li>Payload: ASCII frame string (may be compressed)</li>
-        </ul>
-        <p class="Pp"><b>Image Frame Packet</b> (PACKET_TYPE_IMAGE_FRAME):</p>
-        <ul class="Bl-bullet">
-          <li>Contains raw pixel data with metadata</li>
-          <li>
-            Metadata: dimensions, format, compression status, checksum,
-            timestamp
-          </li>
-          <li>
-            Payload: Pixel data (RGB, RGBA, BGR, etc.) - may be compressed
-          </li>
-        </ul>
-        <p class="Pp"><b>Audio Batch Packet</b> (PACKET_TYPE_AUDIO_BATCH):</p>
-        <ul class="Bl-bullet">
-          <li>Contains multiple audio chunks aggregated</li>
-          <li>Metadata: batch count, total samples, sample rate, channels</li>
-          <li>Payload: Float samples array (interleaved if stereo)</li>
-        </ul>
-        <p class="Pp"><b>Message Packets</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Size message: Terminal dimension notification</li>
-          <li>Audio message: Audio metadata announcement</li>
-          <li>Text message: Plain text chat message</li>
-        </ul>
+        <p class="Pp">
+          The shared ACIP outbound scheduler sits between media producers and
+          every transport. It provides bounded admission, ordered control
+          traffic, media dropping under pressure, and encryption sequencing. A
+          mode must not add a second audio queue, video send buffer, or
+          transport send thread.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Reliable control packets stay ahead of disposable media. Visual and
+          audio datagrams are used only when the peer negotiated the capability
+          and the caller explicitly requests that delivery mode.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          See <b>Transport backpressure and media admission</b> and
+          <b>Network copy reduction</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Establishment_and_adoption">
+          <a class="permalink" href="#Establishment_and_adoption"
+          >Establishment and adoption</a>
+        </h1>
+        <p class="Pp">
+          <b>network_connection_open()</b><b>
+            resolves an endpoint, chooses its backend, and returns one owned
+            connection.
+          </b><b>network_connect_config_t</b><b>
+            carries timeout, cancellation, QUIC trust-anchor, and datagram
+            preferences through establishment.
+          </b><b>network_connection_run()</b><b>
+            drives packet callbacks on the controlling worker.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Servers create a <b>network_server_t</b><b>
+            with listeners and callbacks. An already connected or authenticated
+            transport can be adopted with
+          </b><b>network_server_adopt()</b><b>
+            or
+          </b><b>network_server_adopt_negotiating()</b><b>; ownership transfers
+            only on success.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Security">
+          <a class="permalink" href="#Security">Security</a>
+        </h1>
+        <p class="Pp">
+          Transport selection does not replace application authentication. The
+          shared crypto handshake and identity policy still decide whether a
+          peer is trusted. A WebRTC DataChannel or TLS/WebSocket connection
+          supplies delivery security, but password, key, and ACDS identity
+          requirements remain explicit policy.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Shutdown">
+          <a class="permalink" href="#Shutdown">Shutdown</a>
+        </h1>
+        <p class="Pp">
+          Shutdown is staged: stop producers, join them without holding a needed
+          lock, let transport callbacks drain, then close and destroy the owner.
+          A failed join retains live dependencies so a later shutdown attempt
+          can finish safely.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Connection, handshake, partial-packet, idle, and cancellation
+          deadlines belong to the connection/backend layers. New network code
+          should not add a blocking recv() loop with hard-coded timeout
+          constants in a mode.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Low-level_socket_helpers">
+          <a class="permalink" href="#Low-level_socket_helpers"
+          >Low-level socket helpers</a>
+        </h1>
+        <p class="Pp">
+          Platform socket helpers remain useful inside TCP, WebSocket, and
+          listener implementations. They are not the public protocol boundary.
+          Add new behavior to the connection or transport abstraction first,
+          then use platform helpers only inside the backend that needs them.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Discovery_and_peer_connections">
+          <a class="permalink" href="#Discovery_and_peer_connections"
+          >Discovery and peer connections</a>
+        </h1>
+        <p class="Pp">
+          ACDS is a signaling and session-discovery service, not a second media
+          protocol. The client uses the shared connection and ACIP runtime to
+          authenticate with ACDS, exchange session metadata, and relay WebRTC
+          SDP/ICE. After peer establishment, media and control packets use the
+          negotiated peer transport; the ACDS connection is not in the media
+          path.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp"><b>See also</b></p>
         <div class="Bd-indent">
-          network/av.h
+          topic_av
           <p class="Pp"></p>
-          <p class="Pp">network/packet.h</p>
+          <p class="Pp">topic_packet_types</p>
           <p class="Pp"></p>
-          <p class="Pp">network/packet_types.h</p>
+          <p class="Pp">topic_acds</p>
+          <p class="Pp"></p>
+          <p class="Pp">md_docs_2networking-runtime.html</p>
+          <p class="Pp"></p>
+          <p class="Pp">md_docs_2event-driven-io.html</p>
         </div>
         <section class="Ss">
-          <h2 class="Ss" id="Network_README">
-            <a class="permalink" href="#Network_README">Network README</a>
-          </h2>
+          <h2 class="Ss">Connection ownership and execution</h2>
+          <p class="Pp">
+            Migrated from docs/networking-runtime.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Overview~2">
-          <a class="permalink" href="#Overview~2">Overview</a>
-        </h1>
+        <h1 class="Sh">Connection ownership and execution</h1>
         <p class="Pp">
-          Welcome to the Network I/O module! This is where all the network
-          communication happens&#x2014;everything from basic socket operations
-          to packet transmission. The network module is designed for real-time
-          video streaming, which means it's optimized for low latency,
-          reliability, and handling large data transfers smoothly.
+          <b>network_connection_t</b><b>
+            owns a transport, framing state, deadlines, and connection security
+            storage.
+          </b><b>network_server_t</b><b>
+            owns listeners, accepted connections, and their execution workers.
+            Media servers, ACDS, and native session hosts supply application
+            callbacks through the same interface.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>stateDiagram-v2
+<br/>
+  [*] --&gt; Negotiating: accept or dial
+<br/>
+  Negotiating --&gt; Ready: protocol negotiation succeeds
+<br/>
+  Negotiating --&gt; Closing: rejection, deadline, or startup failure
+<br/>
+  Ready --&gt; Closing: disconnect, protocol error, or requested stop
+<br/>
+  Closing --&gt; Closing: producer join fails; retain dependencies
+<br/>
+  Closing --&gt; Closed: producers and transport callbacks have drained
+<br/>
+  Closed --&gt; [*]</pre>
+        <p class="Pp">
+          TCP uses the platform event loop. WebSocket and WebRTC keep their
+          respective library event engines. Backend adapters deliver input to
+          the common connection executor; modes do not accept sockets, run
+          transport receive loops, or maintain synthetic TCP registry entries
+          for other transports.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>network_connection_open()</b><b>
+            resolves and establishes an outbound endpoint. Its optional
+            configuration carries the caller's timeout and cancellation
+            callback/data through TCP and WebSocket establishment; application
+            shutdown is checked as well.
+          </b><b>network_connection_run()</b><b>
+            drives packet callbacks on its controlling worker. An established
+            authenticated peer can be adopted by a server or an outbound owner
+            without repeating the peer's cryptographic negotiation.</b>
         </p>
         <p class="Pp"></p>
         <section class="Ss">
-          <h2 class="Ss" id="What_does_the_network_module_do?">
-            <a class="permalink" href="#What_does_the_network_module_do?">What
-              does the network module do?
-            </a>
+          <h2 class="Ss" id="Application_callbacks">
+            <a class="permalink" href="#Application_callbacks"
+            >Application callbacks</a>
           </h2>
           <p class="Pp">
-            The Network I/O module provides fundamental network operations that
-            everything else builds on. Think of it as the foundation for all
-            network communication. Here's what it handles:
-          </p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Socket I/O operations</b> with timeout support (so operations
-              don't hang forever)
-            </li>
-            <li>
-              <b>Connection management</b> (connect, accept) with timeouts
-              (critical for reliable connections)
-            </li>
-            <li>
-              <b>Socket configuration</b> (keepalive, non-blocking mode,
-              timeouts) to keep connections healthy
-            </li>
-            <li>
-              <b>Chunked transmission</b> for large data transfers (so big video
-              frames don't block the connection)
-            </li>
-            <li>
-              <b>Packet protocol</b> with encryption and compression support
-              (built on top of the basic I/O)
-            </li>
-            <li>
-              <b>Error reporting and diagnostics</b> (so you know what went
-              wrong when things break)
-            </li>
-          </ul>
-          <p class="Pp">
-            All operations support configurable timeouts, which is critical for
-            real-time video streaming&#x2014;we can't afford to wait forever
-            when something goes wrong. The timeout system ensures that
-            operations fail fast rather than hanging indefinitely.
+            Callback Ownership contract open Allocate application state and
+            attach it to the connection. A failure still enters teardown. packet
+            Borrow the decoded payload until return. Return a terminal
+            protocol/application error to close. closing Stop and join
+            application producers before transport destruction. Must permit
+            retry after a failed join. closed Release application state after
+            transport callbacks have drained. Called once.
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            <b>Implementation</b>: lib/network/network.h, lib/network/packet.h
+            Hooks for one connection execute serially, outside backend event
+            loops. A failed join retains the connection, transport, application
+            state, and owning server so shutdown can retry safely. Owners must
+            join their execution worker before destroying an outbound
+            connection.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Registry visits snapshot and pin connections under the registry
+            mutex, then invoke callbacks after releasing it. Connection teardown
+            removes the registry entry and waits for existing visitors before
+            releasing application state. A visitor may request a stop; it must
+            not synchronously destroy its pinned owner.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Protocol_and_media_behavior">
+            <a class="permalink" href="#Protocol_and_media_behavior"
+            >Protocol and media behavior</a>
+          </h2>
+          <p class="Pp">
+            The media and discovery negotiation profiles preserve their existing
+            wire protocols. They share execution, admission, deadlines, and
+            teardown. Transport security and authenticated peer adoption remain
+            explicit inputs to negotiation; neither replaces required password
+            or identity authentication.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Discovery participants use the same media path after either TCP
+            establishment or authenticated WebRTC adoption. Initial capabilities
+            precede stream startup for both; there is no separate client-join
+            announcement or TCP-only wait loop.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Native clients, discovery participants, and servers accept
+            --webrtc-bind-address IP (ASCII_CHAT_WEBRTC_BIND_ADDRESS) to select
+            the local IPv4 or unbracketed IPv6 address for ICE UDP sockets.
+            Discovery gathers all interfaces when this option is empty. Servers
+            otherwise use their selected TCP interface. The signaling service's
+            address does not select the ICE interface. For a call between two
+            processes on the same machine, set this option to 127.0.0.1 on both
+            peers to keep connectivity checks on loopback. This also avoids host
+            firewall or local-network permissions affecting loopback tests.
+            tests/python/tests/integration/discovery/test_discovery_webrtc.py
+            verifies both selected ICE candidates and received media; --<b
+            >audio</b><b>
+              additionally verifies stereo packet sizes, and
+            </b>--ipv6<b>
+              selects IPv6 loopback for ICE while signaling stays on IPv4.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Server render workers submit media directly to the ACIP outbound
+            scheduler. That scheduler owns congestion admission, ordered control
+            traffic, media dropping, and encryption sequencing for every
+            transport. There is no second mode-owned audio queue, video send
+            buffer, or transport send thread.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Windows_validation">
+            <a class="permalink" href="#Windows_validation"
+            >Windows validation</a>
+          </h2>
+          <p class="Pp">
+            test-network-connections exercises TCP, WebSocket, and local WebRTC
+            callbacks, pinned registry visits, rejected startup, handshake and
+            partial-packet deadlines, malformed input, and retained cleanup
+            after a failed producer join. The other standalone suites cover
+            participant ownership, peer readiness, security policy, backend
+            events, and congestion.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The media server allocates slots and buffers only after security
+            negotiation and initial capabilities succeed. Unauthenticated
+            stalled peers consume a bounded connection entry rather than a media
+            slot.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The media server sends SERVER_STATE when security becomes ready,
+            before waiting for capabilities. Browser discovery uses that
+            announcement to begin application setup; it must not depend on
+            allocating a media slot first.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            tests/integration/network_fps_windows.py uses real native servers
+            and ConPTY clients. It measures the CLI presentation counter over a
+            sustained interval for TCP, WebSocket, and WebRTC, retaining
+            commands, logs, terminal output, and JSON samples. A connected
+            socket or render-loop log is insufficient to pass.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            web/web/playwright.networking.config.ts starts an isolated web
+            server and runs unified-networking.spec.ts against native processes
+            built from this checkout. The browser checks advancing rendered
+            frames and disconnect/reconnect behavior, with screenshots and
+            traces retained as evidence.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ACIP_Packet_Types">
+            <a class="permalink" href="#ACIP_Packet_Types">ACIP Packet Types</a>
+          </h2>
+          <p class="Pp">
+            The registry in
+            <b>include/ascii-chat/network/packet/types.h</b><b>
+              defines each wire ID alongside its legacy server, ACIP client,
+              ACIP server, and discovery routes. Add or change a route on that
+              packet's row. The dispatchers call their role-specific payload
+              handlers from this registry. The packet header carries type,
+              length, client identity, and CRC. Transport adapters frame bytes;
+              ACIP handlers validate and dispatch the packet above them.</b>
           </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Architecture">
-          <a class="permalink" href="#Architecture">Architecture</a>
+        <h1 class="Sh" id="Families">
+          <a class="permalink" href="#Families">Families</a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>
+            Handshake and rekey: protocol version, crypto
+            capabilities/parameters, key exchange, authentication, encrypted
+            records, and epoch transitions.
+          </li>
+          <li>
+            Control: capabilities, ping/pong, join/leave, stream start/stop,
+            server state, size updates, errors, and remote logs.
+          </li>
+          <li>
+            Media: ASCII frames, image frames, H.264/H.265 frames, audio
+            batches, and Opus audio batches.
+          </li>
+          <li>
+            ACDS: session creation/join/leave, signaling, participant state,
+            host designation, ring consensus, quality, and discovery errors.
+          </li>
+        </ul>
+        <p class="Pp">
+          PACKET_TYPE_AUDIO is retained as a legacy compatibility type. New
+          media code should use <b>PACKET_TYPE_AUDIO_BATCH</b><b>
+            or
+          </b><b>PACKET_TYPE_AUDIO_OPUS_BATCH</b><b>.
+          </b><b>PACKET_TYPE_ENCRYPTED</b><b>
+            is an envelope, not an application media type.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Classification">
+          <a class="permalink" href="#Classification">Classification</a>
         </h1>
         <p class="Pp">
-          The network module is built around a few key concepts: timeouts to
-          prevent hanging, socket configuration to keep connections healthy, and
-          a packet protocol that handles the complexity of reliable data
-          transmission. Let's walk through how everything fits together.
+          The ACIP message helpers classify control, media, signaling, and
+          precompressed packets. Handshake packets are handled before the
+          session reaches READY; encrypted records and rekey packets have
+          explicit epoch rules. Do not add a packet type just to move bytes
+          between a producer and transport: use an existing ACIP message or
+          extend the protocol handler and validation together.
         </p>
-        <section class="Ss">
-          <h2 class="Ss" id="Timeout_System">
-            <a class="permalink" href="#Timeout_System">Timeout System</a>
-          </h2>
-          <p class="Pp">
-            All I/O operations support configurable timeouts&#x2014;this is
-            probably the most important feature for real-time video streaming.
-            Without timeouts, operations can hang forever when the network is
-            flaky, which would freeze your video stream.
-          </p>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="What_timeouts_do_we_have?">
-            <a class="permalink" href="#What_timeouts_do_we_have?">What timeouts
-              do we have?
-            </a>
-          </h2>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Connection timeout</b>: 3 seconds (<b>CONNECT_TIMEOUT</b><b
-              >)&#x2014;when you're trying to connect to a server, we'll give up
-                after 3 seconds rather than waiting forever</b>
-            </li>
-            <li>
-              <b>Send timeout</b>: 5 seconds (<b>SEND_TIMEOUT</b><b
-              >)&#x2014;when sending data, we'll give up after 5 seconds if it's
-                not going through</b>
-            </li>
-            <li>
-              <b>Receive timeout</b>: 15 seconds (<b>RECV_TIMEOUT</b><b
-              >)&#x2014;when receiving data, we'll wait up to 15 seconds (this
-                is longer because network delays are more common on receive)</b>
-            </li>
-            <li>
-              <b>Accept timeout</b>: 3 seconds (<b>ACCEPT_TIMEOUT</b><b
-              >)&#x2014;when waiting for incoming connections, we'll check every
-                3 seconds rather than blocking forever</b>
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Why_these_values?">
-            <a class="permalink" href="#Why_these_values?">Why these values?
-            </a>
-          </h2>
-          <p class="Pp">
-            These timeouts are tuned specifically for real-time video streaming.
-            They're short enough that you notice problems quickly, but long
-            enough that normal network hiccups don't cause false positives.
-            Chunked transmission prevents large data from blocking
-            indefinitely&#x2014;even if a single chunk times out, we can still
-            make progress on the rest.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">Socket Configuration</h2>
-          <p class="Pp">
-            Socket configuration is about keeping your connections healthy and
-            efficient. We configure sockets with several important settings:
-          </p>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="What_socket_options_do_we_set?">
-            <a class="permalink" href="#What_socket_options_do_we_set?">What
-              socket options do we set?
-            </a>
-          </h2>
-          <ul class="Bl-bullet">
-            <li>
-              <b>TCP keepalive</b>: This detects dead connections
-              automatically&#x2014;if the connection has been idle for a while,
-              keepalive probes check if it's still alive. If the other end
-              doesn't respond, we know the connection is dead and can clean it
-              up. We use <b>KEEPALIVE_IDLE</b><b>, </b><b
-              >KEEPALIVE_INTERVAL</b><b>, and </b><b>KEEPALIVE_COUNT</b><b>
-                to tune this.</b>
-            </li>
-            <li>
-              <b>Non-blocking mode</b>: This enables asynchronous I/O
-              patterns&#x2014;instead of blocking and waiting for data, we can
-              check if data is available and do other work while waiting
-            </li>
-            <li>
-              <b>Socket-level timeouts</b>: We set SO_SNDTIMEO and SO_RCVTIMEO
-              at the socket level, so even if the application doesn't explicitly
-              check timeouts, the socket itself will time out
-            </li>
-            <li>
-              <b>Platform abstraction</b>: All of this works cross-platform
-              (Linux, macOS, Windows) through our platform abstraction layer
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Packet_Protocol">
-            <a class="permalink" href="#Packet_Protocol">Packet Protocol</a>
-          </h2>
-          <p class="Pp">
-            The packet protocol sits on top of the basic socket I/O and adds
-            structure, validation, encryption, and compression. It's how we
-            reliably transmit data even when the network is unreliable.
-          </p>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="What_does_the_packet_protocol_do?">
-            <a class="permalink" href="#What_does_the_packet_protocol_do?">What
-              does the packet protocol do?
-            </a>
-          </h2>
-          <p class="Pp">The packet protocol provides:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Packet header validation</b>: Every packet starts with a magic
-              number and CRC32 checksum, so we can detect corrupted packets
-              immediately
-            </li>
-            <li>
-              <b>Secure packet transmission</b>: Packets can be encrypted using
-              the crypto context (automatic encryption/decryption)
-            </li>
-            <li>
-              <b>Secure packet reception</b>: Packets are automatically
-              decrypted and validated when received
-            </li>
-            <li>
-              <b>Automatic compression</b>: Large packets are automatically
-              compressed to save bandwidth
-            </li>
-            <li>
-              <b>Protocol compliance checking</b>: We verify that packets follow
-              the protocol specification, so malformed packets are rejected
-              early
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="How_are_packets_structured?">
-            <a class="permalink" href="#How_are_packets_structured?">How are
-              packets structured?
-            </a>
-          </h2>
-          <p class="Pp"><b>Packet Structure</b>:</p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Header</b>: Contains a magic number (so we know it's really our
-              packet), type (what kind of packet it is), length (how much data
-              follows), CRC32 (to detect corruption), and client ID (which
-              client this is from)
-            </li>
-            <li>
-              <b>Payload</b>: The actual data, which can be encrypted and/or
-              compressed
-            </li>
-            <li>
-              <b>Validation</b>: The CRC32 checksum in the header lets us verify
-              packet integrity before we even try to decrypt or decompress
-            </li>
-          </ul>
-          <p class="Pp">
-            This structure makes it easy to detect problems early&#x2014;if the
-            magic number is wrong or the CRC32 doesn't match, we know the packet
-            is corrupted before we waste time trying to decrypt it.
-          </p>
-        </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Operations~2">
-          <a class="permalink" href="#Operations~2">Operations</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="Socket_I/O_Operations">
-            <a class="permalink" href="#Socket_I/O_Operations"
-            >Socket I/O Operations</a>
-          </h2>
-          <p class="Pp"><b>Send/Receive Operations</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send data with timeout
-ssize_t sent = send_with_timeout(sockfd, data, len, SEND_TIMEOUT);
-if (sent &lt; 0) {
-<br/>
-    log_error(&quot;Send failed: %s&quot;, network_error_string());
-}
-// Receive data with timeout
-ssize_t received = recv_with_timeout(sockfd, buffer, len, RECV_TIMEOUT);
-if (received &lt; 0) {
-<br/>
-    log_error(&quot;Receive failed: %s&quot;, network_error_string());
-}
-</pre>
-          <p class="Pp"><b>Connection Operations</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Connect to server with timeout
-if (!connect_with_timeout(sockfd, &amp;addr, addrlen, CONNECT_TIMEOUT)) {
-<br/>
-    log_error(&quot;Connection failed: %s&quot;, network_error_string());
-}
-// Accept connection with timeout
-int client_fd = accept_with_timeout(listenfd, NULL, NULL, ACCEPT_TIMEOUT);
-if (client_fd &lt; 0) {
-<br/>
-    log_error(&quot;Accept failed: %s&quot;, network_error_string());
-}
-</pre>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Packet_Operations">
-            <a class="permalink" href="#Packet_Operations">Packet Operations</a>
-          </h2>
-          <p class="Pp"><b>Basic Packet I/O</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send a packet
-asciichat_error_t err = packet_send(sockfd, PACKET_TYPE_PING, NULL, 0);
-if (err != ASCIICHAT_OK) {
-<br/>
-    log_error(&quot;Packet send failed&quot;);
-}
-// Receive a packet
-packet_type_t type;
-void *data;
-size_t len;
-err = packet_receive(sockfd, &amp;type, &amp;data, &amp;len);
-if (err == ASCIICHAT_OK) {
-<br/>
-    // Process packet
-<br/>
-    process_packet(type, data, len);
-<br/>
-    free(data);  // Free allocated buffer
-}
-</pre>
-          <p class="Pp"><b>Secure Packet I/O</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Send encrypted packet
-int result = send_packet_secure(sockfd, PACKET_TYPE_ASCII_FRAME,
-<br/>
-                                 frame_data, frame_size, crypto_ctx);
-if (result &lt; 0) {
-<br/>
-    log_error(&quot;Secure send failed&quot;);
-}
-// Receive and decrypt packet
-packet_envelope_t envelope;
-packet_recv_result_t result = receive_packet_secure(sockfd, crypto_ctx,
-<br/>
-                                                     true, &amp;envelope);
-if (result == PACKET_RECV_SUCCESS) {
-<br/>
-    // Process decrypted packet
-<br/>
-    process_packet(envelope.type, envelope.data, envelope.len);
-<br/>
-    free(envelope.allocated_buffer);  // Free allocated buffer
-}
-</pre>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">Socket Configuration</h2>
-          <p class="Pp"><b>Socket Setup</b>:</p>
-          <p class="Pp"></p>
-          <pre>// Set socket timeout
-if (set_socket_timeout(sockfd, SEND_TIMEOUT) &lt; 0) {
-<br/>
-    log_error(&quot;Failed to set socket timeout&quot;);
-}
-// Enable TCP keepalive
-if (set_socket_keepalive(sockfd) &lt; 0) {
-<br/>
-    log_error(&quot;Failed to enable keepalive&quot;);
-}
-// Set non-blocking mode
-if (set_socket_nonblocking(sockfd) &lt; 0) {
-<br/>
-    log_error(&quot;Failed to set non-blocking mode&quot;);
-}
-</pre>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Integration">
-          <a class="permalink" href="#Integration">Integration</a>
-        </h1>
-        <p class="Pp">The Network I/O module integrates with:</p>
-        <ul class="Bl-bullet">
-          <li>
-            <b></b><b>platform/socket.h</b><b></b><b>: Uses platform socket
-              abstraction</b>
-          </li>
-          <li><b>network/packet_types.h</b>: Packet type definitions</li>
-          <li>
-            <b></b><b>crypto/crypto.h</b><b></b><b>: Encryption/decryption
-              operations</b>
-          </li>
-          <li>
-            <b></b><b>compression.h</b><b></b><b>: Compression/decompression
-              support</b>
-          </li>
-          <li><b>network/av.h</b>: Media packet sending</li>
-          <li><b>crypto/handshake.h</b>: Crypto handshake operations</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Performance~2">
-          <a class="permalink" href="#Performance~2">Performance</a>
-        </h1>
-        <p class="Pp"><b>Chunked Transmission</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Enables progressive sending of large frames</li>
-          <li>Prevents timeout issues with large data</li>
-          <li>Allows progress tracking</li>
-        </ul>
-        <p class="Pp"><b>Timeout Handling</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Prevents indefinite blocking</li>
-          <li>Tuned for real-time video streaming</li>
-          <li>Platform-specific optimizations (select/poll/epoll)</li>
-        </ul>
-        <p class="Pp"><b>Keepalive Settings</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Efficiently detects dead connections</li>
-          <li>No application-level heartbeats required</li>
-          <li>Configurable idle time and probe count</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh">Error Handling</h1>
-        <p class="Pp"><b>Error Reporting</b>:</p>
-        <p class="Pp"></p>
-        <pre>
-// Get human-readable error string
-const char *error_msg = network_error_string();
-log_error(&quot;Network error: %s&quot;, error_msg);
-</pre>
-        <p class="Pp"><b>Error Codes</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Function return values: -1 indicates error</li>
-          <li>
-            <b>asciichat_error_t</b> codes: ASCIICHAT_OK on success, error codes
-            on failure
-          </li>
-          <li>
-            <b>packet_recv_result_t</b> codes: PACKET_RECV_SUCCESS,
-            PACKET_RECV_EOF, etc.
-          </li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Timeout_Configuration">
-          <a class="permalink" href="#Timeout_Configuration"
-          >Timeout Configuration</a>
-        </h1>
+        <h1 class="Sh" id="APIs"><a class="permalink" href="#APIs">APIs</a></h1>
         <p class="Pp">
-          Timeout configuration is all about balance&#x2014;too short and you
-          get false positives on slow networks, too long and you delay error
-          detection unnecessarily. We've tuned these values specifically for
-          real-time video streaming.
+          Use <b>packet_send_via_transport()</b><b>
+            or the type-specific helpers in
+          </b><b>network/acip/client.h</b><b>, </b>server.h<b>, and
+          </b><b>send.h</b><b>. Direct socket helpers are backend-level
+            compatibility APIs and must not be used by application modes.
+            Receive paths validate the header, length, magic, CRC, security
+            state, and packet family before invoking the handler.</b>
         </p>
         <p class="Pp"></p>
-        <section class="Ss">
-          <h2 class="Ss" id="What_timeouts_do_we_use?">
-            <a class="permalink" href="#What_timeouts_do_we_use?">What timeouts
-              do we use?
-            </a>
-          </h2>
-          <ul class="Bl-bullet">
-            <li>
-              <b>CONNECT_TIMEOUT</b> (3 seconds): Reduced from the default for
-              faster connection attempts. If a connection doesn't work, we want
-              to know quickly so we can try again or report the error
-            </li>
-            <li>
-              <b>SEND_TIMEOUT</b> (5 seconds): This gives enough time for timely
-              delivery of video frames. It's long enough that network hiccups
-              don't cause false positives, but short enough that stuck sends are
-              detected quickly
-            </li>
-            <li>
-              <b>RECV_TIMEOUT</b> (15 seconds): This is longer than send timeout
-              because network delays are more common on receive. We want to give
-              the network time to deliver data, but not so much time that we
-              hang forever
-            </li>
-            <li>
-              <b>ACCEPT_TIMEOUT</b> (3 seconds): This is balanced between
-              responsiveness (we don't want to waste CPU checking too often) and
-              quick detection of problems
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">&#x26A0;&#xFE0F; Important timeout notes:</h2>
-          <p class="Pp">
-            Timeout values that are too short may cause false positives on slow
-            networks&#x2014;you might think the connection is dead when it's
-            just slow. Values that are too long may delay error detection
-            unnecessarily&#x2014;you might wait too long before realizing
-            something is wrong.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            If you're running on a very slow network (like satellite internet),
-            you might want to increase these timeouts. If you're running on a
-            very fast network (like a local LAN), you could decrease them for
-            faster error detection.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Chunked_Transmission">
-          <a class="permalink" href="#Chunked_Transmission"
-          >Chunked Transmission</a>
-        </h1>
-        <p class="Pp">
-          Large data transfers are automatically chunked&#x2014;this is how we
-          send big video frames without blocking the connection. Instead of
-          sending everything at once (which could cause timeouts or block other
-          operations), we break large data into smaller chunks.
-        </p>
-        <p class="Pp"></p>
-        <section class="Ss">
-          <h2 class="Ss" id="How_does_chunked_transmission_work?">
-            <a class="permalink" href="#How_does_chunked_transmission_work?">How
-              does chunked transmission work?
-            </a>
-          </h2>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Prevents timeout issues</b>: Large frames can be several
-              megabytes&#x2014;if we try to send it all at once, we might
-              timeout before it finishes. Chunking lets us send the frame in
-              pieces, so each piece can complete quickly
-            </li>
-            <li>
-              <b>Enables progress tracking</b>: We can report progress as chunks
-              are sent, so you know things are working even when sending large
-              frames
-            </li>
-            <li>
-              <b>Handles partial sends automatically</b>: Sometimes send()
-              doesn't send everything you ask it to&#x2014;chunking handles this
-              gracefully by retrying until the chunk is sent
-            </li>
-            <li>
-              <b>Retries until complete</b>: If a chunk fails to send, we retry
-              until all data is sent or the timeout occurs
-            </li>
-          </ul>
-          <p class="Pp">
-            This is used automatically for large data&#x2014;you don't need to
-            do anything special. The system detects when data is large enough to
-            benefit from chunking and handles it automatically.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Packet_Security">
-          <a class="permalink" href="#Packet_Security">Packet Security</a>
-        </h1>
-        <p class="Pp">The packet protocol supports:</p>
-        <ul class="Bl-bullet">
-          <li>
-            <b>Encryption</b>: Automatic encryption/decryption when crypto
-            context provided
-          </li>
-          <li><b>Compression</b>: Automatic compression for large packets</li>
-          <li>
-            <b>Validation</b>: Magic number and CRC32 checksum verification
-          </li>
-          <li><b>Policy Enforcement</b>: Encryption requirement enforcement</li>
-        </ul>
-        <p class="Pp"><b>Handshake Packets</b>:</p>
-        <ul class="Bl-bullet">
-          <li>Always sent unencrypted (plaintext)</li>
-          <li>Use packet_is_handshake_type() to check before encryption</li>
-          <li>Required for crypto handshake establishment</li>
-        </ul>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh">Best Practices</h1>
-        <dl class="Bl-tag">
-          <dt>1.</dt>
-          <dd><b>Always check return values</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>if (send_with_timeout(sockfd, data, len, timeout) &lt; 0) {
-<br/>
-    // Handle error
-}
-</pre>
-        <dl class="Bl-tag">
-          <dt>2.</dt>
-          <dd><b>Free allocated packet buffers</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>
-void *data;
-size_t len;
-packet_receive(sockfd, &amp;type, &amp;data, &amp;len);
-// ... use data ...
-free(data);  // Always free
-</pre>
-        <dl class="Bl-tag">
-          <dt>3.</dt>
-          <dd><b>Use secure packet functions for encryption</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>
-send_packet_secure(sockfd, type, data, len, crypto_ctx);
-receive_packet_secure(sockfd, crypto_ctx, true, &amp;envelope);
-</pre>
-        <dl class="Bl-tag">
-          <dt>4.</dt>
-          <dd><b>Enable keepalive for long-lived connections</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>
-set_socket_keepalive(sockfd);
-</pre>
-        <dl class="Bl-tag">
-          <dt>5.</dt>
-          <dd><b>Configure timeouts appropriately</b>:</dd>
-        </dl>
-        <p class="Pp"></p>
-        <pre>
-set_socket_timeout(sockfd, SEND_TIMEOUT);
-</pre>
         <p class="Pp"><b>See also</b></p>
         <div class="Bd-indent">
-          <b>network/network.h</b>
+          topic_network
           <p class="Pp"></p>
-          <p class="Pp">network/packet.h</p>
+          <p class="Pp">topic_av</p>
           <p class="Pp"></p>
-          <p class="Pp">network/packet_types.h</p>
+          <p class="Pp"><b>include/ascii-chat/network/packet/types.h</b></p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>include/ascii-chat/network/packet/packet.h</b></p>
         </div>
+        <section class="Ss">
+          <h2 class="Ss" id="QUIC_and_WebTransport">
+            <a class="permalink" href="#QUIC_and_WebTransport"
+            >QUIC and WebTransport</a>
+          </h2>
+          <p class="Pp">
+            QUIC is an optional UDP transport for ACIP. It is selected
+            explicitly with a quic:// endpoint on native clients; it does not
+            replace TCP, WebSocket, or WebRTC. Browser clients reach the same
+            listener through HTTP/3 WebTransport. Both paths still run the
+            normal ACIP handshake and application authentication.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Endpoints_and_configuration">
+          <a class="permalink" href="#Endpoints_and_configuration"
+          >Endpoints and configuration</a>
+        </h1>
+        <p class="Pp">
+          A native server enables QUIC with a concrete bind address, UDP port,
+          TLS certificate, and private key:
+        </p>
+        <p class="Pp"></p>
+        <pre>ascii-chat server --quic-bind-address 0.0.0.0 --quic-port 27224 \
+<br/>
+  --tls-cert server.crt --tls-key server.key
+</pre>
+        <p class="Pp">
+          A native client connects explicitly and may provide a private CA:
+        </p>
+        <p class="Pp"></p>
+        <pre>ascii-chat client quic://chat.example:27224 --tls-ca-cert CA.pem
+</pre>
+        <p class="Pp">
+          --quic-port 0 uses the TCP server port for the listener. TCP remains
+          available. A certificate must match the hostname or IP used by the
+          client; clients use the system trust store unless --tls-ca-cert is
+          supplied. --tls-cert, --tls-key, and --tls-ca-cert accept a readable
+          PEM file or the complete PEM text with real line breaks. Pass the
+          password for a protected TLS key through --tls-key-password or
+          ASCII_CHAT_TLS_KEY_PASSWORD, as text or a readable text file.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Transport_and_security">
+          <a class="permalink" href="#Transport_and_security"
+          >Transport and security</a>
+        </h1>
+        <p class="Pp">
+          <b>include/ascii-chat/network/quic/quic.h</b><b>
+            owns the endpoint and transport lifecycle. The resulting
+          </b><b>acip_transport_t</b><b>
+            is consumed by the same connection, negotiation, ACIP dispatch, and
+            outbound scheduler used by other backends. Callers must not create a
+            second QUIC receive loop or bypass the transport abstraction.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          QUIC TLS requires TLS 1.3 and authenticates the transport endpoint. It
+          does not replace ACIP authentication, identity pinning, or the
+          encrypted-record policy. The transport is not ready for media until
+          TLS and the ACIP security handshake have both completed;
+          <b>quic_transport_allow_media()</b><b> enforces that barrier.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Streams_and_datagrams">
+          <a class="permalink" href="#Streams_and_datagrams"
+          >Streams and datagrams</a>
+        </h1>
+        <p class="Pp">
+          Reliable ACIP traffic is split into independent control, audio, and
+          visual streams. Each stream begins with an ACQS class preamble,
+          followed by the existing ACIP packet headers and payloads. Packet
+          length and CRC remain ACIP responsibilities. Ordering is guaranteed
+          within a stream, not across all streams, so control transitions are
+          acknowledged before dependent media is admitted.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          QUIC DATAGRAM is optional and negotiated. Audio and visual datagrams
+          are preferences, not guarantees: if the peer or path does not support
+          them, the scheduler uses reliable streams. A datagram that expires or
+          is rejected for congestion is not silently retried as reliable media.
+          Fragmented media uses bounded reassembly and can request a keyframe
+          after loss.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Backpressure_and_ownership">
+          <a class="permalink" href="#Backpressure_and_ownership"
+          >Backpressure and ownership</a>
+        </h1>
+        <p class="Pp">
+          Reliable sends are retained until ngtcp2 acknowledges their bytes and
+          count against a bounded per-connection queue. The shared scheduler
+          prioritizes control, then audio, then visual traffic, and returns an
+          explicit error when admission is impossible. Receive callbacks borrow
+          packet data only until the callback returns; consumers that retain it
+          must copy it.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Stop producers, join transport users, interrupt pending I/O, and then
+          release the transport and endpoint. A failed join leaves live
+          dependencies intact so shutdown can be retried safely.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="WebTransport">
+          <a class="permalink" href="#WebTransport">WebTransport</a>
+        </h1>
+        <p class="Pp">
+          The HTTP/3 listener shares the QUIC UDP endpoint. ALPN selects raw
+          acip/1 or h3; WebTransport validates the configured HTTPS origin and
+          /acip path before mapping streams and HTTP datagrams into ACIP flows.
+          ACDS may advertise a native QUIC port and a public WebTransport URL
+          independently. ACDS signaling remains on its existing authenticated
+          connection; peer media uses the independently established
+          QUIC/WebTransport ACIP session.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Migration_and_fallback">
+          <a class="permalink" href="#Migration_and_fallback"
+          >Migration and fallback</a>
+        </h1>
+        <p class="Pp">
+          The native endpoint can migrate a confirmed connection to another
+          local address in the same address family. Producers must be paused
+          during the operation; TLS, ACIP keys, stream positions, and replay
+          state remain attached to the connection. A failed bind preserves the
+          old socket.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Native fallback to TCP is opt-in with --quic-fallback-port and
+          requires ACIP encryption plus the pinned --server-key. Certificate,
+          authentication, protocol, and cancellation failures do not trigger
+          fallback, and an explicit QUIC URL does not silently switch
+          transports.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Testing_and_limitations">
+          <a class="permalink" href="#Testing_and_limitations"
+          >Testing and limitations</a>
+        </h1>
+        <p class="Pp">
+          This topic covers the QUIC implementation. QUIC tests cover native
+          streams, negotiated datagrams, TLS/identity failures, discovery
+          advertisements, WebTransport, and path migration. The private UDP
+          driver is experimental and must not be exposed directly to untrusted
+          networks; production admission and the shared connection lifecycle
+          remain the supported integration path.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_network
+          <p class="Pp"></p>
+          <p class="Pp">md_docs_2transport-backpressure.html</p>
+        </div>
+        <section class="Ss">
+          <h2 class="Ss">Transport backpressure and media admission</h2>
+          <p class="Pp">
+            Migrated from docs/transport-backpressure.md into the rendered
+            Doxygen topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Transport backpressure and media admission</h1>
+        <p class="Pp">
+          Every native connection owns a plaintext outbound scheduler. Browser
+          WebSocket, WebRTC and hosted peer sessions use the same contract
+          through OutboundQueue. Backend event loops remain independent; none
+          decides whether video is disposable.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Capacity_and_ownership">
+            <a class="permalink" href="#Capacity_and_ownership"
+            >Capacity and ownership</a>
+          </h2>
+          <p class="Pp">
+            The hard per-connection accounted budget is 8 MiB. Video cannot use
+            the final 1 MiB: 512 KiB is reserved for audio and another 512 KiB
+            for control. Packet-count limits reserve descriptors too (448 video,
+            480 audio, 512 total). Accounting reserves plaintext, two
+            wire/encryption owners, protocol overhead and descriptors. Native
+            TCP/WebSocket request a 64 KiB socket send buffer and reserve 128
+            KiB within the budget, covering Linux socket accounting. Receive
+            buffers retain their normal tuning. Native SCTP send space is capped
+            and reserves 64 KiB within this budget, because libdatachannel does
+            not expose that retained amount in buffered bytes. Both
+            rtcSctpSettings.sendBufferSize and each peer's
+            rtcConfiguration.maxMessageSize are set to that same 64 KiB limit:
+            libdatachannel raises its SCTP socket buffer to at least the local
+            maximum message size. Larger ACIP packets are split into
+            negotiated-size DataChannel messages by the existing transport and
+            reassembled before ACIP decoding. Snapshots report the fixed
+            reservation separately from measured backend bytes. Backend pending
+            bytes are additional; Receive buffers and bytes already in the
+            network are outside this outbound budget.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Media submissions copy the borrowed plaintext before returning
+            accepted. Expected congestion is a separate admission disposition,
+            not a network failure. The public <b>acip_outbound_submitv</b><b>
+              returns
+            </b><b>asciichat_error_t</b><b> plus an </b><b
+            >acip_admission_t</b><b>. Existing convenience send functions
+              translate non-admission to
+            </b><b>ERROR_BUFFER_FULL</b><b>; callers retain a usable connection
+              and distinguish that from fatal write failure. Audio/control
+              rejection is explicit. Already admitted reliable packets are never
+              silently removed. A persistently blocked reliable queue closes the
+              connection: five seconds for waiting audio, ten seconds for
+              waiting control. A transport that has already accepted bytes
+              remains responsible for its own failure/deadline handling.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            One native worker serializes each connection's final write order.
+            Handshake and setup/control calls (except ping/pong) wait until
+            backend submission, preserving negotiation barriers. Enqueueing is
+            serialized with admission and budget reservation. The caller must
+            quiesce producers before destroying a transport, as with the
+            existing transport lifetime contract. Destruction stops admission,
+            interrupts writes, joins the worker, and releases every queued owner
+            before backend resources are freed.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Scheduling_and_codec_recovery">
+            <a class="permalink" href="#Scheduling_and_codec_recovery"
+            >Scheduling and codec recovery</a>
+          </h2>
+          <p class="Pp">
+            Independent raw image and ASCII snapshots replace older wholly
+            unsent snapshots of the same stream. Video expires after 100 ms
+            waiting in the application queue. Audio and ping/pong may precede
+            unsent video, retaining FIFO order within their traffic classes and
+            never crossing a setup/teardown/negotiation barrier. Other controls
+            remain FIFO barriers. Encryption happens after these decisions.
+            Neither ciphertext nor a partly submitted packet can be reordered,
+            discarded, or retried.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Backends receive one complete ACIP packet at a time. Scheduling
+            waits for reported pending bytes to drain before committing the next
+            packet of any class. This keeps tiny control packets from building a
+            long opaque FIFO behind video. Liveness pings/pongs enqueue
+            asynchronously; setup and negotiation calls retain their synchronous
+            submission barriers.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Bytes already in a socket, SCTP, or the network cannot be removed. A
+            frame straddling a receiver throttle can therefore be older than 100
+            ms; that age is measured rather than hidden.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            H.264 and H.265 share conservative dependency handling. After any
+            queued encoded frame is discarded, all unsent pictures for that
+            codec/stream are removed and subsequent dependent pictures are
+            rejected until a keyframe is admitted. Native and browser capture
+            request a fresh keyframe from their encoder. Native encoders request
+            closed recovery pictures with repeated parameter sets. Browser
+            WebCodecs continues its Annex B parameter-set handling. Discarding
+            that recovery frame invalidates the stream again. Stream state is
+            bounded to 64 codec/stream pairs.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>acip_outbound_snapshot</b><b> and browser </b>snapshot()<b>
+              distinguish local admission, backend submission, drops,
+              congestion, recovery frames, application/backend bytes, and oldest
+              queued video age. Submission is not receiver delivery. Server
+              logging now calls its counter admission FPS; the live harness
+              measures receiver FPS.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Verification">
+            <a class="permalink" href="#Verification">Verification</a>
+          </h2>
+          <p class="Pp">
+            Run the deterministic contract in the correctness build and the live
+            transport matrix in the optimized benchmark build.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>build/bin/test-backpressure
+cmake --preset tests
+cmake --build build/tests --target benchmark-tests
+ctest --test-dir build/tests/benchmarks -L '^benchmarks$' -R '^python-backpressure-'</pre>
+          <p class="Pp">
+            The live test opens real TCP, libwebsockets and libdatachannel
+            connections. TCP and WebSocket throttle the receive path to 4 KiB
+            every 64 ms for three seconds. WebSocket uses a bounded transparent
+            TCP relay and an independent receiver service thread, preserving the
+            production libwebsockets flow-control behavior after a two-second
+            baseline. WebRTC advertises a UDP relay as its ICE candidate,
+            verifies the selected remote port, and paces its datagrams during
+            the same interval. A healthy connection runs alongside the saturated
+            one. Each case restores capacity for ten seconds, verifies fresh
+            frame and control delivery, then disconnects with queued data. Audio
+            sequence checks verify ordering. For both encoded codecs, every
+            keyframe starts a brand-new FFmpeg decoder; every delivered frame
+            must decode successfully with no decoder corruption flags. Legal
+            codec filler NAL units pad encoded packets to at least 16 KiB so
+            encoder bitrate defaults cannot accidentally bypass saturation. Raw
+            packets contain an 80x45 RGB image. Control pings are interleaved
+            with every generated frame.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            CSV records application/backend bytes, oldest queued video age,
+            delivered count, drops, and the latest receiver-observed frame age.
+            Logs and summary.json record peak queues, mean/max receiver frame
+            age, delivered FPS by phase, healthy-peer FPS, control delivery, and
+            codec recovery. Decoder delivery is measured here; terminal
+            presentation is separately covered by network_fps_windows.py.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The Windows LGPL FFmpeg bundle may lack a working HEVC encoder. Use
+            --backpressure-codecs raw,h264 there and run the full
+            raw/H.264/H.265 matrix with a software HEVC-enabled FFmpeg build on
+            Linux/macOS. An unavailable codec is a failed scenario in the
+            runner, never silently counted as a pass.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -1131,7 +2275,7 @@ set_socket_timeout(sockfd, SEND_TIMEOUT);
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

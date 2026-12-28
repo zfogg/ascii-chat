@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>client_owner_ops_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">client_owner_ops_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">client_owner_ops_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">client_owner_ops_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/client/main_internal.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int(* <b>capture_init</b> )(void)
+            <br />
+            int(* <b>audio_client_init</b> )(void)
+            <br />
+            void(* <b>display_set_context</b> )(<b>session_display_ctx_t</b>
+            *display)
+            <br />
+            void(* <b>display_full_reset</b> )(void)
+            <br />
+            void(* <b>display_poll_keyboard</b> )(<b>client_connection_t</b>
+            *connection)
+            <br />
+            <b>asciichat_error_t</b>(* <b>connection_create</b>
+            )(<b>client_connection_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b>(* <b>connection_start</b>
+            )(<b>client_connection_t</b> *connection, const char *address,
+            <b>uint16_t</b> port, char *password, size_t capacity)
+            <br />
+            <b>asciichat_error_t</b>(* <b>connection_destroy</b>
+            )(<b>client_connection_t</b> **connection)
+            <br />
+            bool(* <b>connection_is_active</b> )(<b>client_connection_t</b>
+            *connection)
+            <br />
+            bool(* <b>connection_lost</b> )(<b>client_connection_t</b>
+            *connection)
+            <br />
+            <b>asciichat_error_t</b>(* <b>connection_remote_error</b>
+            )(<b>client_connection_t</b> *connection)
+            <br />
+            bool(*(* <b>get_render_should_exit</b> )(void))(void *)
+            <br />
+            <b>uint64_t</b>(* <b>time_get_ns</b> )(void)
+            <br />
+            void(* <b>sleep_ms</b> )(<b>uint32_t</b> delay_ms)
+            <br />
+            <b>ui_mdns_server_t</b> *(* <b>mdns_query</b> )(const <b
+            >ui_mdns_config_t</b>
+            *config, int *count)
+            <br />
+            int(* <b>mdns_select_live</b> )(const <b>ui_mdns_server_t</b>
+            *servers, int count, <b>uint64_t</b> deadline, <b
+            >ui_mdns_server_t</b> *out)
+            <br />
+            void(* <b>mdns_free_results</b> )(<b>ui_mdns_server_t</b> *servers)
+            <br />
+            <b>asciichat_error_t</b>(* <b>ws_runtime_create</b>
+            )(<b>acip_websocket_runtime_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b>(* <b>settings_send</b> )(<b
+            >acip_transport_t</b>
+            *transport, const <b>options_t</b> *values, <b>uint32_t</b> request,
+            <b>uint32_t</b> mask)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>16</b> of file <b>main_internal.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int(*_client_owner_ops_t::audio_client_init)_(void)"
+          >
+            <a
+              class="permalink"
+              href="#int(*_client_owner_ops_t::audio_client_init)_(void)"
+            >int(* client_owner_ops_t::audio_client_init) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>18</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int(*_client_owner_ops_t::capture_init)_(void)">
+            <a
+              class="permalink"
+              href="#int(*_client_owner_ops_t::capture_init)_(void)"
+            >int(* client_owner_ops_t::capture_init) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>17</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* client_owner_ops_t::connection_create)
+            (<b>client_connection_t</b> **out)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>22</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* client_owner_ops_t::connection_destroy)
+            (<b>client_connection_t</b>
+            **connection)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>26</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool(*_client_owner_ops_t::connection_is_active)_("
+          >
+            <a
+              class="permalink"
+              href="#bool(*_client_owner_ops_t::connection_is_active)_("
+            >bool(* client_owner_ops_t::connection_is_active) (<b
+              >client_connection_t</b>
+              *connection)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool(*_client_owner_ops_t::connection_lost)_(">
+            <a
+              class="permalink"
+              href="#bool(*_client_owner_ops_t::connection_lost)_("
+            >bool(* client_owner_ops_t::connection_lost) (<b
+              >client_connection_t</b>
+              *connection)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(*
+            client_owner_ops_t::connection_remote_error) (<b
+            >client_connection_t</b>
+            *connection)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* client_owner_ops_t::connection_start) (<b
+            >client_connection_t</b> *connection, const char *address, <b
+            >uint16_t</b>
+            port, char *password, size_t capacity)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>23</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void(*_client_owner_ops_t::display_full_reset)_(void)"
+          >
+            <a
+              class="permalink"
+              href="#void(*_client_owner_ops_t::display_full_reset)_(void)"
+            >void(* client_owner_ops_t::display_full_reset) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>20</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void(*_client_owner_ops_t::display_poll_keyboard)_("
+          >
+            <a
+              class="permalink"
+              href="#void(*_client_owner_ops_t::display_poll_keyboard)_("
+            >void(* client_owner_ops_t::display_poll_keyboard) (<b
+              >client_connection_t</b>
+              *connection)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>21</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_client_owner_ops_t::display_set_context)_(">
+            <a
+              class="permalink"
+              href="#void(*_client_owner_ops_t::display_set_context)_("
+            >void(* client_owner_ops_t::display_set_context) (<b
+              >session_display_ctx_t</b>
+              *display)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool(*(*_client_owner_ops_t::get_render_should_exit)_(void))(void_*)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*(*_client_owner_ops_t::get_render_should_exit)_(void))(void_*)"
+            >bool(*(* client_owner_ops_t::get_render_should_exit) (void))(void
+              *)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>30</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_client_owner_ops_t::mdns_free_results)_(">
+            <a
+              class="permalink"
+              href="#void(*_client_owner_ops_t::mdns_free_results)_("
+            >void(* client_owner_ops_t::mdns_free_results) (<b
+              >ui_mdns_server_t</b>
+              *servers)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>36</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>ui_mdns_server_t</b> *(* client_owner_ops_t::mdns_query) (const
+            <b>ui_mdns_config_t</b> *config, int *count)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int(*_client_owner_ops_t::mdns_select_live)_(const_"
+          >
+            <a
+              class="permalink"
+              href="#int(*_client_owner_ops_t::mdns_select_live)_(const_"
+            >int(* client_owner_ops_t::mdns_select_live) (const <b
+              >ui_mdns_server_t</b> *servers, int count, <b>uint64_t</b>
+              deadline, <b>ui_mdns_server_t</b> *out)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>34</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* client_owner_ops_t::settings_send) (<b
+            >acip_transport_t</b> *transport, const <b>options_t</b> *values,
+            <b>uint32_t</b> request, <b>uint32_t</b> mask)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>38</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_client_owner_ops_t::sleep_ms)_(">
+            <a class="permalink" href="#void(*_client_owner_ops_t::sleep_ms)_("
+            >void(* client_owner_ops_t::sleep_ms) (<b>uint32_t</b> delay_ms)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b>(* client_owner_ops_t::time_get_ns) (void)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>main_internal.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* client_owner_ops_t::ws_runtime_create)
+            (<b>acip_websocket_runtime_t</b> **out)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>main_internal.h</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

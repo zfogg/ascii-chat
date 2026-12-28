@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>OpusCodecBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">OpusCodecBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">OpusCodecBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">OpusCodecBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>OpusCodecBinding</b> (int sample_rate, int channels, int bitrate,
+            unsigned max_packet)
+            <br />
+            <b>~OpusCodecBinding</b> ()
+            <br />
+            <b>OpusCodecBinding</b> (const <b>OpusCodecBinding</b> &amp;)=delete
+            <br />
+            <b>OpusCodecBinding</b> &amp; <b>operator=</b> (const <b
+            >OpusCodecBinding</b>
+            &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            NullableOpusBytes <b>encode</b> (PcmSamples samples)
+            <br />
+            NullablePcmSamples <b>decode</b> (OpusBytes packet, int frame_size)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>120</b> of file <b>audio.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="OpusCodecBinding::OpusCodecBinding_(int_sample_rate,_int_channels,_int_bitrate,_unsigned_max_packet)"
+          >
+            <a
+              class="permalink"
+              href="#OpusCodecBinding::OpusCodecBinding_(int_sample_rate,_int_channels,_int_bitrate,_unsigned_max_packet)"
+            >OpusCodecBinding::OpusCodecBinding (int sample_rate, int channels,
+              int bitrate, unsigned max_packet) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>122</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>124       : channels_(channels) {
+125     if (sample_rate &lt;= 0 || sample_rate &gt; 48000 ||
+126         (channels != 1 &amp;&amp; channels != 2) || !max_packet) {
+127       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid Opus codec configuration&quot;);
+128       return;
+129     }
+130     int error = OPUS_OK;
+131     const int application =
+132         bitrate &gt;= 128000 ? OPUS_APPLICATION_AUDIO : OPUS_APPLICATION_VOIP;
+133     encoder_ = opus_encoder_create(sample_rate, channels, application, &amp;error);
+134     if (error != OPUS_OK || !encoder_) {
+135       SET_ERRNO(ERROR_AUDIO, &quot;Cannot initialize browser Opus encoder: %s&quot;,
+136                 opus_strerror(error));
+137       return;
+138     }
+139     if (opus_encoder_ctl(encoder_, OPUS_SET_BITRATE(bitrate)) != OPUS_OK) {
+140       opus_encoder_destroy(encoder_);
+141       encoder_ = nullptr;
+142       SET_ERRNO(ERROR_AUDIO, &quot;Cannot configure browser Opus encoder&quot;);
+143       return;
+144     }
+145     decoder_ = opus_decoder_create(sample_rate, channels, &amp;error);
+146     if (error != OPUS_OK || !decoder_) {
+147       opus_encoder_destroy(encoder_);
+148       encoder_ = nullptr;
+149       SET_ERRNO(ERROR_AUDIO, &quot;Cannot initialize browser Opus decoder: %s&quot;,
+150                 opus_strerror(error));
+151       return;
+152     }
+153     const size_t frame = (static_cast&lt;size_t&gt;(sample_rate) * 12 + 99) / 100;
+154     pcm_.resize(frame * channels);
+155     encoded_.resize(max_packet);
+156     input_.resize(65535);
+157     initialized_ = true;
+158   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>error()</b>, <b>ERROR_AUDIO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>OPUS_APPLICATION_AUDIO</b>,
+            <b>OPUS_APPLICATION_VOIP</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>operator=()</b>, and
+            <b>OpusCodecBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="OpusCodecBinding::_OpusCodecBinding_()">
+            <a class="permalink" href="#OpusCodecBinding::_OpusCodecBinding_()"
+            >OpusCodecBinding::~OpusCodecBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>159</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>159 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="OpusCodecBinding::OpusCodecBinding_(const_">
+            <a
+              class="permalink"
+              href="#OpusCodecBinding::OpusCodecBinding_(const_"
+            >OpusCodecBinding::OpusCodecBinding (const <b>OpusCodecBinding</b>
+              &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>OpusCodecBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_OpusCodecBinding::close_()">
+            <a class="permalink" href="#void_OpusCodecBinding::close_()"
+            >void OpusCodecBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>164</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>164                {
+165     if (encoder_)
+166       opus_encoder_destroy(encoder_);
+167     if (decoder_)
+168       opus_decoder_destroy(decoder_);
+169     encoder_ = nullptr;
+170     decoder_ = nullptr;
+171     initialized_ = false;
+172     pcm_.clear();
+173     encoded_.clear();
+174     input_.clear();
+175   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~OpusCodecBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="NullablePcmSamples_OpusCodecBinding::decode_(OpusBytes_packet,_int_frame_size)"
+          >
+            <a
+              class="permalink"
+              href="#NullablePcmSamples_OpusCodecBinding::decode_(OpusBytes_packet,_int_frame_size)"
+            >NullablePcmSamples OpusCodecBinding::decode (OpusBytes packet, int
+              frame_size) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>203</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>203                                                               {
+204     const size_t count = packet[&quot;length&quot;].as&lt;size_t&gt;();
+205     if (!initialized_) {
+206       SET_ERRNO(ERROR_INVALID_STATE, &quot;Opus codec is not initialized&quot;);
+207       return NullablePcmSamples(emscripten::val::null());
+208     }
+209     if (count &gt; input_.size() || frame_size &lt;= 0 ||
+210         static_cast&lt;size_t&gt;(frame_size) * channels_ &gt; pcm_.size()) {
+211       SET_ERRNO(ERROR_INVALID_PARAM,
+212                 &quot;Invalid Opus packet or output frame size&quot;);
+213       return NullablePcmSamples(emscripten::val::null());
+214     }
+215     if (count)
+216       emscripten::val(emscripten::typed_memory_view(count, input_.data()))
+217           .call&lt;void&gt;(&quot;set&quot;, packet);
+218     const int samples =
+219         opus_decode(decoder_, input_.data(), static_cast&lt;int&gt;(count),
+220                     pcm_.data(), frame_size, 0);
+221     if (samples &lt; 0) {
+222       SET_ERRNO(ERROR_AUDIO, &quot;Browser Opus decoding failed&quot;);
+223       return NullablePcmSamples(emscripten::val::null());
+224     }
+225     const size_t output_count = static_cast&lt;size_t&gt;(samples) * channels_;
+226     emscripten::val result =
+227         emscripten::val::global(&quot;Int16Array&quot;).new_(output_count);
+228     result.call&lt;void&gt;(&quot;set&quot;, emscripten::val(emscripten::typed_memory_view(
+229                                  output_count, pcm_.data())));
+230     return NullablePcmSamples(result);
+231   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_AUDIO</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="NullableOpusBytes_OpusCodecBinding::encode_(PcmSamples_samples)"
+          >
+            <a
+              class="permalink"
+              href="#NullableOpusBytes_OpusCodecBinding::encode_(PcmSamples_samples)"
+            >NullableOpusBytes OpusCodecBinding::encode (PcmSamples samples)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>177</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>177                                                {
+178     const size_t count = samples[&quot;length&quot;].as&lt;size_t&gt;();
+179     if (!initialized_) {
+180       SET_ERRNO(ERROR_INVALID_STATE, &quot;Opus codec is not initialized&quot;);
+181       return NullableOpusBytes(emscripten::val::null());
+182     }
+183     if (!count || count &gt; pcm_.size() || count % channels_) {
+184       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid Opus input sample count: %zu&quot;,
+185                 count);
+186       return NullableOpusBytes(emscripten::val::null());
+187     }
+188     emscripten::val view =
+189         emscripten::val(emscripten::typed_memory_view(count, pcm_.data()));
+190     view.call&lt;void&gt;(&quot;set&quot;, samples);
+191     const int size =
+192         opus_encode(encoder_, pcm_.data(), static_cast&lt;int&gt;(count / channels_),
+193                     encoded_.data(), static_cast&lt;int&gt;(encoded_.size()));
+194     if (size &lt; 0) {
+195       SET_ERRNO(ERROR_AUDIO, &quot;Browser Opus encoding failed&quot;);
+196       return NullableOpusBytes(emscripten::val::null());
+197     }
+198     emscripten::val result = emscripten::val::global(&quot;Uint8Array&quot;).new_(size);
+199     result.call&lt;void&gt;(&quot;set&quot;, emscripten::val(emscripten::typed_memory_view(
+200                                  size, encoded_.data())));
+201     return NullableOpusBytes(result);
+202   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_AUDIO</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_OpusCodecBinding::error_()_const">
+            <a class="permalink" href="#int_OpusCodecBinding::error_()_const"
+            >int OpusCodecBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>163</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>163 { return initialized_ ? 0 : ERROR_INIT; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ERROR_INIT</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>OpusCodecBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>OpusCodecBinding</b> &amp; OpusCodecBinding::operator= (const
+            <b>OpusCodecBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>OpusCodecBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_OpusCodecBinding::valid_()_const">
+            <a class="permalink" href="#bool_OpusCodecBinding::valid_()_const"
+            >bool OpusCodecBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>162</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>162 { return initialized_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

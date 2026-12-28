@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_stats_t(3)</title>
   </head>
@@ -59,8 +31,11 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          acds_stats_t - Network statistics for both TCP and WebSocket
-          connections.
+          acds_stats_t - For acds client data, this is the live record that ties
+          joined_session, negotiation, create_transport_length, create_keys
+          together. The owning code creates it, updates it while work is active,
+          and releases its handles and pointed-to storage before freeing the
+          record.
         </p>
         <p class="Pp"></p>
       </section>
@@ -75,16 +50,14 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>atomic_t</b> <b>bytes_sent</b>
+            atomic_t <b>bytes_sent</b>
             <br />
-            Total bytes sent (TCP + WebSocket). <b>atomic_t</b>
-            <b>bytes_received</b>
+            Total bytes sent (TCP + WebSocket). atomic_t <b>bytes_received</b>
             <br />
-            Total bytes received (TCP + WebSocket). <b>atomic_t</b>
-            <b>packets_sent</b>
+            Total bytes received (TCP + WebSocket). atomic_t <b>packets_sent</b>
             <br />
-            Total packets sent (TCP + WebSocket). <b>atomic_t</b>
-            <b>packets_received</b>
+            Total packets sent (TCP + WebSocket). atomic_t <b
+            >packets_received</b>
             <br />
             Total packets received (TCP + WebSocket). time_t <b>start_time</b>
             <br />
@@ -99,10 +72,10 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Network statistics for both TCP and WebSocket connections.
+          Network statistics for both TCP and WebSocket connections
         </p>
         <p class="Pp">
-          Definition at line <b>76</b> of file
+          Definition at line <b>95</b> of file
           <b>src/discovery-service/server.h</b>.
         </p>
       </section>
@@ -112,37 +85,45 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> acds_stats_t::bytes_received</h2>
-          <p class="Pp">Total bytes received (TCP + WebSocket).</p>
+          <h2 class="Ss" id="atomic_t_acds_stats_t::bytes_received">
+            <a class="permalink" href="#atomic_t_acds_stats_t::bytes_received"
+            >atomic_t acds_stats_t::bytes_received</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>78</b> of file
+            Definition at line <b>97</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> acds_stats_t::bytes_sent</h2>
-          <p class="Pp">Total bytes sent (TCP + WebSocket).</p>
+          <h2 class="Ss" id="atomic_t_acds_stats_t::bytes_sent">
+            <a class="permalink" href="#atomic_t_acds_stats_t::bytes_sent"
+            >atomic_t acds_stats_t::bytes_sent</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>77</b> of file
+            Definition at line <b>96</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> acds_stats_t::packets_received</h2>
-          <p class="Pp">Total packets received (TCP + WebSocket).</p>
+          <h2 class="Ss" id="atomic_t_acds_stats_t::packets_received">
+            <a class="permalink" href="#atomic_t_acds_stats_t::packets_received"
+            >atomic_t acds_stats_t::packets_received</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>80</b> of file
+            Definition at line <b>99</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> acds_stats_t::packets_sent</h2>
-          <p class="Pp">Total packets sent (TCP + WebSocket).</p>
+          <h2 class="Ss" id="atomic_t_acds_stats_t::packets_sent">
+            <a class="permalink" href="#atomic_t_acds_stats_t::packets_sent"
+            >atomic_t acds_stats_t::packets_sent</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>79</b> of file
+            Definition at line <b>98</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
@@ -152,9 +133,8 @@
             <a class="permalink" href="#time_t_acds_stats_t::start_time"
             >time_t acds_stats_t::start_time</a>
           </h2>
-          <p class="Pp">Server start time.</p>
           <p class="Pp">
-            Definition at line <b>81</b> of file
+            Definition at line <b>100</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
@@ -170,7 +150,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

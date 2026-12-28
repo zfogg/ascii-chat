@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>render_file_ctx_s(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">render_file_ctx_s</p>
+        <p class="Pp">
+          render_file_ctx_s - For render file ctx, this is the live record that
+          ties <b>progress</b><b>, </b><b>error</b><b>, </b><b>renderer</b><b>,
+          </b><b>encoder</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -90,11 +70,13 @@
             <br />
             <b>uint64_t</b> <b>audio_target</b>
             <br />
-            <b>bool</b> <b>live_timing</b>
+            bool <b>live_timing</b>
             <br />
-            <b>bool</b> <b>kitty</b>
+            bool <b>kitty</b>
             <br />
-            <b>bool</b> <b>kitty_only</b>
+            bool <b>kitty_only</b>
+            <br />
+            bool <b>discard</b>
             <br />
             <b>uint32_t</b> <b>audio_sample_rate</b>
             <br />
@@ -114,7 +96,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>26</b> of file <b>renderer.c</b>.
+          Definition at line <b>49</b> of file <b>renderer.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -128,7 +110,7 @@
             >int render_file_ctx_s::audio_buf_size</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>renderer.c</b>.
+            Definition at line <b>67</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_file_create()</b>, and
@@ -143,7 +125,7 @@
             >float* render_file_ctx_s::audio_read_buf</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>renderer.c</b>.
+            Definition at line <b>66</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_file_create()</b>, and
@@ -155,7 +137,7 @@
             <b>uint32_t</b> render_file_ctx_s::audio_sample_rate
           </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>renderer.c</b>.
+            Definition at line <b>64</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_file_create()</b>.</p>
         </section>
@@ -164,44 +146,58 @@
             <b>uint64_t</b> render_file_ctx_s::audio_samples_written
           </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>renderer.c</b>.
+            Definition at line <b>56</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_file_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> render_file_ctx_s::audio_target</h2>
           <p class="Pp">
-            Definition at line <b>36</b> of file <b>renderer.c</b>.
+            Definition at line <b>59</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_file_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_render_file_ctx_s::discard">
+            <a class="permalink" href="#bool_render_file_ctx_s::discard"
+            >bool render_file_ctx_s::discard</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>63</b> of file <b>renderer.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>render_file_create()</b>,
+            <b>render_file_destroy()</b>, and <b>render_file_write_frame()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>ffmpeg_encoder_t</b>* render_file_ctx_s::encoder
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>renderer.c</b>.
+            Definition at line <b>53</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_file_create()</b>,
             <b>render_file_destroy()</b>, <b>render_file_set_live_timing()</b>,
-            and <b>render_file_set_snapshot_actual_duration()</b>.
+            and
+            <b>render_file_set_snapshot_actual_duration()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>asciichat_error_t</b> render_file_ctx_s::error</h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>renderer.c</b>.
+            Definition at line <b>51</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>render_file_destroy()</b>, and
-            <b>render_file_write_frame()</b>.
+            Referenced by <b>render_file_create()</b>,
+            <b>render_file_destroy()</b>, and <b>render_file_write_frame()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> render_file_ctx_s::first_frame_ns</h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>renderer.c</b>.
+            Definition at line <b>57</b> of file <b>renderer.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -210,21 +206,24 @@
             >int render_file_ctx_s::fps</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>renderer.c</b>.
+            Definition at line <b>65</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_file_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> render_file_ctx_s::frames_written</h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>renderer.c</b>.
+            Definition at line <b>55</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_file_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> render_file_ctx_s::kitty</h2>
+          <h2 class="Ss" id="bool_render_file_ctx_s::kitty">
+            <a class="permalink" href="#bool_render_file_ctx_s::kitty"
+            >bool render_file_ctx_s::kitty</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>renderer.c</b>.
+            Definition at line <b>61</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_file_create()</b>, and
@@ -232,9 +231,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> render_file_ctx_s::kitty_only</h2>
+          <h2 class="Ss" id="bool_render_file_ctx_s::kitty_only">
+            <a class="permalink" href="#bool_render_file_ctx_s::kitty_only"
+            >bool render_file_ctx_s::kitty_only</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>renderer.c</b>.
+            Definition at line <b>62</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_file_create()</b>.</p>
         </section>
@@ -243,13 +245,16 @@
             <b>uint64_t</b> render_file_ctx_s::last_frame_index
           </h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file <b>renderer.c</b>.
+            Definition at line <b>58</b> of file <b>renderer.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> render_file_ctx_s::live_timing</h2>
+          <h2 class="Ss" id="bool_render_file_ctx_s::live_timing">
+            <a class="permalink" href="#bool_render_file_ctx_s::live_timing"
+            >bool render_file_ctx_s::live_timing</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file <b>renderer.c</b>.
+            Definition at line <b>60</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">Referenced by <b>render_file_set_live_timing()</b>.</p>
         </section>
@@ -258,7 +263,7 @@
             <b>render_progress_t</b>* render_file_ctx_s::progress
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>renderer.c</b>.
+            Definition at line <b>50</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_file_begin_drain()</b>,
@@ -271,7 +276,7 @@
             <b>audio_recording_t</b>* render_file_ctx_s::recording
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>renderer.c</b>.
+            Definition at line <b>54</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_file_create()</b>, and
@@ -283,7 +288,7 @@
             <b>terminal_renderer_t</b>* render_file_ctx_s::renderer
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>renderer.c</b>.
+            Definition at line <b>52</b> of file <b>renderer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>render_file_create()</b>, and
@@ -301,7 +306,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

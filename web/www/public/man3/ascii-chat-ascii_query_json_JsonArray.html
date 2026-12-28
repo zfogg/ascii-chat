@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_query::json::JsonArray(3)</title>
   </head>
@@ -75,8 +47,8 @@
           <p class="Pp">
             <b>JsonArray</b> ()=default
             <br />
-            <b>JsonArray</b> &amp; <b>add</b> (const
-            <b>JsonValue</b> &amp;value)
+            <b>JsonArray</b> &amp; <b>add</b> (const <b>JsonValue</b>
+            &amp;value)
             <br />
             <b>JsonArray</b> &amp; <b>add</b> (const <b>JsonArray</b> &amp;arr)
             <br />
@@ -84,7 +56,7 @@
             <br />
             std::string <b>toString</b> () const
             <br />
-            <b>bool</b> <b>empty</b> () const
+            bool <b>empty</b> () const
             <br />
             size_t <b>size</b> () const
             <br />
@@ -97,9 +69,9 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">JSON array builder.</p>
         <p class="Pp">
-          Definition at line <b>149</b> of file <b>src/tooling/query/json.h</b>.
+          Definition at line <b>158</b> of file
+          <b>src/tooling/query/json.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -132,14 +104,13 @@
             <b>JsonArray</b> &amp; arr) [inline]
           </h2>
           <p class="Pp">
-            Definition at line <b>158</b> of file
+            Definition at line <b>167</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-158                                        {
-159     values_.push_back(JsonValue::fromArray(arr.toString()));
-160     return *this;
-161   }</pre>
+          <pre>167                                        {
+168     values_.push_back(JsonValue::fromArray(arr.toString()));
+169     return *this;
+170   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -153,14 +124,13 @@
             <b>JsonObject</b> &amp; obj) [inline]
           </h2>
           <p class="Pp">
-            Definition at line <b>238</b> of file
+            Definition at line <b>240</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-238                                                       {
-239   values_.push_back(JsonValue::fromObject(obj.toString()));
-240   return *this;
-241 }</pre>
+          <pre>240                                                       {
+241   values_.push_back(JsonValue::fromObject(obj.toString()));
+242   return *this;
+243 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -175,31 +145,30 @@
             <b>JsonValue</b> &amp; value) [inline]
           </h2>
           <p class="Pp">
-            Definition at line <b>153</b> of file
+            Definition at line <b>162</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-153                                          {
-154     values_.push_back(value);
-155     return *this;
-156   }</pre>
+          <pre>162                                          {
+163     values_.push_back(value);
+164     return *this;
+165   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>JsonArray()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::json::JsonArray::empty () const [inline],
-            [nodiscard]
+          <h2 class="Ss" id="bool_ascii_query::json::JsonArray::empty_()_const">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::json::JsonArray::empty_()_const"
+            >bool ascii_query::json::JsonArray::empty () const [inline],
+              [nodiscard]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>178</b> of file
+            Definition at line <b>187</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-178                                    {
-179     return values_.empty();
-180   }</pre>
+          <pre>187 { return values_.empty(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -215,13 +184,10 @@
               [nodiscard]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>181</b> of file
+            Definition at line <b>188</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-181                                     {
-182     return values_.size();
-183   }</pre>
+          <pre>188 { return values_.size(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -237,24 +203,24 @@
               [inline], [nodiscard]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>165</b> of file
+            Definition at line <b>174</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-165                                            {
-166     std::string result = &quot;[&quot;;
-167     bool first = true;
-168     for (const auto &amp;v : values_) {
-169       if (!first)
-170         result += &quot;,&quot;;
-171       first = false;
-172       result += v.toString();
-173     }
-174     result += &quot;]&quot;;
-175     return result;
-176   }</pre>
+          <pre>174                                            {
+175     std::string result = &quot;[&quot;;
+176     bool first = true;
+177     for (const auto &amp;v : values_) {
+178       if (!first)
+179         result += &quot;,&quot;;
+180       first = false;
+181       result += v.toString();
+182     }
+183     result += &quot;]&quot;;
+184     return result;
+185   }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>first</b>.</p>
           <p class="Pp">
             Referenced by <b>add()</b>, and
             <b>ascii_query::json::JsonObject::set()</b>.
@@ -271,7 +237,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

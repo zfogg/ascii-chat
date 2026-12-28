@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>flow_control_debounce_t(3)</title>
   </head>
@@ -75,7 +47,7 @@
           <p class="Pp">
             <b>uint64_t</b> <b>due_ns</b>
             <br />
-            <b>bool</b> <b>pending</b>
+            bool <b>pending</b>
             <br />
             <br />
           </p>
@@ -87,7 +59,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>6</b> of file <b>flow_control.h</b>.
+          Definition at line <b>20</b> of file <b>flow_control.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -98,7 +70,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> flow_control_debounce_t::due_ns</h2>
           <p class="Pp">
-            Definition at line <b>7</b> of file <b>flow_control.h</b>.
+            Definition at line <b>21</b> of file <b>flow_control.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>flow_control_debounce_cancel()</b>, and
@@ -106,9 +78,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> flow_control_debounce_t::pending</h2>
+          <h2 class="Ss" id="bool_flow_control_debounce_t::pending">
+            <a class="permalink" href="#bool_flow_control_debounce_t::pending"
+            >bool flow_control_debounce_t::pending</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>flow_control.h</b>.
+            Definition at line <b>22</b> of file <b>flow_control.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>flow_control_debounce_cancel()</b>,
@@ -127,7 +102,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http3_stream_state(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http3_stream_state(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http3_stream_state(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http3_stream_state</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>http_server_http3_t</b> * <b>owner</b>
+            <br />
+            int64_t <b>stream_id</b>
+            <br />
+            bool <b>headers_done</b>
+            <br />
+            bool <b>responded</b>
+            <br />
+            bool <b>malformed</b>
+            <br />
+            bool <b>method</b>
+            <br />
+            bool <b>scheme</b>
+            <br />
+            bool <b>authority</b>
+            <br />
+            bool <b>protocol</b>
+            <br />
+            bool <b>request_path</b>
+            <br />
+            bool <b>request_origin</b>
+            <br />
+            char <b>method_text</b> [32]
+            <br />
+            char <b>request_target</b> [2048U]
+            <br />
+            char <b>header_names</b> [64U][2048U]
+            <br />
+            char <b>header_values</b> [64U][2048U]
+            <br />
+            <b>http_header_t</b> <b>headers</b> [64U]
+            <br />
+            size_t <b>header_count</b>
+            <br />
+            size_t <b>header_bytes</b>
+            <br />
+            <b>uint8_t</b> * <b>request_body</b>
+            <br />
+            size_t <b>request_body_length</b>
+            <br />
+            size_t <b>request_body_capacity</b>
+            <br />
+            bool <b>request_end_stream</b>
+            <br />
+            <b>uint8_t</b> * <b>response_body</b>
+            <br />
+            size_t <b>response_length</b>
+            <br />
+            size_t <b>response_offset</b>
+            <br />
+            <b>http3_stream_state_t</b> * <b>next</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>59</b> of file <b>http3.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::authority">
+            <a class="permalink" href="#bool_http3_stream_state::authority"
+            >bool http3_stream_state::authority</a>
+          </h2>
+          <p class="Pp">Definition at line <b>63</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http3_stream_state::header_bytes">
+            <a class="permalink" href="#size_t_http3_stream_state::header_bytes"
+            >size_t http3_stream_state::header_bytes</a>
+          </h2>
+          <p class="Pp">Definition at line <b>68</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http3_stream_state::header_count">
+            <a class="permalink" href="#size_t_http3_stream_state::header_count"
+            >size_t http3_stream_state::header_count</a>
+          </h2>
+          <p class="Pp">Definition at line <b>68</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http3_stream_state::header_names_64U__2048U_">
+            <a
+              class="permalink"
+              href="#char_http3_stream_state::header_names_64U__2048U_"
+            >char http3_stream_state::header_names[64U][2048U]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>65</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http3_stream_state::header_values_64U__2048U_"
+          >
+            <a
+              class="permalink"
+              href="#char_http3_stream_state::header_values_64U__2048U_"
+            >char http3_stream_state::header_values[64U][2048U]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>66</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_header_t</b> http3_stream_state::headers[64U]
+          </h2>
+          <p class="Pp">Definition at line <b>67</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::headers_done">
+            <a class="permalink" href="#bool_http3_stream_state::headers_done"
+            >bool http3_stream_state::headers_done</a>
+          </h2>
+          <p class="Pp">Definition at line <b>62</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::malformed">
+            <a class="permalink" href="#bool_http3_stream_state::malformed"
+            >bool http3_stream_state::malformed</a>
+          </h2>
+          <p class="Pp">Definition at line <b>62</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::method">
+            <a class="permalink" href="#bool_http3_stream_state::method"
+            >bool http3_stream_state::method</a>
+          </h2>
+          <p class="Pp">Definition at line <b>63</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http3_stream_state::method_text_32_">
+            <a
+              class="permalink"
+              href="#char_http3_stream_state::method_text_32_"
+            >char http3_stream_state::method_text[32]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>64</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http3_stream_state_t</b>* http3_stream_state::next
+          </h2>
+          <p class="Pp">Definition at line <b>74</b> of file <b>http3.c</b>.</p>
+          <p class="Pp">Referenced by <b>http_server_http3_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_server_http3_t</b>* http3_stream_state::owner
+          </h2>
+          <p class="Pp">Definition at line <b>60</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::protocol">
+            <a class="permalink" href="#bool_http3_stream_state::protocol"
+            >bool http3_stream_state::protocol</a>
+          </h2>
+          <p class="Pp">Definition at line <b>63</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b>* http3_stream_state::request_body</h2>
+          <p class="Pp">Definition at line <b>69</b> of file <b>http3.c</b>.</p>
+          <p class="Pp">Referenced by <b>http_server_http3_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http3_stream_state::request_body_capacity">
+            <a
+              class="permalink"
+              href="#size_t_http3_stream_state::request_body_capacity"
+            >size_t http3_stream_state::request_body_capacity</a>
+          </h2>
+          <p class="Pp">Definition at line <b>70</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http3_stream_state::request_body_length">
+            <a
+              class="permalink"
+              href="#size_t_http3_stream_state::request_body_length"
+            >size_t http3_stream_state::request_body_length</a>
+          </h2>
+          <p class="Pp">Definition at line <b>70</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::request_end_stream">
+            <a
+              class="permalink"
+              href="#bool_http3_stream_state::request_end_stream"
+            >bool http3_stream_state::request_end_stream</a>
+          </h2>
+          <p class="Pp">Definition at line <b>71</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::request_origin">
+            <a class="permalink" href="#bool_http3_stream_state::request_origin"
+            >bool http3_stream_state::request_origin</a>
+          </h2>
+          <p class="Pp">Definition at line <b>63</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::request_path">
+            <a class="permalink" href="#bool_http3_stream_state::request_path"
+            >bool http3_stream_state::request_path</a>
+          </h2>
+          <p class="Pp">Definition at line <b>63</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http3_stream_state::request_target_2048U_">
+            <a
+              class="permalink"
+              href="#char_http3_stream_state::request_target_2048U_"
+            >char http3_stream_state::request_target[2048U]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>64</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::responded">
+            <a class="permalink" href="#bool_http3_stream_state::responded"
+            >bool http3_stream_state::responded</a>
+          </h2>
+          <p class="Pp">Definition at line <b>62</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b>* http3_stream_state::response_body</h2>
+          <p class="Pp">Definition at line <b>72</b> of file <b>http3.c</b>.</p>
+          <p class="Pp">Referenced by <b>http_server_http3_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http3_stream_state::response_length">
+            <a
+              class="permalink"
+              href="#size_t_http3_stream_state::response_length"
+            >size_t http3_stream_state::response_length</a>
+          </h2>
+          <p class="Pp">Definition at line <b>73</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http3_stream_state::response_offset">
+            <a
+              class="permalink"
+              href="#size_t_http3_stream_state::response_offset"
+            >size_t http3_stream_state::response_offset</a>
+          </h2>
+          <p class="Pp">Definition at line <b>73</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http3_stream_state::scheme">
+            <a class="permalink" href="#bool_http3_stream_state::scheme"
+            >bool http3_stream_state::scheme</a>
+          </h2>
+          <p class="Pp">Definition at line <b>63</b> of file <b>http3.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int64_t_http3_stream_state::stream_id">
+            <a class="permalink" href="#int64_t_http3_stream_state::stream_id"
+            >int64_t http3_stream_state::stream_id</a>
+          </h2>
+          <p class="Pp">Definition at line <b>61</b> of file <b>http3.c</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

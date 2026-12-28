@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_session_state_t(3)</title>
   </head>
@@ -58,16 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">
-          client_session_state_t - Client connection session state for
-          session_client_like integration.
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">client_session_state_t</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <p class="Pp">#include &lt;src/client/main_internal.h&gt;</p>
         <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
             <a class="permalink" href="#Data_Fields">Data Fields</a>
@@ -82,7 +51,7 @@
             <br />
             char <b>password</b> [<b>PASSWORD_BUFFER_SIZE</b>]
             <br />
-            <b>bool</b> <b>has_ever_connected</b>
+            bool <b>has_ever_connected</b>
             <br />
             <br />
           </p>
@@ -94,23 +63,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Client connection session state for session_client_like integration.
-        </p>
-        <p class="Pp">Holds per-session state needed across reconnections:</p>
-        <ul class="Bl-bullet">
-          <li>Connection fallback context for multi-stage attempts</li>
-          <li>
-            Discovered server address (from LAN discovery or session string)
-          </li>
-          <li>Reconnection attempt counter</li>
-          <li>Flag tracking if any successful connection has occurred</li>
-        </ul>
-        <p class="Pp">
-          Used by client_run() callback to manage the connection/reconnection
-          loop.
-        </p>
-        <p class="Pp">
-          Definition at line <b>157</b> of file <b>client/main.c</b>.
+          Definition at line <b>43</b> of file <b>main_internal.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -129,7 +82,7 @@
             >const char* client_session_state_t::discovered_address</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>158</b> of file <b>client/main.c</b>.
+            Definition at line <b>44</b> of file <b>main_internal.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -140,15 +93,18 @@
             >int client_session_state_t::discovered_port</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>159</b> of file <b>client/main.c</b>.
+            Definition at line <b>45</b> of file <b>main_internal.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_session_state_t::has_ever_connected
+          <h2 class="Ss" id="bool_client_session_state_t::has_ever_connected">
+            <a
+              class="permalink"
+              href="#bool_client_session_state_t::has_ever_connected"
+            >bool client_session_state_t::has_ever_connected</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>162</b> of file <b>client/main.c</b>.
+            Definition at line <b>48</b> of file <b>main_internal.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -158,7 +114,7 @@
               >PASSWORD_BUFFER_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>161</b> of file <b>client/main.c</b>.
+            Definition at line <b>47</b> of file <b>main_internal.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -169,7 +125,7 @@
             >int client_session_state_t::reconnect_attempt</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>160</b> of file <b>client/main.c</b>.
+            Definition at line <b>46</b> of file <b>main_internal.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -183,7 +139,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

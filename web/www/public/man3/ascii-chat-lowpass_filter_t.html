@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>lowpass_filter_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">lowpass_filter_t - Low-pass filter state.</p>
+        <p class="Pp">
+          lowpass_filter_t - This is the handoff point for highpass filter.
+          Callers fill <b>cutoff_hz</b><b>, </b><b>sample_rate</b><b>,
+          </b><b>alpha</b><b>, </b>prev_input<b>
+            before passing it on; consumers read the values during the operation
+            and return ownership only where the member contract explicitly says
+            they do.</b>
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -80,8 +59,8 @@
             <br />
             Sample rate in Hz (set during initialization). float <b>alpha</b>
             <br />
-            Filter coefficient alpha (calculated from cutoff_hz). float
-            <b>prev_output</b>
+            Filter coefficient alpha (calculated from cutoff_hz). float <b
+            >prev_output</b>
             <br />
             Previous output sample (filter state).
             <br />
@@ -93,13 +72,22 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Low-pass filter state.</p>
+        <p class="Pp">
+          lowpass filter keeps the values that move through the subsystem:
+          <b>cutoff_hz</b><b>, </b><b>sample_rate</b><b>, </b><b>alpha</b><b>,
+          </b><b>prev_output</b><b>. Some members are pointers into caller- or
+            subsystem-owned memory, so lifetime follows the API that populated
+            them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Low-pass filter state</p>
+        <p class="Pp"></p>
         <p class="Pp">
           First-order IIR low-pass filter for removing high-frequency noise
           (hiss, electronic interference) while preserving voice clarity.
           Combined with high-pass filter creates voice-focused band-pass effect.
         </p>
-        <p class="Pp">Definition at line <b>243</b> of file <b>mixer.h</b>.</p>
+        <p class="Pp">Definition at line <b>264</b> of file <b>mixer.h</b>.</p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -111,7 +99,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>network_connection(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">network_connection</p>
+        <p class="Pp">
+          network_connection - network server is intentionally a small, concrete
+          record. Fields such as <b>Config Module</b><b>, </b>listener<b>,
+          </b>websocket<b>, </b>websocket_thread<b>
+            give callers the identity and current value they need. It is
+            normally borrowed from, or owned by, the surrounding
+            subsystem&#x2014;not independently managed.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -82,6 +62,8 @@
             <br />
             <b>acip_transport_t</b> * <b>transport</b>
             <br />
+            <b>quic_endpoint_t</b> * <b>owned_quic_endpoint</b>
+            <br />
             <b>platform_event_stream_t</b> * <b>stream</b>
             <br />
             <b>packet_decoder_t</b> <b>decoder</b>
@@ -90,27 +72,27 @@
             <br />
             <b>acip_security_t</b> * <b>adopted_security</b>
             <br />
-            <b>bool</b> <b>security_claimed</b>
+            bool <b>security_claimed</b>
             <br />
-            <b>bool</b> <b>security_options</b>
+            bool <b>security_options</b>
             <br />
-            <b>atomic_ptr_t</b> <b>context</b>
+            atomic_ptr_t <b>context</b>
             <br />
             char <b>peer</b> [256]
             <br />
             <b>uint16_t</b> <b>port</b>
             <br />
-            <b>atomic_t</b> <b>state</b>
+            atomic_t <b>state</b>
             <br />
-            <b>atomic_t</b> <b>pins</b>
+            atomic_t <b>pins</b>
             <br />
-            <b>bool</b> <b>secure</b>
+            bool <b>secure</b>
             <br />
-            <b>bool</b> <b>opened</b>
+            bool <b>opened</b>
             <br />
-            <b>bool</b> <b>authenticated_peer</b>
+            bool <b>authenticated_peer</b>
             <br />
-            <b>bool</b> <b>cleanup_failed</b>
+            bool <b>cleanup_failed</b>
             <br />
             <b>uint64_t</b> <b>started</b>
             <br />
@@ -134,7 +116,15 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>48</b> of file <b>lib/network/connection.c</b>.
+          network connection keeps the values that move through the subsystem:
+          <b>server</b><b>, </b><b>callbacks</b><b>,
+          </b><b>callback_context</b><b>, </b><b>policy</b><b>. Some members are
+            pointers into caller- or subsystem-owned memory, so lifetime follows
+            the API that populated them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>72</b> of file
+          <b>lib/network/connection.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -147,7 +137,7 @@
             <b>acip_security_t</b>* network_connection::adopted_security
           </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file
+            Definition at line <b>83</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -156,9 +146,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> network_connection::authenticated_peer</h2>
+          <h2 class="Ss" id="bool_network_connection::authenticated_peer">
+            <a
+              class="permalink"
+              href="#bool_network_connection::authenticated_peer"
+            >bool network_connection::authenticated_peer</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file
+            Definition at line <b>89</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
@@ -170,33 +165,42 @@
             >void* network_connection::callback_context</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>51</b> of file
+            Definition at line <b>75</b> of file
             <b>lib/network/connection.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>network_connection_run()</b>.</p>
+          <p class="Pp">Referenced by <b>network_connection_run_until()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>network_connection_callbacks_t</b> network_connection::callbacks
+            <b>network_connection_callbacks_t</b>
+            network_connection::callbacks
           </h2>
           <p class="Pp">
-            Definition at line <b>50</b> of file
+            Definition at line <b>74</b> of file
             <b>lib/network/connection.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>network_connection_run()</b>.</p>
+          <p class="Pp">Referenced by <b>network_connection_run_until()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> network_connection::cleanup_failed</h2>
+          <h2 class="Ss" id="bool_network_connection::cleanup_failed">
+            <a class="permalink" href="#bool_network_connection::cleanup_failed"
+            >bool network_connection::cleanup_failed</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file
+            Definition at line <b>89</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">Referenced by <b>network_server_stop()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_ptr_t</b> network_connection::context</h2>
+          <h2 class="Ss" id="atomic_ptr_t_network_connection::context">
+            <a
+              class="permalink"
+              href="#atomic_ptr_t_network_connection::context"
+            >atomic_ptr_t network_connection::context</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>60</b> of file
+            Definition at line <b>85</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -209,7 +213,7 @@
             <b>packet_decoder_t</b> network_connection::decoder
           </h2>
           <p class="Pp">
-            Definition at line <b>56</b> of file
+            Definition at line <b>81</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
@@ -219,7 +223,7 @@
             >const void* network_connection::input</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>66</b> of file
+            Definition at line <b>91</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
@@ -229,14 +233,14 @@
             >size_t network_connection::input_length</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>67</b> of file
+            Definition at line <b>92</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> network_connection::last_packet</h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file
+            Definition at line <b>90</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
@@ -245,7 +249,7 @@
             <b>network_connection_t</b>* network_connection::next
           </h2>
           <p class="Pp">
-            Definition at line <b>53</b> of file
+            Definition at line <b>77</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -254,17 +258,30 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> network_connection::opened</h2>
+          <h2 class="Ss" id="bool_network_connection::opened">
+            <a class="permalink" href="#bool_network_connection::opened"
+            >bool network_connection::opened</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file
+            Definition at line <b>89</b> of file
             <b>lib/network/connection.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>network_connection_run()</b>.</p>
+          <p class="Pp">Referenced by <b>network_connection_run_until()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>quic_endpoint_t</b>* network_connection::owned_quic_endpoint
+          </h2>
+          <p class="Pp">
+            Definition at line <b>79</b> of file
+            <b>lib/network/connection.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>network_connection_open()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> network_connection::partial_since</h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file
+            Definition at line <b>90</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
@@ -274,7 +291,7 @@
             >char network_connection::peer[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file
+            Definition at line <b>86</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -283,9 +300,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> network_connection::pins</h2>
+          <h2 class="Ss" id="atomic_t_network_connection::pins">
+            <a class="permalink" href="#atomic_t_network_connection::pins"
+            >atomic_t network_connection::pins</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>63</b> of file
+            Definition at line <b>88</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">Referenced by <b>network_server_foreach()</b>.</p>
@@ -295,14 +315,14 @@
             <b>network_server_config_t</b> network_connection::policy
           </h2>
           <p class="Pp">
-            Definition at line <b>52</b> of file
+            Definition at line <b>76</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> network_connection::port</h2>
           <p class="Pp">
-            Definition at line <b>62</b> of file
+            Definition at line <b>87</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -315,18 +335,21 @@
             <b>asciichat_error_t</b> network_connection::result
           </h2>
           <p class="Pp">
-            Definition at line <b>68</b> of file
+            Definition at line <b>93</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>network_connection_run()</b>, and
+            Referenced by <b>network_connection_run_until()</b>, and
             <b>network_server_stop()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> network_connection::secure</h2>
+          <h2 class="Ss" id="bool_network_connection::secure">
+            <a class="permalink" href="#bool_network_connection::secure"
+            >bool network_connection::secure</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file
+            Definition at line <b>89</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -339,7 +362,7 @@
             <b>acip_security_t</b> network_connection::security
           </h2>
           <p class="Pp">
-            Definition at line <b>57</b> of file
+            Definition at line <b>82</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -349,9 +372,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> network_connection::security_claimed</h2>
+          <h2 class="Ss" id="bool_network_connection::security_claimed">
+            <a
+              class="permalink"
+              href="#bool_network_connection::security_claimed"
+            >bool network_connection::security_claimed</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>59</b> of file
+            Definition at line <b>84</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -360,9 +388,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> network_connection::security_options</h2>
+          <h2 class="Ss" id="bool_network_connection::security_options">
+            <a
+              class="permalink"
+              href="#bool_network_connection::security_options"
+            >bool network_connection::security_options</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>59</b> of file
+            Definition at line <b>84</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
@@ -374,29 +407,32 @@
             <b>network_server_t</b>* network_connection::server
           </h2>
           <p class="Pp">
-            Definition at line <b>49</b> of file
+            Definition at line <b>73</b> of file
             <b>lib/network/connection.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>network_connection_run()</b>.</p>
+          <p class="Pp">Referenced by <b>network_connection_run_until()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> network_connection::started</h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file
+            Definition at line <b>90</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> network_connection::state</h2>
+          <h2 class="Ss" id="atomic_t_network_connection::state">
+            <a class="permalink" href="#atomic_t_network_connection::state"
+            >atomic_t network_connection::state</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>63</b> of file
+            Definition at line <b>88</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>network_connection_ready()</b>,
-            <b>network_connection_request_stop()</b>,
-            <b>network_connection_state()</b>, and
-            <b>network_server_foreach()</b>.
+            <b>network_connection_request_stop()</b>, <b
+            >network_connection_state()</b>, and <b
+            >network_server_foreach()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -404,7 +440,7 @@
             <b>platform_event_stream_t</b>* network_connection::stream
           </h2>
           <p class="Pp">
-            Definition at line <b>55</b> of file
+            Definition at line <b>80</b> of file
             <b>lib/network/connection.c</b>.
           </p>
         </section>
@@ -413,13 +449,13 @@
             <b>acip_transport_t</b>* network_connection::transport
           </h2>
           <p class="Pp">
-            Definition at line <b>54</b> of file
+            Definition at line <b>78</b> of file
             <b>lib/network/connection.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>network_connection_request_stop()</b>,
-            <b>network_connection_transport()</b>, and
-            <b>network_server_adopt()</b>.
+            Referenced by <b>network_connection_prepare_security()</b>,
+            <b>network_connection_request_stop()</b>, and
+            <b>network_connection_transport()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -433,7 +469,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

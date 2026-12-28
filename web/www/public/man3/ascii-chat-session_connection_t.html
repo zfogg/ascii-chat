@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_connection_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">session_connection_t</p>
+        <p class="Pp">
+          session_connection_t - Groups the callbacks and caller data for
+          session connection ops. The owner invokes these function pointers at
+          lifecycle boundaries, so the referenced context must remain alive
+          until registration is removed.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -71,9 +49,9 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>atomic_t</b> <b>state</b>
+            atomic_t <b>state</b>
             <br />
-            <b>thread_id_t</b> <b>owner_thread</b>
+            thread_id_t <b>owner_thread</b>
             <br />
             <b>session_connection_ops_t</b> <b>ops</b>
             <br />
@@ -89,7 +67,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>25</b> of file
+          Definition at line <b>48</b> of file
           <b>src/common/session/connection.h</b>.
         </p>
       </section>
@@ -104,7 +82,7 @@
             >void* session_connection_t::context</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file
+            Definition at line <b>52</b> of file
             <b>src/common/session/connection.h</b>.
           </p>
           <p class="Pp">
@@ -118,7 +96,7 @@
             <b>session_connection_ops_t</b> session_connection_t::ops
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file
+            Definition at line <b>51</b> of file
             <b>src/common/session/connection.h</b>.
           </p>
           <p class="Pp">
@@ -128,31 +106,38 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>thread_id_t</b> session_connection_t::owner_thread
+          <h2 class="Ss" id="thread_id_t_session_connection_t::owner_thread">
+            <a
+              class="permalink"
+              href="#thread_id_t_session_connection_t::owner_thread"
+            >thread_id_t session_connection_t::owner_thread</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file
+            Definition at line <b>50</b> of file
             <b>src/common/session/connection.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_connection_init()</b>,
-            <b>session_connection_start()</b>, and
-            <b>session_connection_stop()</b>.
+            <b>session_connection_start()</b>, and <b
+            >session_connection_stop()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_connection_t::state</h2>
+          <h2 class="Ss" id="atomic_t_session_connection_t::state">
+            <a class="permalink" href="#atomic_t_session_connection_t::state"
+            >atomic_t session_connection_t::state</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file
+            Definition at line <b>49</b> of file
             <b>src/common/session/connection.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_connection_start()</b>,
-            <b>session_connection_init()</b>,
-            <b>session_connection_request_stop()</b>,
+            <b>session_connection_init()</b>, <b
+            >session_connection_request_stop()</b>,
             <b>session_connection_start()</b>, <b>session_connection_stop()</b>,
-            and <b>session_participant_destroy()</b>.
+            and
+            <b>session_participant_destroy()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -166,7 +151,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

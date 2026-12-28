@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>mcp_server(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">mcp_server</p>
+        <p class="Pp">
+          mcp_server - The useful part of mcp job is in server, message,
+          response, request: together they describe what is pending, who owns
+          it, and how much data is valid. Keep the object with its parent
+          operation and use the parent cleanup path.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -75,13 +53,13 @@
             <br />
             <b>mcp_job_t</b> * <b>jobs</b>
             <br />
-            <b>mutex_t</b> <b>output_mutex</b>
+            mutex_t <b>output_mutex</b>
             <br />
-            void * <b>http_context</b>
+            <b>http_server_t</b> * <b>shared_http</b>
             <br />
-            <b>atomic_t</b> <b>stopping</b>
+            atomic_t <b>stopping</b>
             <br />
-            <b>bool</b> <b>initialized</b>
+            bool <b>initialized</b>
             <br />
             <br />
           </p>
@@ -92,7 +70,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>75</b> of file <b>mcp.h</b>.</p>
+        <p class="Pp">
+          mcp server keeps the values that move through the subsystem:
+          <b>policy</b><b>, </b><b>jobs</b><b>, </b><b>output_mutex</b><b>,
+          </b><b>shared_http</b><b>. Some members are pointers into caller- or
+            subsystem-owned memory, so lifetime follows the API that populated
+            them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp">Definition at line <b>107</b> of file <b>mcp.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -100,23 +85,16 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="void*_mcp_server::http_context">
-            <a class="permalink" href="#void*_mcp_server::http_context"
-            >void* mcp_server::http_context</a>
+          <h2 class="Ss" id="bool_mcp_server::initialized">
+            <a class="permalink" href="#bool_mcp_server::initialized"
+            >bool mcp_server::initialized</a>
           </h2>
-          <p class="Pp">Definition at line <b>79</b> of file <b>mcp.h</b>.</p>
-          <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, and <b>mcp_http_wake()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mcp_server::initialized</h2>
-          <p class="Pp">Definition at line <b>81</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>113</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_dispatch()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>mcp_job_t</b>* mcp_server::jobs</h2>
-          <p class="Pp">Definition at line <b>77</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>109</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
             Referenced by <b>mcp_dispatch()</b>, <b>mcp_http_run()</b>,
             <b>mcp_jobs_reap()</b>, <b>mcp_server_main()</b>, and
@@ -124,15 +102,19 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> mcp_server::output_mutex</h2>
-          <p class="Pp">Definition at line <b>78</b> of file <b>mcp.h</b>.</p>
+          <h2 class="Ss" id="mutex_t_mcp_server::output_mutex">
+            <a class="permalink" href="#mutex_t_mcp_server::output_mutex"
+            >mutex_t mcp_server::output_mutex</a>
+          </h2>
+          <p class="Pp">Definition at line <b>110</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>mcp_server_main()</b>, and <b>mcp_stdio_send()</b>.
+            Referenced by <b>mcp_server_main()</b>, and
+            <b>mcp_stdio_send()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>mcp_policy_t</b> mcp_server::policy</h2>
-          <p class="Pp">Definition at line <b>76</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>108</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
             Referenced by <b>mcp_dispatch()</b>, <b>mcp_http_run()</b>,
             <b>mcp_jobs_reap()</b>, <b>mcp_server_main()</b>, and
@@ -140,8 +122,19 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> mcp_server::stopping</h2>
-          <p class="Pp">Definition at line <b>80</b> of file <b>mcp.h</b>.</p>
+          <h2 class="Ss"><b>http_server_t</b>* mcp_server::shared_http</h2>
+          <p class="Pp">Definition at line <b>111</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>mcp_http_run()</b>, and
+            <b>mcp_http_wake()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_mcp_server::stopping">
+            <a class="permalink" href="#atomic_t_mcp_server::stopping"
+            >atomic_t mcp_server::stopping</a>
+          </h2>
+          <p class="Pp">Definition at line <b>112</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
             Referenced by <b>mcp_http_run()</b>, <b>mcp_stdio_run()</b>, and
             <b>mcp_stdio_send()</b>.
@@ -158,7 +151,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

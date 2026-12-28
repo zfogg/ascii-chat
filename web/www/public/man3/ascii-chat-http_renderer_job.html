@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_renderer_job(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_renderer_job(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_renderer_job(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_renderer_job</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/common/http_renderer.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            platform_thread_t <b>thread</b>
+            <br />
+            atomic_t <b>cancelled</b>
+            <br />
+            atomic_t <b>done</b>
+            <br />
+            <b>http_renderer_job_fn</b> <b>execute</b>
+            <br />
+            void * <b>context</b>
+            <br />
+            bool <b>started</b>
+            <br />
+            void * <b>user_data</b>
+            <br />
+            <b>http_renderer_t</b> * <b>renderer</b>
+            <br />
+            <b>http_render_request_t</b> <b>request</b>
+            <br />
+            <b>http_render_result_t</b> <b>result</b>
+            <br />
+            struct <b>http_renderer_job</b> * <b>next</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>143</b> of file <b>http_renderer.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_http_renderer_job::cancelled">
+            <a class="permalink" href="#atomic_t_http_renderer_job::cancelled"
+            >atomic_t http_renderer_job::cancelled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>145</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_job_cancel()</b>,
+            <b>http_renderer_job_start()</b>, and <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_http_renderer_job::context">
+            <a class="permalink" href="#void*_http_renderer_job::context"
+            >void* http_renderer_job::context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>148</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_job_start()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_http_renderer_job::done">
+            <a class="permalink" href="#atomic_t_http_renderer_job::done"
+            >atomic_t http_renderer_job::done</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>146</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_job_is_done()</b>,
+            <b>http_renderer_job_start()</b>, and <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_renderer_job_fn</b> http_renderer_job::execute
+          </h2>
+          <p class="Pp">
+            Definition at line <b>147</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_job_start()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct_">
+            <a class="permalink" href="#struct_"
+            >struct
+              <b>http_renderer_job</b>* http_renderer_job::next</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>154</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_reap()</b>,
+            <b>http_renderer_stop()</b>, and <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_renderer_t</b>* http_renderer_job::renderer
+          </h2>
+          <p class="Pp">
+            Definition at line <b>151</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_cancel()</b>, and
+            <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_request_t</b> http_renderer_job::request
+          </h2>
+          <p class="Pp">
+            Definition at line <b>152</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_submit()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_result_t</b> http_renderer_job::result
+          </h2>
+          <p class="Pp">
+            Definition at line <b>153</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_reap()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_renderer_job::started">
+            <a class="permalink" href="#bool_http_renderer_job::started"
+            >bool http_renderer_job::started</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>149</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_job_cancel()</b>,
+            <b>http_renderer_job_is_done()</b>, <b>http_renderer_job_join()</b>,
+            <b>http_renderer_job_start()</b>, <b>http_renderer_submit()</b>,
+            <b>mcp_dispatch()</b>, <b>mcp_http_run()</b>, <b
+            >mcp_jobs_reap()</b>,
+            <b>mcp_server_main()</b>, and <b>mcp_stdio_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="platform_thread_t_http_renderer_job::thread">
+            <a
+              class="permalink"
+              href="#platform_thread_t_http_renderer_job::thread"
+            >platform_thread_t http_renderer_job::thread</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>144</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_job_join()</b>,
+            <b>http_renderer_job_start()</b>, and <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_http_renderer_job::user_data">
+            <a class="permalink" href="#void*_http_renderer_job::user_data"
+            >void* http_renderer_job::user_data</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>150</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_submit()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>audio.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">audio.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">audio.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          audio.c - Audio stubs for WASM (audio not supported in browser
+          environment).
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>audio_ring_buffer_clear</b> (<b>audio_ring_buffer_t</b> *)
+            <br />
+            <b>asciichat_error_t</b> <b>audio_init</b> (<b>audio_context_t</b>
+            *)
+            <br />
+            bool <b>audio_should_enable_microphone</b> (<b
+            >audio_capture_source_t</b>, bool)
+            <br />
+            void <b>audio_destroy</b> (<b>audio_context_t</b> *)
+            <br />
+            <b>asciichat_error_t</b> <b>audio_start_duplex</b> (<b
+            >audio_context_t</b> *)
+            <br />
+            void <b>audio_flush_playback_buffers</b> (<b>audio_context_t</b> *)
+            <br />
+            int <b>audio_analysis_init</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>audio_stop_duplex</b> (<b
+            >audio_context_t</b> *)
+            <br />
+            void <b>audio_terminate_portaudio_final</b> (void)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

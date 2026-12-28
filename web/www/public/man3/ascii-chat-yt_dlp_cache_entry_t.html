@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>yt_dlp_cache_entry_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          yt_dlp_cache_entry_t - Cache entry for extracted stream URLs.
+          yt_dlp_cache_entry_t - Cached yt-dlp result for one media source and
+          its audio/video requests.
         </p>
         <p class="Pp"></p>
       </section>
@@ -85,9 +58,13 @@
             <br />
             <b>yt_dlp_request_options_t</b> <b>audio_request</b>
             <br />
+            char <b>subtitle_language</b> [5]
+            <br />
+            <b>yt_dlp_subtitle_t</b> <b>subtitle</b>
+            <br />
             time_t <b>extracted_time</b>
             <br />
-            <b>bool</b> <b>valid</b>
+            bool <b>valid</b>
             <br />
             <br />
           </p>
@@ -98,16 +75,25 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Cache entry for extracted stream URLs.</p>
+        <p class="Pp">
+          Cached yt-dlp result for one media source and its audio/video
+          requests.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           Avoids calling yt-dlp multiple times for the same URL during
           initialization (FPS detection, audio probing, playback setup).
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          Cache entry is valid for 30 seconds (typical stream URL duration).
+          The original URL and yt-dlp options identify the lookup; the extracted
+          video and audio URLs are reused until <b>extracted_time</b><b>
+            expires or
+          </b><b>valid</b><b>
+            is false. The process-wide cache is protected by its static
+            mutex.</b>
         </p>
-        <p class="Pp">Definition at line <b>45</b> of file <b>yt_dlp.c</b>.</p>
+        <p class="Pp">Definition at line <b>57</b> of file <b>yt_dlp.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -116,10 +102,11 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>yt_dlp_request_options_t</b> yt_dlp_cache_entry_t::audio_request
+            <b>yt_dlp_request_options_t</b>
+            yt_dlp_cache_entry_t::audio_request
           </h2>
           <p class="Pp">
-            Definition at line <b>50</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>63</b> of file <b>yt_dlp.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -129,7 +116,7 @@
               >MEDIA_STREAM_URL_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>48</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>60</b> of file <b>yt_dlp.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -140,7 +127,7 @@
             >time_t yt_dlp_cache_entry_t::extracted_time</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>51</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>66</b> of file <b>yt_dlp.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -150,7 +137,26 @@
               >MEDIA_STREAM_URL_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>59</b> of file <b>yt_dlp.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>yt_dlp_subtitle_t</b> yt_dlp_cache_entry_t::subtitle
+          </h2>
+          <p class="Pp">
+            Definition at line <b>65</b> of file <b>yt_dlp.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_yt_dlp_cache_entry_t::subtitle_language_5_">
+            <a
+              class="permalink"
+              href="#char_yt_dlp_cache_entry_t::subtitle_language_5_"
+            >char yt_dlp_cache_entry_t::subtitle_language[5]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>64</b> of file <b>yt_dlp.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -159,21 +165,25 @@
             >char yt_dlp_cache_entry_t::url[<b>MEDIA_URL_CACHE_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>58</b> of file <b>yt_dlp.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> yt_dlp_cache_entry_t::valid</h2>
+          <h2 class="Ss" id="bool_yt_dlp_cache_entry_t::valid">
+            <a class="permalink" href="#bool_yt_dlp_cache_entry_t::valid"
+            >bool yt_dlp_cache_entry_t::valid</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>52</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>67</b> of file <b>yt_dlp.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>yt_dlp_request_options_t</b> yt_dlp_cache_entry_t::video_request
+            <b>yt_dlp_request_options_t</b>
+            yt_dlp_cache_entry_t::video_request
           </h2>
           <p class="Pp">
-            Definition at line <b>50</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>63</b> of file <b>yt_dlp.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -184,7 +194,7 @@
             >char yt_dlp_cache_entry_t::yt_dlp_options[512]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>49</b> of file <b>yt_dlp.c</b>.
+            Definition at line <b>61</b> of file <b>yt_dlp.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -198,7 +208,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

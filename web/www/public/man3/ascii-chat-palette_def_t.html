@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>palette_def_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">palette_def_t - Palette definition structure.</p>
+        <p class="Pp">
+          palette_def_t - Validated luminance palette used to turn brightness
+          into characters.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -78,13 +53,13 @@
             <br />
             Human-readable palette name. const char * <b>chars</b>
             <br />
-            Character sequence (ordered from dark to light). size_t
-            <b>length</b>
+            Character sequence (ordered from dark to light). size_t <b
+            >length</b>
             <br />
-            Number of characters in sequence. <b>bool</b> <b>requires_utf8</b>
+            Number of characters in sequence. bool <b>requires_utf8</b>
             <br />
-            True if palette contains UTF-8 multi-byte characters. <b>bool</b>
-            <b>is_validated</b>
+            True if palette contains UTF-8 multi-byte characters. bool <b
+            >is_validated</b>
             <br />
             True if palette passed validation checks.
             <br />
@@ -96,10 +71,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Palette definition structure.</p>
         <p class="Pp">
-          Contains all information about a palette, including its character
-          sequence, UTF-8 requirements, and validation status.
+          The character sequence is stored in display order from dark to light.
+          <b>chars</b><b>
+            gives the decoded UTF-8 bytes and terminal width for each character;
+            the original string and its byte length are retained so callers can
+            report, reuse, or free the exact input.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"><b>Note</b></p>
@@ -108,7 +85,7 @@
           luminance mapping.
         </div>
         <p class="Pp">
-          Definition at line <b>122</b> of file <b>palette.h</b>.
+          Definition at line <b>138</b> of file <b>palette.h</b>.
         </p>
         <p class="Pp"></p>
       </section>
@@ -121,7 +98,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

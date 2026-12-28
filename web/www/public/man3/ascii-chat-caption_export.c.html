@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>caption_export.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">caption_export.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">caption_export.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          caption_export.c - Incremental transcription of the recording mix.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>subtitle_writer_t</b>
+            <br />
+            struct <b>caption_export_audio_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>EXPORT_STEP</b> (8 * <b>CAPTION_SAMPLE_RATE</b>)
+            <br />
+            #define <b>EXPORT_OVERLAP</b> (4 * <b>CAPTION_SAMPLE_RATE</b>)
+            <br />
+            #define <b>EXPORT_WINDOW</b> (<b>EXPORT_STEP</b> + <b
+            >EXPORT_OVERLAP</b>)
+            <br />
+            #define <b>CUE_MAX_BYTES</b> 125
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>caption_export_preflight</b> (const char
+            *video_path, const char *requested_path, char *sidecar, size_t
+            capacity)
+            <br />
+            <b>asciichat_error_t</b> <b>caption_export_start</b> (const char
+            *video_path, const char *requested_sidecar, bool burn, const char
+            *model_path, const char *<b>language</b>)
+            <br />
+            <b>asciichat_error_t</b> <b>caption_export_close</b> (const char
+            *video_path, bool burn)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CUE_MAX_BYTES___125">
+            <a class="permalink" href="#_define_CUE_MAX_BYTES___125"
+            >#define CUE_MAX_BYTES 125</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_EXPORT_OVERLAP___(4_*_">
+            <a class="permalink" href="#_define_EXPORT_OVERLAP___(4_*_"
+            >#define EXPORT_OVERLAP (4 * <b>CAPTION_SAMPLE_RATE</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>24</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_EXPORT_STEP___(8_*_">
+            <a class="permalink" href="#_define_EXPORT_STEP___(8_*_"
+            >#define EXPORT_STEP (8 * <b>CAPTION_SAMPLE_RATE</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>23</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_EXPORT_WINDOW___(">
+            <a class="permalink" href="#_define_EXPORT_WINDOW___("
+            >#define EXPORT_WINDOW (<b>EXPORT_STEP</b> + <b
+              >EXPORT_OVERLAP</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>25</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> caption_export_close (const char *
+            video_path, bool burn)
+          </h2>
+          <p class="Pp">
+            Flush the last cue and sync the file, then render captions if
+            requested.
+          </p>
+          <p class="Pp">
+            Definition at line <b>370</b> of file <b>caption_export.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>caption_burn_recording()</b>,
+            <b>caption_whisper_free()</b>, <b>ERROR_FILE_OPERATION</b>,
+            <b>render_file_set_caption_export()</b>, <b>SAFE_FREE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_export_start()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> caption_export_preflight (const char *
+            video_path, const char * requested_path, char * sidecar, size_t
+            capacity)
+          </h2>
+          <p class="Pp">
+            Resolve the subtitle destination and check that it is free.
+          </p>
+          <p class="Pp">
+            Definition at line <b>214</b> of file <b>caption_export.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_export_start()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> caption_export_start (const char *
+            video_path, const char * requested_sidecar, bool burn, const char *
+            model_path, const char * language)
+          </h2>
+          <p class="Pp">
+            Start the bounded recorder. A null sidecar request skips SRT output.
+          </p>
+          <p class="Pp">
+            Definition at line <b>301</b> of file <b>caption_export.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>AUDIO_SAMPLE_RATE</b>,
+            <b>caption_export_close()</b>, <b>caption_export_preflight()</b>,
+            <b>caption_model_resolve()</b>, <b>CAPTION_SAMPLE_RATE</b>,
+            <b>caption_whisper_load_file()</b>, <b>ERROR_FILE_OPERATION</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEDIA_INIT</b>, <b
+            >language</b>,
+            <b>platform_fopen()</b>, <b>render_file_set_caption_export()</b>,
+            <b>SAFE_CALLOC</b>, <b>SAFE_STRNCPY</b>, <b>SET_ERRNO</b>, and
+            <b>SET_ERRNO_SYS</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>caption_export_audio_t</b>* audio</h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file <b>caption_export.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>mcp_request_parse()</b>,
+            <b>mcp_tools_schema()</b>, <b
+            >media_source_create_interruptible()</b>,
+            <b>render_file_set_caption_export()</b>, and
+            <b>session_protocol_dispatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_failed">
+            <a class="permalink" href="#bool_failed">bool failed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>58</b> of file <b>caption_export.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_init_options()</b>,
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>, and
+            <b>quic_udp_pump()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_language_32_">
+            <a class="permalink" href="#char_language_32_">char language[32]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>54</b> of file <b>caption_export.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>caption_begin()</b>,
+            <b>caption_export_start()</b>, <b>caption_whisper_decode()</b>,
+            <b>caption_whisper_decode_live()</b>,
+            <b>ffmpeg_decoder_select_subtitles()</b>, and
+            <b>native_captions_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct_whisper_context*_model">
+            <a class="permalink" href="#struct_whisper_context*_model"
+            >struct whisper_context* model</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>caption_export.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>caption_begin()</b>, <b>caption_close()</b>,
+            <b>caption_feed()</b>, <b>caption_finish()</b>,
+            <b>caption_model_resolve()</b>, <b>caption_whisper_decode()</b>,
+            <b>caption_whisper_decode_live()</b>, <b>caption_whisper_free()</b>,
+            and
+            <b>native_captions_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="SwrContext*_resampler">
+            <a class="permalink" href="#SwrContext*_resampler"
+            >SwrContext* resampler</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_staging_video_PLATFORM_MAX_PATH_LENGTH_">
+            <a
+              class="permalink"
+              href="#char_staging_video_PLATFORM_MAX_PATH_LENGTH_"
+            >char staging_video[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>57</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_subtitle_path_PLATFORM_MAX_PATH_LENGTH_">
+            <a
+              class="permalink"
+              href="#char_subtitle_path_PLATFORM_MAX_PATH_LENGTH_"
+            >char subtitle_path[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>55</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_word_path_PLATFORM_MAX_PATH_LENGTH_">
+            <a
+              class="permalink"
+              href="#char_word_path_PLATFORM_MAX_PATH_LENGTH_"
+            >char word_path[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>56</b> of file <b>caption_export.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>subtitle_writer_t</b> writer</h2>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>caption_export.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>terminal_fd_writer_create()</b>,
+            <b>terminal_fd_writer_destroy()</b>, <b
+            >terminal_fd_writer_write()</b>,
+            <b>ui_output_set_writer()</b>, <b>ui_output_write()</b>,
+            <b>wav_writer_close()</b>, <b>wav_writer_open()</b>, and
+            <b>wav_writer_write()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

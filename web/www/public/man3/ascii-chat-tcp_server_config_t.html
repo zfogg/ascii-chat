@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>tcp_server_config_t(3)</title>
   </head>
@@ -80,19 +52,18 @@
             IPv4 bind address (NULL or empty = don't bind). const char *
             <b>ipv6_address</b>
             <br />
-            IPv6 bind address (NULL or empty = don't bind). <b>bool</b>
-            <b>bind_ipv4</b>
+            IPv6 bind address (NULL or empty = don't bind). bool <b
+            >bind_ipv4</b>
             <br />
-            Whether to bind IPv4 socket. <b>bool</b> <b>bind_ipv6</b>
+            Whether to bind IPv4 socket. bool <b>bind_ipv6</b>
             <br />
             Whether to bind IPv6 socket. <b>platform_event_accept_fn</b>
             <b>event_handler</b>
             <br />
-            Required asynchronous accept handler. void(*) <b>tick_fn</b> (void
+            Required asynchronous accept handler. void(* <b>tick_fn</b> )(void
             *<b>user_data</b>)
             <br />
-            Optional periodic callback on the tcp_server_run thread. void *
-            <b>tick_user_data</b>
+            void * <b>tick_user_data</b>
             <br />
             void * <b>user_data</b>
             <br />
@@ -107,7 +78,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>17</b> of file
+          Definition at line <b>31</b> of file
           <b>include/ascii-chat/network/tcp/server.h</b>.
         </p>
       </section>
@@ -117,30 +88,34 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> tcp_server_config_t::bind_ipv4</h2>
-          <p class="Pp">Whether to bind IPv4 socket.</p>
+          <h2 class="Ss" id="bool_tcp_server_config_t::bind_ipv4">
+            <a class="permalink" href="#bool_tcp_server_config_t::bind_ipv4"
+            >bool tcp_server_config_t::bind_ipv4</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>21</b> of file
+            Definition at line <b>35</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tcp_server_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> tcp_server_config_t::bind_ipv6</h2>
-          <p class="Pp">Whether to bind IPv6 socket.</p>
+          <h2 class="Ss" id="bool_tcp_server_config_t::bind_ipv6">
+            <a class="permalink" href="#bool_tcp_server_config_t::bind_ipv6"
+            >bool tcp_server_config_t::bind_ipv6</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file
+            Definition at line <b>36</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tcp_server_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>platform_event_accept_fn</b> tcp_server_config_t::event_handler
+            <b>platform_event_accept_fn</b>
+            tcp_server_config_t::event_handler
           </h2>
-          <p class="Pp">Required asynchronous accept handler.</p>
           <p class="Pp">
-            Definition at line <b>23</b> of file
+            Definition at line <b>38</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tcp_server_run()</b>.</p>
@@ -152,9 +127,8 @@
               href="#const_char*_tcp_server_config_t::ipv4_address"
             >const char* tcp_server_config_t::ipv4_address</a>
           </h2>
-          <p class="Pp">IPv4 bind address (NULL or empty = don't bind).</p>
           <p class="Pp">
-            Definition at line <b>19</b> of file
+            Definition at line <b>33</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tcp_server_init()</b>.</p>
@@ -166,9 +140,8 @@
               href="#const_char*_tcp_server_config_t::ipv6_address"
             >const char* tcp_server_config_t::ipv6_address</a>
           </h2>
-          <p class="Pp">IPv6 bind address (NULL or empty = don't bind).</p>
           <p class="Pp">
-            Definition at line <b>20</b> of file
+            Definition at line <b>34</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tcp_server_init()</b>.</p>
@@ -178,25 +151,24 @@
             <a class="permalink" href="#int_tcp_server_config_t::port"
             >int tcp_server_config_t::port</a>
           </h2>
-          <p class="Pp">TCP listen port.</p>
           <p class="Pp">
-            Definition at line <b>18</b> of file
+            Definition at line <b>32</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tcp_server_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void(*)_tcp_server_config_t::tick_fn(void_*">
+          <h2 class="Ss" id="void(*_tcp_server_config_t::tick_fn)_(void_*">
             <a
               class="permalink"
-              href="#void(*)_tcp_server_config_t::tick_fn(void_*"
-            >void(*) tcp_server_config_t::tick_fn(void *<b>user_data</b>)</a>
+              href="#void(*_tcp_server_config_t::tick_fn)_(void_*"
+            >void(* tcp_server_config_t::tick_fn) (void *<b>user_data</b>)</a>
           </h2>
           <p class="Pp">
-            Optional periodic callback on the tcp_server_run thread.
+            Optional periodic callback on the tcp_server_run thread
           </p>
           <p class="Pp">
-            Definition at line <b>24</b> of file
+            Definition at line <b>39</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
         </section>
@@ -208,7 +180,7 @@
             >void* tcp_server_config_t::tick_user_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file
+            Definition at line <b>41</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
         </section>
@@ -217,9 +189,8 @@
             <a class="permalink" href="#void*_tcp_server_config_t::user_data"
             >void* tcp_server_config_t::user_data</a>
           </h2>
-          <p class="Pp">User data passed to each client handler.</p>
           <p class="Pp">
-            Definition at line <b>26</b> of file
+            Definition at line <b>42</b> of file
             <b>include/ascii-chat/network/tcp/server.h</b>.
           </p>
           <p class="Pp"></p>
@@ -234,7 +205,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

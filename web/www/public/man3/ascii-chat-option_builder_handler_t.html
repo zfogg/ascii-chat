@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>option_builder_handler_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          option_builder_handler_t - Type handler for builder operations.
+          option_builder_handler_t - The four operations used to handle one
+          registered option type.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,16 +49,16 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b>(*) <b>is_set</b> (const void *field, const
+            bool(* <b>is_set</b> )(const void *field, const
             <b>option_descriptor_t</b> *desc)
             <br />
-            <b>asciichat_error_t</b>(*) <b>apply_env</b> (void *field, const
+            <b>asciichat_error_t</b>(* <b>apply_env</b> )(void *field, const
             char *env_value, const <b>option_descriptor_t</b> *desc)
             <br />
-            <b>asciichat_error_t</b>(*) <b>apply_cli</b> (void *field, const
+            <b>asciichat_error_t</b>(* <b>apply_cli</b> )(void *field, const
             char *opt_value, const <b>option_descriptor_t</b> *desc)
             <br />
-            void(*) <b>format_help_placeholder</b> (char *buf, size_t bufsize)
+            void(* <b>format_help_placeholder</b> )(char *buf, size_t bufsize)
             <br />
             <br />
           </p>
@@ -96,9 +69,19 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Type handler for builder operations.</p>
         <p class="Pp">
-          Definition at line <b>28</b> of file
+          The four operations used to handle one registered option type.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The registry selects a handler by <b>option_type_t</b><b>. It compares
+            a field with its default, applies an environment value, parses a
+            command-line value into the destination field, and formats the help
+            placeholder. The table is shared by the option builder and is not
+            owned by individual builders.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>38</b> of file
           <b>options/builder/internal.h</b>.
         </p>
       </section>
@@ -109,56 +92,58 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) option_builder_handler_t::apply_cli(void
-            *field, const char *opt_value, const
-            <b>option_descriptor_t</b> *desc)
+            <b>asciichat_error_t</b>(* option_builder_handler_t::apply_cli)
+            (void *field, const char *opt_value, const <b
+            >option_descriptor_t</b>
+            *desc)
           </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file
+            Definition at line <b>45</b> of file
             <b>options/builder/internal.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_json_parse_value()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) option_builder_handler_t::apply_env(void
-            *field, const char *env_value, const
-            <b>option_descriptor_t</b> *desc)
+            <b>asciichat_error_t</b>(* option_builder_handler_t::apply_env)
+            (void *field, const char *env_value, const <b
+            >option_descriptor_t</b>
+            *desc)
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file
+            Definition at line <b>42</b> of file
             <b>options/builder/internal.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_config_set_defaults()</b>.</p>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="void(*)_option_builder_handler_t::format_help_placeholder(char_*buf,_size_t_bufsize)"
+            id="void(*_option_builder_handler_t::format_help_placeholder)_(char_*buf,_size_t_bufsize)"
           >
             <a
               class="permalink"
-              href="#void(*)_option_builder_handler_t::format_help_placeholder(char_*buf,_size_t_bufsize)"
-            >void(*) option_builder_handler_t::format_help_placeholder(char
+              href="#void(*_option_builder_handler_t::format_help_placeholder)_(char_*buf,_size_t_bufsize)"
+            >void(* option_builder_handler_t::format_help_placeholder) (char
               *buf, size_t bufsize)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>36</b> of file
+            Definition at line <b>48</b> of file
             <b>options/builder/internal.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) option_builder_handler_t::is_set(const void *field,
-            const <b>option_descriptor_t</b> *desc)
+          <h2
+            class="Ss"
+            id="bool(*_option_builder_handler_t::is_set)_(const_void_*field,_const_"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_option_builder_handler_t::is_set)_(const_void_*field,_const_"
+            >bool(* option_builder_handler_t::is_set) (const void *field, const
+              <b>option_descriptor_t</b> *desc)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file
+            Definition at line <b>40</b> of file
             <b>options/builder/internal.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>is_option_set()</b>, and
-            <b>options_config_validate()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -172,7 +157,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

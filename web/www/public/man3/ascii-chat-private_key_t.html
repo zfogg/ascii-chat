@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>private_key_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          private_key_t - Private key structure (for server --ssh-key).
+          private_key_t - Private identity-key material used for server
+          authentication and signing.
         </p>
         <p class="Pp"></p>
       </section>
@@ -69,17 +42,6 @@
         </h1>
         <p class="Pp">#include &lt;include/ascii-chat/crypto/key_types.h&gt;</p>
         <section class="Ss">
-          <h2 class="Ss" id="Data_Structures">
-            <a class="permalink" href="#Data_Structures">Data Structures</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            union <b>[union].key</b>
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
             <a class="permalink" href="#Data_Fields">Data Fields</a>
           </h2>
@@ -87,11 +49,18 @@
           <p class="Pp">
             <b>key_type_t</b> <b>type</b>
             <br />
-            <b>union </b> <b>key</b>
+            union {
             <br />
-            <b>bool</b> <b>use_ssh_agent</b>
+            <b>uint8_t</b> <b>private_key_t::ed25519</b>
+            [<b>ED25519_PRIVATE_KEY_SIZE</b>]
             <br />
-            <b>bool</b> <b>use_gpg_agent</b>
+            <b>uint8_t</b> <b>private_key_t::x25519</b> [<b>X25519_KEY_SIZE</b>]
+            <br />
+            } <b>key</b>
+            <br />
+            bool <b>use_ssh_agent</b>
+            <br />
+            bool <b>use_gpg_agent</b>
             <br />
             <b>uint8_t</b> <b>public_key</b> [<b>CRYPTO_PUBLIC_KEY_SIZE</b>]
             <br />
@@ -108,10 +77,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Private key structure (for server --ssh-key).</p>
         <p class="Pp">
-          Private key structure supporting both Ed25519 and X25519 keys.
-          Includes agent support flags and metadata for signing operations.
+          Supports Ed25519 signing keys and X25519 private scalars, along with
+          the public key and labels needed when a key is loaded from a file or
+          delegated to an SSH/GPG agent. The server currently receives identity
+          keys through the configured --<b>key</b><b>
+            option; this type itself is not tied to a command-line flag.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"><b>Note</b></p>
@@ -121,23 +92,14 @@
           <p class="Pp">X25519 keys: 32 bytes (private scalar)</p>
           <p class="Pp"></p>
           <p class="Pp">
-            Agent support: Can use SSH agent or GPG agent for signing (keys stay
-            in agent)
+            OpenPGP exports are loaded as Ed25519 key material. A local gpg:
+            identity stores the signing key's public value and keygrip. Signing
+            uses a reachable GnuPG agent or, when no agent is available, the
+            native software key from the local GnuPG store.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            GPG support: use_gpg_agent flag exists but GPG agent support is
-            currently disabled
-          </p>
-        </div>
-        <p class="Pp"><b>Warning</b></p>
-        <div class="Bd-indent">
-          GPG agent: use_gpg_agent flag exists but functionality is currently
-          disabled. Setting use_gpg_agent=true will not work until GPG support
-          is re-enabled.
         </div>
         <p class="Pp">
-          Definition at line <b>92</b> of file <b>key_types.h</b>.
+          Definition at line <b>112</b> of file <b>key_types.h</b>.
         </p>
         <p class="Pp"></p>
       </section>
@@ -150,7 +112,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

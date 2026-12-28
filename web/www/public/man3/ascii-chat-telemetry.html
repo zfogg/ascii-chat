@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>telemetry(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">telemetry(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">telemetry(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">telemetry - OpenTelemetry</p>
+        <p class="Pp">
+          <br />
+          - Tracing, metrics, logging, and OpenTelemetry integration.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>otel.c</b>
+            <br />
+            file <b>otel.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>ascii_otel_scope</b>
+            <br />
+            ascii otel scope is intentionally a small, concrete record. Fields
+            such as
+            <b>scope</b><b>, </b><b>retained</b><b>, </b><b>previous</b><b>
+              give callers the identity and current value they need. It is
+              normally borrowed from, or owned by, the surrounding
+              subsystem&#x2014;not independently managed.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>ASCIICHAT_OTEL_IMPLEMENTATION</b>
+            <br />
+            #define <b>OTEL_NAME_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>OTEL_BODY_BUFFER_SIZE</b> 4096
+            <br />
+            #define <b>OTEL_URL_BUFFER_SIZE</b> 2048
+            <br />
+            #define <b>OTEL_NAME_EXTENDED_BUFFER_SIZE</b> 1200
+            <br />
+            #define <b>OTEL_WAIT_SNAPSHOT_CAPACITY</b> 256
+            <br />
+            #define <b>ASCII_OTEL_ATTR_STRING</b>(key, value)
+            <br />
+            #define <b>ASCII_OTEL_ATTR_INT</b>(key, value)
+            <br />
+            #define <b>ASCII_OTEL_PACKET</b>(type, size, <b>action</b>,
+            transport)
+            <br />
+            #define <b>ASCII_OTEL_SCOPE_PARENT</b>(id, parent)
+            <br />
+            #define <b>ASCII_OTEL_SCOPE</b>(id)
+            <br />
+            #define <b>ASCII_OTEL_SCOPE_AS</b>(variable, id)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>ascii_otel_scope</b> <b>ascii_otel_scope_t</b>
+            <br />
+            ascii otel scope is intentionally a small, concrete record. Fields
+            such as scope, retained, previous give callers the identity and
+            current value they need. It is normally borrowed from, or owned by,
+            the surrounding subsystem&#x2014;not independently managed.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum { <b>stats_metric_count</b> }
+            <br />
+            enum <b>ascii_otel_operation_t</b> { <b
+            >ASCII_OTEL_OPERATION_COUNT</b> }
+            <br />
+            enum <b>ascii_otel_metric_t</b> { <b>ASCII_OTEL_METRIC_COUNT</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>ascii_otel_test_set_host</b> (gotel_host_t *value)
+            <br />
+            unsigned <b>ascii_otel_test_reader_count</b> (void)
+            <br />
+            gotel_scope_t * <b>ascii_otel_test_command_scope</b> (void)
+            <br />
+            const char * <b>ascii_otel_current_operation</b> (void)
+            <br />
+            bool <b>ascii_otel_enabled</b> (void)
+            <br />
+            void <b>ascii_otel_request_shutdown</b> (void)
+            <br />
+            void <b>ascii_otel_metric</b> (<b>ascii_otel_metric_t</b> metric,
+            double value)
+            <br />
+            <b>ascii_otel_metric_t</b> <b>ascii_otel_stats_metric</b>
+            (<b>stats_record_kind_t</b> kind, unsigned id)
+            <br />
+            void <b>ascii_otel_stats_attach</b> (<b>stats_scope_t</b> *scope)
+            <br />
+            void <b>ascii_otel_pipeline_progress</b> (unsigned stage, unsigned
+            expected)
+            <br />
+            double <b>ascii_otel_pipeline_age</b> (<b>uint64_t</b> now, <b
+            >uint64_t</b>
+            capture, <b>uint64_t</b> progress, bool expected)
+            <br />
+            void <b>ascii_otel_scope_begin</b> (<b>ascii_otel_scope_t</b> *s,
+            <b>ascii_otel_operation_t</b> op)
+            <br />
+            void <b>ascii_otel_scope_parent</b> (<b>ascii_otel_scope_t</b> *s,
+            <b>ascii_otel_operation_t</b> op, const gotel_context_t *parent)
+            <br />
+            void <b>ascii_otel_scope_end</b> (<b>ascii_otel_scope_t</b> *s)
+            <br />
+            void <b>ascii_otel_ui_usage</b> (const char *<b>screen</b>, const
+            char *event,
+            <b>uint64_t</b> duration_ns)
+            <br />
+            void <b>ascii_otel_call_session_used</b> (const char
+            *session_string)
+            <br />
+            void <b>ascii_otel_packet</b> (<b>ascii_otel_scope_t</b> *scope,
+            <b>uint16_t</b> type, size_t payload_size, const char *<b
+            >action</b>, int transport)
+            <br />
+            void <b>ascii_otel_shutdown</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>ascii_otel_init</b> (const char *mode,
+            int argc, char **argv)
+            <br />
+            void <b>ascii_otel_log</b> (int level, const char *file, int line,
+            const char *function, const char *format, va_list <b>args</b>)
+            <br />
+            gotel_context_t <b>ascii_otel_context</b> (void)
+            <br />
+            void <b>ascii_otel_scope_int</b> (<b>ascii_otel_scope_t</b> *s,
+            const char *key, int64_t value)
+            <br />
+            void <b>ascii_otel_scope_string</b> (<b>ascii_otel_scope_t</b> *s,
+            const char *key, const char *value)
+            <br />
+            void <b>ascii_otel_exit</b> (int code)
+            <br />
+            void <b>ascii_otel_frame_rejected</b> (const char *validator, const
+            char *reason, size_t bytes, <b>uint32_t</b> <b>width</b>, <b
+            >uint32_t</b>
+            <b>height</b>, <b>asciichat_error_t</b> code)
+            <br />
+            <b>ascii_otel_operation_t</b> <b>ascii_otel_failure_operation</b>
+            (<b>asciichat_error_t</b> code, const char *origin)
+            <br />
+            void <b>ascii_otel_error_code</b> (<b>asciichat_error_t</b> code,
+            const char *message)
+            <br />
+            void <b>ascii_otel_error</b> (const char *message)
+            <br />
+            void <b>ascii_otel_http</b> (<b>ascii_otel_scope_t</b> *s, const
+            char *hostname, const char *path)
+            <br />
+            void <b>ascii_otel_http_status</b> (<b>ascii_otel_scope_t</b> *s,
+            int status)
+            <br />
+            int <b>ascii_otel_sqlite_prepare</b> (sqlite3 *db, const char *sql,
+            sqlite3_stmt **statement)
+            <br />
+            void <b>ascii_otel_sqlite</b> (sqlite3 *db, const gotel_query_t
+            *queries, size_t count)
+            <br />
+            void <b>ascii_otel_sqlite_catalog</b> (sqlite3 *db, const
+            gotel_query_catalog_t *catalog)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCII_OTEL_ATTR_INT(_key,__value)">
+            <a
+              class="permalink"
+              href="#_define_ASCII_OTEL_ATTR_INT(_key,__value)"
+            >#define ASCII_OTEL_ATTR_INT( key, value)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ascii_otel_scope_int(&amp;otel_scope, key, value)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>108</b> of file <b>otel.h</b>.</p>
+          <pre>108 #define ASCII_OTEL_ATTR_INT(key, value)                                        \
+109   ascii_otel_scope_int(&amp;otel_scope, key, value)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acds_on_host_announcement_ex()</b>,
+            <b>acds_send_current_host()</b>, <b>ascii_otel_frame_rejected()</b>,
+            <b>ascii_otel_ui_usage()</b>, <b>compress_data()</b>,
+            <b>compress_workspace()</b>, <b>crypto_decrypt_aad()</b>,
+            <b>crypto_encrypt_aad()</b>, <b>decompress_data()</b>,
+            <b>decompress_data_exact()</b>, <b>h265_decode()</b>, <b
+            >h265_encode()</b>,
+            <b>h265_encoder_flush()</b>, <b>http_server_dispatch_http3()</b>,
+            <b>mcp_error()</b>, <b>nat_upnp_open_protocol()</b>,
+            <b>network_connection_open()</b>,
+            <b>opus_codec_create_decoder_channels()</b>,
+            <b>opus_codec_create_encoder_channels()</b>, <b
+            >opus_codec_decode()</b>,
+            <b>opus_codec_encode()</b>, <b>opus_codec_set_dtx()</b>,
+            <b>rate_limiter_check()</b>, and <b>video_encoder_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCII_OTEL_ATTR_STRING(_key,__value)">
+            <a
+              class="permalink"
+              href="#_define_ASCII_OTEL_ATTR_STRING(_key,__value)"
+            >#define ASCII_OTEL_ATTR_STRING( key, value)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ascii_otel_scope_string(&amp;otel_scope, key, value)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>106</b> of file <b>otel.h</b>.</p>
+          <pre>106 #define ASCII_OTEL_ATTR_STRING(key, value)                                     \
+107   ascii_otel_scope_string(&amp;otel_scope, key, value)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acds_on_host_announcement_ex()</b>,
+            <b>acds_send_current_host()</b>, <b
+            >ascii_otel_call_session_used()</b>,
+            <b>ascii_otel_frame_rejected()</b>, <b>ascii_otel_ui_usage()</b>,
+            <b>compress_data()</b>, <b>compress_workspace()</b>,
+            <b>crypto_decrypt_aad()</b>, <b>crypto_encrypt_aad()</b>,
+            <b>decompress_data()</b>, <b>decompress_data_exact()</b>,
+            <b>h265_decode()</b>, <b>h265_encode()</b>, <b
+            >h265_encoder_flush()</b>,
+            <b>http_server_dispatch_http3()</b>, <b>mcp_dispatch()</b>,
+            <b>nat_upnp_open_protocol()</b>, <b>network_connection_open()</b>,
+            <b>opus_codec_decode()</b>, <b>opus_codec_encode()</b>,
+            <b>rate_limiter_check()</b>, <b>video_encoder_create()</b>,
+            <b>yt_dlp_extract_with_subtitle()</b>, and <b
+            >yt_dlp_is_available()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCII_OTEL_PACKET(_type,__size,__">
+            <a
+              class="permalink"
+              href="#_define_ASCII_OTEL_PACKET(_type,__size,__"
+            >#define ASCII_OTEL_PACKET( type, size, <b>action</b>,
+              transport)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ascii_otel_packet(&amp;otel_scope, type, size, action, transport)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>110</b> of file <b>otel.h</b>.</p>
+          <pre>110 #define ASCII_OTEL_PACKET(type, size, action, transport)                       \
+111   ascii_otel_packet(&amp;otel_scope, type, size, action, transport)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>packet_send_via_transportv()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCII_OTEL_SCOPE(_id)">
+            <a class="permalink" href="#_define_ASCII_OTEL_SCOPE(_id)"
+            >#define ASCII_OTEL_SCOPE( id)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ascii_otel_scope_t otel_scope                                                \
+<br/>
+      __attribute__((cleanup(ascii_otel_scope_end))) = {0};                    \
+<br/>
+  ascii_otel_scope_begin(&amp;otel_scope, ASCII_OTEL_##id)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>116</b> of file <b>otel.h</b>.</p>
+          <pre>116 #define ASCII_OTEL_SCOPE(id)                                                   \
+117   ascii_otel_scope_t otel_scope                                                \
+118       __attribute__((cleanup(ascii_otel_scope_end))) = {0};                    \
+119   ascii_otel_scope_begin(&amp;otel_scope, ASCII_OTEL_##id)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acds_on_host_announcement_ex()</b>,
+            <b>acds_send_current_host()</b>, <b>acds_server_init()</b>,
+            <b>acds_server_shutdown()</b>, <b
+            >acip_client_receive_and_dispatch()</b>,
+            <b>acip_outbound_create()</b>, <b>acip_outbound_destroy()</b>,
+            <b>acip_send_ascii_frame_contract()</b>, <b
+            >acip_send_audio_batch()</b>,
+            <b>acip_send_audio_opus()</b>, <b>acip_send_audio_opus_batch()</b>,
+            <b>acip_send_error()</b>, <b>acip_send_image_frame()</b>,
+            <b>acip_send_image_frame_h265()</b>, <b>acip_send_ping()</b>,
+            <b>acip_send_server_state()</b>, <b>acip_send_stream_start()</b>,
+            <b>acip_send_stream_stop()</b>, <b
+            >acip_server_receive_and_dispatch()</b>,
+            <b>ascii_frame_init()</b>, <b>ascii_half_frame_init()</b>,
+            <b>ascii_legacy_frame_init()</b>, <b
+            >ascii_legacy_half_frame_init()</b>,
+            <b>audio_destroy()</b>, <b>audio_init()</b>, <b
+            >audio_start_duplex()</b>,
+            <b>audio_stop_duplex()</b>, <b>client_audio_render_thread()</b>,
+            <b>client_connection_start()</b>, <b
+            >client_video_render_thread()</b>,
+            <b>compress_data()</b>, <b>compress_workspace()</b>,
+            <b>crypto_decrypt_aad()</b>, <b>crypto_encrypt_aad()</b>,
+            <b>crypto_handshake_client_auth_response()</b>,
+            <b>crypto_handshake_client_complete()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>,
+            <b>crypto_handshake_server_auth_challenge()</b>,
+            <b>crypto_handshake_server_complete()</b>,
+            <b>crypto_handshake_server_start()</b>, <b>database_close()</b>,
+            <b>database_session_add_key()</b>,
+            <b>database_session_cleanup_expired()</b>,
+            <b>database_session_clear_host()</b>, <b
+            >database_session_get_keys()</b>,
+            <b>database_session_is_migration_ready()</b>,
+            <b>database_session_join()</b>, <b>database_session_leave()</b>,
+            <b>database_session_lookup()</b>, <b
+            >database_session_revoke_key()</b>,
+            <b>database_session_start_migration()</b>,
+            <b>database_session_update_host()</b>, <b
+            >database_session_verify_key()</b>,
+            <b>database_stats_session_count()</b>, <b
+            >database_stats_snapshot()</b>,
+            <b>database_stats_unique_clients()</b>, <b>decompress_data()</b>,
+            <b>decompress_data_exact()</b>, <b>discovery_database_init()</b>,
+            <b>discovery_session_destroy()</b>, <b>discovery_session_stop()</b>,
+            <b>dns_test_connectivity()</b>, <b
+            >ffmpeg_decoder_create_stdin()</b>,
+            <b>ffmpeg_decoder_create_with_request_options()</b>,
+            <b>ffmpeg_decoder_destroy()</b>, <b>ffmpeg_decoder_poll_video()</b>,
+            <b>ffmpeg_decoder_read_audio_samples()</b>,
+            <b>ffmpeg_decoder_read_video_frame()</b>,
+            <b>ffmpeg_decoder_seek_to_timestamp()</b>, <b>h265_decode()</b>,
+            <b>h265_decoder_create()</b>, <b>h265_encode()</b>,
+            <b>h265_encoder_create()</b>, <b>h265_encoder_flush()</b>,
+            <b>http_server_dispatch_http3()</b>, <b>https_get()</b>,
+            <b>mcp_dispatch()</b>, <b>mcp_error()</b>,
+            <b>media_source_create_interruptible()</b>, <b
+            >media_source_destroy()</b>,
+            <b>media_source_read_audio()</b>, <b>media_source_read_video()</b>,
+            <b>media_source_rewind()</b>, <b>media_source_seek()</b>,
+            <b>media_source_start_video()</b>, <b>mixer_add_source()</b>,
+            <b>mixer_create_channels()</b>, <b>mixer_process()</b>,
+            <b>mixer_process_excluding_source()</b>, <b
+            >mixer_remove_source()</b>,
+            <b>nat_upnp_close()</b>, <b>nat_upnp_open_protocol()</b>,
+            <b>nat_upnp_refresh()</b>, <b>network_connection_open()</b>,
+            <b>opus_codec_create_decoder_channels()</b>,
+            <b>opus_codec_create_encoder_channels()</b>, <b
+            >opus_codec_decode()</b>,
+            <b>opus_codec_encode()</b>, <b>opus_codec_set_bitrate()</b>,
+            <b>opus_codec_set_dtx()</b>, <b>packet_send_via_transportv()</b>,
+            <b>parallel_connect()</b>, <b>rate_limiter_check()</b>,
+            <b>rate_limiter_prune()</b>, <b>server_connection_init()</b>,
+            <b>server_connection_lost()</b>, <b
+            >server_connection_shutdown()</b>,
+            <b>session_capture_create()</b>, <b>session_capture_destroy()</b>,
+            <b>session_capture_open_media()</b>, <b
+            >session_capture_open_playlist()</b>,
+            <b>session_capture_process_for_transmission_into()</b>,
+            <b>session_capture_read_audio()</b>, <b
+            >session_capture_read_frame()</b>,
+            <b>session_capture_skip_media()</b>, <b
+            >session_client_like_run()</b>,
+            <b>session_display_convert_to_ascii_reuse()</b>,
+            <b>session_display_create()</b>, <b
+            >session_display_encode_frame()</b>,
+            <b>session_display_write_ascii_frame()</b>,
+            <b>session_display_write_audio()</b>, <b
+            >session_display_write_raw()</b>,
+            <b>session_host_render_audio()</b>, <b>session_render_loop()</b>,
+            <b>video_encoder_create()</b>, <b>video_rgb_decode()</b>,
+            <b>yt_dlp_extract_with_subtitle()</b>, and <b
+            >yt_dlp_is_available()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCII_OTEL_SCOPE_AS(_variable,__id)">
+            <a
+              class="permalink"
+              href="#_define_ASCII_OTEL_SCOPE_AS(_variable,__id)"
+            >#define ASCII_OTEL_SCOPE_AS( variable, id)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ascii_otel_scope_t variable                                                  \
+<br/>
+      __attribute__((cleanup(ascii_otel_scope_end))) = {0};                    \
+<br/>
+  ascii_otel_scope_begin(&amp;variable, ASCII_OTEL_##id)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>120</b> of file <b>otel.h</b>.</p>
+          <pre>120 #define ASCII_OTEL_SCOPE_AS(variable, id)                                      \
+121   ascii_otel_scope_t variable                                                  \
+122       __attribute__((cleanup(ascii_otel_scope_end))) = {0};                    \
+123   ascii_otel_scope_begin(&amp;variable, ASCII_OTEL_##id)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>https_get()</b>, <b>parallel_connect()</b>,
+            <b>session_client_like_run()</b>, and <b>video_rgb_decode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCII_OTEL_SCOPE_PARENT(_id,__parent)">
+            <a
+              class="permalink"
+              href="#_define_ASCII_OTEL_SCOPE_PARENT(_id,__parent)"
+            >#define ASCII_OTEL_SCOPE_PARENT( id, parent)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  ascii_otel_scope_t otel_scope                                                \
+<br/>
+      __attribute__((cleanup(ascii_otel_scope_end))) = {0};                    \
+<br/>
+  ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>112</b> of file <b>otel.h</b>.</p>
+          <pre>112 #define ASCII_OTEL_SCOPE_PARENT(id, parent)                                    \
+113   ascii_otel_scope_t otel_scope                                                \
+114       __attribute__((cleanup(ascii_otel_scope_end))) = {0};                    \
+115   ascii_otel_scope_parent(&amp;otel_scope, ASCII_OTEL_##id, parent)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>ascii_otel_call_session_used()</b>,
+            <b>ascii_otel_ui_usage()</b>, and <b
+            >session_pipeline_run_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_OTEL_IMPLEMENTATION">
+            <a class="permalink" href="#_define_ASCIICHAT_OTEL_IMPLEMENTATION"
+            >#define ASCIICHAT_OTEL_IMPLEMENTATION</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>11</b> of file <b>otel.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_OTEL_BODY_BUFFER_SIZE___4096">
+            <a class="permalink" href="#_define_OTEL_BODY_BUFFER_SIZE___4096"
+            >#define OTEL_BODY_BUFFER_SIZE 4096</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>15</b> of file <b>otel.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ascii_otel_error()</b>,
+            <b>ascii_otel_error_code()</b>, and <b>ascii_otel_log()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_OTEL_NAME_BUFFER_SIZE___256">
+            <a class="permalink" href="#_define_OTEL_NAME_BUFFER_SIZE___256"
+            >#define OTEL_NAME_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>14</b> of file <b>otel.c</b>.</p>
+          <p class="Pp">Referenced by <b>ascii_otel_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_OTEL_NAME_EXTENDED_BUFFER_SIZE___1200">
+            <a
+              class="permalink"
+              href="#_define_OTEL_NAME_EXTENDED_BUFFER_SIZE___1200"
+            >#define OTEL_NAME_EXTENDED_BUFFER_SIZE 1200</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>17</b> of file <b>otel.c</b>.</p>
+          <p class="Pp">Referenced by <b>ascii_otel_http()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_OTEL_URL_BUFFER_SIZE___2048">
+            <a class="permalink" href="#_define_OTEL_URL_BUFFER_SIZE___2048"
+            >#define OTEL_URL_BUFFER_SIZE 2048</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>16</b> of file <b>otel.c</b>.</p>
+          <p class="Pp">Referenced by <b>ascii_otel_http()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_OTEL_WAIT_SNAPSHOT_CAPACITY___256">
+            <a
+              class="permalink"
+              href="#_define_OTEL_WAIT_SNAPSHOT_CAPACITY___256"
+            >#define OTEL_WAIT_SNAPSHOT_CAPACITY 256</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>20</b> of file <b>otel.c</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_">
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >ascii_otel_scope</b> <b>ascii_otel_scope_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b>
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="anonymous_enum">
+            <a class="permalink" href="#anonymous_enum">anonymous enum</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="stats_metric_count">
+              <a class="permalink" href="#stats_metric_count"><b><i
+                  >stats_metric_count
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">Definition at line <b>191</b> of file <b>otel.c</b>.</p>
+          <pre>191      {
+192   stats_metric_count = 0
+193 #define ASCII_STATS_COUNTER(id, metric_id, name, unit) +1
+194 #define ASCII_STATS_GAUGE(id, metric_id, name, unit) +1
+195 #define ASCII_STATS_DURATION(id, metric_id, name, unit) +1
+196 #include &lt;ascii-chat/stats/telemetry.def&gt;
+197 #undef ASCII_STATS_COUNTER
+198 #undef ASCII_STATS_GAUGE
+199 #undef ASCII_STATS_DURATION
+200 };</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>ascii_otel_metric_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="ASCII_OTEL_METRIC_COUNT">
+              <a class="permalink" href="#ASCII_OTEL_METRIC_COUNT"><b><i
+                  >ASCII_OTEL_METRIC_COUNT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">Definition at line <b>23</b> of file <b>otel.h</b>.</p>
+          <pre>23              {
+24 #define ASCII_OTEL_METRIC(id, name, type, unit) ASCII_OTEL_METRIC_##id,
+25 #include &lt;ascii-chat/otel_metrics.def&gt;
+26 #undef ASCII_OTEL_METRIC
+27   ASCII_OTEL_METRIC_COUNT
+28 } ascii_otel_metric_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>ascii_otel_operation_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/otel.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="ASCII_OTEL_OPERATION_COUNT">
+              <a class="permalink" href="#ASCII_OTEL_OPERATION_COUNT"><b><i
+                  >ASCII_OTEL_OPERATION_COUNT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">Definition at line <b>17</b> of file <b>otel.h</b>.</p>
+          <pre>17              {
+18 #define ASCII_OTEL_OPERATION(id, name, realtime) ASCII_OTEL_##id,
+19 #include &lt;ascii-chat/otel_operations.def&gt;
+20 #undef ASCII_OTEL_OPERATION
+21   ASCII_OTEL_OPERATION_COUNT
+22 } ascii_otel_operation_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_call_session_used_(const_char_*_session_string)"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_call_session_used_(const_char_*_session_string)"
+            >void ascii_otel_call_session_used (const char * session_string)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>524</b> of file <b>otel.c</b>.</p>
+          <pre>524                                                               {
+525   if (!session_string || !session_string[0])
+526     return;
+527   // Call usage must not inherit a realtime packet's sampling decision.
+528   gotel_context_t root = {0};
+529   ASCII_OTEL_SCOPE_PARENT(CALL_SESSION_USED, &amp;root);
+530   ASCII_OTEL_ATTR_STRING(&quot;ascii-chat.session.string&quot;, session_string);
+531 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_ATTR_STRING</b>, and
+            <b>ASCII_OTEL_SCOPE_PARENT</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="gotel_context_t_ascii_otel_context_(void_)">
+            <a
+              class="permalink"
+              href="#gotel_context_t_ascii_otel_context_(void_)"
+            >gotel_context_t ascii_otel_context (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>877</b> of file <b>otel.c</b>.</p>
+          <pre>877 { return gotel_current_context(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>ascii_otel_error_code()</b>,
+            <b>ascii_otel_frame_rejected()</b>, and <b>mcp_dispatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char_*_ascii_otel_current_operation_(void_)">
+            <a
+              class="permalink"
+              href="#const_char_*_ascii_otel_current_operation_(void_)"
+            >const char * ascii_otel_current_operation (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>173</b> of file <b>otel.c</b>.</p>
+          <pre>173                                                {
+174   return current_scope &amp;&amp;
+175                  current_scope-&gt;scope.operation &lt; ASCII_OTEL_OPERATION_COUNT
+176              ? operations[current_scope-&gt;scope.operation].name
+177              : &quot;&quot;;
+178 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ASCII_OTEL_OPERATION_COUNT</b>.</p>
+          <p class="Pp">Referenced by <b>ascii_otel_error_code()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ascii_otel_enabled_(void_)">
+            <a class="permalink" href="#bool_ascii_otel_enabled_(void_)"
+            >bool ascii_otel_enabled (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>179</b> of file <b>otel.c</b>.</p>
+          <pre>179 { return atomic_ptr_load(&amp;host) != NULL; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>ascii_otel_error_code()</b>, and
+            <b>ascii_otel_pipeline_progress()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_error_(const_char_*_message)">
+            <a
+              class="permalink"
+              href="#void_ascii_otel_error_(const_char_*_message)"
+            >void ascii_otel_error (const char * message)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>975</b> of file <b>otel.c</b>.</p>
+          <pre>975                                            {
+976   char redacted[OTEL_BODY_BUFFER_SIZE];
+977   int written =
+978       safe_snprintf(redacted, sizeof(redacted), &quot;%s&quot;, message ? message : &quot;&quot;);
+979   if (written &lt; 0)
+980     return;
+981   url_redact_diagnostic(redacted, (size_t)written &gt;= sizeof(redacted));
+982   gotel_current_error(&quot;ascii_chat.error&quot;, redacted);
+983 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>OTEL_BODY_BUFFER_SIZE</b>, and
+            <b>url_redact_diagnostic()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>mcp_error()</b>, and
+            <b>video_rgb_decode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_error_code_(">
+            <a class="permalink" href="#void_ascii_otel_error_code_("
+            >void ascii_otel_error_code (<b>asciichat_error_t</b> code, const
+              char * message)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>941</b> of file <b>otel.c</b>.</p>
+          <pre>941                                                                         {
+942   if (code == ASCIICHAT_OK || code == ERROR_SIGNAL_INTERRUPT ||
+943       code == ERROR_NETWORK_INCOMPLETE)
+944     return;
+945   char redacted[OTEL_BODY_BUFFER_SIZE];
+946   int written =
+947       safe_snprintf(redacted, sizeof(redacted), &quot;%s&quot;, message ? message : &quot;&quot;);
+948   if (written &lt; 0)
+949     return;
+950   url_redact_diagnostic(redacted, (size_t)written &gt;= sizeof(redacted));
+951   gotel_current_error(&quot;ascii_chat.error&quot;, redacted);
+952   if (!ascii_otel_enabled())
+953     return;
+954   const char *origin = ascii_otel_current_operation();
+955   ascii_otel_operation_t operation = ascii_otel_failure_operation(code, origin);
+956   if (operation == ASCII_OTEL_OPERATION_COUNT)
+957     return;
+958   const char *category = operation == ASCII_OTEL_FAILURE_CRYPTO     ? &quot;crypto&quot;
+959                          : operation == ASCII_OTEL_FAILURE_PROTOCOL ? &quot;protocol&quot;
+960                          : operation == ASCII_OTEL_FAILURE_FILESYSTEM
+961                              ? &quot;filesystem&quot;
+962                              : &quot;discovery&quot;;
+963   gotel_context_t parent = ascii_otel_context();
+964   ascii_otel_scope_t report
+965       __attribute__((cleanup(ascii_otel_scope_end))) = {0};
+966   if (!scope_retained(&amp;report, operation, &amp;parent))
+967     return;
+968   gotel_attr_string(&amp;report.scope, &quot;ascii_chat.failure.category&quot;, category);
+969   gotel_attr_string(&amp;report.scope, &quot;ascii_chat.failure.operation&quot;, origin);
+970   gotel_attr_int(&amp;report.scope, &quot;asciichat_errno.code&quot;, code);
+971   gotel_attr_string(&amp;report.scope, &quot;asciichat_errno.code_message&quot;,
+972                     asciichat_error_string(code));
+973   gotel_error(&amp;report.scope, category, redacted);
+974 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_context()</b>,
+            <b>ascii_otel_current_operation()</b>, <b>ascii_otel_enabled()</b>,
+            <b>ascii_otel_failure_operation()</b>, <b
+            >ASCII_OTEL_OPERATION_COUNT</b>,
+            <b>ascii_otel_scope_end()</b>, <b>ASCIICHAT_OK</b>,
+            <b>ERROR_NETWORK_INCOMPLETE</b>, <b>ERROR_SIGNAL_INTERRUPT</b>,
+            <b>OTEL_BODY_BUFFER_SIZE</b>, and <b>url_redact_diagnostic()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_exit_(int_code)">
+            <a class="permalink" href="#void_ascii_otel_exit_(int_code)"
+            >void ascii_otel_exit (int code)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>888</b> of file <b>otel.c</b>.</p>
+          <pre>888                                {
+889   gotel_attr_int(&amp;command_scope, &quot;process.exit.code&quot;, code);
+890   if (code)
+891     gotel_error(&amp;command_scope, &quot;ascii_chat.exit&quot;, &quot;Command failed&quot;);
+892   else {
+893     command_scope.failed = false;
+894     if (command_scope.span)
+895       (void)otel_status(
+896           otlp_span_set_status(command_scope.span, OTLP_STATUS_CODE_UNSET, &quot;&quot;),
+897           &quot;otlp_span_set_status&quot;);
+898   }
+899 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>ascii_otel_operation_t</b> ascii_otel_failure_operation (<b
+            >asciichat_error_t</b> code, const char * origin)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>921</b> of file <b>otel.c</b>.</p>
+          <pre>922                                                                         {
+923   if (code == ASCIICHAT_OK || code == ERROR_SIGNAL_INTERRUPT ||
+924       code == ERROR_NETWORK_INCOMPLETE)
+925     return ASCII_OTEL_OPERATION_COUNT;
+926   if ((code &gt;= ERROR_CRYPTO &amp;&amp; code &lt;= ERROR_CRYPTO_VERIFICATION) ||
+927       code == ERROR_CRYPTO_INIT || code == ERROR_INVALID_PASSWORD ||
+928       code == ERROR_INVALID_SIGNATURE)
+929     return ASCII_OTEL_FAILURE_CRYPTO;
+930   if (code == ERROR_NETWORK_PROTOCOL || code == ERROR_NETWORK_SIZE ||
+931       code == ERROR_UNKNOWN_PACKET)
+932     return ASCII_OTEL_FAILURE_PROTOCOL;
+933   if (code == ERROR_FILE_OPERATION || code == ERROR_FILE_NOT_FOUND)
+934     return ASCII_OTEL_FAILURE_FILESYSTEM;
+935   if ((code &gt;= ERROR_SESSION_NOT_FOUND &amp;&amp; code &lt;= ERROR_SESSION_FULL) ||
+936       code == ERROR_ACDS_STRING_TAKEN || code == ERROR_ACDS_STRING_INVALID ||
+937       (origin &amp;&amp; !strncmp(origin, &quot;ascii-chat.discovery.&quot;, 21)))
+938     return ASCII_OTEL_FAILURE_DISCOVERY;
+939   return ASCII_OTEL_OPERATION_COUNT;
+940 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_OPERATION_COUNT</b>, <b>ASCIICHAT_OK</b>,
+            <b>ERROR_ACDS_STRING_INVALID</b>, <b>ERROR_ACDS_STRING_TAKEN</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_CRYPTO_INIT</b>,
+            <b>ERROR_CRYPTO_VERIFICATION</b>, <b>ERROR_FILE_NOT_FOUND</b>,
+            <b>ERROR_FILE_OPERATION</b>, <b>ERROR_INVALID_PASSWORD</b>,
+            <b>ERROR_INVALID_SIGNATURE</b>, <b>ERROR_NETWORK_INCOMPLETE</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>ERROR_NETWORK_SIZE</b>,
+            <b>ERROR_SESSION_FULL</b>, <b>ERROR_SESSION_NOT_FOUND</b>,
+            <b>ERROR_SIGNAL_INTERRUPT</b>, and <b>ERROR_UNKNOWN_PACKET</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_error_code()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_frame_rejected_(const_char_*_validator,_const_char_*_reason,_size_t_bytes,_"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_frame_rejected_(const_char_*_validator,_const_char_*_reason,_size_t_bytes,_"
+            >void ascii_otel_frame_rejected (const char * validator, const char
+              * reason, size_t bytes, <b>uint32_t</b> width, <b>uint32_t</b>
+              height, <b>asciichat_error_t</b>
+              code)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>900</b> of file <b>otel.c</b>.</p>
+          <pre>902                                                        {
+903   ascii_otel_metric(ASCII_OTEL_METRIC_FRAME_VALIDATION_REJECTED, 1);
+904   gotel_context_t parent = ascii_otel_context();
+905   ascii_otel_scope_t otel_scope
+906       __attribute__((cleanup(ascii_otel_scope_end))) = {0};
+907   if (!scope_retained(&amp;otel_scope, ASCII_OTEL_FRAME_VALIDATION_REJECTED,
+908                       &amp;parent))
+909     return;
+910   ASCII_OTEL_ATTR_STRING(&quot;frame.validation.validator&quot;, validator);
+911   ASCII_OTEL_ATTR_STRING(&quot;frame.validation.reason&quot;, reason);
+912   ASCII_OTEL_ATTR_INT(&quot;frame.size_bytes&quot;, (int64_t)bytes);
+913   ASCII_OTEL_ATTR_INT(&quot;frame.width&quot;, width);
+914   ASCII_OTEL_ATTR_INT(&quot;frame.height&quot;, height);
+915   ASCII_OTEL_ATTR_INT(&quot;asciichat_errno.code&quot;, code);
+916   ASCII_OTEL_ATTR_STRING(&quot;asciichat_errno.code_message&quot;,
+917                          asciichat_error_string(code));
+918   if (otel_scope.retained)
+919     gotel_error(&amp;otel_scope.scope, &quot;ascii_chat.invalid_frame&quot;, reason);
+920 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_ATTR_INT</b>,
+            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ascii_otel_context()</b>,
+            <b>ascii_otel_metric()</b>, <b>ascii_otel_scope_end()</b>, <b
+            >height</b>, and <b>width</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_frame_validate_contract()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_http_(">
+            <a class="permalink" href="#void_ascii_otel_http_("
+            >void ascii_otel_http (<b>ascii_otel_scope_t</b> * s, const char *
+              hostname, const char * path)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>984</b> of file <b>otel.c</b>.</p>
+          <pre>985                                        {
+986   if (!s-&gt;retained || !hostname || !path)
+987     return;
+988   gotel_error(&amp;s-&gt;scope, &quot;http.transport&quot;, &quot;HTTP operation did not complete&quot;);
+989   char url[OTEL_URL_BUFFER_SIZE], name[OTEL_NAME_EXTENDED_BUFFER_SIZE];
+990   int n = safe_snprintf(url, sizeof(url), &quot;https://%s%s&quot;, hostname, path);
+991   if (n &gt;= 0 &amp;&amp; (size_t)n &lt; sizeof(url) &amp;&amp;
+992       otel_status(
+993           gotel_http_name(name, sizeof(name), &quot;ascii-chat&quot;, false, &quot;GET&quot;, url),
+994           &quot;Name HTTP telemetry span&quot;) == ASCIICHAT_OK) {
+995     if (s-&gt;scope.span)
+996       (void)otel_status(otlp_span_set_name(s-&gt;scope.span, name),
+997                         &quot;otlp_span_set_name&quot;);
+998     gotel_http_attributes(&amp;s-&gt;scope, &quot;GET&quot;, 0);
+999     gotel_attr_string(&amp;s-&gt;scope, &quot;server.address&quot;, hostname);
+1000     gotel_attr_string(&amp;s-&gt;scope, &quot;url.scheme&quot;, &quot;https&quot;);
+1001   }
+1002 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>OTEL_NAME_EXTENDED_BUFFER_SIZE</b>, <b>OTEL_URL_BUFFER_SIZE</b>,
+            <b>ascii_otel_scope::retained</b>, and <b
+            >ascii_otel_scope::scope</b>.
+          </p>
+          <p class="Pp">Referenced by <b>https_get()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_http_status_(">
+            <a class="permalink" href="#void_ascii_otel_http_status_("
+            >void ascii_otel_http_status (<b>ascii_otel_scope_t</b> * s, int
+              status)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1003</b> of file <b>otel.c</b>.
+          </p>
+          <pre>1003                                                                {
+1004   if (s-&gt;retained) {
+1005     if (status &gt; 0 &amp;&amp; status &lt; 400) {
+1006       s-&gt;scope.failed = false;
+1007       if (s-&gt;scope.span) {
+1008         (void)otel_status(
+1009             otlp_span_set_status(s-&gt;scope.span, OTLP_STATUS_CODE_UNSET, &quot;&quot;),
+1010             &quot;otlp_span_set_status&quot;);
+1011         gotel_attr_string(&amp;s-&gt;scope, &quot;error.type&quot;, &quot;&quot;);
+1012       }
+1013     }
+1014     gotel_http_attributes(&amp;s-&gt;scope, &quot;GET&quot;, status);
+1015   }
+1016 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_scope::retained</b>, and
+            <b>ascii_otel_scope::scope</b>.
+          </p>
+          <p class="Pp">Referenced by <b>https_get()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> ascii_otel_init (const char * mode, int
+            argc, char ** argv)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>654</b> of file <b>otel.c</b>.</p>
+          <pre>654                                                                            {
+655   // Test mode is a hard export prohibition, including explicit endpoints and
+656   // CLI overrides.
+657   if (is_test_environment())
+658     return ASCIICHAT_OK;
+659   const options_t *o = options_get();
+660   if (!o)
+661     return ASCIICHAT_OK;
+662   const char *endpoint = o-&gt;otel_endpoint;
+663   if (!endpoint || endpoint[0] == '\0')
+664     return ASCIICHAT_OK;
+665   bool endpoint_cli = false, timeout_cli = false;
+666   for (int i = 1; i &lt; argc; ++i) {
+667     endpoint_cli = endpoint_cli || !strcmp(argv[i], &quot;--otel-endpoint&quot;) ||
+668                    !strncmp(argv[i], &quot;--otel-endpoint=&quot;, 16);
+669     timeout_cli = timeout_cli || !strcmp(argv[i], &quot;--otel-timeout&quot;) ||
+670                   !strncmp(argv[i], &quot;--otel-timeout=&quot;, 15);
+671   }
+672   unsigned signals;
+673   asciichat_error_t parsed =
+674       otel_status(gotel_parse_signals(o-&gt;otel_enabled_telemetry, &amp;signals),
+675                   &quot;Parse otel-enabled-telemetry (traces,logs,metrics or none)&quot;);
+676   if (parsed != ASCIICHAT_OK)
+677     return parsed;
+678   if (!isfinite(o-&gt;otel_realtime_sample_rate) ||
+679       o-&gt;otel_realtime_sample_rate &lt; 0 || o-&gt;otel_realtime_sample_rate &gt; 1 ||
+680       o-&gt;otel_queue_capacity &lt; 2 ||
+681       ((unsigned int)o-&gt;otel_queue_capacity &amp;
+682        ((unsigned int)o-&gt;otel_queue_capacity - 1U)) ||
+683       o-&gt;otel_timeout &lt; 1 || o-&gt;otel_metrics_interval &lt; 1 ||
+684       o-&gt;otel_realtime_max_per_second &lt; 1)
+685     return SET_ERRNO(ERROR_CONFIG,
+686                      &quot;Invalid telemetry sampling, queue capacity, or interval&quot;);
+687   const char *log_names[] = {&quot;dev&quot;, &quot;debug&quot;, &quot;info&quot;, &quot;warn&quot;, &quot;error&quot;, &quot;fatal&quot;};
+688   const int log_levels[] = {LOG_DEV,  LOG_DEBUG, LOG_INFO,
+689                             LOG_WARN, LOG_ERROR, LOG_FATAL};
+690   minimum_log_level = -1;
+691   for (size_t i = 0; i &lt; sizeof(log_levels) / sizeof(log_levels[0]); ++i)
+692     if (strcmp(o-&gt;otel_log_level, log_names[i]) == 0)
+693       minimum_log_level = log_levels[i];
+694   if (minimum_log_level &lt; 0)
+695     return SET_ERRNO(ERROR_CONFIG, &quot;Invalid otel-log-level&quot;);
+696   if (!signals)
+697     return ASCIICHAT_OK;
+698   gotel_options_t config = {0};
+699   config.application_name = &quot;ascii-chat&quot;;
+700   config.disable_span_name_prefix = true;
+701   char service_name[OPTIONS_BUFF_SIZE];
+702   int n =
+703       safe_snprintf(service_name, sizeof(service_name), &quot;ascii-chat-%s&quot;, mode);
+704   if (n &lt; 0 || (size_t)n &gt;= sizeof(service_name))
+705     return SET_ERRNO(ERROR_CONFIG, &quot;Telemetry service name too long&quot;);
+706   config.exporter.service_name = service_name;
+707   // The exporter observes its batch interval during final flush as well.
+708   // Keep it short enough to deliver all signals within the shutdown budget.
+709   config.exporter.batch_ms = 25;
+710   config.exporter.queue_capacity = (size_t)o-&gt;otel_queue_capacity;
+711   config.exporter.connect_timeout_ms = (uint32_t)o-&gt;otel_timeout;
+712   config.exporter.read_timeout_ms = (uint32_t)o-&gt;otel_timeout;
+713   config.exporter.flush_timeout_ms = (uint32_t)o-&gt;otel_timeout;
+714   otlp_resource_attr_t resources[] = {
+715       {.key = &quot;ascii_chat.mode&quot;,
+716        .value = {.type = OTLP_VALUE_STRING, .v = {.string_val = mode}}},
+717       {.key = &quot;service.version&quot;,
+718        .value = {.type = OTLP_VALUE_STRING,
+719                  .v = {.string_val = ASCII_CHAT_VERSION_FULL}}},
+720   };
+721   config.exporter.resource_attributes = resources;
+722   config.exporter.n_resource_attributes =
+723       sizeof(resources) / sizeof(resources[0]);
+724   config.signals = signals;
+725   config.realtime_sample_rate = o-&gt;otel_realtime_sample_rate;
+726   config.realtime_max_per_second = (uint32_t)o-&gt;otel_realtime_max_per_second;
+727   config.metrics_interval_ms = (uint32_t)o-&gt;otel_metrics_interval;
+728   config.monotonic_ns = time_get_ns;
+729   config.realtime_ns = telemetry_realtime_ns;
+730   config.operations = operations;
+731   config.operation_count = ASCII_OTEL_OPERATION_COUNT;
+732   config.exporter_event = exporter_event;
+733   config.metrics = metrics;
+734   config.metric_count = ASCII_OTEL_METRIC_COUNT;
+735 #ifndef NDEBUG
+736   config.watchdog.snapshot = watchdog_snapshot;
+737   config.watchdog.decorate = watchdog_decorate;
+738   config.watchdog.operation = ASCII_OTEL_THREAD_DEADLOCK;
+739   config.watchdog.metric = ASCII_OTEL_METRIC_DEADLOCK_THREADS;
+740 #endif
+741   gotel_command_args_t command_args = {0};
+742   // Addresses are positional in native client/server modes, with optional
+743   // ports.
+744   char address_port[OPTIONS_BUFF_SIZE + 32],
+745       address6_port[OPTIONS_BUFF_SIZE + 32];
+746   char address_brackets[OPTIONS_BUFF_SIZE + 32],
+747       address6_brackets[OPTIONS_BUFF_SIZE + 32];
+748   char address_brackets_port[OPTIONS_BUFF_SIZE + 32],
+749       address6_brackets_port[OPTIONS_BUFF_SIZE + 32];
+750   SAFE_SNPRINTF(address_port, sizeof(address_port), &quot;%s:%d&quot;, o-&gt;address,
+751                 o-&gt;port);
+752   SAFE_SNPRINTF(address6_port, sizeof(address6_port), &quot;%s:%d&quot;, o-&gt;address6,
+753                 o-&gt;port);
+754   SAFE_SNPRINTF(address_brackets, sizeof(address_brackets), &quot;[%s]&quot;, o-&gt;address);
+755   SAFE_SNPRINTF(address6_brackets, sizeof(address6_brackets), &quot;[%s]&quot;,
+756                 o-&gt;address6);
+757   SAFE_SNPRINTF(address_brackets_port, sizeof(address_brackets_port), &quot;[%s]:%d&quot;,
+758                 o-&gt;address, o-&gt;port);
+759   SAFE_SNPRINTF(address6_brackets_port, sizeof(address6_brackets_port),
+760                 &quot;[%s]:%d&quot;, o-&gt;address6, o-&gt;port);
+761   const char *sensitive_values[] = {o-&gt;address,
+762                                     o-&gt;address6,
+763                                     address_port,
+764                                     address6_port,
+765                                     address_brackets,
+766                                     address6_brackets,
+767                                     address_brackets_port,
+768                                     address6_brackets_port};
+769   gotel_command_policy_t argument_policy = {
+770 #ifdef NDEBUG
+771       .mode = GOTEL_COMMAND_REDACT_SELECTED,
+772 #else
+773       .mode = GOTEL_COMMAND_REDACT_NONE,
+774 #endif
+775       .rules = command_argument_rules,
+776       .sensitive_values = sensitive_values,
+777       .sensitive_value_count =
+778           sizeof(sensitive_values) / sizeof(sensitive_values[0]),
+779       .rule_count =
+780           sizeof(command_argument_rules) / sizeof(command_argument_rules[0]),
+781   };
+782   asciichat_error_t arguments_status =
+783       otel_status(gotel_command_args_init_policy(
+784                       &amp;command_args, &quot;ascii-chat&quot;, mode, argc,
+785                       (const char *const *)argv, &amp;argument_policy),
+786                   &quot;Sanitize telemetry command arguments&quot;);
+787   if (arguments_status != ASCIICHAT_OK)
+788     return arguments_status;
+789   config.argc = command_args.argc;
+790   config.argv = command_args.argv;
+791   gotel_env_storage_t env;
+792   asciichat_error_t env_status = otel_status(
+793       gotel_options_apply_env(&amp;config, &amp;env, OPT_OTEL_ENDPOINT_DEFAULT),
+794       &quot;Configure OTEL environment&quot;);
+795   if (env_status == ASCIICHAT_OK &amp;&amp;
+796       (endpoint_cli || SAFE_GETENV(&quot;ASCII_CHAT_OTEL_ENDPOINT&quot;) ||
+797        strcmp(endpoint, OPT_OTEL_ENDPOINT_DEFAULT)))
+798     env_status =
+799         otel_status(gotel_options_set_endpoint(&amp;config, &amp;env, endpoint),
+800                     &quot;Configure telemetry endpoint&quot;);
+801   if (timeout_cli || SAFE_GETENV(&quot;ASCII_CHAT_OTEL_TIMEOUT&quot;)) {
+802     config.exporter.connect_timeout_ms = (uint32_t)o-&gt;otel_timeout;
+803     config.exporter.read_timeout_ms = (uint32_t)o-&gt;otel_timeout;
+804     config.exporter.flush_timeout_ms = (uint32_t)o-&gt;otel_timeout;
+805   }
+806   // The final drain runs on the exporter worker. Keep its network waits
+807   // interruptible by the shutdown deadline even when the collector is down.
+808   const uint32_t shutdown_safe_timeout_ms = 500;
+809   if (config.exporter.connect_timeout_ms &gt; shutdown_safe_timeout_ms)
+810     config.exporter.connect_timeout_ms = shutdown_safe_timeout_ms;
+811   if (config.exporter.read_timeout_ms &gt; shutdown_safe_timeout_ms)
+812     config.exporter.read_timeout_ms = shutdown_safe_timeout_ms;
+813   if (config.exporter.flush_timeout_ms &gt; shutdown_safe_timeout_ms)
+814     config.exporter.flush_timeout_ms = shutdown_safe_timeout_ms;
+815   if (*o-&gt;otel_ca_file)
+816     config.tls_ca_file = o-&gt;otel_ca_file;
+817   if (env_status != ASCIICHAT_OK || !config.signals ||
+818       !config.exporter.endpoint) {
+819     gotel_command_args_destroy(&amp;command_args);
+820     return env_status;
+821   }
+822   gotel_host_t *h = NULL;
+823   asciichat_error_t created =
+824       otel_status(gotel_create(&amp;config, &amp;h), &quot;Initialize telemetry exporter&quot;);
+825   if (created != ASCIICHAT_OK) {
+826     gotel_command_args_destroy(&amp;command_args);
+827     return created;
+828   }
+829   gotel_set_logger(h, exporter_diagnostic, NULL);
+830   shutdown_timeout_ns = (uint64_t)o-&gt;otel_timeout * NS_PER_MS_INT;
+831   atomic_store(&amp;stopping, false);
+832   atomic_store(&amp;exporter_queue_capacity, config.exporter.queue_capacity);
+833   atomic_store(&amp;worker_done, false);
+834   if (platform_thread_create(&amp;worker, &quot;otel_export&quot;, export_worker, h) != 0) {
+835     gotel_destroy(h);
+836     gotel_command_args_destroy(&amp;command_args);
+837     return SET_ERRNO(ERROR_THREAD, &quot;Cannot start telemetry exporter&quot;);
+838   }
+839   worker_started = true;
+840   (void)atexit(ascii_otel_shutdown);
+841   atomic_ptr_store(&amp;host, h);
+842   gotel_begin(h, &amp;command_scope, ASCII_OTEL_CLI, NULL);
+843   (void)otel_status(gotel_command_args_set_span(&amp;command_scope, &amp;command_args),
+844                     &quot;Attach telemetry command arguments&quot;);
+845   gotel_command_args_destroy(&amp;command_args);
+846
+847   log_info(&quot;Telemetry enabled: %s (%s)&quot;, config.exporter.endpoint,
+848            o-&gt;otel_enabled_telemetry);
+849   return ASCIICHAT_OK;
+850 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>options_state::address</b>,
+            <b>options_state::address6</b>, <b>ASCII_OTEL_METRIC_COUNT</b>,
+            <b>ASCII_OTEL_OPERATION_COUNT</b>, <b>ascii_otel_shutdown()</b>,
+            <b>ASCIICHAT_OK</b>, <b>ERROR_CONFIG</b>, <b>ERROR_THREAD</b>,
+            <b>LOG_DEBUG</b>, <b>LOG_DEV</b>, <b>LOG_ERROR</b>, <b
+            >LOG_FATAL</b>,
+            <b>LOG_INFO</b>, <b>log_info</b>, <b>LOG_WARN</b>, <b
+            >NS_PER_MS_INT</b>,
+            <b>OPTIONS_BUFF_SIZE</b>, <b>options_get()</b>,
+            <b>options_state::otel_ca_file</b>,
+            <b>options_state::otel_enabled_telemetry</b>,
+            <b>options_state::otel_endpoint</b>, <b
+            >options_state::otel_log_level</b>,
+            <b>options_state::otel_metrics_interval</b>,
+            <b>options_state::otel_queue_capacity</b>,
+            <b>options_state::otel_realtime_max_per_second</b>,
+            <b>options_state::otel_realtime_sample_rate</b>,
+            <b>options_state::otel_timeout</b>, <b>options_state::port</b>,
+            <b>SAFE_GETENV</b>, <b>SAFE_SNPRINTF</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_log_(int_level,_const_char_*_file,_int_line,_const_char_*_function,_const_char_*_format,_va_list_args)"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_log_(int_level,_const_char_*_file,_int_line,_const_char_*_function,_const_char_*_format,_va_list_args)"
+            >void ascii_otel_log (int level, const char * file, int line, const
+              char * function, const char * format, va_list args)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>851</b> of file <b>otel.c</b>.</p>
+          <pre>852                                                       {
+853   (void)file;
+854   (void)line;
+855   (void)function;
+856   if (in_log || level &lt; minimum_log_level || !atomic_ptr_load(&amp;host))
+857     return;
+858   in_log = true;
+859   gotel_host_t *h = retain();
+860   if (h) {
+861     char body[OTEL_BODY_BUFFER_SIZE];
+862     int n = safe_vsnprintf(body, sizeof(body), format, args);
+863     if (n &gt;= 0) {
+864       url_redact_diagnostic(body, (size_t)n &gt;= sizeof(body));
+865       otlp_severity_t severity = level &gt;= LOG_FATAL   ? OTLP_SEVERITY_FATAL
+866                                  : level &gt;= LOG_ERROR ? OTLP_SEVERITY_ERROR
+867                                  : level &gt;= LOG_WARN  ? OTLP_SEVERITY_WARN
+868                                  : level &gt;= LOG_INFO  ? OTLP_SEVERITY_INFO
+869                                  : level &gt;= LOG_DEBUG ? OTLP_SEVERITY_DEBUG
+870                                                       : OTLP_SEVERITY_TRACE;
+871       gotel_log(h, severity, body, file, line, function);
+872     }
+873     release();
+874   }
+875   in_log = false;
+876 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>args</b>, <b>LOG_DEBUG</b>, <b>LOG_ERROR</b>,
+            <b>LOG_FATAL</b>, <b>LOG_INFO</b>, <b>LOG_WARN</b>,
+            <b>OTEL_BODY_BUFFER_SIZE</b>, and <b>url_redact_diagnostic()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>log_msg()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_metric_(">
+            <a class="permalink" href="#void_ascii_otel_metric_("
+            >void ascii_otel_metric (<b>ascii_otel_metric_t</b> metric, double
+              value)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>183</b> of file <b>otel.c</b>.</p>
+          <pre>183                                                                  {
+184   gotel_host_t *h = retain();
+185   if (h) {
+186     (void)otel_status(gotel_metric_record(h, metric, value),
+187                       &quot;gotel_metric_record&quot;);
+188     release();
+189   }
+190 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>ascii_otel_frame_rejected()</b>,
+            <b>ascii_otel_pipeline_progress()</b>, <b>crypto_decrypt_aad()</b>,
+            <b>crypto_encrypt_aad()</b>, <b>database_session_add_key()</b>,
+            <b>database_session_clear_host()</b>, <b
+            >database_session_join()</b>,
+            <b>database_session_leave()</b>, <b>database_session_lookup()</b>,
+            <b>database_session_revoke_key()</b>,
+            <b>database_session_start_migration()</b>,
+            <b>database_session_update_host()</b>,
+            <b>database_stats_session_count()</b>,
+            <b>database_stats_unique_clients()</b>, <b
+            >discovery_database_init()</b>,
+            <b>discovery_session_apply_handoff()</b>, <b>h265_decode()</b>,
+            <b>h265_encode()</b>, <b>h265_encoder_flush()</b>, <b
+            >mixer_process()</b>,
+            <b>mixer_process_excluding_source()</b>, <b
+            >nat_upnp_open_protocol()</b>,
+            <b>network_connection_open()</b>, <b>opus_codec_decode()</b>,
+            <b>opus_codec_encode()</b>, <b>server_connection_lost()</b>,
+            <b>session_frame_validate_contract()</b>,
+            <b>session_pipeline_run_main()</b>, <b>stats_runtime_packet()</b>,
+            and
+            <b>yt_dlp_extract_with_subtitle()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_packet_(">
+            <a class="permalink" href="#void_ascii_otel_packet_("
+            >void ascii_otel_packet (<b>ascii_otel_scope_t</b> * scope, <b
+              >uint16_t</b> type, size_t payload_size, const char * action, int
+              transport)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>532</b> of file <b>otel.c</b>.</p>
+          <pre>533                                                                                {
+534   if (!scope-&gt;retained || !scope-&gt;scope.span)
+535     return;
+536   const char *packet = acip_packet_type_name(type);
+537   char name[OTEL_NAME_BUFFER_SIZE];
+538   safe_snprintf(name, sizeof(name), &quot;%s.%s&quot;,
+539                 operations[scope-&gt;scope.operation].name, packet);
+540   (void)otel_status(otlp_span_set_name(scope-&gt;scope.span, name),
+541                     &quot;otlp_span_set_name&quot;);
+542   gotel_attr_string(&amp;scope-&gt;scope, &quot;network.protocol.name&quot;, &quot;acip&quot;);
+543   gotel_attr_string(&amp;scope-&gt;scope, &quot;network.protocol.version&quot;,
+544                     PROTOCOL_VERSION_STRING);
+545   gotel_attr_string(&amp;scope-&gt;scope, &quot;network.packet.name&quot;, packet);
+546   gotel_attr_int(&amp;scope-&gt;scope, &quot;network.packet.type&quot;, type);
+547   gotel_attr_int(&amp;scope-&gt;scope, &quot;network.packet.size&quot;, (int64_t)payload_size);
+548   gotel_attr_string(&amp;scope-&gt;scope, &quot;network.packet.operation&quot;, action);
+549   const char *carrier = transport == ACIP_TRANSPORT_TCP         ? &quot;tcp&quot;
+550                         : transport == ACIP_TRANSPORT_WEBSOCKET ? &quot;websocket&quot;
+551                         : transport == ACIP_TRANSPORT_WEBRTC    ? &quot;webrtc&quot;
+552                                                                 : &quot;unknown&quot;;
+553   gotel_attr_string(&amp;scope-&gt;scope, &quot;acip.transport&quot;, carrier);
+554 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_packet_type_name()</b>,
+            <b>ACIP_TRANSPORT_TCP</b>, <b>ACIP_TRANSPORT_WEBRTC</b>,
+            <b>ACIP_TRANSPORT_WEBSOCKET</b>, <b>action</b>,
+            <b>OTEL_NAME_BUFFER_SIZE</b>, <b>ascii_otel_scope::retained</b>, and
+            <b>ascii_otel_scope::scope</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_ascii_otel_pipeline_age_(">
+            <a class="permalink" href="#double_ascii_otel_pipeline_age_("
+            >double ascii_otel_pipeline_age (<b>uint64_t</b> now, <b
+              >uint64_t</b> capture,
+              <b>uint64_t</b> progress, bool expected)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>332</b> of file <b>otel.c</b>.</p>
+          <pre>333                                                                  {
+334   return expected &amp;&amp; capture &amp;&amp; progress &amp;&amp; now &gt;= capture &amp;&amp; now &gt;= progress &amp;&amp;
+335                  now - capture &lt; 2 * NS_PER_SEC_INT
+336              ? (double)(now - progress) / 1e9
+337              : 0;
+338 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>NS_PER_SEC_INT</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_pipeline_progress_(unsigned_stage,_unsigned_expected)"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_pipeline_progress_(unsigned_stage,_unsigned_expected)"
+            >void ascii_otel_pipeline_progress (unsigned stage, unsigned
+              expected)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>306</b> of file <b>otel.c</b>.</p>
+          <pre>306                                                                      {
+307   if (!ascii_otel_enabled())
+308     return;
+309   uint64_t now = time_get_ns();
+310   if (stage == 0) {
+311     if (!atomic_load(&amp;pipeline_capture_ns)) {
+312       atomic_store(&amp;pipeline_display_ns, now);
+313       atomic_store(&amp;pipeline_encode_ns, now);
+314     }
+315     if (!(expected &amp; 1U))
+316       atomic_store(&amp;pipeline_display_ns, now);
+317     if (!(expected &amp; 2U))
+318       atomic_store(&amp;pipeline_encode_ns, now);
+319     atomic_store(&amp;pipeline_expected, expected);
+320     atomic_store(&amp;pipeline_capture_ns, now);
+321   } else if (stage == 1)
+322     atomic_store(&amp;pipeline_display_ns, now);
+323   else if (stage == 2)
+324     atomic_store(&amp;pipeline_encode_ns, now);
+325   else {
+326     atomic_store(&amp;pipeline_expected, 0);
+327     atomic_store(&amp;pipeline_capture_ns, 0);
+328     ascii_otel_metric(ASCII_OTEL_METRIC_PIPELINE_DISPLAY_STALL, 0);
+329     ascii_otel_metric(ASCII_OTEL_METRIC_PIPELINE_ENCODE_STALL, 0);
+330   }
+331 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_enabled()</b>, and
+            <b>ascii_otel_metric()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_pipeline_destroy()</b>, and
+            <b>session_pipeline_run_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_request_shutdown_(void_)">
+            <a
+              class="permalink"
+              href="#void_ascii_otel_request_shutdown_(void_)"
+            >void ascii_otel_request_shutdown (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/otel.c</b>&gt;<b>Request exporter cancellation
+              without draining or freeing telemetry state.</b>
+          </p>
+          <p class="Pp">Definition at line <b>180</b> of file <b>otel.c</b>.</p>
+          <pre>180                                        {
+181   atomic_store_explicit(&amp;stopping, true, memory_order_release);
+182 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>signal_exit()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_scope_begin_(">
+            <a class="permalink" href="#void_ascii_otel_scope_begin_("
+            >void ascii_otel_scope_begin (<b>ascii_otel_scope_t</b> * s,
+              <b>ascii_otel_operation_t</b> op)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>453</b> of file <b>otel.c</b>.</p>
+          <pre>453                                                                               {
+454   ascii_otel_scope_parent(s, op, NULL);
+455 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ascii_otel_scope_parent()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_scope_end_(">
+            <a class="permalink" href="#void_ascii_otel_scope_end_("
+            >void ascii_otel_scope_end (<b>ascii_otel_scope_t</b> * s)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>505</b> of file <b>otel.c</b>.</p>
+          <pre>505                                                  {
+506   if (!s || !s-&gt;retained)
+507     return;
+508   gotel_end(&amp;s-&gt;scope);
+509   if (current_scope == s)
+510     current_scope = s-&gt;previous;
+511   s-&gt;retained = false;
+512   release();
+513 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_scope::previous</b>,
+            <b>ascii_otel_scope::retained</b>, and <b
+            >ascii_otel_scope::scope</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_otel_error_code()</b>, and
+            <b>ascii_otel_frame_rejected()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_scope_int_(">
+            <a class="permalink" href="#void_ascii_otel_scope_int_("
+            >void ascii_otel_scope_int (<b>ascii_otel_scope_t</b> * s, const
+              char * key, int64_t value)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>878</b> of file <b>otel.c</b>.</p>
+          <pre>879                                          {
+880   if (s-&gt;retained)
+881     gotel_attr_int(&amp;s-&gt;scope, key, value);
+882 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_scope::retained</b>, and
+            <b>ascii_otel_scope::scope</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_pipeline_run_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_scope_parent_(">
+            <a class="permalink" href="#void_ascii_otel_scope_parent_("
+            >void ascii_otel_scope_parent (<b>ascii_otel_scope_t</b> * s,
+              <b>ascii_otel_operation_t</b> op, const gotel_context_t *
+              parent)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>456</b> of file <b>otel.c</b>.</p>
+          <pre>457                                                             {
+458   gotel_host_t *h = retain();
+459   s-&gt;retained = h != NULL;
+460   if (h) {
+461     gotel_context_t context = gotel_current_context();
+462     bool lifetime_parent =
+463         current_scope &amp;&amp;
+464         (current_scope-&gt;scope.operation == ASCII_OTEL_SESSION_CLIENT_LIKE_RUN ||
+465          current_scope-&gt;scope.operation == ASCII_OTEL_SESSION_ATTEMPT);
+466     // Lifetime spans finish only at shutdown. Completed operations must remain
+467     // inspectable while a server is running, including after abrupt
+468     // termination.
+469     if (!parent &amp;&amp; context.valid) {
+470       gotel_parent_mode_t mode =
+471           lifetime_parent ||
+472                   memcmp(context.span_id, command_scope.context.span_id,
+473                          sizeof(context.span_id)) == 0
+474               ? GOTEL_PARENT_INDEPENDENT
+475               : GOTEL_PARENT_BOUNDED;
+476       context = gotel_operation_parent(context, mode);
+477       parent = &amp;context;
+478     }
+479     gotel_begin(h, &amp;s-&gt;scope, (size_t)op, parent);
+480     s-&gt;previous = current_scope;
+481     current_scope = s;
+482   }
+483 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_scope::previous</b>,
+            <b>ascii_otel_scope::retained</b>, and <b
+            >ascii_otel_scope::scope</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_scope_begin()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_scope_string_(">
+            <a class="permalink" href="#void_ascii_otel_scope_string_("
+            >void ascii_otel_scope_string (<b>ascii_otel_scope_t</b> * s, const
+              char * key, const char * value)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>883</b> of file <b>otel.c</b>.</p>
+          <pre>884                                                 {
+885   if (s-&gt;retained)
+886     gotel_attr_string(&amp;s-&gt;scope, key, value);
+887 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_scope::retained</b>, and
+            <b>ascii_otel_scope::scope</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_shutdown_(void_)">
+            <a class="permalink" href="#void_ascii_otel_shutdown_(void_)"
+            >void ascii_otel_shutdown (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>555</b> of file <b>otel.c</b>.</p>
+          <pre>555                                {
+556   atomic_store_explicit(&amp;stopping, true, memory_order_release);
+557   gotel_host_t *h = atomic_ptr_exchange(&amp;host, NULL);
+558   if (!h)
+559     return;
+560   // The command span may still reference exporter-owned state while a
+561   // shutdown signal is being handled on another thread.  Do not close it on
+562   // the exit thread; the exporter owns the remaining queued data and process
+563   // teardown reclaims the span memory.
+564   uint64_t started = time_get_ns();
+565   // Leave time for the rest of process teardown, even if the collector stalls.
+566   // Keep the application-side budget below one second while allowing the
+567   // exporter its bounded 500 ms interruptible network drain.
+568   uint64_t budget_ns = shutdown_timeout_ns &lt; 900 * NS_PER_MS_INT
+569                            ? shutdown_timeout_ns
+570                            : 900 * NS_PER_MS_INT;
+571   bool producers_active =
+572       atomic_load_explicit(&amp;readers, memory_order_seq_cst) != 0;
+573   if (worker_started) {
+574     // The worker alone advances the exporter, including its final drain.
+575     while (!atomic_load_explicit(&amp;worker_done, memory_order_acquire) &amp;&amp;
+576            time_get_ns() - started &lt; budget_ns)
+577       platform_sleep_ms(1);
+578     bool done = atomic_load_explicit(&amp;worker_done, memory_order_acquire);
+579     uint64_t elapsed_ns = time_get_ns() - started;
+580     int joined = -1;
+581     if (done &amp;&amp; elapsed_ns &lt; budget_ns) {
+582 #if !defined(__linux__) &amp;&amp; !defined(_WIN32)
+583       // The POSIX timed join implementation blocks on these platforms. The
+584       // worker has finished using the exporter, so detach its remaining wrapper
+585       // cleanup.
+586       joined = thread_detach(&amp;worker);
+587 #else
+588       joined = thread_join_timeout(&amp;worker, NULL, budget_ns - elapsed_ns);
+589 #endif
+590     }
+591     if (joined != 0) {
+592       // Cancellation is thread-safe while the worker still owns the exporter.
+593       (void)otel_status(gotel_shutdown(h), &quot;Cancel telemetry exporter&quot;);
+594       log_warn(&quot;Telemetry worker did not stop within its deadline; exporter &quot;
+595                &quot;retained until process exit&quot;);
+596       return;
+597     }
+598     worker_started = false;
+599   }
+600   asciichat_error_t result = drain_result;
+601   otlp_exporter_stats_t stats = {0};
+602   (void)otel_status(gotel_stats(h, &amp;stats), &quot;gotel_stats&quot;);
+603   // exit() can bypass scope cleanup in a producer. Do not free its host while
+604   // it remains borrowed; the process will reclaim it after atexit handlers.
+605   if (!producers_active)
+606     gotel_destroy(h);
+607   else
+608     log_warn(&quot;Telemetry producer still active during process shutdown; &quot;
+609              &quot;exporter retained&quot;);
+610   if (result != ASCIICHAT_OK)
+611     log_warn(&quot;Telemetry flush deadline reached; pending records discarded&quot;);
+612   log_debug(&quot;Telemetry exporter stopped: spans=%llu/%llu logs=%llu/%llu &quot;
+613             &quot;metrics=%llu/%llu network_errors=%llu &quot;
+614             &quot;http_4xx=%llu dropped=%llu rejected=%llu&quot;,
+615             (unsigned long long)stats.sent, (unsigned long long)stats.emitted,
+616             (unsigned long long)stats.sent_logs,
+617             (unsigned long long)stats.emitted_logs,
+618             (unsigned long long)stats.sent_metrics,
+619             (unsigned long long)stats.emitted_metrics,
+620             (unsigned long long)stats.network_err,
+621             (unsigned long long)stats.http_4xx,
+622             (unsigned long long)(stats.dropped_full + stats.dropped_err),
+623             (unsigned long long)stats.rejected_spans);
+624 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>log_debug</b>, <b>log_warn</b>,
+            and <b>NS_PER_MS_INT</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_sqlite_(sqlite3_*_db,_const_gotel_query_t_*_queries,_size_t_count)"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_sqlite_(sqlite3_*_db,_const_gotel_query_t_*_queries,_size_t_count)"
+            >void ascii_otel_sqlite (sqlite3 * db, const gotel_query_t *
+              queries, size_t count)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1022</b> of file <b>otel.c</b>.
+          </p>
+          <pre>1023                                      {
+1024   gotel_host_t *h = retain();
+1025   if (!h)
+1026     return;
+1027   gotel_sqlite_t *a = NULL;
+1028   sequel_analysis_options_t analysis = {.format = true};
+1029   gotel_sqlite_options_t options = {.analysis = &amp;analysis};
+1030   if (otel_status(gotel_sqlite_attach_with_options(h, db, &quot;ascii-chat.storage&quot;,
+1031                                                    queries, count, &amp;options,
+1032                                                    &amp;a),
+1033                   &quot;Attach SQLite telemetry&quot;) != ASCIICHAT_OK)
+1034     log_warn(&quot;Could not attach SQLite telemetry&quot;);
+1035   release();
+1036 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ASCIICHAT_OK</b>, and <b>log_warn</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_sqlite_catalog_(sqlite3_*_db,_const_gotel_query_catalog_t_*_catalog)"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_sqlite_catalog_(sqlite3_*_db,_const_gotel_query_catalog_t_*_catalog)"
+            >void ascii_otel_sqlite_catalog (sqlite3 * db, const
+              gotel_query_catalog_t * catalog)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/otel.c</b>&gt;<b>The catalog accessor and its
+              context must remain valid until the DB closes.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1038</b> of file <b>otel.c</b>.
+          </p>
+          <pre>1039                                                                      {
+1040   gotel_host_t *h = retain();
+1041   if (!h)
+1042     return;
+1043   gotel_sqlite_t *a = NULL;
+1044   sequel_analysis_options_t analysis = {.format = true};
+1045   gotel_sqlite_options_t options = {.analysis = &amp;analysis};
+1046   if (otel_status(gotel_sqlite_attach_catalog_with_options(
+1047                       h, db, &quot;ascii-chat.storage&quot;, catalog, &amp;options, &amp;a),
+1048                   &quot;Attach SQLite telemetry&quot;) != ASCIICHAT_OK)
+1049     log_warn(&quot;Could not attach SQLite telemetry&quot;);
+1050   release();
+1051 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ASCIICHAT_OK</b>, and <b>log_warn</b>.</p>
+          <p class="Pp">Referenced by <b>discovery_database_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_ascii_otel_sqlite_prepare_(sqlite3_*_db,_const_char_*_sql,_sqlite3_stmt_**_statement)"
+          >
+            <a
+              class="permalink"
+              href="#int_ascii_otel_sqlite_prepare_(sqlite3_*_db,_const_char_*_sql,_sqlite3_stmt_**_statement)"
+            >int ascii_otel_sqlite_prepare (sqlite3 * db, const char * sql,
+              sqlite3_stmt ** statement)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/otel.c</b>&gt;<b>Prepare NUL-terminated SQL
+              using the attached Gotel policy and SQLite result codes.
+              Unattached databases use ordinary SQLite preparation.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1017</b> of file <b>otel.c</b>.
+          </p>
+          <pre>1018                                                         {
+1019   return gotel_sqlite_prepare_db(db, sql, statement);
+1020 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>database_session_add_key()</b>,
+            <b>database_session_cleanup_expired()</b>,
+            <b>database_session_clear_host()</b>, <b
+            >database_session_find_by_id()</b>,
+            <b>database_session_find_by_string()</b>,
+            <b>database_session_get_keys()</b>,
+            <b>database_session_is_migration_ready()</b>,
+            <b>database_session_leave()</b>, <b>database_session_lookup()</b>,
+            <b>database_session_revoke_key()</b>,
+            <b>database_session_start_migration()</b>,
+            <b>database_session_transport_get()</b>,
+            <b>database_session_transport_set()</b>,
+            <b>database_session_update_host()</b>,
+            <b>database_session_update_host_with_transport()</b>,
+            <b>database_session_verify_key()</b>, <b
+            >database_stats_session_count()</b>,
+            <b>database_stats_snapshot()</b>, <b
+            >database_stats_unique_clients()</b>, and <b
+            >discovery_database_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ascii_otel_stats_attach_(">
+            <a class="permalink" href="#void_ascii_otel_stats_attach_("
+            >void ascii_otel_stats_attach (<b>stats_scope_t</b> * scope)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>245</b> of file <b>otel.c</b>.</p>
+          <pre>245                                                    {
+246   stats_scope_set_observer(scope, stats_metric_record, NULL);
+247 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>stats_scope_set_observer()</b>.</p>
+          <p class="Pp">Referenced by <b>stats_runtime_start()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>ascii_otel_metric_t</b> ascii_otel_stats_metric (<b
+            >stats_record_kind_t</b> kind, unsigned id)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>205</b> of file <b>otel.c</b>.</p>
+          <pre>206                                                          {
+207   if (!((kind == STATS_RECORD_COUNTER &amp;&amp; id &lt; STATS_COUNTER_COUNT) ||
+208         (kind == STATS_RECORD_GAUGE &amp;&amp; id &lt; STATS_GAUGE_COUNT) ||
+209         (kind == STATS_RECORD_DURATION &amp;&amp; id &lt; STATS_DURATION_COUNT)))
+210     return ASCII_OTEL_METRIC_COUNT;
+211   ascii_otel_metric_t metric;
+212   switch (((unsigned)kind &lt;&lt; 16U) | id) {
+213 #define ASCII_STATS_COUNTER(id, metric_id, name, unit)                         \
+214   case (STATS_RECORD_COUNTER &lt;&lt; 16) | STATS_COUNTER_##id:                      \
+215     metric = ASCII_OTEL_METRIC_##metric_id;                                    \
+216     break;
+217 #define ASCII_STATS_GAUGE(id, metric_id, name, unit)                           \
+218   case (STATS_RECORD_GAUGE &lt;&lt; 16) | STATS_GAUGE_##id:                          \
+219     metric = ASCII_OTEL_METRIC_##metric_id;                                    \
+220     break;
+221 #define ASCII_STATS_DURATION(id, metric_id, name, unit)                        \
+222   case (STATS_RECORD_DURATION &lt;&lt; 16) | STATS_DURATION_##id:                    \
+223     metric = ASCII_OTEL_METRIC_##metric_id;                                    \
+224     break;
+225 #include &lt;ascii-chat/stats/telemetry.def&gt;
+226 #undef ASCII_STATS_COUNTER
+227 #undef ASCII_STATS_GAUGE
+228 #undef ASCII_STATS_DURATION
+229   default:
+230     return ASCII_OTEL_METRIC_COUNT;
+231   }
+232   return metric;
+233 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_METRIC_COUNT</b>,
+            <b>STATS_COUNTER_COUNT</b>, <b>STATS_DURATION_COUNT</b>,
+            <b>STATS_GAUGE_COUNT</b>, <b>STATS_RECORD_COUNTER</b>,
+            <b>STATS_RECORD_DURATION</b>, and <b>STATS_RECORD_GAUGE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="gotel_scope_t_*_ascii_otel_test_command_scope_(void_)"
+          >
+            <a
+              class="permalink"
+              href="#gotel_scope_t_*_ascii_otel_test_command_scope_(void_)"
+            >gotel_scope_t * ascii_otel_test_command_scope (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>146</b> of file <b>otel.c</b>.</p>
+          <pre>146 { return &amp;command_scope; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_ascii_otel_test_reader_count_(void_)">
+            <a
+              class="permalink"
+              href="#unsigned_ascii_otel_test_reader_count_(void_)"
+            >unsigned ascii_otel_test_reader_count (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>145</b> of file <b>otel.c</b>.</p>
+          <pre>145 { return atomic_load(&amp;readers); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_test_set_host_(gotel_host_t_*_value)"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_test_set_host_(gotel_host_t_*_value)"
+            >void ascii_otel_test_set_host (gotel_host_t * value)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>142</b> of file <b>otel.c</b>.</p>
+          <pre>142                                                    {
+143   atomic_ptr_store(&amp;host, value);
+144 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_ascii_otel_ui_usage_(const_char_*_screen,_const_char_*_event,_"
+          >
+            <a
+              class="permalink"
+              href="#void_ascii_otel_ui_usage_(const_char_*_screen,_const_char_*_event,_"
+            >void ascii_otel_ui_usage (const char * screen, const char * event,
+              <b>uint64_t</b>
+              duration_ns)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/otel.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>514</b> of file <b>otel.c</b>.</p>
+          <pre>515                                                {
+516   // UI transitions must not inherit realtime media sampling decisions.
+517   gotel_context_t root = {0};
+518   ASCII_OTEL_SCOPE_PARENT(UI_USAGE, &amp;root);
+519   ASCII_OTEL_ATTR_STRING(&quot;ascii_chat.ui.screen&quot;, screen);
+520   ASCII_OTEL_ATTR_STRING(&quot;ascii_chat.ui.event&quot;, event);
+521   ASCII_OTEL_ATTR_INT(&quot;ascii_chat.ui.duration_ns&quot;, (int64_t)duration_ns);
+522 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_ATTR_INT</b>,
+            <b>ASCII_OTEL_ATTR_STRING</b>, and <b>ASCII_OTEL_SCOPE_PARENT</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>keyboard_help_toggle_terminal()</b>,
+            <b>log_search_enter_mode()</b>, <b>log_search_exit_mode()</b>,
+            <b>terminal_screen_logs_handle_key_sized()</b>, <b
+            >ui_error_popup_key()</b>,
+            <b>ui_input_media_take()</b>, <b>ui_input_read_key()</b>,
+            <b>update_banner_set_result()</b>, and
+            <b>update_banner_toggle_overlay()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

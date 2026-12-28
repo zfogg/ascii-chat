@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_display_ctx(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          session_display_ctx - Internal session display context structure.
+          session_display_ctx - Runtime terminal state and reusable workspaces
+          for ASCII rendering.
         </p>
         <p class="Pp"></p>
       </section>
@@ -73,13 +46,14 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>tty_info_t</b> <b>tty_info</b>
+            tty_info_t <b>tty_info</b>
             <br />
-            TTY information (file descriptor, path, ownership). <b>bool</b>
-            <b>has_tty</b>
+            TTY information (file descriptor, path, ownership). bool <b
+            >has_tty</b>
             <br />
             True if we have a valid TTY for interactive output.
-            <b>terminal_capabilities_t</b> <b>caps</b>
+            terminal_capabilities_t
+            <b>caps</b>
             <br />
             Detected terminal capabilities. char <b>palette_chars</b>
             [<b>ASCII_PALETTE_BUFFER_SIZE</b>]
@@ -89,39 +63,36 @@
             Number of characters in palette. char <b>luminance_palette</b>
             [<b>ASCII_LUMINANCE_LEVELS</b>]
             <br />
-            Luminance-to-character mapping table (256 entries).
-            <b>palette_type_t</b>
+            Luminance-to-character mapping table (256 entries). <b
+            >palette_type_t</b>
             <b>palette_type</b>
             <br />
-            Configured palette type. <b>bool</b> <b>snapshot_mode</b>
+            Configured palette type. bool <b>snapshot_mode</b>
             <br />
-            Snapshot mode enabled. <b>atomic_t</b> <b>first_frame</b>
+            Snapshot mode enabled. atomic_t <b>first_frame</b>
             <br />
-            First frame flag for logging control. <b>atomic_t</b>
-            <b>output_failed</b>
+            First frame flag for logging control. atomic_t <b>output_failed</b>
             <br />
-            Stop submitting frames after the output consumer disappears.
-            <b>bool</b>
+            Stop submitting frames after the output consumer disappears. bool
             <b>initialized</b>
             <br />
-            Context is fully initialized. <b>bool</b>
-            <b>audio_playback_enabled</b>
+            Context is fully initialized. bool <b>audio_playback_enabled</b>
             <br />
             Audio playback is enabled. void * <b>audio_ctx</b>
             <br />
-            Audio context for playback (borrowed, not owned).
-            <b>digital_rain_t</b> *
+            Audio context for playback (borrowed, not owned). <b
+            >digital_rain_t</b> *
             <b>digital_rain</b>
             <br />
-            Digital rain effect context (NULL if disabled).
-            <b>ascii_stabilizer_t</b>
+            Digital rain effect context (NULL if disabled). <b
+            >ascii_stabilizer_t</b>
             <b>stabilizer</b>
             <br />
             <b>ascii_stabilizer_t</b> <b>recording_stabilizer</b>
             <br />
-            <b>color_filter_t</b> <b>previous_stabilizer_filter</b>
+            color_filter_t <b>previous_stabilizer_filter</b>
             <br />
-            <b>bool</b> <b>stabilizer_filter_initialized</b>
+            bool <b>stabilizer_filter_initialized</b>
             <br />
             <b>outbuf_t</b> <b>ascii_workspace</b>
             <br />
@@ -137,15 +108,17 @@
             <br />
             <b>uint64_t</b> <b>last_frame_time_ns</b>
             <br />
-            Last frame timestamp for digital rain delta time calculation.
-            <b>uint32_t</b>
-            <b>render_fps</b>
+            Last frame timestamp for digital rain delta time calculation. <b
+            >uint64_t</b>
+            <b>zalgo_frame_index</b>
+            <br />
+            <b>uint32_t</b> <b>render_fps</b>
             <br />
             Video FPS for render-file encoding. <b>render_file_ctx_t</b> *
             <b>render_file</b>
             <br />
-            Render-to-file context (NULL if disabled).
-            <b>terminal_fd_reader_t</b> *
+            Render-to-file context (NULL if disabled). <b
+            >terminal_fd_reader_t</b> *
             <b>stdin_reader</b>
             <br />
             Stdin frame reader for ASCII-to-video rendering (borrowed ref, not
@@ -159,13 +132,18 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Internal session display context structure.</p>
         <p class="Pp">
-          Contains all state for terminal display including TTY info,
-          capabilities, palette, and rendering state.
+          Runtime terminal state and reusable workspaces for ASCII rendering.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          It owns TTY capability data, palette lookup tables, stabilizers,
+          output and resize buffers, render-file timing, and the flags that stop
+          output after the consumer disappears. Audio context pointers remain
+          borrowed from the caller.
         </p>
         <p class="Pp">
-          Definition at line <b>72</b> of file
+          Definition at line <b>84</b> of file
           <b>src/common/session/display.c</b>.
         </p>
       </section>
@@ -179,7 +157,7 @@
             <b>outbuf_t</b> session_display_ctx::ascii_workspace
           </h2>
           <p class="Pp">
-            Definition at line <b>118</b> of file
+            Definition at line <b>130</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -192,9 +170,8 @@
             <a class="permalink" href="#void*_session_display_ctx::audio_ctx"
             >void* session_display_ctx::audio_ctx</a>
           </h2>
-          <p class="Pp">Audio context for playback (borrowed, not owned).</p>
           <p class="Pp">
-            Definition at line <b>110</b> of file
+            Definition at line <b>122</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -203,12 +180,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_display_ctx::audio_playback_enabled
+          <h2 class="Ss" id="bool_session_display_ctx::audio_playback_enabled">
+            <a
+              class="permalink"
+              href="#bool_session_display_ctx::audio_playback_enabled"
+            >bool session_display_ctx::audio_playback_enabled</a>
           </h2>
-          <p class="Pp">Audio playback is enabled.</p>
           <p class="Pp">
-            Definition at line <b>107</b> of file
+            Definition at line <b>119</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -218,12 +197,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>terminal_capabilities_t</b> session_display_ctx::caps
+          <h2 class="Ss" id="terminal_capabilities_t_session_display_ctx::caps">
+            <a
+              class="permalink"
+              href="#terminal_capabilities_t_session_display_ctx::caps"
+            >terminal_capabilities_t session_display_ctx::caps</a>
           </h2>
-          <p class="Pp">Detected terminal capabilities.</p>
           <p class="Pp">
-            Definition at line <b>80</b> of file
+            Definition at line <b>92</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -236,9 +217,8 @@
           <h2 class="Ss">
             <b>digital_rain_t</b>* session_display_ctx::digital_rain
           </h2>
-          <p class="Pp">Digital rain effect context (NULL if disabled).</p>
           <p class="Pp">
-            Definition at line <b>113</b> of file
+            Definition at line <b>125</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -252,16 +232,20 @@
             <b>image_t</b>* session_display_ctx::filter_workspace
           </h2>
           <p class="Pp">
-            Definition at line <b>121</b> of file
+            Definition at line <b>133</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_display_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_display_ctx::first_frame</h2>
-          <p class="Pp">First frame flag for logging control.</p>
+          <h2 class="Ss" id="atomic_t_session_display_ctx::first_frame">
+            <a
+              class="permalink"
+              href="#atomic_t_session_display_ctx::first_frame"
+            >atomic_t session_display_ctx::first_frame</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>98</b> of file
+            Definition at line <b>110</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -276,16 +260,18 @@
             <b>image_t</b>* session_display_ctx::flip_workspace
           </h2>
           <p class="Pp">
-            Definition at line <b>120</b> of file
+            Definition at line <b>132</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_display_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_display_ctx::has_tty</h2>
-          <p class="Pp">True if we have a valid TTY for interactive output.</p>
+          <h2 class="Ss" id="bool_session_display_ctx::has_tty">
+            <a class="permalink" href="#bool_session_display_ctx::has_tty"
+            >bool session_display_ctx::has_tty</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>77</b> of file
+            Definition at line <b>89</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -296,16 +282,18 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_display_ctx::initialized</h2>
-          <p class="Pp">Context is fully initialized.</p>
+          <h2 class="Ss" id="bool_session_display_ctx::initialized">
+            <a class="permalink" href="#bool_session_display_ctx::initialized"
+            >bool session_display_ctx::initialized</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>104</b> of file
+            Definition at line <b>116</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_display_create()</b>,
-            <b>session_display_destroy()</b>,
-            <b>session_display_encode_frame()</b>,
+            <b>session_display_destroy()</b>, <b
+            >session_display_encode_frame()</b>,
             <b>session_display_get_caps()</b>,
             <b>session_display_get_luminance_palette()</b>,
             <b>session_display_get_palette_chars()</b>,
@@ -324,10 +312,7 @@
             <b>uint64_t</b> session_display_ctx::last_frame_time_ns
           </h2>
           <p class="Pp">
-            Last frame timestamp for digital rain delta time calculation.
-          </p>
-          <p class="Pp">
-            Definition at line <b>126</b> of file
+            Definition at line <b>138</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -343,9 +328,8 @@
             >char session_display_ctx::luminance_palette[<b
               >ASCII_LUMINANCE_LEVELS</b>]</a>
           </h2>
-          <p class="Pp">Luminance-to-character mapping table (256 entries).</p>
           <p class="Pp">
-            Definition at line <b>89</b> of file
+            Definition at line <b>101</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -354,12 +338,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_display_ctx::output_failed</h2>
+          <h2 class="Ss" id="atomic_t_session_display_ctx::output_failed">
+            <a
+              class="permalink"
+              href="#atomic_t_session_display_ctx::output_failed"
+            >atomic_t session_display_ctx::output_failed</a>
+          </h2>
           <p class="Pp">
-            Stop submitting frames after the output consumer disappears.
-          </p>
-          <p class="Pp">
-            Definition at line <b>101</b> of file
+            Definition at line <b>113</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -375,9 +361,8 @@
             >char session_display_ctx::palette_chars[<b
               >ASCII_PALETTE_BUFFER_SIZE</b>]</a>
           </h2>
-          <p class="Pp">Palette character string for rendering.</p>
           <p class="Pp">
-            Definition at line <b>83</b> of file
+            Definition at line <b>95</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -390,9 +375,8 @@
             <a class="permalink" href="#size_t_session_display_ctx::palette_len"
             >size_t session_display_ctx::palette_len</a>
           </h2>
-          <p class="Pp">Number of characters in palette.</p>
           <p class="Pp">
-            Definition at line <b>86</b> of file
+            Definition at line <b>98</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -404,29 +388,34 @@
           <h2 class="Ss">
             <b>palette_type_t</b> session_display_ctx::palette_type
           </h2>
-          <p class="Pp">Configured palette type.</p>
           <p class="Pp">
-            Definition at line <b>92</b> of file
+            Definition at line <b>104</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_display_create()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>color_filter_t</b>
-            session_display_ctx::previous_stabilizer_filter
+          <h2
+            class="Ss"
+            id="color_filter_t_session_display_ctx::previous_stabilizer_filter"
+          >
+            <a
+              class="permalink"
+              href="#color_filter_t_session_display_ctx::previous_stabilizer_filter"
+            >color_filter_t session_display_ctx::previous_stabilizer_filter</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>116</b> of file
+            Definition at line <b>128</b> of file
             <b>src/common/session/display.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>ascii_stabilizer_t</b> session_display_ctx::recording_stabilizer
+            <b>ascii_stabilizer_t</b>
+            session_display_ctx::recording_stabilizer
           </h2>
           <p class="Pp">
-            Definition at line <b>115</b> of file
+            Definition at line <b>127</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -438,9 +427,8 @@
           <h2 class="Ss">
             <b>render_file_ctx_t</b>* session_display_ctx::render_file
           </h2>
-          <p class="Pp">Render-to-file context (NULL if disabled).</p>
           <p class="Pp">
-            Definition at line <b>132</b> of file
+            Definition at line <b>145</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -457,9 +445,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> session_display_ctx::render_fps</h2>
-          <p class="Pp">Video FPS for render-file encoding.</p>
           <p class="Pp">
-            Definition at line <b>129</b> of file
+            Definition at line <b>142</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -474,24 +461,27 @@
             <b>image_t</b>* session_display_ctx::resize_workspace
           </h2>
           <p class="Pp">
-            Definition at line <b>119</b> of file
+            Definition at line <b>131</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_display_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_display_ctx::snapshot_mode</h2>
-          <p class="Pp">Snapshot mode enabled.</p>
+          <h2 class="Ss" id="bool_session_display_ctx::snapshot_mode">
+            <a class="permalink" href="#bool_session_display_ctx::snapshot_mode"
+            >bool session_display_ctx::snapshot_mode</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>95</b> of file
+            Definition at line <b>107</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_display_clear()</b>,
-            <b>session_display_create()</b>,
-            <b>session_display_cursor_home()</b>,
+            <b>session_display_create()</b>, <b
+            >session_display_cursor_home()</b>,
             <b>session_display_destroy()</b>, <b>session_display_reset()</b>,
-            and <b>session_display_write_ascii_frame()</b>.
+            and
+            <b>session_display_write_ascii_frame()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -499,7 +489,7 @@
             <b>ascii_stabilizer_t</b> session_display_ctx::stabilizer
           </h2>
           <p class="Pp">
-            Definition at line <b>114</b> of file
+            Definition at line <b>126</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -508,11 +498,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_display_ctx::stabilizer_filter_initialized
+          <h2
+            class="Ss"
+            id="bool_session_display_ctx::stabilizer_filter_initialized"
+          >
+            <a
+              class="permalink"
+              href="#bool_session_display_ctx::stabilizer_filter_initialized"
+            >bool session_display_ctx::stabilizer_filter_initialized</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>117</b> of file
+            Definition at line <b>129</b> of file
             <b>src/common/session/display.c</b>.
           </p>
         </section>
@@ -521,11 +517,7 @@
             <b>terminal_fd_reader_t</b>* session_display_ctx::stdin_reader
           </h2>
           <p class="Pp">
-            Stdin frame reader for ASCII-to-video rendering (borrowed ref, not
-            owned).
-          </p>
-          <p class="Pp">
-            Definition at line <b>135</b> of file
+            Definition at line <b>149</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -541,7 +533,7 @@
             >char* session_display_ctx::tty_frame_buffer</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>122</b> of file
+            Definition at line <b>134</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -557,7 +549,7 @@
             >size_t session_display_ctx::tty_frame_capacity</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>123</b> of file
+            Definition at line <b>135</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
@@ -565,18 +557,34 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>tty_info_t</b> session_display_ctx::tty_info</h2>
-          <p class="Pp">TTY information (file descriptor, path, ownership).</p>
+          <h2 class="Ss" id="tty_info_t_session_display_ctx::tty_info">
+            <a
+              class="permalink"
+              href="#tty_info_t_session_display_ctx::tty_info"
+            >tty_info_t session_display_ctx::tty_info</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>74</b> of file
+            Definition at line <b>86</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_display_create()</b>,
-            <b>session_display_destroy()</b>,
-            <b>session_display_get_tty_fd()</b>,
+            <b>session_display_destroy()</b>, <b
+            >session_display_get_tty_fd()</b>,
             <b>session_display_write_ascii_frame()</b>, and
             <b>session_display_write_raw()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b> session_display_ctx::zalgo_frame_index
+          </h2>
+          <p class="Pp">
+            Definition at line <b>139</b> of file
+            <b>src/common/session/display.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_display_write_ascii_frame()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -590,7 +598,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

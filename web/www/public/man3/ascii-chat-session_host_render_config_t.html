@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_host_render_config_t(3)</title>
   </head>
@@ -58,7 +30,16 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">session_host_render_config_t</p>
+        <p class="Pp">
+          session_host_render_config_t - When code needs to work with session
+          host render config, it keeps <b>caps</b><b>, </b><b>palette</b><b>,
+          </b><b>width</b><b>, </b><b>height</b><b>
+            here instead of scattering it across globals. Initialization
+            establishes the handles and sizes; teardown must release any
+            allocation, lock, thread, or callback context recorded in those
+            fields.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -71,7 +52,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>terminal_capabilities_t</b> <b>caps</b>
+            terminal_capabilities_t <b>caps</b>
             <br />
             const char * <b>palette</b>
             <br />
@@ -92,7 +73,7 @@
           Rendering inputs for a local display backend. Palette is borrowed
           during the render cycle.
         </p>
-        <p class="Pp">Definition at line <b>425</b> of file <b>host.h</b>.</p>
+        <p class="Pp">Definition at line <b>484</b> of file <b>host.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -100,10 +81,16 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>terminal_capabilities_t</b> session_host_render_config_t::caps
+          <h2
+            class="Ss"
+            id="terminal_capabilities_t_session_host_render_config_t::caps"
+          >
+            <a
+              class="permalink"
+              href="#terminal_capabilities_t_session_host_render_config_t::caps"
+            >terminal_capabilities_t session_host_render_config_t::caps</a>
           </h2>
-          <p class="Pp">Definition at line <b>426</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>485</b> of file <b>host.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_session_host_render_config_t::height">
@@ -112,7 +99,7 @@
               href="#int_session_host_render_config_t::height"
             >int session_host_render_config_t::height</a>
           </h2>
-          <p class="Pp">Definition at line <b>429</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>488</b> of file <b>host.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_session_host_render_config_t::palette">
@@ -121,14 +108,14 @@
               href="#const_char*_session_host_render_config_t::palette"
             >const char* session_host_render_config_t::palette</a>
           </h2>
-          <p class="Pp">Definition at line <b>427</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>486</b> of file <b>host.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_session_host_render_config_t::width">
             <a class="permalink" href="#int_session_host_render_config_t::width"
             >int session_host_render_config_t::width</a>
           </h2>
-          <p class="Pp">Definition at line <b>428</b> of file <b>host.h</b>.</p>
+          <p class="Pp">Definition at line <b>487</b> of file <b>host.h</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -141,7 +128,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

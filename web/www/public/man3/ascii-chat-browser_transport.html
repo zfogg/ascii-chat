@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>browser_transport(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">browser_transport(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">browser_transport(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">browser_transport</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>acip_transport_t</b> <b>transport</b>
+            <br />
+            <b>browser_transport_state_t</b> <b>state</b>
+            <br />
+            bool <b>datagrams</b>
+            <br />
+            size_t <b>max_datagram_payload</b>
+            <br />
+            size_t <b>queued_bytes</b>
+            <br />
+            <b>uint64_t</b> <b>accepted_packets</b>
+            <br />
+            <b>uint64_t</b> <b>dropped_packets</b>
+            <br />
+            <b>uint64_t</b> <b>dropped_bytes</b>
+            <br />
+            void * <b>client_state</b>
+            <br />
+            <b>browser_output_t</b> * <b>output</b>
+            <br />
+            <b>browser_output_t</b> * <b>tail</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>31</b> of file
+          <b>browser/transport.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b> browser_transport::accepted_packets
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_accepted_packets()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_browser_transport::client_state">
+            <a class="permalink" href="#void*_browser_transport::client_state"
+            >void* browser_transport::client_state</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>40</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_client_state()</b>, and
+            <b>browser_transport_set_client_state()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_browser_transport::datagrams">
+            <a class="permalink" href="#bool_browser_transport::datagrams"
+            >bool browser_transport::datagrams</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>34</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_set_capabilities()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> browser_transport::dropped_bytes</h2>
+          <p class="Pp">
+            Definition at line <b>39</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_dropped_bytes()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> browser_transport::dropped_packets</h2>
+          <p class="Pp">
+            Definition at line <b>38</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_dropped_packets()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_browser_transport::max_datagram_payload">
+            <a
+              class="permalink"
+              href="#size_t_browser_transport::max_datagram_payload"
+            >size_t browser_transport::max_datagram_payload</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>35</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_set_capabilities()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>browser_output_t</b>* browser_transport::output</h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_destroy()</b>,
+            <b>browser_transport_output_data()</b>,
+            <b>browser_transport_output_delivery()</b>,
+            <b>browser_transport_output_size()</b>, and
+            <b>browser_transport_output_traffic()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_browser_transport::queued_bytes">
+            <a class="permalink" href="#size_t_browser_transport::queued_bytes"
+            >size_t browser_transport::queued_bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>36</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_queued_bytes()</b>, and
+            <b>browser_transport_writable()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>browser_transport_state_t</b> browser_transport::state
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_is_connected()</b>,
+            <b>browser_transport_set_state()</b>, and
+            <b>browser_transport_state()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>browser_output_t</b>* browser_transport::tail</h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>acip_transport_t</b> browser_transport::transport
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file
+            <b>browser/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_base()</b>,
+            <b>browser_transport_create()</b>,
+            <b>browser_transport_security_epoch()</b>,
+            <b>browser_transport_security_init()</b>,
+            <b>browser_transport_security_output()</b>,
+            <b>browser_transport_security_packet()</b>, and
+            <b>browser_transport_security_tick()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>fft.c(3)</title>
   </head>
@@ -65,17 +37,6 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="Data_Structures">
-            <a class="permalink" href="#Data_Structures">Data Structures</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            struct <b>[struct].fft_cache</b>
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Macros">
             <a class="permalink" href="#Macros">Macros</a>
           </h2>
@@ -83,10 +44,12 @@
           <p class="Pp">
             #define <b>FFT_SIZE</b> 1024
             <br />
+            #define <b>FFT_MAX_COLUMNS</b> <b>MAX_TERMINAL_WIDTH</b>
+            <br />
             #define <b>FFT_CACHE_CELLS</b> (<b>MAX_TERMINAL_WIDTH</b> *
             <b>MAX_TERMINAL_HEIGHT</b> * 2)
             <br />
-            #define <b>FFT_REFRESH_NS</b> (100 * <b>NS_PER_MS_INT</b>)
+            #define <b>FFT_REFRESH_NS</b> 0
             <br />
             <br />
           </p>
@@ -97,171 +60,389 @@
           </h2>
           <br />
           <p class="Pp">
-            char * <b>audio_visualization_render_fft</b> (unsigned int width,
-            unsigned int height, <b>audio_visualization_source_t</b> source,
-            <b>bool</b> use_color, int color_mode, <b>bool</b> flip_x,
-            <b>bool</b> flip_y)
+            <b>asciichat_error_t</b> <b>audio_visualization_fft_init</b>
+            (void)
+            <br />
+            char * <b>audio_visualization_render_fft</b> (unsigned int <b
+            >width</b>, unsigned int <b>height</b>, <b
+            >audio_visualization_source_t</b>
+            <b>source</b>, bool use_color, int <b>color_mode</b>, bool flip_x,
+            bool flip_y)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>static_mutex_t</b> <b>audio_fftw_planner_lock</b>
             <br />
             <br />
           </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="_define_FFT_CACHE_CELLS___(">
-            <a class="permalink" href="#_define_FFT_CACHE_CELLS___("
-            >#define FFT_CACHE_CELLS (<b>MAX_TERMINAL_WIDTH</b> *
-              <b>MAX_TERMINAL_HEIGHT</b> * 2)</a>
+          <h2 class="Ss" id="char_cells_(512_*256_*2)_">
+            <a class="permalink" href="#char_cells_(512_*256_*2)_"
+            >char cells[(512 *256 *2)]</a>
           </h2>
-          <p class="Pp">Definition at line <b>14</b> of file <b>fft.c</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_FFT_REFRESH_NS___(100_*_">
-            <a class="permalink" href="#_define_FFT_REFRESH_NS___(100_*_"
-            >#define FFT_REFRESH_NS (100 * <b>NS_PER_MS_INT</b>)</a>
-          </h2>
-          <p class="Pp">Definition at line <b>15</b> of file <b>fft.c</b>.</p>
+          <p class="Pp">Definition at line <b>32</b> of file <b>fft.c</b>.</p>
           <p class="Pp">
-            Referenced by <b>audio_visualization_render_fft()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_FFT_SIZE___1024">
-            <a class="permalink" href="#_define_FFT_SIZE___1024"
-            >#define FFT_SIZE 1024</a>
-          </h2>
-          <p class="Pp">Definition at line <b>13</b> of file <b>fft.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>audio_visualization_render_fft()</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="char_*_audio_visualization_render_fft_(unsigned_int_width,_unsigned_int_height,_"
-          >
-            <a
-              class="permalink"
-              href="#char_*_audio_visualization_render_fft_(unsigned_int_width,_unsigned_int_height,_"
-            >char * audio_visualization_render_fft (unsigned int width, unsigned
-              int height, <b>audio_visualization_source_t</b> source,
-              <b>bool</b> use_color, int color_mode, <b>bool</b> flip_x,
-              <b>bool</b> flip_y)</a>
-          </h2>
-          <p class="Pp">Definition at line <b>64</b> of file <b>fft.c</b>.</p>
-          <pre>
-65                                                                                                {
-66   if (width &lt; 16 || height &lt; 6 || width &gt; MAX_TERMINAL_WIDTH || height &gt; MAX_TERMINAL_HEIGHT ||
-67       source &lt; AUDIO_VISUALIZATION_SOURCE_MIC || source &gt; AUDIO_VISUALIZATION_SOURCE_MIX)
-68     return NULL;
-69
-70   if (GET_OPTION(render_mode) == RENDER_MODE_HALF_BLOCK)
-71     height *= 2;
-72   static_mutex_lock_named(&amp;fft_cache_mutex, &quot;audio_visualization_fft_cache&quot;);
-73   uint64_t now = time_get_ns();
-74   if (fft_cache.valid &amp;&amp; fft_cache.width == width &amp;&amp; fft_cache.height == height &amp;&amp; fft_cache.source == source &amp;&amp;
-75       fft_cache.color_mode == color_mode &amp;&amp; now &gt;= fft_cache.updated_ns &amp;&amp;
-76       now - fft_cache.updated_ns &lt; FFT_REFRESH_NS) {
-77     char *frame =
-78         visualization_encode(fft_cache.cells, fft_cache.colors, false, width, height, use_color, flip_x, flip_y);
-79     static_mutex_unlock(&amp;fft_cache_mutex);
-80     return frame;
-81   }
-82   float *samples = SAFE_MALLOC(VISUALIZATION_HISTORY * sizeof(float), float *);
-83   if (!samples) {
-84     static_mutex_unlock(&amp;fft_cache_mutex);
-85     return NULL;
-86   }
-87   audio_visualization_read(source, samples, VISUALIZATION_HISTORY);
-88   size_t cell_count = (size_t)width * height;
-89   char *cells = fft_cache.cells;
-90   unsigned char *colors = fft_cache.colors;
-91   memset(cells, ' ', cell_count);
-92   memset(colors, 0, cell_count * 3);
-93
-94   /* Each column is a 21 ms Hann-windowed spectrum; adjacent columns overlap heavily. */
-95   float real[FFT_SIZE], imaginary[FFT_SIZE];
-96   static const char levels[] = &quot; .:-=+*#%@&quot;;
-97   const unsigned int spectrum_height = height;
-98   for (unsigned int x = 0; x &lt; width; x++) {
-99     size_t center = (size_t)x * (VISUALIZATION_HISTORY - 1) / (width - 1);
-100     size_t start = center &gt; FFT_SIZE / 2 ? center - FFT_SIZE / 2 : 0;
-101     if (start + FFT_SIZE &gt; VISUALIZATION_HISTORY)
-102       start = VISUALIZATION_HISTORY - FFT_SIZE;
-103     for (size_t i = 0; i &lt; FFT_SIZE; i++) {
-104       float window = 0.5f - 0.5f * cosf(6.28318530718f * (float)i / (float)(FFT_SIZE - 1));
-105       real[i] = samples[start + i] * window;
-106       imaginary[i] = 0.0f;
-107     }
-108     visualization_fft(real, imaginary);
-109
-110     for (unsigned int row = 0; row &lt; spectrum_height; row++) {
-111       float top_fraction = (float)(spectrum_height - row - 1) / (float)spectrum_height;
-112       float bottom_fraction = (float)(spectrum_height - row) / (float)spectrum_height;
-113       float low_hz = 35.0f * powf(18000.0f / 35.0f, top_fraction);
-114       float high_hz = 35.0f * powf(18000.0f / 35.0f, bottom_fraction);
-115       size_t low_bin = (size_t)fmaxf(1.0f, floorf(low_hz * FFT_SIZE / AUDIO_VISUALIZATION_SAMPLE_RATE));
-116       size_t high_bin =
-117           (size_t)fmaxf((float)(low_bin + 1), ceilf(high_hz * FFT_SIZE / AUDIO_VISUALIZATION_SAMPLE_RATE));
-118       if (high_bin &gt; FFT_SIZE / 2)
-119         high_bin = FFT_SIZE / 2;
-120       float power = 0.0f;
-121       size_t bins = 0;
-122       for (size_t bin = low_bin; bin &lt; high_bin; bin++) {
-123         float magnitude = hypotf(real[bin], imaginary[bin]) / (FFT_SIZE * 0.25f);
-124         power += magnitude * magnitude;
-125         bins++;
-126       }
-127       float magnitude = bins ? sqrtf(power / (float)bins) : 0.0f;
-128       /* dB scaling leaves room for quiet speech while keeping loud music detailed. */
-129       float db = 20.0f * log10f(fmaxf(magnitude, 0.00001f));
-130       float intensity = fmaxf(0.0f, fminf(1.0f, (db + 58.0f) / 52.0f));
-131       int level = (int)lrintf(intensity * (float)(sizeof(levels) - 2));
-132       size_t cell = (size_t)row * width + x;
-133       cells[cell] = levels[level];
-134       float band_hz = sqrtf(low_hz * high_hz);
-135       visualization_color_for_level(band_hz, intensity, color_mode, &amp;colors[cell * 3], &amp;colors[cell * 3 + 1],
-136                                     &amp;colors[cell * 3 + 2]);
-137     }
-138   }
-139
-140   fft_cache.width = width;
-141   fft_cache.height = height;
-142   fft_cache.source = source;
-143   fft_cache.color_mode = color_mode;
-144   fft_cache.updated_ns = time_get_ns();
-145   fft_cache.valid = true;
-146   char *frame = visualization_encode(cells, colors, false, width, height, use_color, flip_x, flip_y);
-147   SAFE_FREE(samples);
-148   static_mutex_unlock(&amp;fft_cache_mutex);
-149   return frame;
-150 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>audio_visualization_read()</b>,
+            Referenced by <b>ascii_braille_render()</b>,
+            <b>ascii_frame_init()</b>, <b>ascii_glyph_render()</b>,
+            <b>ascii_half_frame_init()</b>, <b
+            >ascii_legacy_stabilizer_prepare()</b>,
+            <b>ascii_render_glyph_match_mode()</b>, <b
+            >ascii_stabilizer_prepare()</b>,
             <b>audio_visualization_render_fft()</b>,
-            <b>AUDIO_VISUALIZATION_SAMPLE_RATE</b>,
-            <b>AUDIO_VISUALIZATION_SOURCE_MIX</b>, <b>FFT_REFRESH_NS</b>,
-            <b>FFT_SIZE</b>, <b>GET_OPTION</b>, <b>MAX_TERMINAL_HEIGHT</b>,
-            <b>MAX_TERMINAL_WIDTH</b>, <b>RENDER_MODE_HALF_BLOCK</b>,
-            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>time_get_ns()</b>,
-            <b>visualization_color_for_level()</b>,
-            <b>visualization_encode()</b>, and <b>VISUALIZATION_HISTORY</b>.
+            <b>audio_visualization_render_waveform()</b>, <b
+            >keymask_render()</b>,
+            <b>ui_input_render()</b>, <b>ui_notice_render()</b>,
+            <b>ui_sync_render()</b>, <b>ui_table_render()</b>, <b
+            >ui_table_row()</b>, and <b>visualization_encode()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_color_mode">
+            <a class="permalink" href="#int_color_mode">int color_mode</a>
+          </h2>
+          <p class="Pp">Definition at line <b>36</b> of file <b>fft.c</b>.</p>
           <p class="Pp">
-            Referenced by <b>audio_visualization_render_fft()</b>, and
-            <b>mirror_render_audio_visualization()</b>.
+            Referenced by <b>audio_visualization_render_fft()</b>,
+            <b>audio_visualization_render_waveform()</b>, <b
+            >colored_string()</b>,
+            <b>log_level_color_for_output()</b>, <b>mirror_convert_frame()</b>,
+            <b>parse_color_mode()</b>, <b
+            >session_display_write_ascii_frame()</b>,
+            <b>terminal_get_effective_color_mode()</b>, <b
+            >tui_stats_render()</b>,
+            <b>ui_buttons_render()</b>, <b>ui_session_draw_help_logo()</b>,
+            <b>ui_session_help_render()</b>, <b>ui_session_key()</b>,
+            <b>ui_sync_render()</b>, <b>visualization_color_for_level()</b>, and
+            <b>visualization_encode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_char_colors_(512_*256_*2)_*3_">
+            <a class="permalink" href="#unsigned_char_colors_(512_*256_*2)_*3_"
+            >unsigned char colors[(512 *256 *2) *3]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>33</b> of file <b>fft.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>animation_apply()</b>,
+            <b>audio_visualization_render_fft()</b>,
+            <b>colorscheme_compile_scheme()</b>, <b
+            >colorscheme_current_palette()</b>,
+            <b>invitation_render()</b>, <b>invitation_render_logo()</b>,
+            <b>invitation_render_rainbow_clouds()</b>, <b>log_level_color()</b>,
+            <b>log_msg()</b>, <b>log_recolor_plain_entry()</b>,
+            <b>simd_quantize_scalar()</b>, <b>simd_quantize_SIMD_CELL_ISA()</b>,
+            <b>test_pattern_render_at()</b>, <b>ui_buttons_render()</b>,
+            <b>ui_error_popup_preserve()</b>, <b>ui_error_popup_render()</b>,
+            <b>ui_media_panel_render()</b>, <b>ui_reconnect_render()</b>,
+            <b>ui_session_draw_help_logo()</b>, <b
+            >ui_status_render_header()</b>, and
+            <b>visualization_encode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_int_height">
+            <a class="permalink" href="#unsigned_int_height"
+            >unsigned int height</a>
+          </h2>
+          <p class="Pp">Definition at line <b>34</b> of file <b>fft.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_send_ascii_frame()</b>,
+            <b>acip_send_ascii_frame_contract()</b>, <b
+            >acip_send_image_frame()</b>,
+            <b>acip_send_image_frame_encoded()</b>, <b
+            >acip_send_image_frame_h265()</b>,
+            <b>action_show_capabilities_immediate()</b>, <b
+            >apply_color_filter()</b>,
+            <b>ascii_convert()</b>, <b>ascii_convert_with_buffers()</b>,
+            <b>ascii_convert_with_buffers_stabilized()</b>,
+            <b>ascii_convert_with_capabilities()</b>,
+            <b>ascii_convert_with_capabilities_fit()</b>,
+            <b>ascii_convert_with_capabilities_workspace()</b>,
+            <b>ascii_create_grid()</b>, <b>ascii_frame_init()</b>,
+            <b>ascii_grid_layout()</b>, <b>ascii_half_frame_init()</b>,
+            <b>ascii_legacy_half_frame_init()</b>,
+            <b>ascii_legacy_render_halfblocks()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>,
+            <b>ascii_luminance_halfblocks()</b>, <b
+            >ascii_otel_frame_rejected()</b>,
+            <b>ascii_render_halfblocks()</b>, <b>ascii_stabilizer_prepare()</b>,
+            <b>aspect_ratio()</b>, <b>audio_visualization_render_fft()</b>,
+            <b>audio_visualization_render_waveform()</b>,
+            <b>benchmark_simd_color_conversion()</b>,
+            <b>benchmark_simd_color_conversion_with_source()</b>,
+            <b>benchmark_simd_conversion()</b>,
+            <b>benchmark_simd_conversion_with_source()</b>,
+            <b>browser_capture_transform_rgba()</b>,
+            <b>browser_client_validate_frame()</b>,
+            <b>calculate_fit_dimensions_pixel()</b>, <b
+            >client_protocol_start()</b>,
+            <b>client_validate_frame()</b>, <b
+            >MirrorFrameBinding::convert()</b>,
+            <b>create_mixed_ascii_frame_for_client()</b>,
+            <b>FaceFollowBinding::detect()</b>, <b>face_follow_detect()</b>,
+            <b>face_follow_image_process()</b>, <b
+            >ffmpeg_decoder_create_stdin()</b>,
+            <b>ffmpeg_decoder_create_with_request_options()</b>,
+            <b>ffmpeg_decoder_get_video_dimensions()</b>,
+            <b>frame_extract_dimensions()</b>, <b>get_terminal_size()</b>,
+            <b>h265_client_context_create()</b>, <b>h265_decode()</b>,
+            <b>h265_encode()</b>, <b>h265_server_decode_and_convert()</b>,
+            <b>handle_size_packet()</b>, <b>image_calc_pixel_count()</b>,
+            <b>image_calc_rgb_size()</b>, <b>image_calc_total_allocation()</b>,
+            <b>image_new()</b>, <b>image_validate_dimensions()</b>,
+            <b>invitation_render()</b>, <b>kitty_image_write()</b>,
+            <b>mirror_convert_frame()</b>, <b
+            >mirror_render_audio_visualization()</b>,
+            <b>packet_validate_frame_dimensions()</b>,
+            <b>ClientSessionBinding::process()</b>,
+            <b>MirrorFrameBinding::processFrame()</b>,
+            <b>TestPatternBinding::render()</b>, <b
+            >render_ascii_cells_sve()</b>,
+            <b>MirrorFrameBinding::renderAudio()</b>, <b
+            >rgb_to_16color_dithered()</b>,
+            <b>rgb_to_16color_halfblocks_scalar()</b>,
+            <b>rgb_to_256color_halfblocks_scalar()</b>,
+            <b>rgb_to_halfblocks_scalar()</b>,
+            <b>rgb_to_truecolor_halfblocks_scalar()</b>,
+            <b>safe_parse_size_message()</b>, <b>send_image_frame_packet()</b>,
+            <b>server_send_terminal_capabilities()</b>, <b
+            >server_send_video()</b>,
+            <b>session_capture_process_for_transmission_into()</b>,
+            <b>session_display_create()</b>, <b
+            >session_display_init_render_file()</b>,
+            <b>session_frame_validate()</b>, <b
+            >session_frame_validate_contract()</b>,
+            <b>session_host_receive_packet()</b>,
+            <b>session_protocol_build_capabilities()</b>, <b
+            >stats_runtime_media()</b>,
+            <b>terminal_get_effective_height()</b>, <b
+            >terminal_screen_compose()</b>,
+            <b>test_pattern_create()</b>, <b>test_pattern_resize()</b>,
+            <b>TestPatternBinding::TestPatternBinding()</b>,
+            <b>threaded_send_image_frame()</b>,
+            <b>threaded_send_image_frame_encoded()</b>,
+            <b>threaded_send_terminal_size_with_auto_detect()</b>,
+            <b>MirrorFrameBinding::transform()</b>, <b
+            >ui_error_popup_render()</b>,
+            <b>ui_input_render()</b>, <b>ui_media_panel_render()</b>,
+            <b>ui_popup_frame()</b>, <b>ui_popup_frame_titled()</b>,
+            <b>ui_popup_frame_with_encoding()</b>, <b>ui_popup_render()</b>,
+            <b>ui_reconnect_render()</b>, <b>ui_scrollbar_cell()</b>,
+            <b>ui_scrollbar_measure()</b>, <b>ui_scrollbar_render()</b>,
+            <b>ui_table_render()</b>, <b>video_rgb_decode()</b>,
+            <b>visualization_encode()</b>, <b>webcam_get_dimensions()</b>, and
+            <b>zalgo_field_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="terminal_render_mode_t_render_mode">
+            <a class="permalink" href="#terminal_render_mode_t_render_mode"
+            >terminal_render_mode_t render_mode</a>
+          </h2>
+          <p class="Pp">Definition at line <b>37</b> of file <b>fft.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ascii_convert()</b>,
+            <b>audio_visualization_render_fft()</b>,
+            <b>audio_visualization_render_waveform()</b>,
+            <b>image_print_with_capabilities()</b>, <b
+            >mirror_convert_frame()</b>,
+            <b>parse_render_mode()</b>, <b>session_display_create()</b>,
+            <b>ui_session_help_render()</b>, <b>ui_session_key()</b>, and
+            <b>visualization_encode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>audio_visualization_source_t</b> source</h2>
+          <p class="Pp">Definition at line <b>35</b> of file <b>fft.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_identity_validate()</b>,
+            <b>acip_send_image_frame_encoded()</b>, <b
+            >ascii_braille_render()</b>,
+            <b>ascii_legacy_render()</b>, <b>ascii_luminance_render()</b>,
+            <b>ascii_resize_viewport()</b>, <b>audio_recording_submit()</b>,
+            <b>audio_should_enable_microphone()</b>, <b
+            >audio_visualization_read()</b>,
+            <b>audio_visualization_render_fft()</b>,
+            <b>audio_visualization_render_waveform()</b>,
+            <b>audio_visualization_submit()</b>,
+            <b>audio_visualization_submit_stereo()</b>, <b
+            >caption_burn_recording()</b>,
+            <b>database_migrate()</b>, <b>face_follow_image_process()</b>,
+            <b>image_new_copy()</b>, <b>image_resize_interpolation()</b>,
+            <b>media_playlist_copy()</b>, <b>media_source_at_end()</b>,
+            <b>media_source_audio_at_end()</b>,
+            <b>media_source_create_interruptible()</b>, <b
+            >media_source_destroy()</b>,
+            <b>media_source_get_duration()</b>, <b
+            >media_source_get_position()</b>,
+            <b>media_source_get_type()</b>, <b>media_source_get_video_fps()</b>,
+            <b>media_source_has_audio()</b>, <b>media_source_has_video()</b>,
+            <b>media_source_is_paused()</b>, <b>media_source_pause()</b>,
+            <b>media_source_read_audio()</b>, <b>media_source_read_video()</b>,
+            <b>media_source_resume()</b>, <b>media_source_rewind()</b>,
+            <b>media_source_seek()</b>, <b>media_source_set_audio_context()</b>,
+            <b>media_source_set_exit_callback()</b>, <b
+            >media_source_set_loop()</b>,
+            <b>media_source_start_video()</b>, <b
+            >media_source_toggle_pause()</b>,
+            <b>media_source_uses_webcam()</b>, <b
+            >media_source_video_subtitle()</b>,
+            <b>mirror_convert_frame()</b>, <b
+            >mirror_render_audio_visualization()</b>,
+            <b>mirror_submit_audio_samples()</b>,
+            <b>mixer_process_excluding_source()</b>,
+            <b>options_t_new_preserve_binary()</b>, <b
+            >parse_audio_capture_source()</b>,
+            <b>parse_private_key()</b>, <b>parse_ssh_private_key()</b>,
+            <b>private_key_is_inline()</b>, <b
+            >MirrorFrameBinding::renderAudio()</b>,
+            <b>session_audio_set_capture_source()</b>,
+            <b>session_participant_start_audio()</b>, <b
+            >session_pipeline_create()</b>,
+            <b>MirrorFrameBinding::submitAudio()</b>, <b
+            >tls_load_ca_certificates()</b>,
+            <b>validate_private_key_input()</b>, and
+            <b>validate_ssh_private_key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> updated_ns</h2>
+          <p class="Pp">Definition at line <b>38</b> of file <b>fft.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_valid">
+            <a class="permalink" href="#bool_valid">bool valid</a>
+          </h2>
+          <p class="Pp">Definition at line <b>39</b> of file <b>fft.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>database_session_verify_key()</b>,
+            <b>openpgp_signing_key()</b>, <b
+            >options_database_password_scrub()</b>,
+            <b>options_validate_libflags()</b>, <b>secret_resolve_value()</b>,
+            <b>tui_input_events_read()</b>, and <b>ui_input_read_key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_int_width">
+            <a class="permalink" href="#unsigned_int_width"
+            >unsigned int width</a>
+          </h2>
+          <p class="Pp">Definition at line <b>34</b> of file <b>fft.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_send_ascii_frame()</b>,
+            <b>acip_send_ascii_frame_contract()</b>, <b
+            >acip_send_image_frame()</b>,
+            <b>acip_send_image_frame_encoded()</b>, <b
+            >acip_send_image_frame_h265()</b>,
+            <b>action_show_capabilities_immediate()</b>, <b
+            >apply_color_filter()</b>,
+            <b>ascii_convert()</b>, <b>ascii_convert_with_buffers()</b>,
+            <b>ascii_convert_with_buffers_stabilized()</b>,
+            <b>ascii_convert_with_capabilities()</b>,
+            <b>ascii_convert_with_capabilities_fit()</b>,
+            <b>ascii_convert_with_capabilities_workspace()</b>,
+            <b>ascii_create_grid()</b>, <b>ascii_emit_prepared_row()</b>,
+            <b>ascii_frame_init()</b>, <b>ascii_grid_layout()</b>,
+            <b>ascii_half_frame_init()</b>, <b
+            >ascii_legacy_half_frame_init()</b>,
+            <b>ascii_legacy_render_halfblocks()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>,
+            <b>ascii_luminance_halfblocks()</b>, <b
+            >ascii_otel_frame_rejected()</b>,
+            <b>ascii_render_halfblocks()</b>, <b>ascii_stabilizer_prepare()</b>,
+            <b>aspect_ratio()</b>, <b>audio_visualization_render_fft()</b>,
+            <b>audio_visualization_render_waveform()</b>,
+            <b>benchmark_simd_color_conversion()</b>,
+            <b>benchmark_simd_color_conversion_with_source()</b>,
+            <b>benchmark_simd_conversion()</b>,
+            <b>benchmark_simd_conversion_with_source()</b>,
+            <b>browser_capture_transform_rgba()</b>,
+            <b>browser_client_validate_frame()</b>,
+            <b>calculate_fit_dimensions_pixel()</b>, <b
+            >client_protocol_start()</b>,
+            <b>client_validate_frame()</b>, <b
+            >MirrorFrameBinding::convert()</b>,
+            <b>create_mixed_ascii_frame_for_client()</b>,
+            <b>FaceFollowBinding::detect()</b>, <b>display_width()</b>,
+            <b>face_follow_detect()</b>, <b>face_follow_image_process()</b>,
+            <b>ffmpeg_decoder_create_stdin()</b>,
+            <b>ffmpeg_decoder_create_with_request_options()</b>,
+            <b>ffmpeg_decoder_get_video_dimensions()</b>,
+            <b>frame_buffer_render_divider()</b>, <b
+            >frame_extract_dimensions()</b>,
+            <b>get_terminal_size()</b>, <b>h265_client_context_create()</b>,
+            <b>h265_decode()</b>, <b>h265_encode()</b>,
+            <b>h265_server_decode_and_convert()</b>, <b
+            >handle_size_packet()</b>,
+            <b>image_calc_pixel_count()</b>, <b>image_calc_rgb_size()</b>,
+            <b>image_calc_total_allocation()</b>, <b>image_new()</b>,
+            <b>image_validate_dimensions()</b>, <b>invitation_render_logo()</b>,
+            <b>kitty_image_write()</b>, <b>log_search_render_input_line()</b>,
+            <b>mirror_convert_frame()</b>, <b
+            >mirror_render_audio_visualization()</b>,
+            <b>packet_validate_frame_dimensions()</b>,
+            <b>ClientSessionBinding::process()</b>,
+            <b>MirrorFrameBinding::processFrame()</b>,
+            <b>TestPatternBinding::render()</b>, <b
+            >render_ascii_cells_sve()</b>,
+            <b>MirrorFrameBinding::renderAudio()</b>, <b
+            >rgb_to_16color_dithered()</b>,
+            <b>rgb_to_16color_halfblocks_scalar()</b>,
+            <b>rgb_to_256color_halfblocks_scalar()</b>,
+            <b>rgb_to_halfblocks_scalar()</b>,
+            <b>rgb_to_truecolor_halfblocks_scalar()</b>,
+            <b>safe_parse_size_message()</b>, <b>send_image_frame_packet()</b>,
+            <b>server_send_terminal_capabilities()</b>, <b
+            >server_send_video()</b>,
+            <b>session_capture_process_for_transmission_into()</b>,
+            <b>session_display_create()</b>, <b
+            >session_display_init_render_file()</b>,
+            <b>session_frame_validate()</b>, <b
+            >session_frame_validate_contract()</b>,
+            <b>session_host_receive_packet()</b>,
+            <b>session_protocol_build_capabilities()</b>, <b
+            >simd_luminance_avx2()</b>,
+            <b>simd_luminance_neon()</b>, <b>simd_luminance_sse2()</b>,
+            <b>simd_luminance_ssse3()</b>, <b>simd_luminance_sve()</b>,
+            <b>stats_runtime_media()</b>, <b>terminal_get_effective_width()</b>,
+            <b>test_pattern_create()</b>, <b>test_pattern_resize()</b>,
+            <b>TestPatternBinding::TestPatternBinding()</b>,
+            <b>threaded_send_image_frame()</b>,
+            <b>threaded_send_image_frame_encoded()</b>,
+            <b>threaded_send_terminal_size_with_auto_detect()</b>,
+            <b>MirrorFrameBinding::transform()</b>, <b>tui_stats_minimum()</b>,
+            <b>ui_buttons_render()</b>, <b>ui_error_popup_preserve()</b>,
+            <b>ui_error_popup_render()</b>, <b>ui_help_menu_measure()</b>,
+            <b>ui_input_render()</b>, <b>ui_media_panel_render()</b>,
+            <b>ui_notice_render()</b>, <b>ui_popup_frame()</b>,
+            <b>ui_popup_frame_titled()</b>, <b
+            >ui_popup_frame_with_encoding()</b>,
+            <b>ui_popup_render()</b>, <b>ui_popup_rule()</b>,
+            <b>ui_progress_format()</b>, <b>ui_reconnect_render()</b>,
+            <b>ui_sync_render()</b>, <b>ui_table_render()</b>, <b
+            >ui_table_row()</b>,
+            <b>ui_text_cell()</b>, <b>ui_too_small_format()</b>,
+            <b>utf8_display_width_n()</b>, <b>utf8_palette_create()</b>,
+            <b>utf8_prefix_bytes_for_width()</b>, <b
+            >validate_palette_chars()</b>,
+            <b>video_rgb_decode()</b>, <b>visualization_encode()</b>,
+            <b>webcam_get_dimensions()</b>, <b
+            >write_row_rep_from_arrays_enhanced()</b>, and <b
+            >zalgo_field_init()</b>.
           </p>
         </section>
       </section>
@@ -274,7 +455,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

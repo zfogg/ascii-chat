@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>pipeline.c(3)</title>
   </head>
@@ -81,6 +53,14 @@
             <br />
             struct <b>session_pipeline_s</b>
             <br />
+            For session pipeline, this is the live record that ties <b
+            >capture_tid</b><b>,
+            </b><b>encode_tid</b><b>, </b><b>input_tid</b><b>,
+            </b><b>input_start_status</b><b>
+              together. The owning code creates it, updates it while work is
+              active, and releases its handles and pointed-to storage before
+              freeing the record.
+            </b>
             <br />
           </p>
         </section>
@@ -114,20 +94,17 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b> <b>session_pipeline_create</b> (<b
-            >session_capture_ctx_t</b>
-            *capture, <b>session_display_ctx_t</b> *display,
-            <b>session_pipeline_t</b> **out)
+            <b>asciichat_error_t</b> <b>session_pipeline_create</b>
+            (<b>session_capture_ctx_t</b> *capture, <b>session_display_ctx_t</b>
+            *display, <b>session_pipeline_t</b> **out)
             <br />
-            <b>asciichat_error_t</b> <b>session_pipeline_run_main</b> (<b
-            >session_pipeline_t</b>
-            *pipeline, <b>session_should_exit_fn</b> should_exit,
-            <b>session_keyboard_handler_fn</b> keyboard_handler, void
-            *user_data)
+            <b>asciichat_error_t</b> <b>session_pipeline_run_main</b>
+            (<b>session_pipeline_t</b> *pipeline, <b>session_should_exit_fn</b>
+            <b>should_exit</b>, <b>session_keyboard_handler_fn</b>
+            keyboard_handler, void *user_data)
             <br />
-            <b>asciichat_error_t</b> <b>session_pipeline_destroy</b> (<b
-            >session_pipeline_t</b>
-            *pipeline)
+            <b>asciichat_error_t</b> <b>session_pipeline_destroy</b>
+            (<b>session_pipeline_t</b> *pipeline)
             <br />
             <br />
           </p>
@@ -138,530 +115,9 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>g_snapshot_first_frame_rendered</b>
+            bool <b>g_snapshot_first_frame_rendered</b>
             <br />
             <br />
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">Three-thread render pipeline implementation.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>pipeline.c</b>.</p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_PIPELINE_FRAME_SLOTS___3">
-            <a class="permalink" href="#_define_PIPELINE_FRAME_SLOTS___3"
-            >#define PIPELINE_FRAME_SLOTS 3</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>58</b> of file <b>pipeline.c</b>.
-          </p>
-          <p class="Pp">Referenced by <b>session_pipeline_create()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Typedef_Documentation">
-          <a class="permalink" href="#Typedef_Documentation"
-          >Typedef Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            typedef struct <b>frame_queue_s</b> <b>frame_queue_t</b>
-          </h2>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            typedef struct <b>frame_slot_s</b> <b>frame_slot_t</b>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>39</b> of file <b>pipeline.c</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> session_pipeline_create (<b
-            >session_capture_ctx_t</b>
-            * capture, <b>session_display_ctx_t</b> * display,
-            <b>session_pipeline_t</b> ** out)
-          </h2>
-          <p class="Pp">
-            Create and start the capture thread and (if --render-file) encode
-            thread.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>capture</i> Capture context (must have real
-            <b>media_source_t</b> for synchronous mode)
-            <br />
-            <i>display</i> Display context (may have render_file set for
-            --render-file mode)
-            <br />
-            <i>out</i> Pointer to receive allocated pipeline context
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code otherwise
-          </div>
-          <p class="Pp"><b>Note</b></p>
-          <div class="Bd-indent">
-            The pipeline does NOT own capture or display &#x2014; caller must
-            keep them alive until
-            <b>session_pipeline_destroy()</b> returns.
-          </div>
-          <p class="Pp">
-            Definition at line <b>522</b> of file <b>pipeline.c</b>.
-          </p>
-          <pre>
-523                                                                     {
-524   if (!capture || !display || !out) {
-525     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL argument&quot;);
-526   }
-527
-528   session_pipeline_t *p = SAFE_CALLOC(1, sizeof(*p), session_pipeline_t *);
-529   for (size_t i = 0; i &lt; PIPELINE_FRAME_SLOTS; ++i)
-530     atomic_init(&amp;p-&gt;frame_slots[i].busy, false);
-531   p-&gt;capture = capture;
-532   p-&gt;display = display;
-533   if (platform_wakeup_create(&amp;p-&gt;display_ready) != ASCIICHAT_OK) {
-534     SAFE_FREE(p);
-535     return SET_ERRNO(ERROR_INIT, &quot;failed to create display wakeup&quot;);
-536   }
-537   atomic_ptr_store(&amp;p-&gt;display_pending, NULL);
-538   NAMED_REGISTER_ATOMIC_PTR(&amp;p-&gt;display_pending, &quot;display.pending_frame&quot;, p);
-539   p-&gt;encode_queue = frame_queue_create(256, &quot;encode&quot;); // Large buffer for slow encoding
-540
-541   // Check if display has render_file configured (will be checked in encode thread)
-542   // We store a flag to know whether to enqueue frames for encoding
-543   double render_fps = session_display_get_render_fps(display);
-544   bool has_file = session_display_has_render_file(display);
-545   media_source_t *source = session_capture_get_media_source(capture);
-546   // Synthetic/visualization sessions can switch sources too. Their recording
-547   // clock must remain elapsed session time across gaps and source FPS changes.
-548   if (media_source_get_type(source) != MEDIA_SOURCE_STDIN)
-549     session_display_set_render_live_timing(display);
-550
-551   // Playback FPS also has a default when no recording was requested. It must
-552   // not enable the encoder's lossless queue for a live-only session.
-553   p-&gt;has_render_file = has_file;
-554   log_debug(&quot;[PIPELINE_CREATE] render_fps=%.1f, has_file=%d, has_render_file=%d&quot;, render_fps, has_file ? 1 : 0,
-555             p-&gt;has_render_file ? 1 : 0);
-556
-557   atomic_store_bool(&amp;p-&gt;stop, false);
-558   atomic_store_bool(&amp;p-&gt;capture_finished, false);
-559   NAMED_REGISTER_ATOMIC(&amp;p-&gt;capture_finished, &quot;pipeline_capture_finished&quot;, p);
-560   atomic_store_u64(&amp;p-&gt;first_frame_ns, 0);
-561
-562   // Start capture thread
-563   if (acthread_create(&amp;p-&gt;capture_tid, &quot;pipeline_capture&quot;, pipeline_capture_thread, p) != 0) {
-564     free_frame(atomic_ptr_exchange(&amp;p-&gt;display_pending, NULL));
-565     platform_wakeup_destroy(p-&gt;display_ready);
-566     NAMED_UNREGISTER(&amp;p-&gt;display_pending);
-567     frame_queue_destroy(p-&gt;encode_queue);
-568     NAMED_UNREGISTER(&amp;p-&gt;capture_finished);
-569     SAFE_FREE(p);
-570     return SET_ERRNO(ERROR_INIT, &quot;failed to start capture thread&quot;);
-571   }
-572
-573   // Start encode thread only if render_file is active
-574   if (p-&gt;has_render_file) {
-575     if (acthread_create(&amp;p-&gt;encode_tid, &quot;pipeline_encode&quot;, pipeline_encode_thread, p) != 0) {
-576       atomic_store_bool(&amp;p-&gt;stop, true);
-577       thread_join(&amp;p-&gt;capture_tid, NULL);
-578       free_frame(atomic_ptr_exchange(&amp;p-&gt;display_pending, NULL));
-579       frame_slots_destroy(p-&gt;frame_slots);
-580       platform_wakeup_destroy(p-&gt;display_ready);
-581       NAMED_UNREGISTER(&amp;p-&gt;display_pending);
-582       frame_queue_destroy(p-&gt;encode_queue);
-583       NAMED_UNREGISTER(&amp;p-&gt;capture_finished);
-584       SAFE_FREE(p);
-585       return SET_ERRNO(ERROR_INIT, &quot;failed to start encode thread&quot;);
-586     }
-587   }
-588
-589   *out = p;
-590   return ASCIICHAT_OK;
-591 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acthread_create</b>, <b>ASCIICHAT_OK</b>,
-            <b>atomic_ptr_exchange()</b>, <b>atomic_ptr_store()</b>,
-            <b>atomic_store_bool()</b>, <b>atomic_store_u64()</b>,
-            <b>frame_slot_s::busy</b>, <b>session_pipeline_s::capture</b>,
-            <b>session_pipeline_s::capture_finished</b>,
-            <b>session_pipeline_s::capture_tid</b>,
-            <b>session_pipeline_s::display</b>,
-            <b>session_pipeline_s::display_pending</b>,
-            <b>session_pipeline_s::display_ready</b>,
-            <b>session_pipeline_s::encode_queue</b>,
-            <b>session_pipeline_s::encode_tid</b>, <b>ERROR_INIT</b>,
-            <b>ERROR_INVALID_PARAM</b>,
-            <b>session_pipeline_s::first_frame_ns</b>,
-            <b>session_pipeline_s::frame_slots</b>,
-            <b>session_pipeline_s::has_render_file</b>, <b>log_debug</b>,
-            <b>media_source_get_type()</b>, <b>MEDIA_SOURCE_STDIN</b>,
-            <b>NAMED_REGISTER_ATOMIC</b>, <b>NAMED_REGISTER_ATOMIC_PTR</b>,
-            <b>NAMED_UNREGISTER</b>, <b>PIPELINE_FRAME_SLOTS</b>,
-            <b>platform_wakeup_create()</b>, <b>platform_wakeup_destroy()</b>,
-            <b>SAFE_CALLOC</b>, <b>SAFE_FREE</b>,
-            <b>session_capture_get_media_source()</b>,
-            <b>session_display_get_render_fps()</b>,
-            <b>session_display_has_render_file()</b>,
-            <b>session_display_set_render_live_timing()</b>,
-            <b>session_pipeline_create()</b>, <b>SET_ERRNO</b>,
-            <b>session_pipeline_s::stop</b>, and <b>thread_join</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>session_pipeline_create()</b>, and
-            <b>session_render_loop()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> session_pipeline_destroy (<b
-            >session_pipeline_t</b>
-            * pipeline)
-          </h2>
-          <p class="Pp">Stop threads and free pipeline.</p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Waits for capture and encode threads to exit cleanly.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>pipeline</i> Pipeline context (safe to call with NULL)
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">ASCIICHAT_OK</div>
-          <p class="Pp">
-            Definition at line <b>728</b> of file <b>pipeline.c</b>.
-          </p>
-          <pre>
-728                                                                          {
-729   if (!pipeline)
-730     return ASCIICHAT_OK;
-731
-732   log_debug(&quot;[PIPELINE] Destroying pipeline, waiting for threads...&quot;);
-733
-734   // Signal threads to stop (may already be stopped)
-735   atomic_store_bool(&amp;pipeline-&gt;stop, true);
-736   ascii_otel_pipeline_progress(3, 0);
-737
-738   // Wake up any threads blocked on condition variable waits
-739   // so they can check the stop flag and exit immediately
-740   // instead of waiting for timeouts (e.g., 100ms frame_queue_pop timeout)
-741   platform_wakeup_signal(pipeline-&gt;display_ready);
-742   if (pipeline-&gt;encode_queue) {
-743     mutex_lock(&amp;pipeline-&gt;encode_queue-&gt;mu);
-744     cond_broadcast(&amp;pipeline-&gt;encode_queue-&gt;not_empty);
-745     cond_broadcast(&amp;pipeline-&gt;encode_queue-&gt;not_full);
-746     mutex_unlock(&amp;pipeline-&gt;encode_queue-&gt;mu);
-747   }
-748
-749   if (thread_is_initialized(&amp;pipeline-&gt;input_tid) &amp;&amp; thread_join(&amp;pipeline-&gt;input_tid, NULL) != ASCIICHAT_OK)
-750     return SET_ERRNO(ERROR_THREAD, &quot;Cannot join session input thread during shutdown&quot;);
-751   session_display_begin_drain(pipeline-&gt;display, 0, false);
-752
-753   // A timeout must never let the owner free memory still referenced by a worker.
-754   // Capture observes stop; encode drains its queue and exits once capture is done.
-755   if (thread_is_initialized(&amp;pipeline-&gt;capture_tid)) {
-756     if (thread_join(&amp;pipeline-&gt;capture_tid, NULL) != 0)
-757       return SET_ERRNO(ERROR_THREAD, &quot;Cannot join pipeline capture thread&quot;);
-758   }
-759   session_display_begin_drain(pipeline-&gt;display, pipeline-&gt;frames_accepted, true);
-760   if (thread_is_initialized(&amp;pipeline-&gt;encode_tid)) {
-761     if (thread_join(&amp;pipeline-&gt;encode_tid, NULL) != 0)
-762       return SET_ERRNO(ERROR_THREAD, &quot;Cannot join pipeline encode thread&quot;);
-763   }
-764
-765   // Flush queues to free any remaining frames
-766   free_frame(atomic_ptr_exchange(&amp;pipeline-&gt;display_pending, NULL));
-767   frame_queue_flush(pipeline-&gt;encode_queue, free_frame_generic);
-768
-769   frame_slots_destroy(pipeline-&gt;frame_slots);
-770   platform_wakeup_destroy(pipeline-&gt;display_ready);
-771   NAMED_UNREGISTER(&amp;pipeline-&gt;display_pending);
-772   frame_queue_destroy(pipeline-&gt;encode_queue);
-773   NAMED_UNREGISTER(&amp;pipeline-&gt;capture_finished);
-774   asciichat_error_t err = pipeline-&gt;capture_failure.code != ASCIICHAT_OK ? errno_import(&amp;pipeline-&gt;capture_failure)
-775                                                                          : pipeline-&gt;encode_error;
-776   if (pipeline-&gt;capture_failure.code != ASCIICHAT_OK)
-777     LOG_ERRNO_IF_SET(&quot;Media capture failed&quot;);
-778   SAFE_FREE(pipeline);
-779
-780   log_debug(&quot;[PIPELINE] Pipeline destroyed&quot;);
-781   return err;
-782 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ascii_otel_pipeline_progress()</b>,
-            <b>ASCIICHAT_OK</b>, <b>atomic_ptr_exchange()</b>,
-            <b>atomic_store_bool()</b>,
-            <b>session_pipeline_s::capture_failure</b>,
-            <b>session_pipeline_s::capture_finished</b>,
-            <b>session_pipeline_s::capture_tid</b>,
-            <b>asciichat_error_context_t::code</b>, <b>cond_broadcast()</b>,
-            <b>session_pipeline_s::display</b>,
-            <b>session_pipeline_s::display_pending</b>,
-            <b>session_pipeline_s::display_ready</b>,
-            <b>session_pipeline_s::encode_error</b>,
-            <b>session_pipeline_s::encode_queue</b>,
-            <b>session_pipeline_s::encode_tid</b>, <b>errno_import()</b>,
-            <b>ERROR_THREAD</b>, <b>session_pipeline_s::frame_slots</b>,
-            <b>session_pipeline_s::frames_accepted</b>,
-            <b>session_pipeline_s::input_tid</b>, <b>log_debug</b>,
-            <b>LOG_ERRNO_IF_SET</b>, <b>frame_queue_s::mu</b>,
-            <b>mutex_lock</b>, <b>mutex_unlock</b>, <b>NAMED_UNREGISTER</b>,
-            <b>frame_queue_s::not_empty</b>, <b>frame_queue_s::not_full</b>,
-            <b>platform_wakeup_destroy()</b>, <b>platform_wakeup_signal()</b>,
-            <b>SAFE_FREE</b>, <b>session_display_begin_drain()</b>,
-            <b>session_pipeline_destroy()</b>, <b>SET_ERRNO</b>,
-            <b>session_pipeline_s::stop</b>, <b>thread_is_initialized()</b>, and
-            <b>thread_join</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>session_pipeline_destroy()</b>, and
-            <b>session_render_loop()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> session_pipeline_run_main (<b
-            >session_pipeline_t</b>
-            * pipeline, <b>session_should_exit_fn</b> should_exit,
-            <b>session_keyboard_handler_fn</b> keyboard_handler, void *
-            user_data)
-          </h2>
-          <p class="Pp">
-            Main thread loop: drives terminal output and keyboard handling.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Pops frames from display queue, converts to ASCII, writes to
-            terminal. Handles snapshot delay timer and exit conditions.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>pipeline</i> Pipeline context created by
-            <b>session_pipeline_create()</b>
-            <br />
-            <i>should_exit</i> Callback to check if rendering should stop
-            <br />
-            <i>keyboard_handler</i> Optional keyboard handler callback
-            <br />
-            <i>user_data</i> Opaque data passed to callbacks
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">ASCIICHAT_OK on success</div>
-          <p class="Pp"><b>Note</b></p>
-          <div class="Bd-indent">
-            This function blocks until <b>should_exit()</b> returns true or
-            capture ends. Signals capture/encode threads to stop before
-            returning.
-          </div>
-          <p class="Pp">
-            Definition at line <b>611</b> of file <b>pipeline.c</b>.
-          </p>
-          <pre>
-612                                                                                                            {
-613   if (!pipeline || !should_exit) {
-614     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL argument&quot;);
-615   }
-616
-617   log_debug(&quot;[PIPELINE_MAIN] Starting main thread loop&quot;);
-618   uint64_t display_epoch = UINT64_MAX;
-619   if (keyboard_handler &amp;&amp; !GET_OPTION(snapshot_mode)) {
-620     pipeline-&gt;keyboard_handler = keyboard_handler;
-621     pipeline-&gt;should_exit = should_exit;
-622     pipeline-&gt;input_data = user_data;
-623     atomic_store(&amp;pipeline-&gt;input_start_status, 0);
-624     if (acthread_create(&amp;pipeline-&gt;input_tid, &quot;pipeline_input&quot;, pipeline_input_thread, pipeline) != ASCIICHAT_OK)
-625       return SET_ERRNO(ERROR_THREAD, &quot;Cannot start responsive session input&quot;);
-626     while (atomic_load(&amp;pipeline-&gt;input_start_status) == 0)
-627       platform_sleep_ms(1);
-628     if (atomic_load(&amp;pipeline-&gt;input_start_status) &lt; 0) {
-629       thread_join(&amp;pipeline-&gt;input_tid, NULL);
-630       return SET_ERRNO(ERROR_INIT, &quot;Cannot initialize session keyboard input&quot;);
-631     }
-632   }
-633
-634   // Snapshot duration is owned by the capture thread. It records the first
-635   // captured frame and marks capture_finished at its duration limit.
-636   // The display thread waits for producer completion instead of using
-637   // a second timer based on terminal rendering speed; large terminals can make
-638   // ASCII conversion and render-file encoding substantially slower than capture.
-639   while (!should_exit(user_data) &amp;&amp; !atomic_load_bool(&amp;pipeline-&gt;stop)) {
-640     bool exit_check = should_exit(user_data);
-641     log_debug_every(US_PER_SEC_INT, &quot;[PIPELINE_DEBUG] should_exit=%d, stop=%d&quot;, exit_check,
-642                     atomic_load_bool(&amp;pipeline-&gt;stop));
-643
-644     platform_wakeup_wait(pipeline-&gt;display_ready, 100 * NS_PER_MS_INT);
-645     pipeline_frame_t *frame = atomic_ptr_exchange(&amp;pipeline-&gt;display_pending, NULL);
-646
-647     if (!frame) {
-648       if (atomic_load_bool(&amp;pipeline-&gt;capture_finished) &amp;&amp; !atomic_ptr_load(&amp;pipeline-&gt;display_pending))
-649         break;
-650       continue;
-651     }
-652
-653     ascii_otel_metric(ASCII_OTEL_METRIC_DISPLAY_DEPTH, 0);
-654     double queue_age = (double)(time_get_ns() - frame-&gt;captured_ns) / 1e9;
-655     ascii_otel_metric(ASCII_OTEL_METRIC_DISPLAY_WAIT, queue_age);
-656     ascii_otel_metric(ASCII_OTEL_METRIC_QUEUE_OLDEST, queue_age);
-657     ASCII_OTEL_SCOPE_PARENT(PIPELINE_DISPLAY, &amp;frame-&gt;telemetry_context);
-658     ascii_otel_scope_int(&amp;otel_scope, &quot;ascii_chat.queue.wait_ns&quot;, (int64_t)(time_get_ns() - frame-&gt;captured_ns));
-659     // Validate frame structure exists before accessing fields
-660     if (!frame_is_valid(frame)) {
-661       ascii_otel_metric(ASCII_OTEL_METRIC_DROP_INVALID, 1);
-662       log_error(&quot;Received invalid frame: corrupted or NULL&quot;);
-663       free_frame(frame);
-664       frame = NULL;
-665       continue;
-666     }
-667
-668     // Check if help screen is active - if so, don't render ASCII frames
-669     int screen = ui_controller_current_screen();
-670     bool help_is_active = screen == UI_SCREEN_PROMPT || screen == UI_SCREEN_LOGS;
-671
-672     if (!help_is_active) {
-673       // Convert to ASCII
-674       if (display_epoch != frame-&gt;source_epoch) {
-675         session_display_reset_stabilizer(pipeline-&gt;display, false);
-676         display_epoch = frame-&gt;source_epoch;
-677       }
-678       image_t tmp = {.w = frame-&gt;w, .h = frame-&gt;h, .pixels = (rgb_pixel_t *)frame-&gt;pixels};
-679       uint64_t conversion_started_ns = time_get_ns();
-680       char *ascii = session_display_convert_to_ascii_reuse(pipeline-&gt;display, &amp;tmp);
-681       uint64_t converted_ns = time_get_ns();
-682       double read_ms = (double)(frame-&gt;captured_ns - frame-&gt;acquisition_started_ns) / NS_PER_MS_INT;
-683       double queue_ms = (double)(conversion_started_ns - frame-&gt;captured_ns) / NS_PER_MS_INT;
-684       double convert_ms = (double)(converted_ns - conversion_started_ns) / NS_PER_MS_INT;
-685       uint64_t epoch = frame-&gt;source_epoch;
-686       bool fresh = frame-&gt;fresh;
-687       uint64_t acquisition_started_ns = frame-&gt;acquisition_started_ns;
-688       free_frame(frame);
-689       frame = NULL;
-690
-691       if (ascii) {
-692         if (epoch == session_capture_source_epoch(pipeline-&gt;capture)) {
-693           ui_controller_frame_acquired_at(acquisition_started_ns);
-694           session_display_write_ascii_frame(pipeline-&gt;display, ascii, fresh);
-695           ui_controller_frame_acquired_at(0);
-696           uint64_t published_ns = time_get_ns();
-697           ascii_otel_metric(ASCII_OTEL_METRIC_FRAME_DISPLAYED, 1);
-698           ascii_otel_pipeline_progress(1, 0);
-699           ascii_otel_metric(ASCII_OTEL_METRIC_FRAME_LATENCY, (double)(published_ns - acquisition_started_ns) / 1e9);
-700           session_capture_complete_open(pipeline-&gt;capture, epoch);
-701           log_debug_every(US_PER_SEC_INT,
-702                           &quot;LIVE_FRAME: capture_to_publish_ms=%.2f fresh=%d read_ms=%.2f queue_ms=%.2f convert_ms=%.2f &quot;
-703                           &quot;publish_ms=%.2f&quot;,
-704                           (double)(published_ns - acquisition_started_ns) / NS_PER_MS_INT, fresh, read_ms, queue_ms,
-705                           convert_ms, (double)(published_ns - converted_ns) / NS_PER_MS_INT);
-706         }
-707         session_display_release_ascii(pipeline-&gt;display, ascii);
-708       } else {
-709         ascii_otel_metric(ASCII_OTEL_METRIC_DROP_CONVERT, 1);
-710         log_error_every(US_PER_SEC_INT, &quot;Failed to convert captured frame to ASCII; skipping display frame&quot;);
-711       }
-712     } else {
-713       ascii_otel_metric(ASCII_OTEL_METRIC_DROP_SCREEN, 1);
-714       free_frame(frame);
-715       frame = NULL;
-716     }
-717   }
-718
-719   log_debug(&quot;[PIPELINE_MAIN] Main loop exiting, signaling threads to stop&quot;);
-720   atomic_store_bool(&amp;pipeline-&gt;stop, true);
-721   ascii_otel_pipeline_progress(3, 0);
-722   if (thread_is_initialized(&amp;pipeline-&gt;input_tid) &amp;&amp; thread_join(&amp;pipeline-&gt;input_tid, NULL) != ASCIICHAT_OK)
-723     return SET_ERRNO(ERROR_THREAD, &quot;Cannot join session input thread&quot;);
-724
-725   return ASCIICHAT_OK;
-726 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>pipeline_frame_t::acquisition_started_ns</b>,
-            <b>acthread_create</b>, <b>ascii_otel_metric()</b>,
-            <b>ascii_otel_pipeline_progress()</b>,
-            <b>ascii_otel_scope_int()</b>, <b>ASCII_OTEL_SCOPE_PARENT</b>,
-            <b>ASCIICHAT_OK</b>, <b>atomic_load_bool()</b>,
-            <b>atomic_ptr_exchange()</b>, <b>atomic_ptr_load()</b>,
-            <b>atomic_store_bool()</b>, <b>session_pipeline_s::capture</b>,
-            <b>session_pipeline_s::capture_finished</b>,
-            <b>pipeline_frame_t::captured_ns</b>,
-            <b>session_pipeline_s::display</b>,
-            <b>session_pipeline_s::display_pending</b>,
-            <b>session_pipeline_s::display_ready</b>, <b>ERROR_INIT</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_THREAD</b>,
-            <b>pipeline_frame_t::fresh</b>, <b>GET_OPTION</b>,
-            <b>pipeline_frame_t::h</b>, <b>session_pipeline_s::input_data</b>,
-            <b>session_pipeline_s::input_start_status</b>,
-            <b>session_pipeline_s::input_tid</b>,
-            <b>session_pipeline_s::keyboard_handler</b>, <b>log_debug</b>,
-            <b>log_debug_every</b>, <b>log_error</b>, <b>log_error_every</b>,
-            <b>NS_PER_MS_INT</b>, <b>pipeline_frame_t::pixels</b>,
-            <b>platform_sleep_ms()</b>, <b>platform_wakeup_wait()</b>,
-            <b>session_capture_complete_open()</b>,
-            <b>session_capture_source_epoch()</b>,
-            <b>session_display_convert_to_ascii_reuse()</b>,
-            <b>session_display_release_ascii()</b>,
-            <b>session_display_reset_stabilizer()</b>,
-            <b>session_display_write_ascii_frame()</b>,
-            <b>session_pipeline_run_main()</b>, <b>SET_ERRNO</b>,
-            <b>session_pipeline_s::should_exit</b>, <b>should_exit()</b>,
-            <b>pipeline_frame_t::source_epoch</b>,
-            <b>session_pipeline_s::stop</b>,
-            <b>pipeline_frame_t::telemetry_context</b>,
-            <b>thread_is_initialized()</b>, <b>thread_join</b>,
-            <b>time_get_ns()</b>, <b>ui_controller_current_screen()</b>,
-            <b>ui_controller_frame_acquired_at()</b>, <b>UI_SCREEN_LOGS</b>,
-            <b>UI_SCREEN_PROMPT</b>, <b>US_PER_SEC_INT</b>, and
-            <b>pipeline_frame_t::w</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>session_pipeline_run_main()</b>, and
-            <b>session_render_loop()</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Variable_Documentation">
-          <a class="permalink" href="#Variable_Documentation"
-          >Variable Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> g_snapshot_first_frame_rendered [extern]
-          </h2>
-          <p class="Pp">
-            Definition at line <b>52</b> of file
-            <b>src/common/session/render.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>session_display_write_ascii_frame()</b>, and
-            <b>session_render_loop()</b>.
           </p>
         </section>
       </section>
@@ -674,7 +130,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

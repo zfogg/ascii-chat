@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>HandoffBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">HandoffBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">HandoffBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">HandoffBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>HandoffBinding</b> (ProtocolBytes session, ProtocolBytes
+            participant)
+            <br />
+            <b>HandoffBinding</b> (const <b>HandoffBinding</b> &amp;)=delete
+            <br />
+            <b>HandoffBinding</b> &amp; <b>operator=</b> (const <b
+            >HandoffBinding</b>
+            &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            emscripten::val <b>process</b> (emscripten::val event)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>40</b> of file <b>discovery.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="HandoffBinding::HandoffBinding_(ProtocolBytes_session,_ProtocolBytes_participant)"
+          >
+            <a
+              class="permalink"
+              href="#HandoffBinding::HandoffBinding_(ProtocolBytes_session,_ProtocolBytes_participant)"
+            >HandoffBinding::HandoffBinding (ProtocolBytes session,
+              ProtocolBytes participant) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>42                                                                    {
+43     session_ = binding_copy_input(session);
+44     participant_ = binding_copy_input(participant);
+45     if (session_.size() != SESSION_ID_SIZE ||
+46         participant_.size() != SESSION_ID_SIZE) {
+47       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Handoff identifiers must be 16 bytes&quot;);
+48       session_.clear();
+49       participant_.clear();
+50     }
+51   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>binding_copy_input()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>SESSION_ID_SIZE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>HandoffBinding()</b>, and <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="HandoffBinding::HandoffBinding_(const_">
+            <a class="permalink" href="#HandoffBinding::HandoffBinding_(const_"
+            >HandoffBinding::HandoffBinding (const <b>HandoffBinding</b> &amp; )
+              [delete]</a>
+          </h2>
+          <p class="Pp">References <b>HandoffBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_HandoffBinding::close_()">
+            <a class="permalink" href="#void_HandoffBinding::close_()"
+            >void HandoffBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>61                {
+62     session_.clear();
+63     participant_.clear();
+64   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_HandoffBinding::error_()_const">
+            <a class="permalink" href="#int_HandoffBinding::error_()_const"
+            >int HandoffBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>58</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>58                     {
+59     return valid() ? 0 : static_cast&lt;int&gt;(ERROR_INVALID_PARAM);
+60   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, and <b>valid()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>HandoffBinding</b> &amp; HandoffBinding::operator= (const
+            <b>HandoffBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>HandoffBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_HandoffBinding::process_(emscripten::val_event)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_HandoffBinding::process_(emscripten::val_event)"
+            >emscripten::val HandoffBinding::process (emscripten::val event)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>65</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>65                                              {
+66     if (!valid())
+67       return result(
+68           SET_ERRNO(ERROR_INVALID_STATE, &quot;Handoff session is closed&quot;));
+69     const std::string type = event[&quot;type&quot;].as&lt;std::string&gt;();
+70     if (type == &quot;sample&quot;)
+71       return sample();
+72     if (type == &quot;receive&quot;)
+73       return receive(ProtocolBytes(event[&quot;packet&quot;]));
+74     if (type == &quot;ack&quot;) {
+75       const auto bytes = encode(static_cast&lt;uint8_t&gt;(event[&quot;kind&quot;].as&lt;int&gt;()),
+76                                 event[&quot;generation&quot;].as&lt;unsigned&gt;(),
+77                                 event[&quot;sequence&quot;].as&lt;unsigned&gt;());
+78       emscripten::val response = result(0);
+79       response.set(&quot;bytes&quot;, binding_copy_output(bytes.data(), bytes.size()));
+80       return response;
+81     }
+82     return result(SET_ERRNO(ERROR_INVALID_PARAM, &quot;Unknown handoff event: %s&quot;,
+83                             type.c_str()));
+84   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>binding_copy_output()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >SET_ERRNO</b>, and <b>valid()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_HandoffBinding::valid_()_const">
+            <a class="permalink" href="#bool_HandoffBinding::valid_()_const"
+            >bool HandoffBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>54</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>54                      {
+55     return session_.size() == SESSION_ID_SIZE &amp;&amp;
+56            participant_.size() == SESSION_ID_SIZE;
+57   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SESSION_ID_SIZE</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, <b>error()</b>, and
+            <b>process()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

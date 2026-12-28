@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>Str(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">Str - Dynamic string buffer structure.</p>
+        <p class="Pp">
+          Str - Growable NUL-terminated buffer used while assembling ASCII
+          output.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -89,9 +64,16 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Dynamic string buffer structure.</p>
         <p class="Pp">
-          Definition at line <b>154</b> of file <b>video/ascii/common.h</b>.
+          <b>data</b><b> points to the owned allocation, </b><b>len</b><b>
+            counts the bytes currently in use (not including the final NUL), and
+          </b><b>cap</b><b>
+            is the allocation size. Video formatting helpers append to this
+            buffer and grow it when a rendered row or frame does not fit.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>188</b> of file
+          <b>include/ascii-chat/video/ascii/common.h</b>.
         </p>
         <p class="Pp"></p>
       </section>
@@ -104,7 +86,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

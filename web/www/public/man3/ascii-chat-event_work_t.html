@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>event_work_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">event_work_t</p>
+        <p class="Pp">
+          event_work_t - event command keeps the values that move through the
+          subsystem: fn, <b>arg</b><b>. Some members are pointers into caller-
+            or subsystem-owned memory, so lifetime follows the API that
+            populated them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -89,7 +67,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>707</b> of file <b>event.c</b>.</p>
+        <p class="Pp">Definition at line <b>784</b> of file <b>event.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -102,7 +80,7 @@
             >void* event_work_t::arg</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>712</b> of file <b>event.c</b>.
+            Definition at line <b>789</b> of file <b>event.c</b>.
           </p>
           <p class="Pp">Referenced by <b>platform_event_stream_work()</b>.</p>
         </section>
@@ -111,14 +89,14 @@
             <b>platform_event_work_done_fn</b> event_work_t::done
           </h2>
           <p class="Pp">
-            Definition at line <b>711</b> of file <b>event.c</b>.
+            Definition at line <b>788</b> of file <b>event.c</b>.
           </p>
           <p class="Pp">Referenced by <b>platform_event_stream_work()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>platform_event_work_fn</b> event_work_t::run</h2>
           <p class="Pp">
-            Definition at line <b>710</b> of file <b>event.c</b>.
+            Definition at line <b>787</b> of file <b>event.c</b>.
           </p>
           <p class="Pp">Referenced by <b>platform_event_stream_work()</b>.</p>
         </section>
@@ -127,7 +105,7 @@
             <b>platform_event_stream_t</b>* event_work_t::stream
           </h2>
           <p class="Pp">
-            Definition at line <b>709</b> of file <b>event.c</b>.
+            Definition at line <b>786</b> of file <b>event.c</b>.
           </p>
           <p class="Pp">Referenced by <b>platform_event_stream_work()</b>.</p>
         </section>
@@ -137,7 +115,7 @@
             >uv_work_t event_work_t::work</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>708</b> of file <b>event.c</b>.
+            Definition at line <b>785</b> of file <b>event.c</b>.
           </p>
           <p class="Pp">Referenced by <b>platform_event_stream_work()</b>.</p>
           <p class="Pp"></p>
@@ -152,7 +130,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

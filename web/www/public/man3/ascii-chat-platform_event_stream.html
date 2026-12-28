@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>platform_event_stream(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">platform_event_stream</p>
+        <p class="Pp">
+          platform_event_stream - The useful part of event write is in request,
+          stream, done, <b>arg</b><b>: together they describe what is pending,
+            who owns it, and how much data is valid. Keep the object with its
+            parent operation and use the parent cleanup path.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,7 +48,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>listener</b>
+            bool <b>listener</b>
             <br />
             <b>platform_event_loop_t</b> * <b>owner</b>
             <br />
@@ -94,7 +72,7 @@
             <br />
             size_t <b>recycled_count</b>
             <br />
-            <b>bool</b> <b>zerocopy</b>
+            bool <b>zerocopy</b>
             <br />
             <b>platform_event_read_fn</b> <b>read</b>
             <br />
@@ -112,11 +90,11 @@
             <br />
             unsigned <b>handles</b>
             <br />
-            <b>bool</b> <b>closing</b>
+            bool <b>closing</b>
             <br />
-            <b>bool</b> <b>working</b>
+            bool <b>working</b>
             <br />
-            <b>bool</b> <b>close_requested</b>
+            bool <b>close_requested</b>
             <br />
             <b>asciichat_error_t</b> <b>requested_reason</b>
             <br />
@@ -133,7 +111,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>31</b> of file <b>event.c</b>.</p>
+        <p class="Pp">
+          When code needs to work with platform event loop, it keeps uv, wake,
+          tick, tick_fn here instead of scattering it across globals.
+          Initialization establishes the handles and sizes; teardown must
+          release any allocation, lock, thread, or callback context recorded in
+          those fields.
+        </p>
+        <p class="Pp">Definition at line <b>55</b> of file <b>event.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -144,66 +129,49 @@
           <h2 class="Ss">
             struct <b>event_write</b> * platform_event_stream::active
           </h2>
-          <p class="Pp">Definition at line <b>39</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_close()</b>.</p>
+          <p class="Pp">Definition at line <b>63</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void*_platform_event_stream::arg">
             <a class="permalink" href="#void*_platform_event_stream::arg"
             >void* platform_event_stream::arg</a>
           </h2>
-          <p class="Pp">Definition at line <b>45</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_start()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>69</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>platform_event_close_fn</b> platform_event_stream::close
           </h2>
-          <p class="Pp">Definition at line <b>44</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_start()</b>.</p>
+          <p class="Pp">Definition at line <b>68</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> platform_event_stream::close_requested</h2>
-          <p class="Pp">Definition at line <b>53</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_request_close()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <h2 class="Ss" id="bool_platform_event_stream::close_requested">
+            <a
+              class="permalink"
+              href="#bool_platform_event_stream::close_requested"
+            >bool platform_event_stream::close_requested</a>
+          </h2>
+          <p class="Pp">Definition at line <b>77</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> platform_event_stream::closing</h2>
-          <p class="Pp">Definition at line <b>51</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_deadline()</b>,
-            <b>platform_event_stream_pause()</b>,
-            <b>platform_event_stream_request_close()</b>,
-            <b>platform_event_stream_resume()</b>,
-            <b>platform_event_stream_start()</b>,
-            <b>platform_event_stream_work()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <h2 class="Ss" id="bool_platform_event_stream::closing">
+            <a class="permalink" href="#bool_platform_event_stream::closing"
+            >bool platform_event_stream::closing</a>
+          </h2>
+          <p class="Pp">Definition at line <b>75</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             struct <b>event_write</b>* platform_event_stream::first
           </h2>
-          <p class="Pp">Definition at line <b>39</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>63</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="unsigned_platform_event_stream::handles">
             <a class="permalink" href="#unsigned_platform_event_stream::handles"
             >unsigned platform_event_stream::handles</a>
           </h2>
-          <p class="Pp">Definition at line <b>50</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_work()</b>.</p>
+          <p class="Pp">Definition at line <b>74</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_platform_event_stream::input_65536_">
@@ -212,36 +180,27 @@
               href="#char_platform_event_stream::input_65536_"
             >char platform_event_stream::input[65536]</a>
           </h2>
-          <p class="Pp">Definition at line <b>56</b> of file <b>event.c</b>.</p>
+          <p class="Pp">Definition at line <b>80</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             struct <b>event_write</b> * platform_event_stream::last
           </h2>
-          <p class="Pp">Definition at line <b>39</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>63</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> platform_event_stream::listener</h2>
-          <p class="Pp">Definition at line <b>32</b> of file <b>event.c</b>.</p>
+          <h2 class="Ss" id="bool_platform_event_stream::listener">
+            <a class="permalink" href="#bool_platform_event_stream::listener"
+            >bool platform_event_stream::listener</a>
+          </h2>
+          <p class="Pp">Definition at line <b>56</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="uv_mutex_t_platform_event_stream::mutex">
             <a class="permalink" href="#uv_mutex_t_platform_event_stream::mutex"
             >uv_mutex_t platform_event_stream::mutex</a>
           </h2>
-          <p class="Pp">Definition at line <b>38</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_observe_queue()</b>,
-            <b>platform_event_stream_queued_bytes()</b>,
-            <b>platform_event_stream_request_close()</b>,
-            <b>platform_event_stream_set_zerocopy()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>62</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="uv_async_t_platform_event_stream::output">
@@ -250,12 +209,7 @@
               href="#uv_async_t_platform_event_stream::output"
             >uv_async_t platform_event_stream::output</a>
           </h2>
-          <p class="Pp">Definition at line <b>37</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_request_close()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>61</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="uv_timer_t_platform_event_stream::output_timer">
@@ -264,25 +218,20 @@
               href="#uv_timer_t_platform_event_stream::output_timer"
             >uv_timer_t platform_event_stream::output_timer</a>
           </h2>
-          <p class="Pp">Definition at line <b>36</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_close()</b>.</p>
+          <p class="Pp">Definition at line <b>60</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>platform_event_loop_t</b>* platform_event_stream::owner
           </h2>
-          <p class="Pp">Definition at line <b>33</b> of file <b>event.c</b>.</p>
+          <p class="Pp">Definition at line <b>57</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>platform_event_queue_fn</b> platform_event_stream::queue_changed
+            <b>platform_event_queue_fn</b>
+            platform_event_stream::queue_changed
           </h2>
-          <p class="Pp">Definition at line <b>47</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_observe_queue()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>71</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void*_platform_event_stream::queue_context">
@@ -291,49 +240,32 @@
               href="#void*_platform_event_stream::queue_context"
             >void* platform_event_stream::queue_context</a>
           </h2>
-          <p class="Pp">Definition at line <b>48</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_observe_queue()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>72</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_platform_event_stream::queued">
             <a class="permalink" href="#size_t_platform_event_stream::queued"
             >size_t platform_event_stream::queued</a>
           </h2>
-          <p class="Pp">Definition at line <b>46</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_observe_queue()</b>,
-            <b>platform_event_stream_queued_bytes()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>70</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>platform_event_read_fn</b> platform_event_stream::read
           </h2>
-          <p class="Pp">Definition at line <b>43</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_resume()</b>, and
-            <b>platform_event_stream_start()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>67</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> platform_event_stream::reason
           </h2>
-          <p class="Pp">Definition at line <b>55</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_close()</b>.</p>
+          <p class="Pp">Definition at line <b>79</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             struct <b>event_write</b>* platform_event_stream::recycled
           </h2>
-          <p class="Pp">Definition at line <b>40</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_write()</b>.</p>
+          <p class="Pp">Definition at line <b>64</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_platform_event_stream::recycled_count">
@@ -342,68 +274,49 @@
               href="#size_t_platform_event_stream::recycled_count"
             >size_t platform_event_stream::recycled_count</a>
           </h2>
-          <p class="Pp">Definition at line <b>41</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_write()</b>.</p>
+          <p class="Pp">Definition at line <b>65</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b> platform_event_stream::requested_reason
+            <b>asciichat_error_t</b>
+            platform_event_stream::requested_reason
           </h2>
-          <p class="Pp">Definition at line <b>54</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_request_close()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>78</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="uv_tcp_t_platform_event_stream::tcp">
             <a class="permalink" href="#uv_tcp_t_platform_event_stream::tcp"
             >uv_tcp_t platform_event_stream::tcp</a>
           </h2>
-          <p class="Pp">Definition at line <b>34</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_adopt()</b>,
-            <b>platform_event_stream_close()</b>,
-            <b>platform_event_stream_pause()</b>,
-            <b>platform_event_stream_peer()</b>,
-            <b>platform_event_stream_resume()</b>,
-            <b>platform_event_stream_start()</b>, and
-            <b>platform_event_stream_work()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>58</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="uv_timer_t_platform_event_stream::timer">
             <a class="permalink" href="#uv_timer_t_platform_event_stream::timer"
             >uv_timer_t platform_event_stream::timer</a>
           </h2>
-          <p class="Pp">Definition at line <b>35</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>, and
-            <b>platform_event_stream_deadline()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>59</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> platform_event_stream::working</h2>
-          <p class="Pp">Definition at line <b>52</b> of file <b>event.c</b>.</p>
-          <p class="Pp">Referenced by <b>platform_event_stream_work()</b>.</p>
+          <h2 class="Ss" id="bool_platform_event_stream::working">
+            <a class="permalink" href="#bool_platform_event_stream::working"
+            >bool platform_event_stream::working</a>
+          </h2>
+          <p class="Pp">Definition at line <b>76</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_platform_event_stream::writes">
             <a class="permalink" href="#size_t_platform_event_stream::writes"
             >size_t platform_event_stream::writes</a>
           </h2>
-          <p class="Pp">Definition at line <b>49</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_close()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <p class="Pp">Definition at line <b>73</b> of file <b>event.c</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> platform_event_stream::zerocopy</h2>
-          <p class="Pp">Definition at line <b>42</b> of file <b>event.c</b>.</p>
-          <p class="Pp">
-            Referenced by <b>platform_event_stream_set_zerocopy()</b>, and
-            <b>platform_event_stream_write()</b>.
-          </p>
+          <h2 class="Ss" id="bool_platform_event_stream::zerocopy">
+            <a class="permalink" href="#bool_platform_event_stream::zerocopy"
+            >bool platform_event_stream::zerocopy</a>
+          </h2>
+          <p class="Pp">Definition at line <b>66</b> of file <b>event.c</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -416,7 +329,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

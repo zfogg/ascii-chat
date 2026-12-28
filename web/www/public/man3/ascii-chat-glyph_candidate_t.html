@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>glyph_candidate_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">glyph_candidate_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">glyph_candidate_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">glyph_candidate_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int16_t <b>mask</b> [16]
+            <br />
+            int16_t <b>centered</b> [16]
+            <br />
+            int <b>sum</b>
+            <br />
+            int <b>tone</b>
+            <br />
+            int <b>energy</b>
+            <br />
+            <b>uint32_t</b> <b>key</b>
+            <br />
+            int16_t <b>mask_row_sum</b> [4]
+            <br />
+            <b>uint8_t</b> <b>fine</b> [64]
+            <br />
+            int16_t <b>fine_row_sum</b> [8]
+            <br />
+            int <b>fine_mean</b>
+            <br />
+            int <b>fine_energy</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>692</b> of file
+          <b>lib/video/ascii/render.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_candidate_t::centered">
+            <a class="permalink" href="#int16_t_glyph_candidate_t::centered"
+            >int16_t glyph_candidate_t::centered</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>694</b> of file
+            <b>lib/video/ascii/render.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_render_glyph_match_mode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_candidate_t::energy">
+            <a class="permalink" href="#int_glyph_candidate_t::energy"
+            >int glyph_candidate_t::energy</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>695</b> of file
+            <b>lib/video/ascii/render.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_render_glyph_match_mode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> glyph_candidate_t::fine[64]</h2>
+          <p class="Pp">
+            Definition at line <b>117</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_candidate_t::fine_energy">
+            <a class="permalink" href="#int_glyph_candidate_t::fine_energy"
+            >int glyph_candidate_t::fine_energy</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>119</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_candidate_t::fine_mean">
+            <a class="permalink" href="#int_glyph_candidate_t::fine_mean"
+            >int glyph_candidate_t::fine_mean</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>119</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_candidate_t::fine_row_sum_8_">
+            <a
+              class="permalink"
+              href="#int16_t_glyph_candidate_t::fine_row_sum_8_"
+            >int16_t glyph_candidate_t::fine_row_sum[8]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>118</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> glyph_candidate_t::key</h2>
+          <p class="Pp">
+            Definition at line <b>696</b> of file
+            <b>lib/video/ascii/render.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_render_glyph_match_mode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_candidate_t::mask">
+            <a class="permalink" href="#int16_t_glyph_candidate_t::mask"
+            >int16_t glyph_candidate_t::mask</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>693</b> of file
+            <b>lib/video/ascii/render.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_render_glyph_match_mode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_candidate_t::mask_row_sum_4_">
+            <a
+              class="permalink"
+              href="#int16_t_glyph_candidate_t::mask_row_sum_4_"
+            >int16_t glyph_candidate_t::mask_row_sum[4]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>116</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_candidate_t::sum">
+            <a class="permalink" href="#int_glyph_candidate_t::sum"
+            >int glyph_candidate_t::sum</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>695</b> of file
+            <b>lib/video/ascii/render.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_render_glyph_match_mode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_candidate_t::tone">
+            <a class="permalink" href="#int_glyph_candidate_t::tone"
+            >int glyph_candidate_t::tone</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>695</b> of file
+            <b>lib/video/ascii/render.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ascii_render_glyph_match_mode()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

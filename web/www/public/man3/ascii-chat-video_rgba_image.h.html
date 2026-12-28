@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>image.h(3)</title>
   </head>
@@ -72,13 +44,20 @@
           <p class="Pp">
             struct <b>rgb_pixel_t</b>
             <br />
-            RGB pixel structure. struct <b>rgb_pixel_simd_t</b>
+            struct <b>rgb_pixel_simd_t</b>
             <br />
-            SIMD-aligned RGB pixel structure for optimal NEON/AVX performance.
-            struct
-            <b>image_t</b>
+            rgb pixel is intentionally a small, concrete record. Fields such as
+            <b>r</b><b>, </b><b>g</b><b>, </b><b>b</b><b>
+              give callers the identity and current value they need. It is
+              normally borrowed from, or owned by, the surrounding
+              subsystem&#x2014;not independently managed.
+            </b> struct
+            <b>image</b>
             <br />
-            Image structure.
+            SIMD-friendly storage for one RGB pixel. r, g, and b hold the color
+            channels and padding keeps the layout aligned for vector loads; it
+            is normally embedded in renderer buffers, not individually
+            allocated.
             <br />
           </p>
         </section>
@@ -88,16 +67,33 @@
           </h2>
           <br />
           <p class="Pp">
-            #define <b>IMAGE_MAX_WIDTH</b> 3840
+            #define <b>IMAGE_MAX_WIDTH</b> 7680
             <br />
-            Maximum image width (4K resolution). #define
-            <b>IMAGE_MAX_HEIGHT</b> 2160
+            An owned RGB image with dimensions and row-major pixel storage.
+            #define
+            <b>IMAGE_MAX_HEIGHT</b> 4320
             <br />
-            Maximum image height (4K resolution). #define
-            <b>IMAGE_MAX_PIXELS_SIZE</b> (<b>IMAGE_MAX_WIDTH</b> *
-            <b>IMAGE_MAX_HEIGHT</b> * sizeof(<b>rgb_pixel_t</b>))
+            Maximum image height (8K UHD resolution). #define <b
+            >IMAGE_MAX_PIXELS_SIZE</b>
+            (<b>IMAGE_MAX_WIDTH</b> * <b>IMAGE_MAX_HEIGHT</b> * sizeof(<b
+            >rgb_pixel_t</b>))
             <br />
             Maximum pixel data size in bytes.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>image</b> <b>image_t</b>
+            <br />
+            SIMD-friendly storage for one RGB pixel. r, g, and b hold the color
+            channels and padding keeps the layout aligned for vector loads; it
+            is normally embedded in renderer buffers, not individually
+            allocated.
             <br />
           </p>
         </section>
@@ -107,71 +103,75 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>image_t</b> * <b>image_new</b> (size_t width, size_t height)
+            <b>image_t</b> * <b>image_new</b> (size_t <b>width</b>, size_t
+            <b>height</b>)
             <br />
-            Create a new image with standard allocation. void
-            <b>image_destroy</b> (<b>image_t</b>
-            *p)
+            Create a new image with standard allocation. void <b
+            >image_destroy</b>
+            (<b>image_t</b> *p)
             <br />
-            Destroy an image allocated with <b>image_new()</b>. void
-            <b>image_clear</b> (<b>image_t</b>
-            *p)
+            Destroy an image allocated with <b>image_new()</b>. void <b
+            >image_clear</b>
+            (<b>image_t</b> *p)
             <br />
-            Clear image (set all pixels to black). <b>image_t</b> *
-            <b>image_new_copy</b> (const <b>image_t</b> *source)
+            Clear image (set all pixels to black). <b>image_t</b> * <b
+            >image_new_copy</b>
+            (const <b>image_t</b> *<b>source</b>)
             <br />
             Create a copy of an existing image. char * <b>image_print</b> (const
             <b>image_t</b> *p, const char *palette)
             <br />
-            Print image as ASCII art (monochrome). char *
-            <b>image_print_color</b> (const <b>image_t</b> *p, const char
-            *palette)
+            Print image as ASCII art (monochrome). char * <b
+            >image_print_color</b> (const
+            <b>image_t</b> *p, const char *palette)
             <br />
             Print image as ASCII art with color. char *
-            <b>image_print_with_capabilities</b> (const <b>image_t</b> *image,
-            const <b>terminal_capabilities_t</b> *caps, const char *palette)
+            <b>image_print_with_capabilities</b> (const <b>image_t</b> *<b
+            >image</b>, const terminal_capabilities_t *caps, const char
+            *palette)
             <br />
             Convert image to ASCII art with terminal capabilities. char *
-            <b>image_print_256color</b> (const <b>image_t</b> *image, const char
-            *palette)
-            <br />
-            Print image using 256-color ANSI mode. char *
-            <b>image_print_16color</b> (const <b>image_t</b> *image, const char
-            *palette)
-            <br />
-            Print image using 16-color ANSI mode. char *
-            <b>image_print_16color_dithered</b> (const <b>image_t</b> *image,
+            <b>image_print_256color</b> (const <b>image_t</b> *<b>image</b>,
             const char *palette)
             <br />
+            Print image using 256-color ANSI mode. char * <b
+            >image_print_16color</b>
+            (const <b>image_t</b> *<b>image</b>, const char *palette)
+            <br />
+            Print image using 16-color ANSI mode. char *
+            <b>image_print_16color_dithered</b> (const <b>image_t</b> *<b
+            >image</b>, const char *palette)
+            <br />
             Print image using 16-color ANSI mode with dithering. char *
-            <b>image_print_16color_dithered_with_background</b> (const
-            <b>image_t</b> *image, <b>bool</b> use_background, const char
-            *palette)
+            <b>image_print_16color_dithered_with_background</b> (const <b
+            >image_t</b>
+            *<b>image</b>, bool use_background, const char *palette)
             <br />
             Print image using 16-color ANSI mode with dithering and background
-            colors. void
-            <b>quantize_color</b> (int *r, int *g, int *b, int levels)
+            colors. void <b>quantize_color</b> (int *r, int *g, int *b, int
+            levels)
             <br />
-            Quantize color to specified number of levels. void
-            <b>precalc_rgb_palettes</b>
+            Quantize color to specified number of levels. void <b
+            >precalc_rgb_palettes</b>
             (const float red, const float green, const float blue)
             <br />
-            Precalculate RGB palettes with color adjustment. void
-            <b>image_resize</b> (const <b>image_t</b> *source,
-            <b>image_t</b> *dest)
+            Precalculate RGB palettes with color adjustment. void <b
+            >image_resize</b>
+            (const <b>image_t</b> *<b>source</b>, <b>image_t</b> *dest)
             <br />
             Resize image using nearest-neighbor interpolation. void
-            <b>image_resize_interpolation</b> (const <b>image_t</b> *source,
+            <b>image_resize_interpolation</b> (const <b>image_t</b> *<b
+            >source</b>,
             <b>image_t</b> *dest)
             <br />
-            Resize image using bilinear interpolation. char *
-            <b>rgb_to_ansi_fg</b> (int r, int g, int b)
+            Resize image using bilinear interpolation. char * <b
+            >rgb_to_ansi_fg</b> (int r, int g, int b)
             <br />
-            Convert RGB to ANSI foreground color code. char *
-            <b>rgb_to_ansi_bg</b> (int r, int g, int b)
+            Convert RGB to ANSI foreground color code. char * <b
+            >rgb_to_ansi_bg</b> (int r, int g, int b)
             <br />
-            Convert RGB to ANSI background color code. void
-            <b>rgb_to_ansi_8bit</b> (int r, int g, int b, int *fg_code, int
+            Convert RGB to ANSI background color code. void <b
+            >rgb_to_ansi_8bit</b> (int r, int g, int b, int *fg_code, int
             *bg_code)
             <br />
             Convert RGB to 8-bit ANSI color codes.
@@ -188,7 +188,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

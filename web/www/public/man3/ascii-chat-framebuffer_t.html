@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>framebuffer_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          framebuffer_t - Frame buffer structure for managing video frames.
+          framebuffer_t - Mutex-protected ring buffer used to exchange video
+          frames.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,8 +49,7 @@
           <p class="Pp">
             <b>ringbuffer_t</b> * <b>rb</b>
             <br />
-            Underlying ring buffer for frame storage. <b>mutex_t</b>
-            <b>mutex</b>
+            Underlying ring buffer for frame storage. mutex_t <b>mutex</b>
             <br />
             Mutex for thread-safe access to framebuffer operations.
             <br />
@@ -89,14 +61,16 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Frame buffer structure for managing video frames.</p>
         <p class="Pp">
-          Wraps a ring buffer with mutex protection for thread-safe frame
-          management. Used for both single-source and multi-source frame
-          scenarios.
+          <b>rb</b><b>
+            owns the queued frame storage while
+          </b><b>mutex</b><b>
+            serializes producers and consumers. The wrapper is used by the older
+            frame-buffer path when capture, network receive, and rendering can
+            run on different threads.</b>
         </p>
         <p class="Pp">
-          Definition at line <b>443</b> of file <b>ringbuffer.h</b>.
+          Definition at line <b>477</b> of file <b>ringbuffer.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -105,37 +79,34 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> framebuffer_t::mutex</h2>
+          <h2 class="Ss" id="mutex_t_framebuffer_t::mutex">
+            <a class="permalink" href="#mutex_t_framebuffer_t::mutex"
+            >mutex_t framebuffer_t::mutex</a>
+          </h2>
           <p class="Pp">
-            Mutex for thread-safe access to framebuffer operations.
-          </p>
-          <p class="Pp">
-            Definition at line <b>447</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>481</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_clear()</b>,
-            <b>framebuffer_create()</b>, <b>framebuffer_create_multi()</b>,
-            <b>framebuffer_destroy()</b>,
-            <b>framebuffer_peek_latest_multi_frame()</b>,
-            <b>framebuffer_read_frame()</b>,
-            <b>framebuffer_read_multi_frame()</b>,
+            <b>framebuffer_destroy()</b>, <b
+            >framebuffer_peek_latest_multi_frame()</b>,
+            <b>framebuffer_read_frame()</b>, <b
+            >framebuffer_read_multi_frame()</b>,
             <b>framebuffer_write_frame()</b>, and
             <b>framebuffer_write_multi_frame()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>ringbuffer_t</b>* framebuffer_t::rb</h2>
-          <p class="Pp">Underlying ring buffer for frame storage.</p>
           <p class="Pp">
-            Definition at line <b>445</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>479</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_clear()</b>,
-            <b>framebuffer_create()</b>, <b>framebuffer_create_multi()</b>,
-            <b>framebuffer_destroy()</b>,
-            <b>framebuffer_peek_latest_multi_frame()</b>,
-            <b>framebuffer_read_frame()</b>,
-            <b>framebuffer_read_multi_frame()</b>,
+            <b>framebuffer_destroy()</b>, <b
+            >framebuffer_peek_latest_multi_frame()</b>,
+            <b>framebuffer_read_frame()</b>, <b
+            >framebuffer_read_multi_frame()</b>,
             <b>framebuffer_write_frame()</b>, and
             <b>framebuffer_write_multi_frame()</b>.
           </p>
@@ -151,7 +122,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

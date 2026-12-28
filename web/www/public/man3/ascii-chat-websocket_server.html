@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>websocket_server(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">websocket_server - WebSocket server state.</p>
+        <p class="Pp">
+          websocket_server - Runtime state for the WebSocket listener and its
+          client-handler pool.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -76,19 +51,21 @@
           <p class="Pp">
             struct lws_context * <b>context</b>
             <br />
-            libwebsockets context <b>websocket_client_handler_fn</b>
-            <b>handler</b>
+            libwebsockets context <b>websocket_client_handler_fn</b> <b
+            >handler</b>
             <br />
             Client handler function. void * <b>user_data</b>
             <br />
-            User data for handlers. <b>atomic_t</b> <b>running</b>
+            User data for handlers. atomic_t <b>running</b>
             <br />
             Server running flag. int <b>port</b>
             <br />
-            Listening port. <b>bool</b> <b>tls_enabled</b>
+            Listening port. bool <b>tls_enabled</b>
             <br />
-            True when this listener is configured with TLS credentials. struct
-            <b>thread_pool</b> * <b>handler_pool</b>
+            const <b>websocket_server_config_t</b> * <b>tls_setup</b>
+            <br />
+            Borrowed during context creation. struct <b>thread_pool</b> *
+            <b>handler_pool</b>
             <br />
             Thread pool for queueing handler work.
             <br />
@@ -100,9 +77,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WebSocket server state.</p>
         <p class="Pp">
-          Definition at line <b>105</b> of file
+          Definition at line <b>125</b> of file
           <b>include/ascii-chat/network/websocket/server.h</b>.
         </p>
       </section>
@@ -118,24 +94,23 @@
               href="#struct_lws_context*_websocket_server::context"
             >struct lws_context* websocket_server::context</a>
           </h2>
-          <p class="Pp">libwebsockets context</p>
           <p class="Pp">
-            Definition at line <b>106</b> of file
+            Definition at line <b>126</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>websocket_server_cancel_service()</b>,
             <b>websocket_server_destroy()</b>, <b>websocket_server_init()</b>,
-            and <b>websocket_server_run()</b>.
+            and
+            <b>websocket_server_run()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>websocket_client_handler_fn</b> websocket_server::handler
           </h2>
-          <p class="Pp">Client handler function.</p>
           <p class="Pp">
-            Definition at line <b>107</b> of file
+            Definition at line <b>127</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
@@ -143,11 +118,11 @@
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-            >struct <b>thread_pool</b>* websocket_server::handler_pool</a>
+            >struct
+              <b>thread_pool</b>* websocket_server::handler_pool</a>
           </h2>
-          <p class="Pp">Thread pool for queueing handler work.</p>
           <p class="Pp">
-            Definition at line <b>112</b> of file
+            Definition at line <b>135</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">
@@ -160,9 +135,8 @@
             <a class="permalink" href="#int_websocket_server::port"
             >int websocket_server::port</a>
           </h2>
-          <p class="Pp">Listening port.</p>
           <p class="Pp">
-            Definition at line <b>110</b> of file
+            Definition at line <b>130</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">
@@ -171,25 +145,43 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> websocket_server::running</h2>
-          <p class="Pp">Server running flag.</p>
+          <h2 class="Ss" id="atomic_t_websocket_server::running">
+            <a class="permalink" href="#atomic_t_websocket_server::running"
+            >atomic_t websocket_server::running</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>109</b> of file
+            Definition at line <b>129</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>network_server_stop()</b>,
             <b>websocket_server_destroy()</b>, <b>websocket_server_init()</b>,
-            and <b>websocket_server_run()</b>.
+            and
+            <b>websocket_server_run()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> websocket_server::tls_enabled</h2>
+          <h2 class="Ss" id="bool_websocket_server::tls_enabled">
+            <a class="permalink" href="#bool_websocket_server::tls_enabled"
+            >bool websocket_server::tls_enabled</a>
+          </h2>
           <p class="Pp">
-            True when this listener is configured with TLS credentials.
+            True when this listener is configured with TLS credentials
           </p>
           <p class="Pp">
-            Definition at line <b>111</b> of file
+            Definition at line <b>131</b> of file
+            <b>include/ascii-chat/network/websocket/server.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_">
+            <a class="permalink" href="#const_"
+            >const
+              <b>websocket_server_config_t</b>* websocket_server::tls_setup</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>134</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
@@ -199,9 +191,8 @@
             <a class="permalink" href="#void*_websocket_server::user_data"
             >void* websocket_server::user_data</a>
           </h2>
-          <p class="Pp">User data for handlers.</p>
           <p class="Pp">
-            Definition at line <b>108</b> of file
+            Definition at line <b>128</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
@@ -217,7 +208,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

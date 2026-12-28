@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>error(3)</title>
   </head>
@@ -69,15 +41,325 @@
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Topics">
+            <a class="permalink" href="#Topics">Topics</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            Error and Exit Codes
+            <br />
+            Error codes and status values for ascii-chat.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>asciichat_errno.c</b>
+            <br />
+            Bounded, synchronized error stacks with allocation-free recording.
+            file
+            <b>asciichat_errno.h</b>
+            <br />
+            Synchronized per-thread pending error stacks and value snapshots.
+            SET_ERRNO pushes, CLEAR_ERRNO pops. Recovery scopes resolve one
+            attempt's errors. See
+            <b>docs/topics/errno.dox</b> for ownership and capacity contracts.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>error_frame_t</b>
+            <br />
+            struct <b>error_thread</b>
+            <br />
+            For error thread, this is the live record that ties <b>id</b><b>,
+            </b><b>generation</b><b>, </b><b>top</b><b>, </b><b>depth</b><b>
+              together. The owning code creates it, updates it while work is
+              active, and releases its handles and pointed-to storage before
+              freeing the record.
+            </b> struct
+            <b>asciichat_error_context_t</b>
+            <br />
+            struct <b>asciichat_errno_history_t</b>
+            <br />
+            struct <b>asciichat_errno_scope_t</b>
+            <br />
+            When code needs to work with asciichat errno snapshot, it keeps
+            total, copied here instead of scattering it across globals.
+            Initialization establishes the handles and sizes; teardown must
+            release any allocation, lock, thread, or callback context recorded
+            in those fields. struct
+            <b>asciichat_errno_snapshot_t</b>
+            <br />
+            struct <b>asciichat_error_stats_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>ERROR_RENDER_SLOT_COUNT</b> 8
+            <br />
+            #define <b>ERRNO_BUCKETS</b> 257
+            <br />
+            #define <b>NO_FRAME</b> (-1)
+            <br />
+            #define <b>RESERVED_FRAMES</b> (2 * <b
+            >ASCIICHAT_ERRNO_MAX_THREADS</b>)
+            <br />
+            #define <b>ASCIICHAT_ERROR_COUNTER_CAPACITY</b> 256
+            <br />
+            #define <b>ASCIICHAT_BACKTRACE_FRAME_CAPACITY</b> 32
+            <br />
+            #define <b>ASCIICHAT_ERRNO_MESSAGE_MAX</b> 1024
+            <br />
+            #define <b>ASCIICHAT_ERRNO_MAX_DEPTH</b> 64
+            <br />
+            #define <b>ASCIICHAT_ERRNO_MAX_THREADS</b> 256
+            <br />
+            #define <b>ASCIICHAT_ERRNO_MAX_FRAMES</b> 1024
+            <br />
+            #define <b>ASCIICHAT_ERRNO_HISTORY_SIZE</b> 128
+            <br />
+            #define <b>SET_ERRNO</b>(code, ...)
+            <br />
+            #define <b>SET_ERRNO_SYS</b>(code, ...)
+            <br />
+            #define <b>HAS_ERRNO</b>(context)
+            <br />
+            #define <b>HAS_ERRNO_CODE</b>(code)
+            <br />
+            #define <b>HAS_ERRNO_CODE_TID</b>(tid, code)
+            <br />
+            #define <b>HAS_ERRNO_CODE_SINCE</b>(scope, code)
+            <br />
+            #define <b>GET_ERRNO</b>()
+            <br />
+            #define <b>CLEAR_ERRNO</b>()
+            <br />
+            #define <b>CLEAR_ERRNO_ALL</b>()
+            <br />
+            #define <b>CLEAR_ERRNO_TID</b>(tid)
+            <br />
+            #define <b>CLEAR_ERRNO_ALL_TID</b>(tid)
+            <br />
+            #define <b>PRINT_ERRNO_CONTEXT</b>(context)
+            <br />
+            #define <b>LOG_ERRNO_IF_SET</b>(message)
+            <br />
+            #define <b>LOG_ERRNO_IF_CODE</b>(error_code, message)
+            <br />
+            #define <b>PRINT_ERRNO_IF_ERROR</b>()
+            <br />
+            #define <b>ASSERT_NO_ERRNO_SINCE</b>(scope)
+            <br />
+            #define <b>ASSERT_NO_ERRNO</b>()
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>error_thread</b> <b>error_thread_t</b>
+            <br />
+            For error thread, this is the live record that ties id, generation,
+            top, depth together. The owning code creates it, updates it while
+            work is active, and releases its handles and pointed-to storage
+            before freeing the record.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>asciichat_errno_outcome_t</b> {
+            <b>ASCIICHAT_ERRNO_HANDLED</b>, <b>ASCIICHAT_ERRNO_DISMISSED</b>,
+            <b>ASCIICHAT_ERRNO_THREAD_EXIT</b>, <b>ASCIICHAT_ERRNO_OVERFLOW</b>
+            }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>errno_notifications_enable</b> (bool <b>enabled</b>)
+            <br />
+            void <b>errno_notifications_pause</b> (void)
+            <br />
+            bool <b>errno_notifications_pending</b> (void)
+            <br />
+            bool <b>errno_notifications_suppress</b> (bool suppress)
+            <br />
+            size_t <b>errno_notifications_snapshot</b> (<b
+            >asciichat_error_context_t</b>
+            *out, size_t capacity, <b>uint64_t</b> *dropped)
+            <br />
+            void <b>errno_notifications_dismiss</b> (<b>uint64_t</b> through_id)
+            <br />
+            const char * <b>asciichat_error_format</b> (const char *message,
+            <b>asciichat_error_t</b> code)
+            <br />
+            size_t <b>errno_title_snapshot</b> (<b>asciichat_error_context_t</b>
+            *latest)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_set_with_message</b>
+            (<b>asciichat_error_t</b> code, const char *file, int line, const
+            char *function, const char *format,...)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_set</b> (<b>asciichat_error_t</b>
+            code, const char *file, int line, const char *function, const char
+            *message)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >errno_set_with_system_error_and_message</b>
+            (<b>asciichat_error_t</b> code, const char *file, int line, const
+            char *function, int sys_errno, const char *format,...)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_set_with_system_error</b>
+            (<b>asciichat_error_t</b> code, const char *file, int line, const
+            char *function, int sys_errno)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_set_with_wsa_error</b>
+            (<b>asciichat_error_t</b> code, const char *file, int line, const
+            char *function, int wsa_error)
+            <br />
+            bool <b>errno_has_thread_error</b> (<b>uint64_t</b> id,
+            <b>asciichat_error_context_t</b> *context)
+            <br />
+            bool <b>errno_has</b> (<b>asciichat_error_context_t</b> *context)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_get_thread_error</b> (<b
+            >uint64_t</b> id)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_get</b> (void)
+            <br />
+            bool <b>errno_has_wsa_error</b> (void)
+            <br />
+            bool <b>errno_has_code_tid</b> (<b>uint64_t</b> id, <b
+            >asciichat_error_t</b>
+            code)
+            <br />
+            bool <b>errno_has_code</b> (<b>asciichat_error_t</b> code)
+            <br />
+            bool <b>errno_has_code_since</b> (<b>asciichat_errno_scope_t</b>
+            scope,
+            <b>asciichat_error_t</b> code)
+            <br />
+            bool <b>errno_peek_since</b> (<b>asciichat_errno_scope_t</b> scope,
+            <b>asciichat_error_context_t</b> *out)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_import</b> (const
+            <b>asciichat_error_context_t</b> *cause)
+            <br />
+            void <b>errno_clear_thread_error</b> (<b>uint64_t</b> id)
+            <br />
+            void <b>errno_clear_thread_errors</b> (<b>uint64_t</b> id)
+            <br />
+            void <b>errno_clear</b> (void)
+            <br />
+            void <b>errno_clear_all</b> (void)
+            <br />
+            bool <b>errno_clear_if_top</b> (<b>uint64_t</b> id, <b>uint64_t</b>
+            generation, <b>uint64_t</b> error_id)
+            <br />
+            bool <b>errno_clear_if_current</b> (<b>uint64_t</b> id, <b
+            >uint64_t</b>
+            generation, <b>uint64_t</b> error_id)
+            <br />
+            <b>asciichat_errno_scope_t</b> <b>errno_checkpoint</b> (void)
+            <br />
+            <b>asciichat_errno_scope_t</b> <b>errno_scope_begin</b> (void)
+            <br />
+            void <b>errno_scope_end</b> (<b>asciichat_errno_scope_t</b> scope,
+            <b>asciichat_errno_outcome_t</b> outcome)
+            <br />
+            <b>asciichat_errno_snapshot_t</b> <b>errno_snapshot</b> (<b
+            >uint64_t</b> id,
+            <b>asciichat_error_context_t</b> *out, size_t capacity)
+            <br />
+            size_t <b>errno_threads_snapshot</b> (<b>uint64_t</b> *out, size_t
+            capacity)
+            <br />
+            size_t <b>errno_history_snapshot</b> (<b
+            >asciichat_errno_history_t</b> *out, size_t capacity)
+            <br />
+            void <b>errno_suppress</b> (bool suppress)
+            <br />
+            void <b>errno_destroy</b> (void)
+            <br />
+            void <b>errno_shutdown</b> (void)
+            <br />
+            void <b>asciichat_error_stats_init</b> (void)
+            <br />
+            void <b>asciichat_error_stats_record</b> (<b>asciichat_error_t</b>
+            code)
+            <br />
+            <b>asciichat_error_stats_t</b> <b>asciichat_error_stats_get</b>
+            (void)
+            <br />
+            void <b>asciichat_error_stats_reset</b> (void)
+            <br />
+            void <b>asciichat_error_stats_print</b> (void)
+            <br />
+            void <b>asciichat_print_error_context</b> (const
+            <b>asciichat_error_context_t</b> *context)
+            <br />
+            void <b>errno_print_stacks</b> (void)
+            <br />
+            void <b>errno_print_history</b> (void)
+            <br />
+            void <b>errno_print_hash_stats</b> (void)
+            <br />
+            void <b>asciichat_fatal_with_context</b> (<b>asciichat_error_t</b>
+            code, const char *file, int line, const char *function, const char
+            *format,...)
+            <br />
+            bool <b>errno_scope_is_clean</b> (<b>asciichat_errno_scope_t</b>
+            scope)
+            <br />
+            void <b>errno_print_chain</b> (<b>uint64_t</b> id, <b>uint64_t</b>
+            error_id)
+            <br />
+            void <b>errno_request_exit</b> (<b>asciichat_error_t</b> code)
+            <br />
+            <b>asciichat_error_t</b> <b>errno_exit_code</b> (void)
+            <br />
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x274C; When things go wrong and ending the program unsuccessfully
-        </p>
         <p class="Pp">Exit Codes</p>
       </section>
       <section class="Sh">
@@ -87,9 +369,8 @@
         <p class="Pp">
           ascii-chat uses a comprehensive exit code system to communicate
           detailed error information to users and scripts. Exit codes follow
-          Unix conventions where
-          <b>0 indicates success</b> and non-zero values indicate various types
-          of failures.
+          Unix conventions where <b>0 indicates success</b> and non-zero values
+          indicate various types of failures.
         </p>
       </section>
       <section class="Sh">
@@ -356,8 +637,8 @@
         </h1>
         <p class="Pp">
           Exit codes for signal-related exits following Unix conventions where
-          the shell adds the signal number. These codes are
-          <b>set by the shell</b>, not by ascii-chat itself.
+          the shell adds the signal number. These codes are <b>set by the
+            shell</b>, not by ascii-chat itself.
         </p>
       </section>
       <section class="Sh">
@@ -512,13 +793,3218 @@ int main(int argc, char **argv) {
 }</pre>
           <p class="Pp"><b>See also</b></p>
           <div class="Bd-indent">
-            lib/common.h for <b>asciichat_error_t</b> enum definition and
-            <b>FATAL</b> macro
+            lib/common.h for <b>asciichat_error_t</b> enum definition and <b
+            >FATAL</b> macro
             <p class="Pp"></p>
             <p class="Pp">
               lib/asciichat_errno.h for <b>Errors</b> context system
             </p>
           </div>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_BACKTRACE_FRAME_CAPACITY___32">
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_BACKTRACE_FRAME_CAPACITY___32"
+            >#define ASCIICHAT_BACKTRACE_FRAME_CAPACITY 32</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_ERRNO_HISTORY_SIZE___128">
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_ERRNO_HISTORY_SIZE___128"
+            >#define ASCIICHAT_ERRNO_HISTORY_SIZE 128</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>36</b> of file <b>asciichat_errno.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>errno_history_snapshot()</b>,
+            <b>errno_notifications_dismiss()</b>, <b
+            >errno_notifications_snapshot()</b>,
+            <b>errno_print_history()</b>, <b>errno_title_snapshot()</b>, and
+            <b>ui_error_popup_preserve()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_ERRNO_MAX_DEPTH___64">
+            <a class="permalink" href="#_define_ASCIICHAT_ERRNO_MAX_DEPTH___64"
+            >#define ASCIICHAT_ERRNO_MAX_DEPTH 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>asciichat_errno.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_error_snapshot()</b>,
+            <b>errno_print_chain()</b>, <b>errno_print_stacks()</b>,
+            <b>packet_format_error_stack()</b>, and
+            <b>KeyParserBinding::parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_ERRNO_MAX_FRAMES___1024">
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_ERRNO_MAX_FRAMES___1024"
+            >#define ASCIICHAT_ERRNO_MAX_FRAMES 1024</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>35</b> of file <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_ERRNO_MAX_THREADS___256">
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_ERRNO_MAX_THREADS___256"
+            >#define ASCIICHAT_ERRNO_MAX_THREADS 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>34</b> of file <b>asciichat_errno.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>errno_print_stacks()</b>,
+            <b>errno_threads_snapshot()</b>, and <b>errno_title_snapshot()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_ERRNO_MESSAGE_MAX___1024">
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_ERRNO_MESSAGE_MAX___1024"
+            >#define ASCIICHAT_ERRNO_MESSAGE_MAX 1024</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>asciichat_errno.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>asciichat_error_format()</b>,
+            <b>asciichat_fatal_with_context()</b>, and
+            <b>ui_error_popup_preserve()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE___256"
+            >#define ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file <b>asciichat_errno.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_error_format()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_ERROR_COUNTER_CAPACITY___256">
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_ERROR_COUNTER_CAPACITY___256"
+            >#define ASCIICHAT_ERROR_COUNTER_CAPACITY 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>16</b> of file <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASSERT_NO_ERRNO()">
+            <a class="permalink" href="#_define_ASSERT_NO_ERRNO()"
+            >#define ASSERT_NO_ERRNO()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    asciichat_error_context_t _ctx;                                            \
+<br/>
+    if (HAS_ERRNO(&amp;_ctx)) {                                                    \
+<br/>
+      asciichat_print_error_context(&amp;_ctx);                                    \
+<br/>
+      FATAL(_ctx.code, &quot;Unresolved error at operation boundary&quot;);              \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>312</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <pre>312 #define ASSERT_NO_ERRNO()                                                      \
+313   do {                                                                         \
+314     asciichat_error_context_t _ctx;                                            \
+315     if (HAS_ERRNO(&amp;_ctx)) {                                                    \
+316       asciichat_print_error_context(&amp;_ctx);                                    \
+317       FATAL(_ctx.code, &quot;Unresolved error at operation boundary&quot;);              \
+318     }                                                                          \
+319   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASSERT_NO_ERRNO_SINCE(_scope)">
+            <a class="permalink" href="#_define_ASSERT_NO_ERRNO_SINCE(_scope)"
+            >#define ASSERT_NO_ERRNO_SINCE( scope)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    if (!errno_scope_is_clean(scope))                                          \
+<br/>
+      FATAL(ERROR_INVALID_STATE,                                               \
+<br/>
+            &quot;Successful operation left unresolved errors&quot;);                    \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>306</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <pre>306 #define ASSERT_NO_ERRNO_SINCE(scope)                                           \
+307   do {                                                                         \
+308     if (!errno_scope_is_clean(scope))                                          \
+309       FATAL(ERROR_INVALID_STATE,                                               \
+310             &quot;Successful operation left unresolved errors&quot;);                    \
+311   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>audio_start_duplex()</b>,
+            <b>client_initialize_devices()</b>, <b>config_load_and_apply()</b>,
+            <b>config_load_system_and_user()</b>,
+            <b>media_source_create_interruptible()</b>, and
+            <b>process_decrypted_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CLEAR_ERRNO()">
+            <a class="permalink" href="#_define_CLEAR_ERRNO()"
+            >#define CLEAR_ERRNO()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_clear()</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>283</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_capture_create()</b>,
+            <b>session_handle_keyboard_input()</b>, and <b
+            >ui_input_read_key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CLEAR_ERRNO_ALL()">
+            <a class="permalink" href="#_define_CLEAR_ERRNO_ALL()"
+            >#define CLEAR_ERRNO_ALL()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_clear_all()</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>284</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CLEAR_ERRNO_ALL_TID(_tid)">
+            <a class="permalink" href="#_define_CLEAR_ERRNO_ALL_TID(_tid)"
+            >#define CLEAR_ERRNO_ALL_TID( tid)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_clear_thread_errors(tid)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>286</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CLEAR_ERRNO_TID(_tid)">
+            <a class="permalink" href="#_define_CLEAR_ERRNO_TID(_tid)"
+            >#define CLEAR_ERRNO_TID( tid)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_clear_thread_error(tid)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>285</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ERRNO_BUCKETS___257">
+            <a class="permalink" href="#_define_ERRNO_BUCKETS___257"
+            >#define ERRNO_BUCKETS 257</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>35</b> of file <b>asciichat_errno.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>errno_print_hash_stats()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ERROR_RENDER_SLOT_COUNT___8">
+            <a class="permalink" href="#_define_ERROR_RENDER_SLOT_COUNT___8"
+            >#define ERROR_RENDER_SLOT_COUNT 8</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>16</b> of file <b>asciichat_errno.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_error_format()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_GET_ERRNO()">
+            <a class="permalink" href="#_define_GET_ERRNO()"
+            >#define GET_ERRNO()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_get()</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>282</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_outbound_create()</b>,
+            <b>client_audio_pipeline_reset()</b>, and
+            <b>threaded_send_image_frame_encoded()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HAS_ERRNO(_context)">
+            <a class="permalink" href="#_define_HAS_ERRNO(_context)"
+            >#define HAS_ERRNO( context)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_has(context)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>278</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>action_create_config_with_format()</b>,
+            <b>browser_client_get_crypto_error_message()</b>,
+            <b>browser_session_error()</b>, <b
+            >client_get_crypto_error_message()</b>,
+            <b>errno_has_wsa_error()</b>, <b>mcp_dispatch()</b>,
+            <b>media_source_create_interruptible()</b>,
+            <b>MirrorSessionBinding::MirrorSessionBinding()</b>,
+            <b>parse_log_file()</b>, <b>session_display_create()</b>,
+            <b>session_display_init_render_file()</b>,
+            <b>session_frame_validate_contract()</b>, and
+            <b>session_handle_keyboard_input()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HAS_ERRNO_CODE(_code)">
+            <a class="permalink" href="#_define_HAS_ERRNO_CODE(_code)"
+            >#define HAS_ERRNO_CODE( code)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_has_code(code)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>279</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HAS_ERRNO_CODE_SINCE(_scope,__code)">
+            <a
+              class="permalink"
+              href="#_define_HAS_ERRNO_CODE_SINCE(_scope,__code)"
+            >#define HAS_ERRNO_CODE_SINCE( scope, code)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_has_code_since((scope), (code))</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>281</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HAS_ERRNO_CODE_TID(_tid,__code)">
+            <a class="permalink" href="#_define_HAS_ERRNO_CODE_TID(_tid,__code)"
+            >#define HAS_ERRNO_CODE_TID( tid, code)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>errno_has_code_tid((tid), (code))</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>280</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_LOG_ERRNO_IF_CODE(_error_code,__message)">
+            <a
+              class="permalink"
+              href="#_define_LOG_ERRNO_IF_CODE(_error_code,__message)"
+            >#define LOG_ERRNO_IF_CODE( error_code, message)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    asciichat_error_context_t _ctx;                                            \
+<br/>
+    if (HAS_ERRNO(&amp;_ctx) &amp;&amp; _ctx.code == (error_code)) {                       \
+<br/>
+      log_error(&quot;%s&quot;, (message));                                              \
+<br/>
+      errno_print_chain(_ctx.thread_id, _ctx.error_id);                        \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>296</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <pre>296 #define LOG_ERRNO_IF_CODE(error_code, message)                                 \
+297   do {                                                                         \
+298     asciichat_error_context_t _ctx;                                            \
+299     if (HAS_ERRNO(&amp;_ctx) &amp;&amp; _ctx.code == (error_code)) {                       \
+300       log_error(&quot;%s&quot;, (message));                                              \
+301       errno_print_chain(_ctx.thread_id, _ctx.error_id);                        \
+302     }                                                                          \
+303   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_LOG_ERRNO_IF_SET(_message)">
+            <a class="permalink" href="#_define_LOG_ERRNO_IF_SET(_message)"
+            >#define LOG_ERRNO_IF_SET( message)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    asciichat_error_context_t _ctx;                                            \
+<br/>
+    if (HAS_ERRNO(&amp;_ctx)) {                                                    \
+<br/>
+      log_error(&quot;%s&quot;, (message));                                              \
+<br/>
+      errno_print_chain(_ctx.thread_id, _ctx.error_id);                        \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>288</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <pre>288 #define LOG_ERRNO_IF_SET(message)                                              \
+289   do {                                                                         \
+290     asciichat_error_context_t _ctx;                                            \
+291     if (HAS_ERRNO(&amp;_ctx)) {                                                    \
+292       log_error(&quot;%s&quot;, (message));                                              \
+293       errno_print_chain(_ctx.thread_id, _ctx.error_id);                        \
+294     }                                                                          \
+295   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>api_server_main()</b>,
+            <b>audio_start_thread()</b>, <b>capture_start_thread()</b>,
+            <b>client_protocol_start()</b>, <b>client_run()</b>,
+            <b>discovery_main()</b>, <b>handle_image_frame_packet()</b>,
+            <b>keepalive_start_thread()</b>, <b>mcp_http_run()</b>,
+            <b>media_source_create_interruptible()</b>, <b
+            >nat_upnp_open_protocol()</b>,
+            <b>process_decrypted_packet()</b>, <b>server_main()</b>,
+            <b>session_host_receive_packet()</b>, <b
+            >session_pipeline_destroy()</b>,
+            <b>session_server_like_mdns_advertise()</b>,
+            <b>session_server_like_run()</b>, and <b>stats_runtime_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NO_FRAME___(">
+            <a class="permalink" href="#_define_NO_FRAME___("
+            >#define NO_FRAME (-1)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>36</b> of file <b>asciichat_errno.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>errno_clear_if_current()</b>,
+            <b>errno_peek_since()</b>, <b>errno_snapshot()</b>, and
+            <b>errno_title_snapshot()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_PRINT_ERRNO_CONTEXT(_context)">
+            <a class="permalink" href="#_define_PRINT_ERRNO_CONTEXT(_context)"
+            >#define PRINT_ERRNO_CONTEXT( context)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>asciichat_print_error_context(context)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>287</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_PRINT_ERRNO_IF_ERROR()">
+            <a class="permalink" href="#_define_PRINT_ERRNO_IF_ERROR()"
+            >#define PRINT_ERRNO_IF_ERROR()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>LOG_ERRNO_IF_SET(&quot;Pending error&quot;)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>304</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_RESERVED_FRAMES___(2_*_">
+            <a class="permalink" href="#_define_RESERVED_FRAMES___(2_*_"
+            >#define RESERVED_FRAMES (2 * <b
+              >ASCIICHAT_ERRNO_MAX_THREADS</b>)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>asciichat_errno.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SET_ERRNO(_code,__">
+            <a class="permalink" href="#_define_SET_ERRNO(_code,__"
+            >#define SET_ERRNO( code, ...)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  errno_set_with_message((code), __FILE__, __LINE__, __func__, __VA_ARGS__)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>172</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <pre>172 #define SET_ERRNO(code, ...)                                                   \
+173   errno_set_with_message((code), __FILE__, __LINE__, __func__, __VA_ARGS__)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>accept_with_timeout()</b>,
+            <b>acds_client_config_init_defaults()</b>, <b
+            >acds_client_connect()</b>,
+            <b>acds_client_connect_verified()</b>,
+            <b>acds_client_connect_verified()</b>, <b
+            >acds_create_key_set_collect()</b>,
+            <b>acds_handshake_receive()</b>, <b
+            >acds_identity_default_path()</b>,
+            <b>acds_identity_generate()</b>, <b>acds_identity_save()</b>,
+            <b>acds_protocol_create()</b>, <b>acds_protocol_enter()</b>,
+            <b>acds_protocol_join()</b>, <b>acds_protocol_leave()</b>,
+            <b>acds_protocol_lookup()</b>, <b>acds_protocol_receive()</b>,
+            <b>acds_server_init()</b>, <b>acds_session_create()</b>,
+            <b>acds_session_join()</b>, <b>acds_session_lookup()</b>,
+            <b>acds_session_lookup()</b>, <b>acds_sign_session_create()</b>,
+            <b>acds_sign_session_join()</b>, <b>acds_string_generate()</b>,
+            <b>acds_transport_metadata_decode()</b>,
+            <b>acds_transport_metadata_encode()</b>,
+            <b>acds_verify_session_create()</b>, <b
+            >acds_verify_session_join()</b>,
+            <b>acip_client_dispatch_packet()</b>,
+            <b>acip_client_receive_and_dispatch()</b>,
+            <b>acip_client_receive_and_dispatch()</b>,
+            <b>acip_client_receive_packet()</b>, <b
+            >acip_client_session_dispatch()</b>,
+            <b>acip_client_session_process_wire()</b>,
+            <b>acip_client_session_receive()</b>, <b
+            >acip_handle_acds_packet()</b>,
+            <b>acip_handle_client_packet()</b>, <b
+            >acip_handle_server_packet()</b>,
+            <b>acip_outbound_create()</b>, <b>acip_outbound_snapshot()</b>,
+            <b>acip_outbound_submitv_ex()</b>, <b>acip_packet_encrypt()</b>,
+            <b>acip_packet_open_sequence()</b>, <b>acip_packet_plan()</b>,
+            <b>acip_packet_seal()</b>, <b
+            >acip_render_settings_capabilities()</b>,
+            <b>acip_render_settings_prepare()</b>, <b
+            >acip_security_activate()</b>,
+            <b>acip_security_decrypt()</b>, <b>acip_security_init_options()</b>,
+            <b>acip_security_next_control()</b>, <b>acip_security_open()</b>,
+            <b>acip_security_receive()</b>, <b>acip_security_rekey_encode()</b>,
+            <b>acip_security_request_rekey()</b>, <b>acip_security_start()</b>,
+            <b>acip_send_ascii_frame_contract()</b>, <b
+            >acip_send_audio_batch()</b>,
+            <b>acip_send_audio_opus()</b>, <b>acip_send_audio_opus_batch()</b>,
+            <b>acip_send_capabilities()</b>, <b>acip_send_clear_console()</b>,
+            <b>acip_send_error()</b>, <b>acip_send_image_frame()</b>,
+            <b>acip_send_image_frame()</b>, <b
+            >acip_send_image_frame_encoded()</b>,
+            <b>acip_send_ping()</b>, <b>acip_send_pong()</b>,
+            <b>acip_send_protocol_version()</b>, <b>acip_send_remote_log()</b>,
+            <b>acip_send_server_state()</b>, <b>acip_send_session_created()</b>,
+            <b>acip_send_session_info()</b>, <b>acip_send_session_joined()</b>,
+            <b>acip_send_stream_start()</b>, <b>acip_send_stream_stop()</b>,
+            <b>acip_server_receive_and_dispatch()</b>, <b
+            >acip_server_send_error()</b>,
+            <b>acip_server_validate_session_create()</b>,
+            <b>acip_server_validate_session_join()</b>, <b
+            >acip_settings_decode()</b>,
+            <b>acip_settings_encode()</b>, <b>acip_settings_request()</b>,
+            <b>acip_settings_send()</b>, <b>acip_tcp_transport_create()</b>,
+            <b>acip_tcp_transport_create()</b>,
+            <b>acip_tcp_transport_set_zerocopy()</b>,
+            <b>acip_transport_get_capabilities()</b>, <b
+            >acip_transport_sendv_ex()</b>,
+            <b>acip_webrtc_transport_create_secure()</b>,
+            <b>acip_websocket_client_transport_create()</b>,
+            <b>acip_websocket_runtime_create()</b>,
+            <b>acip_websocket_server_transport_create()</b>,
+            <b>acip_websocket_transport_flush()</b>, <b
+            >action_completions()</b>,
+            <b>add_known_host()</b>, <b>add_transport_client()</b>,
+            <b>BrowserHostBinding::addClient()</b>, <b>animation_apply()</b>,
+            <b>animation_init()</b>, <b>animation_sample_at()</b>,
+            <b>animation_set_speed()</b>, <b>animation_update()</b>,
+            <b>apply_palette_config()</b>, <b>ascii_braille_render()</b>,
+            <b>ascii_convert_with_buffers_stabilized()</b>, <b
+            >ascii_create_grid()</b>,
+            <b>ascii_frame_init()</b>, <b>ascii_glyph_render()</b>,
+            <b>ascii_grid_layout()</b>, <b>ascii_half_frame_init()</b>,
+            <b>ascii_legacy_frame_init()</b>, <b
+            >ascii_legacy_half_frame_init()</b>,
+            <b>ascii_legacy_render()</b>, <b
+            >ascii_legacy_render_halfblocks()</b>,
+            <b>ascii_legacy_stabilizer_prepare()</b>,
+            <b>ascii_luminance_halfblocks()</b>, <b
+            >ascii_luminance_render()</b>,
+            <b>ascii_otel_init()</b>, <b>ascii_pad_frame_height()</b>,
+            <b>ascii_pad_frame_width()</b>, <b>ascii_render()</b>,
+            <b>ascii_render_glyph_match_mode()</b>, <b>ascii_render_image()</b>,
+            <b>ascii_resize_viewport()</b>, <b>ascii_stabilizer_prepare()</b>,
+            <b>ascii_write()</b>, <b>asciichat_fatal_with_context()</b>,
+            <b>asciichat_mdns_advertise()</b>, <b>asciichat_mdns_init()</b>,
+            <b>asciichat_mdns_query()</b>, <b>asciichat_mdns_unadvertise()</b>,
+            <b>asciichat_mdns_update()</b>, <b>audio_connection_init()</b>,
+            <b>audio_convert_channels()</b>, <b>audio_dequantize_samples()</b>,
+            <b>audio_init()</b>, <b>audio_opus_configure_encoder()</b>,
+            <b>audio_parse_batch_header()</b>, <b
+            >audio_process_received_samples()</b>,
+            <b>audio_processor_create()</b>, <b>audio_processor_process()</b>,
+            <b>audio_processor_reset()</b>, <b>audio_read_samples()</b>,
+            <b>audio_read_samples()</b>, <b
+            >audio_recording_create_channels()</b>,
+            <b>audio_resample_stereo()</b>, <b
+            >audio_ring_buffer_available_write()</b>,
+            <b>audio_ring_buffer_create_format()</b>, <b
+            >audio_ring_buffer_read()</b>,
+            <b>audio_ring_buffer_write()</b>, <b>audio_route_capture()</b>,
+            <b>audio_sender_init()</b>, <b>audio_start_duplex()</b>,
+            <b>audio_start_duplex()</b>, <b>audio_stop_duplex()</b>,
+            <b>audio_validate_batch_params()</b>, <b>audio_write_samples()</b>,
+            <b>audio_write_samples()</b>,
+            <b>AudioSessionBinding::AudioSessionBinding()</b>,
+            <b>av_send_audio_opus_batch()</b>,
+            <b>broadcast_clear_console_to_all_clients()</b>,
+            <b>browser_capture_transform_rgba()</b>,
+            <b>browser_client_acds_handshake_begin()</b>,
+            <b>browser_client_acds_handshake_receive()</b>,
+            <b>browser_client_configure_crypto_options()</b>,
+            <b>browser_client_decode_frame_data()</b>,
+            <b>browser_client_decrypt_packet()</b>,
+            <b>browser_client_encrypt_packet()</b>,
+            <b>browser_client_generate_keypair()</b>,
+            <b>browser_client_get_crypto_error_message()</b>,
+            <b>browser_client_handshake_begin()</b>,
+            <b>browser_client_handshake_receive()</b>, <b
+            >browser_client_init()</b>,
+            <b>browser_client_parse_gpg_private_key()</b>,
+            <b>browser_client_parse_gpg_private_key_binary()</b>,
+            <b>browser_client_parse_gpg_public_key()</b>,
+            <b>browser_client_parse_gpg_public_key_binary()</b>,
+            <b>browser_client_parse_ssh_private_key()</b>,
+            <b>browser_client_parse_ssh_public_key()</b>,
+            <b>browser_client_public_key_bytes()</b>,
+            <b>browser_client_receive_packet()</b>,
+            <b>browser_client_resolve_crypto_policy()</b>,
+            <b>browser_client_send_packet()</b>,
+            <b>browser_client_set_server_address()</b>,
+            <b>browser_client_settings_receive()</b>,
+            <b>browser_client_settings_values()</b>,
+            <b>browser_client_validate_frame()</b>, <b
+            >browser_session_create()</b>,
+            <b>browser_session_quic_begin()</b>, <b
+            >browser_session_receive()</b>,
+            <b>browser_session_security_init()</b>,
+            <b>browser_session_security_output()</b>,
+            <b>browser_session_security_packet()</b>,
+            <b>browser_session_security_tick()</b>, <b
+            >browser_session_send()</b>,
+            <b>browser_session_start()</b>, <b>browser_session_tick()</b>,
+            <b>browser_transport_security_init()</b>,
+            <b>browser_transport_security_output()</b>,
+            <b>browser_transport_security_packet()</b>,
+            <b>browser_transport_security_tick()</b>,
+            <b>BrowserSessionBinding::BrowserSessionBinding()</b>,
+            <b>buffer_acquire()</b>, <b>buffer_budget_reserve()</b>,
+            <b>buffer_domain_create()</b>, <b>buffer_set_size()</b>,
+            <b>buffer_share()</b>, <b>buffer_unref()</b>,
+            <b>buffer_workspace_reserve()</b>, <b
+            >build_client_luminance_palette()</b>,
+            <b>build_github_gpg_url()</b>, <b>build_github_ssh_url()</b>,
+            <b>build_gitlab_gpg_url()</b>, <b>build_gitlab_ssh_url()</b>,
+            <b>canonicalize_ipv6()</b>, <b>caption_burn_recording()</b>,
+            <b>caption_export_close()</b>, <b>caption_export_preflight()</b>,
+            <b>caption_export_start()</b>, <b>capture_init()</b>,
+            <b>capture_start_thread()</b>, <b
+            >check_and_record_packet_rate_limit()</b>,
+            <b>check_and_record_rate_limit()</b>, <b>check_gpg_key_expiry()</b>,
+            <b>check_key_expiry()</b>, <b>check_key_fingerprint()</b>,
+            <b>check_key_patterns()</b>, <b>check_key_strength()</b>,
+            <b>check_known_host_no_identity()</b>, <b
+            >check_known_host_with_key()</b>,
+            <b>cleanup_client_media_buffers()</b>,
+            <b>client_audio_pipeline_capture()</b>,
+            <b>client_audio_pipeline_create()</b>,
+            <b>client_audio_pipeline_create()</b>,
+            <b>client_audio_pipeline_playback()</b>,
+            <b>client_configure_crypto_options()</b>,
+            <b>client_connection_checkpoint()</b>, <b
+            >client_connection_create()</b>,
+            <b>client_connection_start()</b>, <b>client_crypto_init()</b>,
+            <b>client_decode_frame_data()</b>, <b>client_decrypt_packet()</b>,
+            <b>client_encrypt_packet()</b>, <b>client_generate_keypair()</b>,
+            <b>client_get_crypto_error_message()</b>,
+            <b>client_handle_auth_challenge()</b>,
+            <b>client_handle_crypto_parameters()</b>,
+            <b>client_handle_handshake_complete()</b>,
+            <b>client_handle_key_exchange_init()</b>, <b
+            >client_handshake_receive()</b>,
+            <b>client_opus_decode()</b>, <b>client_opus_decoder_init()</b>,
+            <b>client_opus_encode()</b>, <b>client_opus_encoder_init()</b>,
+            <b>client_parse_gpg_private_key()</b>,
+            <b>client_parse_gpg_private_key_binary()</b>,
+            <b>client_parse_gpg_public_key()</b>,
+            <b>client_parse_gpg_public_key_binary()</b>,
+            <b>client_parse_ssh_private_key()</b>, <b
+            >client_parse_ssh_public_key()</b>,
+            <b>client_protocol_start()</b>, <b>client_public_key_bytes()</b>,
+            <b>client_select_destination()</b>, <b
+            >client_set_server_address()</b>,
+            <b>client_validate_frame()</b>,
+            <b>ClientSessionBinding::ClientSessionBinding()</b>,
+            <b>colored_string_set_output_fd()</b>, <b
+            >colorscheme_compile_scheme()</b>,
+            <b>colorscheme_export_scheme()</b>, <b>colorscheme_init()</b>,
+            <b>colorscheme_load_builtin()</b>, <b
+            >colorscheme_load_from_file()</b>,
+            <b>colorscheme_set_active_scheme()</b>, <b
+            >compare_public_keys()</b>,
+            <b>completions_generate_bash()</b>, <b
+            >completions_generate_fish()</b>,
+            <b>completions_generate_for_shell()</b>,
+            <b>completions_generate_powershell()</b>, <b
+            >completions_generate_zsh()</b>,
+            <b>compress_data()</b>, <b>compress_workspace()</b>,
+            <b>config_create_default()</b>, <b
+            >config_create_default_with_format()</b>,
+            <b>config_load_and_apply()</b>, <b
+            >config_load_system_and_user()</b>,
+            <b>config_schema_build_from_configs()</b>, <b
+            >config_schema_get_all()</b>,
+            <b>config_schema_get_by_category()</b>,
+            <b>config_schema_get_by_toml_key()</b>,
+            <b>connection_endpoint_override_port()</b>,
+            <b>connection_endpoint_resolve()</b>, <b
+            >consensus_coordinator_create()</b>,
+            <b>consensus_coordinator_get_current_host()</b>,
+            <b>consensus_coordinator_on_collection_start()</b>,
+            <b>consensus_coordinator_on_election_result()</b>,
+            <b>consensus_coordinator_on_ring_members()</b>,
+            <b>consensus_coordinator_on_stats_update()</b>,
+            <b>consensus_coordinator_process()</b>,
+            <b>consensus_create_for_discovery()</b>,
+            <b>consensus_election_choose_hosts()</b>,
+            <b>consensus_election_verify()</b>,
+            <b>consensus_get_discovery_callbacks()</b>,
+            <b>consensus_handoff_decode()</b>, <b>consensus_handoff_join()</b>,
+            <b>consensus_handoff_receive()</b>,
+            <b>consensus_metrics_collection_add()</b>,
+            <b>consensus_metrics_collection_create()</b>,
+            <b>consensus_metrics_collection_get()</b>,
+            <b>consensus_metrics_from_wire()</b>, <b
+            >consensus_metrics_measure()</b>,
+            <b>consensus_metrics_to_wire()</b>, <b
+            >consensus_state_add_metrics()</b>,
+            <b>consensus_state_collection_complete()</b>,
+            <b>consensus_state_compute_election()</b>, <b
+            >consensus_state_create()</b>,
+            <b>consensus_state_get_elected_backup()</b>,
+            <b>consensus_state_get_elected_host()</b>,
+            <b>consensus_state_get_metric_at()</b>,
+            <b>consensus_state_reset_to_idle()</b>,
+            <b>consensus_state_start_collection()</b>,
+            <b>consensus_state_store_election()</b>, <b
+            >consensus_topology_create()</b>,
+            <b>consensus_topology_get_all()</b>, <b
+            >consensus_topology_get_leader()</b>,
+            <b>consensus_topology_get_next()</b>, <b
+            >consensus_topology_get_prev()</b>,
+            <b>MirrorFrameBinding::convert()</b>,
+            <b>create_mixed_ascii_frame_for_client()</b>,
+            <b>crypto_combine_auth_data()</b>, <b
+            >crypto_compute_auth_response()</b>,
+            <b>crypto_compute_hmac()</b>, <b>crypto_compute_hmac_ex()</b>,
+            <b>crypto_compute_password_hmac()</b>,
+            <b>crypto_create_auth_challenge()</b>,
+            <b>crypto_create_encrypted_packet()</b>,
+            <b>crypto_create_public_key_packet()</b>, <b
+            >crypto_decrypt_aad()</b>,
+            <b>crypto_derive_password_encryption_key()</b>,
+            <b>crypto_derive_password_key()</b>, <b>crypto_encrypt_aad()</b>,
+            <b>crypto_extract_auth_data()</b>, <b>crypto_generate_keypair()</b>,
+            <b>crypto_generate_nonce()</b>, <b>crypto_get_public_key()</b>,
+            <b>crypto_handshake_client_auth_response()</b>,
+            <b>crypto_handshake_client_complete()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>,
+            <b>crypto_handshake_init()</b>,
+            <b>crypto_handshake_init_with_password()</b>,
+            <b>crypto_handshake_server_auth_challenge()</b>,
+            <b>crypto_handshake_server_complete()</b>,
+            <b>crypto_handshake_server_send_parameters()</b>,
+            <b>crypto_handshake_server_start()</b>,
+            <b>crypto_handshake_set_parameters()</b>,
+            <b>crypto_handshake_validate_packet_size()</b>, <b
+            >crypto_init()</b>,
+            <b>crypto_init_with_password()</b>, <b
+            >crypto_policy_check_mode()</b>,
+            <b>crypto_policy_resolve()</b>, <b
+            >crypto_process_auth_challenge()</b>,
+            <b>crypto_process_auth_response()</b>,
+            <b>crypto_process_encrypted_packet()</b>,
+            <b>crypto_process_public_key_packet()</b>, <b
+            >crypto_random_bytes()</b>,
+            <b>crypto_record_commit_epoch()</b>, <b>crypto_record_init()</b>,
+            <b>crypto_record_open_sequence()</b>, <b
+            >crypto_record_prepare_epoch()</b>,
+            <b>crypto_record_retire_epoch_flow()</b>,
+            <b>crypto_record_seal_into_domain()</b>,
+            <b>crypto_regex_extract_gpg_keygrip()</b>,
+            <b>crypto_regex_extract_pem_base64()</b>,
+            <b>crypto_regex_match_known_hosts()</b>,
+            <b>crypto_regex_match_public_key()</b>, <b
+            >crypto_rekey_commit()</b>,
+            <b>crypto_rekey_init()</b>, <b>crypto_rekey_process_request()</b>,
+            <b>crypto_rekey_process_response()</b>, <b
+            >crypto_rekey_session_init()</b>,
+            <b>crypto_rekey_session_receive()</b>, <b
+            >crypto_rekey_session_tick()</b>,
+            <b>crypto_session_create()</b>, <b>crypto_session_lock()</b>,
+            <b>crypto_set_peer_public_key()</b>, <b
+            >crypto_sign_ephemeral_key()</b>,
+            <b>crypto_validate_password()</b>, <b
+            >crypto_verify_auth_response()</b>,
+            <b>crypto_verify_hmac()</b>, <b>crypto_verify_hmac_ex()</b>,
+            <b>crypto_verify_peer_signature()</b>, <b
+            >database_init_encrypted()</b>,
+            <b>database_migrate()</b>, <b>database_session_add_key()</b>,
+            <b>database_session_clear_host()</b>, <b
+            >database_session_create()</b>,
+            <b>database_session_create_keys_with_transport()</b>,
+            <b>database_session_get_keys()</b>, <b>database_session_join()</b>,
+            <b>database_session_leave()</b>, <b>database_session_lookup()</b>,
+            <b>database_session_revoke_key()</b>,
+            <b>database_session_start_migration()</b>,
+            <b>database_session_transport_get()</b>,
+            <b>database_session_transport_set()</b>,
+            <b>database_session_update_host()</b>,
+            <b>database_session_update_host_with_transport()</b>,
+            <b>database_stats_session_count()</b>, <b
+            >database_stats_snapshot()</b>,
+            <b>database_stats_unique_clients()</b>, <b>debug_errno_init()</b>,
+            <b>debug_errno_start_thread()</b>, <b>debug_stats_init()</b>,
+            <b>debug_stats_start_thread()</b>, <b
+            >OpusCodecBinding::decode()</b>,
+            <b>decompress_data()</b>, <b>decompress_data_exact()</b>,
+            <b>FaceFollowBinding::detect()</b>, <b>detect_default_ssh_key()</b>,
+            <b>discover_session_parallel()</b>, <b
+            >discovery_database_init()</b>,
+            <b>discovery_keys_clear_cache()</b>, <b
+            >discovery_keys_download_https()</b>,
+            <b>discovery_keys_get_cache_path()</b>, <b
+            >discovery_keys_load_cached()</b>,
+            <b>discovery_keys_load_file()</b>, <b
+            >discovery_keys_save_cached()</b>,
+            <b>discovery_keys_verify()</b>, <b
+            >discovery_keys_verify_change()</b>,
+            <b>discovery_mdns_query()</b>, <b
+            >discovery_session_check_host_alive()</b>,
+            <b>discovery_session_create()</b>, <b
+            >discovery_session_destroy()</b>,
+            <b>discovery_session_get_host()</b>,
+            <b>discovery_session_get_participant()</b>,
+            <b>discovery_session_get_state()</b>, <b
+            >discovery_session_get_string()</b>,
+            <b>discovery_session_handle_host_disconnect()</b>,
+            <b>discovery_session_is_active()</b>, <b
+            >discovery_session_is_host()</b>,
+            <b>discovery_session_process()</b>, <b
+            >discovery_session_start()</b>,
+            <b>discovery_session_stop()</b>, <b>display_init()</b>,
+            <b>display_render_frame()</b>, <b>ducking_init()</b>,
+            <b>ed25519_sign_message()</b>, <b>ed25519_to_x25519_private()</b>,
+            <b>ed25519_to_x25519_public()</b>, <b
+            >ed25519_verify_signature()</b>,
+            <b>OpusCodecBinding::encode()</b>, <b>errno_import()</b>,
+            <b>expand_ipv6()</b>, <b>extract_ed25519_from_gpg()</b>,
+            <b>extract_gpg_key_comment()</b>, <b
+            >extract_ipv4_from_mapped_ipv6()</b>,
+            <b>fetch_github_gpg_keys()</b>, <b>fetch_github_keys()</b>,
+            <b>fetch_github_ssh_keys()</b>, <b>fetch_gitlab_gpg_keys()</b>,
+            <b>fetch_gitlab_keys()</b>, <b>fetch_gitlab_ssh_keys()</b>,
+            <b>ffmpeg_decoder_create_stdin()</b>,
+            <b>ffmpeg_decoder_create_with_request_options()</b>,
+            <b>ffmpeg_decoder_get_video_dimensions()</b>,
+            <b>ffmpeg_decoder_poll_video()</b>,
+            <b>ffmpeg_decoder_seek_to_timestamp()</b>,
+            <b>ffmpeg_decoder_start_prefetch()</b>,
+            <b>ffmpeg_encoder_create_scaled()</b>, <b
+            >ffmpeg_encoder_write_audio()</b>,
+            <b>ffmpeg_encoder_write_frame()</b>, <b>find_client_by_id()</b>,
+            <b>format_gpg_key_display()</b>, <b>format_ip_with_port()</b>,
+            <b>frame_buffer_append()</b>, <b>frame_buffer_create()</b>,
+            <b>frame_buffer_printf()</b>, <b>frame_check_size_overflow()</b>,
+            <b>frame_render_contract_decode()</b>,
+            <b>frame_render_contract_encode()</b>, <b
+            >frame_validate_legacy()</b>,
+            <b>frame_validate_new()</b>, <b>framebuffer_clear()</b>,
+            <b>framebuffer_create()</b>, <b>framebuffer_create_multi()</b>,
+            <b>framebuffer_destroy()</b>, <b
+            >framebuffer_peek_latest_multi_frame()</b>,
+            <b>framebuffer_read_frame()</b>, <b
+            >framebuffer_read_multi_frame()</b>,
+            <b>framebuffer_write_frame()</b>, <b
+            >framebuffer_write_multi_frame()</b>,
+            <b>free_ta_contents()</b>, <b>generate_key_fingerprint()</b>,
+            <b>get_256color_rgb()</b>, <b>get_gpg_fingerprint()</b>,
+            <b>get_gpg_key_id()</b>, <b>get_manpage_template()</b>,
+            <b>gpg_agent_connect()</b>, <b>gpg_agent_connect_or_launch()</b>,
+            <b>gpg_agent_disconnect()</b>, <b>gpg_agent_sign()</b>,
+            <b>gpg_find_agent_key_in_armored()</b>, <b>gpg_get_public_key()</b>,
+            <b>gpg_parse_ed25519_sig_sexp()</b>, <b
+            >gpg_sign_auth_challenge()</b>,
+            <b>gpg_sign_detached_ed25519()</b>, <b>gpg_sign_with_key()</b>,
+            <b>gpg_to_x25519_public()</b>, <b>gpg_verify_detached_ed25519()</b>,
+            <b>gpg_verify_signature()</b>, <b
+            >gpg_verify_signature_with_binary()</b>,
+            <b>grep_init()</b>, <b>h265_client_capture_and_encode()</b>,
+            <b>h265_client_context_create()</b>, <b
+            >h265_client_init_media_source()</b>,
+            <b>h265_decode()</b>, <b>h265_decoder_create()</b>, <b
+            >h265_encode()</b>,
+            <b>h265_encode()</b>, <b>h265_encoder_create()</b>,
+            <b>h265_encoder_flush()</b>, <b>h265_encoder_flush()</b>,
+            <b>h265_server_context_create()</b>,
+            <b>h265_server_decode_and_convert()</b>,
+            <b>h265_server_get_client_decoder()</b>, <b
+            >handle_audio_batch_packet()</b>,
+            <b>handle_audio_opus_batch_packet()</b>,
+            <b>handle_client_leave_packet()</b>, <b
+            >handle_image_frame_packet()</b>,
+            <b>handle_ping_packet()</b>, <b>handle_runtime_settings()</b>,
+            <b>HandoffBinding::HandoffBinding()</b>, <b>hex_decode()</b>,
+            <b>hex_to_pubkey()</b>, <b>hostname_to_ascii()</b>,
+            <b>http2_connection_create()</b>, <b
+            >http2_connection_next_output()</b>,
+            <b>http2_connection_receive()</b>,
+            <b>http2_connection_submit_response()</b>,
+            <b>http_basic_auth_authorize()</b>, <b
+            >http_basic_auth_matches()</b>,
+            <b>http_basic_auth_parse()</b>, <b
+            >http_render_result_add_file_frame()</b>,
+            <b>http_render_result_add_text_frame()</b>, <b
+            >http_renderer_cancel()</b>,
+            <b>http_renderer_init()</b>, <b>http_renderer_job_start()</b>,
+            <b>http_renderer_render_file()</b>, <b>http_renderer_submit()</b>,
+            <b>http_request_cancel()</b>, <b>http_response_finish()</b>,
+            <b>http_response_retain()</b>, <b>http_response_set_header()</b>,
+            <b>http_response_set_status()</b>, <b>http_response_write()</b>,
+            <b>http_server_adopt_socket()</b>, <b>http_server_authorize()</b>,
+            <b>http_server_dispatch_http3()</b>, <b>http_server_http3_ack()</b>,
+            <b>http_server_http3_create()</b>, <b>http_server_http3_read()</b>,
+            <b>http_server_http3_write()</b>, <b>http_server_http3_wrote()</b>,
+            <b>http_server_init()</b>, <b>http_server_run()</b>,
+            <b>http_server_start()</b>, <b>http_server_wakeup()</b>, <b
+            >https_get()</b>,
+            <b>ice_add_remote_candidate()</b>, <b>ice_format_candidate()</b>,
+            <b>ice_gather_candidates()</b>, <b
+            >image_calc_pixel_buffer_size()</b>,
+            <b>image_calc_pixel_count()</b>, <b>image_calc_rgb_size()</b>,
+            <b>image_calc_total_allocation()</b>, <b>image_clear()</b>,
+            <b>image_new_copy()</b>, <b>image_resize()</b>,
+            <b>image_resize_interpolation()</b>, <b
+            >image_validate_buffer_size()</b>,
+            <b>image_validate_dimensions()</b>, <b
+            >initialize_client_palette()</b>,
+            <b>ipv4_to_ipv6_mapped()</b>, <b>is_session_string()</b>,
+            <b>is_valid_ipv4()</b>, <b>is_valid_ipv6()</b>,
+            <b>key_fingerprint_digest()</b>, <b>key_identity_format()</b>,
+            <b>keyboard_help_is_active()</b>, <b>keymask_render()</b>,
+            <b>kitty_image_write()</b>, <b>log_enable_mmap_sized()</b>,
+            <b>log_mmap_init()</b>, <b>log_net_message()</b>,
+            <b>log_search_filter_buffer()</b>, <b>log_search_init()</b>,
+            <b>log_search_insert_text()</b>, <b>log_set_format()</b>,
+            <b>log_set_json_file()</b>, <b>log_template_free()</b>,
+            <b>manpage_merger_generate_synopsis()</b>,
+            <b>manpage_merger_generate_usage()</b>, <b
+            >manpage_parser_parse_file()</b>,
+            <b>manpage_parser_parse_memory()</b>, <b
+            >manpage_resources_load()</b>,
+            <b>mcp_download_finalize()</b>, <b>mcp_request_parse()</b>,
+            <b>mcp_server_main()</b>, <b>mcp_stdio_reserve()</b>,
+            <b>mcp_stdio_run()</b>, <b>media_input_normalize()</b>,
+            <b>media_playlist_append()</b>, <b>media_playlist_copy()</b>,
+            <b>media_playlist_format()</b>, <b>media_playlist_parse()</b>,
+            <b>media_source_create_interruptible()</b>, <b
+            >media_source_seek()</b>,
+            <b>media_source_start_video()</b>, <b>mirror_convert_frame()</b>,
+            <b>MirrorSessionBinding::MirrorSessionBinding()</b>,
+            <b>mixer_create_channels()</b>, <b>named_registry_for_each()</b>,
+            <b>named_registry_try_snapshot()</b>, <b>nat_detect_quality()</b>,
+            <b>nat_upnp_get_address()</b>, <b>nat_upnp_get_endpoint()</b>,
+            <b>nat_upnp_open_protocol()</b>, <b>nat_upnp_refresh()</b>,
+            <b>negotiate_determine_result()</b>, <b
+            >network_client_negotiate()</b>,
+            <b>network_connection_adopt()</b>,
+            <b>network_connection_adopt_negotiating()</b>,
+            <b>network_connection_establish()</b>, <b
+            >network_connection_open()</b>,
+            <b>network_connection_prepare_security()</b>,
+            <b>network_connection_run_until()</b>,
+            <b>network_error_check_protocol_version()</b>,
+            <b>network_error_decode()</b>, <b>network_negotiation_receive()</b>,
+            <b>network_server_create()</b>, <b>network_server_run()</b>,
+            <b>network_server_start()</b>, <b>network_server_stop()</b>,
+            <b>openpgp_base64_decode()</b>, <b
+            >openpgp_decode_public_armor()</b>,
+            <b>openpgp_extract_ed25519_from_mpi()</b>, <b
+            >openpgp_find_key()</b>,
+            <b>openpgp_gnupg_home()</b>, <b>openpgp_import()</b>,
+            <b>openpgp_import_secret()</b>, <b>openpgp_local_key()</b>,
+            <b>openpgp_local_store()</b>, <b>openpgp_lookup_key()</b>,
+            <b>openpgp_parse_armored_pubkey()</b>, <b
+            >openpgp_parse_binary_pubkey()</b>,
+            <b>openpgp_parse_packet_header()</b>,
+            <b>openpgp_parse_public_key_packet()</b>,
+            <b>openpgp_parse_secret_key_packet()</b>, <b>openpgp_password()</b>,
+            <b>openpgp_public_bytes()</b>, <b
+            >openpgp_read_public_metadata()</b>,
+            <b>openpgp_secret_bytes()</b>, <b
+            >KeyParserBinding::openpgpMetadata()</b>,
+            <b>option_applies_to_mode()</b>, <b>options_apply_patch()</b>,
+            <b>options_builder_add_descriptor()</b>, <b
+            >options_builder_build()</b>,
+            <b>options_builder_create()</b>, <b
+            >options_builder_from_preset()</b>,
+            <b>options_builder_generate_manpage_template()</b>,
+            <b>options_builder_mark_as_list()</b>,
+            <b>options_builder_set_arg_placeholder()</b>,
+            <b>options_builder_set_default_value_display()</b>,
+            <b>options_builder_set_enum_values()</b>,
+            <b>options_builder_set_examples()</b>,
+            <b>options_builder_set_input_type()</b>,
+            <b>options_builder_set_mode_bitmask()</b>,
+            <b>options_builder_set_numeric_range()</b>,
+            <b>options_collect_identity_keys()</b>,
+            <b>options_config_generate_final_manpage()</b>,
+            <b>options_config_generate_manpage_merged()</b>,
+            <b>options_config_generate_manpage_template()</b>,
+            <b>options_config_parse()</b>, <b
+            >options_config_parse_positional()</b>,
+            <b>options_config_print_options_sections_with_width()</b>,
+            <b>options_config_set_defaults()</b>, <b
+            >options_config_validate()</b>,
+            <b>options_extract_seed()</b>, <b>options_json_parse_value()</b>,
+            <b>options_json_schema_for_option()</b>, <b
+            >options_prepare_patch()</b>,
+            <b>options_preset_unified()</b>, <b
+            >options_print_help_for_mode()</b>,
+            <b>options_read_snapshot()</b>,
+            <b>options_registry_add_all_to_builder()</b>,
+            <b>options_registry_get_enum_values()</b>,
+            <b>options_registry_get_examples()</b>,
+            <b>options_registry_get_input_type()</b>,
+            <b>options_registry_get_metadata()</b>,
+            <b>options_registry_get_numeric_range()</b>, <b
+            >options_state_init()</b>,
+            <b>options_state_set()</b>, <b>options_validate_libflags()</b>,
+            <b>opus_codec_create_decoder_channels()</b>,
+            <b>opus_codec_create_encoder_channels()</b>, <b
+            >opus_codec_decode()</b>,
+            <b>opus_codec_encode()</b>, <b>opus_codec_get_bitrate()</b>,
+            <b>opus_codec_set_bitrate()</b>, <b>opus_codec_set_dtx()</b>,
+            <b>OpusCodecBinding::OpusCodecBinding()</b>,
+            <b>packet_decode_frame_data_buffer()</b>,
+            <b>packet_decode_frame_data_workspace()</b>, <b
+            >packet_decoder_feed()</b>,
+            <b>packet_decrypt_envelope()</b>, <b>packet_encode()</b>,
+            <b>packet_header_build()</b>, <b>packet_parse_envelope()</b>,
+            <b>packet_parse_error_message()</b>, <b
+            >packet_parse_opus_batch()</b>,
+            <b>packet_parse_remote_log()</b>, <b
+            >packet_queue_create_config()</b>,
+            <b>packet_queue_push_copy()</b>, <b>packet_queue_push_shared()</b>,
+            <b>packet_queue_push_take()</b>, <b>packet_receive()</b>,
+            <b>packet_send()</b>, <b>packet_send_error()</b>,
+            <b>packet_send_remote_log()</b>, <b
+            >packet_send_via_transportv()</b>,
+            <b>packet_validate()</b>, <b>packet_validate_frame_dimensions()</b>,
+            <b>parallel_connect()</b>, <b>KeyParserBinding::parse()</b>,
+            <b>parse_address_with_optional_port()</b>, <b>parse_gpg_key()</b>,
+            <b>parse_gpg_key_binary()</b>, <b
+            >parse_gpg_keys_from_response()</b>,
+            <b>parse_hex_color()</b>, <b>parse_int32()</b>, <b
+            >parse_ip_with_port()</b>,
+            <b>parse_keys_from_file()</b>, <b>parse_long()</b>,
+            <b>parse_manpage_sections()</b>, <b
+            >parse_numeric_socket_address()</b>,
+            <b>parse_port()</b>, <b>parse_public_key()</b>, <b
+            >parse_public_keys()</b>,
+            <b>parse_ssh_ed25519_line()</b>, <b
+            >parse_ssh_keys_from_response()</b>,
+            <b>parse_uint32()</b>, <b>parse_ulong()</b>, <b
+            >parse_ulonglong()</b>,
+            <b>patch_options()</b>, <b>path_normalize_copy()</b>,
+            <b>path_validate_user_path()</b>,
+            <b>PeerCryptoBinding::PeerCryptoBinding()</b>,
+            <b>platform_event_listen()</b>, <b>platform_event_loop_create()</b>,
+            <b>platform_event_loop_post()</b>, <b>platform_event_loop_run()</b>,
+            <b>platform_event_loop_tick()</b>, <b
+            >platform_event_loop_work()</b>,
+            <b>platform_event_stream_adopt()</b>,
+            <b>platform_event_stream_deadline()</b>,
+            <b>platform_event_stream_peer()</b>, <b
+            >platform_event_stream_resume()</b>,
+            <b>platform_event_stream_start()</b>, <b
+            >platform_event_stream_work()</b>,
+            <b>platform_event_stream_write()</b>,
+            <b>platform_get_data_dir_candidates()</b>, <b>platform_pclose()</b>,
+            <b>platform_popen()</b>, <b>precalc_rgb_palettes()</b>,
+            <b>private_key_to_x25519()</b>, <b
+            >AudioProcessorBinding::process()</b>,
+            <b>AudioSessionBinding::process()</b>,
+            <b>BrowserSessionBinding::process()</b>,
+            <b>ClientSessionBinding::process()</b>, <b
+            >DiscoveryBinding::process()</b>,
+            <b>HandoffBinding::process()</b>, <b>process_decrypted_packet()</b>,
+            <b>AudioProcessorBinding::processBatch()</b>,
+            <b>BrowserSessionBinding::processBatch()</b>,
+            <b>ClientSessionBinding::processBatch()</b>,
+            <b>DiscoveryBinding::processBatch()</b>, <b>prompt_password()</b>,
+            <b>prompt_unknown_host()</b>, <b
+            >prompt_unknown_host_no_identity()</b>,
+            <b>public_key_to_x25519()</b>, <b>quantize_color()</b>,
+            <b>quic_accept()</b>, <b>quic_connect()</b>,
+            <b>quic_connection_allow_media()</b>,
+            <b>quic_connection_clear_receiver()</b>,
+            <b>quic_connection_enable_security()</b>,
+            <b>quic_connection_finish_stream()</b>,
+            <b>quic_connection_handle_expiry()</b>,
+            <b>quic_connection_matches_cid()</b>, <b
+            >quic_connection_migrate()</b>,
+            <b>quic_connection_packet_sent()</b>, <b
+            >quic_connection_peer_address()</b>,
+            <b>quic_connection_receive()</b>, <b
+            >quic_connection_server_create()</b>,
+            <b>quic_connection_server_create_validated()</b>,
+            <b>quic_connection_set_receiver()</b>, <b
+            >quic_connection_submit()</b>,
+            <b>quic_connection_submit_datagram()</b>,
+            <b>quic_connection_validate_datagram()</b>, <b
+            >quic_connection_write()</b>,
+            <b>quic_connection_write_close()</b>, <b
+            >quic_datagram_fragment()</b>,
+            <b>quic_datagram_read()</b>, <b>quic_endpoint_address()</b>,
+            <b>quic_endpoint_destroy()</b>, <b>quic_endpoint_migrate()</b>,
+            <b>quic_endpoint_open()</b>, <b>quic_endpoint_set_http_server()</b>,
+            <b>quic_endpoint_stop()</b>, <b>quic_release()</b>,
+            <b>quic_stream_finish()</b>, <b>quic_stream_preamble()</b>,
+            <b>quic_stream_read()</b>, <b>quic_tls_client_configure()</b>,
+            <b>quic_tls_client_create()</b>, <b>quic_tls_server_create()</b>,
+            <b>quic_tls_session_create()</b>, <b>quic_tls_verify_ready()</b>,
+            <b>quic_transport_allow_media()</b>, <b
+            >quic_transport_attach_on_lane()</b>,
+            <b>quic_transport_attach_on_lane_with_waker()</b>,
+            <b>quic_transport_attach_serialized()</b>,
+            <b>quic_transport_begin_security()</b>,
+            <b>quic_transport_destroy_unclaimed_on_lane()</b>,
+            <b>quic_transport_fail()</b>, <b>quic_transport_fail_on_lane()</b>,
+            <b>quic_transport_peer_address()</b>, <b
+            >quic_transport_set_waker()</b>,
+            <b>quic_transport_set_waker_on_lane()</b>,
+            <b>quic_transport_wait_security()</b>, <b>quic_udp_close_peer()</b>,
+            <b>quic_udp_connect()</b>, <b>quic_udp_endpoint_address()</b>,
+            <b>quic_udp_endpoint_create()</b>, <b>quic_udp_migrate()</b>,
+            <b>quic_udp_pump()</b>, <b>quic_udp_remove()</b>, <b
+            >quic_udp_wait()</b>,
+            <b>quic_udp_wait_parameters()</b>, <b>quic_udp_wake()</b>,
+            <b>quic_worker_stop()</b>, <b>rate_limiter_check()</b>,
+            <b>rate_limiter_prune()</b>, <b>rate_limiter_record()</b>,
+            <b>BrowserHostBinding::receive()</b>,
+            <b>receive_packet_secure_with_timeout()</b>, <b
+            >recv_with_timeout()</b>,
+            <b>registry_find_entry_by_name()</b>,
+            <b>registry_validate_unique_options()</b>, <b>remove_client()</b>,
+            <b>remove_known_host()</b>, <b>AsciiRendererBinding::render()</b>,
+            <b>TestPatternBinding::render()</b>, <b>render_file_create()</b>,
+            <b>render_file_create()</b>, <b>render_file_destroy()</b>,
+            <b>render_file_write_frame()</b>, <b>render_file_write_frame()</b>,
+            <b>MirrorFrameBinding::renderAudio()</b>,
+            <b>RendererSessionBinding::RendererSessionBinding()</b>,
+            <b>rgb_to_ansi_8bit()</b>, <b>ringbuffer_create()</b>,
+            <b>safe_parse_audio_message()</b>, <b>safe_parse_size_message()</b>,
+            <b>sdp_detect_terminal_capabilities()</b>, <b
+            >sdp_generate_answer()</b>,
+            <b>sdp_generate_offer()</b>, <b>sdp_get_selected_video_codec()</b>,
+            <b>sdp_parse()</b>, <b>secret_resolve_value()</b>,
+            <b>send_crypto_capabilities_packet()</b>,
+            <b>send_crypto_parameters_packet()</b>, <b
+            >send_error_packet_message()</b>,
+            <b>send_image_frame_packet()</b>, <b>send_packet_secure()</b>,
+            <b>send_protocol_version_packet()</b>, <b
+            >send_server_state_to_client()</b>,
+            <b>server_dispatch_packet()</b>, <b>session_audio_add_source()</b>,
+            <b>session_audio_start_capture()</b>, <b
+            >session_audio_start_duplex()</b>,
+            <b>session_audio_start_playback()</b>,
+            <b>session_audio_write_playback()</b>, <b
+            >session_audio_write_source()</b>,
+            <b>session_capture_create()</b>,
+            <b>session_capture_process_for_transmission_into()</b>,
+            <b>session_client_like_run()</b>, <b
+            >session_connection_establish()</b>,
+            <b>session_connection_start()</b>, <b>session_connection_stop()</b>,
+            <b>session_consensus_create()</b>,
+            <b>session_consensus_get_elected_host()</b>,
+            <b>session_consensus_on_collection_start()</b>,
+            <b>session_consensus_on_election_result()</b>,
+            <b>session_consensus_on_stats_update()</b>,
+            <b>session_consensus_process()</b>, <b
+            >session_consensus_set_topology()</b>,
+            <b>session_display_create()</b>, <b>session_display_destroy()</b>,
+            <b>session_display_encode_frame()</b>, <b
+            >session_display_get_caps()</b>,
+            <b>session_display_get_luminance_palette()</b>,
+            <b>session_display_get_palette_chars()</b>,
+            <b>session_display_get_palette_len()</b>,
+            <b>session_display_get_stdin_reader()</b>,
+            <b>session_display_get_tty_fd()</b>,
+            <b>session_display_has_audio_playback()</b>,
+            <b>session_display_has_tty()</b>, <b
+            >session_display_init_render_file()</b>,
+            <b>session_display_render_frame()</b>,
+            <b>session_display_set_snapshot_actual_duration()</b>,
+            <b>session_display_set_stdin_reader()</b>,
+            <b>session_display_write_ascii_frame()</b>,
+            <b>session_display_write_audio()</b>, <b
+            >session_display_write_raw()</b>,
+            <b>session_host_accept_peer()</b>, <b>session_host_add_client()</b>,
+            <b>session_host_add_memory_participant()</b>,
+            <b>session_host_broadcast_frame()</b>, <b>session_host_create()</b>,
+            <b>session_host_find_client()</b>, <b
+            >session_host_inject_audio()</b>,
+            <b>session_host_inject_frame()</b>, <b
+            >session_host_receive_packet()</b>,
+            <b>session_host_remove_client()</b>, <b
+            >session_host_render_audio()</b>,
+            <b>session_host_render_video()</b>, <b
+            >session_host_send_frame()</b>,
+            <b>session_host_set_client_transport()</b>,
+            <b>session_host_set_display()</b>, <b
+            >session_host_set_render_target()</b>,
+            <b>session_host_start()</b>, <b>session_host_start_render()</b>,
+            <b>session_host_stop_render()</b>, <b
+            >session_mirror_capture_create()</b>,
+            <b>session_participant_connect()</b>, <b
+            >session_participant_create()</b>,
+            <b>session_participant_get_settings()</b>,
+            <b>session_participant_receive_settings()</b>,
+            <b>session_participant_request_settings()</b>,
+            <b>session_participant_set_connection()</b>,
+            <b>session_participant_set_transport()</b>,
+            <b>session_participant_start_audio()</b>,
+            <b>session_participant_start_video()</b>,
+            <b>session_participant_take_connection()</b>,
+            <b>session_pipeline_create()</b>, <b>session_pipeline_destroy()</b>,
+            <b>session_pipeline_run_main()</b>, <b
+            >session_protocol_dispatch()</b>,
+            <b>session_protocol_update_settings()</b>,
+            <b>session_quic_listeners_close()</b>, <b
+            >session_quic_listeners_open()</b>,
+            <b>session_render_loop()</b>, <b
+            >session_server_like_mdns_advertise()</b>,
+            <b>session_server_like_run()</b>, <b
+            >session_settings_from_options()</b>,
+            <b>set_socket_keepalive()</b>, <b>set_socket_nonblocking()</b>,
+            <b>set_socket_timeout()</b>, <b>signaling_broadcast()</b>,
+            <b>signaling_relay_ice()</b>, <b>signaling_relay_sdp()</b>,
+            <b>simple_frame_swap_destroy()</b>, <b>simple_frame_swap_get()</b>,
+            <b>simple_frame_swap_update()</b>, <b
+            >ClientSessionBinding::snapshot()</b>,
+            <b>spectral_create()</b>, <b>spectral_process()</b>,
+            <b>ssh_agent_add_key()</b>, <b>ssh_agent_sign()</b>,
+            <b>ssh_extract_ed25519_pubkey_from_private_file()</b>,
+            <b>start_transport_client_threads()</b>, <b
+            >stats_runtime_start()</b>,
+            <b>stats_sampler_create()</b>, <b>stats_sampler_update()</b>,
+            <b>stats_scope_create()</b>, <b>stats_scope_snapshot()</b>,
+            <b>stdout_writer_write()</b>, <b>stop_client_render_threads()</b>,
+            <b>MirrorFrameBinding::submitAudio()</b>, <b>tcp_server_init()</b>,
+            <b>tcp_server_run()</b>, <b>term_renderer_create()</b>,
+            <b>term_renderer_feed()</b>, <b>term_renderer_set_zalgo()</b>,
+            <b>terminal_fd_reader_create()</b>, <b
+            >terminal_fd_reader_next()</b>,
+            <b>terminal_fd_writer_create()</b>, <b
+            >terminal_fd_writer_write()</b>,
+            <b>terminal_get_size()</b>, <b>test_pattern_create()</b>,
+            <b>test_pattern_render_at()</b>, <b>test_pattern_resize()</b>,
+            <b>thread_pool_create()</b>, <b
+            >thread_pool_create_with_workers()</b>,
+            <b>thread_pool_interrupt_all()</b>, <b>thread_pool_queue_work()</b>,
+            <b>thread_pool_spawn()</b>, <b>thread_pool_spawn()</b>,
+            <b>thread_pool_stop_all()</b>, <b
+            >threaded_send_audio_batch_packet()</b>,
+            <b>threaded_send_audio_opus()</b>, <b
+            >threaded_send_audio_opus_batch()</b>,
+            <b>threaded_send_image_frame()</b>,
+            <b>threaded_send_image_frame_encoded()</b>, <b
+            >threaded_send_packet()</b>,
+            <b>time_format_now()</b>, <b>time_format_safe()</b>,
+            <b>time_timespec_to_ns()</b>, <b>timer_start()</b>, <b
+            >timer_stop()</b>,
+            <b>timer_system_init()</b>, <b>tls_load_ca_certificates()</b>,
+            <b>tls_load_server_credentials()</b>, <b
+            >tls_validate_credentials()</b>,
+            <b>MirrorFrameBinding::transform()</b>, <b>tui_shortcut_help()</b>,
+            <b>turn_generate_credentials()</b>, <b>ui_buttons_key()</b>,
+            <b>ui_buttons_render()</b>, <b>ui_controller_printf()</b>,
+            <b>ui_controller_start_terminal()</b>, <b
+            >ui_controller_title_start()</b>,
+            <b>ui_controller_write()</b>, <b>ui_help_keys()</b>,
+            <b>ui_help_menu_measure()</b>, <b>ui_help_menu_render()</b>,
+            <b>ui_input_edit_key()</b>, <b>ui_input_insert()</b>,
+            <b>ui_input_media_begin()</b>, <b>ui_input_media_take()</b>,
+            <b>ui_input_password()</b>, <b>ui_input_prompt()</b>,
+            <b>ui_input_render()</b>, <b>ui_input_take_paste()</b>,
+            <b>ui_input_timeout_report()</b>, <b>ui_layout_measure()</b>,
+            <b>ui_mdns_query()</b>, <b>ui_mdns_query()</b>, <b
+            >ui_notice_present()</b>,
+            <b>ui_notice_present_first_use()</b>, <b>ui_output_printf()</b>,
+            <b>ui_output_write()</b>, <b>ui_password_prompt_present()</b>,
+            <b>ui_popup_frame_titled()</b>, <b
+            >ui_popup_frame_with_encoding()</b>,
+            <b>ui_popup_render()</b>, <b>ui_popup_rule()</b>,
+            <b>ui_progress_format()</b>, <b>ui_prompt_present_kind()</b>,
+            <b>ui_reconnect_controller_set()</b>, <b>ui_reconnect_render()</b>,
+            <b>ui_scrollbar_cell()</b>, <b>ui_scrollbar_render()</b>,
+            <b>ui_session_context_help_render()</b>, <b
+            >ui_session_help_render()</b>,
+            <b>ui_session_media()</b>, <b>ui_session_resize()</b>,
+            <b>ui_spinner_render()</b>, <b>ui_status_gather()</b>,
+            <b>ui_sync_start()</b>, <b>ui_table_render()</b>, <b
+            >ui_table_row()</b>,
+            <b>ui_text_cell()</b>, <b>ui_text_color_prefix()</b>,
+            <b>ui_text_values_style()</b>, <b>ui_viewport_key()</b>,
+            <b>ui_viewport_update()</b>, <b>update_check_load_cache()</b>,
+            <b>update_check_perform()</b>, <b>update_check_save_cache()</b>,
+            <b>update_check_verify_release_url_with_probe()</b>, <b
+            >url_is_tcp()</b>,
+            <b>url_is_tcp_scheme()</b>, <b>url_is_websocket()</b>,
+            <b>url_is_websocket_scheme()</b>, <b>url_looks_like_tcp()</b>,
+            <b>url_looks_like_websocket()</b>, <b>url_parse()</b>,
+            <b>url_parts_destroy()</b>, <b>utf8_char_count()</b>,
+            <b>utf8_is_ascii_only()</b>, <b>utf8_is_valid()</b>,
+            <b>utf8_next_char_bytes()</b>, <b>utf8_palette_create()</b>,
+            <b>utf8_strcasestr()</b>, <b>utf8_to_codepoints()</b>,
+            <b>validate_glyph_palette()</b>, <b>validate_gpg_key_format()</b>,
+            <b>validate_key_security()</b>, <b
+            >validate_options_and_report()</b>,
+            <b>validate_palette_chars()</b>, <b>validate_port_callback()</b>,
+            <b>validate_private_key()</b>, <b>validate_public_key()</b>,
+            <b>validate_ssh_key_file()</b>, <b>validate_ssh_key_format()</b>,
+            <b>validate_x25519_key_format()</b>, <b>video_encoder_create()</b>,
+            <b>video_frame_begin_write()</b>, <b
+            >video_frame_begin_write_sized()</b>,
+            <b>video_frame_buffer_create()</b>, <b
+            >video_frame_buffer_destroy()</b>,
+            <b>video_frame_commit()</b>, <b>video_frame_get_latest()</b>,
+            <b>video_frame_get_stats()</b>, <b>video_rgb_decode()</b>,
+            <b>wav_writer_open()</b>, <b>wav_writer_write()</b>,
+            <b>webcam_get_dimensions()</b>, <b>webcam_init_context()</b>,
+            <b>webcam_list_devices()</b>, <b>webcam_read_context()</b>,
+            <b>webrtc_add_remote_candidate()</b>, <b
+            >webrtc_close_datachannel()</b>,
+            <b>webrtc_close_peer_connection()</b>, <b
+            >webrtc_create_datachannel()</b>,
+            <b>webrtc_create_offer()</b>, <b
+            >webrtc_create_peer_connection()</b>,
+            <b>webrtc_datachannel_destroy()</b>,
+            <b>webrtc_datachannel_get_buffered_amount()</b>,
+            <b>webrtc_datachannel_get_label()</b>,
+            <b>webrtc_datachannel_get_max_message_size()</b>,
+            <b>webrtc_datachannel_is_open()</b>, <b
+            >webrtc_datachannel_send()</b>,
+            <b>webrtc_datachannel_set_callbacks()</b>,
+            <b>webrtc_datachannel_set_open_state()</b>, <b
+            >webrtc_get_rtc_id()</b>,
+            <b>webrtc_peer_connection_close()</b>,
+            <b>webrtc_peer_connection_destroy()</b>,
+            <b>webrtc_peer_manager_connect()</b>, <b
+            >webrtc_peer_manager_create()</b>,
+            <b>webrtc_peer_manager_dispatch_ready()</b>,
+            <b>webrtc_peer_manager_handle_ice()</b>,
+            <b>webrtc_peer_manager_handle_ice()</b>,
+            <b>webrtc_peer_manager_handle_sdp()</b>,
+            <b>webrtc_peer_manager_handle_sdp()</b>,
+            <b>webrtc_peer_manager_remove_peer()</b>,
+            <b>webrtc_set_remote_description()</b>, <b
+            >webrtc_turn_servers_parse()</b>,
+            <b>websocket_server_init()</b>, <b>websocket_server_run()</b>,
+            <b>websocket_transport_send()</b>, and
+            <b>yt_dlp_extract_with_subtitle()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SET_ERRNO_SYS(_code,__">
+            <a class="permalink" href="#_define_SET_ERRNO_SYS(_code,__"
+            >#define SET_ERRNO_SYS( code, ...)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/asciichat_errno.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  errno_set_with_system_error_and_message((code), __FILE__, __LINE__,          \
+<br/>
+                                          __func__, platform_get_last_error(), \
+<br/>
+                                          __VA_ARGS__)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>174</b> of file
+            <b>asciichat_errno.h</b>.
+          </p>
+          <pre>174 #define SET_ERRNO_SYS(code, ...)                                               \
+175   errno_set_with_system_error_and_message((code), __FILE__, __LINE__,          \
+176                                           __func__, platform_get_last_error(), \
+177                                           __VA_ARGS__)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>accept_with_timeout()</b>,
+            <b>acds_identity_save()</b>, <b>acip_tcp_transport_create()</b>,
+            <b>acip_websocket_server_transport_create()</b>, <b
+            >add_known_host()</b>,
+            <b>caption_burn_recording()</b>, <b>caption_export_start()</b>,
+            <b>colorscheme_export_scheme()</b>, <b>config_create_default()</b>,
+            <b>discovery_keys_clear_cache()</b>, <b
+            >discovery_keys_save_cached()</b>,
+            <b>get_manpage_template()</b>, <b>manpage_parser_parse_memory()</b>,
+            <b>options_config_generate_manpage_template()</b>, <b
+            >packet_receive()</b>,
+            <b>parse_manpage_sections()</b>, <b>remove_known_host()</b>,
+            <b>send_with_timeout()</b>, <b>set_socket_keepalive()</b>,
+            <b>set_socket_nonblocking()</b>, <b>set_socket_timeout()</b>,
+            <b>socket_configure_buffers()</b>, <b>ssh_agent_add_key()</b>,
+            <b>stdout_writer_write()</b>, <b>terminal_fd_reader_create()</b>,
+            <b>terminal_fd_writer_create()</b>, <b
+            >ui_controller_title_start()</b>,
+            <b>ui_output_write()</b>, and <b>ui_sync_start()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_">
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >error_thread</b> <b>error_thread_t</b></a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="enum_">
+            <a class="permalink" href="#enum_">enum
+              <b>asciichat_errno_outcome_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/asciichat_errno.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="ASCIICHAT_ERRNO_HANDLED">
+              <a class="permalink" href="#ASCIICHAT_ERRNO_HANDLED"><b><i
+                  >ASCIICHAT_ERRNO_HANDLED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="ASCIICHAT_ERRNO_DISMISSED">
+              <a class="permalink" href="#ASCIICHAT_ERRNO_DISMISSED"><b><i
+                  >ASCIICHAT_ERRNO_DISMISSED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="ASCIICHAT_ERRNO_THREAD_EXIT">
+              <a class="permalink" href="#ASCIICHAT_ERRNO_THREAD_EXIT"><b><i
+                  >ASCIICHAT_ERRNO_THREAD_EXIT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="ASCIICHAT_ERRNO_OVERFLOW">
+              <a class="permalink" href="#ASCIICHAT_ERRNO_OVERFLOW"><b><i
+                  >ASCIICHAT_ERRNO_OVERFLOW
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>84</b> of file <b>asciichat_errno.h</b>.
+          </p>
+          <pre>84              {
+85   ASCIICHAT_ERRNO_HANDLED,
+86   ASCIICHAT_ERRNO_DISMISSED,
+87   ASCIICHAT_ERRNO_THREAD_EXIT,
+88   ASCIICHAT_ERRNO_OVERFLOW,
+89 } asciichat_errno_outcome_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="const_char_*_asciichat_error_format_(const_char_*_message,_"
+          >
+            <a
+              class="permalink"
+              href="#const_char_*_asciichat_error_format_(const_char_*_message,_"
+            >const char * asciichat_error_format (const char * message, <b
+              >asciichat_error_t</b>
+              code)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Format
+              &quot;message: description (code=N)&quot;; NULL/empty message
+              returns only &quot;description (code=N)&quot;. Allocation-free and
+              thread-local; the returned string survives the next seven calls on
+              this thread. Copy it for longer storage. Message text is limited
+              to ASCIICHAT_ERRNO_MESSAGE_MAX-1 bytes; the code and meaning are
+              retained. An existing matching suffix is not duplicated. This is
+              plain text: use SET_ERRNO(code, &quot;%s&quot;, formatted), never
+              pass formatted text as the printf format. SET_ERRNO already logs
+              code/meaning automatically, so callers normally supply only their
+              contextual message.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>180</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>181                                                            {
+182   static PLATFORM_THREAD_LOCAL char
+183       buffers[ERROR_RENDER_SLOT_COUNT]
+184              [ASCIICHAT_ERRNO_MESSAGE_MAX + ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE];
+185   static PLATFORM_THREAD_LOCAL unsigned next;
+186   char *output = buffers[next++ % 8];
+187   char suffix[ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE];
+188   snprintf(suffix, sizeof(suffix), &quot;%s (code=%d)&quot;, asciichat_error_string(code),
+189            code);
+190   if (!message || !*message || !strcmp(message, asciichat_error_string(code))) {
+191     snprintf(output, sizeof(buffers[0]), &quot;%s&quot;, suffix);
+192   } else {
+193     size_t length = strlen(message);
+194     size_t suffix_length = strlen(suffix);
+195     if (length &gt;= suffix_length &amp;&amp;
+196         !strcmp(message + length - suffix_length, suffix))
+197       snprintf(output, sizeof(buffers[0]), &quot;%s&quot;, message);
+198     else {
+199       size_t limit = length &lt; ASCIICHAT_ERRNO_MESSAGE_MAX
+200                          ? length
+201                          : ASCIICHAT_ERRNO_MESSAGE_MAX - 1;
+202       // Do not cut a UTF-8 character in half when shortening the message.
+203       while (limit &amp;&amp; ((unsigned char)message[limit] &amp; 0xc0u) == 0x80u)
+204         --limit;
+205       snprintf(output, sizeof(buffers[0]), &quot;%.*s: %s&quot;, (int)limit, message,
+206                suffix);
+207     }
+208   }
+209   return output;
+210 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_MESSAGE_MAX</b>,
+            <b>ASCIICHAT_ERRNO_SUFFIX_BUFFER_SIZE</b>, <b
+            >ERROR_RENDER_SLOT_COUNT</b>, and <b>error_thread::next</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_on_host_announcement_ex()</b>,
+            <b>acds_send_current_host()</b>, <b>acip_handle_server_packet()</b>,
+            <b>acip_server_receive_and_dispatch()</b>,
+            <b>asciichat_fatal_with_context()</b>, <b>capture_init()</b>,
+            <b>discovery_main()</b>, <b>discovery_session_start()</b>,
+            <b>h265_client_init_media_source()</b>, <b
+            >handle_audio_batch_packet()</b>,
+            <b>handle_audio_opus_batch_packet()</b>, <b
+            >handle_audio_opus_packet()</b>,
+            <b>handle_audio_packet()</b>, <b
+            >handle_image_frame_h265_packet()</b>,
+            <b>log_named_format_or_original()</b>,
+            <b>media_source_create_interruptible()</b>, <b
+            >media_source_seek()</b>,
+            <b>mirror_main()</b>, <b>mixer_add_source()</b>,
+            <b>render_file_create()</b>, <b>session_display_create()</b>,
+            <b>session_display_encode_frame()</b>,
+            <b>session_display_init_render_file()</b>,
+            <b>session_display_render_frame()</b>,
+            <b>session_display_write_ascii_frame()</b>, <b
+            >session_render_loop()</b>,
+            <b>splash_wait_for_animation()</b>, and
+            <b>video_frame_buffer_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_stats_t</b> asciichat_error_stats_get (void )
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>846</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>846                                                         {
+847   registry_lock();
+848   asciichat_error_stats_t stats = g_stats;
+849   registry_unlock();
+850   return stats;
+851 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>asciichat_error_stats_print()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_asciichat_error_stats_init_(void_)">
+            <a class="permalink" href="#void_asciichat_error_stats_init_(void_)"
+            >void asciichat_error_stats_init (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>835</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>835                                       {
+836   registry_lock();
+837   initialize_locked();
+838   registry_unlock();
+839 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_asciichat_error_stats_print_(void_)">
+            <a
+              class="permalink"
+              href="#void_asciichat_error_stats_print_(void_)"
+            >void asciichat_error_stats_print (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>860</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>860                                        {
+861   asciichat_error_stats_t stats = asciichat_error_stats_get();
+862   log_plain(&quot;Errors: total=%&quot; PRIu64 &quot; pending=%zu threads=%zu dropped=%&quot; PRIu64
+863             &quot; history_overwritten=%&quot; PRIu64,
+864             stats.total_errors, stats.pending_errors, stats.registered_threads,
+865             stats.dropped_errors, stats.overwritten_history);
+866   for (size_t i = 1; i &lt; ARRAY_SIZE(stats.error_counts); ++i)
+867     if (stats.error_counts[i])
+868       log_plain(&quot;  %s: %&quot; PRIu64, asciichat_error_string((asciichat_error_t)i),
+869                 stats.error_counts[i]);
+870 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ARRAY_SIZE</b>, <b>asciichat_error_stats_get()</b>,
+            <b>asciichat_error_stats_t::dropped_errors</b>,
+            <b>asciichat_error_stats_t::error_counts</b>, <b>log_plain</b>,
+            <b>asciichat_error_stats_t::overwritten_history</b>,
+            <b>asciichat_error_stats_t::pending_errors</b>,
+            <b>asciichat_error_stats_t::registered_threads</b>, and
+            <b>asciichat_error_stats_t::total_errors</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>debug_stats_print()</b>,
+            <b>errno_print_stacks()</b>, and <b>stats_logger_thread()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_asciichat_error_stats_record_(">
+            <a class="permalink" href="#void_asciichat_error_stats_record_("
+            >void asciichat_error_stats_record (<b>asciichat_error_t</b>
+              code)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>840</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>840                                                           {
+841   uint64_t timestamp = time_ns_to_us(time_get_realtime_ns());
+842   registry_lock();
+843   record_stats_locked(code, timestamp);
+844   registry_unlock();
+845 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_asciichat_error_stats_reset_(void_)">
+            <a
+              class="permalink"
+              href="#void_asciichat_error_stats_reset_(void_)"
+            >void asciichat_error_stats_reset (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>852</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>852                                        {
+853   registry_lock();
+854   size_t pending = g_stats.pending_errors, threads = g_stats.registered_threads;
+855   memset(&amp;g_stats, 0, sizeof(g_stats));
+856   g_stats.pending_errors = pending;
+857   g_stats.registered_threads = threads;
+858   registry_unlock();
+859 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_Noreturn_void_asciichat_fatal_with_context_(">
+            <a
+              class="permalink"
+              href="#_Noreturn_void_asciichat_fatal_with_context_("
+            >_Noreturn void asciichat_fatal_with_context (<b
+              >asciichat_error_t</b> code, const char * file, int line, const
+              char * function, const char * format, ...)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>978</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>980                                                            {
+981   // This path must also work when an allocator or a diagnostic itself failed.
+982   bool previous = g_recording;
+983   g_recording = true;
+984   char message[ASCIICHAT_ERRNO_MESSAGE_MAX];
+985   va_list args;
+986   va_start(args, format);
+987   vsnprintf(message, sizeof(message), format ? format : &quot;&quot;, args);
+988   va_end(args);
+989   NOTICE(FATAL, &quot;FATAL ERROR&quot;, &quot;%s&quot;, asciichat_error_format(message, code));
+990   log_error(&quot;Fatal: %s (at %s:%d in %s)&quot;, asciichat_error_format(message, code),
+991             file ? file : &quot;?&quot;, line, function ? function : &quot;?&quot;);
+992   errno_print_stacks();
+993   g_recording = previous;
+994 #ifdef EMSCRIPTEN_BUILD
+995   SET_ERRNO(code, &quot;%s&quot;, message);
+996 #else
+997   exit(code);
+998 #endif
+999 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>args</b>, <b>ASCIICHAT_ERRNO_MESSAGE_MAX</b>,
+            <b>asciichat_error_format()</b>, <b>errno_print_stacks()</b>, <b
+            >FATAL</b>,
+            <b>log_error</b>, <b>NOTICE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_asciichat_print_error_context_(const_">
+            <a
+              class="permalink"
+              href="#void_asciichat_print_error_context_(const_"
+            >void asciichat_print_error_context (const <b
+              >asciichat_error_context_t</b> * context)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>914</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>914                                                                              {
+915   print_error_context(context, true);
+916 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>errno_print_stacks()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_errno_scope_t</b> errno_checkpoint (void )
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>740</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>740 { return checkpoint(false); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>action_completions()</b>,
+            <b>asciichat_mdns_advertise()</b>, <b>capture_init()</b>,
+            <b>client_run()</b>, <b>ffmpeg_decoder_poll_video()</b>,
+            <b>log_net_message()</b>, <b
+            >media_source_create_interruptible()</b>,
+            <b>options_config_validate()</b>, <b>KeyParserBinding::parse()</b>,
+            <b>session_capture_create()</b>, <b
+            >session_participant_start_audio()</b>,
+            <b>session_participant_start_video()</b>, and
+            <b>session_render_loop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_clear_(void_)">
+            <a class="permalink" href="#void_errno_clear_(void_)"
+            >void errno_clear (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>683</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>683                        {
+684   clear_thread(thread_current_id(), false);
+685   platform_clear_error_state();
+686 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>platform_clear_error_state()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_clear_all_(void_)">
+            <a class="permalink" href="#void_errno_clear_all_(void_)"
+            >void errno_clear_all (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>687</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>687                            {
+688   clear_thread(thread_current_id(), true);
+689   platform_clear_error_state();
+690 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>platform_clear_error_state()</b>.</p>
+          <p class="Pp">Referenced by <b>browser_error_dismiss()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_clear_if_current_(">
+            <a class="permalink" href="#bool_errno_clear_if_current_("
+            >bool errno_clear_if_current (<b>uint64_t</b> thread_id, <b
+              >uint64_t</b> generation,
+              <b>uint64_t</b> error_id)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Clear one displayed
+              pending frame when its thread generation and ID still match.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>702</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>703                                                {
+704   registry_lock();
+705   uint64_t now = time_get_ns();
+706   error_thread_t *thread = find_thread(id);
+707   int previous = NO_FRAME;
+708   int index = thread ? thread-&gt;top : NO_FRAME;
+709   while (index != NO_FRAME &amp;&amp; g_frames[index].context.error_id != error_id) {
+710     previous = index;
+711     index = g_frames[index].next;
+712   }
+713   bool matches =
+714       thread &amp;&amp; thread-&gt;generation == generation &amp;&amp; index != NO_FRAME;
+715   if (matches) {
+716     if (previous == NO_FRAME)
+717       thread-&gt;top = g_frames[index].next;
+718     else
+719       g_frames[previous].next = g_frames[index].next;
+720     --thread-&gt;depth;
+721     release_frame_locked(index, ASCIICHAT_ERRNO_HANDLED, now);
+722   }
+723   registry_unlock();
+724   return matches;
+725 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_HANDLED</b>,
+            <b>error_thread::depth</b>, <b
+            >asciichat_error_context_t::error_id</b>,
+            <b>error_thread::generation</b>, <b>NO_FRAME</b>, and
+            <b>error_thread::top</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_errno_stacks_handle_key()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_clear_if_top_(">
+            <a class="permalink" href="#bool_errno_clear_if_top_("
+            >bool errno_clear_if_top (<b>uint64_t</b> id, <b>uint64_t</b>
+              generation,
+              <b>uint64_t</b> error_id)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>691</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>691                                                                              {
+692   registry_lock();
+693   uint64_t now = time_get_ns();
+694   error_thread_t *thread = find_thread(id);
+695   bool matches = thread &amp;&amp; thread-&gt;generation == generation &amp;&amp; thread-&gt;depth &amp;&amp;
+696                  g_frames[thread-&gt;top].context.error_id == error_id;
+697   if (matches)
+698     pop_locked(thread, ASCIICHAT_ERRNO_HANDLED, now);
+699   registry_unlock();
+700   return matches;
+701 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_HANDLED</b>,
+            <b>error_thread::depth</b>, <b>error_thread::generation</b>, and
+            <b>error_thread::top</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_clear_thread_error_(">
+            <a class="permalink" href="#void_errno_clear_thread_error_("
+            >void errno_clear_thread_error (<b>uint64_t</b> id)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>681</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>681 { clear_thread(id, false); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_clear_thread_errors_(">
+            <a class="permalink" href="#void_errno_clear_thread_errors_("
+            >void errno_clear_thread_errors (<b>uint64_t</b> id)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>682</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>682 { clear_thread(id, true); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_destroy_(void_)">
+            <a class="permalink" href="#void_errno_destroy_(void_)"
+            >void errno_destroy (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>799</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>799                          {
+800   uint64_t now = time_get_ns();
+801   uint64_t id = thread_current_id();
+802   registry_lock();
+803 #ifndef EMSCRIPTEN_BUILD
+804   if (g_tls_ready)
+805     platform_tls_set(g_tls_key, NULL);
+806 #endif
+807   error_thread_t *thread = find_thread(id);
+808   if (thread)
+809     unregister_locked(thread, now);
+810   registry_unlock();
+811 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>asciichat_shared_destroy()</b>,
+            <b>browser_client_cleanup()</b>, <b>client_cleanup()</b>,
+            <b>errno_shutdown()</b>, and <b>mirror_cleanup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>asciichat_error_t</b> errno_exit_code (void )</h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1036</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>1036                                         {
+1037   registry_lock();
+1038   asciichat_error_t code = g_exit_code;
+1039   registry_unlock();
+1040   return code;
+1041 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>asciichat_error_t</b> errno_get (void )</h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>599</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>599                                   {
+600   return errno_get_thread_error(thread_current_id());
+601 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>errno_get_thread_error()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> errno_get_thread_error (<b>uint64_t</b>
+            id)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>590</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>590                                                       {
+591   registry_lock();
+592   error_thread_t *thread = find_thread(id);
+593   asciichat_error_t code = thread &amp;&amp; thread-&gt;depth
+594                                ? g_frames[thread-&gt;top].context.code
+595                                : ASCIICHAT_OK;
+596   registry_unlock();
+597   return code;
+598 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>error_thread::depth</b>, and
+            <b>error_thread::top</b>.
+          </p>
+          <p class="Pp">Referenced by <b>errno_get()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_has_(">
+            <a class="permalink" href="#bool_errno_has_("
+            >bool errno_has (<b>asciichat_error_context_t</b> * context)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>587</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>587                                                    {
+588   return errno_has_thread_error(thread_current_id(), context);
+589 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>errno_has_thread_error()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>BrowserSessionBinding::process()</b>,
+            <b>MirrorFrameBinding::processFrame()</b>, and
+            <b>DiscoveryBinding::result()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_has_code_(">
+            <a class="permalink" href="#bool_errno_has_code_("
+            >bool errno_has_code (<b>asciichat_error_t</b> code)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>627</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>627                                             {
+628   return errno_has_code_tid(thread_current_id(), code);
+629 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>errno_has_code_tid()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_has_code_since_(">
+            <a class="permalink" href="#bool_errno_has_code_since_("
+            >bool errno_has_code_since (<b>asciichat_errno_scope_t</b> scope,
+              <b>asciichat_error_t</b> code)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>630</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>631                                                   {
+632   registry_lock();
+633   error_thread_t *thread = find_thread(scope.thread_id);
+634   bool found = thread &amp;&amp; thread-&gt;generation == scope.generation &amp;&amp;
+635                has_code_locked(thread, scope.after_id, code);
+636   registry_unlock();
+637   return found;
+638 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_errno_scope_t::after_id</b>,
+            <b>asciichat_errno_scope_t::generation</b>, <b
+            >error_thread::generation</b>, and <b
+            >asciichat_errno_scope_t::thread_id</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_has_code_tid_(">
+            <a class="permalink" href="#bool_errno_has_code_tid_("
+            >bool errno_has_code_tid (<b>uint64_t</b> id, <b
+              >asciichat_error_t</b>
+              code)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>621</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>621                                                              {
+622   registry_lock();
+623   bool found = has_code_locked(find_thread(id), 0, code);
+624   registry_unlock();
+625   return found;
+626 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>errno_has_code()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_has_thread_error_(">
+            <a class="permalink" href="#bool_errno_has_thread_error_("
+            >bool errno_has_thread_error (<b>uint64_t</b> id, <b
+              >asciichat_error_context_t</b> * context)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>574</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>574                                                                              {
+575   registry_lock();
+576   error_thread_t *thread = find_thread(id);
+577   bool found = thread &amp;&amp; thread-&gt;depth;
+578   if (context) {
+579     if (found)
+580       *context = g_frames[thread-&gt;top].context;
+581     else
+582       memset(context, 0, sizeof(*context));
+583   }
+584   registry_unlock();
+585   return found;
+586 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>error_thread::depth</b>, and
+            <b>error_thread::top</b>.
+          </p>
+          <p class="Pp">Referenced by <b>errno_has()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_has_wsa_error_(void_)">
+            <a class="permalink" href="#bool_errno_has_wsa_error_(void_)"
+            >bool errno_has_wsa_error (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>602</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>602                                {
+603   asciichat_error_context_t context;
+604   return HAS_ERRNO(&amp;context) &amp;&amp; context.has_wsa_error;
+605 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>HAS_ERRNO</b>, and
+            <b>asciichat_error_context_t::has_wsa_error</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_errno_history_snapshot_(">
+            <a class="permalink" href="#size_t_errno_history_snapshot_("
+            >size_t errno_history_snapshot (<b>asciichat_errno_history_t</b> *
+              out, size_t capacity)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>786</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>786                                                                                {
+787   registry_lock();
+788   size_t count = g_history_count;
+789   if (out)
+790     for (size_t i = 0; i &lt; count &amp;&amp; i &lt; capacity; ++i)
+791       out[i] =
+792           g_history[(g_history_next + ASCIICHAT_ERRNO_HISTORY_SIZE - 1 - i) %
+793                     ASCIICHAT_ERRNO_HISTORY_SIZE];
+794   registry_unlock();
+795   return count;
+796 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ASCIICHAT_ERRNO_HISTORY_SIZE</b>.</p>
+          <p class="Pp">Referenced by <b>errno_print_history()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> errno_import (const
+            <b>asciichat_error_context_t</b> * cause)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Import an owned
+              value snapshot into the caller's stack, linking to its original
+              ID. Synchronization of snapshot transfer belongs to the operation
+              owner.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>652</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>652                                                                        {
+653   if (!cause || cause-&gt;code == ASCIICHAT_OK)
+654     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing failure snapshot&quot;);
+655   if (g_recording)
+656     return cause-&gt;code;
+657   g_recording = true;
+658   asciichat_error_context_t copy = *cause;
+659   copy.cause_id = cause-&gt;error_id;
+660   copy.thread_id = thread_current_id();
+661   copy.timestamp = time_ns_to_us(time_get_realtime_ns());
+662   copy.created_ns = time_get_ns();
+663   copy.backtrace.symbols = NULL;
+664   copy.backtrace.tried_symbolize = false;
+665   push_context(&amp;copy);
+666   g_recording = false;
+667   return copy.code;
+668 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>asciichat_error_context_t::backtrace</b>,
+            <b>asciichat_error_context_t::cause_id</b>,
+            <b>asciichat_error_context_t::code</b>,
+            <b>asciichat_error_context_t::created_ns</b>,
+            <b>asciichat_error_context_t::error_id</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>SET_ERRNO</b>, <b>asciichat_error_context_t::thread_id</b>, and
+            <b>asciichat_error_context_t::timestamp</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_read_video_frame()</b>,
+            <b>http_renderer_render_file()</b>, and
+            <b>session_pipeline_destroy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_notifications_dismiss_(">
+            <a class="permalink" href="#void_errno_notifications_dismiss_("
+            >void errno_notifications_dismiss (<b>uint64_t</b> through_id)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>149</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>149                                                       {
+150   registry_lock();
+151   if (through_id &gt; g_title_dismissed_through)
+152     g_title_dismissed_through = through_id;
+153   while (g_notification_count &amp;&amp;
+154          g_notifications[g_notification_first].error_id &lt;= through_id) {
+155     memset(&amp;g_notifications[g_notification_first], 0,
+156            sizeof(g_notifications[0]));
+157     g_notification_first =
+158         (g_notification_first + 1) % ASCIICHAT_ERRNO_HISTORY_SIZE;
+159     --g_notification_count;
+160   }
+161   g_notification_dropped = 0;
+162   atomic_store_bool_impl(&amp;g_notifications_pending, g_notification_count != 0);
+163   registry_unlock();
+164 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ASCIICHAT_ERRNO_HISTORY_SIZE</b>.</p>
+          <p class="Pp">Referenced by <b>ui_error_popup_key()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_notifications_enable_(bool_enabled)">
+            <a
+              class="permalink"
+              href="#void_errno_notifications_enable_(bool_enabled)"
+            >void errno_notifications_enable (bool enabled)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Independent, bounded
+              UI notifications. Acknowledgment never changes pending stacks.
+              Enabling starts a fresh terminal session; repeated enable calls
+              preserve the batch. Snapshots are oldest-first. Dismiss only
+              through the last displayed ID so concurrent arrivals remain
+              visible. No callbacks, allocation, or symbolization run on
+              producers.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>105</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>105                                               {
+106   registry_lock();
+107   if (!enabled || (!g_notifications_enabled &amp;&amp; !g_notifications_paused)) {
+108     g_notification_first = g_notification_count = 0;
+109     g_notification_dropped = 0;
+110     atomic_store_bool_impl(&amp;g_notifications_pending, false);
+111   }
+112   g_notifications_enabled = enabled;
+113   g_notifications_paused = false;
+114   registry_unlock();
+115 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>enabled</b>.</p>
+          <p class="Pp">
+            Referenced by <b>errno_shutdown()</b>,
+            <b>ui_controller_finish()</b>, and <b>ui_controller_shutdown()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_notifications_pause_(void_)">
+            <a class="permalink" href="#void_errno_notifications_pause_(void_)"
+            >void errno_notifications_pause (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Stop collecting new
+              notifications while retaining those already queued.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>117</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>117                                      {
+118   registry_lock();
+119   if (g_notifications_enabled) {
+120     g_notifications_enabled = false;
+121     g_notifications_paused = true;
+122   }
+123   registry_unlock();
+124 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_notifications_pending_(void_)">
+            <a
+              class="permalink"
+              href="#bool_errno_notifications_pending_(void_)"
+            >bool errno_notifications_pending (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>126</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>126                                        {
+127   return atomic_load_bool_impl(&amp;g_notifications_pending);
+128 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>ui_error_popup_preserve()</b>, and
+            <b>ui_error_popup_visible()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_errno_notifications_snapshot_(">
+            <a class="permalink" href="#size_t_errno_notifications_snapshot_("
+            >size_t errno_notifications_snapshot (<b
+              >asciichat_error_context_t</b> * out, size_t capacity, <b
+              >uint64_t</b> * dropped)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>136</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>137                                                                         {
+138   registry_lock();
+139   size_t count = MIN(capacity, g_notification_count);
+140   for (size_t i = 0; out &amp;&amp; i &lt; count; ++i)
+141     out[i] = g_notifications[(g_notification_first + i) %
+142                              ASCIICHAT_ERRNO_HISTORY_SIZE];
+143   if (dropped)
+144     *dropped = g_notification_dropped;
+145   registry_unlock();
+146   return count;
+147 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_HISTORY_SIZE</b>, and
+            <b>MIN</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_error_popup_preserve()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_notifications_suppress_(bool_suppress)">
+            <a
+              class="permalink"
+              href="#bool_errno_notifications_suppress_(bool_suppress)"
+            >bool errno_notifications_suppress (bool suppress)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Suppress UI
+              notifications on this thread, without suppressing errno
+              storage/logging.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>130</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>130                                                  {
+131   bool previous = g_suppress_notifications;
+132   g_suppress_notifications = suppress;
+133   return previous;
+134 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>client_run()</b>, <b>discovery_mdns_query()</b>,
+            <b>discovery_session_create()</b>, <b>nat_detect_quality()</b>,
+            <b>session_server_like_run()</b>, and <b
+            >ui_error_popup_preserve()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_peek_since_(">
+            <a class="permalink" href="#bool_errno_peek_since_("
+            >bool errno_peek_since (<b>asciichat_errno_scope_t</b> scope,
+              <b>asciichat_error_context_t</b> * out)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Copy the newest
+              error belonging to this operation, without consuming it.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>640</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>641                                                       {
+642   registry_lock();
+643   error_thread_t *thread = find_thread(scope.thread_id);
+644   bool found = thread &amp;&amp; thread-&gt;generation == scope.generation &amp;&amp;
+645                thread-&gt;top != NO_FRAME &amp;&amp;
+646                g_frames[thread-&gt;top].context.error_id &gt; scope.after_id;
+647   if (found &amp;&amp; out)
+648     *out = g_frames[thread-&gt;top].context;
+649   registry_unlock();
+650   return found;
+651 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_errno_scope_t::after_id</b>,
+            <b>asciichat_errno_scope_t::generation</b>, <b
+            >error_thread::generation</b>,
+            <b>NO_FRAME</b>, <b>asciichat_errno_scope_t::thread_id</b>, and
+            <b>error_thread::top</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>action_completions()</b>, <b>capture_init()</b>,
+            <b>ffmpeg_decoder_poll_video()</b>, <b>log_net_message()</b>,
+            <b>options_config_validate()</b>, <b>KeyParserBinding::parse()</b>,
+            <b>session_capture_create()</b>, and <b>session_render_loop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_print_chain_(">
+            <a class="permalink" href="#void_errno_print_chain_("
+            >void errno_print_chain (<b>uint64_t</b> id, <b>uint64_t</b>
+              error_id)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1010</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>1010                                                        {
+1011   asciichat_error_context_t frames[ASCIICHAT_ERRNO_MAX_DEPTH];
+1012   size_t count = errno_snapshot(id, frames, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
+1013   log_plain(&quot;Failure chain (outer context -&gt; root cause):&quot;);
+1014   for (size_t i = 0; i &lt; count &amp;&amp; error_id; ++i) {
+1015     if (frames[i].error_id == error_id) {
+1016       // Automatic error logs keep their full cause metadata at normal
+1017       // verbosity. Symbolization can launch external tools and is reserved for
+1018       // Debug logs; explicit stack reports above still include backtraces at
+1019       // every level.
+1020       print_error_context(&amp;frames[i], log_get_level() &lt;= LOG_DEBUG);
+1021       error_id = frames[i].cause_id;
+1022     }
+1023   }
+1024   if (error_id)
+1025     log_plain(&quot;  Cause #%&quot; PRIu64
+1026               &quot; was resolved or evicted; consult handled-error history&quot;,
+1027               error_id);
+1028 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_MAX_DEPTH</b>,
+            <b>asciichat_error_context_t::cause_id</b>,
+            <b>asciichat_errno_snapshot_t::copied</b>, <b>errno_snapshot()</b>,
+            <b>LOG_DEBUG</b>, <b>log_get_level()</b>, and <b>log_plain</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_print_hash_stats_(void_)">
+            <a class="permalink" href="#void_errno_print_hash_stats_(void_)"
+            >void errno_print_hash_stats (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>958</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>958                                   {
+959   size_t used = 0, max_chain = 0;
+960   registry_lock();
+961   for (size_t i = 0; i &lt; ERRNO_BUCKETS; ++i) {
+962     size_t chain = 0;
+963     for (error_thread_t *thread = g_buckets[i]; thread; thread = thread-&gt;next)
+964       ++chain;
+965     used += chain != 0;
+966     if (chain &gt; max_chain)
+967       max_chain = chain;
+968   }
+969   size_t entries = g_stats.registered_threads;
+970   registry_unlock();
+971   log_plain(&quot;Error registry: entries=%zu buckets=%d used=%zu max_chain=%zu &quot;
+972             &quot;reserved_bytes=%zu&quot;,
+973             entries, ERRNO_BUCKETS, used, max_chain,
+974             sizeof(g_threads) + sizeof(g_buckets) + sizeof(g_frames) +
+975                 sizeof(g_history));
+976 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERRNO_BUCKETS</b>, <b>log_plain</b>, and
+            <b>error_thread::next</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_print_history_(void_)">
+            <a class="permalink" href="#void_errno_print_history_(void_)"
+            >void errno_print_history (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>943</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>943                                {
+944   asciichat_errno_history_t events[ASCIICHAT_ERRNO_HISTORY_SIZE];
+945   size_t count = errno_history_snapshot(events, ASCIICHAT_ERRNO_HISTORY_SIZE);
+946   static const char *outcomes[] = {&quot;handled&quot;, &quot;dismissed&quot;, &quot;thread-exit&quot;,
+947                                    &quot;overflow&quot;};
+948   for (size_t i = 0; i &lt; count; ++i) {
+949     const asciichat_errno_history_t *event = &amp;events[i];
+950     log_plain(&quot;Error #%&quot; PRIu64 &quot; thread=%&quot; PRIu64
+951               &quot; code=%d %s after %.3fms: %s&quot;,
+952               event-&gt;context.error_id, event-&gt;context.thread_id,
+953               event-&gt;context.code, outcomes[event-&gt;outcome],
+954               (double)(event-&gt;resolved_ns - event-&gt;context.created_ns) / 1e6,
+955               event-&gt;context.context_message);
+956   }
+957 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_HISTORY_SIZE</b>,
+            <b>errno_history_snapshot()</b>, and <b>log_plain</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_print_stacks_(void_)">
+            <a class="permalink" href="#void_errno_print_stacks_(void_)"
+            >void errno_print_stacks (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>918</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>918                               {
+919   // Copy one bounded thread stack at a time. A generation check prevents a
+920   // reused thread slot from being attributed to the thread sampled earlier.
+921   uint64_t ids[ASCIICHAT_ERRNO_MAX_THREADS],
+922       generations[ASCIICHAT_ERRNO_MAX_THREADS];
+923   size_t count = 0;
+924   registry_lock();
+925   for (size_t i = 0; i &lt; ASCIICHAT_ERRNO_MAX_THREADS; ++i)
+926     if (g_threads[i].depth) {
+927       ids[count] = g_threads[i].id;
+928       generations[count++] = g_threads[i].generation;
+929     }
+930   registry_unlock();
+931   log_plain(&quot;Pending error stacks (%zu threads):&quot;, count);
+932   for (size_t i = 0; i &lt; count; ++i) {
+933     asciichat_error_context_t contexts[ASCIICHAT_ERRNO_MAX_DEPTH];
+934     size_t depth =
+935         errno_snapshot(ids[i], contexts, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
+936     if (!depth || contexts[0].generation != generations[i])
+937       continue;
+938     for (size_t j = 0; j &lt; depth; ++j)
+939       asciichat_print_error_context(&amp;contexts[j]);
+940   }
+941   asciichat_error_stats_print();
+942 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_MAX_DEPTH</b>,
+            <b>ASCIICHAT_ERRNO_MAX_THREADS</b>, <b
+            >asciichat_error_stats_print()</b>,
+            <b>asciichat_print_error_context()</b>,
+            <b>asciichat_errno_snapshot_t::copied</b>, <b
+            >error_thread::depth</b>,
+            <b>errno_snapshot()</b>, <b>error_thread::generation</b>, and
+            <b>log_plain</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_fatal_with_context()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_request_exit_(">
+            <a class="permalink" href="#void_errno_request_exit_("
+            >void errno_request_exit (<b>asciichat_error_t</b> code)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1030</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>1030                                                 {
+1031   registry_lock();
+1032   if (g_exit_code == ASCIICHAT_OK)
+1033     g_exit_code = code;
+1034   registry_unlock();
+1035 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ASCIICHAT_OK</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_errno_scope_t</b> errno_scope_begin (void )
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>741</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>741 { return checkpoint(true); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acip_settings_request()</b>,
+            <b>audio_start_duplex()</b>, <b
+            >browser_transport_security_packet()</b>,
+            <b>check_gpg_key_expiry()</b>, <b>client_initialize_devices()</b>,
+            <b>config_load_and_apply()</b>, <b
+            >config_load_system_and_user()</b>,
+            <b>discovery_mdns_query()</b>, <b>discovery_session_create()</b>,
+            <b>ffmpeg_decoder_create_with_request_options()</b>,
+            <b>gpg_agent_connect_or_launch()</b>,
+            <b>media_source_create_interruptible()</b>, <b
+            >nat_detect_quality()</b>,
+            <b>nat_upnp_open_protocol()</b>, <b
+            >parse_gpg_keys_from_response()</b>,
+            <b>process_decrypted_packet()</b>, <b
+            >session_connection_establish()</b>,
+            <b>session_participant_connect()</b>, <b
+            >session_server_like_run()</b>,
+            <b>ui_controller_size()</b>, <b>ui_input_media_take()</b>,
+            <b>ui_notice_first_use_complete()</b>, and <b>url_is_valid()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_scope_end_(">
+            <a class="permalink" href="#void_errno_scope_end_("
+            >void errno_scope_end (<b>asciichat_errno_scope_t</b> scope,
+              <b>asciichat_errno_outcome_t</b> outcome)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>742</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>743                                                         {
+744   uint64_t now = time_get_ns();
+745   // Recovery runs on the offending thread. Cross-thread clearing has separate
+746   // APIs.
+747   if (scope.thread_id != thread_current_id())
+748     return;
+749   registry_lock();
+750   error_thread_t *thread = find_thread(scope.thread_id);
+751   if (thread &amp;&amp; thread-&gt;generation == scope.generation) {
+752     while (thread-&gt;depth &amp;&amp;
+753            g_frames[thread-&gt;top].context.error_id &gt; scope.after_id)
+754       pop_locked(thread, outcome, now);
+755     thread-&gt;cause_after_id = scope.previous_after_id;
+756   }
+757   registry_unlock();
+758 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_errno_scope_t::after_id</b>,
+            <b>error_thread::cause_after_id</b>, <b>error_thread::depth</b>,
+            <b>asciichat_errno_scope_t::generation</b>, <b
+            >error_thread::generation</b>,
+            <b>asciichat_errno_scope_t::previous_after_id</b>,
+            <b>asciichat_errno_scope_t::thread_id</b>, and <b
+            >error_thread::top</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_settings_request()</b>,
+            <b>asciichat_mdns_advertise()</b>, <b>audio_start_duplex()</b>,
+            <b>browser_transport_security_packet()</b>, <b
+            >check_gpg_key_expiry()</b>,
+            <b>client_initialize_devices()</b>, <b>client_run()</b>,
+            <b>config_load_and_apply()</b>, <b
+            >config_load_system_and_user()</b>,
+            <b>discovery_mdns_query()</b>, <b>discovery_session_create()</b>,
+            <b>ffmpeg_decoder_create_with_request_options()</b>,
+            <b>gpg_agent_connect_or_launch()</b>,
+            <b>media_source_create_interruptible()</b>, <b
+            >nat_detect_quality()</b>,
+            <b>nat_upnp_open_protocol()</b>, <b
+            >parse_gpg_keys_from_response()</b>,
+            <b>process_decrypted_packet()</b>, <b
+            >session_connection_establish()</b>,
+            <b>session_participant_connect()</b>, <b
+            >session_server_like_run()</b>,
+            <b>ui_controller_size()</b>, <b>ui_input_media_take()</b>,
+            <b>ui_notice_first_use_complete()</b>, and <b>url_is_valid()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_errno_scope_is_clean_(">
+            <a class="permalink" href="#bool_errno_scope_is_clean_("
+            >bool errno_scope_is_clean (<b>asciichat_errno_scope_t</b>
+              scope)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1001</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>1001                                                          {
+1002   registry_lock();
+1003   error_thread_t *thread = find_thread(scope.thread_id);
+1004   bool clean = !thread || thread-&gt;generation != scope.generation ||
+1005                !thread-&gt;depth ||
+1006                g_frames[thread-&gt;top].context.error_id &lt;= scope.after_id;
+1007   registry_unlock();
+1008   return clean;
+1009 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_errno_scope_t::after_id</b>,
+            <b>error_thread::depth</b>, <b
+            >asciichat_errno_scope_t::generation</b>,
+            <b>error_thread::generation</b>, <b
+            >asciichat_errno_scope_t::thread_id</b>, and <b
+            >error_thread::top</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> errno_set (<b>asciichat_error_t</b>
+            code, const char * file, int line, const char * function, const char
+            * message)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>529</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>530                                                                        {
+531   return errno_set_with_message(code, file, line, function, &quot;%s&quot;,
+532                                 message ? message : &quot;&quot;);
+533 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>errno_set_with_message()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> errno_set_with_message (<b
+            >asciichat_error_t</b> code, const char * file, int line, const char
+            * function, const char * format, ...)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>517</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>520                                                                   {
+521   va_list args;
+522   va_start(args, format);
+523   asciichat_error_t result = set_formatted(code, file, line, function, 0, false,
+524                                            0, false, format, args);
+525   va_end(args);
+526   return result;
+527 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>args</b>.</p>
+          <p class="Pp">Referenced by <b>errno_set()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> errno_set_with_system_error (<b
+            >asciichat_error_t</b> code, const char * file, int line, const char
+            * function, int sys_errno)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>546</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>549                                                              {
+550   return errno_set_with_system_error_and_message(
+551       code, file, line, function, sys_errno, &quot;System operation failed (%d)&quot;,
+552       sys_errno);
+553 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>errno_set_with_system_error_and_message()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>accept_with_timeout()</b>, and
+            <b>recv_with_timeout()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> errno_set_with_system_error_and_message (<b
+            >asciichat_error_t</b> code, const char * file, int line, const char
+            * function, int sys_errno, const char * format, ...)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>535</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>537                                             {
+538   va_list args;
+539   va_start(args, format);
+540   asciichat_error_t result = set_formatted(
+541       code, file, line, function, sys_errno, true, 0, false, format, args);
+542   va_end(args);
+543   return result;
+544 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>args</b>.</p>
+          <p class="Pp">Referenced by <b>errno_set_with_system_error()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> errno_set_with_wsa_error (<b
+            >asciichat_error_t</b> code, const char * file, int line, const char
+            * function, int wsa_error)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>566</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>569                                                           {
+570   return set_wsa(code, file, line, function, wsa_error,
+571                  &quot;Socket operation failed (%d)&quot;, wsa_error);
+572 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_shutdown_(void_)">
+            <a class="permalink" href="#void_errno_shutdown_(void_)"
+            >void errno_shutdown (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>812</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>812                           {
+813   errno_notifications_enable(false);
+814   errno_destroy();
+815   registry_lock();
+816   g_shutdown = true;
+817   memset(g_threads, 0, sizeof(g_threads));
+818   memset(g_buckets, 0, sizeof(g_buckets));
+819   memset(g_frames, 0, sizeof(g_frames));
+820   memset(g_history, 0, sizeof(g_history));
+821   g_history_count = g_history_next = 0;
+822   g_stats.pending_errors = g_stats.registered_threads = 0;
+823 #ifndef EMSCRIPTEN_BUILD
+824   bool delete_key = g_tls_ready;
+825   tls_key_t key = g_tls_key;
+826   g_tls_ready = false;
+827 #endif
+828   registry_unlock();
+829 #ifndef EMSCRIPTEN_BUILD
+830   if (delete_key)
+831     platform_tls_key_delete(key);
+832 #endif
+833 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>errno_destroy()</b>, and
+            <b>errno_notifications_enable()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_shared_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_errno_snapshot_t</b> errno_snapshot (<b>uint64_t</b>
+            thread_id, <b>asciichat_error_context_t</b> * out, size_t capacity)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Copy newest-first up
+              to capacity. The result distinguishes total depth from copied
+              frames.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>760</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>760                                                                              {
+761   registry_lock();
+762   error_thread_t *thread = find_thread(id);
+763   size_t depth = thread ? thread-&gt;depth : 0;
+764   asciichat_errno_snapshot_t snapshot = {.total = depth};
+765   if (thread &amp;&amp; out)
+766     for (int index = thread-&gt;top;
+767          index != NO_FRAME &amp;&amp; snapshot.copied &lt; capacity;
+768          index = g_frames[index].next)
+769       out[snapshot.copied++] = g_frames[index].context;
+770   registry_unlock();
+771   return snapshot;
+772 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_errno_snapshot_t::copied</b>,
+            <b>error_thread::depth</b>, <b>NO_FRAME</b>, and
+            <b>error_thread::top</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_error_snapshot()</b>,
+            <b>errno_print_chain()</b>, <b>errno_print_stacks()</b>,
+            <b>packet_format_error_stack()</b>, and
+            <b>KeyParserBinding::parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_errno_suppress_(bool_suppress)">
+            <a class="permalink" href="#void_errno_suppress_(bool_suppress)"
+            >void errno_suppress (bool suppress)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/asciichat_errno.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>798</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>798 { g_suppress_logging = suppress; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_errno_threads_snapshot_(">
+            <a class="permalink" href="#size_t_errno_threads_snapshot_("
+            >size_t errno_threads_snapshot (<b>uint64_t</b> * out, size_t
+              capacity)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Copy registered
+              thread IDs. Returns the total count so truncation is visible.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>773</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>773                                                               {
+774   registry_lock();
+775   size_t count = 0;
+776   for (size_t i = 0; i &lt; ASCIICHAT_ERRNO_MAX_THREADS; ++i) {
+777     if (!g_threads[i].generation)
+778       continue;
+779     if (out &amp;&amp; count &lt; capacity)
+780       out[count] = g_threads[i].id;
+781     ++count;
+782   }
+783   registry_unlock();
+784   return count;
+785 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_MAX_THREADS</b>, and
+            <b>error_thread::generation</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_errno_title_snapshot_(">
+            <a class="permalink" href="#size_t_errno_title_snapshot_("
+            >size_t errno_title_snapshot (<b>asciichat_error_context_t</b> *
+              latest)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/asciichat_errno.c</b>&gt;<b>Count distinct
+              unacknowledged pending frames and visible notifications, copying
+              the newest. The count and value come from the same synchronized
+              registry snapshot.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>231</b> of file
+            <b>asciichat_errno.c</b>.
+          </p>
+          <pre>231                                                                {
+232   asciichat_error_context_t newest = {0};
+233   registry_lock();
+234   size_t count = 0;
+235   for (size_t i = 0; i &lt; ASCIICHAT_ERRNO_MAX_THREADS; ++i) {
+236     error_thread_t *thread = &amp;g_threads[i];
+237     for (int frame = thread-&gt;depth ? thread-&gt;top : NO_FRAME; frame != NO_FRAME;
+238          frame = g_frames[frame].next) {
+239       const asciichat_error_context_t *entry = &amp;g_frames[frame].context;
+240       if (entry-&gt;error_id &lt;= g_title_dismissed_through)
+241         continue;
+242       ++count;
+243       if (entry-&gt;error_id &gt; newest.error_id)
+244         newest = *entry;
+245     }
+246   }
+247   for (size_t i = 0; i &lt; g_notification_count; ++i) {
+248     const asciichat_error_context_t *entry =
+249         &amp;g_notifications[(g_notification_first + i) %
+250                          ASCIICHAT_ERRNO_HISTORY_SIZE];
+251     error_thread_t *thread = find_thread(entry-&gt;thread_id);
+252     bool pending = false;
+253     if (thread &amp;&amp; thread-&gt;generation == entry-&gt;generation) {
+254       for (int frame = thread-&gt;top; frame != NO_FRAME;
+255            frame = g_frames[frame].next) {
+256         if (g_frames[frame].context.error_id == entry-&gt;error_id) {
+257           pending = true;
+258           break;
+259         }
+260       }
+261     }
+262     if (!pending)
+263       ++count;
+264     if (entry-&gt;error_id &gt; newest.error_id)
+265       newest = *entry;
+266   }
+267   if (latest)
+268     *latest = newest;
+269   registry_unlock();
+270   return count;
+271 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_HISTORY_SIZE</b>,
+            <b>ASCIICHAT_ERRNO_MAX_THREADS</b>, <b>error_thread::depth</b>,
+            <b>asciichat_error_context_t::error_id</b>,
+            <b>asciichat_error_context_t::generation</b>, <b>NO_FRAME</b>,
+            <b>asciichat_error_context_t::thread_id</b>, and
+            <b>error_thread::top</b>.
+          </p>
         </section>
       </section>
       <section class="Sh">
@@ -530,7 +4016,7 @@ int main(int argc, char **argv) {
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

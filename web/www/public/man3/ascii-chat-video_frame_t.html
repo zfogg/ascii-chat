@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>video_frame_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">video_frame_t - Video frame structure.</p>
+        <p class="Pp">
+          video_frame_t - When code needs to work with simple frame swap, it
+          keeps current_frame, frame_a, frame_b, use_frame_a here instead of
+          scattering it across globals. Initialization establishes the handles
+          and sizes; teardown must release any allocation, lock, thread, or
+          callback context recorded in those fields.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -78,8 +56,8 @@
             <br />
             void * <b>data</b>
             <br />
-            Frame data pointer (points to pre-allocated buffer). size_t
-            <b>size</b>
+            Frame data pointer (points to pre-allocated buffer). size_t <b
+            >size</b>
             <br />
             Size of frame data in bytes.
             <br />
@@ -119,8 +97,8 @@
             <br />
             <b>uint64_t</b> <b>encoding_time_ns</b>
             <br />
-            Time taken to encode/decode frame (nanoseconds). <b>bool</b>
-            <b>is_keyframe</b>
+            Time taken to encode/decode frame (nanoseconds). bool <b
+            >is_keyframe</b>
             <br />
             True if this is a keyframe (important frame).
             <br />
@@ -133,7 +111,11 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Video frame structure.</p>
+        <p class="Pp">
+          One captured, decoded, or rendered video frame and its timing
+          metadata.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           Represents a single video frame with data, dimensions, timing, and
           quality metrics. Frame data points to pre-allocated buffers managed by
@@ -155,7 +137,7 @@
           </p>
         </div>
         <p class="Pp">
-          Definition at line <b>116</b> of file <b>video_frame.h</b>.
+          Definition at line <b>130</b> of file <b>video_frame.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -167,9 +149,8 @@
           <h2 class="Ss">
             <b>uint64_t</b> video_frame_t::capture_timestamp_ns
           </h2>
-          <p class="Pp">Timestamp when frame was captured (nanoseconds).</p>
           <p class="Pp">
-            Definition at line <b>134</b> of file <b>video_frame.h</b>.
+            Definition at line <b>149</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_packet()</b>, and
@@ -181,32 +162,29 @@
             <a class="permalink" href="#void*_video_frame_t::data"
             >void* video_frame_t::data</a>
           </h2>
-          <p class="Pp">Frame data pointer (points to pre-allocated buffer).</p>
           <p class="Pp">
-            Definition at line <b>120</b> of file <b>video_frame.h</b>.
+            Definition at line <b>134</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_h265_packet()</b>,
-            <b>handle_image_frame_packet()</b>,
-            <b>simple_frame_swap_create()</b>,
-            <b>simple_frame_swap_destroy()</b>,
-            <b>simple_frame_swap_update()</b>,
-            <b>video_frame_buffer_create()</b>, and
+            <b>handle_image_frame_packet()</b>, <b
+            >simple_frame_swap_create()</b>,
+            <b>simple_frame_swap_destroy()</b>, <b
+            >simple_frame_swap_update()</b>,
+            <b>video_frame_begin_write_sized()</b>, and
             <b>video_frame_buffer_destroy()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> video_frame_t::encoding_time_ns</h2>
-          <p class="Pp">Time taken to encode/decode frame (nanoseconds).</p>
           <p class="Pp">
-            Definition at line <b>142</b> of file <b>video_frame.h</b>.
+            Definition at line <b>159</b> of file <b>video_frame.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> video_frame_t::height</h2>
-          <p class="Pp">Frame height in pixels.</p>
           <p class="Pp">
-            Definition at line <b>128</b> of file <b>video_frame.h</b>.
+            Definition at line <b>142</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_h265_packet()</b>, and
@@ -214,10 +192,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> video_frame_t::is_keyframe</h2>
-          <p class="Pp">True if this is a keyframe (important frame).</p>
+          <h2 class="Ss" id="bool_video_frame_t::is_keyframe">
+            <a class="permalink" href="#bool_video_frame_t::is_keyframe"
+            >bool video_frame_t::is_keyframe</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>143</b> of file <b>video_frame.h</b>.
+            Definition at line <b>160</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_h265_packet()</b>.
@@ -227,9 +207,8 @@
           <h2 class="Ss">
             <b>uint64_t</b> video_frame_t::receive_timestamp_ns
           </h2>
-          <p class="Pp">Timestamp when frame was received (nanoseconds).</p>
           <p class="Pp">
-            Definition at line <b>135</b> of file <b>video_frame.h</b>.
+            Definition at line <b>151</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_h265_packet()</b>.
@@ -237,9 +216,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> video_frame_t::sequence_number</h2>
-          <p class="Pp">Frame sequence number (for drop detection).</p>
           <p class="Pp">
-            Definition at line <b>136</b> of file <b>video_frame.h</b>.
+            Definition at line <b>152</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_h265_packet()</b>, and
@@ -251,22 +229,20 @@
             <a class="permalink" href="#size_t_video_frame_t::size"
             >size_t video_frame_t::size</a>
           </h2>
-          <p class="Pp">Size of frame data in bytes.</p>
           <p class="Pp">
-            Definition at line <b>121</b> of file <b>video_frame.h</b>.
+            Definition at line <b>135</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_h265_packet()</b>,
-            <b>handle_image_frame_packet()</b>,
-            <b>simple_frame_swap_update()</b>, <b>video_frame_commit()</b>, and
-            <b>video_frame_peek_latest()</b>.
+            <b>handle_image_frame_packet()</b>, <b
+            >simple_frame_swap_update()</b>,
+            <b>video_frame_commit()</b>, and <b>video_frame_peek_latest()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> video_frame_t::width</h2>
-          <p class="Pp">Frame width in pixels.</p>
           <p class="Pp">
-            Definition at line <b>127</b> of file <b>video_frame.h</b>.
+            Definition at line <b>141</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_image_frame_h265_packet()</b>, and
@@ -284,7 +260,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

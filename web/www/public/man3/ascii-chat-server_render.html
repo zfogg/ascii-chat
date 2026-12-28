@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_render(3)</title>
   </head>
@@ -58,10 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server_render - Render Threads</p>
+        <p class="Pp">server_render - Server Rendering</p>
         <p class="Pp">
           <br />
-          - &#x1F3A8; Per-client rendering threads with rate limiting
+          - Server-side video rendering and frame distribution.
         </p>
         <p class="Pp"></p>
       </section>
@@ -75,9 +47,53 @@
           </h2>
           <br />
           <p class="Pp">
+            file <b>render.c</b>
+            <br />
             file <b>render.h</b>
             <br />
             Per-client rendering threads with rate limiting.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>SERVER_RENDER_THREAD_NAME_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>VIDEO_RENDER_FPS</b> <b>DEFAULT_MAX_FPS</b>
+            <br />
+            #define <b>AUDIO_PACKET_FPS</b> 50
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void * <b>client_video_render_thread</b> (void *arg)
+            <br />
+            Interruptible sleep function with platform-specific optimizations.
+            void *
+            <b>client_audio_render_thread</b> (void *arg)
+            <br />
+            Main audio rendering thread function for individual clients. int
+            <b>create_client_render_threads</b> (<b>server_context_t</b>
+            *server_ctx,
+            <b>client_info_t</b> *client)
+            <br />
+            Create and initialize per-client rendering threads. <b
+            >asciichat_error_t</b>
+            <b>stop_client_render_threads</b> (<b>client_info_t</b> *client)
+            <br />
+            Stop and cleanup per-client rendering threads.
             <br />
           </p>
         </section>
@@ -87,11 +103,1564 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_AUDIO_PACKET_FPS___50">
+            <a class="permalink" href="#_define_AUDIO_PACKET_FPS___50"
+            >#define AUDIO_PACKET_FPS 50</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/render.h</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>30</b> of file
+            <b>src/server/render.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_audio_render_thread()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE___64"
+          >
+            <a
+              class="permalink"
+              href="#_define_SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE___64"
+            >#define SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/render.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>12</b> of file
+            <b>src/server/render.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_audio_render_thread()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_SERVER_RENDER_THREAD_NAME_BUFFER_SIZE___64"
+          >
+            <a
+              class="permalink"
+              href="#_define_SERVER_RENDER_THREAD_NAME_BUFFER_SIZE___64"
+            >#define SERVER_RENDER_THREAD_NAME_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/render.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file
+            <b>src/server/render.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>create_client_render_threads()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_VIDEO_RENDER_FPS___">
+            <a class="permalink" href="#_define_VIDEO_RENDER_FPS___">#define
+              VIDEO_RENDER_FPS <b>DEFAULT_MAX_FPS</b></a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/render.h</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>27</b> of file
+            <b>src/server/render.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_video_render_thread()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_*_client_audio_render_thread_(void_*_arg)">
+            <a
+              class="permalink"
+              href="#void_*_client_audio_render_thread_(void_*_arg)"
+            >void * client_audio_render_thread (void * arg)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/render.c</b>&gt;<b>This is the audio
+              processing thread that generates personalized audio mixes for a
+              specific client at 100fps (10ms intervals, 480 samples @ 48kHz).
+              Each client receives audio from all other clients while excluding
+              their own audio to prevent echo and feedback.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">THREAD EXECUTION FLOW:</h1>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>INITIALIZATION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Validate client parameters and socket</dd>
+          <dt>&#x2022;</dt>
+          <dd>Allocate local mixing buffer</dd>
+          <dt>&#x2022;</dt>
+          <dd>Log thread startup for debugging</dd>
+          <dt>2.</dt>
+          <dd>MAIN PROCESSING LOOP:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Check thread running state (with mutex protection)</dd>
+          <dt>&#x2022;</dt>
+          <dd>Take atomic snapshot of client state</dd>
+          <dt>&#x2022;</dt>
+          <dd>Generate audio mix excluding this client's audio</dd>
+          <dt>&#x2022;</dt>
+          <dd>Queue mixed audio for delivery to client</dd>
+          <dt>&#x2022;</dt>
+          <dd>Sleep for precise timing (10ms intervals)</dd>
+          <dt>3.</dt>
+          <dd>CLEANUP AND EXIT:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Log thread termination</dd>
+          <dt>&#x2022;</dt>
+          <dd>Return NULL to indicate clean exit</dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="AUDIO_MIXING_STRATEGY:">
+          <a class="permalink" href="#AUDIO_MIXING_STRATEGY:">AUDIO MIXING
+            STRATEGY:
+          </a>
+        </h1>
+        <p class="Pp">ECHO PREVENTION:</p>
+        <ul class="Bl-bullet">
+          <li>Excludes client's own audio from their mix</li>
+          <li>Prevents audio feedback loops</li>
+          <li>Uses <b>mixer_process_excluding_source()</b> function</li>
+          <li>Maintains audio quality for other participants</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">PERFORMANCE CHARACTERISTICS:</h1>
+        <p class="Pp">TIMING PRECISION:</p>
+        <ul class="Bl-bullet">
+          <li>Target: 100fps (10ms intervals, 480 samples @ 48kHz)</li>
+          <li>
+            Accumulates to OPUS_FRAME_SAMPLES samples (20ms) for Opus encoding
+          </li>
+          <li>Fixed timing (no dynamic rate adjustment)</li>
+          <li>Low-latency audio delivery</li>
+        </ul>
+        <p class="Pp">BUFFER MANAGEMENT:</p>
+        <ul class="Bl-bullet">
+          <li>Uses fixed-size local buffer (AUDIO_FRAMES_PER_BUFFER)</li>
+          <li>No dynamic allocation in processing loop</li>
+          <li>Predictable memory usage</li>
+          <li>Cache-friendly processing pattern</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">THREAD SAFETY MECHANISMS:</h1>
+        <p class="Pp">STATE SYNCHRONIZATION:</p>
+        <ul class="Bl-bullet">
+          <li>Uses client-&gt;client_state_mutex for state access</li>
+          <li>Implements snapshot pattern for client ID and queues</li>
+          <li>Prevents race conditions during client disconnect</li>
+          <li>Safe concurrent access with other threads</li>
+        </ul>
+        <p class="Pp">MIXER COORDINATION:</p>
+        <ul class="Bl-bullet">
+          <li>Global audio mixer is internally thread-safe</li>
+          <li>Multiple audio threads can process concurrently</li>
+          <li>Lock-free audio buffer operations where possible</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="AUDIO_PIPELINE_INTEGRATION:">
+          <a class="permalink" href="#AUDIO_PIPELINE_INTEGRATION:">AUDIO
+            PIPELINE INTEGRATION:
+          </a>
+        </h1>
+        <p class="Pp">AUDIO MIXING:</p>
+        <ul class="Bl-bullet">
+          <li>Uses global g_audio_mixer for multi-client processing</li>
+          <li>Processes AUDIO_FRAMES_PER_BUFFER samples per iteration</li>
+          <li>Handles varying number of active audio sources</li>
+        </ul>
+        <p class="Pp">AUDIO DELIVERY:</p>
+        <ul class="Bl-bullet">
+          <li>Queues audio directly in client's audio packet queue</li>
+          <li>Higher priority than video packets in send thread</li>
+          <li>Real-time delivery requirements</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">ERROR HANDLING STRATEGY:</h1>
+        <ul class="Bl-bullet">
+          <li>Invalid client parameters: Log error and exit immediately</li>
+          <li>
+            Missing audio mixer: Continue with polling (mixer may initialize
+            later)
+          </li>
+          <li>
+            Queue failures: Log debug info and continue (expected under load)
+          </li>
+          <li>Client disconnect: Clean exit without error spam</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="PERFORMANCE_OPTIMIZATIONS:">
+          <a class="permalink" href="#PERFORMANCE_OPTIMIZATIONS:">PERFORMANCE
+            OPTIMIZATIONS:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>Local buffer allocation (no malloc in loop)</li>
+          <li>Minimal processing per iteration</li>
+          <li>Efficient mixer integration</li>
+          <li>Low-overhead packet queuing</li>
+        </ul>
+        <p class="Pp"><b>Parameters</b></p>
+        <div class="Bd-indent">
+          <i>arg</i> Pointer to <b>client_info_t</b> for the target client
+        </div>
+        <p class="Pp"><b>Returns</b></p>
+        <div class="Bd-indent">
+          NULL on thread completion (always clean exit)
+        </div>
+        <p class="Pp"><b>Note</b></p>
+        <div class="Bd-indent">
+          This function runs in its own dedicated thread
+          <p class="Pp"></p>
+          <p class="Pp">Audio processing has higher priority than video</p>
+          <p class="Pp"></p>
+          <p class="Pp">Thread lifetime matches client connection lifetime</p>
+        </div>
+        <p class="Pp"><b>Warning</b></p>
+        <div class="Bd-indent">
+          Invalid client parameter causes immediate thread termination
+          <p class="Pp"></p>
+          <p class="Pp">
+            Thread must be joined properly to prevent resource leaks
+          </p>
+        </div>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          <b>mixer_process_excluding_source()</b> For <b>audio</b>
+          mixing implementation
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>AUDIO_FRAMES_PER_BUFFER</b> For <b>Owned Buffers</b> size
+            constant
+          </p>
+        </div>
         <p class="Pp">
-          &#x1F3A8; Per-client rendering threads with rate limiting
+          Definition at line <b>636</b> of file
+          <b>src/server/render.c</b>.
+        </p>
+        <pre>636                                             {
+637   client_info_t *client = (client_info_t *)arg;
+638
+639   if (!client) {
+640     log_error(&quot;Invalid client info in audio render thread&quot;);
+641     return NULL;
+642   }
+643
+644   // Take snapshot of client ID and display name at start to avoid race
+645   // conditions
+646   char thread_client_id[MAX_CLIENT_ID_LEN];
+647   SAFE_STRNCPY(thread_client_id, client-&gt;client_id,
+648                sizeof(thread_client_id) - 1);
+649   char thread_display_name[SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE];
+650   bool is_webrtc =
+651       acip_transport_get_type(client-&gt;transport) == ACIP_TRANSPORT_WEBRTC;
+652   (void)is_webrtc; // May be unused in release builds
+653
+654   // LOCK OPTIMIZATION: Only need client_state_mutex, not global rwlock
+655   // We already have a stable client pointer
+656   mutex_lock(&amp;client-&gt;client_state_mutex);
+657   SAFE_STRNCPY(thread_display_name, client-&gt;display_name,
+658                sizeof(thread_display_name));
+659   mutex_unlock(&amp;client-&gt;client_state_mutex);
+660
+661 #ifdef DEBUG_THREADS
+662   log_debug(&quot;Audio render thread started for client %s (%s), webrtc=%d&quot;,
+663             thread_client_id, thread_display_name, is_webrtc);
+664 #endif
+665
+666   // Mix buffer: up to OPUS_FRAME_SAMPLES samples for adaptive reading
+667   // Normal: 480 samples = 10ms @ 48kHz
+668   // Catchup: OPUS_FRAME_SAMPLES samples = 20ms when buffers are filling up
+669   float mix_buffer[OPUS_FRAME_SAMPLES * AUDIO_CHANNELS];
+670
+671   // Opus frame accumulation buffer (OPUS_FRAME_SAMPLES samples = 20ms @ 48kHz)
+672   // Opus requires minimum 480 samples, OPUS_FRAME_SAMPLES is optimal for 20ms
+673   // frames
+674   float opus_frame_buffer[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
+675   int opus_frame_accumulated = 0;
+676
+677   // Create an Opus encoder for the interleaved stereo stream.
+678   opus_codec_t *opus_encoder = opus_codec_create_encoder_channels(
+679       OPUS_APPLICATION_AUDIO, AUDIO_SAMPLE_RATE, 128000, AUDIO_CHANNELS);
+680   if (!opus_encoder) {
+681     log_error(
+682         &quot;Failed to create Opus encoder for audio render thread (client %s)&quot;,
+683         thread_client_id);
+684     return NULL;
+685   }
+686
+687   // FPS tracking for audio render thread
+688   fps_t audio_fps_tracker = {0};
+689   fps_init(&amp;audio_fps_tracker, AUDIO_PACKET_FPS, &quot;SERVER AUDIO&quot;);
+690
+691   // Per-thread counters (NOT static - each thread instance gets its own)
+692   int server_audio_frame_count = 0;
+693
+694   bool should_continue = true;
+695   uint64_t audio_deadline = time_get_ns();
+696   while (should_continue &amp;&amp; !atomic_load_bool(&amp;g_should_exit) &amp;&amp;
+697          !atomic_load_bool(&amp;client-&gt;shutting_down)) {
+698     ASCII_OTEL_SCOPE(SERVER_AUDIO);
+699     log_debug_every(LOG_RATE_SLOW, &quot;Audio render loop iteration for client %s&quot;,
+700                     thread_client_id);
+701
+702     // Check for immediate shutdown
+703     if (atomic_load_bool(&amp;g_should_exit)) {
+704       log_debug(&quot;Audio render thread stopping for client %s (g_should_exit)&quot;,
+705                 thread_client_id);
+706       break;
+707     }
+708
+709     // Check thread state before acquiring any locks to prevent
+710     // use-after-destroy. If we acquire locks after client is being destroyed,
+711     // we'll crash with SIGSEGV
+712     should_continue =
+713         (((int)atomic_load_bool(&amp;client-&gt;audio_render_thread_running) != 0) &amp;&amp;
+714          ((int)atomic_load_bool(&amp;client-&gt;active) != 0) &amp;&amp;
+715          !atomic_load_bool(&amp;client-&gt;shutting_down));
+716
+717     if (!should_continue) {
+718       log_debug(
+719           &quot;Audio render thread stopping for client %s (should_continue=false)&quot;,
+720           thread_client_id);
+721       break;
+722     }
+723
+724     if (!g_audio_mixer) {
+725       log_dev_every(10 * NS_PER_MS_INT,
+726                     &quot;Audio render waiting for mixer (client %s)&quot;,
+727                     thread_client_id);
+728       // Check shutdown flag while waiting
+729       if (atomic_load_bool(&amp;g_should_exit))
+730         break;
+731       platform_sleep_ns(10 * NS_PER_MS_INT);
+732       continue;
+733     }
+734
+735     // There is no mixed audio to send when this is the only registered
+736     // source. Avoid entering the mixer just to discover that exclusion; this
+737     // is the common single-client server case.
+738     if (mixer_source_count(g_audio_mixer) &lt;= 1) {
+739       audio_deadline += 20 * NS_PER_MS_INT;
+740       uint64_t idle_now = time_get_ns();
+741       if (audio_deadline &gt; idle_now)
+742         platform_sleep_ns(audio_deadline - idle_now);
+743       else
+744         audio_deadline = idle_now;
+745       continue;
+746     }
+747
+748     const char *client_id_snapshot = client-&gt;client_id;
+749     if (!atomic_load_bool(&amp;client-&gt;active))
+750       break;
+751
+752     // Create mix excluding THIS client's audio using snapshot data
+753
+754     // Mix one complete Opus frame per iteration. This keeps the source lock at
+755     // the packet cadence instead of reacquiring it twice for every 20 ms of
+756     // audio, while preserving the exact frame boundary required by the codec.
+757     int samples_to_read = OPUS_FRAME_SAMPLES * AUDIO_CHANNELS;
+758
+759     int samples_mixed = 0;
+760     uint32_t client_id_hash = fnv1a_hash_string(client_id_snapshot);
+761     uint64_t stats_mix_start = time_get_ns();
+762     samples_mixed = mixer_process_excluding_source(
+763         g_audio_mixer, mix_buffer, samples_to_read, client_id_hash);
+764     stats_duration_record(stats_runtime_scope(), STATS_DURATION_AUDIO_MIX,
+765                           time_get_ns() - stats_mix_start);
+766
+767     log_debug_every(LOG_RATE_SLOW,
+768                     &quot;Audio render for client %s: samples_mixed=%d&quot;,
+769                     client_id_snapshot, samples_mixed);
+770
+771     // Accumulate all samples (including 0 or partial) until we have a full Opus
+772     // frame This maintains continuous stream without silence padding
+773
+774     int space_available =
+775         (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) - opus_frame_accumulated;
+776     int samples_to_copy =
+777         (samples_mixed &lt;= space_available) ? samples_mixed : space_available;
+778
+779     // Only copy if we have samples, otherwise just wait for next frame
+780     if (samples_to_copy &gt; 0) {
+781       SAFE_MEMCPY(
+782           opus_frame_buffer + opus_frame_accumulated,
+783           ((OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) - opus_frame_accumulated) *
+784               sizeof(float),
+785           mix_buffer, samples_to_copy * sizeof(float));
+786       opus_frame_accumulated += samples_to_copy;
+787     }
+788
+789     // Only encode and send when we have accumulated a full Opus frame
+790     if (opus_frame_accumulated &gt;= (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)) {
+791       // Encode accumulated Opus frame (OPUS_FRAME_SAMPLES samples = 20ms @
+792       // 48kHz)
+793       uint8_t
+794           opus_buffer[AUDIO_OPUS_SERVER_PACKET_CAPACITY]; // Max Opus frame size
+795
+796       int opus_size = (int)opus_codec_encode(
+797           opus_encoder, opus_frame_buffer, OPUS_FRAME_SAMPLES * AUDIO_CHANNELS,
+798           opus_buffer, sizeof(opus_buffer));
+799
+800       // DEBUG: Log mix buffer and encoding results to see audio levels being
+801       // sent
+802       {
+803         float peak = 0.0f, rms = 0.0f;
+804         for (int i = 0; i &lt; (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS); i++) {
+805           float abs_val = fabsf(opus_frame_buffer[i]);
+806           if (abs_val &gt; peak)
+807             peak = abs_val;
+808           rms += opus_frame_buffer[i] * opus_frame_buffer[i];
+809         }
+810         const int opus_total_samples = OPUS_FRAME_SAMPLES * AUDIO_CHANNELS;
+811         rms = sqrtf(rms / (float)opus_total_samples);
+812         // NOTE: server_audio_frame_count is now per-thread (not static), so
+813         // each client thread has its own counter
+814         server_audio_frame_count++;
+815         if (server_audio_frame_count &lt;= 5 ||
+816             server_audio_frame_count % 20 == 0) {
+817           // Log first 4 samples to verify they look like valid audio (not
+818           // NaN/Inf/garbage)
+819           log_dev_every(4500 * US_PER_MS_INT,
+820                         &quot;Server audio frame #%d for client %s: &quot;
+821                         &quot;samples_mixed=%d, Peak=%.6f, RMS=%.6f, opus_size=%d, &quot;
+822                         &quot;first4=[%.4f,%.4f,%.4f,%.4f]&quot;,
+823                         server_audio_frame_count, client_id_snapshot,
+824                         samples_mixed, peak, rms, opus_size,
+825                         opus_frame_buffer[0], opus_frame_buffer[1],
+826                         opus_frame_buffer[2], opus_frame_buffer[3]);
+827         }
+828       }
+829
+830       // Always reset accumulation buffer after attempting to encode - we've
+831       // consumed these samples If we don't reset, new audio samples would be
+832       // dropped while stale data sits in the buffer
+833       opus_frame_accumulated = 0;
+834
+835       if (opus_size &lt;= 0) {
+836         log_error_every(
+837             US_PER_SEC_INT,
+838             &quot;Failed to encode audio to Opus for client %s: opus_size=%d&quot;,
+839             client_id_snapshot, opus_size);
+840       } else {
+841         // Wrap Opus data in proper batch packet format for client parsing:
+842         // Header: sample_rate (4B) + frame_duration (4B) + frame_count (4B)
+843         // Frame sizes: frame_count * 2B (one uint16 per frame with Opus data
+844         // size) Opus data: raw encoded audio
+845
+846         // Fixed values for Opus encoding (standard 48kHz, OPUS_FRAME_SAMPLES
+847         // samples per frame = 20ms)
+848         const uint32_t sample_rate = AUDIO_SAMPLE_RATE;
+849         const uint32_t frame_duration =
+850             CLIENT_AUDIO_PIPELINE_FRAME_MS; // milliseconds (OPUS_FRAME_SAMPLES
+851                                             // samples / 48kHz = 20ms)
+852         const uint32_t frame_count = 1;     // one Opus frame per packet
+853         const uint16_t frame_size = (uint16_t)opus_size;
+854
+855         // Calculate total packet size: 16-byte header + frame_sizes + opus data
+856         const size_t header_size = 16; // 4 uint32s (sample_rate,
+857                                        // frame_duration, frame_count, reserved)
+858         const size_t frame_sizes_size = (size_t)frame_count * sizeof(uint16_t);
+859         const size_t total_packet_size =
+860             header_size + frame_sizes_size + (size_t)opus_size;
+861
+862         // Allocate buffer for the complete packet
+863         uint8_t *packet_buffer = SAFE_MALLOC(total_packet_size, uint8_t *);
+864         if (!packet_buffer) {
+865           log_error(&quot;Failed to allocate Opus batch packet buffer for client %s &quot;
+866                     &quot;(size=%zu)&quot;,
+867                     client_id_snapshot, total_packet_size);
+868         } else {
+869           // Build header in network byte order
+870           uint8_t *ptr = packet_buffer;
+871
+872           // Write sample_rate (4 bytes, network byte order)
+873           uint32_t sr_net = htonl(sample_rate);
+874           memcpy(ptr, &amp;sr_net, 4);
+875           ptr += 4;
+876
+877           // Write frame_duration (4 bytes, network byte order)
+878           uint32_t fd_net = htonl(frame_duration);
+879           memcpy(ptr, &amp;fd_net, 4);
+880           ptr += 4;
+881
+882           // Write frame_count (4 bytes, network byte order)
+883           uint32_t fc_net = htonl(frame_count);
+884           memcpy(ptr, &amp;fc_net, 4);
+885           ptr += 4;
+886
+887           // Write reserved field (4 bytes, all zeros)
+888           uint32_t reserved = 0;
+889           memcpy(ptr, &amp;reserved, 4);
+890           ptr += 4;
+891
+892           // Write frame sizes (2 bytes per frame, network byte order)
+893           for (uint32_t i = 0; i &lt; frame_count; i++) {
+894             uint16_t fs_net = htons(frame_size);
+895             memcpy(ptr, &amp;fs_net, 2);
+896             ptr += 2;
+897           }
+898
+899           // Copy Opus data
+900           memcpy(ptr, opus_buffer, (size_t)opus_size);
+901
+902           // Queue the properly formatted packet
+903           asciichat_error_t result =
+904               server_send_audio(client, packet_buffer, total_packet_size);
+905
+906           if (result != ASCIICHAT_OK) {
+907             log_debug_every(US_PER_SEC_INT,
+908                             &quot;Failed to queue Opus audio for client %s&quot;,
+909                             client_id_snapshot);
+910           } else {
+911             // FPS tracking - audio packet successfully queued (handles lag
+912             // detection and periodic reporting)
+913             fps_frame_ns(&amp;audio_fps_tracker, time_get_ns(),
+914                          &quot;audio packet queued&quot;);
+915           }
+916
+917           // Free the allocated packet buffer after queuing
+918           // (packet_queue_push_copy copies data)
+919           SAFE_FREE(packet_buffer);
+920         }
+921       }
+922       // NOTE: opus_frame_accumulated is already reset at line 928 after encode
+923       // attempt
+924     }
+925
+926     // Audio mixing rate limiting using adaptive sleep system.
+927     // One complete Opus frame is mixed per 20 ms iteration.
+928     // Use queue_depth=0 and target_depth=0 for constant-rate audio processing
+929     audio_deadline += 20 * NS_PER_MS_INT;
+930     uint64_t now = time_get_ns();
+931     if (audio_deadline &gt; now)
+932       platform_sleep_ns(audio_deadline - now);
+933     else if (now - audio_deadline &gt; 100 * NS_PER_MS_INT)
+934       audio_deadline = now;
+935   }
+936
+937 #ifdef DEBUG_THREADS
+938   log_debug(&quot;Audio render thread stopped for client %s&quot;, thread_client_id);
+939 #endif
+940
+941   // Clean up Opus encoder
+942   if (opus_encoder) {
+943     opus_codec_destroy(opus_encoder);
+944   }
+945
+946   // Clean up thread-local error context before exit
+947
+948   return NULL;
+949 }</pre>
+        <pre></pre>
+        <p class="Pp"></p>
+        <p class="Pp">
+          References <b>ACIP_TRANSPORT_WEBRTC</b>,
+          <b>client_info::active</b>, <b>ASCII_OTEL_SCOPE</b>, <b
+          >ASCIICHAT_OK</b>,
+          <b>AUDIO_CHANNELS</b>, <b>AUDIO_OPUS_SERVER_PACKET_CAPACITY</b>,
+          <b>AUDIO_PACKET_FPS</b>, <b
+          >client_info::audio_render_thread_running</b>,
+          <b>AUDIO_SAMPLE_RATE</b>, <b>CLIENT_AUDIO_PIPELINE_FRAME_MS</b>,
+          <b>client_info::client_id</b>, <b>client_info::client_state_mutex</b>,
+          <b>client_info::display_name</b>, <b>fps_frame_ns()</b>, <b
+          >fps_init()</b>,
+          <b>g_audio_mixer</b>, <b>g_should_exit</b>, <b>log_debug</b>,
+          <b>log_debug_every</b>, <b>log_dev_every</b>, <b>log_error</b>,
+          <b>log_error_every</b>, <b>LOG_RATE_SLOW</b>, <b
+          >MAX_CLIENT_ID_LEN</b>,
+          <b>mixer_process_excluding_source()</b>, <b>mixer_source_count()</b>,
+          <b>NS_PER_MS_INT</b>, <b>OPUS_APPLICATION_AUDIO</b>,
+          <b>opus_codec_create_encoder_channels()</b>, <b
+          >opus_codec_destroy()</b>,
+          <b>opus_codec_encode()</b>, <b>OPUS_FRAME_SAMPLES</b>, <b
+          >SAFE_FREE</b>,
+          <b>SAFE_MALLOC</b>, <b>SAFE_MEMCPY</b>, <b>SAFE_STRNCPY</b>,
+          <b>SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE</b>,
+          <b>server_send_audio()</b>, <b>client_info::shutting_down</b>,
+          <b>STATS_DURATION_AUDIO_MIX</b>, <b>stats_duration_record()</b>,
+          <b>stats_runtime_scope()</b>, <b>client_info::transport</b>,
+          <b>US_PER_MS_INT</b>, and <b>US_PER_SEC_INT</b>.
+        </p>
+        <p class="Pp">Referenced by <b>create_client_render_threads()</b>.</p>
+        <section class="Ss">
+          <h2 class="Ss" id="void_*_client_video_render_thread_(void_*_arg)">
+            <a
+              class="permalink"
+              href="#void_*_client_video_render_thread_(void_*_arg)"
+            >void * client_video_render_thread (void * arg)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/render.c</b>&gt;<b>Provides a sleep
+              mechanism that can be interrupted by the global shutdown signal,
+              enabling responsive thread termination. The implementation varies
+              by platform to optimize for responsiveness vs CPU usage.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="PLATFORM-SPECIFIC_BEHAVIOR:">
+          <a
+            class="permalink"
+            href="#PLATFORM-SPECIFIC_BEHAVIOR:"
+          >PLATFORM-SPECIFIC BEHAVIOR:
+          </a>
+        </h1>
+        <p class="Pp">WINDOWS IMPLEMENTATION:</p>
+        <ul class="Bl-bullet">
+          <li>Uses Sleep() API with millisecond precision</li>
+          <li>Simple approach due to Windows timer characteristics</li>
+          <li>Sleep(1) may sleep up to 15.6ms due to timer resolution</li>
+          <li>Checks shutdown flag before and after sleep</li>
+        </ul>
+        <p class="Pp">POSIX IMPLEMENTATION (Linux/macOS):</p>
+        <ul class="Bl-bullet">
+          <li>Uses condition variables for precise timing</li>
+          <li>Can be interrupted immediately by shutdown signal</li>
+          <li>Higher responsiveness for thread termination</li>
+          <li>Uses static mutex/condition variable for coordination</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="USAGE_PATTERNS:">
+          <a class="permalink" href="#USAGE_PATTERNS:">USAGE PATTERNS:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>Rate limiting in render threads (maintain target FPS)</li>
+          <li>Backoff delays when queues are full</li>
+          <li>Polling intervals for state changes</li>
+          <li>Graceful busy-wait alternatives</li>
+        </ul>
+        <p class="Pp">PERFORMANCE CHARACTERISTICS:</p>
+        <ul class="Bl-bullet">
+          <li>Low CPU overhead (proper sleep, not busy wait)</li>
+          <li>Sub-second responsiveness to shutdown</li>
+          <li>Maintains timing precision for media processing</li>
+          <li>Scales well with many concurrent threads</li>
+        </ul>
+        <p class="Pp">ERROR HANDLING:</p>
+        <ul class="Bl-bullet">
+          <li>Early return if shutdown flag is set</li>
+          <li>Platform-specific error handling for sleep APIs</li>
+          <li>Logging for debugging (throttled to avoid spam)</li>
+        </ul>
+        <p class="Pp"><b>Parameters</b></p>
+        <div class="Bd-indent"><i>usec</i> Sleep duration in microseconds</div>
+        <p class="Pp"><b>Note</b></p>
+        <div class="Bd-indent">
+          Function may return early if shutdown is requested
+          <p class="Pp"></p>
+          <p class="Pp">
+            Minimum sleep time is platform-dependent (typically 1ms)
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Static variables are used for call counting (debugging)
+          </p>
+        </div>
+        <p class="Pp"><b>Warning</b></p>
+        <div class="Bd-indent">
+          Not suitable for precise timing (use for rate limiting only)
+        </div>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          <b>VIDEO_RENDER_FPS</b> For <b>Video to ASCII Conversion</b> thread
+          timing requirements
+        </div>
+        <p class="Pp">
+          Main video rendering thread function for individual clients
         </p>
         <p class="Pp"></p>
+        <p class="Pp">
+          This is the core video processing thread that generates personalized
+          ASCII art frames for a specific client at 60fps. Each connected client
+          gets their own dedicated video thread, providing linear performance
+          scaling and personalized rendering based on terminal capabilities.
+        </p>
         <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">THREAD EXECUTION FLOW:</h1>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>INITIALIZATION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Validate client parameters and socket</dd>
+          <dt>&#x2022;</dt>
+          <dd>Initialize timing variables for rate limiting</dd>
+          <dt>&#x2022;</dt>
+          <dd>Log thread startup for debugging</dd>
+          <dt>2.</dt>
+          <dd>MAIN PROCESSING LOOP:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Check thread running state (with mutex protection)</dd>
+          <dt>&#x2022;</dt>
+          <dd>Rate limit to 60fps using high-resolution timing</dd>
+          <dt>&#x2022;</dt>
+          <dd>Take atomic snapshot of client state</dd>
+          <dt>&#x2022;</dt>
+          <dd>Generate personalized ASCII frame for this client</dd>
+          <dt>&#x2022;</dt>
+          <dd>Queue frame for delivery to client</dd>
+          <dt>&#x2022;</dt>
+          <dd>Update timing for next iteration</dd>
+          <dt>3.</dt>
+          <dd>CLEANUP AND EXIT:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Log thread termination</dd>
+          <dt>&#x2022;</dt>
+          <dd>Return NULL to indicate clean exit</dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">PERFORMANCE CHARACTERISTICS:</h1>
+        <p class="Pp">TIMING PRECISION:</p>
+        <ul class="Bl-bullet">
+          <li>Target: 60fps (16.67ms intervals)</li>
+          <li>Uses CLOCK_MONOTONIC for accurate timing</li>
+          <li>Only sleeps if ahead of schedule (no CPU waste)</li>
+          <li>Maintains consistent frame rate under varying load</li>
+        </ul>
+        <p class="Pp">CLIENT-SPECIFIC PROCESSING:</p>
+        <ul class="Bl-bullet">
+          <li>Generates frames customized for client's terminal</li>
+          <li>Respects color depth, palette, and size preferences</li>
+          <li>Adapts to client capability changes dynamically</li>
+          <li>Handles client disconnection gracefully</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">THREAD SAFETY MECHANISMS:</h1>
+        <p class="Pp">STATE SYNCHRONIZATION:</p>
+        <ul class="Bl-bullet">
+          <li>Uses client-&gt;client_state_mutex for all state access</li>
+          <li>Implements snapshot pattern (copy state, release lock)</li>
+          <li>Prevents race conditions with other threads</li>
+          <li>Safe concurrent access to client data</li>
+        </ul>
+        <p class="Pp">SHUTDOWN COORDINATION:</p>
+        <ul class="Bl-bullet">
+          <li>Monitors global g_should_exit flag</li>
+          <li>Checks per-client running flags with mutex protection</li>
+          <li>Responds to shutdown within one frame interval (16.67ms)</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="VIDEO_PIPELINE_INTEGRATION:">
+          <a class="permalink" href="#VIDEO_PIPELINE_INTEGRATION:">VIDEO
+            PIPELINE INTEGRATION:
+          </a>
+        </h1>
+        <p class="Pp">FRAME GENERATION:</p>
+        <ul class="Bl-bullet">
+          <li>
+            Calls <b>create_mixed_ascii_frame_for_client()</b> from stream.c
+          </li>
+          <li>Provides client-specific dimensions and preferences</li>
+          <li>Handles frame generation failures gracefully</li>
+        </ul>
+        <p class="Pp">FRAME DELIVERY:</p>
+        <ul class="Bl-bullet">
+          <li>Calls queue_ascii_frame_for_client() for packet queuing</li>
+          <li>Uses client's dedicated video packet queue</li>
+          <li>Send thread delivers frames asynchronously</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">ERROR HANDLING STRATEGY:</h1>
+        <ul class="Bl-bullet">
+          <li>Invalid client parameters: Log error and exit immediately</li>
+          <li>Frame generation failures: Continue with debug logging</li>
+          <li>
+            Queue overflow: Continue with debug logging (expected under load)
+          </li>
+          <li>Client disconnect: Clean exit without error spam</li>
+          <li>Timing issues: Self-correcting (no accumulation)</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="LOGGING_AND_MONITORING:">
+          <a class="permalink" href="#LOGGING_AND_MONITORING:">LOGGING AND
+            MONITORING:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>Success logging: Throttled (every ~4 seconds)</li>
+          <li>Failure logging: Throttled (every ~10 seconds)</li>
+          <li>Performance metrics: Frame count and size tracking</li>
+          <li>Debug information: Timing and queue status</li>
+        </ul>
+        <p class="Pp"><b>Parameters</b></p>
+        <div class="Bd-indent">
+          <i>arg</i> Pointer to <b>client_info_t</b> for the target client
+        </div>
+        <p class="Pp"><b>Returns</b></p>
+        <div class="Bd-indent">
+          NULL on thread completion (always clean exit)
+        </div>
+        <p class="Pp"><b>Note</b></p>
+        <div class="Bd-indent">
+          This function runs in its own dedicated thread
+          <p class="Pp"></p>
+          <p class="Pp">Thread lifetime matches client connection lifetime</p>
+          <p class="Pp"></p>
+          <p class="Pp">Memory allocated for frames is automatically freed</p>
+        </div>
+        <p class="Pp"><b>Warning</b></p>
+        <div class="Bd-indent">
+          Invalid client parameter causes immediate thread termination
+          <p class="Pp"></p>
+          <p class="Pp">
+            Thread must be joined properly to prevent resource leaks
+          </p>
+        </div>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          <b>create_mixed_ascii_frame_for_client()</b> For frame generation
+          <p class="Pp"></p>
+          <p class="Pp">queue_ascii_frame_for_client() For frame delivery</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>VIDEO_RENDER_FPS</b> For timing constant definition
+          </p>
+        </div>
+        <p class="Pp">
+          Definition at line <b>214</b> of file
+          <b>src/server/render.c</b>.
+        </p>
+        <pre>214                                             {
+215   acip_frame_workspace_t event_workspace = {0};
+216   client_info_t *client = (client_info_t *)arg;
+217   if (!client) {
+218     log_error(&quot;NULL client pointer in video render thread&quot;);
+219     return NULL;
+220   }
+221
+222   // Take snapshot of client ID and socket at start to avoid race conditions
+223   char thread_client_id[MAX_CLIENT_ID_LEN];
+224   SAFE_STRNCPY(thread_client_id, client-&gt;client_id,
+225                sizeof(thread_client_id) - 1);
+226   bool is_webrtc =
+227       acip_transport_get_type(client-&gt;transport) == ACIP_TRANSPORT_WEBRTC;
+228   (void)is_webrtc; // May be unused in release builds
+229
+230   log_debug(&quot;Video render thread: client_id=%s, webrtc=%d&quot;, thread_client_id,
+231             is_webrtc);
+232
+233   log_debug(&quot;[VIDEO_RENDER_THREAD_START] &#x2605;&#x2605;&#x2605; LOCK STATE at thread entry for &quot;
+234             &quot;client %s&quot;,
+235             thread_client_id);
+236   // debug_sync_print_state();  // Disabled: causes AddressSanitizer
+237   // stack-use-after-return crash
+238
+239   // Wait for client to send terminal capabilities before rendering
+240   // Without capabilities, convert_composite_to_ascii() will fail
+241   int timeout_ms = 5000;
+242   int waited_ms = 0;
+243   while (!client-&gt;has_terminal_caps &amp;&amp; !atomic_load_bool(&amp;g_should_exit) &amp;&amp;
+244          !atomic_load_bool(&amp;client-&gt;shutting_down)) {
+245     if (waited_ms == 0) {
+246       log_debug(&quot;Waiting for terminal capabilities from client %s...&quot;,
+247                 thread_client_id);
+248     }
+249     APP_CALLBACK_VOID(platform_pump_events);
+250     platform_sleep_ms(10);
+251     waited_ms += 10;
+252     if (waited_ms &gt;= timeout_ms) {
+253       log_debug(&quot;Still waiting for terminal capabilities from client %s&quot;,
+254                 thread_client_id);
+255       waited_ms = 0;
+256     }
+257   }
+258   if (client-&gt;has_terminal_caps) {
+259     log_debug(&quot;Received terminal capabilities for client %s after %dms&quot;,
+260               thread_client_id, waited_ms);
+261   }
+262
+263   // Get client's desired FPS from capabilities or use default
+264   int client_fps = VIDEO_RENDER_FPS; // Default to 60 FPS
+265   // Use snapshot pattern to avoid mutex in render thread
+266   bool has_caps = client-&gt;has_terminal_caps;
+267   int desired_fps = has_caps ? client-&gt;terminal_caps.desired_fps : 0;
+268   if (has_caps &amp;&amp; desired_fps &gt; 0) {
+269     client_fps = desired_fps;
+270     log_debug(&quot;Client %s requested FPS: %d (has_caps=%d, desired_fps=%d)&quot;,
+271               thread_client_id, client_fps, has_caps, desired_fps);
+272   } else {
+273     log_debug(&quot;Client %s using default FPS: %d (has_caps=%d, desired_fps=%d)&quot;,
+274               thread_client_id, client_fps, has_caps, desired_fps);
+275   }
+276
+277   int base_frame_interval_ms = 1000 / client_fps;
+278   log_debug(&quot;Client %s render interval: %dms (%d FPS)&quot;, thread_client_id,
+279             base_frame_interval_ms, client_fps);
+280
+281   // FPS tracking for video render thread
+282   fps_t video_fps_tracker = {0};
+283   fps_init(&amp;video_fps_tracker, client_fps, &quot;SERVER VIDEO&quot;);
+284
+285   uint64_t frame_interval_ns = NS_PER_SEC_INT / (uint64_t)client_fps;
+286   uint64_t next_frame_ns = time_get_ns() + frame_interval_ns;
+287   bool last_has_sources = false;
+288   uint32_t frame_gen_count = 0;
+289   uint64_t frame_gen_start_time = 0;
+290   uint64_t render_rate_window_start_ns = time_get_ns();
+291   uint64_t rendered_frames_in_window = 0;
+292   uint64_t missed_deadlines_in_window = 0;
+293
+294   log_debug(&quot;Video render loop STARTING for client %s&quot;, thread_client_id);
+295
+296   bool should_continue = true;
+297   while (should_continue &amp;&amp; !atomic_load_bool(&amp;g_should_exit) &amp;&amp;
+298          !atomic_load_bool(&amp;client-&gt;shutting_down)) {
+299     ASCII_OTEL_SCOPE(SERVER_VIDEO);
+300     log_dev_every(10 * NS_PER_MS_INT,
+301                   &quot;Video render loop iteration for client %s&quot;,
+302                   thread_client_id);
+303
+304     // Check for immediate shutdown
+305     if (atomic_load_bool(&amp;g_should_exit)) {
+306       log_debug(&quot;Video render thread stopping for client %s (g_should_exit)&quot;,
+307                 thread_client_id);
+308       break;
+309     }
+310
+311     bool video_running = atomic_load_bool(&amp;client-&gt;video_render_thread_running);
+312     bool active = atomic_load_bool(&amp;client-&gt;active);
+313     bool shutting_down = atomic_load_bool(&amp;client-&gt;shutting_down);
+314
+315     should_continue = video_running &amp;&amp; active &amp;&amp; !shutting_down;
+316
+317     if (!should_continue) {
+318       log_debug(&quot;Video render thread stopping for client %s &quot;
+319                 &quot;(should_continue=false: video_running=%d, active=%d, &quot;
+320                 &quot;shutting_down=%d)&quot;,
+321                 thread_client_id, video_running, active, shutting_down);
+322       break;
+323     }
+324
+325     // SETTINGS_SYNC can change the viewer's requested render rate while this
+326     // thread is alive.  Read the published capabilities under the same mutex
+327     // used by publish_render_settings(), then restart the cadence from now so
+328     // a rate change cannot produce a burst of catch-up frames.
+329     int requested_fps = 0;
+330     mutex_lock(&amp;client-&gt;client_state_mutex);
+331     requested_fps = client-&gt;terminal_caps.desired_fps;
+332     mutex_unlock(&amp;client-&gt;client_state_mutex);
+333     if (requested_fps &gt; 0 &amp;&amp; requested_fps != client_fps) {
+334       client_fps = requested_fps;
+335       frame_interval_ns = NS_PER_SEC_INT / (uint64_t)client_fps;
+336       next_frame_ns = time_get_ns() + frame_interval_ns;
+337       fps_init(&amp;video_fps_tracker, client_fps, &quot;SERVER VIDEO&quot;);
+338       log_debug(&quot;Client %s updated render interval: %llums (%d FPS)&quot;,
+339                 thread_client_id,
+340                 (unsigned long long)(frame_interval_ns / NS_PER_MS_INT),
+341                 client_fps);
+342     }
+343
+344     // Processing consumes part of the frame interval. Sleep only until the
+345     // scheduled deadline, and skip missed deadlines without a catch-up burst.
+346     uint64_t iter_start_ns = time_get_ns();
+347     if (iter_start_ns &lt; next_frame_ns) {
+348       platform_sleep_ns(next_frame_ns - iter_start_ns);
+349     }
+350     uint64_t after_sleep_ns = time_get_ns();
+351     uint64_t elapsed_intervals =
+352         after_sleep_ns &gt;= next_frame_ns
+353             ? (after_sleep_ns - next_frame_ns) / frame_interval_ns + 1
+354             : 1;
+355     if (elapsed_intervals &gt; 1) {
+356       missed_deadlines_in_window += elapsed_intervals - 1;
+357     }
+358     next_frame_ns += elapsed_intervals * frame_interval_ns;
+359
+360     // Capture timestamp for FPS tracking and frame timestamps
+361     uint64_t current_time_ns = time_get_ns();
+362
+363     // Check thread state again before acquiring locks (client might have been
+364     // destroyed during sleep).
+365     should_continue = atomic_load_bool(&amp;client-&gt;video_render_thread_running) &amp;&amp;
+366                       atomic_load_bool(&amp;client-&gt;active) &amp;&amp;
+367                       !atomic_load_bool(&amp;client-&gt;shutting_down);
+368     if (!should_continue) {
+369       break;
+370     }
+371
+372     // Optimization: No mutex needed - all fields are atomic or stable.
+373     // client_id: stable string pointer
+374     // width/height: stable uint16_t values (set once, never modified)
+375     // active: atomic_t - use atomic_load for thread safety
+376     const char *client_id_snapshot = client-&gt;client_id;       // Stable read
+377     unsigned short width_snapshot = client-&gt;width;            // Stable uint16_t
+378     unsigned short height_snapshot = client-&gt;height;          // Stable uint16_t
+379     bool active_snapshot = atomic_load_bool(&amp;client-&gt;active); // Atomic read
+380
+381     // Check if client is still active after getting snapshot
+382     if (!active_snapshot) {
+383       break;
+384     }
+385
+386     // Phase 2 IMPLEMENTED: Generate frame specifically for THIS client using
+387     // snapshot data
+388     size_t frame_size = 0;
+389
+390     // Check if any clients are sending video
+391     bool has_video_sources = any_clients_sending_video();
+392
+393     // DIAGNOSTIC: Track when video sources become available
+394     if (has_video_sources != last_has_sources) {
+395       log_debug(&quot;Client %s video sources: %s&quot;, thread_client_id,
+396                 has_video_sources ? &quot;AVAILABLE&quot; : &quot;UNAVAILABLE&quot;);
+397       last_has_sources = has_video_sources;
+398     }
+399
+400     log_debug_every(5 * NS_PER_MS_INT,
+401                     &quot;Video render iteration for client %s: &quot;
+402                     &quot;has_video_sources=%d, width=%u, height=%u&quot;,
+403                     thread_client_id, has_video_sources, width_snapshot,
+404                     height_snapshot);
+405
+406     // Use default dimensions if client dimensions not received
+407     if (width_snapshot == 0 || height_snapshot == 0) {
+408       log_dev_every(5 * NS_PER_MS_INT,
+409                     &quot;Using default dimensions for client %s (client reported: &quot;
+410                     &quot;width=%u, height=%u)&quot;,
+411                     thread_client_id, width_snapshot, height_snapshot);
+412       // Use 80x25 as standard terminal size fallback for snapshot/test clients
+413       width_snapshot = 80;
+414       height_snapshot = 25;
+415     }
+416
+417     // Generate frames for all clients with valid dimensions, regardless of
+418     // whether other clients are sending video. This ensures WebSocket snapshot
+419     // clients (receive-only mode) receive frames even when no other clients are
+420     // sending video.
+421     int sources_count = 0; // Track number of video sources in this frame
+422
+423     // DIAGNOSTIC: Track every frame generation attempt
+424     frame_gen_count++;
+425     if (frame_gen_count == 1) {
+426       frame_gen_start_time = current_time_ns;
+427     }
+428
+429     // Log every 120 attempts (should be ~2 seconds at 60 Hz)
+430     if (frame_gen_count % 120 == 0) {
+431       uint64_t elapsed_ns = current_time_ns - frame_gen_start_time;
+432       double gen_fps = (120.0 / (elapsed_ns / (double)NS_PER_SEC_INT));
+433       log_dev(&quot;render loop: client=%s fps=%.1f&quot;, thread_client_id, gen_fps);
+434     }
+435
+436     log_dev_every(5 * NS_PER_MS_INT,
+437                   &quot;About to call create_mixed_ascii_frame_for_client for &quot;
+438                   &quot;client %s with dims %ux%u&quot;,
+439                   thread_client_id, width_snapshot, height_snapshot);
+440
+441     // debug_sync_print_state() is too expensive to call every frame (kills FPS)
+442
+443     uint64_t frame_create_start_ns = time_get_ns();
+444     acip_render_settings_t frame_rendering = {0};
+445     char *ascii_frame = create_mixed_ascii_frame_for_client(
+446         client_id_snapshot, width_snapshot, height_snapshot, false, &amp;frame_size,
+447         NULL, &amp;sources_count, &amp;frame_rendering);
+448     uint64_t frame_create_end_ns = time_get_ns();
+449     if (sources_count &gt; 0) {
+450       stats_duration_record(stats_runtime_scope(), STATS_DURATION_ASCII_CONVERT,
+451                             frame_create_end_ns - frame_create_start_ns);
+452       stats_counter_add(stats_runtime_scope(),
+453                         ascii_frame ? STATS_COUNTER_FRAMES_CONVERTED
+454                                     : STATS_COUNTER_FRAMES_DROPPED,
+455                         1);
+456     }
+457
+458     if (frame_gen_count % 120 == 0) {
+459       char sleep_str[TIME_DURATION_BUFFER_SIZE],
+460           create_str[TIME_DURATION_BUFFER_SIZE];
+461       time_pretty((uint64_t)(after_sleep_ns - iter_start_ns), -1, sleep_str,
+462                   sizeof(sleep_str));
+463       time_pretty((uint64_t)(frame_create_end_ns - frame_create_start_ns), -1,
+464                   create_str, sizeof(create_str));
+465       log_dev(&quot;render timing: adaptive_sleep=%s frame_create=%s&quot;, sleep_str,
+466               create_str);
+467     }
+468
+469     // Always send frames at configured FPS, even if no external video sources
+470     // yet This ensures single-client mode (like testing) still gets continuous
+471     // frames The frame data (animated background or test pattern) is still
+472     // valid content
+473
+474     if (ascii_frame &amp;&amp; frame_size &gt; 0) {
+475       server_send_video(client, &amp;event_workspace, ascii_frame, frame_size,
+476                         frame_rendering.width, frame_rendering.height,
+477                         sources_count, &amp;frame_rendering);
+478       fps_frame_ns(&amp;video_fps_tracker, current_time_ns, &quot;frame rendered&quot;);
+479       rendered_frames_in_window++;
+480       uint64_t render_rate_now_ns = time_get_ns();
+481       uint64_t render_rate_elapsed_ns =
+482           render_rate_now_ns - render_rate_window_start_ns;
+483       if (render_rate_elapsed_ns &gt;= NS_PER_SEC_INT) {
+484         double render_fps = (double)rendered_frames_in_window * NS_PER_SEC_INT /
+485                             (double)render_rate_elapsed_ns;
+486         if (render_fps &lt; (double)client_fps * 0.9 ||
+487             missed_deadlines_in_window &gt; 0) {
+488           log_warn(&quot;Server video render lagging client=%s fps=%.1f target=%d &quot;
+489                    &quot;missed_deadlines=%llu&quot;,
+490                    thread_client_id, render_fps, client_fps,
+491                    (unsigned long long)missed_deadlines_in_window);
+492         } else {
+493           log_debug(&quot;Server video render client=%s fps=%.1f target=%d &quot;
+494                     &quot;missed_deadlines=0&quot;,
+495                     thread_client_id, render_fps, client_fps);
+496         }
+497         render_rate_window_start_ns = render_rate_now_ns;
+498         rendered_frames_in_window = 0;
+499         missed_deadlines_in_window = 0;
+500       }
+501       SAFE_FREE(ascii_frame);
+502     }
+503
+504     uint64_t iter_end_ns = time_get_ns();
+505     if (frame_gen_count % 120 == 0) {
+506       char total_str[TIME_DURATION_BUFFER_SIZE];
+507       time_pretty((uint64_t)(iter_end_ns - iter_start_ns), -1, total_str,
+508                   sizeof(total_str));
+509       log_warn_every(US_PER_SEC_INT, &quot;  TIMING: TOTAL_ITERATION=%s&quot;, total_str);
+510     }
+511     STOP_TIMER_AND_LOG(dev, 0, &quot;render_iteration&quot;,
+512                        &quot;render_iteration completed (total)&quot;);
+513   }
+514
+515 #ifdef DEBUG_THREADS
+516   log_debug(&quot;Video render thread stopped for client %s&quot;, thread_client_id);
+517 #endif
+518   acip_frame_workspace_destroy(&amp;event_workspace);
+519
+520   // Clean up thread-local error context before exit
+521
+522   return NULL;
+523 }</pre>
+        <pre></pre>
+        <p class="Pp"></p>
+        <p class="Pp">
+          References <b>acip_frame_workspace_destroy()</b>,
+          <b>ACIP_TRANSPORT_WEBRTC</b>, <b>client_info::active</b>,
+          <b>any_clients_sending_video()</b>, <b>APP_CALLBACK_VOID</b>,
+          <b>ASCII_OTEL_SCOPE</b>, <b>client_info::client_id</b>,
+          <b>client_info::client_state_mutex</b>,
+          <b>create_mixed_ascii_frame_for_client()</b>, <b>fps_frame_ns()</b>,
+          <b>fps_init()</b>, <b>g_should_exit</b>,
+          <b>client_info::has_terminal_caps</b>,
+          <b>acip_render_settings_t::height</b>, <b>client_info::height</b>,
+          <b>log_debug</b>, <b>log_debug_every</b>, <b>log_dev</b>,
+          <b>log_dev_every</b>, <b>log_error</b>, <b>log_warn</b>,
+          <b>log_warn_every</b>, <b>MAX_CLIENT_ID_LEN</b>, <b>NS_PER_MS_INT</b>,
+          <b>NS_PER_SEC_INT</b>, <b>SAFE_FREE</b>, <b>SAFE_STRNCPY</b>,
+          <b>server_send_video()</b>, <b>client_info::shutting_down</b>,
+          <b>stats_counter_add()</b>, <b>STATS_COUNTER_FRAMES_CONVERTED</b>,
+          <b>STATS_COUNTER_FRAMES_DROPPED</b>, <b
+          >STATS_DURATION_ASCII_CONVERT</b>,
+          <b>stats_duration_record()</b>, <b>stats_runtime_scope()</b>,
+          <b>STOP_TIMER_AND_LOG</b>, <b>client_info::terminal_caps</b>,
+          <b>TIME_DURATION_BUFFER_SIZE</b>, <b>time_pretty()</b>,
+          <b>client_info::transport</b>, <b>US_PER_SEC_INT</b>,
+          <b>VIDEO_RENDER_FPS</b>, <b
+          >client_info::video_render_thread_running</b>,
+          <b>acip_render_settings_t::width</b>, and <b>client_info::width</b>.
+        </p>
+        <p class="Pp">Referenced by <b>create_client_render_threads()</b>.</p>
+        <section class="Ss">
+          <h2 class="Ss" id="int_create_client_render_threads_(">
+            <a class="permalink" href="#int_create_client_render_threads_("
+            >int create_client_render_threads (<b>server_context_t</b> *
+              server_ctx,
+              <b>client_info_t</b> * client)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/render.c</b>&gt;<b>Sets up the complete
+              per-client threading infrastructure including both video and audio
+              rendering threads plus all necessary synchronization primitives.
+              This function is called once per client during connection
+              establishment.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="INITIALIZATION_SEQUENCE:">
+          <a class="permalink" href="#INITIALIZATION_SEQUENCE:">INITIALIZATION
+            SEQUENCE:
+          </a>
+        </h1>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>MUTEX INITIALIZATION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>client_state_mutex: Protects client state variables</dd>
+          <dt>2.</dt>
+          <dd>THREAD CREATION:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Create video rendering thread (60fps)</dd>
+          <dt>&#x2022;</dt>
+          <dd>Create audio rendering thread (172fps)</dd>
+          <dt>&#x2022;</dt>
+          <dd>Set running flags with proper synchronization</dd>
+          <dt>3.</dt>
+          <dd>ERROR HANDLING:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Complete cleanup if any step fails</dd>
+          <dt>&#x2022;</dt>
+          <dd>Prevent partially initialized client state</dd>
+          <dt>&#x2022;</dt>
+          <dd>Ensure no resource leaks on failure</dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="THREAD_SYNCHRONIZATION_SETUP:">
+          <a class="permalink" href="#THREAD_SYNCHRONIZATION_SETUP:">THREAD
+            SYNCHRONIZATION SETUP:
+          </a>
+        </h1>
+        <p class="Pp">
+          PER-CLIENT MUTEXES: Each client gets dedicated mutexes for
+          fine-grained locking:
+        </p>
+        <ul class="Bl-bullet">
+          <li>Prevents contention between clients</li>
+          <li>Allows concurrent processing of multiple clients</li>
+          <li>Enables lock-free operations within client context</li>
+        </ul>
+        <p class="Pp">THREAD RUNNING FLAGS:</p>
+        <ul class="Bl-bullet">
+          <li>Protected by client_state_mutex</li>
+          <li>Allow graceful thread termination</li>
+          <li>Checked frequently by render threads</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="ERROR_RECOVERY:">
+          <a class="permalink" href="#ERROR_RECOVERY:">ERROR RECOVERY:
+          </a>
+        </h1>
+        <p class="Pp">
+          PARTIAL FAILURE HANDLING: If thread creation fails partway through:
+        </p>
+        <ul class="Bl-bullet">
+          <li>Stop and join any already-created threads</li>
+          <li>Destroy any initialized mutexes</li>
+          <li>Return error code to caller</li>
+          <li>Leave client in clean state for retry or cleanup</li>
+        </ul>
+        <p class="Pp">RESOURCE LEAK PREVENTION:</p>
+        <ul class="Bl-bullet">
+          <li>All allocations have corresponding cleanup</li>
+          <li>Thread handles are properly managed</li>
+          <li>Mutex destruction is deterministic</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="INTEGRATION_POINTS:">
+          <a class="permalink" href="#INTEGRATION_POINTS:">INTEGRATION POINTS:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>Called by add_client() in client.c</li>
+          <li>Threads integrate with stream.c and <b>mixer.c</b></li>
+          <li>Cleanup handled by <b>stop_client_render_threads()</b></li>
+        </ul>
+        <p class="Pp"><b>Parameters</b></p>
+        <div class="Bd-indent">
+          <i>client</i> Target client for thread creation
+        </div>
+        <p class="Pp"><b>Returns</b></p>
+        <div class="Bd-indent">0 on success, -1 on failure</div>
+        <p class="Pp"><b>Note</b></p>
+        <div class="Bd-indent">
+          Function performs complete initialization or complete cleanup
+          <p class="Pp"></p>
+          <p class="Pp">
+            Mutexes must be destroyed by
+            <b>stop_client_render_threads()</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Thread handles must be joined before client destruction
+          </p>
+        </div>
+        <p class="Pp"><b>Warning</b></p>
+        <div class="Bd-indent">
+          Partial initialization is not supported - complete success or failure
+        </div>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          <b>stop_client_render_threads()</b> For cleanup implementation
+        </div>
+        <p class="Pp">
+          Definition at line <b>1027</b> of file
+          <b>src/server/render.c</b>.
+        </p>
+        <pre>1028                                                         {
+1029   log_debug(&quot;client_id=%s&quot;, client ? client-&gt;client_id : &quot;NULL&quot;);
+1030
+1031   if (!server_ctx || !client) {
+1032     log_error(&quot;Cannot create render threads: NULL %s&quot;,
+1033               !server_ctx ? &quot;server_ctx&quot; : &quot;client&quot;);
+1034     return -1;
+1035   }
+1036
+1037 #ifdef DEBUG_THREADS
+1038   log_debug(&quot;Creating render threads for client %s&quot;, client-&gt;client_id);
+1039 #endif
+1040
+1041   // NOTE: Mutexes are already initialized in add_client() before any threads
+1042   // start This prevents race conditions where receive thread tries to use
+1043   // uninitialized mutexes
+1044
+1045   // Initialize render thread control flags
+1046   // IMPORTANT: Set to true BEFORE creating thread to avoid race condition
+1047   // where thread starts and immediately exits because flag is false
+1048   atomic_store_bool(&amp;client-&gt;video_render_thread_running, true);
+1049   atomic_store_bool(&amp;client-&gt;audio_render_thread_running, true);
+1050
+1051   // Create video rendering thread (stop_id=2, stop after receive thread)
+1052   char thread_name[SERVER_RENDER_THREAD_NAME_BUFFER_SIZE];
+1053   safe_snprintf(thread_name, sizeof(thread_name), &quot;video_render_%s&quot;,
+1054                 client-&gt;client_id);
+1055   int video_result;
+1056
+1057   video_result =
+1058       platform_thread_create(&amp;client-&gt;video_render_thread, thread_name,
+1059                              client_video_render_thread, client);
+1060
+1061   if (video_result != 0) {
+1062     // Reset flag since thread creation failed
+1063     atomic_store_bool(&amp;client-&gt;video_render_thread_running, false);
+1064     atomic_store_bool(&amp;client-&gt;audio_render_thread_running, false);
+1065     // Mutexes will be destroyed by remove_client() which called us
+1066     return -1;
+1067   }
+1068
+1069   // Create audio rendering thread (stop_id=2, same priority as video)
+1070   safe_snprintf(thread_name, sizeof(thread_name), &quot;audio_render_%s&quot;,
+1071                 client-&gt;client_id);
+1072   int audio_result;
+1073
+1074   audio_result =
+1075       platform_thread_create(&amp;client-&gt;audio_render_thread, thread_name,
+1076                              client_audio_render_thread, client);
+1077   if (audio_result != 0) {
+1078     // Clean up video thread (atomic operation, no mutex needed)
+1079     atomic_store_bool(&amp;client-&gt;video_render_thread_running, false);
+1080     // Reset audio flag since thread creation failed
+1081     atomic_store_bool(&amp;client-&gt;audio_render_thread_running, false);
+1082     // stop_client_render_threads() will be called by remove_client()
+1083     // to clean up the video thread we just created
+1084     // Mutexes will be destroyed by remove_client() which called us
+1085     return -1;
+1086   }
+1087
+1088 #ifdef DEBUG_THREADS
+1089   log_debug(&quot;Created render threads for client %s&quot;, client-&gt;client_id);
+1090 #endif
+1091
+1092   return 0;
+1093 }</pre>
+        <pre></pre>
+        <p class="Pp"></p>
+        <p class="Pp">
+          References <b>client_info::audio_render_thread</b>,
+          <b>client_info::audio_render_thread_running</b>,
+          <b>client_audio_render_thread()</b>, <b>client_info::client_id</b>,
+          <b>client_video_render_thread()</b>, <b>log_debug</b>, <b
+          >log_error</b>,
+          <b>SERVER_RENDER_THREAD_NAME_BUFFER_SIZE</b>,
+          <b>client_info::video_render_thread</b>, and
+          <b>client_info::video_render_thread_running</b>.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> stop_client_render_threads (<b
+            >client_info_t</b> * client)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/render.c</b>&gt;<b>Performs graceful
+              shutdown of both video and audio rendering threads for a specific
+              client, including proper thread joining and resource cleanup. This
+              function ensures deterministic cleanup without resource leaks.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SHUTDOWN_SEQUENCE:">
+          <a class="permalink" href="#SHUTDOWN_SEQUENCE:">SHUTDOWN SEQUENCE:
+          </a>
+        </h1>
+        <dl class="Bl-tag">
+          <dt>1.</dt>
+          <dd>SIGNAL SHUTDOWN:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Set thread running flags to false</dd>
+          <dt>&#x2022;</dt>
+          <dd>Threads detect flag change and exit processing loops</dd>
+          <dt>&#x2022;</dt>
+          <dd>Use mutex protection for atomic flag updates</dd>
+          <dt>2.</dt>
+          <dd>THREAD JOINING:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Wait for video render thread to complete</dd>
+          <dt>&#x2022;</dt>
+          <dd>Wait for audio render thread to complete</dd>
+          <dt>&#x2022;</dt>
+          <dd>Handle join failures appropriately</dd>
+          <dt>3.</dt>
+          <dd>RESOURCE CLEANUP:</dd>
+          <dt>&#x2022;</dt>
+          <dd>Destroy per-client mutexes</dd>
+          <dt>&#x2022;</dt>
+          <dd>Clear thread handles</dd>
+          <dt>&#x2022;</dt>
+          <dd>Reset client thread state</dd>
+        </dl>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="GRACEFUL_TERMINATION:">
+          <a class="permalink" href="#GRACEFUL_TERMINATION:">GRACEFUL
+            TERMINATION:
+          </a>
+        </h1>
+        <p class="Pp">THREAD COORDINATION:</p>
+        <ul class="Bl-bullet">
+          <li>Threads monitor running flags in their main loops</li>
+          <li>Flags are checked frequently (every iteration)</li>
+          <li>Threads exit cleanly within one processing cycle</li>
+          <li>No forced thread termination (unsafe)</li>
+        </ul>
+        <p class="Pp">DETERMINISTIC CLEANUP:</p>
+        <ul class="Bl-bullet">
+          <li>thread_join() waits for complete thread exit</li>
+          <li>All thread resources are properly released</li>
+          <li>No zombie threads or resource leaks</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="ERROR_HANDLING:">
+          <a class="permalink" href="#ERROR_HANDLING:">ERROR HANDLING:
+          </a>
+        </h1>
+        <p class="Pp">THREAD JOIN FAILURES:</p>
+        <ul class="Bl-bullet">
+          <li>Logged as errors but don't prevent cleanup</li>
+          <li>Continue with resource cleanup regardless</li>
+          <li>Platform-specific error reporting</li>
+        </ul>
+        <p class="Pp">NULL CLIENT HANDLING:</p>
+        <ul class="Bl-bullet">
+          <li>Safe to call with NULL client pointer</li>
+          <li>Error logged and function returns safely</li>
+          <li>No undefined behavior or crashes</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="RESOURCE_MANAGEMENT:">
+          <a class="permalink" href="#RESOURCE_MANAGEMENT:">RESOURCE MANAGEMENT:
+          </a>
+        </h1>
+        <p class="Pp">MUTEX CLEANUP:</p>
+        <ul class="Bl-bullet">
+          <li>Destroys all per-client mutexes</li>
+          <li>Prevents resource leaks on client disconnect</li>
+          <li>Platform-independent destruction</li>
+        </ul>
+        <p class="Pp">THREAD HANDLE MANAGEMENT:</p>
+        <ul class="Bl-bullet">
+          <li>Clears thread handles after joining</li>
+          <li>Prevents accidental reuse of stale handles</li>
+          <li>Memory zeroing for safety</li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="INTEGRATION_REQUIREMENTS:">
+          <a class="permalink" href="#INTEGRATION_REQUIREMENTS:">INTEGRATION
+            REQUIREMENTS:
+          </a>
+        </h1>
+        <ul class="Bl-bullet">
+          <li>Called by <b>remove_client()</b> in client.c</li>
+          <li>Must be called before freeing client structure</li>
+          <li>Coordinates with other cleanup functions</li>
+        </ul>
+        <p class="Pp"><b>Parameters</b></p>
+        <div class="Bd-indent">
+          <i>client</i> Target client for thread cleanup
+        </div>
+        <p class="Pp"><b>Note</b></p>
+        <div class="Bd-indent">
+          Function is safe to call multiple times (idempotent)
+          <p class="Pp"></p>
+          <p class="Pp">All resources are cleaned up regardless of errors</p>
+          <p class="Pp"></p>
+          <p class="Pp">Thread joining may take up to one processing cycle</p>
+        </div>
+        <p class="Pp"><b>Warning</b></p>
+        <div class="Bd-indent">
+          Must be called before client structure deallocation
+        </div>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          <b>create_client_render_threads()</b> For thread creation
+          <p class="Pp"></p>
+          <p class="Pp">thread_join() For platform-specific joining</p>
+        </div>
+        <p class="Pp">
+          Definition at line <b>1176</b> of file
+          <b>src/server/render.c</b>.
+        </p>
+        <pre>1176                                                                     {
+1177   if (!client)
+1178     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing render client&quot;);
+1179   atomic_store_bool(&amp;client-&gt;video_render_thread_running, false);
+1180   atomic_store_bool(&amp;client-&gt;audio_render_thread_running, false);
+1181   if (thread_is_initialized(&amp;client-&gt;video_render_thread)) {
+1182     asciichat_error_t result = thread_join(&amp;client-&gt;video_render_thread, NULL);
+1183     if (result != ASCIICHAT_OK)
+1184       return result;
+1185     thread_init(&amp;client-&gt;video_render_thread);
+1186   }
+1187   if (thread_is_initialized(&amp;client-&gt;audio_render_thread)) {
+1188     asciichat_error_t result = thread_join(&amp;client-&gt;audio_render_thread, NULL);
+1189     if (result != ASCIICHAT_OK)
+1190       return result;
+1191     thread_init(&amp;client-&gt;audio_render_thread);
+1192   }
+1193   return ASCIICHAT_OK;
+1194 }</pre>
+        <pre></pre>
+        <p class="Pp"></p>
+        <p class="Pp">
+          References <b>ASCIICHAT_OK</b>,
+          <b>client_info::audio_render_thread</b>,
+          <b>client_info::audio_render_thread_running</b>, <b
+          >ERROR_INVALID_PARAM</b>,
+          <b>SET_ERRNO</b>, <b>client_info::video_render_thread</b>, and
+          <b>client_info::video_render_thread_running</b>.
+        </p>
+        <p class="Pp">Referenced by <b>remove_client()</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -102,7 +1671,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

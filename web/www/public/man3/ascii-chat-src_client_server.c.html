@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server.c(3)</title>
   </head>
@@ -91,20 +63,18 @@
           </h2>
           <br />
           <p class="Pp">
-            void <b>server_connection_set_remote_error</b> (<b
-            >client_connection_t</b>
-            *connection, <b>asciichat_error_t</b> code)
+            void <b>server_connection_set_remote_error</b>
+            (<b>client_connection_t</b> *connection, <b>asciichat_error_t</b>
+            code)
             <br />
             Atomic flag indicating if connection is currently active.
-            <b>asciichat_error_t</b>
-            <b>server_connection_get_remote_error</b> (<b
-            >client_connection_t</b>
-            *connection)
+            <b>asciichat_error_t</b> <b>server_connection_get_remote_error</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             int <b>server_connection_init</b> (<b>client_connection_t</b>
             *connection)
             <br />
-            Initialize the server connection management subsystem. <b>bool</b>
+            Initialize the server connection management subsystem. bool
             <b>server_connection_is_active</b> (<b>client_connection_t</b>
             *connection)
             <br />
@@ -112,46 +82,44 @@
             <b>server_connection_get_transport</b> (<b>client_connection_t</b>
             *connection)
             <br />
-            Get ACIP transport instance. void
-            <b>server_connection_set_transport</b> (<b>client_connection_t</b>
-            *connection, <b>acip_transport_t</b> *transport)
+            Get ACIP transport instance. void <b
+            >server_connection_set_transport</b>
+            (<b>client_connection_t</b> *connection, struct <b
+            >acip_transport</b>
+            *transport)
             <br />
-            Set ACIP transport instance from connection fallback.
-            <b>uint32_t</b> <b>server_connection_get_client_id</b> (<b
-            >client_connection_t</b>
+            Set ACIP transport instance from connection fallback. <b
+            >uint32_t</b>
+            <b>server_connection_get_client_id</b> (<b>client_connection_t</b>
             *connection)
             <br />
-            Get client ID assigned by server. const char *
-            <b>server_connection_get_ip</b> (<b>client_connection_t</b>
-            *connection)
+            Get client ID assigned by server. const char * <b
+            >server_connection_get_ip</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Get resolved server IP address. void
-            <b>server_connection_set_ip</b> (<b>client_connection_t</b>
-            *connection, const char *ip)
+            Get resolved server IP address. void <b>server_connection_set_ip</b>
+            (<b>client_connection_t</b> *connection, const char *ip)
             <br />
-            Set the server IP address. void
-            <b>server_connection_set_port</b> (<b>client_connection_t</b>
-            *connection, int port)
+            Set the server IP address. void <b>server_connection_set_port</b>
+            (<b>client_connection_t</b> *connection, int port)
             <br />
-            Set the server port. int <b>server_connection_get_port</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Set the server port. int <b>server_connection_get_port</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Get the server port. void <b>server_connection_shutdown</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Get the server port. void <b>server_connection_shutdown</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Interrupt connection I/O from normal thread context. void
             <b>server_connection_pong_received</b> (<b>client_connection_t</b>
             *connection)
             <br />
-            Signal that connection has been lost. void
-            <b>server_connection_lost</b> (<b>client_connection_t</b>
-            *connection)
+            Signal that connection has been lost. void <b
+            >server_connection_lost</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Signal that connection has been lost. <b>bool</b>
-            <b>server_connection_is_lost</b> (<b>client_connection_t</b>
-            *connection)
+            Signal that connection has been lost. bool <b
+            >server_connection_is_lost</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Check if connection loss has been detected. <b>asciichat_error_t</b>
             <b>threaded_send_packet</b> (<b>client_connection_t</b> *connection,
@@ -161,33 +129,34 @@
             <b>threaded_send_audio_batch_packet</b> (<b>client_connection_t</b>
             *connection, const float *samples, int num_samples, int batch_count)
             <br />
-            Thread-safe batched audio packet transmission.
-            <b>asciichat_error_t</b> <b>threaded_send_audio_opus</b> (<b
-            >client_connection_t</b>
+            Thread-safe batched audio packet transmission. <b
+            >asciichat_error_t</b>
+            <b>threaded_send_audio_opus</b> (<b>client_connection_t</b>
             *connection, const <b>uint8_t</b> *opus_data, size_t opus_size, int
             sample_rate, int frame_duration)
             <br />
             Thread-safe Opus audio frame transmission. <b>asciichat_error_t</b>
             <b>threaded_send_audio_opus_batch</b> (<b>client_connection_t</b>
             *connection, const <b>uint8_t</b> *opus_data, size_t opus_size,
-            const <b>uint16_t</b> *frame_sizes, int frame_count)
+            const
+            <b>uint16_t</b> *frame_sizes, int frame_count)
             <br />
-            Thread-safe Opus audio batch packet transmission.
-            <b>asciichat_error_t</b> <b>threaded_send_image_frame</b> (<b
-            >client_connection_t</b>
-            *connection, const void *pixel_data, <b>uint32_t</b> width,
-            <b>uint32_t</b> height, <b>uint32_t</b> pixel_format)
+            Thread-safe Opus audio batch packet transmission. <b
+            >asciichat_error_t</b>
+            <b>threaded_send_image_frame</b> (<b>client_connection_t</b>
+            *connection, const void *pixel_data, <b>uint32_t</b> <b>width</b>,
+            <b>uint32_t</b>
+            <b>height</b>, <b>uint32_t</b> pixel_format)
             <br />
             Thread-safe image frame transmission. <b>asciichat_error_t</b>
             <b>threaded_send_image_frame_encoded</b> (<b>client_connection_t</b>
-            *connection, const void *pixel_data, <b>uint32_t</b> width,
-            <b>uint32_t</b> height, <b>video_codec_t</b> codec,
-            <b>bool</b> *encoding_failed)
+            *connection, const void *pixel_data, <b>uint32_t</b> <b>width</b>,
+            <b>uint32_t</b> <b>height</b>, <b>video_codec_t</b> codec, bool
+            *encoding_failed)
             <br />
             Send H.265-encoded video frame to server (thread-safe).
-            <b>asciichat_error_t</b> <b>threaded_send_ping_packet</b> (<b
-            >client_connection_t</b>
-            *connection)
+            <b>asciichat_error_t</b> <b>threaded_send_ping_packet</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Thread-safe ping packet transmission. <b>asciichat_error_t</b>
             <b>threaded_send_pong_packet</b> (<b>client_connection_t</b>
@@ -197,16 +166,16 @@
             <b>threaded_send_stream_start_packet</b> (<b>client_connection_t</b>
             *connection, <b>uint32_t</b> stream_type)
             <br />
-            Thread-safe stream start packet transmission.
-            <b>asciichat_error_t</b>
+            Thread-safe stream start packet transmission. <b
+            >asciichat_error_t</b>
             <b>threaded_send_terminal_size_with_auto_detect</b>
-            (<b>client_connection_t</b> *connection, unsigned short width,
-            unsigned short height)
+            (<b>client_connection_t</b> *connection, unsigned short <b
+            >width</b>, unsigned short <b>height</b>)
             <br />
             Thread-safe terminal size packet transmission with auto-detection.
-            <b>asciichat_error_t</b> <b>threaded_send_client_join_packet</b> (<b
-            >client_connection_t</b>
-            *connection, const char *display_name, <b>uint32_t</b> capabilities)
+            <b>asciichat_error_t</b> <b>threaded_send_client_join_packet</b>
+            (<b>client_connection_t</b> *connection, const char *display_name,
+            <b>uint32_t</b> capabilities)
             <br />
             Thread-safe client join packet transmission.
             <br />
@@ -218,10 +187,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F310; Client connection manager: TCP connection, reconnection with
-          exponential backoff, and thread-safe transmission
-        </p>
         <p class="Pp">
           The connection management follows a robust state machine:
         </p>
@@ -337,83 +302,6 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_DEBUG_MEMORY___1">
-            <a class="permalink" href="#_define_DEBUG_MEMORY___1"
-            >#define DEBUG_MEMORY 1</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>108</b> of file <b>src/client/server.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_DEBUG_NETWORK___1">
-            <a class="permalink" href="#_define_DEBUG_NETWORK___1"
-            >#define DEBUG_NETWORK 1</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>106</b> of file <b>src/client/server.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_DEBUG_THREADS___1">
-            <a class="permalink" href="#_define_DEBUG_THREADS___1"
-            >#define DEBUG_THREADS 1</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>107</b> of file <b>src/client/server.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_MAX_RECONNECT_DELAY___(5_*_1000_*_1000)">
-            <a
-              class="permalink"
-              href="#_define_MAX_RECONNECT_DELAY___(5_*_1000_*_1000)"
-            >#define MAX_RECONNECT_DELAY (5 * 1000 * 1000)</a>
-          </h2>
-          <p class="Pp">
-            Maximum delay between reconnection attempts (microseconds)
-          </p>
-          <p class="Pp">
-            Definition at line <b>141</b> of file <b>src/client/server.c</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> server_connection_get_remote_error (<b
-            >client_connection_t</b>
-            * connection)
-          </h2>
-          <p class="Pp">
-            Definition at line <b>128</b> of file <b>src/client/server.c</b>.
-          </p>
-          <pre>
-128                                                                                       {
-129   return (asciichat_error_t)atomic_load_int(&amp;connection-&gt;remote_error);
-130 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>atomic_load_int()</b>,
-            <b>client_connection::remote_error</b>, and
-            <b>server_connection_get_remote_error()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>server_connection_get_remote_error()</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -422,7 +310,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

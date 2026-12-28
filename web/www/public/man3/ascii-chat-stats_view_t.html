@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>stats_view_t(3)</title>
   </head>
@@ -75,7 +47,7 @@
             <br />
             char <b>lines</b> [128][160]
             <br />
-            <b>bool</b> <b>headings</b> [128]
+            bool <b>headings</b> [128]
             <br />
             unsigned <b>count</b>
             <br />
@@ -97,7 +69,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>14</b> of file <b>stats/runtime.h</b>.
+          Definition at line <b>29</b> of file <b>stats/runtime.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -111,14 +83,17 @@
             >unsigned stats_view_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>33</b> of file <b>stats/runtime.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_stats_render()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> stats_view_t::headings[128]</h2>
+          <h2 class="Ss" id="bool_stats_view_t::headings_128_">
+            <a class="permalink" href="#bool_stats_view_t::headings_128_"
+            >bool stats_view_t::headings[128]</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>32</b> of file <b>stats/runtime.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -127,7 +102,7 @@
             >char stats_view_t::lines[128][160]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>31</b> of file <b>stats/runtime.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -136,7 +111,7 @@
             >char stats_view_t::mode[32]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>30</b> of file <b>stats/runtime.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>tui_stats_minimum()</b>, and
@@ -149,7 +124,7 @@
             >unsigned stats_view_t::offset</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>19</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>34</b> of file <b>stats/runtime.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_stats_render()</b>.</p>
         </section>
@@ -159,14 +134,14 @@
             >unsigned stats_view_t::page</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>20</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>35</b> of file <b>stats/runtime.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_stats_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> stats_view_t::sampled_ns</h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>37</b> of file <b>stats/runtime.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -175,7 +150,7 @@
             >unsigned stats_view_t::selected</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>21</b> of file <b>stats/runtime.h</b>.
+            Definition at line <b>36</b> of file <b>stats/runtime.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_stats_render()</b>.</p>
           <p class="Pp"></p>
@@ -190,7 +165,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

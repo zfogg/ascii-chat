@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>manpage_merge_state_t(3)</title>
   </head>
@@ -70,15 +42,15 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>in_auto_section</b>
+            bool <b>in_auto_section</b>
             <br />
             char <b>current_auto_section</b> [128]
             <br />
-            <b>bool</b> <b>found_section_header</b>
+            bool <b>found_section_header</b>
             <br />
-            <b>bool</b> <b>in_merge_section</b>
+            bool <b>in_merge_section</b>
             <br />
-            <b>bool</b> <b>merge_content_generated</b>
+            bool <b>merge_content_generated</b>
             <br />
             char <b>current_merge_section</b> [64]
             <br />
@@ -100,7 +72,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>244</b> of file <b>options/manpage.c</b>.
+          Definition at line <b>267</b> of file <b>manpage.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -119,7 +91,7 @@
             >char manpage_merge_state_t::current_auto_section[128]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>246</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>269</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -133,29 +105,40 @@
             >char manpage_merge_state_t::current_merge_section[64]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>250</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>273</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> manpage_merge_state_t::found_section_header
+          <h2 class="Ss" id="bool_manpage_merge_state_t::found_section_header">
+            <a
+              class="permalink"
+              href="#bool_manpage_merge_state_t::found_section_header"
+            >bool manpage_merge_state_t::found_section_header</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>247</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>270</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> manpage_merge_state_t::in_auto_section</h2>
-          <p class="Pp">
-            Definition at line <b>245</b> of file <b>options/manpage.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> manpage_merge_state_t::in_merge_section
+          <h2 class="Ss" id="bool_manpage_merge_state_t::in_auto_section">
+            <a
+              class="permalink"
+              href="#bool_manpage_merge_state_t::in_auto_section"
+            >bool manpage_merge_state_t::in_auto_section</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>248</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>268</b> of file <b>manpage.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_manpage_merge_state_t::in_merge_section">
+            <a
+              class="permalink"
+              href="#bool_manpage_merge_state_t::in_merge_section"
+            >bool manpage_merge_state_t::in_merge_section</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>271</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -166,7 +149,7 @@
             >size_t manpage_merge_state_t::manual_env_capacity</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>254</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>277</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -177,7 +160,7 @@
             >size_t manpage_merge_state_t::manual_env_count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>253</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>276</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -191,7 +174,7 @@
             >const char** manpage_merge_state_t::manual_env_descs</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>252</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>275</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -205,15 +188,21 @@
             >const char** manpage_merge_state_t::manual_env_vars</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>251</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>274</b> of file <b>manpage.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> manpage_merge_state_t::merge_content_generated
+          <h2
+            class="Ss"
+            id="bool_manpage_merge_state_t::merge_content_generated"
+          >
+            <a
+              class="permalink"
+              href="#bool_manpage_merge_state_t::merge_content_generated"
+            >bool manpage_merge_state_t::merge_content_generated</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>249</b> of file <b>options/manpage.c</b>.
+            Definition at line <b>272</b> of file <b>manpage.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -227,7 +216,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

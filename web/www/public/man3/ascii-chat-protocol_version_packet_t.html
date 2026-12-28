@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>protocol_version_packet_t(3)</title>
   </head>
@@ -79,27 +51,28 @@
           <p class="Pp">
             <b>uint16_t</b> <b>protocol_version</b>
             <br />
-            Major protocol version (must match for compatibility).
-            <b>uint16_t</b>
+            Major protocol version (must match for compatibility). <b
+            >uint16_t</b>
             <b>protocol_revision</b>
             <br />
-            Minor protocol revision (server can be newer). <b>uint8_t</b>
-            <b>supports_encryption</b>
+            Minor protocol revision (server can be newer). <b>uint16_t</b>
+            <b>protocol_patch</b>
+            <br />
+            Patch protocol revision. <b>uint8_t</b> <b>supports_encryption</b>
             <br />
             Encryption &amp; authentication mode bitmask (ACIP_CRYPTO_*
-            constants: NONE, ENCRYPT, AUTH, or FULL). <b>uint8_t</b>
-            <b>compression_algorithms</b>
+            constants: NONE, ENCRYPT, AUTH, or FULL). <b>uint8_t</b> <b
+            >compression_algorithms</b>
             <br />
-            Supported compression algorithms bitmask (COMPRESS_ALGO_*).
-            <b>uint8_t</b>
+            Supported compression algorithms bitmask (COMPRESS_ALGO_*). <b
+            >uint8_t</b>
             <b>compression_threshold</b>
             <br />
             Compression threshold percentage (0-100, e.g., 80 = compress if
-            &gt;80% size reduction).
-            <b>uint16_t</b> <b>feature_flags</b>
+            &gt;80% size reduction). <b>uint16_t</b> <b>feature_flags</b>
             <br />
             Feature flags bitmask (FEATURE_RLE_ENCODING, etc.). <b>uint8_t</b>
-            <b>reserved</b> [7]
+            <b>reserved</b> [5]
             <br />
             Reserved bytes for future expansion (must be zero).
             <br />
@@ -112,9 +85,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Protocol version negotiation packet structure (Packet Type 1).
-        </p>
-        <p class="Pp">
           Initial handshake packet sent by both client and server to negotiate
           protocol capabilities, version, compression, and optional features.
         </p>
@@ -125,7 +95,7 @@
           <p class="Pp"></p>
           <p class="Pp">Structure is 16 bytes total (packed).</p>
         </div>
-        <p class="Pp">Definition at line <b>829</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>695</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -134,13 +104,11 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> protocol_version_packet_t::compression_algorithms
+            <b>uint8_t</b>
+            protocol_version_packet_t::compression_algorithms
           </h2>
           <p class="Pp">
-            Supported compression algorithms bitmask (COMPRESS_ALGO_*).
-          </p>
-          <p class="Pp">
-            Definition at line <b>837</b> of file <b>packet.h</b>.
+            Definition at line <b>706</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_protocol_version_packet()</b>.
@@ -148,23 +116,19 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> protocol_version_packet_t::compression_threshold
+            <b>uint8_t</b>
+            protocol_version_packet_t::compression_threshold
           </h2>
           <p class="Pp">
-            Compression threshold percentage (0-100, e.g., 80 = compress if
-            &gt;80% size reduction).
-          </p>
-          <p class="Pp">
-            Definition at line <b>839</b> of file <b>packet.h</b>.
+            Definition at line <b>709</b> of file <b>packet.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint16_t</b> protocol_version_packet_t::feature_flags
           </h2>
-          <p class="Pp">Feature flags bitmask (FEATURE_RLE_ENCODING, etc.).</p>
           <p class="Pp">
-            Definition at line <b>841</b> of file <b>packet.h</b>.
+            Definition at line <b>711</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_protocol_version_packet()</b>.
@@ -172,14 +136,28 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint16_t</b> protocol_version_packet_t::protocol_revision
+            <b>uint16_t</b> protocol_version_packet_t::protocol_patch
           </h2>
-          <p class="Pp">Minor protocol revision (server can be newer).</p>
           <p class="Pp">
-            Definition at line <b>833</b> of file <b>packet.h</b>.
+            Definition at line <b>701</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>handle_protocol_version_packet()</b>.
+            Referenced by <b>handle_protocol_version_packet()</b>,
+            <b>network_error_check_protocol_version()</b>, and
+            <b>protocol_version_packet_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint16_t</b> protocol_version_packet_t::protocol_revision
+          </h2>
+          <p class="Pp">
+            Definition at line <b>699</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_protocol_version_packet()</b>,
+            <b>network_error_check_protocol_version()</b>, and
+            <b>protocol_version_packet_init()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -187,26 +165,20 @@
             <b>uint16_t</b> protocol_version_packet_t::protocol_version
           </h2>
           <p class="Pp">
-            Major protocol version (must match for compatibility).
+            Definition at line <b>697</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>831</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acds_handshake_begin()</b>,
-            <b>acip_security_receive()</b>, <b>acip_security_start()</b>,
-            <b>client_handshake_receive()</b>,
-            <b>handle_protocol_version_packet()</b>, and
-            <b>network_negotiation_receive()</b>.
+            Referenced by <b>handle_protocol_version_packet()</b>,
+            <b>network_error_check_protocol_version()</b>, and
+            <b>protocol_version_packet_init()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> protocol_version_packet_t::reserved[7]
+            <b>uint8_t</b> protocol_version_packet_t::reserved[5]
           </h2>
-          <p class="Pp">Reserved bytes for future expansion (must be zero).</p>
           <p class="Pp">
-            Definition at line <b>843</b> of file <b>packet.h</b>.
+            Definition at line <b>713</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_protocol_version_packet()</b>.
@@ -214,21 +186,19 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> protocol_version_packet_t::supports_encryption
+            <b>uint8_t</b>
+            protocol_version_packet_t::supports_encryption
           </h2>
           <p class="Pp">
-            Encryption &amp; authentication mode bitmask (ACIP_CRYPTO_*
-            constants: NONE, ENCRYPT, AUTH, or FULL).
+            Definition at line <b>704</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>835</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acds_handshake_begin()</b>,
-            <b>acip_security_receive()</b>, <b>acip_security_start()</b>,
-            <b>client_handshake_receive()</b>,
-            <b>handle_protocol_version_packet()</b>, and
-            <b>network_negotiation_receive()</b>.
+            Referenced by <b>acip_security_receive()</b>,
+            <b>browser_client_handshake_receive()</b>,
+            <b>client_handshake_receive()</b>, <b
+            >handle_protocol_version_packet()</b>,
+            <b>network_negotiation_receive()</b>, and
+            <b>protocol_version_packet_init()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -242,7 +212,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

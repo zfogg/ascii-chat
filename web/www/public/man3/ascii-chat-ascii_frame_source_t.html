@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_frame_source_t(3)</title>
   </head>
@@ -78,8 +50,8 @@
           <p class="Pp">
             const char * <b>frame_data</b>
             <br />
-            Frame data pointer (ASCII frame string, not owned). size_t
-            <b>frame_size</b>
+            Frame data pointer (ASCII frame string, not owned). size_t <b
+            >frame_size</b>
             <br />
             Frame data size in bytes (length of frame string).
             <br />
@@ -91,7 +63,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Frame source structure for grid layout.</p>
         <p class="Pp">
           Contains frame data and size for grid layout operations. Used to
           combine multiple ASCII frames into a single grid layout.
@@ -105,7 +76,7 @@
           <p class="Pp"></p>
           <p class="Pp">Frame data must remain valid during grid creation.</p>
         </div>
-        <p class="Pp">Definition at line <b>352</b> of file <b>ascii.h</b>.</p>
+        <p class="Pp">Definition at line <b>397</b> of file <b>ascii.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -119,9 +90,8 @@
               href="#const_char*_ascii_frame_source_t::frame_data"
             >const char* ascii_frame_source_t::frame_data</a>
           </h2>
-          <p class="Pp">Frame data pointer (ASCII frame string, not owned).</p>
           <p class="Pp">
-            Definition at line <b>353</b> of file <b>ascii.h</b>.
+            Definition at line <b>399</b> of file <b>ascii.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ascii_create_grid()</b>.</p>
         </section>
@@ -130,9 +100,8 @@
             <a class="permalink" href="#size_t_ascii_frame_source_t::frame_size"
             >size_t ascii_frame_source_t::frame_size</a>
           </h2>
-          <p class="Pp">Frame data size in bytes (length of frame string).</p>
           <p class="Pp">
-            Definition at line <b>354</b> of file <b>ascii.h</b>.
+            Definition at line <b>400</b> of file <b>ascii.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ascii_create_grid()</b>.</p>
           <p class="Pp"></p>
@@ -147,7 +116,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

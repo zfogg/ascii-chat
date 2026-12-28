@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>DiscoveryBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">DiscoveryBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">DiscoveryBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">DiscoveryBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>DiscoveryBinding</b> ()
+            <br />
+            <b>~DiscoveryBinding</b> ()
+            <br />
+            <b>DiscoveryBinding</b> (const <b>DiscoveryBinding</b> &amp;)=delete
+            <br />
+            <b>DiscoveryBinding</b> &amp; <b>operator=</b> (const <b
+            >DiscoveryBinding</b>
+            &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            emscripten::val <b>process</b> (emscripten::val event)
+            <br />
+            emscripten::val <b>processBatch</b> (emscripten::val events)
+            <br />
+            int <b>enter</b> (bool create, const std::string &amp;name,
+            ProtocolBytes password)
+            <br />
+            int <b>receive</b> (unsigned type, ProtocolBytes packet)
+            <br />
+            int <b>leave</b> ()
+            <br />
+            emscripten::val <b>drainOutputs</b> ()
+            <br />
+            void <b>enqueue</b> (<b>packet_type_t</b> type, const void *payload,
+            size_t length)
+            <br />
+            DiscoverySnapshotValue <b>snapshot</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static emscripten::val <b>result</b> (int code)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>160</b> of file <b>discovery.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="DiscoveryBinding::DiscoveryBinding_()">
+            <a class="permalink" href="#DiscoveryBinding::DiscoveryBinding_()"
+            >DiscoveryBinding::DiscoveryBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>162</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>162                      : session_(new acds_protocol_t{}) {
+163     acds_protocol_init(session_, browser_send, this);
+164   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>acds_protocol_init()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>DiscoveryBinding()</b>, and
+            <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="DiscoveryBinding::_DiscoveryBinding_()">
+            <a class="permalink" href="#DiscoveryBinding::_DiscoveryBinding_()"
+            >DiscoveryBinding::~DiscoveryBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>165</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>165 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="DiscoveryBinding::DiscoveryBinding_(const_">
+            <a
+              class="permalink"
+              href="#DiscoveryBinding::DiscoveryBinding_(const_"
+            >DiscoveryBinding::DiscoveryBinding (const <b>DiscoveryBinding</b>
+              &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>DiscoveryBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_DiscoveryBinding::close_()">
+            <a class="permalink" href="#void_DiscoveryBinding::close_()"
+            >void DiscoveryBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>172</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>172                {
+173     if (!session_)
+174       return;
+175     acds_protocol_destroy(session_);
+176     delete session_;
+177     session_ = nullptr;
+178   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>acds_protocol_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~DiscoveryBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="emscripten::val_DiscoveryBinding::drainOutputs_()">
+            <a
+              class="permalink"
+              href="#emscripten::val_DiscoveryBinding::drainOutputs_()"
+            >emscripten::val DiscoveryBinding::drainOutputs () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>236</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>236                                {
+237     emscripten::val outputs = emscripten::val::array();
+238     for (const auto &amp;output : outgoing_) {
+239       emscripten::val item = emscripten::val::object();
+240       item.set(&quot;type&quot;, static_cast&lt;unsigned&gt;(output.first));
+241       item.set(&quot;payload&quot;,
+242                binding_copy_output(output.second.data(), output.second.size()));
+243       outputs.call&lt;void&gt;(&quot;push&quot;, item);
+244     }
+245     outgoing_.clear();
+246     return outputs;
+247   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>binding_copy_output()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_DiscoveryBinding::enqueue_(">
+            <a class="permalink" href="#void_DiscoveryBinding::enqueue_("
+            >void DiscoveryBinding::enqueue (<b>packet_type_t</b> type, const
+              void * payload, size_t length) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>248</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>248                                                                        {
+249     const auto *bytes = static_cast&lt;const uint8_t *&gt;(payload);
+250     outgoing_.emplace_back(type, std::vector&lt;uint8_t&gt;(bytes, bytes + length));
+251   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_DiscoveryBinding::enter_(bool_create,_const_std::string_&amp;_name,_ProtocolBytes_password)"
+          >
+            <a
+              class="permalink"
+              href="#int_DiscoveryBinding::enter_(bool_create,_const_std::string_&amp;_name,_ProtocolBytes_password)"
+            >int DiscoveryBinding::enter (bool create, const std::string &amp;
+              name, ProtocolBytes password) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>217</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>217                                                                         {
+218     auto secret = protocol_input(password, true);
+219     int result =
+220         acds_protocol_enter(session_, create, name.c_str(),
+221                             reinterpret_cast&lt;const char *&gt;(secret.data()));
+222     sodium_memzero(secret.data(), secret.size());
+223     return result;
+224   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_protocol_enter()</b>, and <b>result()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>process()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_DiscoveryBinding::error_()_const">
+            <a class="permalink" href="#int_DiscoveryBinding::error_()_const"
+            >int DiscoveryBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>169</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>169                     {
+170     return session_ ? 0 : static_cast&lt;int&gt;(ERROR_INVALID_STATE);
+171   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ERROR_INVALID_STATE</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_DiscoveryBinding::leave_()">
+            <a class="permalink" href="#int_DiscoveryBinding::leave_()"
+            >int DiscoveryBinding::leave () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>235</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>235 { return acds_protocol_leave(session_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>acds_protocol_leave()</b>.</p>
+          <p class="Pp">Referenced by <b>process()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>DiscoveryBinding</b> &amp; DiscoveryBinding::operator= (const
+            <b>DiscoveryBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>DiscoveryBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_DiscoveryBinding::process_(emscripten::val_event)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_DiscoveryBinding::process_(emscripten::val_event)"
+            >emscripten::val DiscoveryBinding::process (emscripten::val event)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>179</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>179                                              {
+180     if (!session_)
+181       return result(
+182           SET_ERRNO(ERROR_INVALID_STATE, &quot;Discovery session is closed&quot;));
+183     const std::string type = event[&quot;type&quot;].as&lt;std::string&gt;();
+184     if (type == &quot;enter&quot;)
+185       return result(enter(event[&quot;create&quot;].as&lt;bool&gt;(),
+186                           event[&quot;name&quot;].as&lt;std::string&gt;(),
+187                           ProtocolBytes(event[&quot;password&quot;])));
+188     if (type == &quot;receive&quot;)
+189       return result(receive(event[&quot;packetType&quot;].as&lt;unsigned&gt;(),
+190                             ProtocolBytes(event[&quot;packet&quot;])));
+191     if (type == &quot;leave&quot;)
+192       return result(leave());
+193     if (type == &quot;snapshot&quot;)
+194       return snapshot();
+195     return result(SET_ERRNO(ERROR_INVALID_PARAM, &quot;Unknown discovery event&quot;));
+196   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>enter()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>leave()</b>, <b>receive()</b>,
+            <b>result()</b>, <b>SET_ERRNO</b>, and <b>snapshot()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>processBatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_DiscoveryBinding::processBatch_(emscripten::val_events)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_DiscoveryBinding::processBatch_(emscripten::val_events)"
+            >emscripten::val DiscoveryBinding::processBatch (emscripten::val
+              events) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>197</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>197                                                    {
+198     emscripten::val batch = emscripten::val::array();
+199     if (!session_) {
+200       batch.call&lt;void&gt;(&quot;push&quot;,
+201                        result(SET_ERRNO(ERROR_INVALID_STATE,
+202                                         &quot;Discovery session is closed&quot;)));
+203       return batch;
+204     }
+205     const unsigned count = events[&quot;length&quot;].as&lt;unsigned&gt;();
+206     if (count &gt; 128) {
+207       batch.call&lt;void&gt;(
+208           &quot;push&quot;,
+209           result(SET_ERRNO(ERROR_INVALID_PARAM,
+210                            &quot;Discovery event batch exceeds 128 events&quot;)));
+211       return batch;
+212     }
+213     for (unsigned index = 0; index &lt; count; ++index)
+214       batch.call&lt;void&gt;(&quot;push&quot;, process(events[index]));
+215     return batch;
+216   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>process()</b>, <b>result()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_DiscoveryBinding::receive_(unsigned_type,_ProtocolBytes_packet)"
+          >
+            <a
+              class="permalink"
+              href="#int_DiscoveryBinding::receive_(unsigned_type,_ProtocolBytes_packet)"
+            >int DiscoveryBinding::receive (unsigned type, ProtocolBytes packet)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>225</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>225                                                    {
+226     auto data = protocol_input(packet);
+227     uint8_t empty = 0;
+228     int result =
+229         acds_protocol_receive(session_, static_cast&lt;packet_type_t&gt;(type),
+230                               data.empty() ? &amp;empty : data.data(), data.size());
+231     if (!data.empty())
+232       sodium_memzero(data.data(), data.size());
+233     return result;
+234   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_protocol_receive()</b>, and
+            <b>result()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>process()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_DiscoveryBinding::result_(int_code)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_DiscoveryBinding::result_(int_code)"
+            >emscripten::val DiscoveryBinding::result (int code) [inline],
+              [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>280</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>280                                         {
+281     emscripten::val output = emscripten::val::object();
+282     output.set(&quot;ok&quot;, code == 0);
+283     output.set(&quot;code&quot;, code);
+284     if (code) {
+285       asciichat_error_context_t context{};
+286       const bool has_context = errno_has(&amp;context);
+287       output.set(&quot;message&quot;, has_context &amp;&amp; context.context_message[0]
+288                                 ? std::string(context.context_message)
+289                                 : std::string(asciichat_error_string(
+290                                       static_cast&lt;asciichat_error_t&gt;(code))));
+291     }
+292     return output;
+293   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_error_context_t::context_message</b>, and
+            <b>errno_has()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>enter()</b>, <b>process()</b>,
+            <b>processBatch()</b>, <b>receive()</b>, and <b>snapshot()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="DiscoverySnapshotValue_DiscoveryBinding::snapshot_()"
+          >
+            <a
+              class="permalink"
+              href="#DiscoverySnapshotValue_DiscoveryBinding::snapshot_()"
+            >DiscoverySnapshotValue DiscoveryBinding::snapshot () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>252</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>252                                     {
+253     const auto &amp;joined = session_-&gt;joined;
+254     emscripten::val member = emscripten::val::object();
+255     member.set(&quot;participantId&quot;,
+256                binding_copy_output(joined.participant_id, SESSION_ID_SIZE));
+257     member.set(&quot;sessionId&quot;,
+258                binding_copy_output(joined.session_id, SESSION_ID_SIZE));
+259     member.set(&quot;hostId&quot;, binding_copy_output(joined.host_established
+260                                                  ? joined.host_id
+261                                                  : joined.initiator_id,
+262                                              SESSION_ID_SIZE));
+263     member.set(&quot;turnUsername&quot;, std::string(joined.turn_username));
+264     member.set(&quot;turnPassword&quot;, std::string(joined.turn_password));
+265     member.set(&quot;serverAddress&quot;, std::string(joined.server_address));
+266     member.set(&quot;serverPort&quot;, joined.server_port);
+267     member.set(&quot;sessionType&quot;, joined.session_type);
+268     member.set(&quot;quicPort&quot;, session_-&gt;quic_port);
+269     member.set(&quot;webtransportUrl&quot;, std::string(session_-&gt;webtransport_url));
+270     emscripten::val result = emscripten::val::object();
+271     result.set(&quot;state&quot;, static_cast&lt;int&gt;(session_-&gt;state));
+272     result.set(&quot;ok&quot;, !session_-&gt;terminal || session_-&gt;error[0] == '\0');
+273     result.set(&quot;terminal&quot;, session_-&gt;terminal);
+274     result.set(&quot;error&quot;, std::string(session_-&gt;error));
+275     result.set(&quot;name&quot;, std::string(session_-&gt;name));
+276     result.set(&quot;joined&quot;, member);
+277     return DiscoverySnapshotValue(result);
+278   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>binding_copy_output()</b>, <b>result()</b>, and
+            <b>SESSION_ID_SIZE</b>.
+          </p>
+          <p class="Pp">Referenced by <b>process()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_DiscoveryBinding::valid_()_const">
+            <a class="permalink" href="#bool_DiscoveryBinding::valid_()_const"
+            >bool DiscoveryBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>168</b> of file <b>discovery.cpp</b>.
+          </p>
+          <pre>168 { return session_ != nullptr; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

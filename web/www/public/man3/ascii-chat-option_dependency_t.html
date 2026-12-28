@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>option_dependency_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">option_dependency_t - Option dependency.</p>
+        <p class="Pp">
+          option_dependency_t - A rule connecting one option to another during
+          validation.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -74,8 +49,8 @@
           <p class="Pp">
             const char * <b>option_name</b>
             <br />
-            The option that has the dependency. <b>dependency_type_t</b>
-            <b>type</b>
+            The option that has the dependency. <b>dependency_type_t</b> <b
+            >type</b>
             <br />
             Type of dependency. const char * <b>depends_on</b>
             <br />
@@ -91,12 +66,11 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Option dependency.</p>
         <p class="Pp">
           Describes a dependency relationship between two options.
         </p>
         <p class="Pp">
-          Definition at line <b>331</b> of file <b>builder.h</b>.
+          Definition at line <b>384</b> of file <b>builder.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -111,9 +85,8 @@
               href="#const_char*_option_dependency_t::depends_on"
             >const char* option_dependency_t::depends_on</a>
           </h2>
-          <p class="Pp">The option it depends on.</p>
           <p class="Pp">
-            Definition at line <b>334</b> of file <b>builder.h</b>.
+            Definition at line <b>387</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_config_validate()</b>.</p>
         </section>
@@ -124,9 +97,8 @@
               href="#const_char*_option_dependency_t::error_message"
             >const char* option_dependency_t::error_message</a>
           </h2>
-          <p class="Pp">Custom error message (optional).</p>
           <p class="Pp">
-            Definition at line <b>335</b> of file <b>builder.h</b>.
+            Definition at line <b>388</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_config_validate()</b>.</p>
         </section>
@@ -137,17 +109,15 @@
               href="#const_char*_option_dependency_t::option_name"
             >const char* option_dependency_t::option_name</a>
           </h2>
-          <p class="Pp">The option that has the dependency.</p>
           <p class="Pp">
-            Definition at line <b>332</b> of file <b>builder.h</b>.
+            Definition at line <b>385</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_config_validate()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>dependency_type_t</b> option_dependency_t::type</h2>
-          <p class="Pp">Type of dependency.</p>
           <p class="Pp">
-            Definition at line <b>333</b> of file <b>builder.h</b>.
+            Definition at line <b>386</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_config_validate()</b>.</p>
           <p class="Pp"></p>
@@ -162,7 +132,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

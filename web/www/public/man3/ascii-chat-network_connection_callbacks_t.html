@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>network_connection_callbacks_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">network_connection_callbacks_t</p>
+        <p class="Pp">
+          network_connection_callbacks_t - Callbacks and operations used by
+          network connection callbacks. Packet payloads are borrowed until
+          return. closing stops application producers; closed releases
+          application state after the transport and callbacks have drained. An
+          open failure still receives closing/closed, including partial
+          application init.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -73,18 +53,17 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b>(*) <b>open</b> (<b>network_connection_t</b>
-            *, void *)
+            <b>asciichat_error_t</b>(* <b>open</b>
+            )(<b>network_connection_t</b> *, void *)
             <br />
-            <b>asciichat_error_t</b>(*) <b>packet</b> (<b
-            >network_connection_t</b>
-            *, <b>packet_type_t</b>, const void *, size_t, void *)
+            <b>asciichat_error_t</b>(* <b>packet</b> )(<b
+            >network_connection_t</b> *,
+            <b>packet_type_t</b>, const void *, size_t, void *)
             <br />
-            <b>asciichat_error_t</b>(*) <b>closing</b> (<b
-            >network_connection_t</b>
-            *, void *)
+            <b>asciichat_error_t</b>(* <b>closing</b> )(<b
+            >network_connection_t</b> *, void *)
             <br />
-            void(*) <b>closed</b> (<b>network_connection_t</b> *, void *)
+            void(* <b>closed</b> )(<b>network_connection_t</b> *, void *)
             <br />
             <br />
           </p>
@@ -97,13 +76,9 @@
         </h1>
         <p class="Pp">
           All hooks run serially for a connection, outside backend event loops.
-          Packet payloads are borrowed until return. closing stops application
-          producers; closed releases application state after the transport and
-          callbacks have drained. An open failure still receives closing/closed,
-          including partial application init.
         </p>
         <p class="Pp">
-          Definition at line <b>23</b> of file
+          Definition at line <b>41</b> of file
           <b>include/ascii-chat/network/connection.h</b>.
         </p>
       </section>
@@ -113,55 +88,52 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="void(*)_network_connection_callbacks_t::closed(">
+          <h2 class="Ss" id="void(*_network_connection_callbacks_t::closed)_(">
             <a
               class="permalink"
-              href="#void(*)_network_connection_callbacks_t::closed("
-            >void(*) network_connection_callbacks_t::closed(<b
-              >network_connection_t</b>
-              *, void *)</a>
+              href="#void(*_network_connection_callbacks_t::closed)_("
+            >void(* network_connection_callbacks_t::closed) (<b
+              >network_connection_t</b> *, void *)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file
+            Definition at line <b>46</b> of file
             <b>include/ascii-chat/network/connection.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*)
-            network_connection_callbacks_t::closing(<b>network_connection_t</b>
-            *, void *)
+            <b>asciichat_error_t</b>(* network_connection_callbacks_t::closing)
+            (<b>network_connection_t</b> *, void *)
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file
+            Definition at line <b>45</b> of file
             <b>include/ascii-chat/network/connection.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) network_connection_callbacks_t::open(<b
-            >network_connection_t</b>
-            *, void *)
+            <b>asciichat_error_t</b>(* network_connection_callbacks_t::open) (<b
+            >network_connection_t</b> *, void *)
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file
+            Definition at line <b>42</b> of file
             <b>include/ascii-chat/network/connection.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*)
-            network_connection_callbacks_t::packet(<b>network_connection_t</b>
-            *, <b>packet_type_t</b>, const void *, size_t, void *)
+            <b>asciichat_error_t</b>(* network_connection_callbacks_t::packet)
+            (<b>network_connection_t</b> *,
+            <b>packet_type_t</b>, const void *, size_t, void *)
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file
+            Definition at line <b>43</b> of file
             <b>include/ascii-chat/network/connection.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>network_connection_run()</b>,
-            <b>network_server_create()</b>, and
-            <b>session_server_like_run()</b>.
+            Referenced by <b>network_connection_run_until()</b>,
+            <b>network_server_create()</b>, and <b
+            >session_server_like_run()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -175,7 +147,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

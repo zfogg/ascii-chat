@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio_ring_buffer(3)</title>
   </head>
@@ -76,40 +48,41 @@
           <p class="Pp">
             unsigned <b>channels</b>
             <br />
-            Frame width, configured before the first read/write. float
-            <b>data</b>
+            Frame width, configured before the first read/write. float <b
+            >data</b>
             [192000]
             <br />
-            Audio sample data buffer. <b>atomic_t</b> <b>write_index</b>
+            Audio sample data buffer. atomic_t <b>write_index</b>
             <br />
             Write index (producer position) - LOCK-FREE with atomic operations.
-            <b>atomic_t</b> <b>read_index</b>
+            atomic_t
+            <b>read_index</b>
             <br />
             Read index (consumer position) - LOCK-FREE with atomic operations.
-            <b>atomic_t</b> <b>discard_pending</b>
+            atomic_t
+            <b>discard_pending</b>
             <br />
             Consumer should discard queued samples before its next read.
-            <b>atomic_t</b>
+            atomic_t
             <b>discard_to_index</b>
             <br />
-            Producer position at which the stale queue ends. <b>atomic_t</b>
+            Producer position at which the stale queue ends. atomic_t
             <b>jitter_buffer_filled</b>
             <br />
-            True after initial jitter buffer fill. <b>atomic_t</b>
+            True after initial jitter buffer fill. atomic_t
             <b>crossfade_samples_remaining</b>
             <br />
-            Samples remaining in crossfade (0 = no crossfade active).
-            <b>atomic_t</b>
+            Samples remaining in crossfade (0 = no crossfade active). atomic_t
             <b>crossfade_fade_in</b>
             <br />
-            True if we're fading in (recovering from underrun). float
-            <b>last_sample</b>
+            True if we're fading in (recovering from underrun). float <b
+            >last_sample</b>
             <br />
             Last sample value for smooth fade-out during underrun - NOT atomic
-            (only written by reader). <b>atomic_t</b> <b>underrun_count</b>
+            (only written by reader). atomic_t <b>underrun_count</b>
             <br />
-            Count of underrun events for diagnostics. <b>bool</b>
-            <b>jitter_buffer_enabled</b>
+            Count of underrun events for diagnostics. bool <b
+            >jitter_buffer_enabled</b>
             <br />
             Whether jitter buffering is enabled (false for capture, true for
             playback).
@@ -121,8 +94,7 @@
             <br />
             double <b>jitter_drift_phase</b>
             <br />
-            Consumer-owned fractional clock correction. <b>mutex_t</b>
-            <b>mutex</b>
+            Consumer-owned fractional clock correction. mutex_t <b>mutex</b>
             <br />
             Mutex for SLOW PATH only (clear/destroy operations, not regular
             read/write).
@@ -135,7 +107,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Audio ring buffer for real-time audio streaming.</p>
         <p class="Pp">
           Specialized ring buffer for audio samples with jitter buffering to
           compensate for network latency and packet timing variations. Uses
@@ -154,7 +125,7 @@
           <li>Underrun tracking: counts underruns for diagnostics</li>
         </ul>
         <p class="Pp">
-          Definition at line <b>206</b> of file <b>ringbuffer.h</b>.
+          Definition at line <b>221</b> of file <b>ringbuffer.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -167,9 +138,8 @@
             <a class="permalink" href="#unsigned_audio_ring_buffer::channels"
             >unsigned audio_ring_buffer::channels</a>
           </h2>
-          <p class="Pp">Frame width, configured before the first read/write.</p>
           <p class="Pp">
-            Definition at line <b>207</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>222</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_create_format()</b>,
@@ -179,12 +149,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> audio_ring_buffer::crossfade_fade_in
+          <h2 class="Ss" id="atomic_t_audio_ring_buffer::crossfade_fade_in">
+            <a
+              class="permalink"
+              href="#atomic_t_audio_ring_buffer::crossfade_fade_in"
+            >atomic_t audio_ring_buffer::crossfade_fade_in</a>
           </h2>
-          <p class="Pp">True if we're fading in (recovering from underrun).</p>
           <p class="Pp">
-            Definition at line <b>223</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>240</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
@@ -194,14 +166,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> audio_ring_buffer::crossfade_samples_remaining
+          <h2
+            class="Ss"
+            id="atomic_t_audio_ring_buffer::crossfade_samples_remaining"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_audio_ring_buffer::crossfade_samples_remaining"
+            >atomic_t audio_ring_buffer::crossfade_samples_remaining</a>
           </h2>
           <p class="Pp">
-            Samples remaining in crossfade (0 = no crossfade active).
-          </p>
-          <p class="Pp">
-            Definition at line <b>221</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>238</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
@@ -215,9 +190,8 @@
             <a class="permalink" href="#float_audio_ring_buffer::data_192000_"
             >float audio_ring_buffer::data[192000]</a>
           </h2>
-          <p class="Pp">Audio sample data buffer.</p>
           <p class="Pp">
-            Definition at line <b>209</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>224</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
@@ -227,61 +201,67 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> audio_ring_buffer::discard_pending</h2>
+          <h2 class="Ss" id="atomic_t_audio_ring_buffer::discard_pending">
+            <a
+              class="permalink"
+              href="#atomic_t_audio_ring_buffer::discard_pending"
+            >atomic_t audio_ring_buffer::discard_pending</a>
+          </h2>
           <p class="Pp">
-            Consumer should discard queued samples before its next read.
-          </p>
-          <p class="Pp">
-            Definition at line <b>215</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>232</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
-            <b>audio_ring_buffer_discard_pending()</b>,
-            <b>audio_ring_buffer_read()</b>,
+            <b>audio_ring_buffer_discard_pending()</b>, <b
+            >audio_ring_buffer_read()</b>,
             <b>audio_ring_buffer_register_atomics()</b>, and
             <b>audio_ring_buffer_unregister_atomics()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> audio_ring_buffer::discard_to_index
+          <h2 class="Ss" id="atomic_t_audio_ring_buffer::discard_to_index">
+            <a
+              class="permalink"
+              href="#atomic_t_audio_ring_buffer::discard_to_index"
+            >atomic_t audio_ring_buffer::discard_to_index</a>
           </h2>
-          <p class="Pp">Producer position at which the stale queue ends.</p>
           <p class="Pp">
-            Definition at line <b>217</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>234</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
-            <b>audio_ring_buffer_discard_pending()</b>,
-            <b>audio_ring_buffer_read()</b>,
+            <b>audio_ring_buffer_discard_pending()</b>, <b
+            >audio_ring_buffer_read()</b>,
             <b>audio_ring_buffer_register_atomics()</b>, and
             <b>audio_ring_buffer_unregister_atomics()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> audio_ring_buffer::jitter_buffer_enabled
+          <h2 class="Ss" id="bool_audio_ring_buffer::jitter_buffer_enabled">
+            <a
+              class="permalink"
+              href="#bool_audio_ring_buffer::jitter_buffer_enabled"
+            >bool audio_ring_buffer::jitter_buffer_enabled</a>
           </h2>
           <p class="Pp">
-            Whether jitter buffering is enabled (false for capture, true for
-            playback).
-          </p>
-          <p class="Pp">
-            Definition at line <b>229</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>248</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
             <b>audio_ring_buffer_read()</b>, <b>audio_ring_buffer_write()</b>,
-            and <b>audio_start_duplex()</b>.
+            and
+            <b>audio_start_duplex()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> audio_ring_buffer::jitter_buffer_filled
+          <h2 class="Ss" id="atomic_t_audio_ring_buffer::jitter_buffer_filled">
+            <a
+              class="permalink"
+              href="#atomic_t_audio_ring_buffer::jitter_buffer_filled"
+            >atomic_t audio_ring_buffer::jitter_buffer_filled</a>
           </h2>
-          <p class="Pp">True after initial jitter buffer fill.</p>
           <p class="Pp">
-            Definition at line <b>219</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>236</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
@@ -297,9 +277,8 @@
               href="#double_audio_ring_buffer::jitter_drift_phase"
             >double audio_ring_buffer::jitter_drift_phase</a>
           </h2>
-          <p class="Pp">Consumer-owned fractional clock correction.</p>
           <p class="Pp">
-            Definition at line <b>234</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>254</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
@@ -312,13 +291,13 @@
             <b>uint32_t</b> audio_ring_buffer::jitter_initial_samples
           </h2>
           <p class="Pp">
-            Definition at line <b>232</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>252</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
-            <b>audio_ring_buffer_create_format()</b>,
-            <b>audio_ring_buffer_read()</b>, and
-            <b>audio_ring_buffer_set_jitter_target()</b>.
+            <b>audio_ring_buffer_create_format()</b>, <b
+            >audio_ring_buffer_read()</b>, and <b
+            >audio_ring_buffer_set_jitter_target()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -326,7 +305,7 @@
             <b>uint64_t</b> audio_ring_buffer::jitter_stable_samples
           </h2>
           <p class="Pp">
-            Definition at line <b>233</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>253</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
@@ -343,13 +322,13 @@
             samples).
           </p>
           <p class="Pp">
-            Definition at line <b>231</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>251</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>,
-            <b>audio_ring_buffer_create_format()</b>,
-            <b>audio_ring_buffer_read()</b>, and
-            <b>audio_ring_buffer_set_jitter_target()</b>.
+            <b>audio_ring_buffer_create_format()</b>, <b
+            >audio_ring_buffer_read()</b>, and <b
+            >audio_ring_buffer_set_jitter_target()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -358,11 +337,7 @@
             >float audio_ring_buffer::last_sample</a>
           </h2>
           <p class="Pp">
-            Last sample value for smooth fade-out during underrun - NOT atomic
-            (only written by reader).
-          </p>
-          <p class="Pp">
-            Definition at line <b>225</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>243</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>, and
@@ -370,13 +345,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> audio_ring_buffer::mutex</h2>
+          <h2 class="Ss" id="mutex_t_audio_ring_buffer::mutex">
+            <a class="permalink" href="#mutex_t_audio_ring_buffer::mutex"
+            >mutex_t audio_ring_buffer::mutex</a>
+          </h2>
           <p class="Pp">
-            Mutex for SLOW PATH only (clear/destroy operations, not regular
-            read/write).
-          </p>
-          <p class="Pp">
-            Definition at line <b>236</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>257</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_clear()</b>, and
@@ -384,12 +358,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> audio_ring_buffer::read_index</h2>
+          <h2 class="Ss" id="atomic_t_audio_ring_buffer::read_index">
+            <a class="permalink" href="#atomic_t_audio_ring_buffer::read_index"
+            >atomic_t audio_ring_buffer::read_index</a>
+          </h2>
           <p class="Pp">
-            Read index (consumer position) - LOCK-FREE with atomic operations.
-          </p>
-          <p class="Pp">
-            Definition at line <b>213</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>230</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_available_read()</b>,
@@ -402,10 +376,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> audio_ring_buffer::underrun_count</h2>
-          <p class="Pp">Count of underrun events for diagnostics.</p>
+          <h2 class="Ss" id="atomic_t_audio_ring_buffer::underrun_count">
+            <a
+              class="permalink"
+              href="#atomic_t_audio_ring_buffer::underrun_count"
+            >atomic_t audio_ring_buffer::underrun_count</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>227</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>245</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_read()</b>,
@@ -414,18 +392,19 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> audio_ring_buffer::write_index</h2>
+          <h2 class="Ss" id="atomic_t_audio_ring_buffer::write_index">
+            <a class="permalink" href="#atomic_t_audio_ring_buffer::write_index"
+            >atomic_t audio_ring_buffer::write_index</a>
+          </h2>
           <p class="Pp">
-            Write index (producer position) - LOCK-FREE with atomic operations.
-          </p>
-          <p class="Pp">
-            Definition at line <b>211</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>227</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_ring_buffer_available_read()</b>,
             <b>audio_ring_buffer_clear()</b>,
-            <b>audio_ring_buffer_discard_pending()</b>,
-            <b>audio_ring_buffer_peek()</b>, <b>audio_ring_buffer_read()</b>,
+            <b>audio_ring_buffer_discard_pending()</b>, <b
+            >audio_ring_buffer_peek()</b>,
+            <b>audio_ring_buffer_read()</b>,
             <b>audio_ring_buffer_register_atomics()</b>,
             <b>audio_ring_buffer_unregister_atomics()</b>,
             <b>audio_ring_buffer_write()</b>, and
@@ -443,7 +422,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

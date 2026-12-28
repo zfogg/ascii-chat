@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>main.c(3)</title>
   </head>
@@ -58,12 +30,26 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">main.c</p>
+        <p class="Pp">
+          main.c - ascii-chat Discovery Service (acds) main entry point
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>database_password_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
         <section class="Ss">
           <h2 class="Ss" id="Macros">
             <a class="permalink" href="#Macros">Macros</a>
@@ -85,10 +71,26 @@
           <p class="Pp">
             int <b>acds_main</b> (void)
             <br />
-            ACDS (discovery-service mode) entry point.
+            This is the handoff point for acds config. Callers fill port,
+            log_level, require_server_identity, require_client_identity before
+            passing it on; consumers read the values during the operation and
+            return ownership only where the member contract explicitly says they
+            do.
             <br />
           </p>
         </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Discovery server for session management and WebRTC signaling using
+          ACIP binary protocol over raw TCP. Uses the server_like abstraction
+          for TCP/WebSocket/mDNS/UPnP lifecycle management.
+        </p>
+        <p class="Pp">Definition in file <b>discovery-service/main.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Macro_Definition_Documentation">
@@ -106,7 +108,8 @@
             >#define DISCOVERY_SERVICE_MAIN_MSG_BUFFER_SIZE 256</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>3</b> of file <b>discovery-service/main.c</b>.
+            Definition at line <b>3</b> of file
+            <b>discovery-service/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -117,93 +120,9 @@
             >#define DISCOVERY_STATS_ROW_CAPACITY 64</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>6</b> of file <b>discovery-service/main.c</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="int_acds_main_(void_)">
-            <a class="permalink" href="#int_acds_main_(void_)"
-            >int acds_main (void )</a>
-          </h2>
-          <p class="Pp">
-            ACDS (discovery-service mode) entry point. Expects options already
-            parsed and shared initialization complete. Called by main.c mode
-            dispatcher after
-            <b>options_init()</b> and <b>asciichat_shared_init()</b>.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">Exit code (0 = success, non-zero = error)</div>
-          <p class="Pp">
-            Definition at line <b>322</b> of file
+            Definition at line <b>6</b> of file
             <b>discovery-service/main.c</b>.
           </p>
-          <pre>
-322                     {
-323   session_server_like_config_t config = {
-324       // Required callbacks
-325       .init_fn = acds_init_fn,
-326       .init_user_data = NULL,
-327       .interrupt_fn = acds_interrupt_fn,
-328
-329       // Cleanup
-330       .cleanup_fn = acds_cleanup_fn,
-331       .cleanup_user_data = NULL,
-332
-333       .status_fn = acds_status_fn,
-334       .status_user_data = NULL,
-335
-336       .connections = acds_network_callbacks,
-337       .connection_user_data = &amp;g_server,
-338       .websocket_enabled = true,
-339       .max_payload = CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES + 1024,
-340       .partial_timeout_ms = 5000,
-341       .idle_timeout_ms = 60000,
-342
-343       // mDNS
-344       .mdns =
-345           {
-346               .enabled = true,
-347               .service_name = &quot;ascii-chat-Discovery-Service&quot;,
-348               .service_type = &quot;_ascii-chat-discovery-service._tcp&quot;,
-349           },
-350
-351       // UPnP
-352       .upnp =
-353           {
-354               .enabled = true,
-355               .description = &quot;ascii-chat ACDS&quot;,
-356           },
-357
-358       // System
-359       .raise_fd_limit = true,
-360       .fd_limit_target = 65536,
-361   };
-362
-363   // Native Windows console events reach signal_exit(), not the CRT signal handler.
-364   // Route them through the owner so the listener stops and its mapping is removed.
-365   set_interrupt_callback(session_server_like_request_shutdown);
-366   asciichat_error_t result = session_server_like_run(&amp;config);
-367   set_interrupt_callback(NULL);
-368   return result;
-369 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acds_main()</b>, <b>acds_network_callbacks</b>,
-            <b>CONSENSUS_HANDOFF_HEADER</b>,
-            <b>CONSENSUS_HANDOFF_PROBE_BYTES</b>,
-            <b>session_server_like_request_shutdown()</b>,
-            <b>session_server_like_run()</b>, and
-            <b>set_interrupt_callback()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -215,7 +134,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_database(3)</title>
   </head>
@@ -58,26 +30,3371 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acds_database - ACDS Database</p>
-        <p class="Pp">
-          <br />
-          - &#x1F4BE; SQLite-based session management
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">acds_database - Acds_database</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>database.c</b>
+            <br />
+            &#x1F4BE; SQLite-based session management implementation file <b
+            >queries.h</b>
+            <br />
+            file <b>queries_generated.h</b>
+            <br />
+            file <b>session.c</b>
+            <br />
+            &#x1F3AF; Session data structure utilities file <b>database.h</b>
+            <br />
+            &#x1F4BE; SQLite-based session management for discovery service file
+            <b>session.h</b>
+            <br />
+            &#x1F3AF; Session data structures for discovery service
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>database_query</b>
+            <br />
+            struct <b>database_session_stats_t</b>
+            <br />
+            The useful part of database session stats is in <b
+            >participants</b><b>,
+            </b><b>host_ready</b><b>, </b><b>migrating</b><b>: together they
+              describe what is pending, who owns it, and how much data is valid.
+              Keep the object with its parent operation and use the parent
+              cleanup path.
+            </b> struct
+            <b>participant_t</b>
+            <br />
+            Host migration state for collecting HOST_LOST packets. struct
+            <b>host_lost_candidate_t</b>
+            <br />
+            Host migration state for collecting HOST_LOST packets. struct
+            <b>session_entry</b>
+            <br />
+            Persisted discovery-session record used to admit and route
+            participants.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>DISCOVERY_DATABASE_SESSION_STRING_BUFFER_SIZE</b> 64
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef enum <b>database_query_id</b> <b>database_query_id_t</b>
+            <br />
+            typedef sqlite3 <b>discovery_database_t</b>
+            <br />
+            Discovery database handle (sqlite3 wrapper). typedef struct
+            <b>session_entry</b> <b>session_entry_t</b>
+            <br />
+            Persisted discovery-session record used to admit and route
+            participants.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>database_access</b> { <b>DATABASE_READ</b>,
+            <b>DATABASE_WRITE</b> }
+            <br />
+            enum <b>database_rows</b> { <b>DATABASE_ZERO</b>, <b
+            >DATABASE_ZERO_OR_ONE</b>,
+            <b>DATABASE_ONE</b>, <b>DATABASE_MANY</b> }
+            <br />
+            enum <b>database_query_id</b> { <b>DATABASE_QUERY_AddSessionKey</b>,
+            <b>DATABASE_QUERY_BackfillSessionIdentityKeys</b>,
+            <b>DATABASE_QUERY_BackfillSessionKeyPolicy</b>,
+            <b>DATABASE_QUERY_BeginHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_BeginKeySet</b>, <b
+            >DATABASE_QUERY_BeginTransaction</b>,
+            <b>DATABASE_QUERY_ClearHost</b>,
+            <b>DATABASE_QUERY_CommitHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_CommitKeySet</b>, <b
+            >DATABASE_QUERY_CommitTransaction</b>,
+            <b>DATABASE_QUERY_CountRateEvents</b>, <b
+            >DATABASE_QUERY_CountSessions</b>,
+            <b>DATABASE_QUERY_CountUniqueClients</b>,
+            <b>DATABASE_QUERY_CreateSession</b>,
+            <b>DATABASE_QUERY_DecrementParticipants</b>,
+            <b>DATABASE_QUERY_DeleteExpiredSessions</b>,
+            <b>DATABASE_QUERY_DeleteParticipant</b>,
+            <b>DATABASE_QUERY_DeleteRateEvents</b>, <b
+            >DATABASE_QUERY_DeleteSession</b>,
+            <b>DATABASE_QUERY_EnableForeignKeys</b>, <b
+            >DATABASE_QUERY_EnableWAL</b>,
+            <b>DATABASE_QUERY_FindExpiredSessions</b>,
+            <b>DATABASE_QUERY_GetMigrationState</b>,
+            <b>DATABASE_QUERY_GetParticipantCount</b>,
+            <b>DATABASE_QUERY_GetSessionById</b>,
+            <b>DATABASE_QUERY_GetSessionByString</b>,
+            <b>DATABASE_QUERY_GetSessionKeyPolicy</b>,
+            <b>DATABASE_QUERY_GetSessionKeys</b>,
+            <b>DATABASE_QUERY_GetSessionParticipants</b>,
+            <b>DATABASE_QUERY_GetSessionTransports</b>,
+            <b>DATABASE_QUERY_GetStatsSnapshot</b>,
+            <b>DATABASE_QUERY_HasLegacySessionKeys</b>,
+            <b>DATABASE_QUERY_ImportLegacySessionKeys</b>,
+            <b>DATABASE_QUERY_IncrementParticipants</b>,
+            <b>DATABASE_QUERY_InsertParticipant</b>,
+            <b>DATABASE_QUERY_InsertRateEvent</b>,
+            <b>DATABASE_QUERY_InsertSessionKeyPolicy</b>,
+            <b>DATABASE_QUERY_LookupSession</b>,
+            <b>DATABASE_QUERY_LookupSessionString</b>,
+            <b>DATABASE_QUERY_RevokeSessionKey</b>,
+            <b>DATABASE_QUERY_RollbackHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_RollbackToKeySet</b>,
+            <b>DATABASE_QUERY_RollbackTransaction</b>,
+            <b>DATABASE_QUERY_SchemaClearTransportsTrigger</b>,
+            <b>DATABASE_QUERY_SchemaIdentityKeys</b>,
+            <b>DATABASE_QUERY_SchemaIdxParticipantsSession</b>,
+            <b>DATABASE_QUERY_SchemaIdxRateEvents</b>,
+            <b>DATABASE_QUERY_SchemaIdxSessionsActivity</b>,
+            <b>DATABASE_QUERY_SchemaIdxSessionsId</b>,
+            <b>DATABASE_QUERY_SchemaKeyPolicy</b>,
+            <b>DATABASE_QUERY_SchemaParticipants</b>,
+            <b>DATABASE_QUERY_SchemaRateEvents</b>,
+            <b>DATABASE_QUERY_SchemaSessionTransportHosts</b>,
+            <b>DATABASE_QUERY_SchemaSessionTransports</b>,
+            <b>DATABASE_QUERY_SchemaSessions</b>,
+            <b>DATABASE_QUERY_SetSessionInitiator</b>,
+            <b>DATABASE_QUERY_SetSessionTransportHost</b>,
+            <b>DATABASE_QUERY_SetSessionTransports</b>,
+            <b>DATABASE_QUERY_StartMigration</b>, <b
+            >DATABASE_QUERY_UpdateHost</b>,
+            <b>DATABASE_QUERY_VerifySessionKey</b>, <b>DATABASE_QUERY_COUNT</b>
+            }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>discovery_database_init</b> (const char
+            *db_path, const char *password, size_t password_size, sqlite3 **db,
+            <b>discovery_database_open_fn</b> open_database)
+            <br />
+            <b>asciichat_error_t</b> <b>database_init</b> (const char *db_path,
+            sqlite3 **db)
+            <br />
+            Initialize an explicitly unencrypted database and create schema.
+            void
+            <b>database_close</b> (sqlite3 *db)
+            <br />
+            Close database. <b>asciichat_error_t</b> <b
+            >database_session_create</b>
+            (sqlite3 *db, const <b>acip_session_create_t</b> *req, const
+            <b>acds_config_t</b> *config, <b>acip_session_created_t</b> *resp)
+            <br />
+            Create new session. <b>asciichat_error_t</b>
+            <b>database_session_create_keys_with_transport</b> (sqlite3 *db,
+            const
+            <b>acip_session_create_t</b> *req, const <b>uint8_t</b>(*keys)[32],
+            size_t count, const <b>acds_config_t</b> *config, <b
+            >acip_session_created_t</b>
+            *resp, const void *metadata, size_t metadata_length)
+            <br />
+            <b>asciichat_error_t</b> <b>database_session_create_keys</b>
+            (sqlite3 *db, const <b>acip_session_create_t</b> *req, const <b
+            >uint8_t</b>(*keys)[32], size_t count, const <b>acds_config_t</b>
+            *config,
+            <b>acip_session_created_t</b> *resp)
+            <br />
+            <b>asciichat_error_t</b> <b>database_session_lookup</b> (sqlite3
+            *db, const char *session_string, const <b>acds_config_t</b> *config,
+            <b>acip_session_info_t</b> *resp)
+            <br />
+            Lookup session by string. <b>asciichat_error_t</b>
+            <b>database_session_join</b> (sqlite3 *db, const <b
+            >acip_session_join_t</b>
+            *req, const <b>acds_config_t</b> *config, <b
+            >acip_session_joined_t</b>
+            *resp)
+            <br />
+            Join existing session. <b>asciichat_error_t</b> <b
+            >database_session_leave</b>
+            (sqlite3 *db, const <b>uint8_t</b> <b>session_id</b>[16], const
+            <b>uint8_t</b> <b>participant_id</b>[16])
+            <br />
+            Leave session. <b>session_entry_t</b> * <b
+            >database_session_find_by_id</b>
+            (sqlite3 *db, const <b>uint8_t</b> <b>session_id</b>[16])
+            <br />
+            Find session by session_id. <b>session_entry_t</b> *
+            <b>database_session_find_by_string</b> (sqlite3 *db, const char
+            *session_string)
+            <br />
+            Find session by session_string. void <b
+            >database_session_cleanup_expired</b>
+            (sqlite3 *db)
+            <br />
+            Clean up inactive sessions. <b>asciichat_error_t</b>
+            <b>database_session_update_host</b> (sqlite3 *db, const <b
+            >uint8_t</b>
+            <b>session_id</b>[16], const <b>uint8_t</b> host_participant_id[16],
+            const char *host_address, <b>uint16_t</b> host_port, <b>uint8_t</b>
+            connection_type)
+            <br />
+            Update session host (discovery mode). <b>asciichat_error_t</b>
+            <b>database_session_clear_host</b> (sqlite3 *db, const <b
+            >uint8_t</b>
+            <b>session_id</b>[16])
+            <br />
+            Clear session host (discovery mode - host migration). <b
+            >asciichat_error_t</b>
+            <b>database_session_start_migration</b> (sqlite3 *db, const <b
+            >uint8_t</b>
+            <b>session_id</b>[16])
+            <br />
+            Start host migration (discovery mode). bool
+            <b>database_session_is_migration_ready</b> (sqlite3 *db, const
+            <b>uint8_t</b> <b>session_id</b>[16], <b>uint64_t</b>
+            migration_window_ms)
+            <br />
+            Check if migration window has completed. <b>asciichat_error_t</b>
+            <b>database_session_add_key</b> (sqlite3 *db, const char
+            *session_string, const <b>uint8_t</b> identity_pubkey[32], <b
+            >uint32_t</b> key_version)
+            <br />
+            Add a key to a session. <b>asciichat_error_t</b>
+            <b>database_session_revoke_key</b> (sqlite3 *db, const char
+            *session_string, const <b>uint8_t</b> identity_pubkey[32])
+            <br />
+            Revoke a key from a session. bool <b>database_session_verify_key</b>
+            (sqlite3 *db, const char *session_string, const <b>uint8_t</b>
+            identity_pubkey[32])
+            <br />
+            Check if a key is valid for a session (exists and not revoked).
+            <b>asciichat_error_t</b> <b>database_session_get_keys</b> (sqlite3
+            *db, const char *session_string, <b>uint8_t</b>(*keys_out)[32],
+            size_t max_keys, size_t *count_out)
+            <br />
+            Get all active keys for a session. <b>asciichat_error_t</b>
+            <b>database_stats_session_count</b> (sqlite3 *db, int64_t
+            *count_out)
+            <br />
+            Get total number of active sessions. <b>asciichat_error_t</b>
+            <b>database_stats_unique_clients</b> (sqlite3 *db, int64_t
+            *count_out)
+            <br />
+            Get total number of unique clients/participants. <b
+            >asciichat_error_t</b>
+            <b>database_stats_snapshot</b> (sqlite3 *db, <b
+            >database_session_stats_t</b>
+            *rows, size_t capacity, size_t *row_count, <b>uint64_t</b>
+            *sessions,
+            <b>uint64_t</b> *participants)
+            <br />
+            <b>asciichat_error_t</b> <b>database_session_transport_set</b>
+            (sqlite3 *db, const <b>uint8_t</b> <b>session_id</b>[16], const void
+            *metadata, size_t length)
+            <br />
+            <b>asciichat_error_t</b> <b>database_session_transport_get</b>
+            (sqlite3 *db, const <b>uint8_t</b> <b>session_id</b>[16], void
+            *metadata, size_t capacity, size_t *length)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >database_session_update_host_with_transport</b>
+            (sqlite3 *db, const <b>uint8_t</b> session[16], const <b>uint8_t</b>
+            host[16], const char *address, <b>uint16_t</b> port, <b>uint8_t</b>
+            type, const void *metadata, size_t length)
+            <br />
+            void <b>session_entry_destroy</b> (<b>session_entry_t</b> *entry)
+            <br />
+            Free a session entry and all its resources. <b>asciichat_error_t</b>
+            <b>database_init_encrypted</b> (const char *db_path, const char
+            *password, size_t password_size, sqlite3 **db)
+            <br />
+            <b>asciichat_error_t</b> <b>database_migrate</b> (const char
+            *db_path, const char *password, size_t password_size)
+            <br />
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F4BE; SQLite-based session management</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_DATABASE_SESSION_STRING_BUFFER_SIZE___64"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_DATABASE_SESSION_STRING_BUFFER_SIZE___64"
+            >#define DISCOVERY_DATABASE_SESSION_STRING_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/discovery/database.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>20</b> of file
+            <b>include/ascii-chat/discovery/database.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_enum_">
+            <a class="permalink" href="#typedef_enum_">typedef enum <b
+              >database_query_id</b> <b>database_query_id_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/queries_generated.h</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_sqlite3_">
+            <a class="permalink" href="#typedef_sqlite3_">typedef sqlite3 <b
+              >discovery_database_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/discovery/database.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>49</b> of file
+            <b>include/ascii-chat/discovery/database.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_">
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >session_entry</b> <b>session_entry_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/discovery/session.h</b>&gt;<b>It
+              stores the human-readable session string and UUID, host identity,
+              capabilities and participant counts, password and IP-disclosure
+              policy, session type, and creation/activity expiry timestamps. The
+              database owns the durable record; callers use it as a validated
+              value when loading or updating a session.</b>
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>database_access</b></h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/queries_generated.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="DATABASE_READ">
+              <a class="permalink" href="#DATABASE_READ"><b><i>DATABASE_READ
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_WRITE">
+              <a class="permalink" href="#DATABASE_WRITE"><b><i>DATABASE_WRITE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>16</b> of file
+            <b>queries_generated.h</b>.
+          </p>
+          <pre>16 { DATABASE_READ, DATABASE_WRITE };</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>database_query_id</b></h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/queries_generated.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="DATABASE_QUERY_AddSessionKey">
+              <a class="permalink" href="#DATABASE_QUERY_AddSessionKey"><b><i
+                  >DATABASE_QUERY_AddSessionKey
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_BackfillSessionIdentityKeys">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_BackfillSessionIdentityKeys"
+              ><b><i>DATABASE_QUERY_BackfillSessionIdentityKeys
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_BackfillSessionKeyPolicy">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_BackfillSessionKeyPolicy"
+              ><b><i>DATABASE_QUERY_BackfillSessionKeyPolicy
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_BeginHostTransportRefresh">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_BeginHostTransportRefresh"
+              ><b><i>DATABASE_QUERY_BeginHostTransportRefresh
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_BeginKeySet">
+              <a class="permalink" href="#DATABASE_QUERY_BeginKeySet"><b><i
+                  >DATABASE_QUERY_BeginKeySet
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_BeginTransaction">
+              <a class="permalink" href="#DATABASE_QUERY_BeginTransaction"><b><i
+                  >DATABASE_QUERY_BeginTransaction
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_ClearHost">
+              <a class="permalink" href="#DATABASE_QUERY_ClearHost"><b><i
+                  >DATABASE_QUERY_ClearHost
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_CommitHostTransportRefresh">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_CommitHostTransportRefresh"
+              ><b><i>DATABASE_QUERY_CommitHostTransportRefresh
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_CommitKeySet">
+              <a class="permalink" href="#DATABASE_QUERY_CommitKeySet"><b><i
+                  >DATABASE_QUERY_CommitKeySet
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_CommitTransaction">
+              <a class="permalink" href="#DATABASE_QUERY_CommitTransaction"><b
+                ><i>DATABASE_QUERY_CommitTransaction
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_CountRateEvents">
+              <a class="permalink" href="#DATABASE_QUERY_CountRateEvents"><b><i
+                  >DATABASE_QUERY_CountRateEvents
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_CountSessions">
+              <a class="permalink" href="#DATABASE_QUERY_CountSessions"><b><i
+                  >DATABASE_QUERY_CountSessions
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_CountUniqueClients">
+              <a class="permalink" href="#DATABASE_QUERY_CountUniqueClients"><b
+                ><i>DATABASE_QUERY_CountUniqueClients
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_CreateSession">
+              <a class="permalink" href="#DATABASE_QUERY_CreateSession"><b><i
+                  >DATABASE_QUERY_CreateSession
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_DecrementParticipants">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_DecrementParticipants"
+              ><b><i>DATABASE_QUERY_DecrementParticipants
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_DeleteExpiredSessions">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_DeleteExpiredSessions"
+              ><b><i>DATABASE_QUERY_DeleteExpiredSessions
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_DeleteParticipant">
+              <a class="permalink" href="#DATABASE_QUERY_DeleteParticipant"><b
+                ><i>DATABASE_QUERY_DeleteParticipant
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_DeleteRateEvents">
+              <a class="permalink" href="#DATABASE_QUERY_DeleteRateEvents"><b><i
+                  >DATABASE_QUERY_DeleteRateEvents
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_DeleteSession">
+              <a class="permalink" href="#DATABASE_QUERY_DeleteSession"><b><i
+                  >DATABASE_QUERY_DeleteSession
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_EnableForeignKeys">
+              <a class="permalink" href="#DATABASE_QUERY_EnableForeignKeys"><b
+                ><i>DATABASE_QUERY_EnableForeignKeys
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_EnableWAL">
+              <a class="permalink" href="#DATABASE_QUERY_EnableWAL"><b><i
+                  >DATABASE_QUERY_EnableWAL
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_FindExpiredSessions">
+              <a class="permalink" href="#DATABASE_QUERY_FindExpiredSessions"><b
+                ><i>DATABASE_QUERY_FindExpiredSessions
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetMigrationState">
+              <a class="permalink" href="#DATABASE_QUERY_GetMigrationState"><b
+                ><i>DATABASE_QUERY_GetMigrationState
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetParticipantCount">
+              <a class="permalink" href="#DATABASE_QUERY_GetParticipantCount"><b
+                ><i>DATABASE_QUERY_GetParticipantCount
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetSessionById">
+              <a class="permalink" href="#DATABASE_QUERY_GetSessionById"><b><i
+                  >DATABASE_QUERY_GetSessionById
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetSessionByString">
+              <a class="permalink" href="#DATABASE_QUERY_GetSessionByString"><b
+                ><i>DATABASE_QUERY_GetSessionByString
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetSessionKeyPolicy">
+              <a class="permalink" href="#DATABASE_QUERY_GetSessionKeyPolicy"><b
+                ><i>DATABASE_QUERY_GetSessionKeyPolicy
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetSessionKeys">
+              <a class="permalink" href="#DATABASE_QUERY_GetSessionKeys"><b><i
+                  >DATABASE_QUERY_GetSessionKeys
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetSessionParticipants">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_GetSessionParticipants"
+              ><b><i>DATABASE_QUERY_GetSessionParticipants
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetSessionTransports">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_GetSessionTransports"
+              ><b><i>DATABASE_QUERY_GetSessionTransports
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_GetStatsSnapshot">
+              <a class="permalink" href="#DATABASE_QUERY_GetStatsSnapshot"><b><i
+                  >DATABASE_QUERY_GetStatsSnapshot
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_HasLegacySessionKeys">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_HasLegacySessionKeys"
+              ><b><i>DATABASE_QUERY_HasLegacySessionKeys
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_ImportLegacySessionKeys">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_ImportLegacySessionKeys"
+              ><b><i>DATABASE_QUERY_ImportLegacySessionKeys
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_IncrementParticipants">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_IncrementParticipants"
+              ><b><i>DATABASE_QUERY_IncrementParticipants
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_InsertParticipant">
+              <a class="permalink" href="#DATABASE_QUERY_InsertParticipant"><b
+                ><i>DATABASE_QUERY_InsertParticipant
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_InsertRateEvent">
+              <a class="permalink" href="#DATABASE_QUERY_InsertRateEvent"><b><i
+                  >DATABASE_QUERY_InsertRateEvent
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_InsertSessionKeyPolicy">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_InsertSessionKeyPolicy"
+              ><b><i>DATABASE_QUERY_InsertSessionKeyPolicy
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_LookupSession">
+              <a class="permalink" href="#DATABASE_QUERY_LookupSession"><b><i
+                  >DATABASE_QUERY_LookupSession
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_LookupSessionString">
+              <a class="permalink" href="#DATABASE_QUERY_LookupSessionString"><b
+                ><i>DATABASE_QUERY_LookupSessionString
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_RevokeSessionKey">
+              <a class="permalink" href="#DATABASE_QUERY_RevokeSessionKey"><b><i
+                  >DATABASE_QUERY_RevokeSessionKey
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_RollbackHostTransportRefresh">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_RollbackHostTransportRefresh"
+              ><b><i>DATABASE_QUERY_RollbackHostTransportRefresh
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_RollbackToKeySet">
+              <a class="permalink" href="#DATABASE_QUERY_RollbackToKeySet"><b><i
+                  >DATABASE_QUERY_RollbackToKeySet
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_RollbackTransaction">
+              <a class="permalink" href="#DATABASE_QUERY_RollbackTransaction"><b
+                ><i>DATABASE_QUERY_RollbackTransaction
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaClearTransportsTrigger">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_SchemaClearTransportsTrigger"
+              ><b><i>DATABASE_QUERY_SchemaClearTransportsTrigger
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaIdentityKeys">
+              <a class="permalink" href="#DATABASE_QUERY_SchemaIdentityKeys"><b
+                ><i>DATABASE_QUERY_SchemaIdentityKeys
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaIdxParticipantsSession">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_SchemaIdxParticipantsSession"
+              ><b><i>DATABASE_QUERY_SchemaIdxParticipantsSession
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaIdxRateEvents">
+              <a class="permalink" href="#DATABASE_QUERY_SchemaIdxRateEvents"><b
+                ><i>DATABASE_QUERY_SchemaIdxRateEvents
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaIdxSessionsActivity">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_SchemaIdxSessionsActivity"
+              ><b><i>DATABASE_QUERY_SchemaIdxSessionsActivity
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaIdxSessionsId">
+              <a class="permalink" href="#DATABASE_QUERY_SchemaIdxSessionsId"><b
+                ><i>DATABASE_QUERY_SchemaIdxSessionsId
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaKeyPolicy">
+              <a class="permalink" href="#DATABASE_QUERY_SchemaKeyPolicy"><b><i
+                  >DATABASE_QUERY_SchemaKeyPolicy
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaParticipants">
+              <a class="permalink" href="#DATABASE_QUERY_SchemaParticipants"><b
+                ><i>DATABASE_QUERY_SchemaParticipants
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaRateEvents">
+              <a class="permalink" href="#DATABASE_QUERY_SchemaRateEvents"><b><i
+                  >DATABASE_QUERY_SchemaRateEvents
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaSessionTransportHosts">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_SchemaSessionTransportHosts"
+              ><b><i>DATABASE_QUERY_SchemaSessionTransportHosts
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaSessionTransports">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_SchemaSessionTransports"
+              ><b><i>DATABASE_QUERY_SchemaSessionTransports
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SchemaSessions">
+              <a class="permalink" href="#DATABASE_QUERY_SchemaSessions"><b><i
+                  >DATABASE_QUERY_SchemaSessions
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SetSessionInitiator">
+              <a class="permalink" href="#DATABASE_QUERY_SetSessionInitiator"><b
+                ><i>DATABASE_QUERY_SetSessionInitiator
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SetSessionTransportHost">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_SetSessionTransportHost"
+              ><b><i>DATABASE_QUERY_SetSessionTransportHost
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_SetSessionTransports">
+              <a
+                class="permalink"
+                href="#DATABASE_QUERY_SetSessionTransports"
+              ><b><i>DATABASE_QUERY_SetSessionTransports
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_StartMigration">
+              <a class="permalink" href="#DATABASE_QUERY_StartMigration"><b><i
+                  >DATABASE_QUERY_StartMigration
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_UpdateHost">
+              <a class="permalink" href="#DATABASE_QUERY_UpdateHost"><b><i
+                  >DATABASE_QUERY_UpdateHost
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_VerifySessionKey">
+              <a class="permalink" href="#DATABASE_QUERY_VerifySessionKey"><b><i
+                  >DATABASE_QUERY_VerifySessionKey
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_QUERY_COUNT">
+              <a class="permalink" href="#DATABASE_QUERY_COUNT"><b><i
+                  >DATABASE_QUERY_COUNT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>18</b> of file
+            <b>queries_generated.h</b>.
+          </p>
+          <pre>18                                {
+19   DATABASE_QUERY_AddSessionKey,
+20   DATABASE_QUERY_BackfillSessionIdentityKeys,
+21   DATABASE_QUERY_BackfillSessionKeyPolicy,
+22   DATABASE_QUERY_BeginHostTransportRefresh,
+23   DATABASE_QUERY_BeginKeySet,
+24   DATABASE_QUERY_BeginTransaction,
+25   DATABASE_QUERY_ClearHost,
+26   DATABASE_QUERY_CommitHostTransportRefresh,
+27   DATABASE_QUERY_CommitKeySet,
+28   DATABASE_QUERY_CommitTransaction,
+29   DATABASE_QUERY_CountRateEvents,
+30   DATABASE_QUERY_CountSessions,
+31   DATABASE_QUERY_CountUniqueClients,
+32   DATABASE_QUERY_CreateSession,
+33   DATABASE_QUERY_DecrementParticipants,
+34   DATABASE_QUERY_DeleteExpiredSessions,
+35   DATABASE_QUERY_DeleteParticipant,
+36   DATABASE_QUERY_DeleteRateEvents,
+37   DATABASE_QUERY_DeleteSession,
+38   DATABASE_QUERY_EnableForeignKeys,
+39   DATABASE_QUERY_EnableWAL,
+40   DATABASE_QUERY_FindExpiredSessions,
+41   DATABASE_QUERY_GetMigrationState,
+42   DATABASE_QUERY_GetParticipantCount,
+43   DATABASE_QUERY_GetSessionById,
+44   DATABASE_QUERY_GetSessionByString,
+45   DATABASE_QUERY_GetSessionKeyPolicy,
+46   DATABASE_QUERY_GetSessionKeys,
+47   DATABASE_QUERY_GetSessionParticipants,
+48   DATABASE_QUERY_GetSessionTransports,
+49   DATABASE_QUERY_GetStatsSnapshot,
+50   DATABASE_QUERY_HasLegacySessionKeys,
+51   DATABASE_QUERY_ImportLegacySessionKeys,
+52   DATABASE_QUERY_IncrementParticipants,
+53   DATABASE_QUERY_InsertParticipant,
+54   DATABASE_QUERY_InsertRateEvent,
+55   DATABASE_QUERY_InsertSessionKeyPolicy,
+56   DATABASE_QUERY_LookupSession,
+57   DATABASE_QUERY_LookupSessionString,
+58   DATABASE_QUERY_RevokeSessionKey,
+59   DATABASE_QUERY_RollbackHostTransportRefresh,
+60   DATABASE_QUERY_RollbackToKeySet,
+61   DATABASE_QUERY_RollbackTransaction,
+62   DATABASE_QUERY_SchemaClearTransportsTrigger,
+63   DATABASE_QUERY_SchemaIdentityKeys,
+64   DATABASE_QUERY_SchemaIdxParticipantsSession,
+65   DATABASE_QUERY_SchemaIdxRateEvents,
+66   DATABASE_QUERY_SchemaIdxSessionsActivity,
+67   DATABASE_QUERY_SchemaIdxSessionsId,
+68   DATABASE_QUERY_SchemaKeyPolicy,
+69   DATABASE_QUERY_SchemaParticipants,
+70   DATABASE_QUERY_SchemaRateEvents,
+71   DATABASE_QUERY_SchemaSessionTransportHosts,
+72   DATABASE_QUERY_SchemaSessionTransports,
+73   DATABASE_QUERY_SchemaSessions,
+74   DATABASE_QUERY_SetSessionInitiator,
+75   DATABASE_QUERY_SetSessionTransportHost,
+76   DATABASE_QUERY_SetSessionTransports,
+77   DATABASE_QUERY_StartMigration,
+78   DATABASE_QUERY_UpdateHost,
+79   DATABASE_QUERY_VerifySessionKey,
+80   DATABASE_QUERY_COUNT
+81 } database_query_id_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>database_rows</b></h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/queries_generated.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="DATABASE_ZERO">
+              <a class="permalink" href="#DATABASE_ZERO"><b><i>DATABASE_ZERO
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_ZERO_OR_ONE">
+              <a class="permalink" href="#DATABASE_ZERO_OR_ONE"><b><i
+                  >DATABASE_ZERO_OR_ONE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_ONE">
+              <a class="permalink" href="#DATABASE_ONE"><b><i>DATABASE_ONE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="DATABASE_MANY">
+              <a class="permalink" href="#DATABASE_MANY"><b><i>DATABASE_MANY
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>17</b> of file
+            <b>queries_generated.h</b>.
+          </p>
+          <pre>17 { DATABASE_ZERO, DATABASE_ZERO_OR_ONE, DATABASE_ONE, DATABASE_MANY };</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_database_close_(sqlite3_*_db)">
+            <a class="permalink" href="#void_database_close_(sqlite3_*_db)"
+            >void database_close (sqlite3 * db)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>db</i> Database handle to close</div>
+          <p class="Pp">
+            Definition at line <b>385</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>385                                  {
+386   ASCII_OTEL_SCOPE(DATABASE_CLOSE);
+387   if (!db) {
+388     return;
+389   }
+390   sqlite3_close(db);
+391   log_debug(&quot;Database closed&quot;);
+392 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>, and <b>log_debug</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_server_shutdown()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_init (const char * db_path,
+            sqlite3 ** db)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db_path</i> Path to SQLite database file
+            <br />
+            <i>db</i> Output database handle
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>381</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>381                                                                    {
+382   return discovery_database_init(db_path, NULL, 0, db, open_plaintext);
+383 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>discovery_database_init()</b>.</p>
+          <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_init_encrypted (const char *
+            db_path, const char * password, size_t password_size, sqlite3 ** db)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/discovery/database.h</b>&gt;<b
+            >Open an encrypted persistent database using the exact UTF-8
+              password bytes.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>293</b> of file
+            <b>database_crypto.c</b>.
+          </p>
+          <pre>295                                                                               {
+296   if (db)
+297     *db = NULL;
+298   if (!password || !password_size)
+299     return SET_ERRNO(
+300         ERROR_CONFIG,
+301         &quot;A password is required for a persistent discovery database&quot;);
+302   const password_policy_result_t policy =
+303       password_validate(password, password_size);
+304   if (policy != PASSWORD_POLICY_OK)
+305     return SET_ERRNO(ERROR_CONFIG, &quot;%s&quot;, password_policy_message(policy));
+306   if (!db_path || !*db_path || strcmp(db_path, &quot;:memory:&quot;) == 0)
+307     return SET_ERRNO(ERROR_INVALID_PARAM,
+308                      &quot;An encrypted discovery database needs a file path&quot;);
+309   return discovery_database_init(db_path, password, password_size, db,
+310                                  discovery_database_open_encrypted);
+311 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_database_init()</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>password_policy_message()</b>,
+            <b>PASSWORD_POLICY_OK</b>, <b>password_validate()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_migrate (const char * db_path,
+            const char * password, size_t password_size)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/discovery/database.h</b>&gt;<b
+            >Convert an offline plaintext or legacy ChaCha20 database and retain
+              a protected backup.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>313</b> of file
+            <b>database_crypto.c</b>.
+          </p>
+          <pre>314                                                 {
+315   const password_policy_result_t policy = password_validate(password, size);
+316   if (policy != PASSWORD_POLICY_OK)
+317     return SET_ERRNO(ERROR_CONFIG, &quot;%s&quot;, password_policy_message(policy));
+318   if (!path || !*path)
+319     return SET_ERRNO(ERROR_CONFIG,
+320                      &quot;Migration requires an existing discovery database&quot;);
+321   char resolved[PLATFORM_MAX_PATH_LENGTH];
+322   if (platform_resolve_file_parent(path, resolved, sizeof(resolved)) != 0 ||
+323       !platform_is_regular_file_nofollow(resolved))
+324     return SET_ERRNO(ERROR_CONFIG,
+325                      &quot;Migration requires a regular discovery database file&quot;);
+326   path = resolved;
+327   bool uses_wal = false;
+328   const bool plaintext = has_plaintext_header(path, &amp;uses_wal);
+329   if (plaintext &amp;&amp; !uses_wal &amp;&amp; migration_has_sidecars(path))
+330     return SET_ERRNO(ERROR_CONFIG,
+331                      &quot;Unexpected SQLite sidecars for a rollback-mode database. &quot;
+332                      &quot;Verify and recover it offline before migration&quot;);
+333
+334   char directory[PLATFORM_MAX_PATH_LENGTH];
+335   char backup_path[PLATFORM_MAX_PATH_LENGTH],
+336       staged_path[PLATFORM_MAX_PATH_LENGTH];
+337   const int directory_size =
+338       snprintf(directory, sizeof(directory), &quot;%s.migration&quot;, path);
+339   if (directory_size &lt; 0 || (size_t)directory_size &gt;= sizeof(directory))
+340     return SET_ERRNO(ERROR_CONFIG,
+341                      &quot;Discovery database path is too long for migration&quot;);
+342   const int backup_size =
+343       snprintf(backup_path, sizeof(backup_path), &quot;%s/%s&quot;, directory,
+344                plaintext ? &quot;plaintext.db&quot; : &quot;chacha20.db&quot;);
+345   const int staged_size =
+346       snprintf(staged_path, sizeof(staged_path), &quot;%s/encrypted.db&quot;, directory);
+347   if (backup_size &lt; 0 || (size_t)backup_size &gt;= sizeof(backup_path) ||
+348       staged_size &lt; 0 || (size_t)staged_size &gt;= sizeof(staged_path))
+349     return SET_ERRNO(ERROR_CONFIG,
+350                      &quot;Discovery database path is too long for migration&quot;);
+351
+352   if (platform_access(directory, PLATFORM_ACCESS_EXISTS) == 0)
+353     return SET_ERRNO(ERROR_CONFIG,
+354                      &quot;A discovery database .migration directory already &quot;
+355                      &quot;exists. Verify its contents before retrying&quot;);
+356
+357   sqlite3 *source = NULL, *backup = NULL, *staged = NULL;
+358   int result = plaintext
+359                    ? sqlite3_open_v2(path, &amp;source,
+360                                      (int)(DATABASE_OPEN_FLAGS |
+361                                            (unsigned int)SQLITE_OPEN_READWRITE),
+362                                      NULL)
+363                    : open_encrypted(path, password, size, SQLITE_OPEN_READWRITE,
+364                                     true, &amp;source);
+365   if (!plaintext &amp;&amp; result != SQLITE_OK)
+366     return SET_ERRNO(ERROR_CONFIG,
+367                      &quot;Migration requires a plaintext or legacy ChaCha20 &quot;
+368                      &quot;discovery database readable with the supplied password&quot;);
+369   if (result == SQLITE_OK)
+370     result = lock_migration_source(source);
+371   if (result == SQLITE_OK &amp;&amp; migration_has_sidecars(path))
+372     result = SQLITE_BUSY;
+373   if (result == SQLITE_OK &amp;&amp; platform_mkdir_private(directory) != 0)
+374     result = SQLITE_CANTOPEN;
+375   if (result == SQLITE_OK)
+376     result = copy_database(source, backup_path, plaintext ? NULL : password,
+377                            size, &amp;backup);
+378   if (result == SQLITE_OK)
+379     result = check_database(backup);
+380   if (result == SQLITE_OK)
+381     result = copy_database(backup, staged_path, plaintext ? NULL : password,
+382                            size, &amp;staged);
+383   if (result == SQLITE_OK)
+384     result = configure_cipher(staged, false);
+385   if (result == SQLITE_OK)
+386     result = sqlite3_rekey(staged, password, (int)size);
+387
+388   sqlite3_close(backup);
+389   sqlite3_close(staged);
+390   staged = NULL;
+391   if (result == SQLITE_OK)
+392     result = open_encrypted(staged_path, password, size, SQLITE_OPEN_READONLY,
+393                             false, &amp;staged);
+394   if (result == SQLITE_OK)
+395     result = check_database(staged);
+396   sqlite3_close(staged);
+397
+398   // Flush the recovery copy's directory entries before replacing the original.
+399   if (result == SQLITE_OK &amp;&amp; (platform_sync_directory(directory) != 0 ||
+400                               platform_sync_parent_directory(path) != 0))
+401     result = SQLITE_IOERR_FSYNC;
+402   // Keep SQLite's exclusive lock through replacement where supported.
+403   if (!PLATFORM_CAN_REPLACE_OPEN_FILE) {
+404     sqlite3_close(source);
+405     source = NULL;
+406   }
+407   if (result == SQLITE_OK &amp;&amp; platform_replace_file(staged_path, path) != 0)
+408     result = SQLITE_IOERR;
+409   sqlite3_close(source);
+410   if (result != SQLITE_OK)
+411     return SET_ERRNO(
+412         ERROR_CONFIG,
+413         &quot;Discovery database migration failed (SQLite status %d). Stop all &quot;
+414         &quot;writers and inspect the .migration directory before retrying&quot;,
+415         result);
+416   if (platform_sync_parent_directory(path) != 0 ||
+417       platform_sync_directory(directory) != 0)
+418     return SET_ERRNO(
+419         ERROR_CONFIG,
+420         &quot;Encrypted discovery database installed, but directory sync failed. &quot;
+421         &quot;Verify the database and retained backup before starting the service&quot;);
+422   return ASCIICHAT_OK;
+423 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>DATABASE_OPEN_FLAGS</b>,
+            <b>ERROR_CONFIG</b>, <b>password_policy_message()</b>,
+            <b>PASSWORD_POLICY_OK</b>, <b>password_validate()</b>,
+            <b>platform_access()</b>, <b>SET_ERRNO</b>, and <b>source</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_add_key (sqlite3 * db,
+            const char * session_string, const <b>uint8_t</b>
+            identity_pubkey[32],
+            <b>uint32_t</b> key_version)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_string</i> Session string
+            <br />
+            <i>identity_pubkey</i> Ed25519 public key (32 bytes)
+            <br />
+            <i>key_version</i> Key version for tracking rotation
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1673</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1675                                                {
+1676   ASCII_OTEL_SCOPE(DATABASE_ADD_KEY);
+1677   if (!db || !session_string || !identity_pubkey ||
+1678       sodium_is_zero(identity_pubkey, 32)) {
+1679     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters for add_key&quot;);
+1680   }
+1681
+1682   const char *sql = database_queries[DATABASE_QUERY_AddSessionKey].sql;
+1683
+1684   sqlite3_stmt *stmt = NULL;
+1685   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK) {
+1686     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare add_key statement: %s&quot;,
+1687                      sqlite3_errmsg(db));
+1688   }
+1689
+1690   if ((sqlite3_bind_text(stmt,
+1691                          sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1692                          session_string, -1, SQLITE_STATIC) != SQLITE_OK) ||
+1693       (sqlite3_bind_blob(stmt,
+1694                          sqlite3_bind_parameter_index(stmt, &quot;:identity_pubkey&quot;),
+1695                          identity_pubkey, 32, SQLITE_STATIC) != SQLITE_OK) ||
+1696       (sqlite3_bind_int(stmt,
+1697                         sqlite3_bind_parameter_index(stmt, &quot;:key_version&quot;),
+1698                         key_version) != SQLITE_OK) ||
+1699       (sqlite3_bind_int64(stmt, sqlite3_bind_parameter_index(stmt, &quot;:added_at&quot;),
+1700                           database_get_current_time_ms()) != SQLITE_OK)) {
+1701     sqlite3_finalize(stmt);
+1702     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1703   }
+1704
+1705   int rc = sqlite3_step(stmt);
+1706   sqlite3_finalize(stmt);
+1707
+1708   if (rc != SQLITE_DONE) {
+1709     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1710       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1711     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to add session key: %s&quot;,
+1712                      sqlite3_errmsg(db));
+1713   }
+1714
+1715   log_debug(&quot;Added key to session %s (version=%u)&quot;, session_string,
+1716             key_version);
+1717   return ASCIICHAT_OK;
+1718 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_AddSessionKey</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_INVALID_PARAM</b>, <b>log_debug</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_database_session_cleanup_expired_(sqlite3_*_db)"
+          >
+            <a
+              class="permalink"
+              href="#void_database_session_cleanup_expired_(sqlite3_*_db)"
+            >void database_session_cleanup_expired (sqlite3 * db)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Removes sessions
+              that have been inactive for more than 3 hours. Inactivity is
+              measured by last_activity_at (updated on join/leave/host updates).
+              Called periodically by background cleanup thread.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>db</i> Database handle</div>
+          <p class="Pp">
+            Definition at line <b>1388</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1388                                                    {
+1389   ASCII_OTEL_SCOPE(DATABASE_SESSION_CLEANUP_EXPIRED);
+1390   if (!db) {
+1391     return;
+1392   }
+1393
+1394   uint64_t now = database_get_current_time_ms();
+1395   // 3 hours in milliseconds
+1396   uint64_t inactivity_threshold = 3ULL * SEC_PER_HOUR * MS_PER_SEC_INT;
+1397   uint64_t cutoff_time = now - inactivity_threshold;
+1398
+1399   // Log sessions about to be deleted
+1400   const char *log_sql =
+1401       database_queries[DATABASE_QUERY_FindExpiredSessions].sql;
+1402   sqlite3_stmt *stmt = NULL;
+1403   if (ascii_otel_sqlite_prepare(db, log_sql, &amp;stmt) == SQLITE_OK) {
+1404     if ((sqlite3_bind_int64(stmt,
+1405                             sqlite3_bind_parameter_index(stmt, &quot;:cutoff_time&quot;),
+1406                             (sqlite3_int64)cutoff_time) != SQLITE_OK)) {
+1407       sqlite3_finalize(stmt);
+1408       log_error(&quot;Failed to bind SQLite query parameters&quot;);
+1409       return;
+1410     }
+1411     while (sqlite3_step(stmt) == SQLITE_ROW) {
+1412       const char *session_string = (const char *)sqlite3_column_text(stmt, 0);
+1413       uint64_t last_activity = (uint64_t)sqlite3_column_int64(stmt, 1);
+1414       uint64_t inactive_ms = now - last_activity;
+1415       uint64_t inactive_hours = inactive_ms / (SEC_PER_HOUR * MS_PER_SEC_INT);
+1416       log_info(&quot;Session %s inactive for %lu hours, deleting&quot;,
+1417                session_string ? session_string : &quot;&lt;unknown&gt;&quot;, inactive_hours);
+1418     }
+1419     sqlite3_finalize(stmt);
+1420   }
+1421
+1422   // Delete inactive sessions (CASCADE deletes participants)
+1423   const char *del_sql =
+1424       database_queries[DATABASE_QUERY_DeleteExpiredSessions].sql;
+1425   if (ascii_otel_sqlite_prepare(db, del_sql, &amp;stmt) == SQLITE_OK) {
+1426     if ((sqlite3_bind_int64(stmt,
+1427                             sqlite3_bind_parameter_index(stmt, &quot;:cutoff_time&quot;),
+1428                             (sqlite3_int64)cutoff_time) != SQLITE_OK)) {
+1429       sqlite3_finalize(stmt);
+1430       log_error(&quot;Failed to bind SQLite query parameters&quot;);
+1431       return;
+1432     }
+1433     sqlite3_step(stmt);
+1434     int deleted = sqlite3_changes(db);
+1435     sqlite3_finalize(stmt);
+1436
+1437     if (deleted &gt; 0) {
+1438       stats_counter_add(stats_runtime_scope(),
+1439                         STATS_COUNTER_SESSION_EXPIRATIONS, (uint64_t)deleted);
+1440       log_info(&quot;Cleaned up %d inactive sessions (&gt;3 hours)&quot;, deleted);
+1441     }
+1442   }
+1443 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>,
+            <b>DATABASE_QUERY_DeleteExpiredSessions</b>,
+            <b>DATABASE_QUERY_FindExpiredSessions</b>, <b>log_error</b>,
+            <b>log_info</b>, <b>MS_PER_SEC_INT</b>, <b>SEC_PER_HOUR</b>,
+            <b>stats_counter_add()</b>, <b
+            >STATS_COUNTER_SESSION_EXPIRATIONS</b>, and
+            <b>stats_runtime_scope()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_clear_host (sqlite3 * db,
+            const <b>uint8_t</b> session_id[16])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Called when the
+              current host disconnects or fails. Clears host fields so remaining
+              participants can negotiate a new host.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_id</i> Session UUID
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1518</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1519                                                                        {
+1520   ASCII_OTEL_SCOPE(DATABASE_SESSION_CLEAR_HOST);
+1521   if (!db || !session_id) {
+1522     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db or session_id is NULL&quot;);
+1523   }
+1524
+1525   const char *sql = database_queries[DATABASE_QUERY_ClearHost].sql;
+1526
+1527   sqlite3_stmt *stmt = NULL;
+1528   int rc = ascii_otel_sqlite_prepare(db, sql, &amp;stmt);
+1529   if (rc != SQLITE_OK) {
+1530     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1531       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1532     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare host clear: %s&quot;,
+1533                      sqlite3_errmsg(db));
+1534   }
+1535
+1536   if ((sqlite3_bind_blob(stmt,
+1537                          sqlite3_bind_parameter_index(stmt, &quot;:session_id&quot;),
+1538                          session_id, 16, SQLITE_STATIC) != SQLITE_OK)) {
+1539     sqlite3_finalize(stmt);
+1540     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1541   }
+1542
+1543   rc = sqlite3_step(stmt);
+1544   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+1545     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+1546   sqlite3_finalize(stmt);
+1547
+1548   if (rc != SQLITE_DONE) {
+1549     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1550       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1551     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to clear host: %s&quot;,
+1552                      sqlite3_errmsg(db));
+1553   }
+1554
+1555   int changes = sqlite3_changes(db);
+1556   if (changes == 0) {
+1557     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Session not found for host clear&quot;);
+1558   }
+1559
+1560   log_info(&quot;Session host cleared (session=%02x%02x...) - ready for migration&quot;,
+1561            session_id[0], session_id[1]);
+1562
+1563   return ASCIICHAT_OK;
+1564 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_ClearHost</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >log_info</b>,
+            <b>session_id</b>, <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_create (sqlite3 * db,
+            const <b>acip_session_create_t</b> * req, const <b>acds_config_t</b>
+            * config,
+            <b>acip_session_created_t</b> * resp)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>req</i> Session creation request
+            <br />
+            <i>config</i> ACDS server configuration
+            <br />
+            <i>resp</i> Session creation response (output)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>548</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>551                                                                         {
+552   if (!req)
+553     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing create request&quot;);
+554   return database_session_create_keys(
+555       db, req, (const uint8_t (*)[32]) &amp; req-&gt;identity_pubkey, 1, config, resp);
+556 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>database_session_create_keys()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >acip_session_create_t::identity_pubkey</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_create_keys (sqlite3 * db,
+            const <b>acip_session_create_t</b> * req, const <b>uint8_t</b>(*)
+            keys[32], size_t count, const <b>acds_config_t</b> * config,
+            <b>acip_session_created_t</b> * resp)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Create an
+              explicit Ed25519 key set atomically. More than one key opts into
+              allowlisted joins; count=1 preserves the legacy admission policy.
+              The caller must verify each create proof before calling this
+              persistence API.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>643</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>645                                                                              {
+646   return database_session_create_keys_with_transport(db, req, keys, count,
+647                                                      config, resp, NULL, 0);
+648 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References
+            <b>database_session_create_keys_with_transport()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>database_session_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>
+            database_session_create_keys_with_transport (sqlite3 * db, const
+            <b>acip_session_create_t</b> * req, const <b>uint8_t</b>(*)
+            keys[32], size_t count, const <b>acds_config_t</b> * config, <b
+            >acip_session_created_t</b> * resp, const void * metadata, size_t
+            metadata_length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Persist
+              advertised transports in the same transaction as the session and
+              key set.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>627</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>630                                                   {
+631   if (!db)
+632     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing database&quot;);
+633   // SQLite serializes statements, but a shared connection also needs to keep
+634   // other client threads out of this multi-statement savepoint.
+635   sqlite3_mutex *mutex = sqlite3_db_mutex(db);
+636   sqlite3_mutex_enter(mutex);
+637   asciichat_error_t result = database_session_create_keys_locked(
+638       db, req, keys, count, config, resp, metadata, metadata_length);
+639   sqlite3_mutex_leave(mutex);
+640   return result;
+641 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>database_session_create_keys()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>session_entry_t</b> * database_session_find_by_id (sqlite3 * db,
+            const <b>uint8_t</b> session_id[16])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Allocates and
+              returns a
+            </b><b>session_entry_t</b><b>. Caller must free with
+            </b><b>session_entry_destroy()</b><b>.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_id</i> Session UUID to find
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Allocated session entry (caller owns), or NULL if not found
+          </div>
+          <p class="Pp">
+            Definition at line <b>1322</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1323                                                                        {
+1324   if (!db || !session_id) {
+1325     return NULL;
+1326   }
+1327
+1328   const char *sql = database_queries[DATABASE_QUERY_GetSessionById].sql;
+1329
+1330   sqlite3_stmt *stmt = NULL;
+1331   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK) {
+1332     return NULL;
+1333   }
+1334
+1335   if ((sqlite3_bind_blob(stmt,
+1336                          sqlite3_bind_parameter_index(stmt, &quot;:session_id&quot;),
+1337                          session_id, 16, SQLITE_STATIC) != SQLITE_OK)) {
+1338     sqlite3_finalize(stmt);
+1339     log_error(&quot;Failed to bind SQLite query parameters&quot;);
+1340     return NULL;
+1341   }
+1342
+1343   session_entry_t *session = NULL;
+1344   if (sqlite3_step(stmt) == SQLITE_ROW) {
+1345     session = load_session_from_row(stmt);
+1346     if (session) {
+1347       load_session_participants(db, session);
+1348     }
+1349   }
+1350
+1351   sqlite3_finalize(stmt);
+1352   return session;
+1353 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_sqlite_prepare()</b>,
+            <b>DATABASE_QUERY_GetSessionById</b>, <b>log_error</b>, <b
+            >session_id</b>, and <b>SESSION_ID_SIZE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_send_current_host()</b>,
+            <b>signaling_broadcast()</b>, <b>signaling_relay_ice()</b>, and
+            <b>signaling_relay_sdp()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>session_entry_t</b> * database_session_find_by_string (sqlite3 *
+            db, const char * session_string)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Allocates and
+              returns a
+            </b><b>session_entry_t</b><b>. Caller must free with
+            </b><b>session_entry_destroy()</b><b>.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_string</i> Session string to find
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Allocated session entry (caller owns), or NULL if not found
+          </div>
+          <p class="Pp">
+            Definition at line <b>1355</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1356                                                                              {
+1357   if (!db || !session_string) {
+1358     return NULL;
+1359   }
+1360
+1361   const char *sql = database_queries[DATABASE_QUERY_GetSessionByString].sql;
+1362
+1363   sqlite3_stmt *stmt = NULL;
+1364   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK) {
+1365     return NULL;
+1366   }
+1367
+1368   if ((sqlite3_bind_text(stmt,
+1369                          sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1370                          session_string, -1, SQLITE_STATIC) != SQLITE_OK)) {
+1371     sqlite3_finalize(stmt);
+1372     log_error(&quot;Failed to bind SQLite query parameters&quot;);
+1373     return NULL;
+1374   }
+1375
+1376   session_entry_t *session = NULL;
+1377   if (sqlite3_step(stmt) == SQLITE_ROW) {
+1378     session = load_session_from_row(stmt);
+1379     if (session) {
+1380       load_session_participants(db, session);
+1381     }
+1382   }
+1383
+1384   sqlite3_finalize(stmt);
+1385   return session;
+1386 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_sqlite_prepare()</b>,
+            <b>DATABASE_QUERY_GetSessionByString</b>, and <b>log_error</b>.
+          </p>
+          <p class="Pp">Referenced by <b>database_session_join()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_get_keys (sqlite3 * db,
+            const char * session_string, <b>uint8_t</b>(*) keys_out[32], size_t
+            max_keys, size_t * count_out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_string</i> Session string
+            <br />
+            <i>keys_out</i> Output array for keys (caller must provide buffer)
+            <br />
+            <i>max_keys</i> Maximum number of keys to retrieve
+            <br />
+            <i>count_out</i> Output: number of keys retrieved
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1792</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1796                                                                {
+1797   ASCII_OTEL_SCOPE(DATABASE_GET_KEYS);
+1798   if (!db || !session_string || !keys_out || !count_out) {
+1799     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters for get_keys&quot;);
+1800   }
+1801
+1802   const char *sql = database_queries[DATABASE_QUERY_GetSessionKeys].sql;
+1803
+1804   sqlite3_stmt *stmt = NULL;
+1805   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK) {
+1806     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare get_keys statement: %s&quot;,
+1807                      sqlite3_errmsg(db));
+1808   }
+1809
+1810   if ((sqlite3_bind_text(stmt,
+1811                          sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1812                          session_string, -1, SQLITE_STATIC) != SQLITE_OK)) {
+1813     sqlite3_finalize(stmt);
+1814     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1815   }
+1816
+1817   size_t count = 0;
+1818   while (sqlite3_step(stmt) == SQLITE_ROW &amp;&amp; count &lt; max_keys) {
+1819     const void *blob = sqlite3_column_blob(stmt, 0);
+1820     if (blob &amp;&amp; sqlite3_column_bytes(stmt, 0) == 32) {
+1821       memcpy(keys_out[count], blob, ED25519_PUBLIC_KEY_SIZE);
+1822       count++;
+1823     }
+1824   }
+1825
+1826   sqlite3_finalize(stmt);
+1827   *count_out = count;
+1828
+1829   log_debug(&quot;Retrieved %zu keys for session %s&quot;, count, session_string);
+1830   return ASCIICHAT_OK;
+1831 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_GetSessionKeys</b>, <b
+            >ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_INVALID_PARAM</b>, <b>log_debug</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_database_session_is_migration_ready_(sqlite3_*_db,_const_"
+          >
+            <a
+              class="permalink"
+              href="#bool_database_session_is_migration_ready_(sqlite3_*_db,_const_"
+            >bool database_session_is_migration_ready (sqlite3 * db, const <b
+              >uint8_t</b>
+              session_id[16], <b>uint64_t</b> migration_window_ms)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Called
+              periodically to check if migration collection window timeout has
+              expired. Returns the session if migration is ready for host
+              election.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_id</i> Session UUID
+            <br />
+            <i>migration_window_ms</i> Collection window duration in
+            milliseconds
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if collection window has completed, false otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1622</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1624                                   {
+1625   ASCII_OTEL_SCOPE(DATABASE_MIGRATION_READY);
+1626   if (!db || !session_id) {
+1627     return false;
+1628   }
+1629
+1630   uint64_t now_ns = time_get_realtime_ns();
+1631   const char *sql = database_queries[DATABASE_QUERY_GetMigrationState].sql;
+1632
+1633   sqlite3_stmt *stmt = NULL;
+1634   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK) {
+1635     return false;
+1636   }
+1637
+1638   if ((sqlite3_bind_blob(stmt,
+1639                          sqlite3_bind_parameter_index(stmt, &quot;:session_id&quot;),
+1640                          session_id, 16, SQLITE_STATIC) != SQLITE_OK)) {
+1641     sqlite3_finalize(stmt);
+1642     log_error(&quot;Failed to bind SQLite query parameters&quot;);
+1643     return false;
+1644   }
+1645
+1646   bool ready = false;
+1647   if (sqlite3_step(stmt) == SQLITE_ROW) {
+1648     int in_migration = sqlite3_column_int(stmt, 0);
+1649     uint64_t migration_start_ns = (uint64_t)sqlite3_column_int64(stmt, 1);
+1650
+1651     if (in_migration) {
+1652       uint64_t elapsed_ns = now_ns - migration_start_ns;
+1653       uint64_t migration_window_ns = migration_window_ms * NS_PER_MS_INT;
+1654       if (elapsed_ns &gt;= migration_window_ns) {
+1655         ready = true;
+1656         log_debug(&quot;Migration window complete (session=%02x%02x..., elapsed=%lu &quot;
+1657                   &quot;ns, window=%lu ns)&quot;,
+1658                   session_id[0], session_id[1], elapsed_ns,
+1659                   migration_window_ns);
+1660       }
+1661     }
+1662   }
+1663
+1664   sqlite3_finalize(stmt);
+1665   return ready;
+1666 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b
+            >DATABASE_QUERY_GetMigrationState</b>,
+            <b>log_debug</b>, <b>log_error</b>, <b>NS_PER_MS_INT</b>, <b
+            >session_id</b>, and <b>SESSION_ID_SIZE</b>.
+          </p>
+          <p class="Pp">Referenced by <b>database_session_update_host()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_join (sqlite3 * db, const
+            <b>acip_session_join_t</b> * req, const <b>acds_config_t</b> *
+            config,
+            <b>acip_session_joined_t</b> * resp)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>req</i> Join request
+            <br />
+            <i>config</i> ACDS server configuration (for TURN credentials)
+            <br />
+            <i>resp</i> Join response (output)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1033</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1036                                                                      {
+1037   ASCII_OTEL_SCOPE(DATABASE_SESSION_JOIN);
+1038   if (!db || !req || !config || !resp) {
+1039     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db, req, config, or resp is NULL&quot;);
+1040   }
+1041
+1042   memset(resp, 0, sizeof(*resp));
+1043   resp-&gt;success = 0;
+1044
+1045   if (req-&gt;session_string_len == 0 ||
+1046       req-&gt;session_string_len &gt;= sizeof(req-&gt;session_string) ||
+1047       memchr(req-&gt;session_string, '\0', (size_t)req-&gt;session_string_len) ||
+1048       req-&gt;session_string[req-&gt;session_string_len] != '\0' ||
+1049       (req-&gt;has_password &amp;&amp;
+1050        !memchr(req-&gt;password, '\0', sizeof(req-&gt;password))))
+1051     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Malformed join request&quot;);
+1052
+1053   // Extract session string
+1054   char session_string[ACIP_MAX_SESSION_STRING_LEN] = {0};
+1055   size_t len = req-&gt;session_string_len &lt; (ACIP_MAX_SESSION_STRING_LEN - 1)
+1056                    ? req-&gt;session_string_len
+1057                    : (ACIP_MAX_SESSION_STRING_LEN - 1);
+1058   memcpy(session_string, req-&gt;session_string, len);
+1059   session_string[len] = '\0';
+1060
+1061   // Find session
+1062   session_entry_t *session =
+1063       database_session_find_by_string(db, session_string);
+1064   if (!session) {
+1065     ascii_otel_metric(ASCII_OTEL_METRIC_LOOKUP_MISS, 1);
+1066     resp-&gt;error_code = ACIP_ERROR_SESSION_NOT_FOUND;
+1067     SAFE_STRNCPY(resp-&gt;error_message, &quot;Session not found&quot;,
+1068                  sizeof(resp-&gt;error_message));
+1069     log_warn(&quot;Session join failed: %s (not found)&quot;, session_string);
+1070     return ASCIICHAT_OK;
+1071   }
+1072
+1073   // Reject unauthorized identities before spending Argon2 resources or
+1074   // revealing a password result. This preliminary check is repeated in the
+1075   // transaction.
+1076   sqlite3_mutex *mutex = sqlite3_db_mutex(db);
+1077   sqlite3_mutex_enter(mutex);
+1078   asciichat_error_t result =
+1079       database_session_authorize_join(db, req, config, session_string, resp);
+1080   sqlite3_mutex_leave(mutex);
+1081   if (result != ASCIICHAT_OK || resp-&gt;error_code != ACIP_ERROR_NONE) {
+1082     session_entry_destroy(session);
+1083     return result;
+1084   }
+1085
+1086   // Check if session is full
+1087   if (session-&gt;current_participants &gt;= session-&gt;max_participants) {
+1088     session_entry_destroy(session);
+1089     resp-&gt;error_code = ACIP_ERROR_SESSION_FULL;
+1090     SAFE_STRNCPY(resp-&gt;error_message, &quot;Session is full&quot;,
+1091                  sizeof(resp-&gt;error_message));
+1092     log_warn(&quot;Session join failed: %s (full)&quot;, session_string);
+1093     return ASCIICHAT_OK;
+1094   }
+1095
+1096   // Verify password if required
+1097   if (session-&gt;has_password &amp;&amp; req-&gt;has_password) {
+1098     if (!verify_password(req-&gt;password, session-&gt;password_hash)) {
+1099       session_entry_destroy(session);
+1100       resp-&gt;error_code = ACIP_ERROR_INVALID_PASSWORD;
+1101       SAFE_STRNCPY(resp-&gt;error_message, &quot;Invalid password&quot;,
+1102                    sizeof(resp-&gt;error_message));
+1103       log_warn(&quot;Session join failed: %s (invalid password)&quot;, session_string);
+1104       return ASCIICHAT_OK;
+1105     }
+1106   } else if (session-&gt;has_password &amp;&amp; !req-&gt;has_password) {
+1107     session_entry_destroy(session);
+1108     resp-&gt;error_code = ACIP_ERROR_INVALID_PASSWORD;
+1109     SAFE_STRNCPY(resp-&gt;error_message, &quot;Password required&quot;,
+1110                  sizeof(resp-&gt;error_message));
+1111     log_warn(&quot;Session join failed: %s (password required)&quot;, session_string);
+1112     return ASCIICHAT_OK;
+1113   }
+1114
+1115   // The immutable snapshot records which session/password was verified. The
+1116   // commit helper reloads mutable state after BEGIN and never hashes under
+1117   // lock.
+1118   session_entry_t *joined = NULL;
+1119   sqlite3_mutex_enter(mutex);
+1120   result =
+1121       database_session_join_commit(db, req, config, session, resp, &amp;joined);
+1122   sqlite3_mutex_leave(mutex);
+1123   session_entry_destroy(session);
+1124   if (joined)
+1125     database_session_join_response(joined, config, resp);
+1126   return result;
+1127 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_ERROR_INVALID_PASSWORD</b>,
+            <b>ACIP_ERROR_NONE</b>, <b>ACIP_ERROR_SESSION_FULL</b>,
+            <b>ACIP_ERROR_SESSION_NOT_FOUND</b>, <b
+            >ACIP_MAX_SESSION_STRING_LEN</b>,
+            <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>, <b
+            >ASCIICHAT_OK</b>,
+            <b>session_entry::current_participants</b>,
+            <b>database_session_find_by_string()</b>,
+            <b>acip_session_joined_t::error_code</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>acip_session_joined_t::error_message</b>,
+            <b>acip_session_join_t::has_password</b>,
+            <b>session_entry::has_password</b>, <b>log_warn</b>,
+            <b>session_entry::max_participants</b>,
+            <b>acip_session_join_t::password</b>, <b
+            >session_entry::password_hash</b>,
+            <b>SAFE_STRNCPY</b>, <b>session_entry_destroy()</b>,
+            <b>acip_session_join_t::session_string</b>,
+            <b>acip_session_join_t::session_string_len</b>, <b>SET_ERRNO</b>,
+            and
+            <b>acip_session_joined_t::success</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_leave (sqlite3 * db, const
+            <b>uint8_t</b> session_id[16], const <b>uint8_t</b>
+            participant_id[16])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_id</i> Session UUID
+            <br />
+            <i>participant_id</i> Participant UUID
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1130</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1131                                                                       {
+1132   ASCII_OTEL_SCOPE(DATABASE_SESSION_LEAVE);
+1133   if (!db || !session_id || !participant_id) {
+1134     return SET_ERRNO(ERROR_INVALID_PARAM,
+1135                      &quot;db, session_id, or participant_id is NULL&quot;);
+1136   }
+1137
+1138   // Look up session_string from session_id
+1139   char session_string[SESSION_STRING_BUFFER_SIZE] = {0};
+1140   const char *lookup_sql =
+1141       database_queries[DATABASE_QUERY_LookupSessionString].sql;
+1142   sqlite3_stmt *stmt = NULL;
+1143   int rc = ascii_otel_sqlite_prepare(db, lookup_sql, &amp;stmt);
+1144   if (rc != SQLITE_OK) {
+1145     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1146       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1147     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare session lookup: %s&quot;,
+1148                      sqlite3_errmsg(db));
+1149   }
+1150
+1151   int session_id_index = sqlite3_bind_parameter_index(stmt, &quot;:session_id&quot;);
+1152   rc = session_id_index ? sqlite3_bind_blob(stmt, session_id_index, session_id,
+1153                                             SESSION_ID_SIZE, SQLITE_STATIC)
+1154                         : SQLITE_RANGE;
+1155   if (rc != SQLITE_OK) {
+1156     sqlite3_finalize(stmt);
+1157     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind session lookup parameter&quot;);
+1158   }
+1159   rc = sqlite3_step(stmt);
+1160   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+1161     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+1162   if (rc != SQLITE_ROW) {
+1163     sqlite3_finalize(stmt);
+1164     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Session not found&quot;);
+1165   }
+1166
+1167   const char *str = (const char *)sqlite3_column_text(stmt, 0);
+1168   if (str) {
+1169     SAFE_STRNCPY(session_string, str, sizeof(session_string));
+1170   }
+1171   sqlite3_finalize(stmt);
+1172
+1173   if (session_string[0] == '\0') {
+1174     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Session string is empty&quot;);
+1175   }
+1176
+1177   // Begin transaction
+1178   char *err_msg = NULL;
+1179   rc = sqlite3_exec(db, database_queries[DATABASE_QUERY_BeginTransaction].sql,
+1180                     NULL, NULL, &amp;err_msg);
+1181   if (rc != SQLITE_OK) {
+1182     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1183       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1184     log_error(&quot;Failed to begin transaction: %s&quot;, err_msg ? err_msg : &quot;unknown&quot;);
+1185     sqlite3_free(err_msg);
+1186     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to begin transaction&quot;);
+1187   }
+1188
+1189   // Delete participant
+1190   const char *del_sql = database_queries[DATABASE_QUERY_DeleteParticipant].sql;
+1191   rc = ascii_otel_sqlite_prepare(db, del_sql, &amp;stmt);
+1192   if (rc != SQLITE_OK) {
+1193     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1194       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1195     sqlite3_exec(db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1196                  NULL, NULL, NULL);
+1197     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare participant delete: %s&quot;,
+1198                      sqlite3_errmsg(db));
+1199   }
+1200
+1201   if ((sqlite3_bind_blob(stmt,
+1202                          sqlite3_bind_parameter_index(stmt, &quot;:participant_id&quot;),
+1203                          participant_id, 16, SQLITE_STATIC) != SQLITE_OK) ||
+1204       (sqlite3_bind_text(stmt,
+1205                          sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1206                          session_string, -1, SQLITE_STATIC) != SQLITE_OK)) {
+1207     sqlite3_finalize(stmt);
+1208     sqlite3_exec(db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1209                  NULL, NULL, NULL);
+1210     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1211   }
+1212   rc = sqlite3_step(stmt);
+1213   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+1214     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+1215   sqlite3_finalize(stmt);
+1216
+1217   if (rc != SQLITE_DONE) {
+1218     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1219       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1220     sqlite3_exec(db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1221                  NULL, NULL, NULL);
+1222     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to delete participant: %s&quot;,
+1223                      sqlite3_errmsg(db));
+1224   }
+1225
+1226   int changes = sqlite3_changes(db);
+1227   if (changes == 0) {
+1228     sqlite3_exec(db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1229                  NULL, NULL, NULL);
+1230     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Participant not in session&quot;);
+1231   }
+1232
+1233   uint64_t now = database_get_current_time_ms();
+1234
+1235   // Decrement participant count and update last activity
+1236   const char *update_sql =
+1237       database_queries[DATABASE_QUERY_DecrementParticipants].sql;
+1238   rc = ascii_otel_sqlite_prepare(db, update_sql, &amp;stmt);
+1239   if (rc == SQLITE_OK) {
+1240     if ((sqlite3_bind_int64(
+1241              stmt, sqlite3_bind_parameter_index(stmt, &quot;:last_activity_at&quot;),
+1242              (sqlite3_int64)now) != SQLITE_OK) ||
+1243         (sqlite3_bind_text(
+1244              stmt, sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1245              session_string, -1, SQLITE_STATIC) != SQLITE_OK)) {
+1246       sqlite3_finalize(stmt);
+1247       sqlite3_exec(db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1248                    NULL, NULL, NULL);
+1249       return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1250     }
+1251     sqlite3_step(stmt);
+1252     sqlite3_finalize(stmt);
+1253   }
+1254
+1255   // Check if session is now empty and delete if so
+1256   const char *check_sql =
+1257       database_queries[DATABASE_QUERY_GetParticipantCount].sql;
+1258   rc = ascii_otel_sqlite_prepare(db, check_sql, &amp;stmt);
+1259   if (rc == SQLITE_OK) {
+1260     if ((sqlite3_bind_text(
+1261              stmt, sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1262              session_string, -1, SQLITE_STATIC) != SQLITE_OK)) {
+1263       sqlite3_finalize(stmt);
+1264       sqlite3_exec(db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1265                    NULL, NULL, NULL);
+1266       return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1267     }
+1268     if (sqlite3_step(stmt) == SQLITE_ROW) {
+1269       int count = sqlite3_column_int(stmt, 0);
+1270
+1271       if (count &lt;= 0) {
+1272         log_info(&quot;Session %s has no participants, deleting&quot;, session_string);
+1273         sqlite3_finalize(stmt);
+1274
+1275         // Delete empty session
+1276         const char *del_session_sql =
+1277             database_queries[DATABASE_QUERY_DeleteSession].sql;
+1278         rc = ascii_otel_sqlite_prepare(db, del_session_sql, &amp;stmt);
+1279         if (rc == SQLITE_OK) {
+1280           if ((sqlite3_bind_text(
+1281                    stmt, sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1282                    session_string, -1, SQLITE_STATIC) != SQLITE_OK)) {
+1283             sqlite3_finalize(stmt);
+1284             sqlite3_exec(
+1285                 db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1286                 NULL, NULL, NULL);
+1287             return SET_ERRNO(ERROR_CONFIG,
+1288                              &quot;Failed to bind SQLite query parameters&quot;);
+1289           }
+1290           sqlite3_step(stmt);
+1291           sqlite3_finalize(stmt);
+1292         }
+1293         stmt = NULL;
+1294       } else {
+1295         log_info(&quot;Participant left session %s (participants=%d remaining)&quot;,
+1296                  session_string, count);
+1297       }
+1298     }
+1299     if (stmt) {
+1300       sqlite3_finalize(stmt);
+1301     }
+1302   }
+1303
+1304   // Commit transaction
+1305   rc = sqlite3_exec(db, database_queries[DATABASE_QUERY_CommitTransaction].sql,
+1306                     NULL, NULL, &amp;err_msg);
+1307   if (rc != SQLITE_OK) {
+1308     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1309       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1310     log_error(&quot;Failed to commit transaction: %s&quot;,
+1311               err_msg ? err_msg : &quot;unknown&quot;);
+1312     sqlite3_free(err_msg);
+1313     sqlite3_exec(db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+1314                  NULL, NULL, NULL);
+1315     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to commit transaction&quot;);
+1316   }
+1317
+1318   return ASCIICHAT_OK;
+1319 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_BeginTransaction</b>,
+            <b>DATABASE_QUERY_CommitTransaction</b>,
+            <b>DATABASE_QUERY_DecrementParticipants</b>,
+            <b>DATABASE_QUERY_DeleteParticipant</b>,
+            <b>DATABASE_QUERY_DeleteSession</b>,
+            <b>DATABASE_QUERY_GetParticipantCount</b>,
+            <b>DATABASE_QUERY_LookupSessionString</b>,
+            <b>DATABASE_QUERY_RollbackTransaction</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >log_error</b>,
+            <b>log_info</b>, <b>participant_id</b>, <b>SAFE_STRNCPY</b>,
+            <b>session_id</b>, <b>SESSION_ID_SIZE</b>,
+            <b>SESSION_STRING_BUFFER_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_lookup (sqlite3 * db,
+            const char * session_string, const <b>acds_config_t</b> * config,
+            <b>acip_session_info_t</b> * resp)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_string</i> Session string to look up
+            <br />
+            <i>config</i> ACDS server configuration (for policy flags)
+            <br />
+            <i>resp</i> Session info response (output)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>650</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>653                                                                      {
+654   ASCII_OTEL_SCOPE(DATABASE_SESSION_LOOKUP);
+655   if (!db || !session_string || !config || !resp) {
+656     return SET_ERRNO(ERROR_INVALID_PARAM,
+657                      &quot;db, session_string, config, or resp is NULL&quot;);
+658   }
+659
+660   memset(resp, 0, sizeof(*resp));
+661
+662   const char *sql = database_queries[DATABASE_QUERY_LookupSession].sql;
+663
+664   sqlite3_stmt *stmt = NULL;
+665   int rc = ascii_otel_sqlite_prepare(db, sql, &amp;stmt);
+666   if (rc != SQLITE_OK) {
+667     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+668       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+669     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare session lookup: %s&quot;,
+670                      sqlite3_errmsg(db));
+671   }
+672
+673   if ((sqlite3_bind_text(stmt,
+674                          sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+675                          session_string, -1, SQLITE_STATIC) != SQLITE_OK)) {
+676     sqlite3_finalize(stmt);
+677     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+678   }
+679
+680   rc = sqlite3_step(stmt);
+681   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+682     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+683   if (rc != SQLITE_ROW) {
+684     sqlite3_finalize(stmt);
+685     resp-&gt;found = 0;
+686     log_debug(&quot;Session lookup failed: %s (not found)&quot;, session_string);
+687     return ASCIICHAT_OK;
+688   }
+689
+690   // Load session data
+691   resp-&gt;found = 1;
+692
+693   const void *blob = sqlite3_column_blob(stmt, 1);
+694   if (blob) {
+695     memcpy(resp-&gt;session_id, blob, SESSION_ID_SIZE);
+696   }
+697
+698   blob = sqlite3_column_blob(stmt, 2);
+699   if (blob) {
+700     memcpy(resp-&gt;host_pubkey, blob, ED25519_PUBLIC_KEY_SIZE);
+701   }
+702
+703   resp-&gt;max_participants = (uint8_t)sqlite3_column_int(stmt, 4);
+704   resp-&gt;current_participants = (uint8_t)sqlite3_column_int(stmt, 5);
+705   resp-&gt;capabilities = (uint8_t)sqlite3_column_int(stmt, 6);
+706   resp-&gt;has_password = sqlite3_column_int(stmt, 7) != 0;
+707   resp-&gt;session_type = (uint8_t)sqlite3_column_int(stmt, 9);
+708   resp-&gt;created_at = (uint64_t)sqlite3_column_int64(stmt, 12);
+709   resp-&gt;expires_at = (uint64_t)sqlite3_column_int64(stmt, 13);
+710
+711   // ACDS policy flags
+712   resp-&gt;require_server_verify = config-&gt;require_server_verify ? 1 : 0;
+713   resp-&gt;require_client_verify = config-&gt;require_client_verify ? 1 : 0;
+714
+715   sqlite3_finalize(stmt);
+716
+717   log_debug(&quot;Session lookup: %s (found, participants=%d/%d)&quot;, session_string,
+718             resp-&gt;current_participants, resp-&gt;max_participants);
+719
+720   return ASCIICHAT_OK;
+721 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>acip_session_info_t::capabilities</b>,
+            <b>acip_session_info_t::created_at</b>,
+            <b>acip_session_info_t::current_participants</b>,
+            <b>DATABASE_QUERY_LookupSession</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>acip_session_info_t::expires_at</b>, <b
+            >acip_session_info_t::found</b>,
+            <b>acip_session_info_t::has_password</b>,
+            <b>acip_session_info_t::host_pubkey</b>, <b>log_debug</b>,
+            <b>acip_session_info_t::max_participants</b>,
+            <b>acds_config_t::require_client_verify</b>,
+            <b>acip_session_info_t::require_client_verify</b>,
+            <b>acds_config_t::require_server_verify</b>,
+            <b>acip_session_info_t::require_server_verify</b>,
+            <b>acip_session_info_t::session_id</b>, <b>SESSION_ID_SIZE</b>,
+            <b>acip_session_info_t::session_type</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_revoke_key (sqlite3 * db,
+            const char * session_string, const <b>uint8_t</b>
+            identity_pubkey[32])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_string</i> Session string
+            <br />
+            <i>identity_pubkey</i> Ed25519 public key to revoke (32 bytes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1720</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1722                                                             {
+1723   ASCII_OTEL_SCOPE(DATABASE_REVOKE_KEY);
+1724   if (!db || !session_string || !identity_pubkey) {
+1725     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters for revoke_key&quot;);
+1726   }
+1727
+1728   const char *sql = database_queries[DATABASE_QUERY_RevokeSessionKey].sql;
+1729
+1730   sqlite3_stmt *stmt = NULL;
+1731   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK) {
+1732     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare revoke_key statement: %s&quot;,
+1733                      sqlite3_errmsg(db));
+1734   }
+1735
+1736   if ((sqlite3_bind_text(stmt,
+1737                          sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1738                          session_string, -1, SQLITE_STATIC) != SQLITE_OK) ||
+1739       (sqlite3_bind_blob(stmt,
+1740                          sqlite3_bind_parameter_index(stmt, &quot;:identity_pubkey&quot;),
+1741                          identity_pubkey, 32, SQLITE_STATIC) != SQLITE_OK)) {
+1742     sqlite3_finalize(stmt);
+1743     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1744   }
+1745
+1746   int rc = sqlite3_step(stmt);
+1747   sqlite3_finalize(stmt);
+1748
+1749   if (rc != SQLITE_DONE) {
+1750     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1751       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1752     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to revoke session key: %s&quot;,
+1753                      sqlite3_errmsg(db));
+1754   }
+1755
+1756   log_debug(&quot;Revoked key from session %s&quot;, session_string);
+1757   return ASCIICHAT_OK;
+1758 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_RevokeSessionKey</b>, <b
+            >ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_INVALID_PARAM</b>, <b>log_debug</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_start_migration (sqlite3 *
+            db, const <b>uint8_t</b> session_id[16])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Called when the
+              current host disconnects. Marks session as in_migration and starts
+              a collection window for HOST_LOST candidates.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_id</i> Session UUID
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1567</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1568                                                                             {
+1569   ASCII_OTEL_SCOPE(DATABASE_SESSION_START_MIGRATION);
+1570   if (!db || !session_id) {
+1571     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db or session_id is NULL&quot;);
+1572   }
+1573
+1574   uint64_t now_ns = time_get_realtime_ns();
+1575
+1576   const char *sql = database_queries[DATABASE_QUERY_StartMigration].sql;
+1577
+1578   sqlite3_stmt *stmt = NULL;
+1579   int rc = ascii_otel_sqlite_prepare(db, sql, &amp;stmt);
+1580   if (rc != SQLITE_OK) {
+1581     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1582       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1583     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare migration start: %s&quot;,
+1584                      sqlite3_errmsg(db));
+1585   }
+1586
+1587   if ((sqlite3_bind_int64(
+1588            stmt, sqlite3_bind_parameter_index(stmt, &quot;:migration_start_ns&quot;),
+1589            (sqlite3_int64)now_ns) != SQLITE_OK) ||
+1590       (sqlite3_bind_blob(stmt,
+1591                          sqlite3_bind_parameter_index(stmt, &quot;:session_id&quot;),
+1592                          session_id, 16, SQLITE_STATIC) != SQLITE_OK)) {
+1593     sqlite3_finalize(stmt);
+1594     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1595   }
+1596
+1597   rc = sqlite3_step(stmt);
+1598   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+1599     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+1600   sqlite3_finalize(stmt);
+1601
+1602   if (rc != SQLITE_DONE) {
+1603     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1604       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1605     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to start migration: %s&quot;,
+1606                      sqlite3_errmsg(db));
+1607   }
+1608
+1609   int changes = sqlite3_changes(db);
+1610   if (changes == 0) {
+1611     return SET_ERRNO(ERROR_INVALID_STATE,
+1612                      &quot;Session not found for migration start&quot;);
+1613   }
+1614
+1615   log_info(&quot;Session migration started (session=%02x%02x..., start_ns=%&quot; PRIu64
+1616            &quot;)&quot;,
+1617            session_id[0], session_id[1], now_ns);
+1618
+1619   return ASCIICHAT_OK;
+1620 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_StartMigration</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >log_info</b>,
+            <b>session_id</b>, <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_transport_get (sqlite3 *
+            db, const <b>uint8_t</b> session_id[16], void * metadata, size_t
+            capacity, size_t * length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1989</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1991                                      {
+1992   if (!db || !session_id || !metadata || !length)
+1993     return SET_ERRNO(ERROR_INVALID_PARAM,
+1994                      &quot;Invalid discovery transport metadata output&quot;);
+1995   *length = 0;
+1996   sqlite3_stmt *statement = NULL;
+1997   int rc = ascii_otel_sqlite_prepare(
+1998       db, database_queries[DATABASE_QUERY_GetSessionTransports].sql,
+1999       &amp;statement);
+2000   if (rc == SQLITE_OK)
+2001     rc = sqlite3_bind_blob(
+2002         statement, sqlite3_bind_parameter_index(statement, &quot;:session_id&quot;),
+2003         session_id, SESSION_ID_SIZE, SQLITE_TRANSIENT);
+2004   if (rc == SQLITE_OK)
+2005     rc = sqlite3_step(statement);
+2006   asciichat_error_t result = ASCIICHAT_OK;
+2007   if (rc == SQLITE_ROW) {
+2008     int bytes = sqlite3_column_bytes(statement, 0);
+2009     if (bytes &lt; 10 || (size_t)bytes &gt; capacity)
+2010       result = SET_ERRNO(ERROR_NETWORK_SIZE,
+2011                          &quot;Invalid stored discovery transport metadata size&quot;);
+2012     else {
+2013       memcpy(metadata, sqlite3_column_blob(statement, 0), (size_t)bytes);
+2014       *length = (size_t)bytes;
+2015     }
+2016   } else if (rc != SQLITE_DONE) {
+2017     result =
+2018         SET_ERRNO(ERROR_CONFIG, &quot;Cannot read discovery transport metadata&quot;);
+2019   }
+2020   sqlite3_finalize(statement);
+2021   return result;
+2022 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_sqlite_prepare()</b>,
+            <b>ASCIICHAT_OK</b>, <b>DATABASE_QUERY_GetSessionTransports</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_INVALID_PARAM</b>, <b
+            >ERROR_NETWORK_SIZE</b>,
+            <b>session_id</b>, <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_transport_set (sqlite3 *
+            db, const <b>uint8_t</b> session_id[16], const void * metadata,
+            size_t length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1962</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1964                                                                     {
+1965   if (!db || !session_id || !metadata || length &lt; 10 || length &gt; 521)
+1966     return SET_ERRNO(ERROR_INVALID_PARAM,
+1967                      &quot;Invalid discovery transport metadata&quot;);
+1968   sqlite3_stmt *statement = NULL;
+1969   int rc = ascii_otel_sqlite_prepare(
+1970       db, database_queries[DATABASE_QUERY_SetSessionTransports].sql,
+1971       &amp;statement);
+1972   if (rc == SQLITE_OK)
+1973     rc = sqlite3_bind_blob(
+1974         statement, sqlite3_bind_parameter_index(statement, &quot;:session_id&quot;),
+1975         session_id, SESSION_ID_SIZE, SQLITE_TRANSIENT);
+1976   if (rc == SQLITE_OK)
+1977     rc = sqlite3_bind_blob(statement,
+1978                            sqlite3_bind_parameter_index(statement, &quot;:metadata&quot;),
+1979                            metadata, (int)length, SQLITE_TRANSIENT);
+1980   if (rc == SQLITE_OK)
+1981     rc = sqlite3_step(statement);
+1982   sqlite3_finalize(statement);
+1983   return rc == SQLITE_DONE
+1984              ? ASCIICHAT_OK
+1985              : SET_ERRNO(ERROR_CONFIG,
+1986                          &quot;Cannot store discovery transport metadata&quot;);
+1987 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_sqlite_prepare()</b>,
+            <b>ASCIICHAT_OK</b>, <b>DATABASE_QUERY_SetSessionTransports</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_INVALID_PARAM</b>, <b>session_id</b>,
+            <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by
+            <b>database_session_update_host_with_transport()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_session_update_host (sqlite3 * db,
+            const <b>uint8_t</b> session_id[16], const <b>uint8_t</b>
+            host_participant_id[16], const char * host_address, <b>uint16_t</b>
+            host_port,
+            <b>uint8_t</b> connection_type)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b>Called when a
+              participant announces they are hosting. Updates the session's host
+              fields so new joiners know where to connect.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_id</i> Session UUID
+            <br />
+            <i>host_participant_id</i> Host's participant UUID
+            <br />
+            <i>host_address</i> Host's reachable address
+            <br />
+            <i>host_port</i> Host's port
+            <br />
+            <i>connection_type</i> How to reach host (ACIP_CONNECTION_TYPE_*)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1445</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1448                                                                            {
+1449   ASCII_OTEL_SCOPE(DATABASE_SESSION_UPDATE_HOST);
+1450   if (!db || !session_id || !host_participant_id) {
+1451     return SET_ERRNO(ERROR_INVALID_PARAM,
+1452                      &quot;db, session_id, or host_participant_id is NULL&quot;);
+1453   }
+1454
+1455   bool migrating = database_session_is_migration_ready(db, session_id, 0);
+1456   uint64_t now = database_get_current_time_ms();
+1457
+1458   const char *sql = database_queries[DATABASE_QUERY_UpdateHost].sql;
+1459
+1460   sqlite3_stmt *stmt = NULL;
+1461   int rc = ascii_otel_sqlite_prepare(db, sql, &amp;stmt);
+1462   if (rc != SQLITE_OK) {
+1463     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1464       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1465     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare host update: %s&quot;,
+1466                      sqlite3_errmsg(db));
+1467   }
+1468
+1469   if ((sqlite3_bind_blob(
+1470            stmt, sqlite3_bind_parameter_index(stmt, &quot;:host_participant_id&quot;),
+1471            host_participant_id, 16, SQLITE_STATIC) != SQLITE_OK) ||
+1472       (sqlite3_bind_text(
+1473            stmt, sqlite3_bind_parameter_index(stmt, &quot;:host_address&quot;),
+1474            host_address ? host_address : &quot;&quot;, -1, SQLITE_STATIC) != SQLITE_OK) ||
+1475       (sqlite3_bind_int(stmt, sqlite3_bind_parameter_index(stmt, &quot;:host_port&quot;),
+1476                         host_port) != SQLITE_OK) ||
+1477       (sqlite3_bind_int(
+1478            stmt, sqlite3_bind_parameter_index(stmt, &quot;:host_connection_type&quot;),
+1479            connection_type) != SQLITE_OK) ||
+1480       (sqlite3_bind_int64(
+1481            stmt, sqlite3_bind_parameter_index(stmt, &quot;:last_activity_at&quot;),
+1482            (sqlite3_int64)now) != SQLITE_OK) ||
+1483       (sqlite3_bind_blob(stmt,
+1484                          sqlite3_bind_parameter_index(stmt, &quot;:session_id&quot;),
+1485                          session_id, 16, SQLITE_STATIC) != SQLITE_OK)) {
+1486     sqlite3_finalize(stmt);
+1487     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1488   }
+1489
+1490   rc = sqlite3_step(stmt);
+1491   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+1492     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+1493   sqlite3_finalize(stmt);
+1494
+1495   if (rc != SQLITE_DONE) {
+1496     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1497       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1498     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to update host: %s&quot;,
+1499                      sqlite3_errmsg(db));
+1500   }
+1501
+1502   int changes = sqlite3_changes(db);
+1503   if (changes == 0) {
+1504     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Session not found for host update&quot;);
+1505   }
+1506
+1507   log_info(
+1508       &quot;Session host updated: participant=%02x%02x..., address=%s:%u, type=%d&quot;,
+1509       host_participant_id[0], host_participant_id[1],
+1510       host_address ? host_address : &quot;(none)&quot;, host_port, connection_type);
+1511
+1512   if (migrating)
+1513     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_HOST_MIGRATIONS, 1);
+1514   return ASCIICHAT_OK;
+1515 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_UpdateHost</b>,
+            <b>database_session_is_migration_ready()</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >log_info</b>,
+            <b>session_id</b>, <b>SESSION_ID_SIZE</b>, <b>SET_ERRNO</b>,
+            <b>stats_counter_add()</b>, <b>STATS_COUNTER_HOST_MIGRATIONS</b>,
+            and
+            <b>stats_runtime_scope()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by
+            <b>database_session_update_host_with_transport()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>
+            database_session_update_host_with_transport (sqlite3 * db, const
+            <b>uint8_t</b> session[16], const <b>uint8_t</b> host[16], const
+            char * address, <b>uint16_t</b> port, <b>uint8_t</b> type, const
+            void * metadata, size_t length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>2027</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>2030                                                        {
+2031   if (!db || !session || !host || (!metadata &amp;&amp; length) ||
+2032       (length &amp;&amp; (length &lt; 10 || length &gt; 521)))
+2033     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid host transport update&quot;);
+2034   // Savepoints belong to the shared connection, so exclude other client
+2035   // threads until this entire refresh has committed or rolled back.
+2036   sqlite3_mutex *mutex = sqlite3_db_mutex(db);
+2037   sqlite3_mutex_enter(mutex);
+2038   if (sqlite3_exec(
+2039           db, database_queries[DATABASE_QUERY_BeginHostTransportRefresh].sql,
+2040           NULL, NULL, NULL) != SQLITE_OK) {
+2041     sqlite3_mutex_leave(mutex);
+2042     return SET_ERRNO(ERROR_CONFIG, &quot;Cannot begin host transport update&quot;);
+2043   }
+2044   asciichat_error_t result =
+2045       database_session_update_host(db, session, host, address, port, type);
+2046   if (result == ASCIICHAT_OK &amp;&amp; length)
+2047     result = database_session_transport_set(db, session, metadata, length);
+2048   if (result == ASCIICHAT_OK &amp;&amp; length) {
+2049     sqlite3_stmt *statement = NULL;
+2050     int rc = ascii_otel_sqlite_prepare(
+2051         db, database_queries[DATABASE_QUERY_SetSessionTransportHost].sql,
+2052         &amp;statement);
+2053     if (rc == SQLITE_OK)
+2054       rc = sqlite3_bind_blob(
+2055           statement, sqlite3_bind_parameter_index(statement, &quot;:session_id&quot;),
+2056           session, SESSION_ID_SIZE, SQLITE_TRANSIENT);
+2057     if (rc == SQLITE_OK)
+2058       rc = sqlite3_bind_blob(
+2059           statement, sqlite3_bind_parameter_index(statement, &quot;:host_id&quot;), host,
+2060           SESSION_ID_SIZE, SQLITE_TRANSIENT);
+2061     if (rc == SQLITE_OK)
+2062       rc = sqlite3_step(statement);
+2063     sqlite3_finalize(statement);
+2064     if (rc != SQLITE_DONE)
+2065       result =
+2066           SET_ERRNO(ERROR_CONFIG, &quot;Cannot bind transports to the new host&quot;);
+2067   }
+2068   if (result == ASCIICHAT_OK &amp;&amp;
+2069       sqlite3_exec(
+2070           db, database_queries[DATABASE_QUERY_CommitHostTransportRefresh].sql,
+2071           NULL, NULL, NULL) != SQLITE_OK)
+2072     result = SET_ERRNO(ERROR_CONFIG, &quot;Cannot commit host transport update&quot;);
+2073   if (result != ASCIICHAT_OK) {
+2074     sqlite3_exec(
+2075         db, database_queries[DATABASE_QUERY_RollbackHostTransportRefresh].sql,
+2076         NULL, NULL, NULL);
+2077     sqlite3_exec(
+2078         db, database_queries[DATABASE_QUERY_CommitHostTransportRefresh].sql,
+2079         NULL, NULL, NULL);
+2080   }
+2081   sqlite3_mutex_leave(mutex);
+2082   return result;
+2083 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_sqlite_prepare()</b>,
+            <b>ASCIICHAT_OK</b>, <b
+            >DATABASE_QUERY_BeginHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_CommitHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_RollbackHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_SetSessionTransportHost</b>,
+            <b>database_session_transport_set()</b>,
+            <b>database_session_update_host()</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>SESSION_ID_SIZE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_database_session_verify_key_(sqlite3_*_db,_const_char_*_session_string,_const_"
+          >
+            <a
+              class="permalink"
+              href="#bool_database_session_verify_key_(sqlite3_*_db,_const_char_*_session_string,_const_"
+            >bool database_session_verify_key (sqlite3 * db, const char *
+              session_string, const
+              <b>uint8_t</b> identity_pubkey[32])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>session_string</i> Session string
+            <br />
+            <i>identity_pubkey</i> Ed25519 public key to check (32 bytes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">true if key is valid, false otherwise</div>
+          <p class="Pp">
+            Definition at line <b>1760</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1762                                                             {
+1763   ASCII_OTEL_SCOPE(DATABASE_VERIFY_KEY);
+1764   if (!db || !session_string || !identity_pubkey) {
+1765     return false;
+1766   }
+1767
+1768   const char *sql = database_queries[DATABASE_QUERY_VerifySessionKey].sql;
+1769
+1770   sqlite3_stmt *stmt = NULL;
+1771   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK) {
+1772     return false;
+1773   }
+1774
+1775   if ((sqlite3_bind_text(stmt,
+1776                          sqlite3_bind_parameter_index(stmt, &quot;:session_string&quot;),
+1777                          session_string, -1, SQLITE_STATIC) != SQLITE_OK) ||
+1778       (sqlite3_bind_blob(stmt,
+1779                          sqlite3_bind_parameter_index(stmt, &quot;:identity_pubkey&quot;),
+1780                          identity_pubkey, 32, SQLITE_STATIC) != SQLITE_OK)) {
+1781     sqlite3_finalize(stmt);
+1782     log_error(&quot;Failed to bind SQLite query parameters&quot;);
+1783     return false;
+1784   }
+1785
+1786   bool valid = (sqlite3_step(stmt) == SQLITE_ROW);
+1787   sqlite3_finalize(stmt);
+1788
+1789   return valid;
+1790 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b
+            >DATABASE_QUERY_VerifySessionKey</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>log_error</b>, and <b>valid</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_stats_session_count (sqlite3 * db,
+            int64_t * count_out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>count_out</i> Output: number of active sessions
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1837</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1838                                                                    {
+1839   ASCII_OTEL_SCOPE(DATABASE_SESSION_COUNT);
+1840   if (!db || !count_out) {
+1841     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db or count_out is NULL&quot;);
+1842   }
+1843
+1844   const char *query = database_queries[DATABASE_QUERY_CountSessions].sql;
+1845   sqlite3_stmt *stmt;
+1846   int rc = ascii_otel_sqlite_prepare(db, query, &amp;stmt);
+1847   if (rc != SQLITE_OK) {
+1848     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1849       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1850     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare statement: %s&quot;,
+1851                      sqlite3_errmsg(db));
+1852   }
+1853
+1854   time_t now = time(NULL);
+1855   if ((sqlite3_bind_int64(stmt, sqlite3_bind_parameter_index(stmt, &quot;:now&quot;),
+1856                           (sqlite3_int64)now) != SQLITE_OK)) {
+1857     sqlite3_finalize(stmt);
+1858     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1859   }
+1860
+1861   int64_t count = 0;
+1862   rc = sqlite3_step(stmt);
+1863   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+1864     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+1865   if (rc == SQLITE_ROW) {
+1866     count = sqlite3_column_int64(stmt, 0);
+1867   } else if (rc != SQLITE_DONE) {
+1868     sqlite3_finalize(stmt);
+1869     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to execute query: %s&quot;,
+1870                      sqlite3_errmsg(db));
+1871   }
+1872
+1873   sqlite3_finalize(stmt);
+1874   *count_out = count;
+1875
+1876   log_debug(&quot;Active session count: %lld&quot;, (long long)count);
+1877   return ASCIICHAT_OK;
+1878 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_CountSessions</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_debug</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_stats_snapshot (sqlite3 * db,
+            <b>database_session_stats_t</b> * rows, size_t capacity, size_t *
+            row_count,
+            <b>uint64_t</b> * sessions, <b>uint64_t</b> * participants)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1916</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1920                                                                   {
+1921   ASCII_OTEL_SCOPE(DATABASE_STATS_SNAPSHOT);
+1922   if (!db || (!rows &amp;&amp; capacity) || !row_count || !sessions || !participants)
+1923     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid database stats snapshot&quot;);
+1924   *row_count = 0;
+1925   *sessions = *participants = 0;
+1926   sqlite3_stmt *stmt = NULL;
+1927   const char *sql = database_queries[DATABASE_QUERY_GetStatsSnapshot].sql;
+1928   if (ascii_otel_sqlite_prepare(db, sql, &amp;stmt) != SQLITE_OK)
+1929     return SET_ERRNO(ERROR_CONFIG, &quot;Cannot query active session statistics&quot;);
+1930   if ((sqlite3_bind_int64(stmt, sqlite3_bind_parameter_index(stmt, &quot;:now&quot;),
+1931                           (sqlite3_int64)(time_get_realtime_ns() /
+1932                                           NS_PER_MS_INT)) != SQLITE_OK)) {
+1933     sqlite3_finalize(stmt);
+1934     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to bind SQLite query parameters&quot;);
+1935   }
+1936   int result;
+1937   while ((result = sqlite3_step(stmt)) == SQLITE_ROW) {
+1938     (*sessions)++;
+1939     int count = sqlite3_column_int(stmt, 1);
+1940     if (count &gt; 0)
+1941       *participants += (uint64_t)count;
+1942     if (*row_count &lt; capacity) {
+1943       database_session_stats_t *row = &amp;rows[(*row_count)++];
+1944       snprintf(row-&gt;session_string, sizeof(row-&gt;session_string), &quot;%s&quot;,
+1945                (const char *)sqlite3_column_text(stmt, 0));
+1946       row-&gt;participants = count &gt; 0 ? (uint32_t)count : 0;
+1947       row-&gt;host_ready = sqlite3_column_int(stmt, 2) != 0;
+1948       row-&gt;migrating = sqlite3_column_int(stmt, 3) != 0;
+1949     }
+1950   }
+1951   sqlite3_finalize(stmt);
+1952   if (result != SQLITE_DONE)
+1953     return SET_ERRNO(ERROR_CONFIG, &quot;Active session statistics query failed&quot;);
+1954   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_SESSIONS_ACTIVE,
+1955                   *sessions);
+1956   stats_gauge_set(stats_runtime_scope(), STATS_GAUGE_PARTICIPANTS_ACTIVE,
+1957                   *participants);
+1958   return ASCIICHAT_OK;
+1959 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_GetStatsSnapshot</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >database_session_stats_t::host_ready</b>,
+            <b>database_session_stats_t::migrating</b>, <b>NS_PER_MS_INT</b>,
+            <b>database_session_stats_t::participants</b>,
+            <b>database_session_stats_t::session_string</b>, <b>SET_ERRNO</b>,
+            <b>STATS_GAUGE_PARTICIPANTS_ACTIVE</b>, <b
+            >STATS_GAUGE_SESSIONS_ACTIVE</b>,
+            <b>stats_gauge_set()</b>, and <b>stats_runtime_scope()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> database_stats_unique_clients (sqlite3 *
+            db, int64_t * count_out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>db</i> Database handle
+            <br />
+            <i>count_out</i> Output: number of unique participants
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1880</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>1881                                                                     {
+1882   ASCII_OTEL_SCOPE(DATABASE_UNIQUE_CLIENTS);
+1883   if (!db || !count_out) {
+1884     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db or count_out is NULL&quot;);
+1885   }
+1886
+1887   const char *query = database_queries[DATABASE_QUERY_CountUniqueClients].sql;
+1888   sqlite3_stmt *stmt;
+1889   int rc = ascii_otel_sqlite_prepare(db, query, &amp;stmt);
+1890   if (rc != SQLITE_OK) {
+1891     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+1892       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+1893     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to prepare statement: %s&quot;,
+1894                      sqlite3_errmsg(db));
+1895   }
+1896
+1897   int64_t count = 0;
+1898   rc = sqlite3_step(stmt);
+1899   if (rc == SQLITE_DONE &amp;&amp; !sqlite3_stmt_readonly(stmt))
+1900     ascii_otel_metric(ASCII_OTEL_METRIC_DB_ROWS, sqlite3_changes(db));
+1901   if (rc == SQLITE_ROW) {
+1902     count = sqlite3_column_int64(stmt, 0);
+1903   } else if (rc != SQLITE_DONE) {
+1904     sqlite3_finalize(stmt);
+1905     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to execute query: %s&quot;,
+1906                      sqlite3_errmsg(db));
+1907   }
+1908
+1909   sqlite3_finalize(stmt);
+1910   *count_out = count;
+1911
+1912   log_debug(&quot;Unique clients count: %lld&quot;, (long long)count);
+1913   return ASCIICHAT_OK;
+1914 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_prepare()</b>, <b>ASCIICHAT_OK</b>,
+            <b>DATABASE_QUERY_CountUniqueClients</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_debug</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discovery_database_init (const char *
+            db_path, const char * password, size_t password_size, sqlite3 ** db,
+            <b>discovery_database_open_fn</b> open_database)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/database.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>208</b> of file
+            <b>discovery/database.c</b>.
+          </p>
+          <pre>210                                                                   {
+211   ASCII_OTEL_SCOPE(DATABASE_INIT);
+212   if (!db_path || !db) {
+213     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;db_path or db is NULL&quot;);
+214   }
+215
+216   log_info(&quot;Opening database: %s&quot;, db_path);
+217
+218   int rc = open_database(db_path, password, password_size, db);
+219   if (rc != SQLITE_OK) {
+220     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+221       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+222     sqlite3_close(*db);
+223     *db = NULL;
+224     return SET_ERRNO(
+225         ERROR_CONFIG,
+226         &quot;Failed to open discovery database (SQLite status %d). Check the &quot;
+227         &quot;password, file integrity and whether plaintext migration is needed&quot;,
+228         rc);
+229   }
+230
+231   const gotel_query_catalog_t query_catalog = {
+232       database_queries, DATABASE_QUERY_COUNT, database_query_get};
+233   ascii_otel_sqlite_catalog(*db, &amp;query_catalog);
+234   // Enable Write-Ahead Logging for concurrent reads
+235   char *err_msg = NULL;
+236   bool wal_enabled = false;
+237   rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableWAL].sql,
+238                     read_wal_mode, &amp;wal_enabled, &amp;err_msg);
+239   if (password &amp;&amp; (rc != SQLITE_OK || !wal_enabled)) {
+240     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+241       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+242     sqlite3_free(err_msg);
+243     sqlite3_close(*db);
+244     *db = NULL;
+245     return SET_ERRNO(
+246         ERROR_CONFIG,
+247         &quot;Cannot enable WAL for encrypted discovery database (SQLite status %d)&quot;,
+248         rc);
+249   }
+250   if (rc != SQLITE_OK) {
+251     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+252       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+253     log_warn(&quot;Failed to enable WAL mode: %s&quot;,
+254              err_msg ? err_msg : &quot;unknown error&quot;);
+255     sqlite3_free(err_msg);
+256   }
+257
+258   // Enable foreign key constraints
+259   rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableForeignKeys].sql,
+260                     NULL, NULL, &amp;err_msg);
+261   if (rc != SQLITE_OK) {
+262     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+263       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+264     log_error(&quot;Failed to enable foreign keys: %s&quot;,
+265               err_msg ? err_msg : &quot;unknown error&quot;);
+266     sqlite3_free(err_msg);
+267     sqlite3_close(*db);
+268     *db = NULL;
+269     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to enable foreign keys&quot;);
+270   }
+271
+272   // Create schema
+273   const database_query_id_t schema[] = {
+274       DATABASE_QUERY_SchemaSessions,
+275       DATABASE_QUERY_SchemaParticipants,
+276       DATABASE_QUERY_SchemaRateEvents,
+277       DATABASE_QUERY_SchemaIdxSessionsId,
+278       DATABASE_QUERY_SchemaIdxSessionsActivity,
+279       DATABASE_QUERY_SchemaIdxParticipantsSession,
+280       DATABASE_QUERY_SchemaIdxRateEvents};
+281   for (size_t i = 0; i &lt; sizeof(schema) / sizeof(schema[0]); ++i) {
+282     rc = sqlite3_exec(*db, database_queries[schema[i]].sql, NULL, NULL,
+283                       &amp;err_msg);
+284     if (rc != SQLITE_OK)
+285       break;
+286   }
+287   if (rc != SQLITE_OK) {
+288     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+289       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+290     log_error(&quot;Failed to create schema: %s&quot;,
+291               err_msg ? err_msg : &quot;unknown error&quot;);
+292     sqlite3_free(err_msg);
+293     sqlite3_close(*db);
+294     *db = NULL;
+295     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to create database schema&quot;);
+296   }
+297
+298   rc = sqlite3_exec(
+299       *db, database_queries[DATABASE_QUERY_SchemaSessionTransports].sql, NULL,
+300       NULL, NULL);
+301   if (rc == SQLITE_OK)
+302     rc = sqlite3_exec(
+303         *db, database_queries[DATABASE_QUERY_SchemaSessionTransportHosts].sql,
+304         NULL, NULL, NULL);
+305   if (rc == SQLITE_OK)
+306     rc = sqlite3_exec(
+307         *db, database_queries[DATABASE_QUERY_SchemaClearTransportsTrigger].sql,
+308         NULL, NULL, NULL);
+309   if (rc != SQLITE_OK) {
+310     sqlite3_close(*db);
+311     *db = NULL;
+312     return SET_ERRNO(ERROR_CONFIG,
+313                      &quot;Cannot create discovery transport metadata table&quot;);
+314   }
+315
+316   // Idempotent, transactional migration from the untyped key table. A policy
+317   // row is also the migration marker: reopening must never restore revoked
+318   // keys.
+319   sqlite3_stmt *legacy_table = NULL;
+320   rc = ascii_otel_sqlite_prepare(
+321       *db, database_queries[DATABASE_QUERY_HasLegacySessionKeys].sql,
+322       &amp;legacy_table);
+323   bool has_legacy_keys = false;
+324   if (rc == SQLITE_OK) {
+325     rc = sqlite3_step(legacy_table);
+326     has_legacy_keys = rc == SQLITE_ROW;
+327     if (rc == SQLITE_ROW || rc == SQLITE_DONE)
+328       rc = SQLITE_OK;
+329   }
+330   sqlite3_finalize(legacy_table);
+331   const database_query_id_t migration_schema[] = {
+332       DATABASE_QUERY_BeginTransaction, DATABASE_QUERY_SchemaKeyPolicy,
+333       DATABASE_QUERY_SchemaIdentityKeys};
+334   for (size_t i = 0; rc == SQLITE_OK &amp;&amp;
+335                      i &lt; sizeof(migration_schema) / sizeof(migration_schema[0]);
+336        ++i)
+337     rc = sqlite3_exec(*db, database_queries[migration_schema[i]].sql, NULL,
+338                       NULL, &amp;err_msg);
+339   if (rc == SQLITE_OK &amp;&amp; has_legacy_keys) {
+340     // Read legacy keys only during migration; new databases do not create the
+341     // superseded table or its indexes. Existing tables remain intact.
+342     const char *legacy_import =
+343         database_queries[DATABASE_QUERY_ImportLegacySessionKeys].sql;
+344     rc = sqlite3_exec(*db, legacy_import, NULL, NULL, &amp;err_msg);
+345   }
+346   const database_query_id_t migration_backfill[] = {
+347       DATABASE_QUERY_BackfillSessionIdentityKeys,
+348       DATABASE_QUERY_BackfillSessionKeyPolicy,
+349       DATABASE_QUERY_CommitTransaction};
+350   for (size_t i = 0; rc == SQLITE_OK &amp;&amp; i &lt; sizeof(migration_backfill) /
+351                                                 sizeof(migration_backfill[0]);
+352        ++i)
+353     rc = sqlite3_exec(*db, database_queries[migration_backfill[i]].sql, NULL,
+354                       NULL, &amp;err_msg);
+355   if (rc != SQLITE_OK) {
+356     log_error(&quot;Failed to migrate session keys: %s&quot;,
+357               err_msg ? err_msg : &quot;unknown error&quot;);
+358     sqlite3_free(err_msg);
+359     sqlite3_exec(*db, database_queries[DATABASE_QUERY_RollbackTransaction].sql,
+360                  NULL, NULL, NULL);
+361     sqlite3_close(*db);
+362     *db = NULL;
+363     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to migrate session keys&quot;);
+364   }
+365
+366   log_info(
+367       &quot;Database initialized successfully (SQLite as single source of truth)&quot;);
+368   return ASCIICHAT_OK;
+369 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ascii_otel_sqlite_catalog()</b>, <b
+            >ascii_otel_sqlite_prepare()</b>,
+            <b>ASCIICHAT_OK</b>, <b
+            >DATABASE_QUERY_BackfillSessionIdentityKeys</b>,
+            <b>DATABASE_QUERY_BackfillSessionKeyPolicy</b>,
+            <b>DATABASE_QUERY_BeginTransaction</b>,
+            <b>DATABASE_QUERY_CommitTransaction</b>, <b
+            >DATABASE_QUERY_COUNT</b>,
+            <b>DATABASE_QUERY_EnableForeignKeys</b>, <b
+            >DATABASE_QUERY_EnableWAL</b>,
+            <b>DATABASE_QUERY_HasLegacySessionKeys</b>,
+            <b>DATABASE_QUERY_ImportLegacySessionKeys</b>,
+            <b>DATABASE_QUERY_RollbackTransaction</b>,
+            <b>DATABASE_QUERY_SchemaClearTransportsTrigger</b>,
+            <b>DATABASE_QUERY_SchemaIdentityKeys</b>,
+            <b>DATABASE_QUERY_SchemaIdxParticipantsSession</b>,
+            <b>DATABASE_QUERY_SchemaIdxRateEvents</b>,
+            <b>DATABASE_QUERY_SchemaIdxSessionsActivity</b>,
+            <b>DATABASE_QUERY_SchemaIdxSessionsId</b>,
+            <b>DATABASE_QUERY_SchemaKeyPolicy</b>,
+            <b>DATABASE_QUERY_SchemaParticipants</b>,
+            <b>DATABASE_QUERY_SchemaRateEvents</b>,
+            <b>DATABASE_QUERY_SchemaSessions</b>,
+            <b>DATABASE_QUERY_SchemaSessionTransportHosts</b>,
+            <b>DATABASE_QUERY_SchemaSessionTransports</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_error</b>, <b>log_info</b>,
+            <b>log_warn</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>database_init()</b>, and
+            <b>database_init_encrypted()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_session_entry_destroy_(">
+            <a class="permalink" href="#void_session_entry_destroy_("
+            >void session_entry_destroy (<b>session_entry_t</b> * entry)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/discovery/session.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>entry</i> Session entry to free</div>
+          <p class="Pp">
+            Definition at line <b>21</b> of file
+            <b>lib/discovery/session.c</b>.
+          </p>
+          <pre>21                                                    {
+22   if (!entry) {
+23     return;
+24   }
+25
+26   // Free all participants
+27   for (size_t i = 0; i &lt; MAX_SESSION_PARTICIPANTS; i++) {
+28     if (entry-&gt;participants[i]) {
+29       SAFE_FREE(entry-&gt;participants[i]);
+30     }
+31   }
+32
+33   // Free the entry itself
+34   SAFE_FREE(entry);
+35 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>MAX_SESSION_PARTICIPANTS</b>,
+            <b>session_entry::participants</b>, and <b>SAFE_FREE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_send_current_host()</b>,
+            <b>database_session_join()</b>, <b>signaling_broadcast()</b>,
+            <b>signaling_relay_ice()</b>, and <b>signaling_relay_sdp()</b>.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -88,7 +3405,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

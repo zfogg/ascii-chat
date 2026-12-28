@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>network_connect_config_t(3)</title>
   </head>
@@ -58,7 +30,17 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">network_connect_config_t</p>
+        <p class="Pp">
+          network_connect_config_t - For network connect config, this is the
+          live record that ties <b>timeout_ms</b><b>, </b><b>callback_data</b><b
+          >,
+          </b><b>tls_ca_file</b><b>, </b><b>quic_visual_datagrams</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record. WebSocket establishes its library-managed
+            transport. Returns one owned object.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -75,9 +57,15 @@
           <p class="Pp">
             <b>uint32_t</b> <b>timeout_ms</b>
             <br />
-            <b>bool</b>(*) <b>should_exit_callback</b> (void *)
+            bool(* <b>should_exit_callback</b> )(void *)
             <br />
             void * <b>callback_data</b>
+            <br />
+            const char * <b>tls_ca_file</b>
+            <br />
+            bool <b>quic_visual_datagrams</b>
+            <br />
+            bool <b>quic_audio_datagrams</b>
             <br />
             <br />
           </p>
@@ -90,11 +78,17 @@
         </h1>
         <p class="Pp">
           Shared outbound establishment. Native TCP is adopted into the event
-          backend; WebSocket establishes its library-managed transport. Returns
-          one owned object.
+          backend;
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          For network server config, this is the live record that ties port,
+          ipv4_address, ipv6_address, bind_ipv4 together. The owning code
+          creates it, updates it while work is active, and releases its handles
+          and pointed-to storage before freeing the record.
         </p>
         <p class="Pp">
-          Definition at line <b>85</b> of file
+          Definition at line <b>147</b> of file
           <b>include/ascii-chat/network/connection.h</b>.
         </p>
       </section>
@@ -111,17 +105,56 @@
             >void* network_connect_config_t::callback_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>88</b> of file
+            Definition at line <b>150</b> of file
             <b>include/ascii-chat/network/connection.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) network_connect_config_t::should_exit_callback(void
-            *)
+          <h2
+            class="Ss"
+            id="bool_network_connect_config_t::quic_audio_datagrams"
+          >
+            <a
+              class="permalink"
+              href="#bool_network_connect_config_t::quic_audio_datagrams"
+            >bool network_connect_config_t::quic_audio_datagrams</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>87</b> of file
+            Prefer datagrams for audio when supported by the peer.
+          </p>
+          <p class="Pp">
+            Definition at line <b>154</b> of file
+            <b>include/ascii-chat/network/connection.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_network_connect_config_t::quic_visual_datagrams"
+          >
+            <a
+              class="permalink"
+              href="#bool_network_connect_config_t::quic_visual_datagrams"
+            >bool network_connect_config_t::quic_visual_datagrams</a>
+          </h2>
+          <p class="Pp">Prefer negotiated visual datagrams.</p>
+          <p class="Pp">
+            Definition at line <b>153</b> of file
+            <b>include/ascii-chat/network/connection.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool(*_network_connect_config_t::should_exit_callback)_(void_*)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_network_connect_config_t::should_exit_callback)_(void_*)"
+            >bool(* network_connect_config_t::should_exit_callback) (void *)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>149</b> of file
             <b>include/ascii-chat/network/connection.h</b>.
           </p>
         </section>
@@ -130,10 +163,25 @@
             <b>uint32_t</b> network_connect_config_t::timeout_ms
           </h2>
           <p class="Pp">
-            Definition at line <b>86</b> of file
+            Definition at line <b>148</b> of file
             <b>include/ascii-chat/network/connection.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_network_connect_config_t::tls_ca_file">
+            <a
+              class="permalink"
+              href="#const_char*_network_connect_config_t::tls_ca_file"
+            >const char* network_connect_config_t::tls_ca_file</a>
+          </h2>
+          <p class="Pp">
+            Optional trust anchors for secure network connections.
+          </p>
+          <p class="Pp">
+            Definition at line <b>151</b> of file
+            <b>include/ascii-chat/network/connection.h</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -146,7 +194,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

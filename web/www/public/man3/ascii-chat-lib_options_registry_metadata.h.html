@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>metadata.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">metadata.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">metadata.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          metadata.h - Extern declarations for shared metadata arrays.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const char * <b>g_log_level_values</b> []
+            <br />
+            const int <b>g_log_level_integers</b> []
+            <br />
+            const char * <b>g_log_level_descs</b> []
+            <br />
+            const char * <b>g_color_setting_values</b> []
+            <br />
+            const int <b>g_color_setting_integers</b> []
+            <br />
+            const char * <b>g_color_setting_descs</b> []
+            <br />
+            const char * <b>g_utf8_setting_values</b> []
+            <br />
+            const int <b>g_utf8_setting_integers</b> []
+            <br />
+            const char * <b>g_utf8_setting_descs</b> []
+            <br />
+            const char * <b>g_color_mode_values</b> []
+            <br />
+            const int <b>g_color_mode_integers</b> []
+            <br />
+            const char * <b>g_color_mode_descs</b> []
+            <br />
+            const char * <b>g_color_filter_values</b> []
+            <br />
+            const int <b>g_color_filter_integers</b> []
+            <br />
+            const char * <b>g_color_filter_descs</b> []
+            <br />
+            const char * <b>g_palette_values</b> []
+            <br />
+            const int <b>g_palette_integers</b> []
+            <br />
+            const char * <b>g_palette_alias_values</b> []
+            <br />
+            const int <b>g_palette_alias_integers</b> []
+            <br />
+            const char * <b>g_palette_descs</b> []
+            <br />
+            const char * <b>g_render_values</b> []
+            <br />
+            const int <b>g_render_integers</b> []
+            <br />
+            const char * <b>g_render_descs</b> []
+            <br />
+            const char * <b>g_render_theme_values</b> []
+            <br />
+            const int <b>g_render_theme_integers</b> []
+            <br />
+            const char * <b>g_render_theme_descs</b> []
+            <br />
+            const char * <b>g_audio_source_values</b> []
+            <br />
+            const int <b>g_audio_source_integers</b> []
+            <br />
+            const char * <b>g_audio_source_descs</b> []
+            <br />
+            const char * <b>g_audio_capture_source_values</b> []
+            <br />
+            const int <b>g_audio_capture_source_integers</b> []
+            <br />
+            const char * <b>g_audio_capture_source_descs</b> []
+            <br />
+            const char * <b>g_compression_examples</b> []
+            <br />
+            const char * <b>g_fps_examples</b> []
+            <br />
+            const char * <b>g_width_examples</b> []
+            <br />
+            const char * <b>g_height_examples</b> []
+            <br />
+            const char * <b>g_maxclients_examples</b> []
+            <br />
+            const char * <b>g_reconnect_examples</b> []
+            <br />
+            const char * <b>g_webcam_examples</b> []
+            <br />
+            const char * <b>g_mic_examples</b> []
+            <br />
+            const char * <b>g_speakers_examples</b> []
+            <br />
+            const char * <b>g_seek_examples</b> []
+            <br />
+            const char * <b>g_completion_shell_values</b> []
+            <br />
+            const char * <b>renderer_values</b> []
+            <br />
+            const int <b>renderer_integers</b> []
+            <br />
+            const char * <b>renderer_descriptions</b> []
+            <br />
+            const char * <b>pattern_values</b> []
+            <br />
+            const char * <b>g_mcp_transport_values</b> []
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">January 2026</div>
+        <p class="Pp">
+          Definition in file <b>lib/options/registry/metadata.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

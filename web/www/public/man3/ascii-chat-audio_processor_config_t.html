@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio_processor_config_t(3)</title>
   </head>
@@ -78,7 +50,9 @@
             <br />
             <b>audio_processor_flags_t</b> <b>flags</b>
             <br />
-            <b>bool</b> <b>spectral_enabled</b>
+            bool <b>spectral_enabled</b>
+            <br />
+            bool <b>rnnoise_enabled</b>
             <br />
             <b>spectral_config_t</b> <b>spectral</b>
             <br />
@@ -118,7 +92,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>18</b> of file <b>processor.h</b>.
+          Definition at line <b>41</b> of file <b>processor.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -132,7 +106,7 @@
             >int audio_processor_config_t::agc_level</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file <b>processor.h</b>.
+            Definition at line <b>49</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
@@ -147,7 +121,7 @@
             >int audio_processor_config_t::agc_max_gain</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file <b>processor.h</b>.
+            Definition at line <b>49</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_processor_create()</b>.</p>
         </section>
@@ -157,16 +131,12 @@
             >int audio_processor_config_t::channels</a>
           </h2>
           <p class="Pp">
-            Interleaved PCM channels; zero retains the mono API default.
-          </p>
-          <p class="Pp">
-            Definition at line <b>19</b> of file <b>processor.h</b>.
+            Definition at line <b>42</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>,
-            <b>audio_processor_process()</b>,
-            <b>client_audio_pipeline_create()</b>, and
-            <b>wasm_audio_processor_create_stereo()</b>.
+            <b>audio_processor_process()</b>, and
+            <b>client_audio_pipeline_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -174,7 +144,7 @@
             <b>uint64_t</b> audio_processor_config_t::comp_attack_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>processor.h</b>.
+            Definition at line <b>52</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_processor_reset()</b>.</p>
         </section>
@@ -186,7 +156,7 @@
             >float audio_processor_config_t::comp_makeup_db</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>processor.h</b>.
+            Definition at line <b>51</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
@@ -201,7 +171,7 @@
             >float audio_processor_config_t::comp_ratio</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>processor.h</b>.
+            Definition at line <b>51</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
@@ -213,7 +183,7 @@
             <b>uint64_t</b> audio_processor_config_t::comp_release_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>processor.h</b>.
+            Definition at line <b>52</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_processor_reset()</b>.</p>
         </section>
@@ -225,7 +195,7 @@
             >float audio_processor_config_t::comp_threshold_db</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>processor.h</b>.
+            Definition at line <b>51</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
@@ -234,18 +204,17 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>audio_processor_flags_t</b> audio_processor_config_t::flags
+            <b>audio_processor_flags_t</b>
+            audio_processor_config_t::flags
           </h2>
           <p class="Pp">
-            Definition at line <b>21</b> of file <b>processor.h</b>.
+            Definition at line <b>44</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_process()</b>,
-            <b>audio_processor_set_flags()</b>,
-            <b>client_audio_pipeline_create()</b>,
-            <b>client_audio_pipeline_default_config()</b>,
-            <b>wasm_audio_processor_create()</b>, and
-            <b>wasm_audio_processor_create_stereo()</b>.
+            <b>audio_processor_set_flags()</b>, <b
+            >client_audio_pipeline_create()</b>, and <b
+            >client_audio_pipeline_default_config()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -253,7 +222,7 @@
             <b>uint64_t</b> audio_processor_config_t::gate_attack_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>processor.h</b>.
+            Definition at line <b>54</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_processor_reset()</b>.</p>
         </section>
@@ -265,7 +234,7 @@
             >float audio_processor_config_t::gate_hysteresis</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>processor.h</b>.
+            Definition at line <b>53</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
@@ -277,7 +246,7 @@
             <b>uint64_t</b> audio_processor_config_t::gate_release_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>processor.h</b>.
+            Definition at line <b>54</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_processor_reset()</b>.</p>
         </section>
@@ -289,7 +258,7 @@
             >float audio_processor_config_t::gate_threshold</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>processor.h</b>.
+            Definition at line <b>53</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
@@ -304,7 +273,7 @@
             >float audio_processor_config_t::highpass_hz</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>processor.h</b>.
+            Definition at line <b>50</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
@@ -319,11 +288,27 @@
             >float audio_processor_config_t::lowpass_hz</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>processor.h</b>.
+            Definition at line <b>50</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>, and
             <b>audio_processor_reset()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_audio_processor_config_t::rnnoise_enabled">
+            <a
+              class="permalink"
+              href="#bool_audio_processor_config_t::rnnoise_enabled"
+            >bool audio_processor_config_t::rnnoise_enabled</a>
+          </h2>
+          <p class="Pp">Apply the embedded RNNoise model to 48 kHz capture.</p>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>processor.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>audio_processor_create()</b>, and
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -334,12 +319,13 @@
             >int audio_processor_config_t::sample_rate</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>20</b> of file <b>processor.h</b>.
+            Definition at line <b>43</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>,
             <b>audio_processor_process()</b>, <b>audio_processor_reset()</b>,
-            and <b>client_audio_pipeline_create()</b>.
+            and
+            <b>client_audio_pipeline_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -347,7 +333,7 @@
             <b>spectral_config_t</b> audio_processor_config_t::spectral
           </h2>
           <p class="Pp">
-            Definition at line <b>23</b> of file <b>processor.h</b>.
+            Definition at line <b>48</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>,
@@ -357,17 +343,18 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> audio_processor_config_t::spectral_enabled
+          <h2 class="Ss" id="bool_audio_processor_config_t::spectral_enabled">
+            <a
+              class="permalink"
+              href="#bool_audio_processor_config_t::spectral_enabled"
+            >bool audio_processor_config_t::spectral_enabled</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file <b>processor.h</b>.
+            Definition at line <b>45</b> of file <b>processor.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>audio_processor_create()</b>,
-            <b>client_audio_pipeline_config_for_source()</b>,
-            <b>wasm_audio_processor_create()</b>, and
-            <b>wasm_audio_processor_create_stereo()</b>.
+            Referenced by <b>audio_processor_create()</b>, and
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -381,7 +368,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

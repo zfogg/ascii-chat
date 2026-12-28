@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>mixer_t(3)</title>
   </head>
@@ -59,7 +31,10 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          mixer_t - Main mixer structure for multi-source audio processing.
+          mixer_t - For ducking, this is the live record that ties threshold_dB,
+          leader_margin_dB, atten_dB, attack_ns together. The owning code
+          creates it, updates it while work is active, and releases its handles
+          and pointed-to storage before freeing the record.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,10 +51,13 @@
           <p class="Pp">
             int <b>num_sources</b>
             <br />
-            Current number of active audio sources. int <b>max_sources</b>
+            Current number of active audio sources. atomic_t <b
+            >active_sources</b>
             <br />
-            Maximum number of sources (allocated array sizes). int
-            <b>sample_rate</b>
+            int <b>max_sources</b>
+            <br />
+            Maximum number of sources (allocated array sizes). int <b
+            >sample_rate</b>
             <br />
             Sample rate in Hz (e.g., 44100). unsigned <b>channels</b>
             <br />
@@ -94,8 +72,8 @@
             <br />
             const char ** <b>source_ids</b>
             <br />
-            Array of client ID strings (one per source slot). <b>bool</b> *
-            <b>source_active</b>
+            Array of client ID strings (one per source slot). bool * <b
+            >source_active</b>
             <br />
             Array of active flags (true if source is active). <b>uint64_t</b>
             <b>active_sources_mask</b> [((128+63)/64)]
@@ -108,7 +86,8 @@
             function for strings). const char * <b>source_id_at_hash</b> [256]
             <br />
             Client ID strings stored at each hash index for collision detection.
-            <b>rwlock_t</b> <b>source_lock</b>
+            rwlock_t
+            <b>source_lock</b>
             <br />
             Reader-writer lock protecting source arrays and bitset. float
             <b>crowd_alpha</b>
@@ -116,11 +95,11 @@
             Crowd scaling exponent (typically 0.5 for sqrt scaling). float
             <b>base_gain</b>
             <br />
-            Base gain before crowd scaling is applied. <b>ducking_t</b>
-            <b>ducking</b>
+            Base gain before crowd scaling is applied. <b>ducking_t</b> <b
+            >ducking</b>
             <br />
-            Ducking system (active speaker detection and attenuation).
-            <b>compressor_t</b>
+            Ducking system (active speaker detection and attenuation). <b
+            >compressor_t</b>
             <b>compressor</b>
             <br />
             Compressor (dynamic range compression). float * <b>mix_buffer</b>
@@ -135,9 +114,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          Main mixer structure for multi-source audio processing.
-        </p>
+        <p class="Pp">Main mixer structure for multi-source audio processing</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Manages multiple audio sources (clients) and processes them through a
           professional audio processing pipeline. Supports up to
@@ -185,7 +163,7 @@
           Source arrays must be locked (read or write) during iteration to
           prevent concurrent modifications.
         </div>
-        <p class="Pp">Definition at line <b>327</b> of file <b>mixer.h</b>.</p>
+        <p class="Pp">Definition at line <b>354</b> of file <b>mixer.h</b>.</p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -197,7 +175,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

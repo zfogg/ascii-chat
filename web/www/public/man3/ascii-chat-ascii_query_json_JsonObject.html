@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_query::json::JsonObject(3)</title>
   </head>
@@ -76,17 +48,20 @@
             <b>JsonObject</b> ()=default
             <br />
             <b>JsonObject</b> &amp; <b>set</b> (const std::string &amp;key,
-            const <b>JsonValue</b> &amp;value)
+            const
+            <b>JsonValue</b> &amp;value)
             <br />
             <b>JsonObject</b> &amp; <b>set</b> (const std::string &amp;key,
-            const <b>JsonArray</b> &amp;arr)
+            const
+            <b>JsonArray</b> &amp;arr)
             <br />
             <b>JsonObject</b> &amp; <b>set</b> (const std::string &amp;key,
-            const <b>JsonObject</b> &amp;obj)
+            const
+            <b>JsonObject</b> &amp;obj)
             <br />
             std::string <b>toString</b> () const
             <br />
-            <b>bool</b> <b>empty</b> () const
+            bool <b>empty</b> () const
             <br />
             size_t <b>size</b> () const
             <br />
@@ -99,9 +74,9 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">JSON object builder.</p>
         <p class="Pp">
-          Definition at line <b>192</b> of file <b>src/tooling/query/json.h</b>.
+          Definition at line <b>198</b> of file
+          <b>src/tooling/query/json.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -129,18 +104,21 @@
           >Member Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::json::JsonObject::empty () const [inline],
-            [nodiscard]
+          <h2
+            class="Ss"
+            id="bool_ascii_query::json::JsonObject::empty_()_const"
+          >
+            <a
+              class="permalink"
+              href="#bool_ascii_query::json::JsonObject::empty_()_const"
+            >bool ascii_query::json::JsonObject::empty () const [inline],
+              [nodiscard]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>225</b> of file
+            Definition at line <b>231</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-225                                    {
-226     return keys_.empty();
-227   }</pre>
+          <pre>231 { return keys_.empty(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -150,15 +128,14 @@
             std::string &amp; key, const <b>JsonArray</b> &amp; arr) [inline]
           </h2>
           <p class="Pp">
-            Definition at line <b>202</b> of file
+            Definition at line <b>208</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-202                                                               {
-203     keys_.push_back(key);
-204     values_.push_back(JsonValue::fromArray(arr.toString()));
-205     return *this;
-206   }</pre>
+          <pre>208                                                               {
+209     keys_.push_back(key);
+210     values_.push_back(JsonValue::fromArray(arr.toString()));
+211     return *this;
+212   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -173,15 +150,14 @@
             std::string &amp; key, const <b>JsonObject</b> &amp; obj) [inline]
           </h2>
           <p class="Pp">
-            Definition at line <b>208</b> of file
+            Definition at line <b>214</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-208                                                                {
-209     keys_.push_back(key);
-210     values_.push_back(JsonValue::fromObject(obj.toString()));
-211     return *this;
-212   }</pre>
+          <pre>214                                                                {
+215     keys_.push_back(key);
+216     values_.push_back(JsonValue::fromObject(obj.toString()));
+217     return *this;
+218   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -195,15 +171,14 @@
             std::string &amp; key, const <b>JsonValue</b> &amp; value) [inline]
           </h2>
           <p class="Pp">
-            Definition at line <b>196</b> of file
+            Definition at line <b>202</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-196                                                                 {
-197     keys_.push_back(key);
-198     values_.push_back(value);
-199     return *this;
-200   }</pre>
+          <pre>202                                                                 {
+203     keys_.push_back(key);
+204     values_.push_back(value);
+205     return *this;
+206   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>JsonObject()</b>.</p>
@@ -220,13 +195,10 @@
               [nodiscard]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>228</b> of file
+            Definition at line <b>232</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-228                                     {
-229     return keys_.size();
-230   }</pre>
+          <pre>232 { return keys_.size(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -242,20 +214,19 @@
               [inline], [nodiscard]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>214</b> of file
+            Definition at line <b>220</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-214                                            {
-215     std::string result = &quot;{&quot;;
-216     for (size_t i = 0; i &lt; keys_.size(); i++) {
-217       if (i &gt; 0)
-218         result += &quot;,&quot;;
-219       result += &quot;\&quot;&quot; + escape(keys_[i]) + &quot;\&quot;:&quot; + values_[i].toString();
-220     }
-221     result += &quot;}&quot;;
-222     return result;
-223   }</pre>
+          <pre>220                                            {
+221     std::string result = &quot;{&quot;;
+222     for (size_t i = 0; i &lt; keys_.size(); i++) {
+223       if (i &gt; 0)
+224         result += &quot;,&quot;;
+225       result += &quot;\&quot;&quot; + escape(keys_[i]) + &quot;\&quot;:&quot; + values_[i].toString();
+226     }
+227     result += &quot;}&quot;;
+228     return result;
+229   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>ascii_query::json::escape()</b>.</p>
@@ -275,7 +246,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

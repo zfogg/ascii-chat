@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>animation_sample_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">animation_sample_t</p>
+        <p class="Pp">
+          animation_sample_t - For animation config, this is the live record
+          that ties <b>type</b><b>, </b>fps<b>, </b>speed<b>,
+          </b>hidden_policy<b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -79,7 +59,7 @@
             <br />
             <b>uint64_t</b> <b>frame</b>
             <br />
-            <b>bool</b> <b>changed</b>
+            bool <b>changed</b>
             <br />
             <b>uint64_t</b> <b>next_frame_ns</b>
             <br />
@@ -93,7 +73,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>26</b> of file <b>video/anim/controller.h</b>.
+          Definition at line <b>51</b> of file
+          <b>video/anim/controller.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -102,9 +83,13 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> animation_sample_t::changed</h2>
+          <h2 class="Ss" id="bool_animation_sample_t::changed">
+            <a class="permalink" href="#bool_animation_sample_t::changed"
+            >bool animation_sample_t::changed</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>video/anim/controller.h</b>.
+            Definition at line <b>55</b> of file
+            <b>video/anim/controller.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>animation_update()</b>, and
@@ -114,14 +99,16 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> animation_sample_t::frame</h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>video/anim/controller.h</b>.
+            Definition at line <b>54</b> of file
+            <b>video/anim/controller.h</b>.
           </p>
           <p class="Pp">Referenced by <b>animation_update()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> animation_sample_t::next_frame_ns</h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>video/anim/controller.h</b>.
+            Definition at line <b>56</b> of file
+            <b>video/anim/controller.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>animation_update()</b>, and
@@ -134,7 +121,8 @@
             >double animation_sample_t::seconds</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>video/anim/controller.h</b>.
+            Definition at line <b>53</b> of file
+            <b>video/anim/controller.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>animation_apply()</b>,
@@ -145,7 +133,8 @@
         <section class="Ss">
           <h2 class="Ss"><b>animation_type_t</b> animation_sample_t::type</h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>video/anim/controller.h</b>.
+            Definition at line <b>52</b> of file
+            <b>video/anim/controller.h</b>.
           </p>
           <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
           <p class="Pp"></p>
@@ -160,7 +149,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

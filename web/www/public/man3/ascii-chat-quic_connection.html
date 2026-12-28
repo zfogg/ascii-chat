@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>quic_connection(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">quic_connection(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">quic_connection(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          quic_connection - This is the handoff point for receive stream.
+          Callers fill id, received_offset, reader, active before passing it on;
+          consumers read the values during the operation and return ownership
+          only where the member contract explicitly says they do.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            ngtcp2_conn * <b>conn</b>
+            <br />
+            ngtcp2_crypto_conn_ref <b>reference</b>
+            <br />
+            ngtcp2_crypto_ossl_ctx * <b>crypto</b>
+            <br />
+            SSL * <b>ssl</b>
+            <br />
+            <b>quic_tls_t</b> * <b>tls</b>
+            <br />
+            <b>crypto_context_t</b> * <b>security</b>
+            <br />
+            <b>http_server_http3_t</b> * <b>http3</b>
+            <br />
+            ngtcp2_cid <b>initial_dcid</b>
+            <br />
+            bool <b>has_initial_dcid</b>
+            <br />
+            <b>uint64_t</b> <b>last_time_ns</b>
+            <br />
+            <b>send_stream_t</b> <b>sends</b> [3]
+            <br />
+            <b>receive_stream_t</b> <b>receives</b> [3]
+            <br />
+            <b>http3_receive_stream_t</b> <b>http3_receives</b> [6U]
+            <br />
+            bool <b>received_classes</b> [3]
+            <br />
+            size_t <b>pending_bytes</b>
+            <br />
+            <b>quic_stream_emit_fn</b> <b>emit</b>
+            <br />
+            void * <b>emit_context</b>
+            <br />
+            void(* <b>security_notify</b> )(void *)
+            <br />
+            void * <b>security_notify_context</b>
+            <br />
+            void(* <b>keyframe_notify</b> )(<b>uint16_t</b>, <b>uint32_t</b>,
+            void *)
+            <br />
+            void * <b>keyframe_notify_context</b>
+            <br />
+            <b>asciichat_error_t</b> <b>callback_error</b>
+            <br />
+            bool <b>failed</b>
+            <br />
+            bool <b>tls_ready</b>
+            <br />
+            bool <b>webtransport</b>
+            <br />
+            bool <b>packet_pending</b>
+            <br />
+            bool <b>packet_has_stream_data</b>
+            <br />
+            <b>acip_traffic_class_t</b> <b>packet_traffic_class</b>
+            <br />
+            bool <b>media_allowed</b>
+            <br />
+            bool <b>peer_ready_seen</b>
+            <br />
+            bool <b>peer_security_ready</b>
+            <br />
+            <b>uint8_t</b> * <b>early_security_packet</b>
+            <br />
+            size_t <b>early_security_length</b>
+            <br />
+            bool <b>datagrams_enabled</b>
+            <br />
+            <b>quic_datagram_reader_t</b> <b>datagram_reader</b>
+            <br />
+            <b>datagram_send_t</b> * <b>datagram_head</b> [3]
+            <br />
+            <b>datagram_send_t</b> * <b>datagram_tail</b> [3]
+            <br />
+            <b>uint64_t</b> <b>datagram_id</b> [3]
+            <br />
+            <b>uint64_t</b> <b>last_visual_sequence</b>
+            <br />
+            <b>uint16_t</b> <b>visual_codec</b>
+            <br />
+            bool <b>visual_waiting_keyframe</b>
+            <br />
+            bool <b>visual_keyframe_requested</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>101</b> of file
+          <b>lib/network/quic/connection.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> quic_connection::callback_error
+          </h2>
+          <p class="Pp">
+            Definition at line <b>123</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_connection_receive()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ngtcp2_conn*_quic_connection::conn">
+            <a class="permalink" href="#ngtcp2_conn*_quic_connection::conn"
+            >ngtcp2_conn* quic_connection::conn</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>102</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_allow_media()</b>,
+            <b>quic_connection_datagram_payload()</b>,
+            <b>quic_connection_enable_security()</b>, <b
+            >quic_connection_expiry()</b>,
+            <b>quic_connection_finish_stream()</b>,
+            <b>quic_connection_handle_expiry()</b>,
+            <b>quic_connection_matches_cid()</b>, <b
+            >quic_connection_migrate()</b>,
+            <b>quic_connection_packet_sent()</b>, <b
+            >quic_connection_peer_address()</b>,
+            <b>quic_connection_receive()</b>, <b
+            >quic_connection_set_receiver()</b>,
+            <b>quic_connection_submit()</b>, <b>quic_connection_write()</b>, and
+            <b>quic_connection_write_close()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ngtcp2_crypto_ossl_ctx*_quic_connection::crypto">
+            <a
+              class="permalink"
+              href="#ngtcp2_crypto_ossl_ctx*_quic_connection::crypto"
+            >ngtcp2_crypto_ossl_ctx* quic_connection::crypto</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>104</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>datagram_send_t</b>* quic_connection::datagram_head[3]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>137</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_expiry()</b>, and
+            <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> quic_connection::datagram_id[3]</h2>
+          <p class="Pp">
+            Definition at line <b>139</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>quic_datagram_reader_t</b>
+            quic_connection::datagram_reader
+          </h2>
+          <p class="Pp">
+            Definition at line <b>136</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_connection_expiry()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>datagram_send_t</b> * quic_connection::datagram_tail[3]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>138</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::datagrams_enabled">
+            <a class="permalink" href="#bool_quic_connection::datagrams_enabled"
+            >bool quic_connection::datagrams_enabled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>135</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_datagram_payload()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_quic_connection::early_security_length">
+            <a
+              class="permalink"
+              href="#size_t_quic_connection::early_security_length"
+            >size_t quic_connection::early_security_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>134</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_enable_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b>* quic_connection::early_security_packet
+          </h2>
+          <p class="Pp">
+            Definition at line <b>133</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_enable_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>quic_stream_emit_fn</b> quic_connection::emit</h2>
+          <p class="Pp">
+            Definition at line <b>117</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_clear_receiver()</b>,
+            <b>quic_connection_enable_security()</b>, and
+            <b>quic_connection_set_receiver()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_connection::emit_context">
+            <a class="permalink" href="#void*_quic_connection::emit_context"
+            >void* quic_connection::emit_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>118</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_clear_receiver()</b>, and
+            <b>quic_connection_set_receiver()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::failed">
+            <a class="permalink" href="#bool_quic_connection::failed"
+            >bool quic_connection::failed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>124</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_accept_ready()</b>,
+            <b>quic_connection_allow_media()</b>,
+            <b>quic_connection_datagram_payload()</b>,
+            <b>quic_connection_enable_security()</b>, <b
+            >quic_connection_expiry()</b>,
+            <b>quic_connection_finish_stream()</b>,
+            <b>quic_connection_handle_expiry()</b>, <b
+            >quic_connection_migrate()</b>,
+            <b>quic_connection_packet_sent()</b>, <b
+            >quic_connection_peer_address()</b>,
+            <b>quic_connection_receive()</b>, <b
+            >quic_connection_security_ready()</b>,
+            <b>quic_connection_set_receiver()</b>, <b
+            >quic_connection_submit()</b>,
+            <b>quic_connection_tls_ready()</b>,
+            <b>quic_connection_webtransport_ready()</b>, <b
+            >quic_connection_write()</b>, and <b
+            >quic_connection_write_close()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::has_initial_dcid">
+            <a class="permalink" href="#bool_quic_connection::has_initial_dcid"
+            >bool quic_connection::has_initial_dcid</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>110</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_connection_matches_cid()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_http3_t</b>* quic_connection::http3</h2>
+          <p class="Pp">
+            Definition at line <b>108</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_datagram_payload()</b>, and
+            <b>quic_connection_webtransport_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http3_receive_stream_t</b>
+            quic_connection::http3_receives[6U]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>114</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ngtcp2_cid_quic_connection::initial_dcid">
+            <a
+              class="permalink"
+              href="#ngtcp2_cid_quic_connection::initial_dcid"
+            >ngtcp2_cid quic_connection::initial_dcid</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>109</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_connection_matches_cid()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_quic_connection::keyframe_notify)_(">
+            <a
+              class="permalink"
+              href="#void(*_quic_connection::keyframe_notify)_("
+            >void(* quic_connection::keyframe_notify) (<b>uint16_t</b>, <b
+              >uint32_t</b>, void *)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>121</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_clear_receiver()</b>, and
+            <b>quic_connection_set_keyframe_notifier()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_connection::keyframe_notify_context">
+            <a
+              class="permalink"
+              href="#void*_quic_connection::keyframe_notify_context"
+            >void* quic_connection::keyframe_notify_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>122</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_clear_receiver()</b>, and
+            <b>quic_connection_set_keyframe_notifier()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> quic_connection::last_time_ns</h2>
+          <p class="Pp">
+            Definition at line <b>111</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b> quic_connection::last_visual_sequence
+          </h2>
+          <p class="Pp">
+            Definition at line <b>140</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::media_allowed">
+            <a class="permalink" href="#bool_quic_connection::media_allowed"
+            >bool quic_connection::media_allowed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>130</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_allow_media()</b>,
+            <b>quic_connection_submit()</b>, and
+            <b>quic_connection_validate_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::packet_has_stream_data">
+            <a
+              class="permalink"
+              href="#bool_quic_connection::packet_has_stream_data"
+            >bool quic_connection::packet_has_stream_data</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>128</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_pending_packet_class()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::packet_pending">
+            <a class="permalink" href="#bool_quic_connection::packet_pending"
+            >bool quic_connection::packet_pending</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>127</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_packet_sent()</b>,
+            <b>quic_connection_pending_packet_class()</b>, and
+            <b>quic_connection_write()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>acip_traffic_class_t</b>
+            quic_connection::packet_traffic_class
+          </h2>
+          <p class="Pp">
+            Definition at line <b>129</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_pending_packet_class()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::peer_ready_seen">
+            <a class="permalink" href="#bool_quic_connection::peer_ready_seen"
+            >bool quic_connection::peer_ready_seen</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>131</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::peer_security_ready">
+            <a
+              class="permalink"
+              href="#bool_quic_connection::peer_security_ready"
+            >bool quic_connection::peer_security_ready</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>132</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_allow_media()</b>,
+            <b>quic_connection_security_ready()</b>, <b
+            >quic_connection_submit()</b>, and <b
+            >quic_connection_validate_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_quic_connection::pending_bytes">
+            <a class="permalink" href="#size_t_quic_connection::pending_bytes"
+            >size_t quic_connection::pending_bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>116</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_pending_bytes()</b>, and
+            <b>quic_connection_submit_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::received_classes_3_">
+            <a
+              class="permalink"
+              href="#bool_quic_connection::received_classes_3_"
+            >bool quic_connection::received_classes[3]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>115</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>receive_stream_t</b> quic_connection::receives[3]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>113</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_connection_received_fin()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ngtcp2_crypto_conn_ref_quic_connection::reference">
+            <a
+              class="permalink"
+              href="#ngtcp2_crypto_conn_ref_quic_connection::reference"
+            >ngtcp2_crypto_conn_ref quic_connection::reference</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>103</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>crypto_context_t</b>* quic_connection::security</h2>
+          <p class="Pp">
+            Definition at line <b>107</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_allow_media()</b>,
+            <b>quic_connection_enable_security()</b>,
+            <b>quic_connection_security_ready()</b>, <b
+            >quic_connection_submit()</b>,
+            <b>quic_connection_submit_datagram()</b>, and
+            <b>quic_connection_validate_datagram()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_quic_connection::security_notify)_(void_*)">
+            <a
+              class="permalink"
+              href="#void(*_quic_connection::security_notify)_(void_*)"
+            >void(* quic_connection::security_notify) (void *)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>119</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_clear_receiver()</b>, and
+            <b>quic_connection_set_security_notifier()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_connection::security_notify_context">
+            <a
+              class="permalink"
+              href="#void*_quic_connection::security_notify_context"
+            >void* quic_connection::security_notify_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>120</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_clear_receiver()</b>, and
+            <b>quic_connection_set_security_notifier()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>send_stream_t</b> quic_connection::sends[3]</h2>
+          <p class="Pp">
+            Definition at line <b>112</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_finish_stream()</b>, and
+            <b>quic_connection_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="SSL*_quic_connection::ssl">
+            <a class="permalink" href="#SSL*_quic_connection::ssl"
+            >SSL* quic_connection::ssl</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>105</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>quic_tls_t</b>* quic_connection::tls</h2>
+          <p class="Pp">
+            Definition at line <b>106</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_accept_ready()</b>,
+            <b>quic_connection_enable_security()</b>, and
+            <b>quic_connection_migrate()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::tls_ready">
+            <a class="permalink" href="#bool_quic_connection::tls_ready"
+            >bool quic_connection::tls_ready</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>125</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_accept_ready()</b>,
+            <b>quic_connection_allow_media()</b>,
+            <b>quic_connection_datagram_payload()</b>,
+            <b>quic_connection_enable_security()</b>, <b
+            >quic_connection_submit()</b>, and <b
+            >quic_connection_tls_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> quic_connection::visual_codec</h2>
+          <p class="Pp">
+            Definition at line <b>141</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::visual_keyframe_requested">
+            <a
+              class="permalink"
+              href="#bool_quic_connection::visual_keyframe_requested"
+            >bool quic_connection::visual_keyframe_requested</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>142</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::visual_waiting_keyframe">
+            <a
+              class="permalink"
+              href="#bool_quic_connection::visual_waiting_keyframe"
+            >bool quic_connection::visual_waiting_keyframe</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>142</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_connection::webtransport">
+            <a class="permalink" href="#bool_quic_connection::webtransport"
+            >bool quic_connection::webtransport</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>126</b> of file
+            <b>lib/network/quic/connection.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_connection_accept_ready()</b>,
+            <b>quic_connection_datagram_payload()</b>, and
+            <b>quic_connection_webtransport_ready()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

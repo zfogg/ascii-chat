@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>network_establish_config_t(3)</title>
   </head>
@@ -85,7 +57,7 @@
             <br />
             <b>network_protocol_t</b> <b>protocol</b>
             <br />
-            <b>bool</b> <b>authenticate</b>
+            bool <b>authenticate</b>
             <br />
             <b>network_connection_prepare_fn</b> <b>prepare</b>
             <br />
@@ -101,7 +73,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>8</b> of file <b>establish.h</b>.
+          Definition at line <b>23</b> of file <b>establish.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -117,27 +89,31 @@
             >const char * network_establish_config_t::address</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>9</b> of file <b>establish.h</b>.
+            Definition at line <b>24</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> network_establish_config_t::authenticate
+          <h2 class="Ss" id="bool_network_establish_config_t::authenticate">
+            <a
+              class="permalink"
+              href="#bool_network_establish_config_t::authenticate"
+            >bool network_establish_config_t::authenticate</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>14</b> of file <b>establish.h</b>.
+            Definition at line <b>29</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-            >const <b>network_connect_config_t</b>*
+            >const
+              <b>network_connect_config_t</b>*
               network_establish_config_t::connect</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file <b>establish.h</b>.
+            Definition at line <b>26</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
@@ -149,7 +125,7 @@
             >void* network_establish_config_t::context</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file <b>establish.h</b>.
+            Definition at line <b>31</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
@@ -158,7 +134,7 @@
             <b>uint16_t</b> network_establish_config_t::default_port
           </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>establish.h</b>.
+            Definition at line <b>25</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
@@ -170,7 +146,7 @@
             >const char* network_establish_config_t::name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>9</b> of file <b>establish.h</b>.
+            Definition at line <b>24</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
@@ -182,7 +158,7 @@
             >const char* network_establish_config_t::password</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file <b>establish.h</b>.
+            Definition at line <b>27</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
@@ -192,16 +168,17 @@
             network_establish_config_t::prepare
           </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>establish.h</b>.
+            Definition at line <b>30</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>network_protocol_t</b> network_establish_config_t::protocol
+            <b>network_protocol_t</b>
+            network_establish_config_t::protocol
           </h2>
           <p class="Pp">
-            Definition at line <b>13</b> of file <b>establish.h</b>.
+            Definition at line <b>28</b> of file <b>establish.h</b>.
           </p>
           <p class="Pp">Referenced by <b>network_connection_establish()</b>.</p>
           <p class="Pp"></p>
@@ -216,7 +193,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

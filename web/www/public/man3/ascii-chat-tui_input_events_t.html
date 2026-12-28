@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>tui_input_events_t(3)</title>
   </head>
@@ -71,11 +43,11 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>pasting</b>
+            bool <b>pasting</b>
             <br />
-            <b>bool</b> <b>invalid</b>
+            bool <b>invalid</b>
             <br />
-            <b>bool</b> <b>ready</b>
+            bool <b>ready</b>
             <br />
             char <b>paste</b> [8192]
             <br />
@@ -85,7 +57,7 @@
             <br />
             size_t <b>count</b>
             <br />
-            <b>keyboard_key_t</b> <b>keys</b> [8192]
+            keyboard_key_t <b>keys</b> [8192]
             <br />
             <br />
           </p>
@@ -101,7 +73,7 @@
           object.
         </p>
         <p class="Pp">
-          Definition at line <b>39</b> of file <b>tui/input.h</b>.
+          Definition at line <b>61</b> of file <b>tui/input.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -115,7 +87,7 @@
             >size_t tui_input_events_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>tui/input.h</b>.
+            Definition at line <b>64</b> of file <b>tui/input.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
         </section>
@@ -125,23 +97,29 @@
             >size_t tui_input_events_t::head</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>tui/input.h</b>.
+            Definition at line <b>64</b> of file <b>tui/input.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> tui_input_events_t::invalid</h2>
-          <p class="Pp">
-            Definition at line <b>40</b> of file <b>tui/input.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>keyboard_key_t</b> tui_input_events_t::keys[8192]
+          <h2 class="Ss" id="bool_tui_input_events_t::invalid">
+            <a class="permalink" href="#bool_tui_input_events_t::invalid"
+            >bool tui_input_events_t::invalid</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>tui/input.h</b>.
+            Definition at line <b>62</b> of file <b>tui/input.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="keyboard_key_t_tui_input_events_t::keys_8192_">
+            <a
+              class="permalink"
+              href="#keyboard_key_t_tui_input_events_t::keys_8192_"
+            >keyboard_key_t tui_input_events_t::keys[8192]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>65</b> of file <b>tui/input.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
         </section>
@@ -151,7 +129,7 @@
             >size_t tui_input_events_t::length</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>tui/input.h</b>.
+            Definition at line <b>64</b> of file <b>tui/input.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
         </section>
@@ -161,21 +139,27 @@
             >char tui_input_events_t::paste[8192]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>tui/input.h</b>.
+            Definition at line <b>63</b> of file <b>tui/input.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> tui_input_events_t::pasting</h2>
+          <h2 class="Ss" id="bool_tui_input_events_t::pasting">
+            <a class="permalink" href="#bool_tui_input_events_t::pasting"
+            >bool tui_input_events_t::pasting</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>tui/input.h</b>.
+            Definition at line <b>62</b> of file <b>tui/input.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> tui_input_events_t::ready</h2>
+          <h2 class="Ss" id="bool_tui_input_events_t::ready">
+            <a class="permalink" href="#bool_tui_input_events_t::ready"
+            >bool tui_input_events_t::ready</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>tui/input.h</b>.
+            Definition at line <b>62</b> of file <b>tui/input.h</b>.
           </p>
           <p class="Pp">Referenced by <b>tui_input_events_read()</b>.</p>
           <p class="Pp"></p>
@@ -190,7 +174,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

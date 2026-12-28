@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_capture_config_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          session_capture_config_t - Configuration for session capture context.
+          session_capture_config_t - Media-source and loader settings used to
+          create a session capture context.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,26 +49,25 @@
           <p class="Pp">
             <b>media_source_type_t</b> <b>type</b>
             <br />
-            Media source type (WEBCAM, FILE, STDIN, TEST). const char *
-            <b>path</b>
+            Media source type (WEBCAM, FILE, STDIN, TEST). const char * <b
+            >path</b>
             <br />
-            Device index (for webcam) or file path (for file sources).
-            <b>uint32_t</b>
+            Device index (for webcam) or file path (for file sources). <b
+            >uint32_t</b>
             <b>target_fps</b>
             <br />
             Target frame rate in FPS (e.g., 60 for display, 144 for network).
-            <b>bool</b>
+            bool
             <b>loop</b>
             <br />
-            Enable loop playback for file sources. <b>bool</b>
-            <b>resize_for_network</b>
+            Enable loop playback for file sources. bool <b
+            >resize_for_network</b>
             <br />
             Resize frames to network-optimal dimensions (MAX_FRAME_WIDTH x
-            MAX_FRAME_HEIGHT).
-            <b>bool</b> <b>enable_audio</b>
+            MAX_FRAME_HEIGHT). bool <b>enable_audio</b>
             <br />
-            Enable audio capture from media source. <b>bool</b>
-            <b>audio_fallback_to_mic</b>
+            Enable audio capture from media source. bool <b
+            >audio_fallback_to_mic</b>
             <br />
             Fall back to microphone if file audio is not available. void *
             <b>mic_audio_ctx</b>
@@ -108,8 +80,8 @@
             <br />
             Optional cancellation callback, also invoked by media loader
             threads. The callback and its data must be thread-safe and remain
-            valid until the capture context is destroyed. void *
-            <b>callback_data</b>
+            valid until the capture context is destroyed. void * <b
+            >callback_data</b>
             <br />
             Opaque data passed to should_exit_callback.
             <br />
@@ -121,12 +93,15 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Configuration for session capture context.</p>
         <p class="Pp">
-          Specifies the media source type, path, and capture parameters.
+          Selects webcam, file, URL, stdin, or test input; controls FPS,
+          looping, network resizing, audio fallback, initial seeking, and
+          cancellation. Paths, callbacks, and callback data remain borrowed for
+          the lifetime of the capture operation.
         </p>
         <p class="Pp">
-          Definition at line <b>80</b> of file <b>common/session/capture.h</b>.
+          Definition at line <b>94</b> of file
+          <b>common/session/capture.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -135,14 +110,17 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_config_t::audio_fallback_to_mic
+          <h2
+            class="Ss"
+            id="bool_session_capture_config_t::audio_fallback_to_mic"
+          >
+            <a
+              class="permalink"
+              href="#bool_session_capture_config_t::audio_fallback_to_mic"
+            >bool session_capture_config_t::audio_fallback_to_mic</a>
           </h2>
           <p class="Pp">
-            Fall back to microphone if file audio is not available.
-          </p>
-          <p class="Pp">
-            Definition at line <b>100</b> of file
+            Definition at line <b>115</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -157,9 +135,8 @@
               href="#void*_session_capture_config_t::callback_data"
             >void* session_capture_config_t::callback_data</a>
           </h2>
-          <p class="Pp">Opaque data passed to should_exit_callback.</p>
           <p class="Pp">
-            Definition at line <b>113</b> of file
+            Definition at line <b>129</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -168,10 +145,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_config_t::enable_audio</h2>
-          <p class="Pp">Enable audio capture from media source.</p>
+          <h2 class="Ss" id="bool_session_capture_config_t::enable_audio">
+            <a
+              class="permalink"
+              href="#bool_session_capture_config_t::enable_audio"
+            >bool session_capture_config_t::enable_audio</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file
+            Definition at line <b>112</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -190,10 +171,7 @@
             >double session_capture_config_t::initial_seek_timestamp</a>
           </h2>
           <p class="Pp">
-            Seek to this timestamp after opening media (0.0 = no seek).
-          </p>
-          <p class="Pp">
-            Definition at line <b>106</b> of file
+            Definition at line <b>121</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -202,10 +180,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_config_t::loop</h2>
-          <p class="Pp">Enable loop playback for file sources.</p>
+          <h2 class="Ss" id="bool_session_capture_config_t::loop">
+            <a class="permalink" href="#bool_session_capture_config_t::loop"
+            >bool session_capture_config_t::loop</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file
+            Definition at line <b>105</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -222,10 +202,7 @@
             >void* session_capture_config_t::mic_audio_ctx</a>
           </h2>
           <p class="Pp">
-            Microphone audio context for fallback (borrowed, not owned).
-          </p>
-          <p class="Pp">
-            Definition at line <b>103</b> of file
+            Definition at line <b>118</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -241,10 +218,7 @@
             >const char* session_capture_config_t::path</a>
           </h2>
           <p class="Pp">
-            Device index (for webcam) or file path (for file sources).
-          </p>
-          <p class="Pp">
-            Definition at line <b>85</b> of file
+            Definition at line <b>99</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -254,15 +228,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_config_t::resize_for_network
+          <h2 class="Ss" id="bool_session_capture_config_t::resize_for_network">
+            <a
+              class="permalink"
+              href="#bool_session_capture_config_t::resize_for_network"
+            >bool session_capture_config_t::resize_for_network</a>
           </h2>
           <p class="Pp">
-            Resize frames to network-optimal dimensions (MAX_FRAME_WIDTH x
-            MAX_FRAME_HEIGHT).
-          </p>
-          <p class="Pp">
-            Definition at line <b>94</b> of file
+            Definition at line <b>109</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -276,12 +249,7 @@
             session_capture_config_t::should_exit_callback
           </h2>
           <p class="Pp">
-            Optional cancellation callback, also invoked by media loader
-            threads. The callback and its data must be thread-safe and remain
-            valid until the capture context is destroyed.
-          </p>
-          <p class="Pp">
-            Definition at line <b>110</b> of file
+            Definition at line <b>126</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -294,10 +262,7 @@
             <b>uint32_t</b> session_capture_config_t::target_fps
           </h2>
           <p class="Pp">
-            Target frame rate in FPS (e.g., 60 for display, 144 for network).
-          </p>
-          <p class="Pp">
-            Definition at line <b>88</b> of file
+            Definition at line <b>102</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -309,9 +274,8 @@
           <h2 class="Ss">
             <b>media_source_type_t</b> session_capture_config_t::type
           </h2>
-          <p class="Pp">Media source type (WEBCAM, FILE, STDIN, TEST).</p>
           <p class="Pp">
-            Definition at line <b>82</b> of file
+            Definition at line <b>96</b> of file
             <b>common/session/capture.h</b>.
           </p>
           <p class="Pp">
@@ -331,7 +295,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

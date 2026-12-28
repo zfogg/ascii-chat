@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_session_create_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_session_create_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_session_create_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_session_create_t - SESSION_CREATE
+          (PACKET_TYPE_ACIP_SESSION_CREATE) - Create new session.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>identity_pubkey</b> [32]
+            <br />
+            session host <b>uint8_t</b> <b>signature</b> [64]
+            <br />
+            capabilities <b>uint64_t</b> <b>timestamp</b>
+            <br />
+            Unix ms (replay protection). <b>uint8_t</b> <b>capabilities</b>
+            <br />
+            Bit 0: video, Bit 1: audio. <b>uint8_t</b> <b>max_participants</b>
+            <br />
+            1-128 participants allowed <b>uint8_t</b> <b>session_type</b>
+            <br />
+            <b>acds_session_type_t</b>: 0=DIRECT_TCP (default), 1=WEBRTC <b
+            >uint8_t</b>
+            <b>has_password</b>
+            <br />
+            0 = no password, 1 = password protected <b>uint8_t</b> <b
+            >password_hash</b>
+            [<b>ACIP_PASSWORD_HASH_SIZE</b>]
+            <br />
+            <b>uint8_t</b> <b>expose_ip_publicly</b>
+            <br />
+            <b>uint8_t</b> <b>reserved_string_len</b>
+            <br />
+            0 = auto-generate, &gt;0 = use provided string <b>uint8_t</b>
+            <b>total_keys</b>
+            <br />
+            <b>uint8_t</b> <b>key_index</b>
+            <br />
+            char <b>server_address</b> [<b>ACIP_ADDRESS_SIZE</b>]
+            <br />
+            <b>uint16_t</b> <b>server_port</b>
+            <br />
+            Port number for client connection.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Direction: Client -&gt; Discovery Server</p>
+        <p class="Pp"></p>
+        <p class="Pp">Payload structure (fixed + variable):</p>
+        <ul class="Bl-bullet">
+          <li>Fixed part: <b>acip_session_create_t</b> (295 bytes minimum)</li>
+          <li>
+            Variable part: reserved_string (if reserved_string_len &gt; 0, max
+            47 bytes)
+          </li>
+        </ul>
+        <section class="Ss">
+          <h2 class="Ss" id="Packet_Format">
+            <a class="permalink" href="#Packet_Format">Packet Format</a>
+          </h2>
+          <pre>Offset  Size  Field                  Value/Description
+------  ----  -----                  -----------------
+0       32    identity_pubkey        Ed25519 public key (host identity)
+32      64    signature              Ed25519(type || timestamp ||
+capabilities) 96      8     timestamp              Unix milliseconds (replay
+protection) 104     1     capabilities           Bit 0=video, Bit 1=audio 105
+1     max_participants       1-128 allowed concurrent participants 106     1
+session_type           0=DIRECT_TCP, 1=WEBRTC 107     1     has_password 0=no
+password, 1=password protected 108     128   password_hash          Argon2id
+hash (if has_password=1) 236     1     expose_ip_publicly     0=require
+verify, 1=allow public IP 237     1     reserved_string_len 0=auto-generate,
+&gt;0=use provided 238     1     total_keys             Total number of keys in
+multi-key sequence (0=single key mode) 239     1     key_index Index of this
+key in sequence (0-based, only valid if total_keys &gt; 0) 240     64
+server_address         IPv4/IPv6/hostname (null-terminated) 304     2
+server_port            TCP port for client connection
+------
+Total: 306 bytes + reserved_string (if len &gt; 0, max 47 bytes)</pre>
+          <p class="Pp">
+            The client requests creation of a new session with specific
+            capabilities, optionally providing a pre-reserved session string.
+            The server responds with SESSION_CREATED containing the session
+            identifier.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>Host Responsibility</b>: The creator becomes the session host
+            (participant_id) and controls session settings in discovery mode.
+          </p>
+          <p class="Pp">Definition at line <b>209</b> of file <b>acds.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_create_t::capabilities</h2>
+          <p class="Pp">Definition at line <b>216</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>,
+            <b>acds_protocol_create()</b>, and
+            <b>acip_server_validate_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_create_t::expose_ip_publicly
+          </h2>
+          <p class="Pp">
+            0 = require verification, 1 = allow public IP disclosure (explicit
+            --acds-expose-ip opt-in)
+          </p>
+          <p class="Pp">Definition at line <b>224</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_create_t::has_password</h2>
+          <p class="Pp">Definition at line <b>221</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>, and
+            <b>acds_protocol_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_create_t::identity_pubkey[32]
+          </h2>
+          <p class="Pp">Ed25519 public key of</p>
+          <p class="Pp">Definition at line <b>210</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>,
+            <b>acds_protocol_create()</b>, and <b>database_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_create_t::key_index</h2>
+          <p class="Pp">
+            Index of this key in the sequence (0-based), only valid if
+            total_keys &gt; 0
+          </p>
+          <p class="Pp">Definition at line <b>233</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>,
+            <b>acds_protocol_create()</b>, and
+            <b>acip_server_validate_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_create_t::max_participants
+          </h2>
+          <p class="Pp">Definition at line <b>217</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>,
+            <b>acds_protocol_create()</b>, and
+            <b>acip_server_validate_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b>
+            acip_session_create_t::password_hash[<b>ACIP_PASSWORD_HASH_SIZE</b>]
+          </h2>
+          <p class="Pp">Argon2id hash (only if has_password == 1)</p>
+          <p class="Pp">Definition at line <b>222</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>, and
+            <b>acds_protocol_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_create_t::reserved_string_len
+          </h2>
+          <p class="Pp">Definition at line <b>227</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_create_key_set_collect()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_session_create_t::server_address_">
+            <a
+              class="permalink"
+              href="#char_acip_session_create_t::server_address_"
+            >char acip_session_create_t::server_address[<b
+              >ACIP_ADDRESS_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">IPv4/IPv6 address or hostname (null-terminated)</p>
+          <p class="Pp">Definition at line <b>239</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>, and
+            <b>acds_protocol_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> acip_session_create_t::server_port</h2>
+          <p class="Pp">Definition at line <b>241</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_create()</b>, and
+            <b>acip_server_validate_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_create_t::session_type</h2>
+          <p class="Pp">Definition at line <b>219</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_create_t::signature[64]
+          </h2>
+          <p class="Pp">Signs: type || timestamp ||</p>
+          <p class="Pp">Definition at line <b>212</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>, and
+            <b>acds_protocol_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> acip_session_create_t::timestamp</h2>
+          <p class="Pp">Definition at line <b>214</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>, and
+            <b>acds_protocol_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_create_t::total_keys</h2>
+          <p class="Pp">
+            Total number of keys to transmit (0 = single key mode, legacy)
+          </p>
+          <p class="Pp">Definition at line <b>231</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_create_key_set_collect()</b>,
+            <b>acds_protocol_create()</b>, and
+            <b>acip_server_validate_session_create()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

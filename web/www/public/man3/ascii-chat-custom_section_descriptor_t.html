@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>custom_section_descriptor_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          custom_section_descriptor_t - Custom help section descriptor.
+          custom_section_descriptor_t - Describes one non-option command-line
+          argument and how the parser consumes it.
         </p>
         <p class="Pp"></p>
       </section>
@@ -80,7 +53,7 @@
             const char *
             <b>content</b>
             <br />
-            Section content. <b>option_mode_bitmask_t</b> <b>mode_bitmask</b>
+            Section content. option_mode_bitmask_t <b>mode_bitmask</b>
             <br />
             Which modes show this section.
             <br />
@@ -92,13 +65,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Custom help section descriptor.</p>
+        <p class="Pp">Custom help section descriptor</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Describes a custom section to be printed in help output. Sections
           appear after EXAMPLES but before OPTIONS.
         </p>
         <p class="Pp">
-          Definition at line <b>389</b> of file <b>builder.h</b>.
+          Definition at line <b>451</b> of file <b>builder.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -113,9 +87,8 @@
               href="#const_char*_custom_section_descriptor_t::content"
             >const char* custom_section_descriptor_t::content</a>
           </h2>
-          <p class="Pp">Section content.</p>
           <p class="Pp">
-            Definition at line <b>391</b> of file <b>builder.h</b>.
+            Definition at line <b>453</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_print_help_for_mode()</b>.</p>
         </section>
@@ -127,21 +100,22 @@
             >const char* custom_section_descriptor_t::heading</a>
           </h2>
           <p class="Pp">
-            Section heading (e.g., &quot;INTERACTIVE CONTROLS&quot;).
-          </p>
-          <p class="Pp">
-            Definition at line <b>390</b> of file <b>builder.h</b>.
+            Definition at line <b>452</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_print_help_for_mode()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>option_mode_bitmask_t</b>
-            custom_section_descriptor_t::mode_bitmask
+          <h2
+            class="Ss"
+            id="option_mode_bitmask_t_custom_section_descriptor_t::mode_bitmask"
+          >
+            <a
+              class="permalink"
+              href="#option_mode_bitmask_t_custom_section_descriptor_t::mode_bitmask"
+            >option_mode_bitmask_t custom_section_descriptor_t::mode_bitmask</a>
           </h2>
-          <p class="Pp">Which modes show this section.</p>
           <p class="Pp">
-            Definition at line <b>392</b> of file <b>builder.h</b>.
+            Definition at line <b>454</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_print_help_for_mode()</b>.</p>
           <p class="Pp"></p>
@@ -156,7 +130,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

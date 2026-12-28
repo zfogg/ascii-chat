@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>participant_t(3)</title>
   </head>
@@ -58,7 +30,9 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">participant_t - Maximum participants per session.</p>
+        <p class="Pp">
+          participant_t - Host migration state for collecting HOST_LOST packets.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -76,7 +50,8 @@
           <p class="Pp">
             <b>uint8_t</b> <b>participant_id</b> [16]
             <br />
-            UUID. <b>uint8_t</b> <b>identity_pubkey</b> [32]
+            UUID. <b>uint8_t</b> <b>identity_pubkey</b> [<b
+            >ED25519_PUBLIC_KEY_SIZE</b>]
             <br />
             Ed25519 public key. <b>uint64_t</b> <b>joined_at</b>
             <br />
@@ -90,10 +65,18 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Maximum participants per session.</p>
+        <p class="Pp">Maximum participants per session</p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Persisted discovery-session record used to admit and route
+          participants
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Maximum participants per session</p>
+        <p class="Pp"></p>
         <p class="Pp">Participant in a session</p>
         <p class="Pp">
-          Definition at line <b>30</b> of file
+          Definition at line <b>43</b> of file
           <b>include/ascii-chat/discovery/session.h</b>.
         </p>
       </section>
@@ -103,26 +86,26 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>uint8_t</b> participant_t::identity_pubkey[32]</h2>
-          <p class="Pp">Ed25519 public key.</p>
+          <h2 class="Ss">
+            <b>uint8_t</b>
+            participant_t::identity_pubkey[<b>ED25519_PUBLIC_KEY_SIZE</b>]
+          </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file
+            Definition at line <b>45</b> of file
             <b>include/ascii-chat/discovery/session.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> participant_t::joined_at</h2>
-          <p class="Pp">Unix timestamp (ms).</p>
           <p class="Pp">
-            Definition at line <b>33</b> of file
+            Definition at line <b>46</b> of file
             <b>include/ascii-chat/discovery/session.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> participant_t::participant_id[16]</h2>
-          <p class="Pp">UUID.</p>
           <p class="Pp">
-            Definition at line <b>31</b> of file
+            Definition at line <b>44</b> of file
             <b>include/ascii-chat/discovery/session.h</b>.
           </p>
           <p class="Pp"></p>
@@ -137,7 +120,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

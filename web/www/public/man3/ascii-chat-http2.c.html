@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http2.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http2.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http2.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http2.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>request_state_t</b>
+            <br />
+            struct <b>response_state_t</b>
+            <br />
+            struct <b>http2_connection</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>HTTP2_MAX_TEXT</b> 8192u
+            <br />
+            #define <b>HTTP2_MAX_HEADERS</b> 64u
+            <br />
+            #define <b>HTTP2_MAX_CONCURRENT_STREAMS</b> 128u
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>http2_connection_create</b>
+            (<b>http2_connection_t</b> **out, <b>http2_request_fn</b>
+            on_request, void *user_data, size_t max_request_body_length, size_t
+            max_response_body_length)
+            <br />
+            void <b>http2_connection_destroy</b> (<b>http2_connection_t</b>
+            **connection)
+            <br />
+            <b>asciichat_error_t</b> <b>http2_connection_receive</b>
+            (<b>http2_connection_t</b> *connection, const void *data, size_t
+            length)
+            <br />
+            <b>asciichat_error_t</b> <b>http2_connection_next_output</b>
+            (<b>http2_connection_t</b> *connection, const <b>uint8_t</b> **data,
+            size_t *length)
+            <br />
+            <b>asciichat_error_t</b> <b>http2_connection_submit_response</b>
+            (<b>http2_connection_t</b> *connection, int32_t stream_id, unsigned
+            status, const <b>http_header_t</b> *headers, size_t header_count,
+            const void *body, size_t body_length)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

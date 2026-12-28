@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>AsciiRendererBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">AsciiRendererBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">AsciiRendererBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">AsciiRendererBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>AsciiRendererBinding</b> (int cols, int rows, double font_size,
+            bool matrix, int selection)
+            <br />
+            <b>~AsciiRendererBinding</b> ()
+            <br />
+            <b>AsciiRendererBinding</b> (const <b>AsciiRendererBinding</b>
+            &amp;)=delete
+            <br />
+            <b>AsciiRendererBinding</b> &amp; <b>operator=</b> (const
+            <b>AsciiRendererBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            emscripten::val <b>dimensions</b> () const
+            <br />
+            emscripten::val <b>render</b> (const std::string &amp;text, int
+            zalgo)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>21</b> of file
+          <b>terminal_renderer.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="AsciiRendererBinding::AsciiRendererBinding_(int_cols,_int_rows,_double_font_size,_bool_matrix,_int_selection)"
+          >
+            <a
+              class="permalink"
+              href="#AsciiRendererBinding::AsciiRendererBinding_(int_cols,_int_rows,_double_font_size,_bool_matrix,_int_selection)"
+            >AsciiRendererBinding::AsciiRendererBinding (int cols, int rows,
+              double font_size, bool matrix, int selection) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>23</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>25       : output_(emscripten::val::undefined()) {
+26     term_renderer_config_t config{};
+27     config.cols = cols;
+28     config.rows = rows;
+29     config.font_size_pt = font_size;
+30     config.theme = static_cast&lt;term_renderer_theme_t&gt;(0);
+31     config.font_data = get_font_default_ptr(selection);
+32     config.font_data_size = get_font_default_size(selection);
+33     if (matrix)
+34       SAFE_STRNCPY(config.font_spec, &quot;Matrix&quot;, sizeof(config.font_spec));
+35     result_ = term_renderer_create(&amp;config, &amp;renderer_);
+36   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>term_renderer_config_t::cols</b>,
+            <b>term_renderer_config_t::font_data</b>,
+            <b>term_renderer_config_t::font_data_size</b>,
+            <b>term_renderer_config_t::font_size_pt</b>,
+            <b>term_renderer_config_t::font_spec</b>, <b
+            >get_font_default_ptr()</b>,
+            <b>get_font_default_size()</b>, <b>term_renderer_config_t::rows</b>,
+            <b>SAFE_STRNCPY</b>, <b>term_renderer_create()</b>, and
+            <b>term_renderer_config_t::theme</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>AsciiRendererBinding()</b>, and
+            <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AsciiRendererBinding::_AsciiRendererBinding_()">
+            <a
+              class="permalink"
+              href="#AsciiRendererBinding::_AsciiRendererBinding_()"
+            >AsciiRendererBinding::~AsciiRendererBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>37 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="AsciiRendererBinding::AsciiRendererBinding_(const_"
+          >
+            <a
+              class="permalink"
+              href="#AsciiRendererBinding::AsciiRendererBinding_(const_"
+            >AsciiRendererBinding::AsciiRendererBinding (const <b
+              >AsciiRendererBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>AsciiRendererBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_AsciiRendererBinding::close_()">
+            <a class="permalink" href="#void_AsciiRendererBinding::close_()"
+            >void AsciiRendererBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>43                {
+44     if (!renderer_)
+45       return;
+46     term_renderer_destroy(renderer_);
+47     renderer_ = nullptr;
+48     output_ = emscripten::val::undefined();
+49   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>term_renderer_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~AsciiRendererBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_AsciiRendererBinding::dimensions_()_const"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_AsciiRendererBinding::dimensions_()_const"
+            >emscripten::val AsciiRendererBinding::dimensions () const
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>50                                    {
+51     emscripten::val result = emscripten::val::object();
+52     result.set(&quot;cols&quot;, renderer_ ? term_renderer_get_cols(renderer_) : 0);
+53     result.set(&quot;rows&quot;, renderer_ ? term_renderer_get_rows(renderer_) : 0);
+54     result.set(&quot;width&quot;, renderer_ ? term_renderer_width_px(renderer_) : 0);
+55     result.set(&quot;height&quot;, renderer_ ? term_renderer_height_px(renderer_) : 0);
+56     return result;
+57   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>term_renderer_get_cols()</b>,
+            <b>term_renderer_get_rows()</b>, <b>term_renderer_height_px()</b>,
+            and
+            <b>term_renderer_width_px()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_AsciiRendererBinding::error_()_const">
+            <a
+              class="permalink"
+              href="#int_AsciiRendererBinding::error_()_const"
+            >int AsciiRendererBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>42 { return render_error_ ? render_error_ : result_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>AsciiRendererBinding</b> &amp; AsciiRendererBinding::operator=
+            (const <b>AsciiRendererBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>AsciiRendererBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_AsciiRendererBinding::render_(const_std::string_&amp;_text,_int_zalgo)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_AsciiRendererBinding::render_(const_std::string_&amp;_text,_int_zalgo)"
+            >emscripten::val AsciiRendererBinding::render (const std::string
+              &amp; text, int zalgo) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>58</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>58                                                          {
+59     if (!renderer_) {
+60       render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
+61                                 &quot;Terminal renderer is not initialized&quot;);
+62       return emscripten::val::null();
+63     }
+64     const int zalgo_result = term_renderer_set_zalgo(renderer_, zalgo);
+65     if (zalgo_result) {
+66       render_error_ =
+67           SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot set renderer Zalgo level&quot;);
+68       return emscripten::val::null();
+69     }
+70     const int feed_result =
+71         term_renderer_feed(renderer_, text.data(), text.size());
+72     if (feed_result) {
+73       render_error_ =
+74           SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot feed ANSI text to renderer&quot;);
+75       return emscripten::val::null();
+76     }
+77     const int w = term_renderer_width_px(renderer_),
+78               h = term_renderer_height_px(renderer_),
+79               pitch = term_renderer_pitch(renderer_);
+80     const uint8_t *pixels = term_renderer_pixels(renderer_);
+81     if (!pixels || w &lt;= 0 || h &lt;= 0 || pitch &lt;= 0 ||
+82         static_cast&lt;uint64_t&gt;(pitch) &lt; static_cast&lt;uint64_t&gt;(w) * 4) {
+83       render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
+84                                 &quot;Terminal renderer has invalid pixel storage&quot;);
+85       return emscripten::val::null();
+86     }
+87     if (output_.isUndefined() ||
+88         output_[&quot;length&quot;].as&lt;size_t&gt;() != static_cast&lt;size_t&gt;(w) * h * 4)
+89       output_ = emscripten::val::global(&quot;Uint8ClampedArray&quot;)
+90                     .new_(static_cast&lt;size_t&gt;(w) * h * 4);
+91     const size_t row_bytes = static_cast&lt;size_t&gt;(w) * 4;
+92     if (static_cast&lt;size_t&gt;(pitch) == row_bytes) {
+93       output_.call&lt;void&gt;(&quot;set&quot;, emscripten::val(emscripten::typed_memory_view(
+94                                     row_bytes * h, pixels)));
+95     } else {
+96       for (int row = 0; row &lt; h; ++row) {
+97         output_.call&lt;void&gt;(
+98             &quot;set&quot;,
+99             emscripten::val(emscripten::typed_memory_view(
+100                 row_bytes, pixels + static_cast&lt;size_t&gt;(row) * pitch)),
+101             row * row_bytes);
+102       }
+103     }
+104     render_error_ = 0;
+105     return output_.call&lt;emscripten::val&gt;(&quot;slice&quot;);
+106   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_STATE</b>, <b>SET_ERRNO</b>,
+            <b>term_renderer_feed()</b>, <b>term_renderer_height_px()</b>,
+            <b>term_renderer_pitch()</b>, <b>term_renderer_pixels()</b>,
+            <b>term_renderer_set_zalgo()</b>, and <b
+            >term_renderer_width_px()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_AsciiRendererBinding::valid_()_const">
+            <a
+              class="permalink"
+              href="#bool_AsciiRendererBinding::valid_()_const"
+            >bool AsciiRendererBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>41 { return renderer_ &amp;&amp; !result_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

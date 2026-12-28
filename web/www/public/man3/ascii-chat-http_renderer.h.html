@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_renderer.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_renderer.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_renderer.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_renderer.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>http_render_frame_t</b>
+            <br />
+            struct <b>http_render_source_t</b>
+            <br />
+            struct <b>http_render_options_t</b>
+            <br />
+            struct <b>http_render_request_t</b>
+            <br />
+            struct <b>http_render_result_t</b>
+            <br />
+            struct <b>http_renderer_config_t</b>
+            <br />
+            struct <b>http_renderer_process_request_t</b>
+            <br />
+            struct <b>http_renderer_process_result_t</b>
+            <br />
+            struct <b>http_renderer_job</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>http_renderer</b> <b>http_renderer_t</b>
+            <br />
+            typedef struct <b>http_renderer_job</b> <b>http_renderer_job_t</b>
+            <br />
+            typedef void(* <b>http_renderer_job_fn</b>) (void *context, atomic_t
+            *cancelled)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>http_render_source_type_t</b> {
+            <b>HTTP_RENDER_SOURCE_UPLOAD</b>, <b>HTTP_RENDER_SOURCE_FILE</b>,
+            <b>HTTP_RENDER_SOURCE_URL</b>, <b>HTTP_RENDER_SOURCE_WEBCAM</b>,
+            <b>HTTP_RENDER_SOURCE_VISUALIZATION</b> }
+            <br />
+            enum <b>http_render_output_type_t</b> { <b
+            >HTTP_RENDER_OUTPUT_TEXT</b>,
+            <b>HTTP_RENDER_OUTPUT_JSON</b>, <b>HTTP_RENDER_OUTPUT_HTML</b>,
+            <b>HTTP_RENDER_OUTPUT_FILE</b>, <b>HTTP_RENDER_OUTPUT_FILES</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>http_render_request_init</b> (<b>http_render_request_t</b>
+            *request)
+            <br />
+            void <b>http_render_result_destroy</b> (<b>http_render_result_t</b>
+            *result)
+            <br />
+            <b>asciichat_error_t</b> <b>http_render_result_add_text_frame</b>
+            (<b>http_render_result_t</b> *result, const char *text, size_t
+            length,
+            <b>uint64_t</b> timestamp_ms)
+            <br />
+            <b>asciichat_error_t</b> <b>http_render_result_add_file_frame</b>
+            (<b>http_render_result_t</b> *result, const char *path, <b
+            >uint64_t</b>
+            timestamp_ms)
+            <br />
+            void <b>http_renderer_process</b> (<b
+            >http_renderer_process_request_t</b>
+            *request, atomic_t *cancelled, <b>http_renderer_process_result_t</b>
+            *result)
+            <br />
+            void <b>http_renderer_process_result_destroy</b>
+            (<b>http_renderer_process_result_t</b> *result)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_render_file</b> (const
+            char *path, const <b>http_render_request_t</b> *request, <b
+            >http_render_result_t</b>
+            *result, atomic_t *cancelled)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_job_start</b>
+            (<b>http_renderer_job_t</b> *job, const char *name,
+            <b>http_renderer_job_fn</b> execute, void *context)
+            <br />
+            void <b>http_renderer_job_cancel</b> (<b>http_renderer_job_t</b>
+            *job)
+            <br />
+            bool <b>http_renderer_job_is_done</b> (const <b
+            >http_renderer_job_t</b> *job)
+            <br />
+            void <b>http_renderer_job_join</b> (<b>http_renderer_job_t</b> *job)
+            <br />
+            void <b>http_renderer_job_reset</b> (<b>http_renderer_job_t</b>
+            *job)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_init</b> (<b
+            >http_renderer_t</b>
+            **out, const <b>http_renderer_config_t</b> *config)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_submit</b> (<b
+            >http_renderer_t</b>
+            *renderer, const <b>http_render_request_t</b> *request, void
+            *user_data,
+            <b>http_renderer_job_t</b> **out_job)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_cancel</b>
+            (<b>http_renderer_job_t</b> *job)
+            <br />
+            void <b>http_renderer_reap</b> (<b>http_renderer_t</b> *renderer,
+            bool all)
+            <br />
+            void <b>http_renderer_stop</b> (<b>http_renderer_t</b> *renderer)
+            <br />
+            void <b>http_renderer_destroy</b> (<b>http_renderer_t</b>
+            **renderer)
+            <br />
+            void <b>http_renderer_job_wait</b> (<b>http_renderer_job_t</b> *job)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>category_builder_t(3)</title>
   </head>
@@ -59,8 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          category_builder_t - Category builder structure - maps categories to
-          their entry arrays.
+          category_builder_t - Registry entry - stores option definition with
+          mode bitmask and metadata.
         </p>
         <p class="Pp"></p>
       </section>
@@ -91,10 +63,11 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Category builder structure - maps categories to their entry arrays.
+          Category builder structure - maps categories to their entry arrays
         </p>
         <p class="Pp">
-          Definition at line <b>56</b> of file <b>options/registry/common.h</b>.
+          Definition at line <b>77</b> of file
+          <b>include/ascii-chat/options/registry/common.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -105,13 +78,13 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-            >const <b>registry_entry_t</b>* category_builder_t::entries</a>
+            >const
+              <b>registry_entry_t</b>* category_builder_t::entries</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>57</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>78</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>registry_init_from_builders()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_category_builder_t::name">
@@ -119,8 +92,8 @@
             >const char* category_builder_t::name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>79</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -134,7 +107,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

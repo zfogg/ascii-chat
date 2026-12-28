@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>action_args_t(3)</title>
   </head>
@@ -74,9 +46,7 @@
           <p class="Pp">
             const char * <b>output_path</b>
             <br />
-            Output path for generation actions (config, manpage, completions).
-            const char *
-            <b>shell_name</b>
+            const char * <b>shell_name</b>
             <br />
             Shell name for completion actions.
             <br />
@@ -88,12 +58,11 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Action argument structure.</p>
         <p class="Pp">
           Holds optional arguments for actions that need them (e.g., config path
           for --config-create)
         </p>
-        <p class="Pp">Definition at line <b>31</b> of file <b>actions.h</b>.</p>
+        <p class="Pp">Definition at line <b>48</b> of file <b>actions.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -106,10 +75,10 @@
             >const char* action_args_t::output_path</a>
           </h2>
           <p class="Pp">
-            Output path for generation actions (config, manpage, completions).
+            Output path for generation actions (config, manpage, completions)
           </p>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>actions.h</b>.
+            Definition at line <b>49</b> of file <b>actions.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -117,9 +86,8 @@
             <a class="permalink" href="#const_char*_action_args_t::shell_name"
             >const char* action_args_t::shell_name</a>
           </h2>
-          <p class="Pp">Shell name for completion actions.</p>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>actions.h</b>.
+            Definition at line <b>51</b> of file <b>actions.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -133,7 +101,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

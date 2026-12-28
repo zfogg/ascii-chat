@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acip_outbound(3)</title>
   </head>
@@ -72,17 +44,17 @@
           <p class="Pp">
             <b>acip_transport_t</b> * <b>transport</b>
             <br />
-            <b>mutex_t</b> <b>mutex</b>
+            mutex_t <b>mutex</b>
             <br />
-            <b>cond_t</b> <b>changed</b>
+            cond_t <b>changed</b>
             <br />
-            <b>asciichat_thread_t</b> <b>worker</b>
+            platform_thread_t <b>worker</b>
             <br />
-            <b>bool</b> <b>stopping</b>
+            bool <b>stopping</b>
             <br />
-            <b>bool</b> <b>failed</b>
+            bool <b>failed</b>
             <br />
-            <b>bool</b> <b>stopped_by_caller</b>
+            bool <b>stopped_by_caller</b>
             <br />
             <b>asciichat_error_t</b> <b>failure_code</b>
             <br />
@@ -102,7 +74,23 @@
             <br />
             size_t <b>active_bytes</b>
             <br />
+            <b>render_dimensions_packet_t</b> <b>sent_dimensions</b>
+            <br />
             <b>outbound_stream_t</b> <b>streams</b> [64]
+            <br />
+            atomic_t <b>stream_count</b>
+            <br />
+            atomic_t <b>accepted</b>
+            <br />
+            atomic_t <b>submitted</b>
+            <br />
+            atomic_t <b>dropped</b>
+            <br />
+            atomic_t <b>congestion</b>
+            <br />
+            atomic_t <b>recovery_frames</b>
+            <br />
+            atomic_t <b>peak_bytes</b>
             <br />
             <br />
           </p>
@@ -114,7 +102,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>35</b> of file <b>backpressure.c</b>.
+          Definition at line <b>65</b> of file <b>backpressure.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -123,17 +111,24 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="atomic_t_acip_outbound::accepted">
+            <a class="permalink" href="#atomic_t_acip_outbound::accepted"
+            >atomic_t acip_outbound::accepted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>81</b> of file <b>backpressure.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="size_t_acip_outbound::active_bytes">
             <a class="permalink" href="#size_t_acip_outbound::active_bytes"
             >size_t acip_outbound::active_bytes</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>backpressure.c</b>.
+            Definition at line <b>77</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_outbound_snapshot()</b>, and
-            <b>acip_outbound_submitv()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_acip_outbound::bytes">
@@ -141,22 +136,32 @@
             >size_t acip_outbound::bytes</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>backpressure.c</b>.
+            Definition at line <b>77</b> of file <b>backpressure.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="cond_t_acip_outbound::changed">
+            <a class="permalink" href="#cond_t_acip_outbound::changed"
+            >cond_t acip_outbound::changed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>68</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_outbound_snapshot()</b>, and
-            <b>acip_outbound_submitv()</b>.
+            Referenced by <b>acip_outbound_create()</b>, and
+            <b>acip_outbound_destroy()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>cond_t</b> acip_outbound::changed</h2>
+          <h2 class="Ss" id="atomic_t_acip_outbound::congestion">
+            <a class="permalink" href="#atomic_t_acip_outbound::congestion"
+            >atomic_t acip_outbound::congestion</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>backpressure.c</b>.
+            Definition at line <b>81</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_outbound_create()</b>,
-            <b>acip_outbound_destroy()</b>, and <b>acip_outbound_submitv()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_acip_outbound::count">
@@ -164,74 +169,101 @@
             >size_t acip_outbound::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>backpressure.c</b>.
+            Definition at line <b>77</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_outbound_submitv()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_outbound::failed</h2>
+          <h2 class="Ss" id="atomic_t_acip_outbound::dropped">
+            <a class="permalink" href="#atomic_t_acip_outbound::dropped"
+            >atomic_t acip_outbound::dropped</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>backpressure.c</b>.
+            Definition at line <b>81</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_outbound_submitv()</b>.</p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acip_outbound::failed">
+            <a class="permalink" href="#bool_acip_outbound::failed"
+            >bool acip_outbound::failed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>70</b> of file <b>backpressure.c</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_context_t</b> acip_outbound::failure
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>backpressure.c</b>.
+            Definition at line <b>72</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_outbound_submitv()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> acip_outbound::failure_code
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>backpressure.c</b>.
+            Definition at line <b>71</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_outbound_submitv()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_context_t</b> acip_outbound::failure_detail
+            <b>asciichat_error_context_t</b>
+            acip_outbound::failure_detail
           </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>backpressure.c</b>.
+            Definition at line <b>73</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_outbound_submitv()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>outbound_packet_t</b>* acip_outbound::head</h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>backpressure.c</b>.
+            Definition at line <b>74</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_outbound_snapshot()</b>, and
-            <b>acip_outbound_submitv()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> acip_outbound::mutex</h2>
+          <h2 class="Ss" id="mutex_t_acip_outbound::mutex">
+            <a class="permalink" href="#mutex_t_acip_outbound::mutex"
+            >mutex_t acip_outbound::mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file <b>backpressure.c</b>.
+            Definition at line <b>67</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_outbound_create()</b>,
-            <b>acip_outbound_destroy()</b>, <b>acip_outbound_snapshot()</b>,
-            <b>acip_outbound_stop()</b>, and <b>acip_outbound_submitv()</b>.
+            <b>acip_outbound_destroy()</b>, <b
+            >acip_outbound_needs_keyframe()</b>,
+            <b>acip_outbound_snapshot()</b>, and <b>acip_outbound_stop()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_acip_outbound::peak_bytes">
+            <a class="permalink" href="#atomic_t_acip_outbound::peak_bytes"
+            >atomic_t acip_outbound::peak_bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>82</b> of file <b>backpressure.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_acip_outbound::recovery_frames">
+            <a class="permalink" href="#atomic_t_acip_outbound::recovery_frames"
+            >atomic_t acip_outbound::recovery_frames</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>81</b> of file <b>backpressure.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>outbound_packet_t</b>* acip_outbound::recycled</h2>
           <p class="Pp">
-            Definition at line <b>45</b> of file <b>backpressure.c</b>.
+            Definition at line <b>75</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_outbound_destroy()</b>, and
-            <b>acip_outbound_submitv()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_acip_outbound::recycled_count">
@@ -239,47 +271,84 @@
             >size_t acip_outbound::recycled_count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file <b>backpressure.c</b>.
+            Definition at line <b>76</b> of file <b>backpressure.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_outbound_submitv()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_outbound::stopped_by_caller</h2>
+          <h2 class="Ss">
+            <b>render_dimensions_packet_t</b>
+            acip_outbound::sent_dimensions
+          </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>backpressure.c</b>.
+            Definition at line <b>78</b> of file <b>backpressure.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acip_outbound::stopped_by_caller">
+            <a class="permalink" href="#bool_acip_outbound::stopped_by_caller"
+            >bool acip_outbound::stopped_by_caller</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>70</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_outbound_stop()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_outbound::stopping</h2>
+          <h2 class="Ss" id="bool_acip_outbound::stopping">
+            <a class="permalink" href="#bool_acip_outbound::stopping"
+            >bool acip_outbound::stopping</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>backpressure.c</b>.
+            Definition at line <b>70</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_outbound_destroy()</b>,
-            <b>acip_outbound_stop()</b>, and <b>acip_outbound_submitv()</b>.
+            Referenced by <b>acip_outbound_destroy()</b>, and
+            <b>acip_outbound_stop()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_acip_outbound::stream_count">
+            <a class="permalink" href="#atomic_t_acip_outbound::stream_count"
+            >atomic_t acip_outbound::stream_count</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>80</b> of file <b>backpressure.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_needs_keyframe()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>outbound_stream_t</b> acip_outbound::streams[64]
           </h2>
           <p class="Pp">
-            Definition at line <b>48</b> of file <b>backpressure.c</b>.
+            Definition at line <b>79</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_outbound_needs_keyframe()</b>.</p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="atomic_t_acip_outbound::submitted">
+            <a class="permalink" href="#atomic_t_acip_outbound::submitted"
+            >atomic_t acip_outbound::submitted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>81</b> of file <b>backpressure.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss"><b>acip_transport_t</b>* acip_outbound::transport</h2>
           <p class="Pp">
-            Definition at line <b>36</b> of file <b>backpressure.c</b>.
+            Definition at line <b>66</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_outbound_create()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>asciichat_thread_t</b> acip_outbound::worker</h2>
+          <h2 class="Ss" id="platform_thread_t_acip_outbound::worker">
+            <a class="permalink" href="#platform_thread_t_acip_outbound::worker"
+            >platform_thread_t acip_outbound::worker</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>backpressure.c</b>.
+            Definition at line <b>69</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_outbound_create()</b>, and
@@ -297,7 +366,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

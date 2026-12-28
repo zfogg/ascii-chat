@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>animation_target_t(3)</title>
   </head>
@@ -68,17 +40,6 @@
           #include &lt;include/ascii-chat/video/anim/controller.h&gt;
         </p>
         <section class="Ss">
-          <h2 class="Ss" id="Data_Structures">
-            <a class="permalink" href="#Data_Structures">Data Structures</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            union <b>[union].__unnamed0__</b>
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
             <a class="permalink" href="#Data_Fields">Data Fields</a>
           </h2>
@@ -86,7 +47,37 @@
           <p class="Pp">
             <b>animation_target_type_t</b> <b>type</b>
             <br />
-            <b>union </b>
+            union {
+            <br />
+            struct {
+            <br />
+            double <b>position</b>
+            <br />
+            <b>rgb_pixel_t</b> * <b>out</b>
+            <br />
+            } <b>color</b>
+            <br />
+            struct {
+            <br />
+            const char * <b>input</b>
+            <br />
+            char ** <b>out</b>
+            <br />
+            struct <b>digital_rain</b> * <b>rain</b>
+            <br />
+            } <b>ansi</b>
+            <br />
+            struct {
+            <br />
+            struct <b>test_pattern</b> * <b>context</b>
+            <br />
+            int <b>index</b>
+            <br />
+            bool <b>cadence</b>
+            <br />
+            } <b>test_pattern</b>
+            <br />
+            };
             <br />
             <br />
           </p>
@@ -98,7 +89,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>57</b> of file <b>video/anim/controller.h</b>.
+          Definition at line <b>101</b> of file
+          <b>video/anim/controller.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -107,18 +99,112 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="union_">
-            <a class="permalink" href="#union_">union
-              <b>animation_target_t::[union].__unnamed0__</b>
-              <b>animation_target_t</b></a>
+          <h2 class="Ss" id="union____">
+            <a class="permalink" href="#union____">union { ... } <b
+              >animation_target_t</b></a>
           </h2>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">struct { ... } animation_target_t::ansi</h2>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_animation_target_t::cadence">
+            <a class="permalink" href="#bool_animation_target_t::cadence"
+            >bool animation_target_t::cadence</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>117</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">struct { ... } animation_target_t::color</h2>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            struct <b>test_pattern</b>* animation_target_t::context
+          </h2>
+          <p class="Pp">
+            Definition at line <b>115</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_animation_target_t::index">
+            <a class="permalink" href="#int_animation_target_t::index"
+            >int animation_target_t::index</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>116</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_animation_target_t::input">
+            <a class="permalink" href="#const_char*_animation_target_t::input"
+            >const char* animation_target_t::input</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>110</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char**_animation_target_t::out">
+            <a class="permalink" href="#char**_animation_target_t::out"
+            >char** animation_target_t::out</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>111</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>rgb_pixel_t</b>* animation_target_t::out</h2>
+          <p class="Pp">
+            Definition at line <b>106</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_animation_target_t::position">
+            <a class="permalink" href="#double_animation_target_t::position"
+            >double animation_target_t::position</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>105</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            struct <b>digital_rain</b>* animation_target_t::rain
+          </h2>
+          <p class="Pp">
+            Definition at line <b>112</b> of file
+            <b>video/anim/controller.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">struct { ... } animation_target_t::test_pattern</h2>
+          <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>animation_target_type_t</b> animation_target_t::type
           </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>video/anim/controller.h</b>.
+            Definition at line <b>102</b> of file
+            <b>video/anim/controller.h</b>.
           </p>
           <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
           <p class="Pp"></p>
@@ -133,7 +219,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>
