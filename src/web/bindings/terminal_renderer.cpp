@@ -45,6 +45,10 @@ public:
     term_renderer_destroy(renderer_);
     renderer_ = nullptr;
   }
+  void setPlainText(bool plain_text) {
+    if (renderer_)
+      term_renderer_set_plain_text(renderer_, plain_text);
+  }
   emscripten::val dimensions() const {
     emscripten::val result = emscripten::val::object();
     result.set("cols", renderer_ ? term_renderer_get_cols(renderer_) : 0);
@@ -116,6 +120,7 @@ EMSCRIPTEN_BINDINGS(ascii_chat_terminal_renderer) {
       .function("error", &AsciiRendererBinding::error)
       .function("close", &AsciiRendererBinding::close)
       .function("dimensions", &AsciiRendererBinding::dimensions)
+      .function("setPlainText", &AsciiRendererBinding::setPlainText)
       .function("render", &AsciiRendererBinding::render);
 }
 

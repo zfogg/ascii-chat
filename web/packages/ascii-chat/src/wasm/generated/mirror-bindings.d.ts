@@ -297,6 +297,7 @@ export interface SessionUiBinding extends ClassHandle {
   key(_0: number): number;
   clear(): void;
   redraw(): void;
+  overlayActive(): boolean;
   tick(_0: number): string | undefined;
 }
 
@@ -312,6 +313,7 @@ export interface AsciiRendererBinding extends ClassHandle {
   error(): number;
   close(): void;
   dimensions(): RendererDimensions;
+  setPlainText(_0: boolean): void;
   render(_0: EmbindString, _1: number): Uint8ClampedArray;
 }
 

@@ -227,4 +227,80 @@ test.describe("Matrix rain cadence, FPS, and flicker regressions", () => {
     expect(bench.maxHorizontalIdenticalRun).toBeLessThan(6);
     expect(bench.fps).toBeGreaterThanOrEqual(50);
   });
+
+  test("Pressing ] (logs) and ? (help) in Matrix mode renders cleanly without Rasterization failed errors", async ({
+    page,
+  }, info) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.goto(
+      "/mirror?test2&fpsLimit=auto&playing=true&animationEnabled=true&matrixRain=true",
+    );
+    await expect(
+      page.getByRole("button", { name: "Stop", exact: true }),
+    ).toBeVisible();
+    const canvas = page.locator("canvas.ascii-canvas");
+    await expect
+      .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.height))
+      .toBeGreaterThan(300);
+    await page.waitForTimeout(500);
+
+    const sampleNonBlackPixels = () =>
+      canvas.evaluate((c: HTMLCanvasElement) => {
+        const ctx = c.getContext("2d")!;
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+        let lit = 0;
+        for (let i = 0; i < data.length; i += 16) {
+          if (data[i]! > 16 || data[i + 1]! > 16 || data[i + 2]! > 16) lit++;
+        }
+        return lit;
+      });
+
+    // Focus the canvas and open the Log viewer overlay with ']'.
+    consoleErrors.length = 0;
+    pageErrors.length = 0;
+    await canvas.click();
+    await page.keyboard.press("]");
+    await page.waitForTimeout(500);
+    const logsLit = await sampleNonBlackPixels();
+    await page.screenshot({ path: info.outputPath("matrix-logs-overlay.png") });
+    expect(logsLit).toBeGreaterThan(200);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+
+    // Close Log viewer with ']' and open Help overlay with '?'.
+    await page.keyboard.press("]");
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Shift+?");
+    await page.waitForTimeout(500);
+    const helpLit = await sampleNonBlackPixels();
+    expect(helpLit).toBeGreaterThan(200);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+
+    // Dismiss Help overlay with Escape and confirm rain keeps animating cleanly.
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    const countBefore = await page.evaluate(
+      () =>
+        ((window as unknown as Record<string, unknown>)[
+          "__lastAnsiFrameCount"
+        ] as number) || 0,
+    );
+    await page.waitForTimeout(400);
+    const countAfter = await page.evaluate(
+      () =>
+        ((window as unknown as Record<string, unknown>)[
+          "__lastAnsiFrameCount"
+        ] as number) || 0,
+    );
+    expect(countAfter).toBeGreaterThan(countBefore);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });

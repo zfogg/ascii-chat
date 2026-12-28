@@ -104,14 +104,17 @@ struct terminal_renderer_s {
   FT_Library ft_lib;
   FT_Face ft_face;
   FT_Face zalgo_face;
+  FT_Face fallback_face;
   int zalgo_level;
   uint64_t zalgo_frame_index;
   glyph_cache_entry_t *zalgo_cache;
+  glyph_cache_entry_t *fallback_cache;
   int cell_w, cell_h, baseline;
   uint8_t *framebuffer;
   int width_px, height_px, pitch;
   term_renderer_theme_t theme;
   bool is_matrix_font;
+  bool plain_text;
   glyph_cache_entry_t *glyph_cache; // Per-renderer glyph cache (per-font)
   glyph_cache_entry_t *ascii_glyphs[128];
   glyph_cache_entry_t *matrix_glyphs[32];
@@ -254,6 +257,33 @@ static glyph_cache_entry_t *glyph_cache_get_entry(terminal_renderer_t *r,
       r->matrix_glyphs[codepoint - 0xE900] = entry;
   }
 
+  return entry;
+}
+
+static glyph_cache_entry_t *lookup_matrix_fallback_glyph(terminal_renderer_t *r,
+                                                         uint32_t codepoint) {
+  if (!r->is_matrix_font || !g_font_default_size)
+    return NULL;
+  if (!r->fallback_face) {
+    if (FT_New_Memory_Face(r->ft_lib, g_font_default,
+                           (FT_Long)g_font_default_size, 0,
+                           &r->fallback_face) != 0) {
+      r->fallback_face = NULL;
+      return NULL;
+    }
+    FT_UInt px_size = (FT_UInt)(r->cell_h > 4 ? r->cell_h - 2 : r->cell_h);
+    if (FT_Set_Pixel_Sizes(r->fallback_face, 0, px_size) != 0) {
+      FT_Done_Face(r->fallback_face);
+      r->fallback_face = NULL;
+      return NULL;
+    }
+  }
+  glyph_cache_entry_t *base_cache = r->glyph_cache;
+  r->glyph_cache = r->fallback_cache;
+  glyph_cache_entry_t *entry =
+      glyph_cache_get_entry(r, r->fallback_face, codepoint, false);
+  r->fallback_cache = r->glyph_cache;
+  r->glyph_cache = base_cache;
   return entry;
 }
 
@@ -746,6 +776,14 @@ asciichat_error_t term_renderer_set_zalgo(terminal_renderer_t *r, int level) {
   return ASCIICHAT_OK;
 }
 
+void term_renderer_set_plain_text(terminal_renderer_t *r, bool plain_text) {
+  if (!r || r->plain_text == plain_text)
+    return;
+  r->plain_text = plain_text;
+  for (size_t i = 0; i < CELL_CACHE_SIZE; i++)
+    r->cells[i].valid = false;
+}
+
 /** Paint marks after all cell backgrounds, so neighboring rows cannot erase
  * them. */
 static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y,
@@ -886,10 +924,18 @@ static asciichat_error_t render_cell_direct(terminal_renderer_t *r, int px,
   if (default_bg && codepoint < 128 && fr == br && fg == bg && fb == bb)
     return ASCIICHAT_OK;
 
-  uint32_t char_to_render =
-      r->is_matrix_font ? matrix_char_map(codepoint) : codepoint;
-  glyph_cache_entry_t *cache_entry =
-      glyph_cache_get_entry(r, r->ft_face, char_to_render, true);
+  glyph_cache_entry_t *cache_entry = NULL;
+  if (r->is_matrix_font && r->plain_text) {
+    cache_entry = lookup_matrix_fallback_glyph(r, codepoint);
+  }
+  if (!cache_entry) {
+    uint32_t char_to_render =
+        r->is_matrix_font ? matrix_char_map(codepoint) : codepoint;
+    cache_entry = glyph_cache_get_entry(r, r->ft_face, char_to_render, true);
+    if (!cache_entry && r->is_matrix_font) {
+      cache_entry = lookup_matrix_fallback_glyph(r, codepoint);
+    }
+  }
   if (cache_entry && cache_entry->width > 0 && cache_entry->rows > 0) {
     blit_glyph(r, cache_entry, px + cache_entry->bitmap_left,
                py + r->baseline - cache_entry->bitmap_top, fr, fg, fb, br, bg,
@@ -927,8 +973,20 @@ static asciichat_error_t render_cell_direct(terminal_renderer_t *r, int px,
     return ASCIICHAT_OK;
   }
 
-  return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                   "Font cannot render Unicode character U+%04X", codepoint);
+  // Missing Unicode glyph (e.g. emoji like ⏱ U+23F1 in log overlays): skip
+  // variation selectors/joiners and fall back to '?' (via fallback/primary
+  // font) instead of aborting the entire frame with ERROR_NOT_SUPPORTED.
+  if (codepoint == 0xFE0E || codepoint == 0xFE0F || codepoint == 0x200D)
+    return ASCIICHAT_OK;
+  glyph_cache_entry_t *replacement =
+      r->is_matrix_font ? lookup_matrix_fallback_glyph(r, '?')
+                        : glyph_cache_get_entry(r, r->ft_face, '?', true);
+  if (replacement && replacement->width > 0 && replacement->rows > 0) {
+    blit_glyph(r, replacement, px + replacement->bitmap_left,
+               py + r->baseline - replacement->bitmap_top, fr, fg, fb, br, bg,
+               bb);
+  }
+  return ASCIICHAT_OK;
 }
 
 /**
@@ -1380,14 +1438,22 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
       } else if (cell.chars[0] && cell.chars[0] != ' ') {
         occupied_cell_count++;
         // For matrix font, map ASCII characters to Private Use Area glyphs
-        // (U+E900-U+E91A)
-        uint32_t char_to_render =
-            r->is_matrix_font ? matrix_char_map(cell.chars[0]) : cell.chars[0];
-
-        // Use per-renderer glyph cache to avoid rasterizing every glyph every
-        // frame
-        glyph_cache_entry_t *cache_entry =
-            glyph_cache_get_entry(r, r->ft_face, char_to_render, true);
+        // (U+E900-U+E91A) unless plain-text overlay mode is active or the
+        // Matrix font lacks a Unicode glyph (e.g. box drawing in log/help).
+        glyph_cache_entry_t *cache_entry = NULL;
+        if (r->is_matrix_font && r->plain_text) {
+          cache_entry = lookup_matrix_fallback_glyph(r, cell.chars[0]);
+        }
+        if (!cache_entry) {
+          uint32_t char_to_render = r->is_matrix_font
+                                        ? matrix_char_map(cell.chars[0])
+                                        : cell.chars[0];
+          cache_entry =
+              glyph_cache_get_entry(r, r->ft_face, char_to_render, true);
+          if (!cache_entry && r->is_matrix_font) {
+            cache_entry = lookup_matrix_fallback_glyph(r, cell.chars[0]);
+          }
+        }
         if (cache_entry && cache_entry->width > 0 && cache_entry->rows > 0) {
           // Overhanging glyphs must retain the normal cross-cell drawing
           // order.
@@ -1432,10 +1498,18 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
             }
           }
           glyph_rendered_count++;
-        } else {
-          return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                           "Font cannot render Unicode character U+%04X",
-                           cell.chars[0]);
+        } else if (cell.chars[0] != 0xFE0E && cell.chars[0] != 0xFE0F &&
+                   cell.chars[0] != 0x200D) {
+          glyph_cache_entry_t *replacement =
+              r->is_matrix_font
+                  ? lookup_matrix_fallback_glyph(r, '?')
+                  : glyph_cache_get_entry(r, r->ft_face, '?', true);
+          if (replacement && replacement->width > 0 && replacement->rows > 0) {
+            blit_glyph(r, replacement, px + replacement->bitmap_left,
+                       py + r->baseline - replacement->bitmap_top, fr, fg, fb,
+                       br, bg, bb);
+            glyph_rendered_count++;
+          }
         }
       }
       if (contained) {
@@ -1496,6 +1570,9 @@ void term_renderer_destroy(terminal_renderer_t *r) {
   if (r->zalgo_face)
     FT_Done_Face(r->zalgo_face);
   glyph_cache_destroy(&r->zalgo_cache);
+  if (r->fallback_face)
+    FT_Done_Face(r->fallback_face);
+  glyph_cache_destroy(&r->fallback_cache);
   FT_Done_Face(r->ft_face);
   FT_Done_FreeType(r->ft_lib);
   SAFE_FREE(r->framebuffer);

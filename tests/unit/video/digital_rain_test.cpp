@@ -1,6 +1,7 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/font.h>
 #include <ascii-chat/media/render/renderer.h>
+#include <ascii-chat/tui/session.h>
 #include <ascii-chat/util/random.h>
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/anim/digital_rain.h>
@@ -1118,6 +1119,77 @@ TEST_CASE(
 
   digital_rain_destroy(rain);
   image_destroy(img);
+}
+
+TEST_CASE("digital_rain/matrix_renderer_handles_log_viewer_and_unicode_"
+          "overlays_without_error_85",
+          "[digital_rain] [unit]") {
+  // Pressing ']' in Matrix mode opens the Log viewer overlay, which emits
+  // Unicode box-drawing ('━' U+2501) and ellipsis ('…' U+2026) characters
+  // absent from the Matrix-Resurrected PUA font. Verify neither the fast path
+  // nor libvterm fails with ERROR_NOT_SUPPORTED (85) and plain-text overlay
+  // mode renders readable text identically across both paths.
+  ui_session_t *session = ui_session_create();
+  REQUIRE(session != nullptr);
+  ui_session_resize(session, 80, 24);
+  ui_session_log(session, "Matrix overlay log line");
+  REQUIRE(!ui_session_overlay_active(session));
+  ui_session_input(session, (keyboard_key_t)']');
+  REQUIRE(ui_session_overlay_active(session));
+  const char *log_frame = ui_session_tick(session, UINT64_C(1000000000));
+  REQUIRE(log_frame != nullptr);
+
+  term_renderer_config_t cfg = {};
+  cfg.cols = 80;
+  cfg.rows = 24;
+  cfg.font_size_pt = 10.0;
+  cfg.theme = TERM_RENDERER_THEME_DARK;
+  cfg.font_data = g_font_matrix_resurrected;
+  cfg.font_data_size = g_font_matrix_resurrected_size;
+  std::snprintf(cfg.font_spec, sizeof(cfg.font_spec), "%s", "Matrix");
+
+  terminal_renderer_t *r = nullptr;
+  REQUIRE(term_renderer_create(&cfg, &r) == ASCIICHAT_OK);
+  REQUIRE(r != nullptr);
+
+  // 1. Default Matrix mode: Unicode overlay chars fall back cleanly instead of
+  //    failing with ERROR_NOT_SUPPORTED (85).
+  REQUIRE(term_renderer_feed(r, log_frame, std::strlen(log_frame)) ==
+          ASCIICHAT_OK);
+
+  // 2. Plain-text overlay mode (used when ui_session_overlay_active is true):
+  //    renders the entire Log viewer with readable default monospace glyphs.
+  term_renderer_set_plain_text(r, true);
+  REQUIRE(term_renderer_feed(r, log_frame, std::strlen(log_frame)) ==
+          ASCIICHAT_OK);
+
+  // 3. Bit-for-bit parity between fast-path and libvterm on Unicode + plain
+  //    text inside Matrix font.
+  std::string unicode_line =
+      "\033[38;2;200;255;200m━━━ Log viewer … ━━━\033[0m";
+  std::string vterm_forced = "\033[?1049h" + unicode_line;
+  terminal_renderer_t *r_fast = nullptr, *r_vterm = nullptr;
+  REQUIRE(term_renderer_create(&cfg, &r_fast) == ASCIICHAT_OK);
+  REQUIRE(term_renderer_create(&cfg, &r_vterm) == ASCIICHAT_OK);
+  term_renderer_set_plain_text(r_fast, true);
+  term_renderer_set_plain_text(r_vterm, true);
+  REQUIRE(term_renderer_feed(r_fast, unicode_line.data(),
+                             unicode_line.size()) == ASCIICHAT_OK);
+  REQUIRE(term_renderer_feed(r_vterm, vterm_forced.data(),
+                             vterm_forced.size()) == ASCIICHAT_OK);
+  size_t total_bytes = static_cast<size_t>(term_renderer_pitch(r_fast)) *
+                       static_cast<size_t>(term_renderer_height_px(r_fast));
+  REQUIRE(std::memcmp(term_renderer_pixels(r_fast),
+                      term_renderer_pixels(r_vterm), total_bytes) == 0);
+
+  term_renderer_destroy(r_fast);
+  term_renderer_destroy(r_vterm);
+  term_renderer_destroy(r);
+
+  // Pressing ']' again closes the overlay cleanly.
+  ui_session_input(session, (keyboard_key_t)']');
+  REQUIRE(!ui_session_overlay_active(session));
+  ui_session_destroy(session);
 }
 
 #ifdef __EMSCRIPTEN__

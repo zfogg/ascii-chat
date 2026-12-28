@@ -114,6 +114,7 @@ const char *ui_session_render(ui_session_t *session,
 void ui_session_draw_help_logo(frame_buffer_t *output, terminal_size_t size,
                                int help_rows, double animation_seconds);
 bool ui_session_is_covered(const ui_session_t *session);
+ASCIICHAT_API bool ui_session_overlay_active(const ui_session_t *session);
 ASCIICHAT_API size_t ui_session_frame_length(const ui_session_t *session);
 /** Next visible animation deadline, or UINT64_MAX while animation is
  * paused/hidden. */

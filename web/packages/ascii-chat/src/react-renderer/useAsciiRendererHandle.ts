@@ -229,11 +229,12 @@ export function useAsciiRendererHandle({
       if (resizeTimeoutRef.current) {
         return false;
       }
+      const overlayActive = Boolean(uiRef.current?.overlayActive?.());
       if (rasterWorkerRef.current) {
         rasterWorkerRef.current.write({
           text: ansiString,
           ...dimensionsRef.current,
-          matrix: matrixMode,
+          matrix: matrixMode && !overlayActive,
           zalgo: Number.isInteger(zalgo) && zalgo >= 1 && zalgo <= 10 ? zalgo : 0,
         });
         return true;
@@ -244,6 +245,7 @@ export function useAsciiRendererHandle({
         if (!renderer || !canvas) {
           throw new Error("[AsciiRenderer] Renderer or canvas is unavailable");
         }
+        renderer.setPlainText?.(matrixMode && overlayActive);
         const w = canvas.width,
           h = canvas.height;
         if (
