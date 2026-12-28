@@ -418,12 +418,40 @@ function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs
     set(_crt_start "\"${MUSL_LIBDIR}/rcrt1.o\"")
   endif()
 
+  set(_aarch64_order_flags "")
+  if(
+    MUSL_TARGET MATCHES "^aarch64" AND
+    (ASCIICHAT_LINKER_TYPE
+     STREQUAL
+     "LLD"
+     OR
+     ASCIICHAT_LINKER_NAME
+     STREQUAL
+     "lld"
+     OR
+     CMAKE_LINKER_TYPE
+     STREQUAL
+     "LLD"
+     OR
+     _ld_prefix
+     MATCHES
+     "lld"))
+    get_filename_component(
+      _aarch64_order_file
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/aarch64-musl-symbol-order.order"
+      ABSOLUTE)
+    set(_aarch64_order_flags
+        " -Wl,--symbol-ordering-file=\"${_aarch64_order_file}\" -Wl,--no-warn-symbol-ordering"
+    )
+  endif()
+
   if(_is_gcc)
     set(_exe
-        "${_ld_prefix}${_pie_flag} -nostdlib -L\"${MUSL_GCC_RUNTIME_DIR}\" -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
+        "${_ld_prefix}${_pie_flag}${_aarch64_order_flags} -nostdlib -L\"${MUSL_GCC_RUNTIME_DIR}\" -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
     )
     set(_shared
-        "${_ld_prefix}-nostdlib -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\"")
+        "${_ld_prefix}${_aarch64_order_flags} -nostdlib -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\""
+    )
     if(MUSL_LIBGCC_PATH)
       set(_c_libs "\"${MUSL_LIBGCC_PATH}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
     else()
@@ -442,10 +470,10 @@ function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs
     string(APPEND _cxx_libs "${_c_libs}")
   else()
     set(_exe
-        "${_ld_prefix}${_pie_flag} -nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
+        "${_ld_prefix}${_pie_flag}${_aarch64_order_flags} -nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
     )
     set(_shared
-        "${_ld_prefix}-nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\""
+        "${_ld_prefix}${_aarch64_order_flags} -nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\""
     )
     if(MUSL_COMPILER_RT_PATH)
       set(_c_libs

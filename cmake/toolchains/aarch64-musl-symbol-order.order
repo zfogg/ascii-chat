@@ -1,0 +1,12 @@
+# Keep musl's aarch64 sigsetjmp and setjmp input sections adjacent in .text.
+# musl's aarch64 sigsetjmp.lo branches to setjmp.lo with cbz (R_AARCH64_CONDBR19,
+# +/-1 MiB range), which overflows on large static-PIE binaries if lld places
+# the two archive members more than 1 MiB apart.
+sigsetjmp
+__sigsetjmp
+setjmp
+_setjmp
+__setjmp
+___setjmp
+sigsetjmp_tail
+__sigsetjmp_tail

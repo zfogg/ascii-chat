@@ -2546,3 +2546,133 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/assuan_build_dir.txt" "${{LIBASSUAN_BUILD_DIR}
     assert f"PKG_CONFIG_LIBDIR={gpg_prefix.as_posix()}/lib/pkgconfig" in text
     assert "PKG_CONFIG_PATH=" in text
     assert f"--with-libgpg-error-prefix={gpg_prefix.as_posix()}" in text
+
+
+def test_aarch64_musl_symbol_ordering_fixes_full_size_sigsetjmp_link(tmp_path):
+    clang = shutil.which("clang")
+    lld = shutil.which("ld.lld")
+    if not clang or not lld:
+        pytest.skip("clang and ld.lld are required for aarch64 link verification")
+
+    # Query asciichat_musl_link_flags() for aarch64-linux-musl with LLD.
+    script = tmp_path / "query.cmake"
+    out_file = tmp_path / "flags.txt"
+    script.write_text(
+        f'''set(MUSL_TARGET aarch64-linux-musl)
+set(MUSL_LIBDIR /usr/lib/aarch64-linux-musl)
+set(CMAKE_C_COMPILER_ID Clang)
+set(ASCIICHAT_LINKER_TYPE LLD)
+set(ASCIICHAT_LINKER_NAME lld)
+set(ASCIICHAT_LINKER_FLAG -fuse-ld=lld)
+include("{ROOT.as_posix()}/cmake/toolchains/MuslFlags.cmake")
+asciichat_musl_link_flags(exe_flags shared_flags c_libs cxx_libs INCLUDE_LINKER_FLAG)
+file(WRITE "{out_file.as_posix()}" "${{exe_flags}}")
+''',
+        encoding="utf-8",
+    )
+    subprocess.run(["cmake", "-P", str(script)], check=True)
+    exe_flags = out_file.read_text(encoding="utf-8").strip()
+    order_file = ROOT / "cmake/toolchains/aarch64-musl-symbol-order.order"
+    assert f'--symbol-ordering-file="{order_file.as_posix()}"' in exe_flags
+    assert "--no-warn-symbol-ordering" in exe_flags
+
+    # Assemble a >5 MiB aarch64 static-PIE link where sigsetjmp branches to
+    # setjmp with cbz (R_AARCH64_CONDBR19, +/-1 MiB range).
+    sources = {
+        "setjmp.s": ".global setjmp\n.type setjmp,%function\nsetjmp:\n mov x0, #0\n ret\n",
+        "sigsetjmp.s": (
+            ".global sigsetjmp\n.global __sigsetjmp\n"
+            ".type sigsetjmp,%function\n.type __sigsetjmp,%function\n"
+            "sigsetjmp:\n__sigsetjmp:\n cbz w1, setjmp\n mov x0, #1\n ret\n"
+        ),
+        "pad.s": (
+            '.section .text.pad,"ax",@progbits\n'
+            ".global pad_fn\n.type pad_fn,%function\n"
+            "pad_fn:\n .space 5 * 1024 * 1024, 0x1f\n ret\n"
+        ),
+        "start.s": (
+            ".global _start\n.type _start,%function\n"
+            "_start:\n bl setjmp\n bl pad_fn\n bl sigsetjmp\n ret\n"
+        ),
+    }
+    objs = {}
+    for name, content in sources.items():
+        src = tmp_path / name
+        obj = tmp_path / f"{src.stem}.o"
+        src.write_text(content, encoding="utf-8")
+        subprocess.run(
+            [clang, "--target=aarch64-linux-musl", "-c", str(src), "-o", str(obj)],
+            check=True,
+        )
+        objs[src.stem] = str(obj)
+
+    base_cmd = [
+        lld,
+        "-pie",
+        "-static",
+        "--no-dynamic-linker",
+        "-e",
+        "_start",
+        objs["start"],
+        objs["setjmp"],
+        objs["pad"],
+        objs["sigsetjmp"],
+        "-o",
+        str(tmp_path / "out.elf"),
+    ]
+    without_order = subprocess.run(base_cmd, capture_output=True, text=True)
+    assert without_order.returncode != 0
+    assert "R_AARCH64_CONDBR19" in without_order.stderr
+
+    with_order = subprocess.run(
+        base_cmd
+        + [
+            f"--symbol-ordering-file={order_file}",
+            "--no-warn-symbol-ordering",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert with_order.returncode == 0, with_order.stderr
+
+
+def test_windows_clang_debug_crt_matches_vcpkg_build_type(tmp_path):
+    def query_runtime(
+        build_type: str, vcpkg_build_type: str, sanitizers: str, triplet: str
+    ) -> str:
+        script = tmp_path / f"crt_{build_type}_{vcpkg_build_type}_{sanitizers}.cmake"
+        out = tmp_path / f"crt_{build_type}_{vcpkg_build_type}_{sanitizers}.txt"
+        script.write_text(
+            f'''set(WIN32 TRUE)
+set(CMAKE_C_SIMULATE_ID MSVC)
+set(CMAKE_C_COMPILER_ID Clang)
+set(CMAKE_BUILD_TYPE "{build_type}")
+set(VCPKG_BUILD_TYPE "{vcpkg_build_type}")
+set(VCPKG_TARGET_TRIPLET "{triplet}")
+set(ASCIICHAT_ENABLE_SANITIZERS {sanitizers})
+set(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
+include("{ROOT.as_posix()}/cmake/compilers/Detection.cmake")
+file(WRITE "{out.as_posix()}" "${{CMAKE_MSVC_RUNTIME_LIBRARY}}")
+''',
+            encoding="utf-8",
+        )
+        subprocess.run(["cmake", "-P", str(script)], check=True)
+        return out.read_text(encoding="utf-8").strip()
+
+    assert (
+        query_runtime("Debug", "debug", "OFF", "x64-windows") == "MultiThreadedDebugDLL"
+    )
+    assert (
+        query_runtime("Dev", "debug", "OFF", "x64-windows") == "MultiThreadedDebugDLL"
+    )
+    assert (
+        query_runtime("Debug", "release", "ON", "x64-windows-release")
+        == "MultiThreadedDLL"
+    )
+    assert (
+        query_runtime("Release", "release", "OFF", "x64-windows-static")
+        == "MultiThreaded"
+    )
+    assert (
+        query_runtime("Release", "release", "OFF", "x64-windows") == "MultiThreadedDLL"
+    )
