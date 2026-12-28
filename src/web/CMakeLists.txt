@@ -574,8 +574,9 @@ target_compile_definitions(
   PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 
 # Enable Emscripten's pthread and WASM SIMD support across all shared renderers
-target_compile_options(wasm-common PRIVATE -pthread -msimd128
-                                           "$<$<CONFIG:Release>:-O3>")
+target_compile_options(
+  wasm-common
+  PRIVATE -pthread -msimd128 "$<$<CONFIG:Release>:-O3>")
 # Suppress regparm attribute errors from system pthread.h in Emscripten builds
 target_compile_options(wasm-common PRIVATE -Wno-error -Qunused-arguments)
 target_link_options(
@@ -630,8 +631,9 @@ target_compile_features(mirror-web PRIVATE cxx_std_17)
 target_compile_definitions(mirror-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 
 # Enable Emscripten's pthread support and SIMD for video processing
-target_compile_options(mirror-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1
-                                          "$<$<CONFIG:Release>:-O3>")
+target_compile_options(
+  mirror-web
+  PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1 "$<$<CONFIG:Release>:-O3>")
 target_link_options(
   mirror-web
   PRIVATE
@@ -829,8 +831,9 @@ add_executable(crypto-web ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
                ${LIB_ROOT}/network/browser/client.c ${LIB_SRC_CLIENT_CRYPTO})
 target_compile_features(crypto-web PRIVATE cxx_std_17)
 target_compile_definitions(crypto-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
-target_compile_options(crypto-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1
-                                          "$<$<CONFIG:Release>:-O3>")
+target_compile_options(
+  crypto-web
+  PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1 "$<$<CONFIG:Release>:-O3>")
 target_link_libraries(
   crypto-web
   PRIVATE
@@ -935,8 +938,9 @@ target_compile_features(renderer-web PRIVATE cxx_std_17)
 target_compile_definitions(
   renderer-web
   PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
-target_compile_options(renderer-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1
-                                            "$<$<CONFIG:Release>:-O3>")
+target_compile_options(
+  renderer-web
+  PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1 "$<$<CONFIG:Release>:-O3>")
 target_link_libraries(
   renderer-web
   PRIVATE

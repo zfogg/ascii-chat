@@ -685,8 +685,8 @@ if(BUILD_WEB)
     endif()
     # The WASM child validates RECAST_NATIVE_BINARY during its own configure.
     if(NOT EXISTS "${_asciichat_wasm_recast_binary}")
-      recast_prepare_host(
-        BUILD_IMMEDIATELY BINARY_VARIABLE _asciichat_wasm_recast_binary)
+      recast_prepare_host(BUILD_IMMEDIATELY BINARY_VARIABLE
+                          _asciichat_wasm_recast_binary)
     endif()
     set(WASM_CMAKE_ARGS
         -G
