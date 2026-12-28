@@ -145,8 +145,26 @@ if(
   DEFINED
   CMAKE_MSVC_RUNTIME_LIBRARY)
   if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
-    # Windows ASan uses the release DLL CRT even in debug configurations.
-    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+    if(
+      VCPKG_BUILD_TYPE
+      STREQUAL
+      "release"
+      OR
+      VCPKG_TARGET_TRIPLET
+      MATCHES
+      "-release$"
+      OR
+      (CMAKE_BUILD_TYPE STREQUAL "Debug"
+       AND (NOT DEFINED ASCIICHAT_ENABLE_SANITIZERS
+            OR ASCIICHAT_ENABLE_SANITIZERS)))
+      # Windows ASan uses the release DLL CRT even in debug configurations.
+      set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+    else()
+      # Non-ASan Debug/Dev links vcpkg's debug DLLs, which use the Debug DLL
+      # CRT (/MDd). Mixing /MD with debug vcpkg DLLs splits the CRT heap and
+      # file-descriptor tables across ucrtbase.dll and ucrtbased.dll.
+      set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDebugDLL)
+    endif()
   elseif(
     VCPKG_TARGET_TRIPLET MATCHES "-static$" OR
     (NOT VCPKG_TARGET_TRIPLET AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)

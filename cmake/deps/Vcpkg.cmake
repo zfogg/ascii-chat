@@ -145,11 +145,27 @@ endif()
 set(VCPKG_LIB_PATH "${_vcpkg_installed_dir}/lib")
 set(VCPKG_DEBUG_LIB_PATH "${_vcpkg_installed_dir}/debug/lib")
 set(VCPKG_INCLUDE_PATH "${_vcpkg_installed_dir}/include")
+if(
+  CMAKE_BUILD_TYPE
+  MATCHES
+  "^(Debug|Dev)$"
+  AND
+  NOT
+  VCPKG_BUILD_TYPE
+  STREQUAL
+  "release"
+  AND
+  IS_DIRECTORY
+  "${VCPKG_DEBUG_LIB_PATH}")
+  set(VCPKG_LIB_SEARCH_PATHS "${VCPKG_DEBUG_LIB_PATH}" "${VCPKG_LIB_PATH}")
+else()
+  set(VCPKG_LIB_SEARCH_PATHS "${VCPKG_LIB_PATH}")
+endif()
 
 # Set CMake paths to use the selected triplet
 set(CMAKE_PREFIX_PATH "${_vcpkg_installed_dir}" ${CMAKE_PREFIX_PATH})
 target_include_directories(project-includes INTERFACE "${VCPKG_INCLUDE_PATH}")
-target_link_directories(project-options INTERFACE "${VCPKG_LIB_PATH}")
+target_link_directories(project-options INTERFACE ${VCPKG_LIB_SEARCH_PATHS})
 
 message(STATUS "vcpkg: Include path: ${VCPKG_INCLUDE_PATH}")
-message(STATUS "vcpkg: Library path: ${VCPKG_LIB_PATH}")
+message(STATUS "vcpkg: Library path: ${VCPKG_LIB_SEARCH_PATHS}")

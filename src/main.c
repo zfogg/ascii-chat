@@ -62,7 +62,9 @@
 #include "main.h"
 #include "windows_service.h"
 #ifdef _WIN32
+#include <crtdbg.h>
 #include <uv.h>
+#include <windows.h>
 #endif
 
 #include "caption_export.h"
@@ -637,6 +639,24 @@ static int run_application(int argc, char *argv[]) {
 #ifdef _WIN32
   // Windows known folders resolve independently of the test's APPDATA.
   const char *testing = platform_getenv("TESTING");
+  const char *ci_env = platform_getenv("CI");
+  if ((testing && strcmp(testing, "1") == 0) || (ci_env && ci_env[0] != '\0')) {
+    // Prevent modal CRT/loader dialogs from hanging headless CI or test runs,
+    // while keeping _CALL_REPORTFAULT active for WER LocalDumps.
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX |
+                 SEM_NOOPENFILEERRORBOX);
+    _set_error_mode(_OUT_TO_STDERR);
+    _set_abort_behavior(_CALL_REPORTFAULT,
+                        _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+#ifdef _DEBUG
+    _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_WARN, _CRTDBG_FILE_STDERR);
+    _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+    _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+#endif
+  }
   if (testing && strcmp(testing, "1") == 0 &&
       platform_getenv("ASCII_CHAT_TEST_HOME"))
     platform_config.config_directory = "application";

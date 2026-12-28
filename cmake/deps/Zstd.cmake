@@ -124,10 +124,14 @@ if(WIN32)
     NAMES zstd.h
     PATHS "${VCPKG_INCLUDE_PATH}"
     REQUIRED)
+  set(_zstd_lib_search_paths "${VCPKG_LIB_PATH}")
+  if(VCPKG_LIB_SEARCH_PATHS)
+    set(_zstd_lib_search_paths ${VCPKG_LIB_SEARCH_PATHS})
+  endif()
   find_library(
     _asciichat_zstd_library
     NAMES zstd
-    PATHS "${VCPKG_LIB_PATH}"
+    PATHS ${_zstd_lib_search_paths} NO_DEFAULT_PATH
     REQUIRED)
   add_library(zstd-system UNKNOWN IMPORTED GLOBAL)
   set_target_properties(

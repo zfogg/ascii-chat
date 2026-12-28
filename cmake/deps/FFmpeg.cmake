@@ -87,12 +87,16 @@ function(asciichat_configure_ffmpeg)
       NAMES libavformat/avformat.h
       PATHS "${VCPKG_INCLUDE_PATH}"
       REQUIRED)
+    set(_ffmpeg_lib_search_paths "${VCPKG_LIB_PATH}")
+    if(VCPKG_LIB_SEARCH_PATHS)
+      set(_ffmpeg_lib_search_paths ${VCPKG_LIB_SEARCH_PATHS})
+    endif()
     set(_ffmpeg_windows_libs)
     foreach(_ffmpeg_lib avformat avcodec avutil swscale swresample)
       find_library(
         _ffmpeg_${_ffmpeg_lib}_library
         NAMES ${_ffmpeg_lib}
-        PATHS "${VCPKG_LIB_PATH}"
+        PATHS ${_ffmpeg_lib_search_paths} NO_DEFAULT_PATH
         REQUIRED)
       list(APPEND _ffmpeg_windows_libs "${_ffmpeg_${_ffmpeg_lib}_library}")
     endforeach()

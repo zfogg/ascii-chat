@@ -369,6 +369,11 @@ function(asciichat_configure_contract target)
       ${target}
       PRIVATE "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
   endif()
+  if(WIN32)
+    target_sources(
+      ${target}
+      PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c")
+  endif()
   if(
     WIN32 AND target MATCHES
     "^test-(entry-signals|discovery-service-callbacks|server-main)$")
@@ -681,6 +686,11 @@ if(BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/lib/tests/common.c
     ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
     ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
+  if(WIN32)
+    target_sources(
+      unit_tests
+      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
+  endif()
   if(APPLE)
     target_sources(
       unit_tests
@@ -861,6 +871,11 @@ if(BUILD_TESTS)
       ${CMAKE_SOURCE_DIR}/lib/tests/common.c
       ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
       ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
+    if(WIN32)
+      target_sources(
+        benchmarks
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
+    endif()
     set_target_properties(
       benchmarks
       PROPERTIES
@@ -954,6 +969,11 @@ if(BUILD_TESTS)
       ${CMAKE_SOURCE_DIR}/lib/tests/common.c
       ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
       ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
+    if(WIN32)
+      target_sources(
+        ${test_exe_name}
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
+    endif()
 
     # The HTTP renderer is an application-side service shared by the API
     # and MCP servers, not part of the core shared library.  Its focused

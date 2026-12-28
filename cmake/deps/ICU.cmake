@@ -162,14 +162,45 @@ elseif(WIN32)
   find_path(
     _asciichat_icu_include
     NAMES unicode/utypes.h
-    PATHS "${VCPKG_INCLUDE_PATH}"
+    PATHS "${VCPKG_INCLUDE_PATH}" NO_DEFAULT_PATH
     REQUIRED)
-  find_library(_asciichat_icu_uc NAMES icuuc PATHS "${VCPKG_LIB_PATH}" REQUIRED)
-  find_library(
-    _asciichat_icu_data
-    NAMES icudt
-    PATHS "${VCPKG_LIB_PATH}"
-    REQUIRED)
+  set(_asciichat_icu_use_debug OFF)
+  if(
+    CMAKE_BUILD_TYPE
+    MATCHES
+    "^(Debug|Dev)$"
+    AND
+    CMAKE_MSVC_RUNTIME_LIBRARY
+    MATCHES
+    "Debug"
+    AND
+    IS_DIRECTORY
+    "${VCPKG_DEBUG_LIB_PATH}")
+    set(_asciichat_icu_use_debug ON)
+  endif()
+  if(_asciichat_icu_use_debug)
+    find_library(
+      _asciichat_icu_uc
+      NAMES icuucd icuuc
+      PATHS "${VCPKG_DEBUG_LIB_PATH}" "${VCPKG_LIB_PATH}" NO_DEFAULT_PATH
+      REQUIRED)
+    find_library(
+      _asciichat_icu_data
+      NAMES icudtd icudt
+      PATHS "${VCPKG_DEBUG_LIB_PATH}" "${VCPKG_LIB_PATH}" NO_DEFAULT_PATH
+      REQUIRED)
+  else()
+    find_library(
+      _asciichat_icu_uc
+      NAMES icuuc
+      PATHS "${VCPKG_LIB_PATH}" NO_DEFAULT_PATH
+      REQUIRED)
+    find_library(
+      _asciichat_icu_data
+      NAMES icudt
+      PATHS "${VCPKG_LIB_PATH}" NO_DEFAULT_PATH
+      REQUIRED)
+  endif()
   if(NOT TARGET ICU::uc)
     add_library(ICU::uc UNKNOWN IMPORTED GLOBAL)
     set_target_properties(
@@ -187,6 +218,33 @@ elseif(WIN32)
         "${_asciichat_icu_include}")
   endif()
   set(ICU_VERSION "78.1")
+  if(
+    NOT
+    _asciichat_icu_use_debug
+    AND
+    CMAKE_BUILD_TYPE
+    MATCHES
+    "^(Debug|Dev)$"
+    AND
+    NOT
+    VCPKG_TARGET_TRIPLET
+    MATCHES
+    "-static")
+    string(REGEX MATCH "^[0-9]+" _icu_major "${ICU_VERSION}")
+    get_filename_component(_icu_libdir "${_asciichat_icu_uc}" DIRECTORY)
+    get_filename_component(_icu_installed "${_icu_libdir}" DIRECTORY)
+    set(_icu_runtime_dlls "")
+    foreach(_icu_dll "icuuc${_icu_major}.dll" "icudt${_icu_major}.dll")
+      if(EXISTS "${_icu_installed}/bin/${_icu_dll}")
+        list(APPEND _icu_runtime_dlls "${_icu_installed}/bin/${_icu_dll}")
+      endif()
+    endforeach()
+    set(ASCIICHAT_ICU_RUNTIME_DLLS "${_icu_runtime_dlls}"
+        CACHE INTERNAL "ICU runtime DLLs matching the active Windows CRT" FORCE)
+  else()
+    set(ASCIICHAT_ICU_RUNTIME_DLLS ""
+        CACHE INTERNAL "ICU runtime DLLs matching the active Windows CRT" FORCE)
+  endif()
   target_include_directories(icu INTERFACE "${_asciichat_icu_include}")
   target_link_libraries(icu INTERFACE ICU::uc ICU::data)
 else()
