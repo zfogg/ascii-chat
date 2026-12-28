@@ -396,31 +396,46 @@ def test_terminal_ui(binary, tmp_path, request):
                     "ASCII_CHAT_UPDATE_CACHE_DIR": str(root / "update-cache"),
                     "ASCII_CHAT_TEST_UPDATE_COMMAND": "exit 7",
                 }
+                update_gate = root / "startup-update-gate"
                 startup = terminal(
                     "startup-update",
                     update_command,
                     check_updates=True,
-                    environment={**update_env, "ASCII_CHAT_TEST_UPDATE_SLOW": "1"},
+                    environment={
+                        **update_env,
+                        "ASCII_CHAT_TEST_UPDATE_GATE": str(update_gate),
+                    },
                     rows=40,
                     cols=100,
                 )
-                startup.expect(
-                    lambda text: "[ * ]" in text, "Startup log markers are missing"
-                )
-                marker_row, marker_line = next(
-                    (row, line)
-                    for row, line in enumerate(startup.screen.display)
-                    if "[ * ]" in line
-                )
-                marker_start = marker_line.index("[ * ]")
-                assert startup.screen.buffer[marker_row][marker_start].fg == "white"
-                assert startup.screen.buffer[marker_row][marker_start + 4].fg == "white"
-                assert startup.screen.buffer[marker_row][marker_start + 2].fg not in (
-                    "default",
-                    "white",
-                    "red",
-                    "green",
-                )
+                try:
+                    startup.expect(
+                        lambda text: "[ * ]" in text,
+                        "Startup log markers are missing",
+                    )
+                    marker_row, marker_line = next(
+                        (row, line)
+                        for row, line in enumerate(startup.screen.display)
+                        if "[ * ]" in line
+                    )
+                    marker_start = marker_line.index("[ * ]")
+                    assert (
+                        startup.screen.buffer[marker_row][marker_start].fg == "white"
+                    )
+                    assert (
+                        startup.screen.buffer[marker_row][marker_start + 4].fg
+                        == "white"
+                    )
+                    assert startup.screen.buffer[marker_row][
+                        marker_start + 2
+                    ].fg not in (
+                        "default",
+                        "white",
+                        "red",
+                        "green",
+                    )
+                finally:
+                    update_gate.write_text("go")
                 startup.expect(
                     lambda text: "Update available" in text,
                     "An older build did not show the startup update prompt",
@@ -445,7 +460,7 @@ def test_terminal_ui(binary, tmp_path, request):
                     for col in range(link_start, link_start + len(link_label))
                 ), "Only the white domain should be underlined"
                 assert (
-                    "\x1b]8;;https://ascii-chat.com\x1b\\\x1b[4mascii-chat.com\x1b[24m\x1b]8;;\x1b\\"
+                    "\x1b]8;;https://www.ascii-chat.com\x1b\\\x1b[4mascii-chat.com\x1b[24m\x1b]8;;\x1b\\"
                     in "".join(startup.raw)
                     and "\x1b]8;;\x1b\\" in "".join(startup.raw)
                 ), "Instructions lack a bounded OSC 8 hyperlink"

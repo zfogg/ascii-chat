@@ -1514,14 +1514,18 @@ static void *presentation_main(void *unused) {
             layer_count == 0;
       }
       // The active frame already has its own lifetime reference.
+      bool backdrop_dirty = false;
       for (size_t i = 0; i < layer_count; ++i) {
         atomic_fetch_add(&layers[i].owned->references, 1);
+        backdrop_dirty |= layers[i].dirty;
       }
       g_rendering_layers = 1u << (unsigned int)active;
       for (int i = 0; i < UI_SCREEN_COUNT; ++i)
         for (size_t j = 0; j < layer_count; ++j)
-          if (g_screens[i].owned == layers[j].owned)
+          if (g_screens[i].owned == layers[j].owned) {
             g_rendering_layers |= 1u << (unsigned int)i;
+            g_screens[i].dirty = false;
+          }
       mutex_unlock(&g_mutex);
       layers[layer_count++] = frame;
       if ((resized || changed) && (active == UI_SCREEN_MEDIA || overlay)) {
@@ -1590,8 +1594,8 @@ static void *presentation_main(void *unused) {
                          ? (terminal_size_t){1, 1}
                          : minimum,
           .host_draws_help_logo = context.help_over_media,
-          .dirty = redraw || screen->dirty || errors_changed ||
-                   volume_changed || help_changed,
+          .dirty = redraw || screen->dirty || backdrop_dirty ||
+                   errors_changed || volume_changed || help_changed,
           .refresh_ns =
               active == UI_SCREEN_PROMPT ? 50 * NS_PER_MS_INT
               : active == UI_SCREEN_LOGS ? 100 * NS_PER_MS_INT
@@ -1748,7 +1752,9 @@ static void *presentation_main(void *unused) {
         can_render &&
         (g_redraw || pending_screen != g_active ||
          (pending_screen >= 0 && g_screens[pending_screen].dirty) ||
-         (ui_error_popup_visible() && g_screens[UI_SCREEN_MEDIA].dirty));
+         ((ui_error_popup_visible() || pending_screen == UI_SCREEN_UPDATE ||
+           pending_screen == UI_SCREEN_HELP) &&
+          g_screens[UI_SCREEN_MEDIA].dirty));
     uint64_t now = time_get_ns();
     if (!pending && !atomic_load_bool(&g_presentation_stop_requested)) {
       if (shutdown_is_requested())

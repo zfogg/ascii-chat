@@ -373,6 +373,10 @@ session_display_create(const session_display_config_t *config) {
     // Fall back to standard palette
     (void)initialize_client_palette(PALETTE_STANDARD, NULL, ctx->palette_chars,
                                     &ctx->palette_len, ctx->luminance_palette);
+  } else if (config->palette_type == PALETTE_CUSTOM ||
+             (config->custom_palette && config->custom_palette[0] != '\0')) {
+    ctx->caps.palette_type = config->palette_type;
+    ctx->caps.palette_explicit = true;
   }
 
   // Pre-warm UTF-8 palette cache during initialization (not during rendering)
@@ -679,8 +683,10 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
   caps_copy.render_mode = (terminal_render_mode_t)values->render_mode;
   caps_copy.text_renderer = values->renderer;
   caps_copy.stabilize = values->stabilize;
-  caps_copy.palette_explicit = values->palette_explicit;
-  caps_copy.palette_type = values->palette_type;
+  caps_copy.palette_explicit =
+      ctx->caps.palette_explicit || values->palette_explicit;
+  caps_copy.palette_type =
+      values->palette_explicit ? values->palette_type : ctx->caps.palette_type;
   terminal_color_mode_t color_mode_opt =
       (terminal_color_mode_t)values->color_mode;
   const palette_def_t *builtin = get_builtin_palette(values->palette_type);

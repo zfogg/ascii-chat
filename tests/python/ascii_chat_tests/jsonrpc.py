@@ -63,6 +63,7 @@ class JsonRpcProcess:
                 raise TimeoutError("Timed out waiting for JSON-RPC response") from exc
             if line is None:
                 if chunks:
+                    self.lines.put(None)
                     break
                 raise EOFError(
                     f"JSON-RPC process exited (status {self.process.poll()})"
@@ -83,9 +84,12 @@ class JsonRpcProcess:
             chunks.append(line)
         payload = b"".join(chunks)
         try:
-            return decode_toon(payload, binary=self.binary)
+            decoded = decode_toon(payload, binary=self.binary)
         except (ValueError, UnicodeDecodeError) as exc:
-            raise ValueError(f"Invalid TOON stdout: {payload[:200]!r}") from exc
+            raise ValueError(f"Non-JSON stdout: {payload[:200]!r}") from exc
+        if not isinstance(decoded, dict):
+            raise ValueError(f"Non-JSON stdout: {payload[:200]!r}")
+        return decoded
 
     def request(
         self, method, params=None, *, notification=False, timeout=90, on_message=None
