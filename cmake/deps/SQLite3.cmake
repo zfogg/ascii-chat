@@ -10,6 +10,12 @@ set(_sqlite3mc_source "${_sqlite3mc_cache}/source")
 file(MAKE_DIRECTORY "${_sqlite3mc_cache}")
 function(_asciichat_prepare_sqlite3mc)
   file(LOCK "${_sqlite3mc_cache}/populate.lock" GUARD FUNCTION TIMEOUT 120)
+  if(
+    EXISTS "${_sqlite3mc_source}/.ready" AND EXISTS "${_sqlite3mc_source}/sqlite3mc_amalgamation.c" AND EXISTS
+    "${_sqlite3mc_source}/sqlite3mc_amalgamation.h" AND EXISTS "${_sqlite3mc_source}/sqlite3.h" AND EXISTS
+    "${_sqlite3mc_source}/sqlite3ext.h")
+    return()
+  endif()
   if(NOT EXISTS "${_sqlite3mc_archive}")
     file(
       DOWNLOAD
@@ -21,10 +27,8 @@ function(_asciichat_prepare_sqlite3mc)
   if(NOT _actual_hash STREQUAL _sqlite3mc_sha256)
     message(FATAL_ERROR "SQLite3MC archive checksum mismatch: ${_sqlite3mc_archive}")
   endif()
-  if(NOT EXISTS "${_sqlite3mc_source}/.ready")
-    file(ARCHIVE_EXTRACT INPUT "${_sqlite3mc_archive}" DESTINATION "${_sqlite3mc_source}")
-    file(TOUCH "${_sqlite3mc_source}/.ready")
-  endif()
+  file(ARCHIVE_EXTRACT INPUT "${_sqlite3mc_archive}" DESTINATION "${_sqlite3mc_source}")
+  file(TOUCH "${_sqlite3mc_source}/.ready")
 endfunction()
 _asciichat_prepare_sqlite3mc()
 

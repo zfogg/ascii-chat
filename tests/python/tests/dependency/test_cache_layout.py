@@ -2676,3 +2676,180 @@ file(WRITE "{out.as_posix()}" "${{CMAKE_MSVC_RUNTIME_LIBRARY}}")
     assert (
         query_runtime("Release", "release", "OFF", "x64-windows") == "MultiThreadedDLL"
     )
+
+
+@pytest.mark.skipif(
+    not shutil.which("clang") or not shutil.which("ninja"),
+    reason="requires Clang and Ninja",
+)
+def test_cached_child_pruned_build_uses_artifact_hit(tmp_path):
+    """Pruned child build dirs reuse verified artifacts without reconfiguring."""
+    source = tmp_path / "source"
+    child = tmp_path / "child"
+    source.mkdir()
+    child.mkdir()
+    (child / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(pruned_demo C)\n"
+        'add_library(demo STATIC "${DEMO_SOURCE_DIR}/value.c")\n'
+        'set_target_properties(demo PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")\n',
+        encoding="utf-8",
+    )
+    (source / "value.c").write_text(
+        "int demo_value(void) { return 42; }\n", encoding="utf-8"
+    )
+    (source / "main.c").write_text(
+        "int demo_value(void);\nint main(void) { return demo_value() != 42; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(pruned_child_fixture C)
+set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "cache").as_posix()}")
+include("{ROOT.as_posix()}/cmake/utils/CachedChildLibrary.cmake")
+asciichat_cached_child_library(demo "{child.as_posix()}" "${{CMAKE_CURRENT_SOURCE_DIR}}" DEMO_SOURCE_DIR demo demo demo child_binary)
+file(WRITE "${{CMAKE_BINARY_DIR}}/child_binary.txt" "${{child_binary}}")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE demo)
+''',
+        encoding="utf-8",
+    )
+    first = tmp_path / "first"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(source),
+            "-B",
+            str(first),
+            "-DCMAKE_BUILD_TYPE=Debug",
+            "-DCMAKE_C_COMPILER=clang",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    subprocess.run(
+        ["cmake", "--build", str(first), "--target", "smoke"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    child_binary = Path(
+        (first / "child_binary.txt").read_text(encoding="utf-8").strip()
+    )
+    assert (child_binary / ".cached-artifacts-ready").is_file()
+
+    # Simulate prune-deps-cache.py stripping CMake/Ninja build metadata while
+    # keeping the compiled library and .cached-artifacts-ready stamp.
+    for meta in ("CMakeCache.txt", "build.ninja", ".ninja_deps", ".ninja_log"):
+        path = child_binary / meta
+        if path.exists():
+            path.unlink()
+    cmake_files = child_binary / "CMakeFiles"
+    if cmake_files.is_dir():
+        shutil.rmtree(cmake_files)
+
+    second = tmp_path / "second"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(source),
+            "-B",
+            str(second),
+            "-DCMAKE_BUILD_TYPE=Debug",
+            "-DCMAKE_C_COMPILER=clang",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    result = subprocess.run(
+        ["cmake", "--build", str(second), "--target", "smoke"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "Cached dependency artifact hit (demo)" in result.stdout
+    assert not (child_binary / "CMakeCache.txt").exists()
+    subprocess.run(
+        [str(second / ("smoke.exe" if os.name == "nt" else "smoke"))], check=True
+    )
+
+
+def test_sqlite3mc_prepare_validates_extracted_sources_not_just_ready_stamp(tmp_path):
+    """SQLite3.cmake must re-extract when .ready exists but sqlite3mc_amalgamation.c was pruned."""
+    src_cache = tmp_path / "cache-src"
+    release_dir = src_cache / "sqlite3mc" / "sqlite3mc-2.7.1-sqlite-3.54.1-amalgamation"
+    extracted = release_dir / "source"
+    extracted.mkdir(parents=True)
+    amalgamation = extracted / "sqlite3mc_amalgamation.c"
+    amalgamation.write_text(
+        "  int bypass = sqlite3mcExtractRawKey(userPassword, passwordLength,\n"
+        "                                      keyOnly, KEYLENGTH_CHACHA20, SALTLENGTH_CHACHA20,\n"
+        "                                      chacha20Cipher->m_key, chacha20Cipher->m_salt, &rc);\n"
+        "#if !defined(_MSC_VER)\n"
+        "#define SODIUM_MUL(out, x, y) out = ((uint128_t) x * y)\n"
+        "  if (rc != SQLITE_OK)\n"
+        "  {\n"
+        "    /* Initialization failed, clean up cipher tables */\n",
+        encoding="utf-8",
+    )
+    for header in ("sqlite3mc_amalgamation.h", "sqlite3.h", "sqlite3ext.h"):
+        (extracted / header).write_text("/* stub */\n", encoding="utf-8")
+    (extracted / ".ready").touch()
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(sqlite3mc_prepare_fixture C)
+set(DEPENDENCY_CACHE_SRC_DIR "{src_cache.as_posix()}")
+add_library(libsodium INTERFACE)
+include("{ROOT.as_posix()}/cmake/deps/SQLite3.cmake")
+if(NOT _asciichat_sqlite3_found)
+  message(FATAL_ERROR "sqlite3 not configured")
+endif()
+''',
+        encoding="utf-8",
+    )
+
+    # 1. With all extracted files + .ready present, configure succeeds offline
+    #    even when source.zip has been pruned.
+    subprocess.run(
+        [
+            "cmake",
+            "-S",
+            str(proj),
+            "-B",
+            str(tmp_path / "build-ok"),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    # 2. If sqlite3mc_amalgamation.c was pruned while .ready remained, prepare
+    #    must enter the archive verification/extraction path rather than
+    #    trusting .ready and failing on file(READ ... No such file).
+    amalgamation.unlink()
+    (release_dir / "source.zip").write_bytes(b"corrupt-archive")
+    pruned_res = subprocess.run(
+        [
+            "cmake",
+            "-S",
+            str(proj),
+            "-B",
+            str(tmp_path / "build-pruned"),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert pruned_res.returncode != 0
+    combined = pruned_res.stdout + pruned_res.stderr
+    assert "SQLite3MC archive checksum mismatch" in combined
+    assert "No such file or directory" not in combined
