@@ -15,15 +15,8 @@
 
 include(${CMAKE_SOURCE_DIR}/cmake/utils/CPackGenerator.cmake)
 
-enable_cpack_generator(
-  NAME
-  "DEB"
-  PLATFORM
-  UNIX_NOT_APPLE
-  REQUIRED_TOOL
-  ASCIICHAT_DPKG_DEB_EXECUTABLE
-  TOOL_DISPLAY_NAME
-  "dpkg-deb")
+enable_cpack_generator(NAME "DEB" PLATFORM UNIX_NOT_APPLE REQUIRED_TOOL ASCIICHAT_DPKG_DEB_EXECUTABLE TOOL_DISPLAY_NAME
+                       "dpkg-deb")
 
 if(NOT DEB_GENERATOR_ENABLED)
   return()
@@ -52,8 +45,7 @@ endif()
 # Note: Component group is "RuntimeGroup" so variables use RUNTIMEGROUP
 # (uppercase)
 set(CPACK_DEBIAN_RUNTIMEGROUP_PACKAGE_NAME "ascii-chat")
-set(CPACK_DEBIAN_RUNTIMEGROUP_FILE_NAME
-    "ascii-chat-${PROJECT_VERSION}-${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}.deb")
+set(CPACK_DEBIAN_RUNTIMEGROUP_FILE_NAME "ascii-chat-${PROJECT_VERSION}-${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}.deb")
 set(CPACK_DEBIAN_RUNTIMEGROUP_PACKAGE_SECTION "net")
 set(CPACK_DEBIAN_RUNTIMEGROUP_PACKAGE_DESCRIPTION
     "Terminal-based video chat with ASCII art conversion
@@ -68,8 +60,7 @@ set(CPACK_DEBIAN_RUNTIMEGROUP_PACKAGE_DESCRIPTION
 # (uppercase)
 set(CPACK_DEBIAN_DEVELOPMENTGROUP_PACKAGE_NAME "libasciichat-dev")
 set(CPACK_DEBIAN_DEVELOPMENTGROUP_FILE_NAME
-    "libasciichat-dev-${PROJECT_VERSION}-${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}.deb"
-)
+    "libasciichat-dev-${PROJECT_VERSION}-${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}.deb")
 set(CPACK_DEBIAN_DEVELOPMENTGROUP_PACKAGE_SECTION "libdevel")
 set(CPACK_DEBIAN_DEVELOPMENTGROUP_PACKAGE_DESCRIPTION
     "Development files for libasciichat
@@ -95,8 +86,7 @@ endif()
 # Note: Documentation is part of DevelopmentGroup, not a separate component
 # group
 set(CPACK_DEBIAN_DOCUMENTATION_PACKAGE_NAME "libasciichat-doc")
-set(CPACK_DEBIAN_DOCUMENTATION_FILE_NAME
-    "libasciichat-doc-${PROJECT_VERSION}-all.deb")
+set(CPACK_DEBIAN_DOCUMENTATION_FILE_NAME "libasciichat-doc-${PROJECT_VERSION}-all.deb")
 set(CPACK_DEBIAN_DOCUMENTATION_PACKAGE_ARCHITECTURE "all")
 set(CPACK_DEBIAN_DOCUMENTATION_PACKAGE_SECTION "doc")
 set(CPACK_DEBIAN_DOCUMENTATION_PACKAGE_DESCRIPTION
@@ -109,9 +99,7 @@ set(CPACK_DEBIAN_DOCUMENTATION_PACKAGE_DESCRIPTION
 # =============================================================================
 # Note: Manpages is part of DevelopmentGroup, not a separate component group
 set(CPACK_DEBIAN_MANPAGES_PACKAGE_NAME "libasciichat-dev")
-set(CPACK_DEBIAN_MANPAGES_FILE_NAME
-    "libasciichat-dev-${PROJECT_VERSION}-${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}.deb"
-)
+set(CPACK_DEBIAN_MANPAGES_FILE_NAME "libasciichat-dev-${PROJECT_VERSION}-${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}.deb")
 set(CPACK_DEBIAN_MANPAGES_PACKAGE_SECTION "libdevel")
 
 # Note: CPACK_DEBIAN_PACKAGE_DEPENDS is set in Install.cmake before
@@ -127,18 +115,12 @@ endif()
 # This is required by Debian policy
 # (https://www.debian.org/doc/debian-policy/ch-docs.html#copyright)
 # The copyright file must be installed to /usr/share/doc/<package>/copyright
-configure_file(
-  "${CMAKE_SOURCE_DIR}/cmake/install/copyright.in"
-  "${CMAKE_BINARY_DIR}/generated/copyright"
-  @ONLY)
+configure_file("${CMAKE_SOURCE_DIR}/cmake/install/copyright.in" "${CMAKE_BINARY_DIR}/generated/copyright" @ONLY)
 
 # Install copyright file to /usr/share/doc/ascii-chat/copyright
 # This is required by Debian policy and shows license information in package
 # managers
-install(
-  FILES "${CMAKE_BINARY_DIR}/generated/copyright"
-  DESTINATION "share/doc/ascii-chat"
-  COMPONENT Documentation)
+install(FILES "${CMAKE_BINARY_DIR}/generated/copyright" DESTINATION "share/doc/ascii-chat" COMPONENT Documentation)
 
 # Generate AppStream metadata file for Ubuntu App Center and other software
 # centers
@@ -146,8 +128,7 @@ install(
 # Get current date for the release info
 string(TIMESTAMP BUILD_DATE "%Y-%m-%d")
 configure_file(
-  "${CMAKE_SOURCE_DIR}/cmake/install/ascii-chat.metainfo.xml.in"
-  "${CMAKE_BINARY_DIR}/generated/ascii-chat.metainfo.xml"
+  "${CMAKE_SOURCE_DIR}/cmake/install/ascii-chat.metainfo.xml.in" "${CMAKE_BINARY_DIR}/generated/ascii-chat.metainfo.xml"
   @ONLY)
 
 # Install AppStream metadata to /usr/share/metainfo/

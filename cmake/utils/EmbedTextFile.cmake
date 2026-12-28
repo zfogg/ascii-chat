@@ -43,8 +43,7 @@ file(READ "${INPUT_FILE}" CONTENT)
 # Order matters: backslash first, then quotes, then newlines
 string(REPLACE "\\" "\\\\" CONTENT "${CONTENT}") # Backslash → \\
 string(REPLACE "\"" "\\\"" CONTENT "${CONTENT}") # Quote → \"
-string(REPLACE "\n" "\\n\"\n    \"" CONTENT "${CONTENT}") # Newline → \n" +
-                                                          # newline + "
+string(REPLACE "\n" "\\n\"\n    \"" CONTENT "${CONTENT}") # Newline → \n" + newline + "
 
 # Generate C source file with embedded string
 file(

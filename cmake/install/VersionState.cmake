@@ -6,26 +6,16 @@ function(asciichat_version_render root directory executable)
   include("${root}/cmake/install/QueryVersion.cmake")
   set(VERSION_GIT "${GIT_EXECUTABLE}")
   set(VERSION_DATE_TAG "${ASCIICHAT_VERSION_DATE_TAG}")
-  configure_file(
-    "${root}/cmake/install/version.toml.in" "${directory}/version.toml"
-    @ONLY)
+  configure_file("${root}/cmake/install/version.toml.in" "${directory}/version.toml" @ONLY)
 
   asciichat_version_git(head rev-parse --verify HEAD)
-  asciichat_version_git(
-    refs
-    for-each-ref
-    "--format=%(refname) %(objectname)"
-    "refs/tags/v*"
-    "refs/tags/lib"
-    "refs/tags/proto"
-    "refs/replace")
-  asciichat_version_git(dirty diff-index --name-only
-                        --ignore-submodules=untracked HEAD --)
+  asciichat_version_git(refs for-each-ref "--format=%(refname) %(objectname)" "refs/tags/v*" "refs/tags/lib"
+                        "refs/tags/proto" "refs/replace")
+  asciichat_version_git(dirty diff-index --name-only --ignore-submodules=untracked HEAD --)
   if(head AND NOT dirty STREQUAL "")
     # diff-index may report a timestamp-only edit until Git refreshes its index.
     # diff compares worktree content without counting untracked files.
-    asciichat_version_git(dirty diff --name-only --ignore-submodules=untracked
-                          HEAD --)
+    asciichat_version_git(dirty diff --name-only --ignore-submodules=untracked HEAD --)
   endif()
   if(NOT dirty STREQUAL "")
     set(dirty true)
@@ -33,8 +23,7 @@ function(asciichat_version_render root directory executable)
     set(dirty false)
   endif()
 
-  asciichat_version_git(shallow rev-parse --path-format=absolute --git-path
-                        shallow)
+  asciichat_version_git(shallow rev-parse --path-format=absolute --git-path shallow)
   set(shallow_digest "")
   if(shallow AND EXISTS "${shallow}")
     file(SHA256 "${shallow}" shallow_digest)
@@ -81,22 +70,9 @@ function(asciichat_version_render root directory executable)
 
   include("${root}/deps/raplace/cmake/Raplace.cmake")
   raplace_render(
-    CONFIG_TYPES
-    project
-    VERIFY_CONTENT
-    ALLOW_OVERWRITE
-    EXECUTABLE
-    "${executable}"
-    SOURCE_DIR
-    "${root}"
-    CONFIG_FILE
-    "${directory}/version.toml"
-    OUTPUT_DIR
-    "${directory}/generated"
-    CACHE_DIR
-    "${directory}/cache")
-  set(ASCIICHAT_VERSION_DATA "${directory}/generated/versions.cmake"
-      PARENT_SCOPE)
+    CONFIG_TYPES project VERIFY_CONTENT ALLOW_OVERWRITE EXECUTABLE "${executable}" SOURCE_DIR "${root}" CONFIG_FILE
+    "${directory}/version.toml" OUTPUT_DIR "${directory}/generated" CACHE_DIR "${directory}/cache")
+  set(ASCIICHAT_VERSION_DATA "${directory}/generated/versions.cmake" PARENT_SCOPE)
   set(ASCIICHAT_GIT_HEAD "${head}" PARENT_SCOPE)
   set(ASCIICHAT_GIT_DIRTY "${dirty}" PARENT_SCOPE)
 endfunction()

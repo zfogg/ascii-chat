@@ -21,23 +21,19 @@ endif()
 
 # 2. Respect CFLAGS, CPPFLAGS, LDFLAGS from environment
 if(DEFINED ENV{CFLAGS})
-  set(CMAKE_C_FLAGS "$ENV{CFLAGS} ${CMAKE_C_FLAGS}"
-      CACHE STRING "C compiler flags")
+  set(CMAKE_C_FLAGS "$ENV{CFLAGS} ${CMAKE_C_FLAGS}" CACHE STRING "C compiler flags")
   message(STATUS "Using CFLAGS from environment: $ENV{CFLAGS}")
 endif()
 
 if(DEFINED ENV{CPPFLAGS})
   # CPPFLAGS should be added to both C flags for preprocessor directives
-  set(CMAKE_C_FLAGS "$ENV{CPPFLAGS} ${CMAKE_C_FLAGS}"
-      CACHE STRING "C compiler flags")
+  set(CMAKE_C_FLAGS "$ENV{CPPFLAGS} ${CMAKE_C_FLAGS}" CACHE STRING "C compiler flags")
   message(STATUS "Using CPPFLAGS from environment: $ENV{CPPFLAGS}")
 endif()
 
 if(DEFINED ENV{LDFLAGS})
-  set(CMAKE_EXE_LINKER_FLAGS "$ENV{LDFLAGS} ${CMAKE_EXE_LINKER_FLAGS}"
-      CACHE STRING "Linker flags")
-  set(CMAKE_SHARED_LINKER_FLAGS "$ENV{LDFLAGS} ${CMAKE_SHARED_LINKER_FLAGS}"
-      CACHE STRING "Shared linker flags")
+  set(CMAKE_EXE_LINKER_FLAGS "$ENV{LDFLAGS} ${CMAKE_EXE_LINKER_FLAGS}" CACHE STRING "Linker flags")
+  set(CMAKE_SHARED_LINKER_FLAGS "$ENV{LDFLAGS} ${CMAKE_SHARED_LINKER_FLAGS}" CACHE STRING "Shared linker flags")
   message(STATUS "Using LDFLAGS from environment: $ENV{LDFLAGS}")
 endif()
 
@@ -53,14 +49,10 @@ if(CMAKE_C_COMPILER)
   if(CMAKE_C_COMPILER MATCHES "ccache")
     # Try to find the real compiler
     execute_process(
-      COMMAND ${CMAKE_C_COMPILER} -print-prog-name=clang
-      OUTPUT_VARIABLE
-        REAL_C_COMPILER OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      COMMAND ${CMAKE_C_COMPILER} -print-prog-name=clang OUTPUT_VARIABLE REAL_C_COMPILER
+                                                                         OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
     if(REAL_C_COMPILER AND NOT REAL_C_COMPILER STREQUAL "clang")
-      message(
-        STATUS
-          "Detected ${BoldBlue}ccache${ColorReset} wrapper, real compiler: ${REAL_C_COMPILER}"
-      )
+      message(STATUS "Detected ${BoldBlue}ccache${ColorReset} wrapper, real compiler: ${REAL_C_COMPILER}")
       # Don't override CMAKE_C_COMPILER but note for sanitizer setup
       set(CCACHE_DETECTED TRUE)
     endif()
@@ -87,26 +79,18 @@ if(CMAKE_EXPORT_COMPILE_COMMANDS AND NOT EXISTS "/.dockerenv")
 
       # Try to create a symlink (requires developer mode or admin on Windows)
       execute_process(
-        COMMAND
-          "${CMAKE_COMMAND}" -E create_symlink "${COMPILE_COMMANDS_SOURCE}"
-          "${COMPILE_COMMANDS_DEST}"
+        COMMAND "${CMAKE_COMMAND}" -E create_symlink "${COMPILE_COMMANDS_SOURCE}" "${COMPILE_COMMANDS_DEST}"
         RESULT_VARIABLE symlink_result ERROR_QUIET)
 
       if(symlink_result EQUAL 0)
-        message(
-          STATUS
-            "Created symlink for ${BoldCyan}compile_commands.json${ColorReset} in project root"
-        )
+        message(STATUS "Created symlink for ${BoldCyan}compile_commands.json${ColorReset} in project root")
       else()
         # Symlink failed, we'll copy it as a custom target instead
-        message(
-          STATUS "Will copy compile_commands.json to project root after build")
+        message(STATUS "Will copy compile_commands.json to project root after build")
         add_custom_target(
           copy_compile_commands
           ALL
-          COMMAND
-            "${CMAKE_COMMAND}" -E copy_if_different "${COMPILE_COMMANDS_SOURCE}"
-            "${COMPILE_COMMANDS_DEST}"
+          COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${COMPILE_COMMANDS_SOURCE}" "${COMPILE_COMMANDS_DEST}"
           COMMENT "Copying compile_commands.json to project root"
           VERBATIM)
       endif()
@@ -117,16 +101,11 @@ if(CMAKE_EXPORT_COMPILE_COMMANDS AND NOT EXISTS "/.dockerenv")
       endif()
 
       execute_process(
-        COMMAND
-          "${CMAKE_COMMAND}" -E create_symlink "${COMPILE_COMMANDS_SOURCE}"
-          "${COMPILE_COMMANDS_DEST}"
+        COMMAND "${CMAKE_COMMAND}" -E create_symlink "${COMPILE_COMMANDS_SOURCE}" "${COMPILE_COMMANDS_DEST}"
         RESULT_VARIABLE symlink_result)
 
       if(symlink_result EQUAL 0)
-        message(
-          STATUS
-            "Created symlink for ${BoldCyan}compile_commands.json${ColorReset} in project root"
-        )
+        message(STATUS "Created symlink for ${BoldCyan}compile_commands.json${ColorReset} in project root")
       endif()
     endif()
   endif()
@@ -134,26 +113,10 @@ endif()
 
 # Clang with the MSVC ABI needs CMake's normal CRT selection, including for
 # DLLs.
-if(
-  WIN32
-  AND
-  CMAKE_C_SIMULATE_ID
-  STREQUAL
-  "MSVC"
-  AND
-  NOT
-  DEFINED
-  CMAKE_MSVC_RUNTIME_LIBRARY)
+if(WIN32 AND CMAKE_C_SIMULATE_ID STREQUAL "MSVC" AND NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
   if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
     if(
-      VCPKG_BUILD_TYPE
-      STREQUAL
-      "release"
-      OR
-      VCPKG_TARGET_TRIPLET
-      MATCHES
-      "-release$"
-      OR
+      VCPKG_BUILD_TYPE STREQUAL "release" OR VCPKG_TARGET_TRIPLET MATCHES "-release$" OR
       (CMAKE_BUILD_TYPE STREQUAL "Debug"
        AND (NOT DEFINED ASCIICHAT_ENABLE_SANITIZERS
             OR ASCIICHAT_ENABLE_SANITIZERS)))
@@ -165,10 +128,8 @@ if(
       # file-descriptor tables across ucrtbase.dll and ucrtbased.dll.
       set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDebugDLL)
     endif()
-  elseif(
-    VCPKG_TARGET_TRIPLET MATCHES "-static$" OR
-    (NOT VCPKG_TARGET_TRIPLET AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
-  )
+  elseif(VCPKG_TARGET_TRIPLET MATCHES "-static$"
+         OR (NOT VCPKG_TARGET_TRIPLET AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS))
     set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
   else()
     set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)

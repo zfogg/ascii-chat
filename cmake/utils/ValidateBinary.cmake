@@ -24,9 +24,7 @@
 # =============================================================================
 
 if(NOT MODE)
-  message(
-    FATAL_ERROR
-      "MODE not specified. Use: hardening, no_debug, static, or architecture")
+  message(FATAL_ERROR "MODE not specified. Use: hardening, no_debug, static, or architecture")
 endif()
 
 if(NOT BINARY)
@@ -55,14 +53,10 @@ if(MODE STREQUAL "hardening")
     RESULT_VARIABLE READELF_RESULT)
 
   # Get program headers to check PIE and other flags
-  execute_process(
-    COMMAND "${LLVM_READELF}" --program-headers "${BINARY}"
-    OUTPUT_VARIABLE HEADERS_OUTPUT ERROR_QUIET)
+  execute_process(COMMAND "${LLVM_READELF}" --program-headers "${BINARY}" OUTPUT_VARIABLE HEADERS_OUTPUT ERROR_QUIET)
 
   # Get file header for PIE check
-  execute_process(
-    COMMAND "${LLVM_READELF}" --file-header "${BINARY}"
-    OUTPUT_VARIABLE FILE_HEADER_OUTPUT ERROR_QUIET)
+  execute_process(COMMAND "${LLVM_READELF}" --file-header "${BINARY}" OUTPUT_VARIABLE FILE_HEADER_OUTPUT ERROR_QUIET)
 
   set(ISSUES "")
 
@@ -79,16 +73,13 @@ if(MODE STREQUAL "hardening")
 
   # Check for PIE (Position Independent Executable)
   string(FIND "${FILE_HEADER_OUTPUT}" "DYN (Shared object file)" IS_PIE)
-  string(FIND "${FILE_HEADER_OUTPUT}" "DYN (Position-Independent Executable"
-         IS_PIE2)
+  string(FIND "${FILE_HEADER_OUTPUT}" "DYN (Position-Independent Executable" IS_PIE2)
   if(IS_PIE EQUAL -1 AND IS_PIE2 EQUAL -1)
     list(APPEND ISSUES "Not a PIE binary (ASLR not fully effective)")
   endif()
 
   # Check for stack canary (look for __stack_chk_fail symbol)
-  execute_process(
-    COMMAND "${LLVM_READELF}" --dyn-syms "${BINARY}"
-    OUTPUT_VARIABLE DYNSYMS_OUTPUT ERROR_QUIET)
+  execute_process(COMMAND "${LLVM_READELF}" --dyn-syms "${BINARY}" OUTPUT_VARIABLE DYNSYMS_OUTPUT ERROR_QUIET)
   string(FIND "${DYNSYMS_OUTPUT}" "__stack_chk_fail" HAS_STACK_CHK)
   if(HAS_STACK_CHK EQUAL -1)
     # Not a hard error - static binaries may not have this
@@ -98,14 +89,10 @@ if(MODE STREQUAL "hardening")
 
   if(ISSUES)
     string(REPLACE ";" "\n  - " ISSUES_STR "${ISSUES}")
-    message(
-      FATAL_ERROR
-        "Security hardening check FAILED for ${BINARY_NAME}:\n  - ${ISSUES_STR}"
-    )
+    message(FATAL_ERROR "Security hardening check FAILED for ${BINARY_NAME}:\n  - ${ISSUES_STR}")
   endif()
 
-  message(
-    STATUS "Hardening check PASSED for ${BINARY_NAME}: RELRO and PIE enabled")
+  message(STATUS "Hardening check PASSED for ${BINARY_NAME}: RELRO and PIE enabled")
 
   # =============================================================================
   # Mode: no_debug - Verify no debug sections
@@ -115,22 +102,12 @@ elseif(MODE STREQUAL "no_debug")
     message(FATAL_ERROR "LLVM_READELF not specified for no_debug check")
   endif()
 
-  execute_process(
-    COMMAND "${LLVM_READELF}" --sections "${BINARY}"
-    OUTPUT_VARIABLE SECTIONS_OUTPUT ERROR_QUIET)
+  execute_process(COMMAND "${LLVM_READELF}" --sections "${BINARY}" OUTPUT_VARIABLE SECTIONS_OUTPUT ERROR_QUIET)
 
   set(DEBUG_SECTIONS "")
 
   # Check for common debug sections
-  foreach(
-    DEBUG_SECTION
-    .debug_info
-    .debug_abbrev
-    .debug_line
-    .debug_str
-    .debug_ranges
-    .debug_loc
-    .debug_frame)
+  foreach(DEBUG_SECTION .debug_info .debug_abbrev .debug_line .debug_str .debug_ranges .debug_loc .debug_frame)
     string(FIND "${SECTIONS_OUTPUT}" "${DEBUG_SECTION}" FOUND)
     if(NOT FOUND EQUAL -1)
       list(APPEND DEBUG_SECTIONS "${DEBUG_SECTION}")
@@ -140,16 +117,12 @@ elseif(MODE STREQUAL "no_debug")
   if(DEBUG_SECTIONS)
     string(REPLACE ";" ", " DEBUG_SECTIONS_STR "${DEBUG_SECTIONS}")
     message(
-      FATAL_ERROR
-        "Debug info check FAILED for ${BINARY_NAME}:\n"
-        "Found debug sections: ${DEBUG_SECTIONS_STR}\n"
-        "Release binaries should not contain debug information.\n"
-        "Run 'strip --strip-debug ${BINARY}' to remove debug sections.")
+      FATAL_ERROR "Debug info check FAILED for ${BINARY_NAME}:\n" "Found debug sections: ${DEBUG_SECTIONS_STR}\n"
+                  "Release binaries should not contain debug information.\n"
+                  "Run 'strip --strip-debug ${BINARY}' to remove debug sections.")
   endif()
 
-  message(
-    STATUS "Debug info check PASSED for ${BINARY_NAME}: no debug sections found"
-  )
+  message(STATUS "Debug info check PASSED for ${BINARY_NAME}: no debug sections found")
 
   # =============================================================================
   # Mode: static - Verify static linking
@@ -167,39 +140,23 @@ elseif(MODE STREQUAL "static")
 
   # If readelf returns error or no dynamic section, it's statically linked
   if(NOT READELF_RESULT EQUAL 0 OR DYNAMIC_OUTPUT STREQUAL "")
-    message(
-      STATUS
-        "Static linking check PASSED for ${BINARY_NAME}: fully static binary")
+    message(STATUS "Static linking check PASSED for ${BINARY_NAME}: fully static binary")
     return()
   endif()
 
   # Check for dynamic section indicator
   string(FIND "${DYNAMIC_OUTPUT}" "There is no dynamic section" NO_DYNAMIC)
   if(NOT NO_DYNAMIC EQUAL -1)
-    message(
-      STATUS
-        "Static linking check PASSED for ${BINARY_NAME}: fully static binary")
+    message(STATUS "Static linking check PASSED for ${BINARY_NAME}: fully static binary")
     return()
   endif()
 
   # Extract NEEDED entries (dynamic library dependencies)
-  string(REGEX MATCHALL "\\(NEEDED\\)[^\n]*\\[([^]]+)\\]" NEEDED_MATCHES
-         "${DYNAMIC_OUTPUT}")
+  string(REGEX MATCHALL "\\(NEEDED\\)[^\n]*\\[([^]]+)\\]" NEEDED_MATCHES "${DYNAMIC_OUTPUT}")
 
   # Allowed system libraries (these are OK for "mostly static" builds)
-  set(ALLOWED_LIBS
-      "linux-vdso.so"
-      "ld-linux"
-      "ld-musl"
-      "libc.so"
-      "libc.musl"
-      "libm.so"
-      "libpthread.so"
-      "libdl.so"
-      "librt.so"
-      "libresolv.so"
-      "libnss"
-      "libgcc_s.so")
+  set(ALLOWED_LIBS "linux-vdso.so" "ld-linux" "ld-musl" "libc.so" "libc.musl" "libm.so" "libpthread.so" "libdl.so"
+      "librt.so" "libresolv.so" "libnss" "libgcc_s.so")
 
   set(UNEXPECTED_LIBS "")
   foreach(MATCH ${NEEDED_MATCHES})
@@ -220,16 +177,12 @@ elseif(MODE STREQUAL "static")
   if(UNEXPECTED_LIBS)
     string(REPLACE ";" ", " UNEXPECTED_LIBS_STR "${UNEXPECTED_LIBS}")
     message(
-      FATAL_ERROR
-        "Static linking check FAILED for ${BINARY_NAME}:\n"
-        "Unexpected dynamic dependencies: ${UNEXPECTED_LIBS_STR}\n"
-        "Release builds should be statically linked.")
+      FATAL_ERROR "Static linking check FAILED for ${BINARY_NAME}:\n"
+                  "Unexpected dynamic dependencies: ${UNEXPECTED_LIBS_STR}\n"
+                  "Release builds should be statically linked.")
   endif()
 
-  message(
-    STATUS
-      "Static linking check PASSED for ${BINARY_NAME}: only system libraries linked"
-  )
+  message(STATUS "Static linking check PASSED for ${BINARY_NAME}: only system libraries linked")
 
   # =============================================================================
   # Mode: architecture - Verify CPU architecture
@@ -239,9 +192,7 @@ elseif(MODE STREQUAL "architecture")
     message(FATAL_ERROR "LLVM_READELF not specified for architecture check")
   endif()
 
-  execute_process(
-    COMMAND "${LLVM_READELF}" --file-header "${BINARY}"
-    OUTPUT_VARIABLE HEADER_OUTPUT ERROR_QUIET)
+  execute_process(COMMAND "${LLVM_READELF}" --file-header "${BINARY}" OUTPUT_VARIABLE HEADER_OUTPUT ERROR_QUIET)
 
   # Check architecture if specified
   if(EXPECTED_ARCH)
@@ -266,10 +217,8 @@ elseif(MODE STREQUAL "architecture")
 
     if(NOT ARCH_FOUND)
       message(
-        FATAL_ERROR
-          "Architecture check FAILED for ${BINARY_NAME}:\n"
-          "Expected architecture: ${EXPECTED_ARCH}\n"
-          "Binary header:\n${HEADER_OUTPUT}")
+        FATAL_ERROR "Architecture check FAILED for ${BINARY_NAME}:\n" "Expected architecture: ${EXPECTED_ARCH}\n"
+                    "Binary header:\n${HEADER_OUTPUT}")
     endif()
   endif()
 
@@ -281,38 +230,29 @@ elseif(MODE STREQUAL "architecture")
     string(REPLACE "," ";" FEATURE_LIST "${EXPECTED_FEATURES}")
 
     execute_process(
-      COMMAND "${LLVM_OBJDUMP}" -d --no-show-raw-insn "${BINARY}"
-      OUTPUT_VARIABLE DISASM_OUTPUT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
+      COMMAND "${LLVM_OBJDUMP}" -d --no-show-raw-insn "${BINARY}" OUTPUT_VARIABLE DISASM_OUTPUT ERROR_QUIET
+                                                                                  OUTPUT_STRIP_TRAILING_WHITESPACE)
 
     foreach(FEATURE ${FEATURE_LIST})
       if(FEATURE STREQUAL "avx2" OR FEATURE STREQUAL "AVX2")
         # Look for AVX2 instructions (vp* prefix typically)
         string(REGEX MATCH "vp[a-z]+" AVX2_FOUND "${DISASM_OUTPUT}")
         if(NOT AVX2_FOUND)
-          message(
-            WARNING
-              "AVX2 instructions not detected in ${BINARY_NAME} (may be OK if not used)"
-          )
+          message(WARNING "AVX2 instructions not detected in ${BINARY_NAME} (may be OK if not used)")
         endif()
       elseif(FEATURE STREQUAL "sse2" OR FEATURE STREQUAL "SSE2")
         # SSE2 is baseline for x86_64, should always be present
-        string(REGEX MATCH "(movdq|paddd|psubd|pmull)" SSE2_FOUND
-               "${DISASM_OUTPUT}")
+        string(REGEX MATCH "(movdq|paddd|psubd|pmull)" SSE2_FOUND "${DISASM_OUTPUT}")
       endif()
     endforeach()
   endif()
 
   if(EXPECTED_ARCH)
-    message(
-      STATUS "Architecture check PASSED for ${BINARY_NAME}: ${EXPECTED_ARCH}")
+    message(STATUS "Architecture check PASSED for ${BINARY_NAME}: ${EXPECTED_ARCH}")
   else()
     message(STATUS "Architecture check PASSED for ${BINARY_NAME}")
   endif()
 
 else()
-  message(
-    FATAL_ERROR
-      "Unknown MODE: ${MODE}. Use: hardening, no_debug, static, or architecture"
-  )
+  message(FATAL_ERROR "Unknown MODE: ${MODE}. Use: hardening, no_debug, static, or architecture")
 endif()

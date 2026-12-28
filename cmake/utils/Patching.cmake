@@ -73,9 +73,7 @@ function(apply_patch)
 
   # Create marker file path
   if(NOT DEPENDENCY_CACHE_BUILD_DIR)
-    message(
-      FATAL_ERROR
-        "DEPENDENCY_CACHE_BUILD_DIR must be set before applying patches")
+    message(FATAL_ERROR "DEPENDENCY_CACHE_BUILD_DIR must be set before applying patches")
   endif()
   set(PATCH_MARKER_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/patches/${DEP_NAME}")
   file(MAKE_DIRECTORY "${PATCH_MARKER_DIR}")
@@ -101,8 +99,7 @@ function(apply_patch)
         find_program(PATCH_EXECUTABLE patch)
         if(PATCH_EXECUTABLE)
           execute_process(
-            COMMAND
-              "${PATCH_EXECUTABLE}" --dry-run -R -p1 -i "${PATCH_PATCH_FILE}"
+            COMMAND "${PATCH_EXECUTABLE}" --dry-run -R -p1 -i "${PATCH_PATCH_FILE}"
             WORKING_DIRECTORY "${PATCH_TARGET_DIR}"
             RESULT_VARIABLE PATCH_PRESENT_RESULT OUTPUT_QUIET ERROR_QUIET)
         endif()
@@ -113,25 +110,19 @@ function(apply_patch)
       if(PATCH_ASSUME_UNCHANGED)
         foreach(FILE_PATH ${PATCH_ASSUME_UNCHANGED})
           execute_process(
-            COMMAND git update-index --assume-unchanged "${FILE_PATH}"
-            WORKING_DIRECTORY "${PATCH_TARGET_DIR}" OUTPUT_QUIET ERROR_QUIET)
+            COMMAND git update-index --assume-unchanged "${FILE_PATH}" WORKING_DIRECTORY "${PATCH_TARGET_DIR}"
+                                                                                         OUTPUT_QUIET ERROR_QUIET)
         endforeach()
       endif()
       set(${RESULT_VAR} TRUE PARENT_SCOPE)
       return()
     endif()
 
-    message(
-      STATUS
-        "  ${DEP_NAME} patch #${PATCH_PATCH_NUM} marker is stale; reapplying"
-    )
+    message(STATUS "  ${DEP_NAME} patch #${PATCH_PATCH_NUM} marker is stale; reapplying")
   endif()
 
   # Log what we're doing
-  message(
-    STATUS
-      "Applying ${DEP_NAME} patch #${PATCH_PATCH_NUM}: ${PATCH_DESCRIPTION}..."
-  )
+  message(STATUS "Applying ${DEP_NAME} patch #${PATCH_PATCH_NUM}: ${PATCH_DESCRIPTION}...")
 
   # Check if patch can be applied.  Dependency sources mounted from a
   # Windows worktree may contain submodule .git pointer files whose paths
@@ -153,9 +144,8 @@ function(apply_patch)
     find_program(PATCH_EXECUTABLE patch)
     if(NOT PATCH_EXECUTABLE)
       message(
-        FATAL_ERROR
-          "Cannot apply ${DEP_NAME} patch: dependency has no usable Git metadata "
-          "and patch(1) is unavailable")
+        FATAL_ERROR "Cannot apply ${DEP_NAME} patch: dependency has no usable Git metadata "
+                    "and patch(1) is unavailable")
     endif()
     set(PATCH_USE_GIT FALSE)
     execute_process(
@@ -173,9 +163,7 @@ function(apply_patch)
         RESULT_VARIABLE PATCH_UPGRADE_RESULT OUTPUT_QUIET ERROR_QUIET)
     else()
       execute_process(
-        COMMAND
-          "${PATCH_EXECUTABLE}" --dry-run --forward -p1 -i
-          "${PATCH_UPGRADE_FILE}"
+        COMMAND "${PATCH_EXECUTABLE}" --dry-run --forward -p1 -i "${PATCH_UPGRADE_FILE}"
         WORKING_DIRECTORY "${PATCH_TARGET_DIR}"
         RESULT_VARIABLE PATCH_UPGRADE_RESULT OUTPUT_QUIET ERROR_QUIET)
     endif()
@@ -202,17 +190,11 @@ function(apply_patch)
     endif()
 
     if(PATCH_APPLY_RESULT EQUAL 0)
-      message(
-        STATUS "  ${DEP_NAME} patch #${PATCH_PATCH_NUM} applied successfully"
-      )
-      file(WRITE "${PATCH_MARKER}"
-           "${PATCH_DESCRIPTION}\nApplied: ${PATCH_PATCH_FILE}\n")
+      message(STATUS "  ${DEP_NAME} patch #${PATCH_PATCH_NUM} applied successfully")
+      file(WRITE "${PATCH_MARKER}" "${PATCH_DESCRIPTION}\nApplied: ${PATCH_PATCH_FILE}\n")
       set(${RESULT_VAR} TRUE PARENT_SCOPE)
     else()
-      message(
-        FATAL_ERROR
-          "Failed to apply ${DEP_NAME} patch #${PATCH_PATCH_NUM}: ${PATCH_ERROR}"
-      )
+      message(FATAL_ERROR "Failed to apply ${DEP_NAME} patch #${PATCH_PATCH_NUM}: ${PATCH_ERROR}")
     endif()
   else()
     if(PATCH_USE_GIT)
@@ -230,14 +212,11 @@ function(apply_patch)
     endif()
     if(NOT PATCH_REVERSE_RESULT EQUAL 0)
       message(
-        FATAL_ERROR
-          "Cannot apply or verify ${DEP_NAME} patch #${PATCH_PATCH_NUM}: ${PATCH_PATCH_FILE}\n"
-          "Forward check: ${PATCH_CHECK_ERROR}\nReverse check: ${PATCH_REVERSE_ERROR}"
-      )
+        FATAL_ERROR "Cannot apply or verify ${DEP_NAME} patch #${PATCH_PATCH_NUM}: ${PATCH_PATCH_FILE}\n"
+                    "Forward check: ${PATCH_CHECK_ERROR}\nReverse check: ${PATCH_REVERSE_ERROR}")
     endif()
     message(STATUS "  ${DEP_NAME} patch #${PATCH_PATCH_NUM} already applied")
-    file(WRITE "${PATCH_MARKER}"
-         "${PATCH_DESCRIPTION}\nSkipped (already applied)\n")
+    file(WRITE "${PATCH_MARKER}" "${PATCH_DESCRIPTION}\nSkipped (already applied)\n")
     set(${RESULT_VAR} TRUE PARENT_SCOPE)
   endif()
 
@@ -245,8 +224,8 @@ function(apply_patch)
   if(PATCH_ASSUME_UNCHANGED)
     foreach(FILE_PATH ${PATCH_ASSUME_UNCHANGED})
       execute_process(
-        COMMAND git update-index --assume-unchanged "${FILE_PATH}"
-        WORKING_DIRECTORY "${PATCH_TARGET_DIR}" OUTPUT_QUIET ERROR_QUIET)
+        COMMAND git update-index --assume-unchanged "${FILE_PATH}" WORKING_DIRECTORY "${PATCH_TARGET_DIR}" OUTPUT_QUIET
+                                                                                     ERROR_QUIET)
     endforeach()
   endif()
 endfunction()
@@ -295,31 +274,11 @@ function(apply_patches)
 
     # Build apply_patch call
     if(PATCH_PLAT)
-      apply_patch(
-        TARGET_DIR
-        "${PATCHES_TARGET_DIR}"
-        PATCH_FILE
-        "${PATCH_FILE}"
-        PATCH_NUM
-        ${PATCH_NUM}
-        DESCRIPTION
-        "${PATCH_DESC}"
-        PLATFORM
-        "${PATCH_PLAT}"
-        ASSUME_UNCHANGED
-        ${PATCHES_ASSUME_UNCHANGED})
+      apply_patch(TARGET_DIR "${PATCHES_TARGET_DIR}" PATCH_FILE "${PATCH_FILE}" PATCH_NUM ${PATCH_NUM} DESCRIPTION
+                  "${PATCH_DESC}" PLATFORM "${PATCH_PLAT}" ASSUME_UNCHANGED ${PATCHES_ASSUME_UNCHANGED})
     else()
-      apply_patch(
-        TARGET_DIR
-        "${PATCHES_TARGET_DIR}"
-        PATCH_FILE
-        "${PATCH_FILE}"
-        PATCH_NUM
-        ${PATCH_NUM}
-        DESCRIPTION
-        "${PATCH_DESC}"
-        ASSUME_UNCHANGED
-        ${PATCHES_ASSUME_UNCHANGED})
+      apply_patch(TARGET_DIR "${PATCHES_TARGET_DIR}" PATCH_FILE "${PATCH_FILE}" PATCH_NUM ${PATCH_NUM} DESCRIPTION
+                  "${PATCH_DESC}" ASSUME_UNCHANGED ${PATCHES_ASSUME_UNCHANGED})
     endif()
   endforeach()
 endfunction()

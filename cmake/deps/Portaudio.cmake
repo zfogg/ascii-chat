@@ -25,15 +25,9 @@
 # =============================================================================
 if(PLATFORM_IOS OR EMSCRIPTEN)
   if(PLATFORM_IOS)
-    message(
-      STATUS
-        "Configuring ${BoldBlue}PortAudio${ColorReset} (iOS - skipped, using AVAudioEngine)..."
-    )
+    message(STATUS "Configuring ${BoldBlue}PortAudio${ColorReset} (iOS - skipped, using AVAudioEngine)...")
   else()
-    message(
-      STATUS
-        "Configuring ${BoldBlue}PortAudio${ColorReset} (WebAssembly - skipped, using Web Audio)..."
-    )
+    message(STATUS "Configuring ${BoldBlue}PortAudio${ColorReset} (WebAssembly - skipped, using Web Audio)...")
   endif()
 
   # PortAudio is not suitable for iOS
@@ -43,10 +37,7 @@ if(PLATFORM_IOS OR EMSCRIPTEN)
     add_library(portaudio INTERFACE)
   endif()
 
-  message(
-    STATUS
-      "${BoldYellow}⚠${ColorReset} PortAudio skipped for platform audio backend"
-  )
+  message(STATUS "${BoldYellow}⚠${ColorReset} PortAudio skipped for platform audio backend")
   return()
 endif()
 
@@ -67,25 +58,12 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       set(ALSA_INCLUDE_DIR "${ALSA_PREFIX}/include")
       set(ALSA_LIBRARY "${ALSA_PREFIX}/lib/libasound.a")
     endif()
-    set(_portaudio_patch
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-portaudio-cmake.cmake"
-    )
+    set(_portaudio_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-portaudio-cmake.cmake")
     dependency_cache_declare(
-      portaudio
-      BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/portaudio"
-      EXCLUDE_FROM_ALL
-      URL
-      https://github.com/PortAudio/portaudio/archive/refs/tags/v19.7.0.tar.gz
-      URL_HASH
-      SHA256=5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0
-      DOWNLOAD_EXTRACT_TIMESTAMP
-      TRUE
-      PATCH_COMMAND
-      "${CMAKE_COMMAND}"
-      "-DPORTAUDIO_SOURCE_DIR=<SOURCE_DIR>"
-      -P
-      "${_portaudio_patch}")
+      portaudio BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/portaudio" EXCLUDE_FROM_ALL URL
+      https://github.com/PortAudio/portaudio/archive/refs/tags/v19.7.0.tar.gz URL_HASH
+      SHA256=5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0 DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+      PATCH_COMMAND "${CMAKE_COMMAND}" "-DPORTAUDIO_SOURCE_DIR=<SOURCE_DIR>" -P "${_portaudio_patch}")
     fetchcontent_getproperties(portaudio)
     if(NOT portaudio_POPULATED)
       cmake_policy(PUSH)
@@ -99,8 +77,7 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       set(PORTAUDIO_SOURCE_DIR "${portaudio_SOURCE_DIR}")
       include("${_portaudio_patch}")
     endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
     set(PA_CACHE_ALSA_INCLUDE "${ALSA_INCLUDE_DIR}")
     set(PA_CACHE_ALSA_LIBRARY "${ALSA_LIBRARY}")
     set(PA_CACHE_SHARED "${BUILD_SHARED_LIBS}")
@@ -114,31 +91,18 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       # Discover the platform libraries selected by the actual child project.
       set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
     endif()
-    asciichat_cached_child_library(
-      portaudio
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/portaudio"
-      "${portaudio_SOURCE_DIR}"
-      PORTAUDIO_SOURCE_DIR
-      ${_target}
-      ${_target}
-      portaudio
-      _portaudio_child_binary)
+    asciichat_cached_child_library(portaudio "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/portaudio" "${portaudio_SOURCE_DIR}"
+                                   PORTAUDIO_SOURCE_DIR ${_target} ${_target} portaudio _portaudio_child_binary)
     unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
     unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
-    target_include_directories(
-      ${_target}
-      INTERFACE "${portaudio_SOURCE_DIR}/include")
+    target_include_directories(${_target} INTERFACE "${portaudio_SOURCE_DIR}/include")
     if(USE_MUSL)
       find_package(Threads REQUIRED)
-      target_link_libraries(
-        ${_target}
-        INTERFACE alsa Threads::Threads ${CMAKE_DL_LIBS} m)
+      target_link_libraries(${_target} INTERFACE alsa Threads::Threads ${CMAKE_DL_LIBS} m)
     else()
       include("${_portaudio_child_binary}/portaudio-link-libraries.cmake")
       if(ASCIICHAT_PORTAUDIO_LINK_LIBRARIES)
-        target_link_libraries(
-          ${_target}
-          INTERFACE ${ASCIICHAT_PORTAUDIO_LINK_LIBRARIES})
+        target_link_libraries(${_target} INTERFACE ${ASCIICHAT_PORTAUDIO_LINK_LIBRARIES})
       endif()
     endif()
     set(_asciichat_portaudio_source "${portaudio_SOURCE_DIR}" PARENT_SCOPE)
@@ -155,9 +119,7 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
   if(NOT TARGET portaudio)
     add_library(portaudio INTERFACE)
     target_link_libraries(portaudio INTERFACE "${_asciichat_portaudio_target}")
-    target_include_directories(
-      portaudio
-      INTERFACE "${_asciichat_portaudio_source}/include")
+    target_include_directories(portaudio INTERFACE "${_asciichat_portaudio_source}/include")
   endif()
   return()
 endif()
@@ -174,58 +136,40 @@ if(WIN32)
     find_path(
       _portaudio_include_dir
       NAMES portaudio.h
-      PATHS
-        "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include"
-        "${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/include"
-        NO_DEFAULT_PATH)
+      PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include"
+            "${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/include" NO_DEFAULT_PATH)
     find_library(
       _portaudio_library
       NAMES portaudio portaudio_static
-      PATHS
-        "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib"
-        "${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH)
+      PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" "${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/lib"
+            NO_DEFAULT_PATH)
     if(NOT _portaudio_include_dir OR NOT _portaudio_library)
-      message(
-        FATAL_ERROR
-          "Windows PortAudio was not found in the staged vcpkg triplet; refusing pkg-config fallback"
-      )
+      message(FATAL_ERROR "Windows PortAudio was not found in the staged vcpkg triplet; refusing pkg-config fallback")
     endif()
     add_library(portaudio-vcpkg UNKNOWN IMPORTED)
     set_target_properties(
-      portaudio-vcpkg
-      PROPERTIES
-        IMPORTED_LOCATION "${_portaudio_library}" INTERFACE_INCLUDE_DIRECTORIES
-        "${_portaudio_include_dir}")
+      portaudio-vcpkg PROPERTIES IMPORTED_LOCATION "${_portaudio_library}" INTERFACE_INCLUDE_DIRECTORIES
+                                 "${_portaudio_include_dir}")
   endif()
   # vcpkg provides 'portaudio' target (not portaudio_static as of vcpkg 2024+)
   if(TARGET portaudio_static)
     set(_asciichat_portaudio_link portaudio_static)
-    get_target_property(_asciichat_portaudio_include portaudio_static
-                        INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(_asciichat_portaudio_include portaudio_static INTERFACE_INCLUDE_DIRECTORIES)
   elseif(TARGET portaudio)
     set(_asciichat_portaudio_link portaudio)
-    get_target_property(_asciichat_portaudio_include portaudio
-                        INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(_asciichat_portaudio_include portaudio INTERFACE_INCLUDE_DIRECTORIES)
   elseif(TARGET portaudio-vcpkg)
     set(_asciichat_portaudio_link portaudio-vcpkg)
-    get_target_property(_asciichat_portaudio_include portaudio-vcpkg
-                        INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(_asciichat_portaudio_include portaudio-vcpkg INTERFACE_INCLUDE_DIRECTORIES)
   else()
-    message(
-      FATAL_ERROR
-        "PortAudio found via vcpkg but no usable target (portaudio or portaudio_static)"
-    )
+    message(FATAL_ERROR "PortAudio found via vcpkg but no usable target (portaudio or portaudio_static)")
   endif()
   set(_asciichat_portaudio_found TRUE)
-  message(
-    STATUS
-      "Found PORTAUDIO via staged Windows package: ${_asciichat_portaudio_link}"
-  )
+  message(STATUS "Found PORTAUDIO via staged Windows package: ${_asciichat_portaudio_link}")
 elseif(DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg")
   find_package(portaudio CONFIG QUIET)
   if(NOT TARGET portaudio AND NOT TARGET portaudio_static)
-    message(
-      FATAL_ERROR "PortAudio vcpkg config did not provide a usable target")
+    message(FATAL_ERROR "PortAudio vcpkg config did not provide a usable target")
   endif()
   if(TARGET portaudio_static)
     set(_asciichat_portaudio_link portaudio_static)
@@ -237,32 +181,17 @@ else()
   # Use system PortAudio
   # On macOS Release builds: prefer static library when BUILD_SHARED_LIBS is OFF
   if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
-    find_library(
-      PORTAUDIO_STATIC_LIB
-      NAMES libportaudio.a
-      PATHS ${HOMEBREW_PREFIX}/opt/portaudio/lib NO_DEFAULT_PATH)
-    find_path(
-      PORTAUDIO_INC
-      NAMES portaudio.h
-      PATHS ${HOMEBREW_PREFIX}/opt/portaudio/include NO_DEFAULT_PATH)
+    find_library(PORTAUDIO_STATIC_LIB NAMES libportaudio.a PATHS ${HOMEBREW_PREFIX}/opt/portaudio/lib NO_DEFAULT_PATH)
+    find_path(PORTAUDIO_INC NAMES portaudio.h PATHS ${HOMEBREW_PREFIX}/opt/portaudio/include NO_DEFAULT_PATH)
 
     if(PORTAUDIO_STATIC_LIB AND PORTAUDIO_INC)
       set(_asciichat_portaudio_link "${PORTAUDIO_STATIC_LIB}")
       set(_asciichat_portaudio_include "${PORTAUDIO_INC}")
       set(_asciichat_portaudio_found TRUE)
       # PortAudio on macOS needs these frameworks
-      list(
-        APPEND
-        _asciichat_portaudio_link
-        "-framework CoreAudio"
-        "-framework AudioToolbox"
-        "-framework AudioUnit"
-        "-framework CoreFoundation"
-        "-framework CoreServices")
-      message(
-        STATUS
-          "Found ${BoldGreen}PortAudio${ColorReset} (macOS static): ${PORTAUDIO_STATIC_LIB}"
-      )
+      list(APPEND _asciichat_portaudio_link "-framework CoreAudio" "-framework AudioToolbox" "-framework AudioUnit"
+           "-framework CoreFoundation" "-framework CoreServices")
+      message(STATUS "Found ${BoldGreen}PortAudio${ColorReset} (macOS static): ${PORTAUDIO_STATIC_LIB}")
     endif()
   endif()
 
@@ -274,8 +203,7 @@ else()
     set(_asciichat_portaudio_link ${PORTAUDIO_LINK_LIBRARIES})
     set(_asciichat_portaudio_include ${PORTAUDIO_INCLUDE_DIRS})
     set(_asciichat_portaudio_found TRUE)
-    message(
-      STATUS "Found PORTAUDIO via pkg-config: ${_asciichat_portaudio_link}")
+    message(STATUS "Found PORTAUDIO via pkg-config: ${_asciichat_portaudio_link}")
   endif()
 endif()
 
@@ -287,8 +215,6 @@ if(NOT TARGET portaudio)
     target_link_libraries(portaudio INTERFACE ${_asciichat_portaudio_link})
   endif()
   if(_asciichat_portaudio_include)
-    target_include_directories(
-      portaudio
-      INTERFACE ${_asciichat_portaudio_include})
+    target_include_directories(portaudio INTERFACE ${_asciichat_portaudio_include})
   endif()
 endif()

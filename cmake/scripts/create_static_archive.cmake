@@ -37,10 +37,7 @@ if(NOT DEFINED OUTPUT)
 endif()
 
 if(NOT DEFINED OBJECT_LIST_FILE)
-  message(
-    FATAL_ERROR
-      "OBJECT_LIST_FILE not defined (pass -DOBJECT_LIST_FILE=/path/to/objects.txt)"
-  )
+  message(FATAL_ERROR "OBJECT_LIST_FILE not defined (pass -DOBJECT_LIST_FILE=/path/to/objects.txt)")
 endif()
 
 if(NOT EXISTS "${OBJECT_LIST_FILE}")
@@ -140,8 +137,7 @@ file(WRITE "${_archive_response}" "${_archive_arguments}")
 # succeeds.
 get_filename_component(_archive_name "${OUTPUT}" NAME)
 set(_archive_output "${TEMP_DIR}/${_archive_name}")
-message(
-  STATUS "  Running: ${AR} crs ${_archive_output} <${OBJECT_COUNT} objects>")
+message(STATUS "  Running: ${AR} crs ${_archive_output} <${OBJECT_COUNT} objects>")
 execute_process(
   COMMAND "${AR}" crs "${_archive_output}" "@${_archive_response}"
   RESULT_VARIABLE AR_RESULT
@@ -161,8 +157,7 @@ execute_process(
   ERROR_VARIABLE RANLIB_ERROR)
 
 if(NOT RANLIB_RESULT EQUAL 0)
-  message(
-    FATAL_ERROR "ranlib failed with code ${RANLIB_RESULT}: ${RANLIB_ERROR}")
+  message(FATAL_ERROR "ranlib failed with code ${RANLIB_RESULT}: ${RANLIB_ERROR}")
 endif()
 
 file(RENAME "${_archive_output}" "${OUTPUT}")

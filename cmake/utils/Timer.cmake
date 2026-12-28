@@ -31,16 +31,13 @@ function(get_timestamp_ms OUTPUT_VAR)
     # Windows: Git Bash and WSL both corrupt terminal cursor position
     # Python is fast, has milliseconds, and doesn't corrupt terminal
     execute_process(
-      COMMAND
-        ${Python3_EXECUTABLE} -c "import time; print(int(time.time() * 1000))"
+      COMMAND ${Python3_EXECUTABLE} -c "import time; print(int(time.time() * 1000))"
       OUTPUT_VARIABLE TIMESTAMP OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
       RESULT_VARIABLE PYTHON_RESULT)
     if(NOT PYTHON_RESULT EQUAL 0 OR TIMESTAMP STREQUAL "")
       # Fallback to PowerShell (slower but reliable, always available)
       execute_process(
-        COMMAND
-          powershell -NoProfile -Command
-          "[int64]([datetime]::UtcNow - [datetime]'1970-01-01').TotalMilliseconds"
+        COMMAND powershell -NoProfile -Command "[int64]([datetime]::UtcNow - [datetime]'1970-01-01').TotalMilliseconds"
         OUTPUT_VARIABLE TIMESTAMP OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
         RESULT_VARIABLE PS_RESULT)
       if(NOT PS_RESULT EQUAL 0 OR TIMESTAMP STREQUAL "")
@@ -80,9 +77,7 @@ function(get_timestamp_ms OUTPUT_VAR)
       else()
         # Fall back to the configured Python interpreter.
         execute_process(
-          COMMAND
-            ${Python3_EXECUTABLE} -c
-            "import time; print(int(time.time() * 1000))"
+          COMMAND ${Python3_EXECUTABLE} -c "import time; print(int(time.time() * 1000))"
           OUTPUT_VARIABLE TIMESTAMP OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
           RESULT_VARIABLE PYTHON_RESULT)
         if(PYTHON_RESULT EQUAL 0 AND NOT TIMESTAMP STREQUAL "")
@@ -92,8 +87,7 @@ function(get_timestamp_ms OUTPUT_VAR)
     else()
       # Other Unix (BSDs, etc.): Python avoids BSD date's lack of %N.
       execute_process(
-        COMMAND
-          ${Python3_EXECUTABLE} -c "import time; print(int(time.time() * 1000))"
+        COMMAND ${Python3_EXECUTABLE} -c "import time; print(int(time.time() * 1000))"
         OUTPUT_VARIABLE TIMESTAMP OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
         RESULT_VARIABLE PYTHON_RESULT)
       if(PYTHON_RESULT EQUAL 0 AND NOT TIMESTAMP STREQUAL "")
@@ -146,8 +140,7 @@ elseif(ACTION STREQUAL "check")
   if(SHOW_MESSAGE)
     # Target was up-to-date, show success message with "(up to date)" in green
     set(MSG
-        "${BoldGreen}✓${ColorReset} Built ${BoldCyan}${TARGET_NAME}${ColorReset} ${BoldGreen}(up to date)${ColorReset}"
-    )
+        "${BoldGreen}✓${ColorReset} Built ${BoldCyan}${TARGET_NAME}${ColorReset} ${BoldGreen}(up to date)${ColorReset}")
 
     if(WIN32)
       # Use cmd.exe echo (fast) - Windows 10+ supports ANSI codes
@@ -205,17 +198,14 @@ elseif(ACTION STREQUAL "end")
     else()
       math(EXPR MINUTES "${ELAPSED_SEC} / 60")
       math(EXPR SECONDS "${ELAPSED_SEC} % 60")
-      set(TIME_STR
-          "${BoldMagenta}${MINUTES}m ${SECONDS}.${MS_PADDED}s${ColorReset}")
+      set(TIME_STR "${BoldMagenta}${MINUTES}m ${SECONDS}.${MS_PADDED}s${ColorReset}")
     endif()
 
     # Print success message with colored timing
     # Format message string with ANSI codes
     # Special formatting for build-total target
     if(TARGET_NAME STREQUAL "build-total")
-      set(MSG
-          "${BoldGreen}✓${ColorReset} ${BoldCyan}Total${ColorReset} build time: ${TIME_STR}"
-      )
+      set(MSG "${BoldGreen}✓${ColorReset} ${BoldCyan}Total${ColorReset} build time: ${TIME_STR}")
 
       # Output using execute_process to preserve ANSI codes
       if(WIN32)
@@ -225,9 +215,7 @@ elseif(ACTION STREQUAL "end")
         execute_process(COMMAND printf "%b\n" "${MSG}")
       endif()
     else()
-      set(MSG
-          "${BoldGreen}✓${ColorReset} Built ${BoldCyan}${TARGET_NAME}${ColorReset} in ${TIME_STR}"
-      )
+      set(MSG "${BoldGreen}✓${ColorReset} Built ${BoldCyan}${TARGET_NAME}${ColorReset} in ${TIME_STR}")
 
       # Output using execute_process to preserve ANSI codes
       if(WIN32)
@@ -249,9 +237,7 @@ elseif(ACTION STREQUAL "end")
     file(REMOVE "${TIME_FILE}")
   else()
     # Fallback if time file doesn't exist
-    set(MSG
-        "${BoldGreen}✓${ColorReset} Built ${BoldCyan}${TARGET_NAME}${ColorReset}"
-    )
+    set(MSG "${BoldGreen}✓${ColorReset} Built ${BoldCyan}${TARGET_NAME}${ColorReset}")
 
     if(WIN32)
       # Use cmd.exe echo (fast) - Windows 10+ supports ANSI codes

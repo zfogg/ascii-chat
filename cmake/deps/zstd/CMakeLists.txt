@@ -25,28 +25,15 @@ if(USE_MUSL)
   # Avoid selecting glibc's qsort_r path in the dictionary builder.
   target_compile_options(${_zstd_target} PRIVATE -U_GNU_SOURCE)
   target_compile_definitions(${_zstd_target} PRIVATE __ANDROID__)
-  set_source_files_properties(
-    "${ZSTD_SOURCE_DIR}/lib/dictBuilder/cover.c"
-    PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
+  set_source_files_properties("${ZSTD_SOURCE_DIR}/lib/dictBuilder/cover.c" PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
 endif()
 set_target_properties(
-  ${_zstd_target}
-  PROPERTIES
-    OUTPUT_NAME
-    zstd
-    DEBUG_POSTFIX
-    ""
-    ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin")
+  ${_zstd_target} PROPERTIES OUTPUT_NAME zstd DEBUG_POSTFIX "" ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                             LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY
+                             "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    ${_zstd_target}
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    ${_zstd_target} PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                               "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                               "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()

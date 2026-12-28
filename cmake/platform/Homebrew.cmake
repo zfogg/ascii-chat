@@ -16,8 +16,5 @@
 # =============================================================================
 
 if(NOT DEFINED HOMEBREW_PREFIX)
-  message(
-    WARNING
-      "Homebrew.cmake included before FindPrograms.cmake — HOMEBREW_PREFIX not set"
-  )
+  message(WARNING "Homebrew.cmake included before FindPrograms.cmake — HOMEBREW_PREFIX not set")
 endif()

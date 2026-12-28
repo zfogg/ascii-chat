@@ -22,10 +22,7 @@
 # =============================================================================
 
 if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
-  message(
-    STATUS
-      "Setting up native ${BoldCyan}Windows${ColorReset} build with ${BoldGreen}Clang${ColorReset}"
-  )
+  message(STATUS "Setting up native ${BoldCyan}Windows${ColorReset} build with ${BoldGreen}Clang${ColorReset}")
 
   # Find Windows SDK - check Visual Studio preferences first, then standard
   # locations
@@ -34,15 +31,12 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
   # Check if Visual Studio has a preferred SDK version via MSBuild
   if(CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION)
     set(PREFERRED_SDK_VERSION ${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION})
-    message(
-      STATUS
-        "${BoldBlue}Visual Studio${ColorReset} preferred SDK version: ${PREFERRED_SDK_VERSION}"
-    )
+    message(STATUS "${BoldBlue}Visual Studio${ColorReset} preferred SDK version: ${PREFERRED_SDK_VERSION}")
   endif()
 
   # Check standard Windows Kits locations
-  list(APPEND WINDOWS_KIT_PATHS "C:/Program Files (x86)/Windows Kits/10"
-       "C:/Program Files/Windows Kits/10" "$ENV{WindowsSdkDir}")
+  list(APPEND WINDOWS_KIT_PATHS "C:/Program Files (x86)/Windows Kits/10" "C:/Program Files/Windows Kits/10"
+       "$ENV{WindowsSdkDir}")
 
   foreach(KIT_PATH IN LISTS WINDOWS_KIT_PATHS)
     if(EXISTS "${KIT_PATH}" AND NOT WINDOWS_KITS_DIR)
@@ -57,14 +51,10 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
     if(SDK_VERSIONS)
       # Check if Visual Studio has a preferred SDK version and it's available
       if(PREFERRED_SDK_VERSION)
-        set(PREFERRED_SDK_PATH
-            "${WINDOWS_KITS_DIR}/Lib/${PREFERRED_SDK_VERSION}")
+        set(PREFERRED_SDK_PATH "${WINDOWS_KITS_DIR}/Lib/${PREFERRED_SDK_VERSION}")
         if(EXISTS "${PREFERRED_SDK_PATH}")
           set(WINDOWS_SDK_VERSION ${PREFERRED_SDK_VERSION})
-          message(
-            STATUS
-              "Using ${BoldBlue}Visual Studio${ColorReset} preferred SDK version: ${WINDOWS_SDK_VERSION}"
-          )
+          message(STATUS "Using ${BoldBlue}Visual Studio${ColorReset} preferred SDK version: ${WINDOWS_SDK_VERSION}")
         else()
           message(
             STATUS
@@ -80,8 +70,7 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
         foreach(sdk_path ${SDK_VERSIONS})
           get_filename_component(sdk_version ${sdk_path} NAME)
           # Extract version components (e.g., "10.0.22621.0" -> 10, 0, 22621, 0)
-          string(REGEX MATCH "^([0-9]+)\\.([0-9]+)\\.([0-9]+)\\.([0-9]+)"
-                 version_match "${sdk_version}")
+          string(REGEX MATCH "^([0-9]+)\\.([0-9]+)\\.([0-9]+)\\.([0-9]+)" version_match "${sdk_version}")
           if(version_match)
             set(major ${CMAKE_MATCH_1})
             set(minor ${CMAKE_MATCH_2})
@@ -110,24 +99,18 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
         # Sort by the sortable key
         list(SORT SORTED_SDK_VERSIONS COMPARE NATURAL ORDER DESCENDING)
         list(GET SORTED_SDK_VERSIONS 0 LATEST_SDK_ENTRY)
-        string(REGEX REPLACE "^[^|]*\\|" "" WINDOWS_SDK_VERSION
-               "${LATEST_SDK_ENTRY}")
-        message(
-          STATUS
-            "Selected latest available SDK version: ${BoldCyan}${WINDOWS_SDK_VERSION}${ColorReset}"
-        )
+        string(REGEX REPLACE "^[^|]*\\|" "" WINDOWS_SDK_VERSION "${LATEST_SDK_ENTRY}")
+        message(STATUS "Selected latest available SDK version: ${BoldCyan}${WINDOWS_SDK_VERSION}${ColorReset}")
       endif()
 
       # Validate SDK has required components
       if(
         EXISTS "${WINDOWS_KITS_DIR}/Include/${WINDOWS_SDK_VERSION}/ucrt" AND
         (EXISTS "${WINDOWS_KITS_DIR}/Lib/${WINDOWS_SDK_VERSION}/ucrt/x64" OR
-                EXISTS "${WINDOWS_KITS_DIR}/Lib/${WINDOWS_SDK_VERSION}/ucrt/arm64")
-      )
+                EXISTS "${WINDOWS_KITS_DIR}/Lib/${WINDOWS_SDK_VERSION}/ucrt/arm64"))
 
         # Architecture detection
-        if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64"
-           OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
+        if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64" OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
           set(WIN_ARCH arm64)
         elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
           set(WIN_ARCH x64)
@@ -141,9 +124,8 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
           "${WINDOWS_KITS_DIR}/Include/${WINDOWS_SDK_VERSION}/um"
           "${WINDOWS_KITS_DIR}/Include/${WINDOWS_SDK_VERSION}/shared")
 
-        link_directories(
-          "${WINDOWS_KITS_DIR}/Lib/${WINDOWS_SDK_VERSION}/ucrt/${WIN_ARCH}"
-          "${WINDOWS_KITS_DIR}/Lib/${WINDOWS_SDK_VERSION}/um/${WIN_ARCH}")
+        link_directories("${WINDOWS_KITS_DIR}/Lib/${WINDOWS_SDK_VERSION}/ucrt/${WIN_ARCH}"
+                         "${WINDOWS_KITS_DIR}/Lib/${WINDOWS_SDK_VERSION}/um/${WIN_ARCH}")
 
         # Find MSVC runtime libraries (required for Clang with lld-link)
         set(MSVC_BASE_PATHS
@@ -155,8 +137,7 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
             "C:/Program Files (x86)/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC"
             "C:/Program Files (x86)/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC"
             "C:/Program Files (x86)/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC"
-            "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC"
-        )
+            "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC")
 
         set(MSVC_LIB_DIR)
         foreach(MSVC_BASE IN LISTS MSVC_BASE_PATHS)
@@ -184,27 +165,20 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
           link_directories("${MSVC_LIB_DIR}")
         else()
           message(
-            WARNING
-              "\n"
-              "================================================================================\n"
-              "WARNING: MSVC Runtime Libraries Not Found\n"
-              "================================================================================\n"
-              "Clang requires MSVC runtime libraries (libcmt.lib, oldnames.lib) for linking.\n"
-              "Release builds may fail without these libraries.\n"
-              "\n"
-              "To install MSVC runtime libraries:\n"
-              "  1. Open Visual Studio Installer\n"
-              "  2. Click 'Modify' on your Visual Studio installation\n"
-              "  3. Go to 'Individual Components' tab\n"
-              "  4. Search for 'MSVC v143 - VS 2022 C++ x64/x86 build tools'\n"
-              "  5. Select the component and click 'Modify' to install\n"
-              "================================================================================"
-          )
+            WARNING "\n" "================================================================================\n"
+                    "WARNING: MSVC Runtime Libraries Not Found\n"
+                    "================================================================================\n"
+                    "Clang requires MSVC runtime libraries (libcmt.lib, oldnames.lib) for linking.\n"
+                    "Release builds may fail without these libraries.\n" "\n" "To install MSVC runtime libraries:\n"
+                    "  1. Open Visual Studio Installer\n" "  2. Click 'Modify' on your Visual Studio installation\n"
+                    "  3. Go to 'Individual Components' tab\n"
+                    "  4. Search for 'MSVC v143 - VS 2022 C++ x64/x86 build tools'\n"
+                    "  5. Select the component and click 'Modify' to install\n"
+                    "================================================================================")
         endif()
 
         # Validate Windows SDK version
-        string(REGEX MATCH "^([0-9]+)\\.([0-9]+)" SDK_VERSION_MATCH
-               "${WINDOWS_SDK_VERSION}")
+        string(REGEX MATCH "^([0-9]+)\\.([0-9]+)" SDK_VERSION_MATCH "${WINDOWS_SDK_VERSION}")
         if(SDK_VERSION_MATCH)
           set(SDK_MAJOR ${CMAKE_MATCH_1})
           set(SDK_MINOR ${CMAKE_MATCH_2})
@@ -238,8 +212,7 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
                 "  winget install Microsoft.WindowsSDK\n"
                 "\n"
                 "After installation, restart your command prompt and try building again.\n"
-                "================================================================================"
-            )
+                "================================================================================")
           else()
             # Verbose message - summary table will show SDK version
             if(CMAKE_FIND_DEBUG_MODE)
@@ -250,69 +223,43 @@ if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
             endif()
           endif()
         else()
-          message(
-            WARNING
-              "Could not parse ${BoldYellow}Windows SDK${ColorReset} version: ${WINDOWS_SDK_VERSION}"
-          )
+          message(WARNING "Could not parse ${BoldYellow}Windows SDK${ColorReset} version: ${WINDOWS_SDK_VERSION}")
         endif()
       else()
-        message(
-          WARNING
-            "Windows SDK ${WINDOWS_SDK_VERSION} found but missing required components (ucrt)"
-        )
+        message(WARNING "Windows SDK ${WINDOWS_SDK_VERSION} found but missing required components (ucrt)")
       endif()
     else()
       message(
-        WARNING
-          "\n"
-          "================================================================================\n"
-          "WARNING: Could not detect Windows SDK version\n"
-          "================================================================================\n"
-          "ascii-chat requires Windows SDK 10.0 or higher for Media Foundation APIs.\n"
-          "If you encounter build errors related to missing headers (mfapi.h, mfidl.h),\n"
-          "please install Windows SDK 10.0 or higher using one of these methods:\n"
-          "\n"
-          "METHOD 1 - Visual Studio Installer (Recommended):\n"
-          "  1. Open Visual Studio Installer\n"
-          "  2. Click 'Modify' on your Visual Studio installation\n"
-          "  3. Go to 'Individual Components' tab\n"
-          "  4. Search for 'Windows 10 SDK' or 'Windows 11 SDK'\n"
-          "  5. Select the latest version (10.0.22621.0 or newer)\n"
-          "  6. Click 'Modify' to install\n"
-          "\n"
-          "METHOD 2 - Standalone Installer:\n"
-          "  Download from: https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/\n"
-          "\n"
-          "METHOD 3 - Command Line (winget):\n"
-          "  winget install Microsoft.WindowsSDK\n"
-          "================================================================================"
-      )
+        WARNING "\n" "================================================================================\n"
+                "WARNING: Could not detect Windows SDK version\n"
+                "================================================================================\n"
+                "ascii-chat requires Windows SDK 10.0 or higher for Media Foundation APIs.\n"
+                "If you encounter build errors related to missing headers (mfapi.h, mfidl.h),\n"
+                "please install Windows SDK 10.0 or higher using one of these methods:\n" "\n"
+                "METHOD 1 - Visual Studio Installer (Recommended):\n" "  1. Open Visual Studio Installer\n"
+                "  2. Click 'Modify' on your Visual Studio installation\n" "  3. Go to 'Individual Components' tab\n"
+                "  4. Search for 'Windows 10 SDK' or 'Windows 11 SDK'\n"
+                "  5. Select the latest version (10.0.22621.0 or newer)\n" "  6. Click 'Modify' to install\n" "\n"
+                "METHOD 2 - Standalone Installer:\n"
+                "  Download from: https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/\n" "\n"
+                "METHOD 3 - Command Line (winget):\n" "  winget install Microsoft.WindowsSDK\n"
+                "================================================================================")
     endif()
   else()
     message(
-      WARNING
-        "\n"
-        "================================================================================\n"
-        "WARNING: Could not find Windows Kits directory\n"
-        "================================================================================\n"
-        "ascii-chat requires Windows SDK 10.0 or higher for Media Foundation APIs.\n"
-        "Please install Windows SDK 10.0 or higher using one of these methods:\n"
-        "\n"
-        "METHOD 1 - Visual Studio Installer (Recommended):\n"
-        "  1. Open Visual Studio Installer\n"
-        "  2. Click 'Modify' on your Visual Studio installation\n"
-        "  3. Go to 'Individual Components' tab\n"
-        "  4. Search for 'Windows 10 SDK' or 'Windows 11 SDK'\n"
-        "  5. Select the latest version (10.0.22621.0 or newer)\n"
-        "  6. Click 'Modify' to install\n"
-        "\n"
-        "METHOD 2 - Standalone Installer:\n"
-        "  Download from: https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/\n"
-        "\n"
-        "METHOD 3 - Command Line (winget):\n"
-        "  winget install Microsoft.WindowsSDK\n"
-        "================================================================================"
-    )
+      WARNING "\n" "================================================================================\n"
+              "WARNING: Could not find Windows Kits directory\n"
+              "================================================================================\n"
+              "ascii-chat requires Windows SDK 10.0 or higher for Media Foundation APIs.\n"
+              "Please install Windows SDK 10.0 or higher using one of these methods:\n" "\n"
+              "METHOD 1 - Visual Studio Installer (Recommended):\n" "  1. Open Visual Studio Installer\n"
+              "  2. Click 'Modify' on your Visual Studio installation\n" "  3. Go to 'Individual Components' tab\n"
+              "  4. Search for 'Windows 10 SDK' or 'Windows 11 SDK'\n"
+              "  5. Select the latest version (10.0.22621.0 or newer)\n" "  6. Click 'Modify' to install\n" "\n"
+              "METHOD 2 - Standalone Installer:\n"
+              "  Download from: https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/\n" "\n"
+              "METHOD 3 - Command Line (winget):\n" "  winget install Microsoft.WindowsSDK\n"
+              "================================================================================")
   endif()
 
   # Keep CMake's Windows-Clang linker rules and CRT selection for all targets.

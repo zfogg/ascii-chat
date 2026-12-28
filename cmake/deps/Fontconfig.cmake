@@ -32,8 +32,7 @@ if(PLATFORM_IOS OR USE_MUSL)
   if(APPLE AND TARGET freetype)
     # FreeType can use Apple's HVF library, but its installed pkg-config
     # file does not expose that private link requirement to Autotools.
-    get_target_property(_fontconfig_freetype_link freetype
-                        INTERFACE_LINK_LIBRARIES)
+    get_target_property(_fontconfig_freetype_link freetype INTERFACE_LINK_LIBRARIES)
     foreach(_fontconfig_library IN LISTS _fontconfig_freetype_link)
       if(IS_ABSOLUTE "${_fontconfig_library}")
         list(APPEND _fc_extra_ldflags "${_fontconfig_library}")
@@ -45,43 +44,20 @@ if(PLATFORM_IOS OR USE_MUSL)
     set(_fc_ld_arg EXTRA_LDFLAGS ${_fc_extra_ldflags})
   endif()
   asciichat_external_prepare_env(
-    _fc_env
-    SINGLE_ARCH
-    INCLUDE_DIRS
-    "${_expat_prefix}/include"
-    "${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
-    LIB_DIRS
-    "${_expat_prefix}/lib"
-    "${ASCIICHAT_FREETYPE_PREFIX}/lib"
-    EXTRA_CFLAGS
-    -fPIC
-    ${_fc_ld_arg})
+    _fc_env SINGLE_ARCH INCLUDE_DIRS "${_expat_prefix}/include" "${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
+    LIB_DIRS "${_expat_prefix}/lib" "${ASCIICHAT_FREETYPE_PREFIX}/lib" EXTRA_CFLAGS -fPIC ${_fc_ld_arg})
   dependency_cache_declare(
-    fontconfig
-    URL
-    https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.14.2.tar.gz
-    URL_HASH
-    SHA256=3ba2dd92158718acec5caaf1a716043b5aa055c27b081d914af3ccb40dce8a55
-    DOWNLOAD_EXTRACT_TIMESTAMP
-    TRUE)
+    fontconfig URL https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.14.2.tar.gz URL_HASH
+    SHA256=3ba2dd92158718acec5caaf1a716043b5aa055c27b081d914af3ccb40dce8a55 DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
   fetchcontent_getproperties(fontconfig)
   if(NOT fontconfig_POPULATED)
     dependency_cache_populate(fontconfig)
   endif()
   if(USE_MUSL)
-    find_program(
-      FONTCACHE_CC_FOR_BUILD
-      NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH
-      REQUIRED)
+    find_program(FONTCACHE_CC_FOR_BUILD NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH REQUIRED)
     execute_process(
-      COMMAND
-        "${CMAKE_COMMAND}"
-        -E
-        env
-        "CC_FOR_BUILD=${FONTCACHE_CC_FOR_BUILD}"
-        --
-        sh
-        "${fontconfig_SOURCE_DIR}/config.guess"
+      COMMAND "${CMAKE_COMMAND}" -E env "CC_FOR_BUILD=${FONTCACHE_CC_FOR_BUILD}" -- sh
+              "${fontconfig_SOURCE_DIR}/config.guess"
       OUTPUT_VARIABLE _fontconfig_build OUTPUT_STRIP_TRAILING_WHITESPACE
       COMMAND_ERROR_IS_FATAL ANY)
     set(FONTCACHE_BUILD "--build=${_fontconfig_build}")
@@ -97,20 +73,12 @@ if(PLATFORM_IOS OR USE_MUSL)
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" FONTCACHE_INTEGRATION_ID)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   asciichat_cached_child_library(
-    fontconfig
-    "${CMAKE_CURRENT_LIST_DIR}/fontconfig"
-    "${fontconfig_SOURCE_DIR}"
-    FONTCONFIG_SOURCE_DIR
-    fontconfig-cache
-    fontconfig-static
-    fontconfig
-    _fontconfig_child_binary)
+    fontconfig "${CMAKE_CURRENT_LIST_DIR}/fontconfig" "${fontconfig_SOURCE_DIR}" FONTCONFIG_SOURCE_DIR fontconfig-cache
+    fontconfig-static fontconfig _fontconfig_child_binary)
   add_dependencies(fontconfig-build expat-stage freetype-stage)
   set_target_properties(
-    fontconfig-static
-    PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_fontconfig_include_dirs}"
-      INTERFACE_LINK_LIBRARIES "expat;freetype")
+    fontconfig-static PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_fontconfig_include_dirs}"
+                                 INTERFACE_LINK_LIBRARIES "expat;freetype")
   add_library(fontconfig INTERFACE)
   target_link_libraries(fontconfig INTERFACE fontconfig-static)
   set(_asciichat_fontconfig_pkg_LDFLAGS fontconfig-static)
@@ -129,10 +97,7 @@ if(UNIX AND NOT APPLE)
   # (-L/path/to/lib -lfontconfig), so use it as-is
   set(_asciichat_fontconfig_link_libraries ${_asciichat_fontconfig_pkg_LDFLAGS})
 
-  message(
-    STATUS
-      "${BoldGreen}✓${ColorReset} Fontconfig: ${_asciichat_fontconfig_pkg_LDFLAGS}"
-  )
+  message(STATUS "${BoldGreen}✓${ColorReset} Fontconfig: ${_asciichat_fontconfig_pkg_LDFLAGS}")
 
 elseif(APPLE)
   # macOS: Use homebrew or macports
@@ -158,15 +123,10 @@ elseif(APPLE)
       find_file(
         _${_dependency}_static_archive
         NAMES "lib${_dependency}.a"
-        PATHS
-          "${HOMEBREW_PREFIX}/opt/${_brew_package}/lib"
-          "/usr/local/opt/${_brew_package}/lib"
-          "/opt/homebrew/opt/${_brew_package}/lib" NO_DEFAULT_PATH)
+        PATHS "${HOMEBREW_PREFIX}/opt/${_brew_package}/lib" "/usr/local/opt/${_brew_package}/lib"
+              "/opt/homebrew/opt/${_brew_package}/lib" NO_DEFAULT_PATH)
       if(NOT _${_dependency}_static_archive)
-        message(
-          FATAL_ERROR
-            "macOS Release requires the static ${_dependency} archive (lib${_dependency}.a)"
-        )
+        message(FATAL_ERROR "macOS Release requires the static ${_dependency} archive (lib${_dependency}.a)")
       endif()
       list(APPEND _fontconfig_static_paths "${_${_dependency}_static_archive}")
     endforeach()
@@ -176,14 +136,10 @@ elseif(APPLE)
     set(_asciichat_fontconfig_link_libraries ${_fontconfig_static_paths})
   else()
     # pkg_check_modules supplies the normal system linker flags.
-    set(_asciichat_fontconfig_link_libraries
-        ${_asciichat_fontconfig_pkg_LDFLAGS})
+    set(_asciichat_fontconfig_link_libraries ${_asciichat_fontconfig_pkg_LDFLAGS})
   endif()
 
-  message(
-    STATUS
-      "${BoldGreen}✓${ColorReset} Fontconfig: ${_asciichat_fontconfig_pkg_LDFLAGS}"
-  )
+  message(STATUS "${BoldGreen}✓${ColorReset} Fontconfig: ${_asciichat_fontconfig_pkg_LDFLAGS}")
 
 elseif(WIN32)
   # Windows: fontconfig is not typically available or needed (Windows uses GDI
@@ -192,8 +148,7 @@ elseif(WIN32)
   set(_asciichat_fontconfig_link_libraries "")
   set(_asciichat_fontconfig_pkg_LDFLAGS "")
   set(_asciichat_fontconfig_include_dirs "")
-  message(
-    STATUS "⚠ Fontconfig not needed on Windows (using GDI for font resolution)")
+  message(STATUS "⚠ Fontconfig not needed on Windows (using GDI for font resolution)")
 
 else()
   message(FATAL_ERROR "Unsupported platform for Fontconfig")
@@ -203,12 +158,8 @@ endif()
 # fontconfig. CoreTargets consumes this stable target name on Unix platforms.
 if((UNIX OR APPLE) AND NOT TARGET fontconfig)
   add_library(fontconfig INTERFACE)
-  target_link_libraries(
-    fontconfig
-    INTERFACE ${_asciichat_fontconfig_link_libraries})
+  target_link_libraries(fontconfig INTERFACE ${_asciichat_fontconfig_link_libraries})
   if(_asciichat_fontconfig_include_dirs)
-    target_include_directories(
-      fontconfig
-      INTERFACE ${_asciichat_fontconfig_include_dirs})
+    target_include_directories(fontconfig INTERFACE ${_asciichat_fontconfig_include_dirs})
   endif()
 endif()

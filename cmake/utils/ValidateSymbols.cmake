@@ -81,8 +81,7 @@ endif()
 set(MISSING_SYMBOLS "")
 foreach(SYMBOL ${SYMBOLS})
   if(_symbol_export_format)
-    string(REGEX MATCH "(^|[\r\n ])${SYMBOL}([\r\n ]|$)" _found_export
-           "${NM_OUTPUT}")
+    string(REGEX MATCH "(^|[\r\n ])${SYMBOL}([\r\n ]|$)" _found_export "${NM_OUTPUT}")
     if(_found_export)
       set(FOUND_EXPORT 0)
     else()
@@ -145,10 +144,8 @@ endforeach()
 
 if(MISSING_SYMBOLS)
   message(
-    FATAL_ERROR
-      "Symbol validation FAILED for ${LIBRARY}\n"
-      "Missing exported symbols: ${MISSING_SYMBOLS}\n"
-      "Run '${SYMBOL_TOOL} --defined-only ${LIBRARY}' to see available symbols")
+    FATAL_ERROR "Symbol validation FAILED for ${LIBRARY}\n" "Missing exported symbols: ${MISSING_SYMBOLS}\n"
+                "Run '${SYMBOL_TOOL} --defined-only ${LIBRARY}' to see available symbols")
 endif()
 
 # Check each required internal symbol (lowercase t/d/b/r = local/internal)
@@ -245,9 +242,7 @@ endforeach()
 
 if(MISSING_INTERNAL_SYMBOLS)
   message(
-    FATAL_ERROR
-      "Symbol validation FAILED for ${LIBRARY}\n"
-      "Missing internal symbols: ${MISSING_INTERNAL_SYMBOLS}\n"
-      "Run '${SYMBOL_TOOL} --defined-only ${LIBRARY}' to see available symbols")
+    FATAL_ERROR "Symbol validation FAILED for ${LIBRARY}\n" "Missing internal symbols: ${MISSING_INTERNAL_SYMBOLS}\n"
+                "Run '${SYMBOL_TOOL} --defined-only ${LIBRARY}' to see available symbols")
 endif()
 

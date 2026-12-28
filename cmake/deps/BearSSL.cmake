@@ -5,21 +5,13 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedSource.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
 
 if(NOT PLATFORM_IOS AND NOT USE_MUSL)
-  find_library(
-    BEARSSL_SYSTEM_LIB
-    NAMES bearssl libbearssl bearssls
-    PATHS /usr/local/lib /usr/lib NO_DEFAULT_PATH)
-  find_path(
-    BEARSSL_SYSTEM_INC
-    NAMES bearssl.h
-    PATHS /usr/local/include /usr/include NO_DEFAULT_PATH)
+  find_library(BEARSSL_SYSTEM_LIB NAMES bearssl libbearssl bearssls PATHS /usr/local/lib /usr/lib NO_DEFAULT_PATH)
+  find_path(BEARSSL_SYSTEM_INC NAMES bearssl.h PATHS /usr/local/include /usr/include NO_DEFAULT_PATH)
   if(BEARSSL_SYSTEM_LIB AND BEARSSL_SYSTEM_INC)
     add_library(bearssl-archive UNKNOWN IMPORTED GLOBAL)
     set_target_properties(
-      bearssl-archive
-      PROPERTIES
-        IMPORTED_LOCATION "${BEARSSL_SYSTEM_LIB}" INTERFACE_INCLUDE_DIRECTORIES
-        "${BEARSSL_SYSTEM_INC}")
+      bearssl-archive PROPERTIES IMPORTED_LOCATION "${BEARSSL_SYSTEM_LIB}" INTERFACE_INCLUDE_DIRECTORIES
+                                 "${BEARSSL_SYSTEM_INC}")
     add_library(bearssl INTERFACE)
     target_link_libraries(bearssl INTERFACE bearssl-archive)
     return()
@@ -28,12 +20,10 @@ endif()
 
 set(_bearssl_vendored "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
 if(NOT EXISTS "${_bearssl_vendored}/Makefile")
-  message(
-    FATAL_ERROR "BearSSL source directory not found: ${_bearssl_vendored}")
+  message(FATAL_ERROR "BearSSL source directory not found: ${_bearssl_vendored}")
 endif()
-asciichat_cached_source_copy(
-  BEARSSL_SOURCE_DIR "${_bearssl_vendored}" bearssl PATCHES
-  "${CMAKE_SOURCE_DIR}/cmake/deps/patches/bearssl-0-windows-clang.patch")
+asciichat_cached_source_copy(BEARSSL_SOURCE_DIR "${_bearssl_vendored}" bearssl PATCHES
+                             "${CMAKE_SOURCE_DIR}/cmake/deps/patches/bearssl-0-windows-clang.patch")
 
 set(_bearssl_mode make)
 set(_bearssl_compiler "${CMAKE_C_COMPILER}")
@@ -46,25 +36,16 @@ if(WIN32 AND NOT CMAKE_C_COMPILER_ID STREQUAL "GNU")
   if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
     function(_asciichat_patch_bearssl)
       file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_BUILD_DIR}/patches/bearssl")
-      file(LOCK "${DEPENDENCY_CACHE_BUILD_DIR}/patches/bearssl/.lock" GUARD
-           FUNCTION TIMEOUT 1200)
+      file(LOCK "${DEPENDENCY_CACHE_BUILD_DIR}/patches/bearssl/.lock" GUARD FUNCTION TIMEOUT 1200)
       apply_patch(
-        TARGET_DIR
-        "${BEARSSL_SOURCE_DIR}"
-        PATCH_FILE
-        "${CMAKE_SOURCE_DIR}/cmake/deps/patches/bearssl-0-windows-clang.patch"
-        PATCH_NUM
-        0
-        DESCRIPTION
-        "Fix Windows+Clang header conflicts"
-        ASSUME_UNCHANGED
-        src/inner.h)
+        TARGET_DIR "${BEARSSL_SOURCE_DIR}" PATCH_FILE
+        "${CMAKE_SOURCE_DIR}/cmake/deps/patches/bearssl-0-windows-clang.patch" PATCH_NUM 0 DESCRIPTION
+        "Fix Windows+Clang header conflicts" ASSUME_UNCHANGED src/inner.h)
     endfunction()
     _asciichat_patch_bearssl()
     set(_bearssl_compiler "${ASCIICHAT_CLANG_CL_EXECUTABLE}")
     if(CMAKE_C_COMPILER_TARGET)
-      string(APPEND _bearssl_compiler_args
-             " --target=${CMAKE_C_COMPILER_TARGET}")
+      string(APPEND _bearssl_compiler_args " --target=${CMAKE_C_COMPILER_TARGET}")
     endif()
   endif()
   set(_bearssl_make "${ASCIICHAT_NMAKE_EXECUTABLE}")
@@ -74,9 +55,7 @@ if(WIN32 AND NOT CMAKE_C_COMPILER_ID STREQUAL "GNU")
     set(_bearssl_archiver "${ASCIICHAT_MSVC_LIB_EXECUTABLE}")
   endif()
   if(NOT _bearssl_make OR NOT _bearssl_compiler OR NOT _bearssl_archiver)
-    message(
-      FATAL_ERROR
-        "BearSSL requires nmake, the selected compiler, and a Windows archiver")
+    message(FATAL_ERROR "BearSSL requires nmake, the selected compiler, and a Windows archiver")
   endif()
   set(_bearssl_library bearssls.lib)
 else()
@@ -87,15 +66,8 @@ else()
   endif()
   set(_bearssl_library libbearssl.a)
   if(USE_MUSL OR PLATFORM_IOS)
-    asciichat_external_prepare_env(
-      _bearssl_env
-      EXTRA_CFLAGS
-      -fPIC
-      -DBR_USE_GETENTROPY=0
-      -DBR_USE_URANDOM=1
-      -U_FORTIFY_SOURCE
-      -D_FORTIFY_SOURCE=0
-      -fno-stack-protector)
+    asciichat_external_prepare_env(_bearssl_env EXTRA_CFLAGS -fPIC -DBR_USE_GETENTROPY=0 -DBR_USE_URANDOM=1
+                                   -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector)
     set(_bearssl_compiler "${_bearssl_env_CC}")
     set(_bearssl_cflags "${_bearssl_env_CFLAGS}")
     if(_bearssl_env_AR)
@@ -114,33 +86,22 @@ string(
   "${BEARSSL_SOURCE_DIR}|${_bearssl_mode}|${_bearssl_compiler}|${_bearssl_compiler_args}|${CMAKE_C_COMPILER_VERSION}|${_bearssl_archiver}|${_bearssl_cflags}|${CMAKE_C_FLAGS}|${CMAKE_SYSTEM_NAME}|${CMAKE_SYSTEM_PROCESSOR}|${_bearssl_script_hash}"
 )
 string(SUBSTRING "${_bearssl_identity}" 0 16 _bearssl_identity)
-set(BEARSSL_BUILD_DIR
-    "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl/${_bearssl_identity}")
+set(BEARSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl/${_bearssl_identity}")
 set(BEARSSL_LIB "${BEARSSL_BUILD_DIR}/${_bearssl_library}")
 add_custom_target(
   bearssl-build
-  COMMAND
-    "${CMAKE_COMMAND}"
-    "-DBEARSSL_SOURCE=${BEARSSL_SOURCE_DIR}"
-    "-DBEARSSL_WORK=${BEARSSL_BUILD_DIR}/work"
-    "-DBEARSSL_OUTPUT=${BEARSSL_LIB}"
-    "-DBEARSSL_MAKE=${_bearssl_make}"
-    "-DBEARSSL_COMPILER=${_bearssl_compiler}"
-    "-DBEARSSL_COMPILER_ARGS=${_bearssl_compiler_args}"
-    "-DBEARSSL_ARCHIVER=${_bearssl_archiver}"
-    "-DBEARSSL_MODE=${_bearssl_mode}"
-    "-DBEARSSL_CFLAGS=${_bearssl_cflags}"
-    -P
-    "${CMAKE_CURRENT_LIST_DIR}/BuildBearSSL.cmake"
+  COMMAND "${CMAKE_COMMAND}" "-DBEARSSL_SOURCE=${BEARSSL_SOURCE_DIR}" "-DBEARSSL_WORK=${BEARSSL_BUILD_DIR}/work"
+          "-DBEARSSL_OUTPUT=${BEARSSL_LIB}" "-DBEARSSL_MAKE=${_bearssl_make}" "-DBEARSSL_COMPILER=${_bearssl_compiler}"
+          "-DBEARSSL_COMPILER_ARGS=${_bearssl_compiler_args}" "-DBEARSSL_ARCHIVER=${_bearssl_archiver}"
+          "-DBEARSSL_MODE=${_bearssl_mode}" "-DBEARSSL_CFLAGS=${_bearssl_cflags}" -P
+          "${CMAKE_CURRENT_LIST_DIR}/BuildBearSSL.cmake"
   BYPRODUCTS "${BEARSSL_LIB}"
   COMMENT "Checking cached BearSSL build"
   VERBATIM)
 add_library(bearssl-archive STATIC IMPORTED GLOBAL)
 set_target_properties(
-  bearssl-archive
-  PROPERTIES
-    IMPORTED_LOCATION "${BEARSSL_LIB}" INTERFACE_INCLUDE_DIRECTORIES
-    "${BEARSSL_SOURCE_DIR}/inc")
+  bearssl-archive PROPERTIES IMPORTED_LOCATION "${BEARSSL_LIB}" INTERFACE_INCLUDE_DIRECTORIES
+                             "${BEARSSL_SOURCE_DIR}/inc")
 add_dependencies(bearssl-archive bearssl-build)
 add_library(bearssl INTERFACE)
 target_link_libraries(bearssl INTERFACE bearssl-archive)

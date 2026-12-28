@@ -8,18 +8,15 @@ if(NOT DEFINED ASCIICHAT_SOURCE_DIR)
   set(ASCIICHAT_SOURCE_DIR "${CMAKE_SOURCE_DIR}")
 endif()
 
-set(ASCIICHAT_THIRD_PARTY_LICENSE_DIR
-    "${CMAKE_BINARY_DIR}/share/doc/ascii-chat/third-party"
+set(ASCIICHAT_THIRD_PARTY_LICENSE_DIR "${CMAKE_BINARY_DIR}/share/doc/ascii-chat/third-party"
     CACHE PATH "Generated third-party license directory")
-set(ASCIICHAT_THIRD_PARTY_NOTICE_FILE
-    "${CMAKE_BINARY_DIR}/share/doc/ascii-chat/THIRD-PARTY-NOTICES.txt"
+set(ASCIICHAT_THIRD_PARTY_NOTICE_FILE "${CMAKE_BINARY_DIR}/share/doc/ascii-chat/THIRD-PARTY-NOTICES.txt"
     CACHE FILEPATH "Generated third-party notices file")
 
 set(_ASCIICHAT_THIRD_PARTY_ENTRIES)
 
 function(ascii_chat_add_third_party)
-  cmake_parse_arguments(ARG "" "NAME;VERSION;LICENSE;LICENSE_FILE;SOURCE_URL" ""
-                        ${ARGN})
+  cmake_parse_arguments(ARG "" "NAME;VERSION;LICENSE;LICENSE_FILE;SOURCE_URL" "" ${ARGN})
 
   foreach(_required NAME VERSION LICENSE LICENSE_FILE SOURCE_URL)
     if(NOT ARG_${_required})
@@ -27,80 +24,38 @@ function(ascii_chat_add_third_party)
     endif()
   endforeach()
   if(NOT EXISTS "${ARG_LICENSE_FILE}")
-    message(
-      FATAL_ERROR "Third-party license file does not exist: ${ARG_LICENSE_FILE}"
-    )
+    message(FATAL_ERROR "Third-party license file does not exist: ${ARG_LICENSE_FILE}")
   endif()
 
   get_filename_component(_license_name "${ARG_LICENSE_FILE}" NAME)
   string(MAKE_C_IDENTIFIER "${ARG_NAME}" _safe_name)
-  set(_destination
-      "${ASCIICHAT_THIRD_PARTY_LICENSE_DIR}/${_safe_name}-${_license_name}")
+  set(_destination "${ASCIICHAT_THIRD_PARTY_LICENSE_DIR}/${_safe_name}-${_license_name}")
   configure_file("${ARG_LICENSE_FILE}" "${_destination}" COPYONLY)
 
   file(SHA256 "${ARG_LICENSE_FILE}" _license_hash)
   string(
-    APPEND
-    _ASCIICHAT_THIRD_PARTY_ENTRIES
-    "Component: ${ARG_NAME}\n"
-    "Version: ${ARG_VERSION}\n"
-    "License: ${ARG_LICENSE}\n"
-    "Source: ${ARG_SOURCE_URL}\n"
-    "License file: third-party/${_safe_name}-${_license_name}\n"
-    "License SHA256: ${_license_hash}\n\n")
-  set(_ASCIICHAT_THIRD_PARTY_ENTRIES "${_ASCIICHAT_THIRD_PARTY_ENTRIES}"
-      PARENT_SCOPE)
-  set(_ASCIICHAT_THIRD_PARTY_COMPONENTS
-      "${_ASCIICHAT_THIRD_PARTY_COMPONENTS};${ARG_NAME}"
-      PARENT_SCOPE)
+    APPEND _ASCIICHAT_THIRD_PARTY_ENTRIES "Component: ${ARG_NAME}\n" "Version: ${ARG_VERSION}\n"
+    "License: ${ARG_LICENSE}\n" "Source: ${ARG_SOURCE_URL}\n"
+    "License file: third-party/${_safe_name}-${_license_name}\n" "License SHA256: ${_license_hash}\n\n")
+  set(_ASCIICHAT_THIRD_PARTY_ENTRIES "${_ASCIICHAT_THIRD_PARTY_ENTRIES}" PARENT_SCOPE)
+  set(_ASCIICHAT_THIRD_PARTY_COMPONENTS "${_ASCIICHAT_THIRD_PARTY_COMPONENTS};${ARG_NAME}" PARENT_SCOPE)
 endfunction()
 
 # These entries cover the vendored components used by the application and SDK.
 # The vcpkg section below adds the complete copyright inventory for the selected
 # build triplet, including statically linked ports.
 ascii_chat_add_third_party(
-  NAME
-  bearssl
-  VERSION
-  "0.6"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/bearssl/LICENSE.txt"
-  SOURCE_URL
-  "https://www.bearssl.org/")
+  NAME bearssl VERSION "0.6" LICENSE "MIT" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/bearssl/LICENSE.txt" SOURCE_URL "https://www.bearssl.org/")
 ascii_chat_add_third_party(
-  NAME
-  libplatform
-  VERSION
-  "git submodule"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/LICENSE"
-  SOURCE_URL
-  "https://github.com/zfogg/libplatform")
+  NAME libplatform VERSION "git submodule" LICENSE "MIT" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/LICENSE" SOURCE_URL "https://github.com/zfogg/libplatform")
 ascii_chat_add_third_party(
-  NAME
-  gotel
-  VERSION
-  "git submodule"
-  LICENSE
-  "See bundled license text"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/gotel/LICENSE"
-  SOURCE_URL
-  "https://github.com/zfogg/gotel")
+  NAME gotel VERSION "git submodule" LICENSE "See bundled license text" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/gotel/LICENSE" SOURCE_URL "https://github.com/zfogg/gotel")
 ascii_chat_add_third_party(
-  NAME
-  libsodium-bcrypt-pbkdf
-  VERSION
-  "vendored"
-  LICENSE
-  "ISC"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/LICENSE"
-  SOURCE_URL
+  NAME libsodium-bcrypt-pbkdf VERSION "vendored" LICENSE "ISC" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/LICENSE" SOURCE_URL
   "https://github.com/zfogg/libsodium-bcrypt-pbkdf")
 if(TARGET rnp)
   # RNP is the direct dependency. Keep its bundled providers' copyright
@@ -108,211 +63,76 @@ if(TARGET rnp)
   include(FetchContent)
   fetchcontent_getproperties(rnp SOURCE_DIR _rnp_source)
   fetchcontent_getproperties(json-c SOURCE_DIR _json_c_source)
-  set(_rnp_license_sources
-      "${_rnp_source}/LICENSE.md" "${_rnp_source}/LICENSE-OCB.md"
+  set(_rnp_license_sources "${_rnp_source}/LICENSE.md" "${_rnp_source}/LICENSE-OCB.md"
       "${_rnp_source}/src/libsexpp/LICENSE.md" "${_json_c_source}/COPYING")
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     fetchcontent_getproperties(dirent SOURCE_DIR _dirent_source)
     list(APPEND _rnp_license_sources "${_dirent_source}/LICENSE")
   endif()
-  set_property(
-    DIRECTORY
-    APPEND
-    PROPERTY CMAKE_CONFIGURE_DEPENDS ${_rnp_license_sources})
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_rnp_license_sources})
   set(_rnp_license_text "")
   foreach(_rnp_license IN LISTS _rnp_license_sources)
     file(READ "${_rnp_license}" _rnp_license_part)
     string(APPEND _rnp_license_text "${_rnp_license_part}\n\n")
   endforeach()
   set(_rnp_license_bundle "${CMAKE_CURRENT_BINARY_DIR}/RNP-LICENSES.txt")
-  file(
-    CONFIGURE
-    OUTPUT "${_rnp_license_bundle}"
-    CONTENT "${_rnp_license_text}"
-    @ONLY)
-  ascii_chat_add_third_party(
-    NAME
-    rnp
-    VERSION
-    "0.18.1"
-    LICENSE
-    "See bundled license text"
-    LICENSE_FILE
-    "${_rnp_license_bundle}"
-    SOURCE_URL
-    "https://github.com/rnpgp/rnp")
+  file(CONFIGURE OUTPUT "${_rnp_license_bundle}" CONTENT "${_rnp_license_text}" @ONLY)
+  ascii_chat_add_third_party(NAME rnp VERSION "0.18.1" LICENSE "See bundled license text" LICENSE_FILE
+                             "${_rnp_license_bundle}" SOURCE_URL "https://github.com/rnpgp/rnp")
 endif()
 
 if(TARGET whisper AND NOT whisper_DIR)
   include(FetchContent)
   fetchcontent_getproperties(whisper.cpp SOURCE_DIR _whisper_source_dir)
-  ascii_chat_add_third_party(
-    NAME
-    whisper.cpp
-    VERSION
-    "1.9.6"
-    LICENSE
-    "MIT"
-    LICENSE_FILE
-    "${_whisper_source_dir}/LICENSE"
-    SOURCE_URL
-    "https://github.com/ggml-org/whisper.cpp")
+  ascii_chat_add_third_party(NAME whisper.cpp VERSION "1.9.6" LICENSE "MIT" LICENSE_FILE
+                             "${_whisper_source_dir}/LICENSE" SOURCE_URL "https://github.com/ggml-org/whisper.cpp")
 endif()
 
 ascii_chat_add_third_party(
-  NAME
-  mdns
-  VERSION
-  "1.4.3"
-  LICENSE
-  "Public domain"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/mdns/LICENSE"
-  SOURCE_URL
-  "https://github.com/mjansson/mdns")
+  NAME mdns VERSION "1.4.3" LICENSE "Public domain" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/mdns/LICENSE" SOURCE_URL "https://github.com/mjansson/mdns")
 ascii_chat_add_third_party(
-  NAME
-  sokol
-  VERSION
-  "vendored"
-  LICENSE
-  "zlib"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/sokol/LICENSE"
-  SOURCE_URL
-  "https://github.com/floooh/sokol")
+  NAME sokol VERSION "vendored" LICENSE "zlib" LICENSE_FILE "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/sokol/LICENSE"
+  SOURCE_URL "https://github.com/floooh/sokol")
 ascii_chat_add_third_party(
-  NAME
-  tomlc17
-  VERSION
-  "vendored"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17/LICENSE"
-  SOURCE_URL
-  "https://github.com/cktan/tomlc17")
+  NAME tomlc17 VERSION "vendored" LICENSE "MIT" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17/LICENSE" SOURCE_URL "https://github.com/cktan/tomlc17")
 ascii_chat_add_third_party(
-  NAME
-  uthash
-  VERSION
-  "vendored"
-  LICENSE
-  "BSD-1-Clause"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/uthash/LICENSE"
-  SOURCE_URL
-  "https://troydhanson.github.io/uthash/")
+  NAME uthash VERSION "vendored" LICENSE "BSD-1-Clause" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/uthash/LICENSE" SOURCE_URL "https://troydhanson.github.io/uthash/")
 ascii_chat_add_third_party(
-  NAME
-  unicode-script-data
-  VERSION
-  "17.0.0"
-  LICENSE
-  "Unicode-3.0"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/share/third-party/unicode-LICENSE.txt"
-  SOURCE_URL
+  NAME unicode-script-data VERSION "17.0.0" LICENSE "Unicode-3.0" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/share/third-party/unicode-LICENSE.txt" SOURCE_URL
   "https://www.unicode.org/Public/17.0.0/ucd/Scripts.txt")
 ascii_chat_add_third_party(
-  NAME
-  utf8proc
-  VERSION
-  "git submodule"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/utf8proc/LICENSE.md"
-  SOURCE_URL
+  NAME utf8proc VERSION "git submodule" LICENSE "MIT" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/utf8proc/LICENSE.md" SOURCE_URL
   "https://github.com/JuliaStrings/utf8proc")
 ascii_chat_add_third_party(
-  NAME
-  yyjson
-  VERSION
-  "git submodule"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/yyjson/LICENSE"
-  SOURCE_URL
-  "https://github.com/ibireme/yyjson")
+  NAME yyjson VERSION "git submodule" LICENSE "MIT" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/yyjson/LICENSE" SOURCE_URL "https://github.com/ibireme/yyjson")
 ascii_chat_add_third_party(
-  NAME
-  cyaml
-  VERSION
-  "v0.1.4"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/cyaml/LICENSE"
-  SOURCE_URL
-  "https://github.com/andrewmd5/cyaml")
+  NAME cyaml VERSION "v0.1.4" LICENSE "MIT" LICENSE_FILE "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/cyaml/LICENSE"
+  SOURCE_URL "https://github.com/andrewmd5/cyaml")
 ascii_chat_add_third_party(
-  NAME
-  libfacedetection
-  VERSION
-  "git submodule"
-  LICENSE
-  "BSD-3-Clause"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libfacedetection/LICENSE"
-  SOURCE_URL
+  NAME libfacedetection VERSION "git submodule" LICENSE "BSD-3-Clause" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libfacedetection/LICENSE" SOURCE_URL
   "https://github.com/ShiqiYu/libfacedetection")
 ascii_chat_add_third_party(
-  NAME
-  nghttp3
-  VERSION
-  "git submodule"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/nghttp3/COPYING"
-  SOURCE_URL
-  "https://github.com/ngtcp2/nghttp3")
+  NAME nghttp3 VERSION "git submodule" LICENSE "MIT" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/nghttp3/COPYING" SOURCE_URL "https://github.com/ngtcp2/nghttp3")
 ascii_chat_add_third_party(
-  NAME
-  ngtcp2
-  VERSION
-  "git submodule"
-  LICENSE
-  "MIT"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/ngtcp2/COPYING"
-  SOURCE_URL
-  "https://github.com/ngtcp2/ngtcp2")
+  NAME ngtcp2 VERSION "git submodule" LICENSE "MIT" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/ngtcp2/COPYING" SOURCE_URL "https://github.com/ngtcp2/ngtcp2")
 ascii_chat_add_third_party(
-  NAME
-  rnnoise
-  VERSION
-  "git submodule"
-  LICENSE
-  "BSD-3-Clause"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/rnnoise/COPYING"
-  SOURCE_URL
-  "https://github.com/xiph/rnnoise")
+  NAME rnnoise VERSION "git submodule" LICENSE "BSD-3-Clause" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/rnnoise/COPYING" SOURCE_URL "https://github.com/xiph/rnnoise")
 ascii_chat_add_third_party(
-  NAME
-  x265
-  VERSION
-  "git submodule"
-  LICENSE
-  "GPL-2.0-or-later"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/x265/COPYING"
-  SOURCE_URL
-  "https://bitbucket.org/multicoreware/x265_git")
+  NAME x265 VERSION "git submodule" LICENSE "GPL-2.0-or-later" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/x265/COPYING" SOURCE_URL "https://bitbucket.org/multicoreware/x265_git")
 ascii_chat_add_third_party(
-  NAME
-  fftw
-  VERSION
-  "3.3.10"
-  LICENSE
-  "GPL-2.0-or-later"
-  LICENSE_FILE
-  "${ASCIICHAT_SOURCE_DIR}/docs/third-party/FFTW-COPYING.txt"
-  SOURCE_URL
-  "https://www.fftw.org/")
+  NAME fftw VERSION "3.3.10" LICENSE "GPL-2.0-or-later" LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/docs/third-party/FFTW-COPYING.txt" SOURCE_URL "https://www.fftw.org/")
 
 # Licenses for project-managed source dependencies that do not carry a license
 # file in this repository are vendored under share/third-party.  Keeping these
@@ -341,16 +161,13 @@ set(_ASCIICHAT_VENDORED_LICENSES
     "systemd|project-pinned|LGPL-2.1-or-later|systemd-LICENSE.LGPL2.1|https://github.com/systemd/systemd"
     "x264|stable snapshot|GPL-2.0-or-later|x264-COPYING|https://code.videolan.org/videolan/x264"
     "zlib|project-pinned|Zlib|zlib-LICENSE|https://zlib.net"
-    "zstd|project-pinned|BSD-3-Clause|zstd-LICENSE|https://github.com/facebook/zstd"
-)
+    "zstd|project-pinned|BSD-3-Clause|zstd-LICENSE|https://github.com/facebook/zstd")
 if(USE_MUSL)
   list(
-    APPEND _ASCIICHAT_VENDORED_LICENSES
-    "gmp|6.3.0|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://gmplib.org"
+    APPEND _ASCIICHAT_VENDORED_LICENSES "gmp|6.3.0|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://gmplib.org"
     "gnutls|3.8.14|LGPL-2.1-or-later|LGPL-2.1.txt|https://www.gnutls.org"
     "libtasn1|4.21.0|LGPL-2.1-or-later|LGPL-2.1.txt|https://www.gnu.org/software/libtasn1"
-    "nettle|3.10.2|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://www.lysator.liu.se/~nisse/nettle"
-  )
+    "nettle|3.10.2|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://www.lysator.liu.se/~nisse/nettle")
 endif()
 foreach(_license_spec IN LISTS _ASCIICHAT_VENDORED_LICENSES)
   string(REPLACE "|" ";" _license_parts "${_license_spec}")
@@ -360,16 +177,8 @@ foreach(_license_spec IN LISTS _ASCIICHAT_VENDORED_LICENSES)
   list(GET _license_parts 3 _license_file)
   list(GET _license_parts 4 _license_url)
   ascii_chat_add_third_party(
-    NAME
-    "${_license_component}"
-    VERSION
-    "${_license_version}"
-    LICENSE
-    "${_license_expression}"
-    LICENSE_FILE
-    "${ASCIICHAT_SOURCE_DIR}/share/third-party/${_license_file}"
-    SOURCE_URL
-    "${_license_url}")
+    NAME "${_license_component}" VERSION "${_license_version}" LICENSE "${_license_expression}" LICENSE_FILE
+    "${ASCIICHAT_SOURCE_DIR}/share/third-party/${_license_file}" SOURCE_URL "${_license_url}")
 endforeach()
 
 # Keep the runtime/SDK inventory explicit.  Host-only build tools such as
@@ -414,16 +223,12 @@ set(_ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS
     zlib
     zstd)
 if(USE_MUSL)
-  list(APPEND _ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS gmp gnutls libtasn1
-       nettle)
+  list(APPEND _ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS gmp gnutls libtasn1 nettle)
 endif()
 foreach(_required_component IN LISTS _ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS)
-  list(FIND _ASCIICHAT_THIRD_PARTY_COMPONENTS "${_required_component}"
-       _component_index)
+  list(FIND _ASCIICHAT_THIRD_PARTY_COMPONENTS "${_required_component}" _component_index)
   if(_component_index EQUAL -1)
-    message(
-      FATAL_ERROR
-        "No third-party license entry registered for '${_required_component}'")
+    message(FATAL_ERROR "No third-party license entry registered for '${_required_component}'")
   endif()
 endforeach()
 
@@ -431,26 +236,13 @@ endforeach()
 # `share/<port>/copyright` file.  Include those files automatically so static
 # package builds do not require a second hand-maintained dependency list.
 if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
-  file(GLOB _vcpkg_copyright_files
-       "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/*/copyright")
+  file(GLOB _vcpkg_copyright_files "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/*/copyright")
   foreach(_copyright_file IN LISTS _vcpkg_copyright_files)
     get_filename_component(_port_share_dir "${_copyright_file}" DIRECTORY)
     get_filename_component(_port_name "${_port_share_dir}" NAME)
-    ascii_chat_add_third_party(
-      NAME
-      "vcpkg-${_port_name}"
-      VERSION
-      "vcpkg port"
-      LICENSE
-      "See bundled copyright file"
-      LICENSE_FILE
-      "${_copyright_file}"
-      SOURCE_URL
-      "https://github.com/microsoft/vcpkg")
+    ascii_chat_add_third_party(NAME "vcpkg-${_port_name}" VERSION "vcpkg port" LICENSE "See bundled copyright file"
+                               LICENSE_FILE "${_copyright_file}" SOURCE_URL "https://github.com/microsoft/vcpkg")
   endforeach()
 endif()
 
-configure_file(
-  "${ASCIICHAT_SOURCE_DIR}/cmake/THIRD-PARTY-NOTICES.txt.in"
-  "${ASCIICHAT_THIRD_PARTY_NOTICE_FILE}"
-  @ONLY)
+configure_file("${ASCIICHAT_SOURCE_DIR}/cmake/THIRD-PARTY-NOTICES.txt.in" "${ASCIICHAT_THIRD_PARTY_NOTICE_FILE}" @ONLY)

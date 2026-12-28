@@ -1,15 +1,10 @@
 function(install_pc_file name pc_data)
   if(NOT DEFINED VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "release")
-    configure_file(
-      "${CMAKE_CURRENT_LIST_DIR}/openssl.pc.in"
-      "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/${name}.pc"
-      @ONLY)
+    configure_file("${CMAKE_CURRENT_LIST_DIR}/openssl.pc.in" "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/${name}.pc" @ONLY)
   endif()
   if(NOT DEFINED VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "debug")
     configure_file(
-      "${CMAKE_CURRENT_LIST_DIR}/openssl.pc.in"
-      "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/${name}.pc"
-      @ONLY)
+      "${CMAKE_CURRENT_LIST_DIR}/openssl.pc.in" "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/${name}.pc" @ONLY)
   endif()
 endfunction()
 

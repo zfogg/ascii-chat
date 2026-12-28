@@ -16,8 +16,7 @@ set(GGML_FMA OFF)
 set(GGML_F16C OFF)
 if(EMSCRIPTEN)
   set(CMAKE_SYSTEM_PROCESSOR wasm32)
-elseif(CMAKE_C_COMPILER_TARGET MATCHES "^(aarch64|arm64)"
-       OR ASCIICHAT_TARGET_ARM64)
+elseif(CMAKE_C_COMPILER_TARGET MATCHES "^(aarch64|arm64)" OR ASCIICHAT_TARGET_ARM64)
   set(CMAKE_SYSTEM_PROCESSOR ARM64)
 endif()
 add_subdirectory("${WHISPER_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
@@ -28,14 +27,9 @@ if(TARGET ggml-blas)
   list(APPEND _whisper_targets ggml-blas)
 endif()
 foreach(_target IN LISTS _whisper_targets)
-  set_target_properties(
-    ${_target}
-    PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+  set_target_properties(${_target} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
   foreach(_config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-    set_target_properties(
-      ${_target}
-      PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-    )
+    set_target_properties(${_target} PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
   endforeach()
   if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(${_target} PRIVATE "$<$<CONFIG:Debug,Dev>:-O2>")

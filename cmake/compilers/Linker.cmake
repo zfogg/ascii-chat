@@ -31,33 +31,27 @@
 # =============================================================================
 include_guard(GLOBAL)
 
-set(_asciichat_cmake_utils_dir
-    "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils")
+set(_asciichat_cmake_utils_dir "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils")
 include("${_asciichat_cmake_utils_dir}/build_system/Multiple.cmake")
 include("${_asciichat_cmake_utils_dir}/build_system/LinkerSummary.cmake")
 include("${_asciichat_cmake_utils_dir}/build_system/AppleObjcLinker.cmake")
 
 function(_asciichat_sync_linker_vars)
-  set(ASCIICHAT_LINKER_NAME "${CMAKE_UTILS_EFFECTIVE_LINKER_NAME}"
-      CACHE INTERNAL "Canonical linker name" FORCE)
-  set(ASCIICHAT_LINKER_TYPE "${CMAKE_UTILS_EFFECTIVE_LINKER_TYPE}"
-      CACHE INTERNAL "Canonical CMake linker type" FORCE)
+  set(ASCIICHAT_LINKER_NAME "${CMAKE_UTILS_EFFECTIVE_LINKER_NAME}" CACHE INTERNAL "Canonical linker name" FORCE)
+  set(ASCIICHAT_LINKER_TYPE "${CMAKE_UTILS_EFFECTIVE_LINKER_TYPE}" CACHE INTERNAL "Canonical CMake linker type" FORCE)
   set(ASCIICHAT_LINKER_EXECUTABLE "${CMAKE_UTILS_EFFECTIVE_LINKER_EXECUTABLE}"
       CACHE INTERNAL "Resolved linker executable" FORCE)
   set(ASCIICHAT_LINKER_FLAG "${CMAKE_UTILS_EFFECTIVE_LINKER_FLAG}"
       CACHE INTERNAL "Driver flag for selected linker" FORCE)
   set(ASCIICHAT_LINKER_VERSION "${CMAKE_UTILS_EFFECTIVE_LINKER_VERSION}"
       CACHE INTERNAL "Resolved linker version string" FORCE)
-  set(ASCIICHAT_IPO_DISPLAY "${CMAKE_UTILS_IPO_SUMMARY}"
-      CACHE INTERNAL "IPO/LTO status summary" FORCE)
+  set(ASCIICHAT_IPO_DISPLAY "${CMAKE_UTILS_IPO_SUMMARY}" CACHE INTERNAL "IPO/LTO status summary" FORCE)
 
   set(ASCIICHAT_LINKER_NAME "${CMAKE_UTILS_EFFECTIVE_LINKER_NAME}" PARENT_SCOPE)
   set(ASCIICHAT_LINKER_TYPE "${CMAKE_UTILS_EFFECTIVE_LINKER_TYPE}" PARENT_SCOPE)
-  set(ASCIICHAT_LINKER_EXECUTABLE "${CMAKE_UTILS_EFFECTIVE_LINKER_EXECUTABLE}"
-      PARENT_SCOPE)
+  set(ASCIICHAT_LINKER_EXECUTABLE "${CMAKE_UTILS_EFFECTIVE_LINKER_EXECUTABLE}" PARENT_SCOPE)
   set(ASCIICHAT_LINKER_FLAG "${CMAKE_UTILS_EFFECTIVE_LINKER_FLAG}" PARENT_SCOPE)
-  set(ASCIICHAT_LINKER_VERSION "${CMAKE_UTILS_EFFECTIVE_LINKER_VERSION}"
-      PARENT_SCOPE)
+  set(ASCIICHAT_LINKER_VERSION "${CMAKE_UTILS_EFFECTIVE_LINKER_VERSION}" PARENT_SCOPE)
   set(ASCIICHAT_IPO_DISPLAY "${CMAKE_UTILS_IPO_SUMMARY}" PARENT_SCOPE)
 endfunction()
 
@@ -66,10 +60,8 @@ function(asciichat_configure_linker_order)
 endfunction()
 
 function(asciichat_select_linker)
-  if(ASCIICHAT_MSVC_LINK_EXECUTABLE
-     AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
-    set(CMAKE_UTILS_MSVC_LINK_EXECUTABLE "${ASCIICHAT_MSVC_LINK_EXECUTABLE}"
-        CACHE FILEPATH "MSVC link.exe path" FORCE)
+  if(ASCIICHAT_MSVC_LINK_EXECUTABLE AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
+    set(CMAKE_UTILS_MSVC_LINK_EXECUTABLE "${ASCIICHAT_MSVC_LINK_EXECUTABLE}" CACHE FILEPATH "MSVC link.exe path" FORCE)
   endif()
   cmake_utils_select_linker()
   if(CMAKE_LINKER_TYPE)
@@ -77,8 +69,7 @@ function(asciichat_select_linker)
   endif()
   foreach(_kind EXE SHARED MODULE)
     if(DEFINED CMAKE_${_kind}_LINKER_FLAGS_INIT)
-      set(CMAKE_${_kind}_LINKER_FLAGS_INIT "${CMAKE_${_kind}_LINKER_FLAGS_INIT}"
-          PARENT_SCOPE)
+      set(CMAKE_${_kind}_LINKER_FLAGS_INIT "${CMAKE_${_kind}_LINKER_FLAGS_INIT}" PARENT_SCOPE)
     endif()
   endforeach()
   cmake_utils_resolve_effective_linker()
@@ -92,10 +83,8 @@ function(asciichat_select_linker)
 endfunction()
 
 function(asciichat_resolve_effective_linker)
-  if(ASCIICHAT_MSVC_LINK_EXECUTABLE
-     AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
-    set(CMAKE_UTILS_MSVC_LINK_EXECUTABLE "${ASCIICHAT_MSVC_LINK_EXECUTABLE}"
-        CACHE FILEPATH "MSVC link.exe path" FORCE)
+  if(ASCIICHAT_MSVC_LINK_EXECUTABLE AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
+    set(CMAKE_UTILS_MSVC_LINK_EXECUTABLE "${ASCIICHAT_MSVC_LINK_EXECUTABLE}" CACHE FILEPATH "MSVC link.exe path" FORCE)
   endif()
   set(_args EXTRA_LINK_TARGETS project-options)
   if(ASCIICHAT_ENABLE_IPO OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)

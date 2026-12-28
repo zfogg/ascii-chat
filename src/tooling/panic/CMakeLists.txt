@@ -29,8 +29,7 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   )
   set(CMAKE_CXX_CREATE_SHARED_MODULE "${CMAKE_CXX_CREATE_SHARED_LIBRARY}")
   set(CMAKE_CXX_LINK_EXECUTABLE
-      "<CMAKE_CXX_COMPILER> <FLAGS> <CMAKE_CXX_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>"
-  )
+      "<CMAKE_CXX_COMPILER> <FLAGS> <CMAKE_CXX_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>")
 
   # Disable MSVC runtime library selection
   set(CMAKE_MSVC_RUNTIME_LIBRARY "")
@@ -38,10 +37,7 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   set(CMAKE_CXX_STANDARD_LIBRARIES_INIT "")
   set(CMAKE_CXX_IMPLICIT_LINK_LIBRARIES "")
 
-  message(
-    STATUS
-      "Overrode CMake Windows-Clang linking rules for panic tool to prevent -nostartfiles -nostdlib"
-  )
+  message(STATUS "Overrode CMake Windows-Clang linking rules for panic tool to prevent -nostartfiles -nostdlib")
 endif()
 
 # This is a standalone project for the panic instrumentation tool
@@ -54,16 +50,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Use llvm-config to get LLVM/Clang configuration
 # On macOS with Homebrew, llvm-config is typically not in PATH
 get_filename_component(_clang_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
-find_program(
-  LLVM_CONFIG_EXECUTABLE
-  NAMES llvm-config llvm-config.exe
-  HINTS "${_clang_bin}" NO_DEFAULT_PATH)
+find_program(LLVM_CONFIG_EXECUTABLE NAMES llvm-config llvm-config.exe HINTS "${_clang_bin}" NO_DEFAULT_PATH)
 find_program(
   LLVM_CONFIG_EXECUTABLE
   NAMES llvm-config llvm-config.exe
   HINTS
-    ${HOMEBREW_PREFIX}/opt/llvm/bin
-    /usr/lib/llvm-23/bin # Debian/Ubuntu LLVM 23
+    ${HOMEBREW_PREFIX}/opt/llvm/bin /usr/lib/llvm-23/bin # Debian/Ubuntu LLVM 23
     /usr/lib/llvm-22/bin # Debian/Ubuntu LLVM 22
     /usr/lib/llvm-21/bin # Debian/Ubuntu LLVM 21
     /usr/lib/llvm-20/bin # Debian/Ubuntu LLVM 20
@@ -73,14 +65,11 @@ find_program(
   REQUIRED)
 
 execute_process(
-  COMMAND ${LLVM_CONFIG_EXECUTABLE} --includedir
-  OUTPUT_VARIABLE LLVM_INCLUDE_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
+  COMMAND ${LLVM_CONFIG_EXECUTABLE} --includedir OUTPUT_VARIABLE LLVM_INCLUDE_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
 execute_process(
-  COMMAND ${LLVM_CONFIG_EXECUTABLE} --libdir
-  OUTPUT_VARIABLE LLVM_LIBRARY_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
+  COMMAND ${LLVM_CONFIG_EXECUTABLE} --libdir OUTPUT_VARIABLE LLVM_LIBRARY_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
 execute_process(
-  COMMAND ${LLVM_CONFIG_EXECUTABLE} --version
-  OUTPUT_VARIABLE LLVM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
+  COMMAND ${LLVM_CONFIG_EXECUTABLE} --version OUTPUT_VARIABLE LLVM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
 
 message(STATUS "LLVM version: ${LLVM_VERSION}")
 message(STATUS "LLVM include: ${LLVM_INCLUDE_DIRS}")
@@ -95,54 +84,36 @@ if(APPLE)
   # libraries
   # Apple's clang handles header resolution automatically with -isysroot
   execute_process(
-    COMMAND xcrun --show-sdk-path
-    OUTPUT_VARIABLE MACOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    COMMAND xcrun --show-sdk-path OUTPUT_VARIABLE MACOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 
   if(MACOS_SDK_PATH)
     message(STATUS "macOS SDK: ${MACOS_SDK_PATH}")
-    message(
-      STATUS
-        "macOS: Using Apple system clang for compilation, Homebrew LLVM for libraries"
-    )
+    message(STATUS "macOS: Using Apple system clang for compilation, Homebrew LLVM for libraries")
     message(STATUS "  Compiler: ${CMAKE_CXX_COMPILER}")
     message(STATUS "  LLVM libraries: ${LLVM_LIBRARY_DIRS}")
     message(STATUS "  LLVM headers: ${LLVM_INCLUDE_DIRS}")
 
     # Simple compilation setup - Apple's clang handles standard library
     # automatically
-    target_include_directories(
-      ascii-instr-panic
-      SYSTEM
-      PRIVATE ${LLVM_INCLUDE_DIRS})
+    target_include_directories(ascii-instr-panic SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
 
     target_compile_options(
-      ascii-instr-panic
-      PRIVATE
-        -O2 -fno-rtti -fexceptions -isysroot ${MACOS_SDK_PATH} -stdlib=libc++)
+      ascii-instr-panic PRIVATE -O2 -fno-rtti -fexceptions -isysroot ${MACOS_SDK_PATH} -stdlib=libc++)
 
     # Link against Homebrew LLVM libraries
     target_link_directories(ascii-instr-panic PRIVATE ${LLVM_LIBRARY_DIRS})
     target_link_options(
-      ascii-instr-panic
-      PRIVATE
-        -isysroot ${MACOS_SDK_PATH} -stdlib=libc++ "-L${LLVM_LIBRARY_DIRS}"
-        "-Wl,-rpath,${LLVM_LIBRARY_DIRS}")
+      ascii-instr-panic PRIVATE -isysroot ${MACOS_SDK_PATH} -stdlib=libc++ "-L${LLVM_LIBRARY_DIRS}"
+                                "-Wl,-rpath,${LLVM_LIBRARY_DIRS}")
   else()
-    message(
-      WARNING "Could not detect macOS SDK path - panic tool may fail to build")
+    message(WARNING "Could not detect macOS SDK path - panic tool may fail to build")
     # Fallback: use SYSTEM includes
-    target_include_directories(
-      ascii-instr-panic
-      SYSTEM
-      PRIVATE ${LLVM_INCLUDE_DIRS})
+    target_include_directories(ascii-instr-panic SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
     target_compile_options(ascii-instr-panic PRIVATE -O2 -fno-rtti -fexceptions)
   endif()
 else()
   # Non-macOS: use SYSTEM includes (Linux, Windows)
-  target_include_directories(
-    ascii-instr-panic
-    SYSTEM
-    PRIVATE ${LLVM_INCLUDE_DIRS})
+  target_include_directories(ascii-instr-panic SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
 
   # Compile options - keep it simple, no sanitizers or LTO for build tools
   target_compile_options(ascii-instr-panic PRIVATE -O2 -fno-rtti -fexceptions)
@@ -150,14 +121,10 @@ endif()
 
 # On Windows, use dynamic runtime (/MD) to match Clang libraries
 if(WIN32)
-  target_compile_options(
-    ascii-instr-panic
-    PRIVATE $<$<CONFIG:Debug>:-D_DLL -D_MT> $<$<CONFIG:Release>:-D_DLL -D_MT>)
+  target_compile_options(ascii-instr-panic PRIVATE $<$<CONFIG:Debug>:-D_DLL -D_MT> $<$<CONFIG:Release>:-D_DLL -D_MT>)
   target_link_options(
-    ascii-instr-panic
-    PRIVATE
-      $<$<CONFIG:Debug>:-Xclang --dependent-lib=msvcrtd>
-      $<$<CONFIG:Release>:-Xclang --dependent-lib=msvcrt>)
+    ascii-instr-panic PRIVATE $<$<CONFIG:Debug>:-Xclang --dependent-lib=msvcrtd>
+                              $<$<CONFIG:Release>:-Xclang --dependent-lib=msvcrt>)
 endif()
 
 # Platform-specific linking
@@ -165,28 +132,11 @@ if(WIN32)
   # Windows: Link static Clang libraries (no clangCodeGen - not needed for AST
   # rewriting)
   set(CLANG_LIBS
-      clangTooling
-      clangFrontend
-      clangDriver
-      clangOptions
-      clangAST
-      clangASTMatchers
-      clangBasic
-      clangRewrite
-      clangRewriteFrontend
-      clangLex
-      clangSerialization
-      clangParse
-      clangSema
-      clangEdit
-      clangAnalysis
-      clangAnalysisLifetimeSafety
-      clangAPINotes
-      clangSupport)
+      clangTooling clangFrontend clangDriver clangOptions clangAST clangASTMatchers clangBasic clangRewrite
+      clangRewriteFrontend clangLex clangSerialization clangParse clangSema clangEdit clangAnalysis
+      clangAnalysisLifetimeSafety clangAPINotes clangSupport)
 
-  target_compile_definitions(
-    ascii-instr-panic
-    PRIVATE LLVM_BUILD_STATIC CLANG_BUILD_STATIC)
+  target_compile_definitions(ascii-instr-panic PRIVATE LLVM_BUILD_STATIC CLANG_BUILD_STATIC)
 
   target_link_libraries(
     ascii-instr-panic
@@ -222,13 +172,10 @@ if(WIN32)
       ${LLVM_LIBRARY_DIRS}/LLVMWindowsDriver.lib)
 
   # Find Windows SDK libraries
-  set(_win_sdk_search_paths
-      "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64"
+  set(_win_sdk_search_paths "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64"
       "C:/Program Files (x86)/Windows Kits/10/Lib/*/ucrt/x64")
 
-  find_library(
-    KERNEL32_LIB kernel32
-    PATHS ${_win_sdk_search_paths} NO_DEFAULT_PATH)
+  find_library(KERNEL32_LIB kernel32 PATHS ${_win_sdk_search_paths} NO_DEFAULT_PATH)
 
   if(KERNEL32_LIB)
     get_filename_component(_sdk_lib_dir "${KERNEL32_LIB}" DIRECTORY)
@@ -237,18 +184,14 @@ if(WIN32)
     message(STATUS "Found Windows SDK libraries at: ${_sdk_lib_dir}")
 
     target_link_options(
-      ascii-instr-panic
-      PRIVATE
-        "LINKER:/LIBPATH:${_sdk_lib_dir}"
-        "LINKER:/LIBPATH:${_sdk_base_dir}/ucrt/x64")
+      ascii-instr-panic PRIVATE "LINKER:/LIBPATH:${_sdk_lib_dir}" "LINKER:/LIBPATH:${_sdk_base_dir}/ucrt/x64")
 
     # Find MSVC runtime libraries
     set(_msvc_base_paths
         "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC"
         "C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC"
         "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC"
-        "C:/Program Files/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC"
-    )
+        "C:/Program Files/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC")
 
     set(_msvc_lib_dir "")
     foreach(_msvc_base IN LISTS _msvc_base_paths)
@@ -268,18 +211,12 @@ if(WIN32)
     endforeach()
 
     if(_msvc_lib_dir)
-      target_link_options(
-        ascii-instr-panic
-        PRIVATE "LINKER:/LIBPATH:${_msvc_lib_dir}")
+      target_link_options(ascii-instr-panic PRIVATE "LINKER:/LIBPATH:${_msvc_lib_dir}")
     else()
-      message(
-        WARNING
-          "Could not find MSVC runtime libraries - panic tool linking may fail")
+      message(WARNING "Could not find MSVC runtime libraries - panic tool linking may fail")
     endif()
   else()
-    message(
-      WARNING
-        "Could not find Windows SDK libraries - panic tool may fail to link")
+    message(WARNING "Could not find Windows SDK libraries - panic tool may fail to link")
   endif()
 
   # Windows system libraries
@@ -304,154 +241,57 @@ if(WIN32)
   target_link_libraries(ascii-instr-panic PRIVATE zlib ${_zstd_target})
 else()
   # Linux/macOS: Use shared Clang/LLVM libraries
-  find_library(
-    CLANG_CPP_SHARED_LIB
-    NAMES clang-cpp libclang-cpp
-    PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+  find_library(CLANG_CPP_SHARED_LIB NAMES clang-cpp libclang-cpp PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
 
   find_library(
     LLVM_SHARED_LIB
-    NAMES
-      LLVM
-      LLVM-23
-      LLVM-22
-      LLVM-21
-      LLVM-20
-      LLVM-19
-      LLVM-18
+    NAMES LLVM LLVM-23 LLVM-22 LLVM-21 LLVM-20 LLVM-19 LLVM-18
     PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
 
   if(NOT CLANG_CPP_SHARED_LIB)
     message(STATUS "clang-cpp not found, trying individual Clang libraries")
 
-    find_library(
-      CLANG_TOOLING_LIB
-      NAMES clangTooling
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_FRONTEND_LIB
-      NAMES clangFrontend
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_DRIVER_LIB
-      NAMES clangDriver
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_SEMA_LIB
-      NAMES clangSema
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_CODEGEN_LIB
-      NAMES clangCodeGen
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_PARSE_LIB
-      NAMES clangParse
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_AST_LIB
-      NAMES clangAST
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_BASIC_LIB
-      NAMES clangBasic
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_LEX_LIB
-      NAMES clangLex
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_REWRITE_LIB
-      NAMES clangRewrite
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_REWRITEFRONTEND_LIB
-      NAMES clangRewriteFrontend
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_SERIALIZATION_LIB
-      NAMES clangSerialization
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_EDIT_LIB
-      NAMES clangEdit
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_ANALYSIS_LIB
-      NAMES clangAnalysis
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_ASTMATCHERS_LIB
-      NAMES clangASTMatchers
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_APINOTES_LIB
-      NAMES clangAPINotes
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
-    find_library(
-      CLANG_SUPPORT_LIB
-      NAMES clangSupport
-      PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_TOOLING_LIB NAMES clangTooling PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_FRONTEND_LIB NAMES clangFrontend PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_DRIVER_LIB NAMES clangDriver PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_SEMA_LIB NAMES clangSema PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_CODEGEN_LIB NAMES clangCodeGen PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_PARSE_LIB NAMES clangParse PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_AST_LIB NAMES clangAST PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_BASIC_LIB NAMES clangBasic PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_LEX_LIB NAMES clangLex PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_REWRITE_LIB NAMES clangRewrite PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_REWRITEFRONTEND_LIB NAMES clangRewriteFrontend PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_SERIALIZATION_LIB NAMES clangSerialization PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_EDIT_LIB NAMES clangEdit PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_ANALYSIS_LIB NAMES clangAnalysis PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_ASTMATCHERS_LIB NAMES clangASTMatchers PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_APINOTES_LIB NAMES clangAPINotes PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+    find_library(CLANG_SUPPORT_LIB NAMES clangSupport PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
 
     if(NOT CLANG_TOOLING_LIB OR NOT LLVM_SHARED_LIB)
-      message(
-        FATAL_ERROR
-          "Could not find Clang libraries. Please install clang-dev or llvm-dev package."
-      )
+      message(FATAL_ERROR "Could not find Clang libraries. Please install clang-dev or llvm-dev package.")
     endif()
 
     if(NOT APPLE)
       target_link_libraries(
-        ascii-instr-panic
-        PRIVATE
-          -Wl,--start-group
-          ${CLANG_TOOLING_LIB}
-          ${CLANG_FRONTEND_LIB}
-          ${CLANG_DRIVER_LIB}
-          ${CLANG_SERIALIZATION_LIB}
-          ${CLANG_CODEGEN_LIB}
-          ${CLANG_REWRITEFRONTEND_LIB}
-          ${CLANG_REWRITE_LIB}
-          ${CLANG_PARSE_LIB}
-          ${CLANG_SEMA_LIB}
-          ${CLANG_ANALYSIS_LIB}
-          ${CLANG_ASTMATCHERS_LIB}
-          ${CLANG_AST_LIB}
-          ${CLANG_EDIT_LIB}
-          ${CLANG_LEX_LIB}
-          ${CLANG_BASIC_LIB}
-          ${CLANG_APINOTES_LIB}
-          ${CLANG_SUPPORT_LIB}
-          -Wl,--end-group
-          ${LLVM_SHARED_LIB})
+        ascii-instr-panic PRIVATE -Wl,--start-group ${CLANG_TOOLING_LIB} ${CLANG_FRONTEND_LIB} ${CLANG_DRIVER_LIB}
+                                  ${CLANG_SERIALIZATION_LIB} ${CLANG_CODEGEN_LIB} ${CLANG_REWRITEFRONTEND_LIB}
+                                  ${CLANG_REWRITE_LIB} ${CLANG_PARSE_LIB} ${CLANG_SEMA_LIB} ${CLANG_ANALYSIS_LIB}
+                                  ${CLANG_ASTMATCHERS_LIB} ${CLANG_AST_LIB} ${CLANG_EDIT_LIB} ${CLANG_LEX_LIB}
+                                  ${CLANG_BASIC_LIB} ${CLANG_APINOTES_LIB} ${CLANG_SUPPORT_LIB} -Wl,--end-group
+                                  ${LLVM_SHARED_LIB})
     else()
       # macOS: ld64 handles circular dependencies automatically
       target_link_libraries(
-        ascii-instr-panic
-        PRIVATE
-          ${CLANG_TOOLING_LIB}
-          ${CLANG_FRONTEND_LIB}
-          ${CLANG_DRIVER_LIB}
-          ${CLANG_SERIALIZATION_LIB}
-          ${CLANG_CODEGEN_LIB}
-          ${CLANG_REWRITEFRONTEND_LIB}
-          ${CLANG_REWRITE_LIB}
-          ${CLANG_PARSE_LIB}
-          ${CLANG_SEMA_LIB}
-          ${CLANG_ANALYSIS_LIB}
-          ${CLANG_ASTMATCHERS_LIB}
-          ${CLANG_AST_LIB}
-          ${CLANG_EDIT_LIB}
-          ${CLANG_LEX_LIB}
-          ${CLANG_BASIC_LIB}
-          ${CLANG_APINOTES_LIB}
-          ${CLANG_SUPPORT_LIB}
-          ${LLVM_SHARED_LIB})
+        ascii-instr-panic PRIVATE ${CLANG_TOOLING_LIB} ${CLANG_FRONTEND_LIB} ${CLANG_DRIVER_LIB}
+                                  ${CLANG_SERIALIZATION_LIB} ${CLANG_CODEGEN_LIB} ${CLANG_REWRITEFRONTEND_LIB}
+                                  ${CLANG_REWRITE_LIB} ${CLANG_PARSE_LIB} ${CLANG_SEMA_LIB} ${CLANG_ANALYSIS_LIB}
+                                  ${CLANG_ASTMATCHERS_LIB} ${CLANG_AST_LIB} ${CLANG_EDIT_LIB} ${CLANG_LEX_LIB}
+                                  ${CLANG_BASIC_LIB} ${CLANG_APINOTES_LIB} ${CLANG_SUPPORT_LIB} ${LLVM_SHARED_LIB})
     endif()
   else()
-    target_link_libraries(
-      ascii-instr-panic
-      PRIVATE ${CLANG_CPP_SHARED_LIB} ${LLVM_SHARED_LIB})
+    target_link_libraries(ascii-instr-panic PRIVATE ${CLANG_CPP_SHARED_LIB} ${LLVM_SHARED_LIB})
   endif()
 
   # Add ncurses/tinfo which LLVM needs
@@ -468,9 +308,7 @@ endif()
 
 # Set output directory to match parent build
 if(DEFINED OUTPUT_DIR)
-  set_target_properties(
-    ascii-instr-panic
-    PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_DIR}")
+  set_target_properties(ascii-instr-panic PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_DIR}")
 endif()
 
 # NOTE: No install() command - this is a build-time tool only, not distributed

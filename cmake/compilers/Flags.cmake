@@ -33,54 +33,38 @@ function(configure_toolchain_capabilities)
     return()
   endif()
 
-  check_c_compiler_flag("-fstack-protector-strong"
-                        ASCIICHAT_SUPPORTS_STACK_PROTECTOR_STRONG)
-  check_c_compiler_flag("-fstack-clash-protection"
-                        ASCIICHAT_SUPPORTS_STACK_CLASH_PROTECTION)
+  check_c_compiler_flag("-fstack-protector-strong" ASCIICHAT_SUPPORTS_STACK_PROTECTOR_STRONG)
+  check_c_compiler_flag("-fstack-clash-protection" ASCIICHAT_SUPPORTS_STACK_CLASH_PROTECTION)
   check_c_compiler_flag("-fcf-protection=full" ASCIICHAT_SUPPORTS_CFI_FULL)
-  check_c_compiler_flag("-fno-omit-frame-pointer"
-                        ASCIICHAT_SUPPORTS_NO_OMIT_FRAME_POINTER)
+  check_c_compiler_flag("-fno-omit-frame-pointer" ASCIICHAT_SUPPORTS_NO_OMIT_FRAME_POINTER)
 
   if(WIN32)
     check_c_compiler_flag("/Qspectre" ASCIICHAT_SUPPORTS_SPECTRE_MITIGATION)
     check_linker_flag(C "LINKER:/guard:cf" ASCIICHAT_SUPPORTS_GUARD_CF)
     check_linker_flag(C "LINKER:/dynamicbase" ASCIICHAT_SUPPORTS_DYNAMICBASE)
     check_linker_flag(C "LINKER:/nxcompat" ASCIICHAT_SUPPORTS_NXCOMPAT)
-    check_linker_flag(C "LINKER:/highentropyva"
-                      ASCIICHAT_SUPPORTS_HIGHENTROPY_VA)
+    check_linker_flag(C "LINKER:/highentropyva" ASCIICHAT_SUPPORTS_HIGHENTROPY_VA)
     check_linker_flag(C "LINKER:/Brepro" ASCIICHAT_SUPPORTS_BREPRO)
   elseif(APPLE)
-    check_linker_flag(C "-Wl,-dead_strip_dylibs"
-                      ASCIICHAT_SUPPORTS_DEAD_STRIP_DYLIBS)
+    check_linker_flag(C "-Wl,-dead_strip_dylibs" ASCIICHAT_SUPPORTS_DEAD_STRIP_DYLIBS)
   elseif(UNIX)
     # Force executable for linker flag tests (RELRO/NOW don't apply to static
     # libraries)
     set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
-    check_linker_flag(C "-Wl,-z,pack-relative-relocs"
-                      ASCIICHAT_SUPPORTS_PACK_REL_RELOCS)
+    check_linker_flag(C "-Wl,-z,pack-relative-relocs" ASCIICHAT_SUPPORTS_PACK_REL_RELOCS)
     check_linker_flag(C "-Wl,-z,relro" ASCIICHAT_SUPPORTS_RELRO)
     check_linker_flag(C "-Wl,-z,now" ASCIICHAT_SUPPORTS_NOW)
     unset(CMAKE_TRY_COMPILE_TARGET_TYPE)
   endif()
 
-  set(ASCIICHAT_TOOLCHAIN_CHECKS_CONFIGURED TRUE
-      CACHE INTERNAL "Toolchain checks already evaluated")
+  set(ASCIICHAT_TOOLCHAIN_CHECKS_CONFIGURED TRUE CACHE INTERNAL "Toolchain checks already evaluated")
 
   mark_as_advanced(
-    ASCIICHAT_SUPPORTS_STACK_PROTECTOR_STRONG
-    ASCIICHAT_SUPPORTS_STACK_CLASH_PROTECTION
-    ASCIICHAT_SUPPORTS_CFI_FULL
-    ASCIICHAT_SUPPORTS_NO_OMIT_FRAME_POINTER
-    ASCIICHAT_SUPPORTS_SPECTRE_MITIGATION
-    ASCIICHAT_SUPPORTS_GUARD_CF
-    ASCIICHAT_SUPPORTS_DYNAMICBASE
-    ASCIICHAT_SUPPORTS_NXCOMPAT
-    ASCIICHAT_SUPPORTS_HIGHENTROPY_VA
-    ASCIICHAT_SUPPORTS_BREPRO
-    ASCIICHAT_SUPPORTS_DEAD_STRIP_DYLIBS
-    ASCIICHAT_SUPPORTS_PACK_REL_RELOCS
-    ASCIICHAT_SUPPORTS_RELRO
-    ASCIICHAT_SUPPORTS_NOW)
+    ASCIICHAT_SUPPORTS_STACK_PROTECTOR_STRONG ASCIICHAT_SUPPORTS_STACK_CLASH_PROTECTION ASCIICHAT_SUPPORTS_CFI_FULL
+    ASCIICHAT_SUPPORTS_NO_OMIT_FRAME_POINTER ASCIICHAT_SUPPORTS_SPECTRE_MITIGATION ASCIICHAT_SUPPORTS_GUARD_CF
+    ASCIICHAT_SUPPORTS_DYNAMICBASE ASCIICHAT_SUPPORTS_NXCOMPAT ASCIICHAT_SUPPORTS_HIGHENTROPY_VA
+    ASCIICHAT_SUPPORTS_BREPRO ASCIICHAT_SUPPORTS_DEAD_STRIP_DYLIBS ASCIICHAT_SUPPORTS_PACK_REL_RELOCS
+    ASCIICHAT_SUPPORTS_RELRO ASCIICHAT_SUPPORTS_NOW)
 endfunction()
 
 # =============================================================================
@@ -120,18 +104,14 @@ function(configure_base_compiler_flags)
 
   if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     target_compile_options(
-      project-options
-      INTERFACE
-        /W4 /permissive- /D_CRT_SECURE_NO_WARNINGS /experimental:c11atomics)
+      project-options INTERFACE /W4 /permissive- /D_CRT_SECURE_NO_WARNINGS /experimental:c11atomics)
     return()
   endif()
 
   # If CLANG_RESOURCE_DIR is set (when building LibTooling tools like defer),
   # pass it to the compiler so clang can find its builtin headers
   if(DEFINED CLANG_RESOURCE_DIR AND CLANG_RESOURCE_DIR)
-    target_compile_options(
-      project-options
-      INTERFACE -resource-dir "${CLANG_RESOURCE_DIR}")
+    target_compile_options(project-options INTERFACE -resource-dir "${CLANG_RESOURCE_DIR}")
   endif()
 
   # Use LLVM's compiler runtime on non-Windows Clang targets.  The Windows
@@ -140,26 +120,14 @@ function(configure_base_compiler_flags)
   if(
     NOT WIN32 AND
     (CMAKE_C_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR
-                      CMAKE_OBJC_COMPILER_ID MATCHES "Clang" OR CMAKE_OBJCXX_COMPILER_ID MATCHES "Clang")
-  )
+                      CMAKE_OBJC_COMPILER_ID MATCHES "Clang" OR CMAKE_OBJCXX_COMPILER_ID MATCHES "Clang"))
     target_link_options(project-options INTERFACE -rtlib=compiler-rt)
   endif()
 
   # Some Linux Clang toolchains do not link an unwinder with compiler-rt.
   # Keep native C++ exception cleanup linkable in that configuration.
   if(
-    CMAKE_SYSTEM_NAME
-    STREQUAL
-    "Linux"
-    AND
-    NOT
-    USE_MUSL
-    AND
-    NOT
-    CMAKE_CROSSCOMPILING
-    AND
-    CMAKE_CXX_COMPILER_ID
-    STREQUAL
+    CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL AND NOT CMAKE_CROSSCOMPILING AND CMAKE_CXX_COMPILER_ID STREQUAL
     "Clang")
     block()
       cmake_push_check_state(RESET)
@@ -170,16 +138,12 @@ function(configure_base_compiler_flags)
 extern "C" void _Unwind_Resume(void *);
 int main() { _Unwind_Resume(nullptr); }
 ]=])
-      check_cxx_source_compiles("${_unwind_probe}"
-                                ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
+      check_cxx_source_compiles("${_unwind_probe}" ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
       if(NOT ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
         list(APPEND CMAKE_REQUIRED_LINK_OPTIONS -unwindlib=libgcc)
-        check_cxx_source_compiles("${_unwind_probe}"
-                                  ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
+        check_cxx_source_compiles("${_unwind_probe}" ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
         if(ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
-          target_link_options(
-            project-options
-            INTERFACE "$<$<LINK_LANG_AND_ID:CXX,Clang>:-unwindlib=libgcc>")
+          target_link_options(project-options INTERFACE "$<$<LINK_LANG_AND_ID:CXX,Clang>:-unwindlib=libgcc>")
         endif()
       endif()
       cmake_pop_check_state()
@@ -240,11 +204,9 @@ int main() { _Unwind_Resume(nullptr); }
   # libexecinfo)
   # Frame pointers help with stack traces and debugging, but disable in Release
   # for performance
-  if(ASCIICHAT_SUPPORTS_NO_OMIT_FRAME_POINTER
-     AND NOT CMAKE_BUILD_TYPE STREQUAL "Release")
+  if(ASCIICHAT_SUPPORTS_NO_OMIT_FRAME_POINTER AND NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     target_compile_options(project-options INTERFACE -fno-omit-frame-pointer)
-    message(
-      STATUS "${BoldGreen}Frame pointers${ColorReset} enabled for backtraces")
+    message(STATUS "${BoldGreen}Frame pointers${ColorReset} enabled for backtraces")
   endif()
 endfunction()
 
@@ -257,21 +219,11 @@ function(configure_project_linker)
   # Only inject -fuse-ld=lld manually when no CMAKE_LINKER_TYPE was configured
   # (e.g. older CMake or standalone configures bypassing Init.cmake).
   if(
-    NOT
-    WIN32
-    AND
-    NOT
-    CMAKE_LINKER_TYPE
-    AND
-    CMAKE_C_COMPILER_ID
-    MATCHES
-    "Clang"
-    AND
+    NOT WIN32 AND NOT CMAKE_LINKER_TYPE AND CMAKE_C_COMPILER_ID MATCHES "Clang" AND
     (NOT CMAKE_UTILS_LINKER OR CMAKE_UTILS_LINKER MATCHES "^(AUTO|LLVM)$"))
     if(ASCIICHAT_LLD_EXECUTABLE AND EXISTS "${ASCIICHAT_LLD_EXECUTABLE}")
       execute_process(
-        COMMAND "${ASCIICHAT_LLD_EXECUTABLE}" --version
-        RESULT_VARIABLE LLD_CHECK_RESULT OUTPUT_QUIET ERROR_QUIET)
+        COMMAND "${ASCIICHAT_LLD_EXECUTABLE}" --version RESULT_VARIABLE LLD_CHECK_RESULT OUTPUT_QUIET ERROR_QUIET)
       if(LLD_CHECK_RESULT EQUAL 0)
         target_link_options(project-options INTERFACE -fuse-ld=lld)
       endif()
@@ -281,9 +233,7 @@ function(configure_project_linker)
   # Linux ELF linkers (wild, mold, lld, bfd) share duplicate-symbol tolerance
   # across static dependency archives and project objects.
   if(PLATFORM_LINUX)
-    target_link_options(
-      project-options
-      INTERFACE "LINKER:--allow-multiple-definition")
+    target_link_options(project-options INTERFACE "LINKER:--allow-multiple-definition")
   endif()
 endfunction()
 
@@ -326,15 +276,11 @@ function(configure_debug_memory USE_MIMALLOC_ARG USE_MUSL_ARG)
         "DEBUG_MEMORY disabled - ${BoldBlue}AddressSanitizer${ColorReset} provides comprehensive memory checking (conflicts with mutex init)"
     )
   elseif(USE_MIMALLOC_ARG)
-    message(
-      STATUS
-        "DEBUG_MEMORY disabled - using ${BoldBlue}mimalloc${ColorReset}'s memory tracking instead"
-    )
+    message(STATUS "DEBUG_MEMORY disabled - using ${BoldBlue}mimalloc${ColorReset}'s memory tracking instead")
     # Enable mimalloc debugging features (MI_DEBUG will be set per-target to
     # avoid conflicts)
     target_compile_definitions(project-options INTERFACE USE_MIMALLOC_DEBUG)
-    set(MIMALLOC_DEBUG_LEVEL 2 PARENT_SCOPE) # MI_DEBUG level 2: basic checks +
-                                             # internal assertions
+    set(MIMALLOC_DEBUG_LEVEL 2 PARENT_SCOPE) # MI_DEBUG level 2: basic checks + internal assertions
   elseif(USE_MUSL_ARG)
     message(
       STATUS
@@ -343,10 +289,7 @@ function(configure_debug_memory USE_MIMALLOC_ARG USE_MUSL_ARG)
   else()
     # Enable DEBUG_MEMORY only when no conflicts exist
     target_compile_definitions(project-options INTERFACE DEBUG_MEMORY)
-    message(
-      STATUS
-        "${BoldGreen}DEBUG_MEMORY${ColorReset} enabled for detailed memory leak tracking"
-    )
+    message(STATUS "${BoldGreen}DEBUG_MEMORY${ColorReset} enabled for detailed memory leak tracking")
   endif()
 endfunction()
 
@@ -391,8 +334,7 @@ function(configure_debug_build_flags BUILD_TYPE)
   if(WIN32)
     if(CMAKE_C_COMPILER_ID MATCHES "Clang")
       # Let LLD merge CodeView type records using compiler-provided hashes.
-      check_c_compiler_flag(
-        "-gcodeview-ghash" ASCIICHAT_SUPPORTS_CODEVIEW_GHASH)
+      check_c_compiler_flag("-gcodeview-ghash" ASCIICHAT_SUPPORTS_CODEVIEW_GHASH)
       if(ASCIICHAT_SUPPORTS_CODEVIEW_GHASH)
         target_compile_options(project-options INTERFACE -gcodeview-ghash)
       endif()
@@ -425,8 +367,7 @@ endfunction()
 #   ASCIICHAT_ENABLE_CRC32_HW - Whether CRC32 hardware acceleration is enabled
 # WITH_DEBUG_INFO - Optional: If true, keep debug symbols (for RelWithDebInfo),
 # default false
-function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
-         IS_APPLE_SILICON ASCIICHAT_ENABLE_CRC32_HW)
+function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA IS_APPLE_SILICON ASCIICHAT_ENABLE_CRC32_HW)
   # Handle optional WITH_DEBUG_INFO parameter
   set(WITH_DEBUG_INFO FALSE)
   if(ARGC GREATER 5)
@@ -435,10 +376,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
 
   if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     target_compile_definitions(project-options INTERFACE NDEBUG)
-    target_compile_options(
-      project-options
-      INTERFACE $<$<CONFIG:RelWithDebInfo>:/O2> $<$<CONFIG:Release>:/O2> /Oi /GL
-    )
+    target_compile_options(project-options INTERFACE $<$<CONFIG:RelWithDebInfo>:/O2> $<$<CONFIG:Release>:/O2> /Oi /GL)
     target_link_options(project-options INTERFACE /OPT:REF /OPT:ICF)
     if(WITH_DEBUG_INFO)
       target_compile_options(project-options INTERFACE /Z7)
@@ -474,28 +412,20 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
     if(CMAKE_C_COMPILER_ID MATCHES "GNU")
       if(NOT DEFINED ASCIICHAT_SUPPORTS_FFAT_LTO_OBJECTS)
         include(CheckCCompilerFlag)
-        check_c_compiler_flag("-ffat-lto-objects"
-                              ASCIICHAT_SUPPORTS_FFAT_LTO_OBJECTS)
+        check_c_compiler_flag("-ffat-lto-objects" ASCIICHAT_SUPPORTS_FFAT_LTO_OBJECTS)
       endif()
       if(ASCIICHAT_SUPPORTS_FFAT_LTO_OBJECTS)
         target_compile_options(project-options INTERFACE -ffat-lto-objects)
-        message(
-          STATUS
-            "Release build: embedding native code in LTO objects (-ffat-lto-objects)"
-        )
+        message(STATUS "Release build: embedding native code in LTO objects (-ffat-lto-objects)")
       else()
         message(
           WARNING
-            "Release build: compiler does not support -ffat-lto-objects; static archives may contain pure LLVM bitcode"
-        )
+            "Release build: compiler does not support -ffat-lto-objects; static archives may contain pure LLVM bitcode")
       endif()
     elseif(CMAKE_C_COMPILER_ID MATCHES "Clang")
       # Clang doesn't support -ffat-lto-objects, but ThinLTO archives already
       # contain object code
-      message(
-        STATUS
-          "Release build: using Clang ThinLTO (object code preserved in archives)"
-      )
+      message(STATUS "Release build: using Clang ThinLTO (object code preserved in archives)")
     endif()
   endif()
 
@@ -503,15 +433,11 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
   # For RelWithDebInfo, use -O2 instead of -O3 to maintain better debug info
   # quality
   if(WITH_DEBUG_INFO)
-    target_compile_options(
-      project-options
-      INTERFACE -O2 -funroll-loops -fstrict-aliasing -ftree-vectorize -pipe)
+    target_compile_options(project-options INTERFACE -O2 -funroll-loops -fstrict-aliasing -ftree-vectorize -pipe)
     # Keep frame pointers in RelWithDebInfo for better backtraces
     target_compile_options(project-options INTERFACE -fno-omit-frame-pointer)
   else()
-    target_compile_options(
-      project-options
-      INTERFACE -O3 -funroll-loops -fstrict-aliasing -ftree-vectorize -pipe)
+    target_compile_options(project-options INTERFACE -O3 -funroll-loops -fstrict-aliasing -ftree-vectorize -pipe)
 
     if(ASCIICHAT_RELEASE_KEEP_FRAME_POINTERS)
       target_compile_options(project-options INTERFACE -fno-omit-frame-pointer)
@@ -534,14 +460,11 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
           -fno-trapping-math # Assume no floating-point exceptions
           -funsafe-math-optimizations
           # Allow unsafe math optimizations (enables several flags at once)
-          -ffp-contract=fast
-          -ffinite-math-only)
+          -ffp-contract=fast -ffinite-math-only)
       # Interface flags follow PRIVATE options on the command line.
       target_compile_options(
         project-options
-        INTERFACE
-          "$<$<NOT:$<STREQUAL:$<TARGET_PROPERTY:NAME>,ascii-chat-audio>>:${_fast_math_options}>"
-      )
+        INTERFACE "$<$<NOT:$<STREQUAL:$<TARGET_PROPERTY:NAME>,ascii-chat-audio>>:${_fast_math_options}>")
     endif()
 
     # GCC-specific optimizations (GCC has more aggressive tree/loop opts than
@@ -570,10 +493,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       check_c_compiler_flag("-mllvm -polly" COMPILER_SUPPORTS_POLLY)
 
       if(COMPILER_SUPPORTS_POLLY)
-        target_compile_options(project-options INTERFACE -mllvm -polly) # Enable
-                                                                        # Polly
-                                                                        # loop
-                                                                        # optimizer
+        target_compile_options(project-options INTERFACE -mllvm -polly) # Enable Polly loop optimizer
       endif()
 
       # Additional Clang optimizations
@@ -581,10 +501,8 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       # - macOS: Not supported (causes warning with Homebrew clang)
       # - Windows: Unused (not a shared library platform for this flag)
       if(PLATFORM_LINUX)
-        target_compile_options(
-          project-options
-          INTERFACE -fno-semantic-interposition) # Allow inlining across DSO
-                                                 # boundaries
+        target_compile_options(project-options INTERFACE -fno-semantic-interposition) # Allow inlining across DSO
+                                                                                      # boundaries
       endif()
       # Note: -fvisibility=hidden is applied per-target in Executables.cmake
       # (not globally)
@@ -622,9 +540,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
     endif()
   elseif(ASCIICHAT_RELEASE_CPU_TUNE STREQUAL "custom")
     if(ASCIICHAT_RELEASE_CPU_CUSTOM_FLAGS)
-      separate_arguments(
-        __asciichat_custom_flags
-        UNIX_COMMAND "${ASCIICHAT_RELEASE_CPU_CUSTOM_FLAGS}")
+      separate_arguments(__asciichat_custom_flags UNIX_COMMAND "${ASCIICHAT_RELEASE_CPU_CUSTOM_FLAGS}")
       list(APPEND __asciichat_cpu_flags ${__asciichat_custom_flags})
     endif()
   else()
@@ -647,10 +563,8 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       list(JOIN __asciichat_cpu_flags ", " __asciichat_cpu_flags_joined)
       message(
         STATUS
-          "Release CPU tuning: ${BoldCyan}${ASCIICHAT_RELEASE_CPU_TUNE}${ColorReset} (${__asciichat_cpu_flags_joined})"
-      )
-    elseif(__asciichat_detected_tune STREQUAL "x86-64-v3"
-           OR __asciichat_detected_tune STREQUAL "x86-64-v2")
+          "Release CPU tuning: ${BoldCyan}${ASCIICHAT_RELEASE_CPU_TUNE}${ColorReset} (${__asciichat_cpu_flags_joined})")
+    elseif(__asciichat_detected_tune STREQUAL "x86-64-v3" OR __asciichat_detected_tune STREQUAL "x86-64-v2")
       list(JOIN __asciichat_cpu_flags ", " __asciichat_cpu_flags_joined)
       message(
         STATUS
@@ -658,16 +572,11 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       )
     else()
       list(JOIN __asciichat_cpu_flags ", " __asciichat_cpu_flags_joined)
-      message(
-        STATUS
-          "Release CPU tuning: ${BoldCyan}portable baseline${ColorReset} (${__asciichat_cpu_flags_joined})"
-      )
+      message(STATUS "Release CPU tuning: ${BoldCyan}portable baseline${ColorReset} (${__asciichat_cpu_flags_joined})")
     endif()
   else()
     message(
-      STATUS
-        "Release CPU tuning: ${BoldCyan}${ASCIICHAT_RELEASE_CPU_TUNE}${ColorReset} (no additional CPU flags)"
-    )
+      STATUS "Release CPU tuning: ${BoldCyan}${ASCIICHAT_RELEASE_CPU_TUNE}${ColorReset} (no additional CPU flags)")
   endif()
 
   if(APPLE)
@@ -696,8 +605,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
     # musl's rcrt1 startup relocates static PIEs itself; packed relative
     # relocations are not processed by that startup path and leave init-array
     # entries unrelocated.  Keep this hardening flag for normal ELF links only.
-  elseif(ASCIICHAT_SUPPORTS_PACK_REL_RELOCS
-         AND NOT USE_MUSL AND NOT (UNIX AND NOT APPLE))
+  elseif(ASCIICHAT_SUPPORTS_PACK_REL_RELOCS AND NOT USE_MUSL AND NOT (UNIX AND NOT APPLE))
     target_link_options(project-options INTERFACE -Wl,-z,pack-relative-relocs)
   endif()
 
@@ -713,25 +621,18 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
   if(MSVC)
     target_compile_options(project-options INTERFACE /Gy /Gw)
   else()
-    target_compile_options(
-      project-options
-      INTERFACE -ffunction-sections -fdata-sections)
+    target_compile_options(project-options INTERFACE -ffunction-sections -fdata-sections)
   endif()
 
   if(PLATFORM_LINUX)
     # GNU ld: Use --gc-sections to remove unused sections
     target_link_options(
       project-options
-      INTERFACE
-        "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:ASCIICHAT_KEEP_TEST_REGISTRATION>>>:-Wl,--gc-sections>"
-    )
+      INTERFACE "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:ASCIICHAT_KEEP_TEST_REGISTRATION>>>:-Wl,--gc-sections>")
   elseif(APPLE)
     # Apple ld: Use -dead_strip to remove unused sections
     target_link_options(
-      project-options
-      INTERFACE
-        "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:ASCIICHAT_KEEP_TEST_REGISTRATION>>>:-Wl,-dead_strip>"
-    )
+      project-options INTERFACE "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:ASCIICHAT_KEEP_TEST_REGISTRATION>>>:-Wl,-dead_strip>")
   elseif(WIN32)
     # MSVC linker: Use /OPT:REF and /OPT:ICF for dead code elimination and
     # COMDAT folding
@@ -753,9 +654,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
   endif()
 
   # All platforms: Alignment optimizations
-  target_compile_options(
-    project-options
-    INTERFACE -falign-loops=32 -falign-functions=32 -fmerge-all-constants)
+  target_compile_options(project-options INTERFACE -falign-loops=32 -falign-functions=32 -fmerge-all-constants)
 
   # Security hardening for Unix-like platforms
   if(NOT WIN32)
@@ -763,9 +662,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       # PIE assumes executable TLS access, including after ThinLTO imports.
       # Keep library objects (including vendored libraries) PIC so they can
       # link into shared libraries. Executable linker flags are set separately.
-      target_compile_options(
-        project-options
-        INTERFACE "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:-fPIE>")
+      target_compile_options(project-options INTERFACE "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:-fPIE>")
 
       if(USE_MUSL)
         # Static-PIE for musl builds (combines static linking with ASLR)
@@ -789,11 +686,9 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64|AMD64")
       # Intel CET (Control-flow Enforcement Technology)
       if(ASCIICHAT_SUPPORTS_CFI_FULL)
-        if(CMAKE_C_COMPILER_ID MATCHES "GNU"
-           AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "8.0")
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "8.0")
           target_compile_options(project-options INTERFACE -fcf-protection=full)
-        elseif(CMAKE_C_COMPILER_ID MATCHES "Clang"
-               AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "7.0")
+        elseif(CMAKE_C_COMPILER_ID MATCHES "Clang" AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "7.0")
           target_compile_options(project-options INTERFACE -fcf-protection=full)
         endif()
       endif()
@@ -805,30 +700,22 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       # Stack clash protection (GCC 8+, Clang 11+) - not supported on macOS
       # (causes warning)
       if(ASCIICHAT_SUPPORTS_STACK_CLASH_PROTECTION)
-        target_compile_options(
-          project-options
-          INTERFACE -fstack-clash-protection)
+        target_compile_options(project-options INTERFACE -fstack-clash-protection)
       endif()
-      target_compile_options(
-        project-options
-        INTERFACE -fno-plt -fno-semantic-interposition)
+      target_compile_options(project-options INTERFACE -fno-plt -fno-semantic-interposition)
       target_link_options(project-options INTERFACE -fno-plt)
 
       # Fortify source for additional runtime checks (not compatible with musl)
       # Undefine first to avoid redefinition warnings when makepkg/CFLAGS
       # already set it
       if(NOT USE_MUSL)
-        target_compile_options(
-          project-options
-          INTERFACE "-Wp,-U_FORTIFY_SOURCE")
+        target_compile_options(project-options INTERFACE "-Wp,-U_FORTIFY_SOURCE")
         target_compile_definitions(project-options INTERFACE _FORTIFY_SOURCE=3)
       else()
         # Musl doesn't provide __*_chk fortify wrappers
         # Use -Wp, prefix to pass directly to preprocessor, overriding makepkg's
         # -Wp,-D_FORTIFY_SOURCE=3
-        target_compile_options(
-          project-options
-          INTERFACE "-Wp,-U_FORTIFY_SOURCE")
+        target_compile_options(project-options INTERFACE "-Wp,-U_FORTIFY_SOURCE")
       endif()
     endif()
 
@@ -843,14 +730,11 @@ endfunction()
 # Configure coverage instrumentation (can be combined with any build type)
 function(configure_coverage_flags)
   if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
-    message(
-      WARNING "Coverage instrumentation is not supported by the MSVC toolchain")
+    message(WARNING "Coverage instrumentation is not supported by the MSVC toolchain")
     return()
   endif()
   message(STATUS "Coverage instrumentation enabled")
   target_compile_definitions(project-options INTERFACE COVERAGE_BUILD)
-  target_compile_options(
-    project-options
-    INTERFACE --coverage -fprofile-arcs -ftest-coverage)
+  target_compile_options(project-options INTERFACE --coverage -fprofile-arcs -ftest-coverage)
   target_link_options(project-options INTERFACE --coverage)
 endfunction()

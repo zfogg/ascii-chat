@@ -47,23 +47,17 @@ function(generate_compilation_database)
   set(_options)
   set(_one_value_args OUTPUT TEMP_DIR LOG_FILE COMMENT CLANG_RESOURCE_DIR)
   set(_multi_value_args DISABLE_OPTIONS BUILD_TARGETS)
-  cmake_parse_arguments(_DB "${_options}" "${_one_value_args}"
-                        "${_multi_value_args}" ${ARGN})
+  cmake_parse_arguments(_DB "${_options}" "${_one_value_args}" "${_multi_value_args}" ${ARGN})
 
   # Validate required arguments
   if(NOT _DB_OUTPUT)
-    message(
-      FATAL_ERROR "generate_compilation_database: OUTPUT argument is required")
+    message(FATAL_ERROR "generate_compilation_database: OUTPUT argument is required")
   endif()
   if(NOT _DB_TEMP_DIR)
-    message(
-      FATAL_ERROR "generate_compilation_database: TEMP_DIR argument is required"
-    )
+    message(FATAL_ERROR "generate_compilation_database: TEMP_DIR argument is required")
   endif()
   if(NOT _DB_LOG_FILE)
-    message(
-      FATAL_ERROR "generate_compilation_database: LOG_FILE argument is required"
-    )
+    message(FATAL_ERROR "generate_compilation_database: LOG_FILE argument is required")
   endif()
   if(NOT _DB_COMMENT)
     set(_DB_COMMENT "Generating compilation database")
@@ -85,27 +79,17 @@ function(generate_compilation_database)
     set(_temp_build_type "Debug")
   endif()
   set(_cmake_configure_args
-      "-G"
-      "Ninja"
-      "-S"
-      "${CMAKE_SOURCE_DIR}"
-      "-B"
-      "${_DB_TEMP_DIR}"
-      "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
-      "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
-      "-DCMAKE_BUILD_TYPE=${_temp_build_type}"
-      "-DUSE_MUSL=OFF"
+      "-G" "Ninja" "-S" "${CMAKE_SOURCE_DIR}" "-B" "${_DB_TEMP_DIR}" "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+      "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}" "-DCMAKE_BUILD_TYPE=${_temp_build_type}" "-DUSE_MUSL=OFF"
       "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON")
 
   # Pass dependency cache directory so temp build finds cached dependencies
   # (mimalloc, etc.)
   if(DEPENDENCY_CACHE_DIR)
-    list(APPEND _cmake_configure_args
-         "-DDEPENDENCY_CACHE_DIR=${DEPENDENCY_CACHE_DIR}")
+    list(APPEND _cmake_configure_args "-DDEPENDENCY_CACHE_DIR=${DEPENDENCY_CACHE_DIR}")
   endif()
   if(DEPENDENCY_CACHE_ROOT)
-    list(APPEND _cmake_configure_args
-         "-DDEPENDENCY_CACHE_ROOT=${DEPENDENCY_CACHE_ROOT}")
+    list(APPEND _cmake_configure_args "-DDEPENDENCY_CACHE_ROOT=${DEPENDENCY_CACHE_ROOT}")
   endif()
 
   # On macOS, detect and pass SDK path for proper system header resolution
@@ -128,30 +112,23 @@ function(generate_compilation_database)
     # Note: Clang.cmake will clear CMAKE_OSX_SYSROOT in main build, but temp
     # build needs it for header detection
     if(_macos_sdk_for_db)
-      list(APPEND _cmake_configure_args
-           "-DCMAKE_OSX_SYSROOT=${_macos_sdk_for_db}")
-      list(APPEND _cmake_configure_args
-           "-DASCIICHAT_MACOS_SDK_FOR_TOOLS=${_macos_sdk_for_db}")
-      message(
-        STATUS "Using macOS SDK for compilation database: ${_macos_sdk_for_db}")
+      list(APPEND _cmake_configure_args "-DCMAKE_OSX_SYSROOT=${_macos_sdk_for_db}")
+      list(APPEND _cmake_configure_args "-DASCIICHAT_MACOS_SDK_FOR_TOOLS=${_macos_sdk_for_db}")
+      message(STATUS "Using macOS SDK for compilation database: ${_macos_sdk_for_db}")
     else()
       message(
-        STATUS
-          "Could not detect macOS SDK path, relying on CMake's default SDK detection for compilation database"
-      )
+        STATUS "Could not detect macOS SDK path, relying on CMake's default SDK detection for compilation database")
     endif()
 
     # Also pass CMAKE_OSX_ARCHITECTURES to prevent cmake from adding conflicting
     # flags
     if(CMAKE_OSX_ARCHITECTURES)
-      list(APPEND _cmake_configure_args
-           "-DCMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES}")
+      list(APPEND _cmake_configure_args "-DCMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES}")
     endif()
   endif()
 
   if(WIN32)
-    list(APPEND _cmake_configure_args
-         "-DCMAKE_RC_COMPILER=CMAKE_RC_COMPILER-NOTFOUND")
+    list(APPEND _cmake_configure_args "-DCMAKE_RC_COMPILER=CMAKE_RC_COMPILER-NOTFOUND")
   endif()
 
   # Add disable options
@@ -165,15 +142,13 @@ function(generate_compilation_database)
   # Only pass this to the temporary cmake, not to the main build's cache
   if(CMAKE_C_COMPILER MATCHES "clang")
     execute_process(
-      COMMAND ${CMAKE_C_COMPILER} -print-resource-dir
-      OUTPUT_VARIABLE
-        _detected_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      COMMAND ${CMAKE_C_COMPILER} -print-resource-dir OUTPUT_VARIABLE _detected_resource_dir
+                                                                      OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
     # Always pass the resource dir to the temp build, even if it doesn't exist
     # on this machine
     # The temp build's CMake will re-detect it using its own compiler
     if(_detected_resource_dir)
-      list(APPEND _cmake_configure_args
-           "-DCLANG_RESOURCE_DIR=${_detected_resource_dir}")
+      list(APPEND _cmake_configure_args "-DCLANG_RESOURCE_DIR=${_detected_resource_dir}")
     endif()
   endif()
 
@@ -205,39 +180,20 @@ function(generate_compilation_database)
     OUTPUT "${_DB_OUTPUT}"
     COMMAND ${CMAKE_COMMAND} -E rm -rf "${_DB_TEMP_DIR}"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${_DB_TEMP_DIR}"
-    COMMAND
-      ${CMAKE_COMMAND}
-      -DARGS_FILE=${_args_file}
-      -DLOG_FILE=${_DB_LOG_FILE}
-      -DAPPEND_TO_LOG=FALSE
-      -DOPERATION_NAME=CMake_configure_for_compilation_database
-      -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/RunCMakeWithLog.cmake
-    COMMAND
-      ${CMAKE_COMMAND}
-      -DBUILD_DIR=${_DB_TEMP_DIR}
-      -DBUILD_TARGET=generate_version
-      -DLOG_FILE=${_DB_LOG_FILE}
-      -DAPPEND_TO_LOG=TRUE
-      -DOPERATION_NAME=CMake_build_generate_version
-      -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/RunCMakeBuildWithLog.cmake
-    COMMAND
-      ${CMAKE_COMMAND} -DINPUT_FILE=${_DB_TEMP_DIR}/compile_commands.json
-      -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/FixCompilationDBDirectory.cmake
-    COMMAND
-      ${CMAKE_COMMAND} -DINPUT_FILE=${_DB_TEMP_DIR}/compile_commands.json -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/ConvertCompilationDBFormat.cmake
-    COMMAND
-      ${CMAKE_COMMAND} -E copy "${_DB_TEMP_DIR}/compile_commands.json"
-      "${_DB_OUTPUT}"
-    COMMAND
-      ${CMAKE_COMMAND} -DINPUT_FILE=${_DB_OUTPUT} -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/ConvertCompilationDBFormat.cmake
-    COMMAND
-      ${CMAKE_COMMAND} -E copy "${_DB_OUTPUT}"
-      "${_DB_TEMP_DIR}/compile_commands.json"
+    COMMAND ${CMAKE_COMMAND} -DARGS_FILE=${_args_file} -DLOG_FILE=${_DB_LOG_FILE} -DAPPEND_TO_LOG=FALSE
+            -DOPERATION_NAME=CMake_configure_for_compilation_database -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/RunCMakeWithLog.cmake
+    COMMAND ${CMAKE_COMMAND} -DBUILD_DIR=${_DB_TEMP_DIR} -DBUILD_TARGET=generate_version -DLOG_FILE=${_DB_LOG_FILE}
+            -DAPPEND_TO_LOG=TRUE -DOPERATION_NAME=CMake_build_generate_version -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/RunCMakeBuildWithLog.cmake
+    COMMAND ${CMAKE_COMMAND} -DINPUT_FILE=${_DB_TEMP_DIR}/compile_commands.json -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/FixCompilationDBDirectory.cmake
+    COMMAND ${CMAKE_COMMAND} -DINPUT_FILE=${_DB_TEMP_DIR}/compile_commands.json -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/ConvertCompilationDBFormat.cmake
+    COMMAND ${CMAKE_COMMAND} -E copy "${_DB_TEMP_DIR}/compile_commands.json" "${_DB_OUTPUT}"
+    COMMAND ${CMAKE_COMMAND} -DINPUT_FILE=${_DB_OUTPUT} -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/ConvertCompilationDBFormat.cmake
+    COMMAND ${CMAKE_COMMAND} -E copy "${_DB_OUTPUT}" "${_DB_TEMP_DIR}/compile_commands.json"
     COMMENT "${_DB_COMMENT}"
     VERBATIM)
 endfunction()
@@ -258,8 +214,8 @@ function(detect_clang_resource_dir _output_var)
   set(_clang_for_db "${CMAKE_C_COMPILER}")
 
   execute_process(
-    COMMAND ${_clang_for_db} -print-resource-dir
-    OUTPUT_VARIABLE _resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    COMMAND ${_clang_for_db} -print-resource-dir OUTPUT_VARIABLE _resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE
+                                                                 ERROR_QUIET)
 
   if(_resource_dir)
     set(${_output_var} "${_resource_dir}" PARENT_SCOPE)

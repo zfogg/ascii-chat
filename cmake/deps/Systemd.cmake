@@ -4,9 +4,7 @@ if(NOT USE_MUSL)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(_asciichat_systemd REQUIRED libsystemd)
     add_library(systemd INTERFACE)
-    target_include_directories(
-      systemd
-      INTERFACE ${_asciichat_systemd_INCLUDE_DIRS})
+    target_include_directories(systemd INTERFACE ${_asciichat_systemd_INCLUDE_DIRS})
     target_link_libraries(systemd INTERFACE ${_asciichat_systemd_LIBRARIES})
     target_compile_definitions(systemd INTERFACE HAVE_LIBSYSTEMD=1)
   endif()
@@ -72,64 +70,29 @@ asciichat_external_autotools_project(
   libblkid.a)
 
 if(NOT EXISTS "${SYSTEMD_ARCHIVE}")
-  file(
-    DOWNLOAD
-    "https://github.com/systemd/systemd/archive/refs/tags/v${SYSTEMD_VERSION}.tar.gz"
-    "${SYSTEMD_ARCHIVE}" EXPECTED_HASH
-    SHA256=9f2bda967a30ec4602e7ea93d565eb43670ca1dffbb808c72758d5f0213508c8
-    SHOW_PROGRESS)
+  file(DOWNLOAD "https://github.com/systemd/systemd/archive/refs/tags/v${SYSTEMD_VERSION}.tar.gz" "${SYSTEMD_ARCHIVE}"
+       EXPECTED_HASH SHA256=9f2bda967a30ec4602e7ea93d565eb43670ca1dffbb808c72758d5f0213508c8 SHOW_PROGRESS)
 endif()
 if(NOT EXISTS "${SYSTEMD_SOURCE}/meson.build")
   file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}")
-  execute_process(
-    COMMAND ${CMAKE_COMMAND} -E tar xzf "${SYSTEMD_ARCHIVE}"
-    WORKING_DIRECTORY "${SYSTEMD_CACHE_DIR}")
-  file(RENAME "${SYSTEMD_CACHE_DIR}/systemd-${SYSTEMD_VERSION}"
-       "${SYSTEMD_SOURCE}")
+  execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf "${SYSTEMD_ARCHIVE}" WORKING_DIRECTORY "${SYSTEMD_CACHE_DIR}")
+  file(RENAME "${SYSTEMD_CACHE_DIR}/systemd-${SYSTEMD_VERSION}" "${SYSTEMD_SOURCE}")
 endif()
 
-asciichat_external_prepare_env(
-  _systemd_env
-  LANGUAGE
-  CXX
-  INCLUDE_DIRS
-  "${UTIL_LINUX_PREFIX}/include"
-  LIB_DIRS
-  "${UTIL_LINUX_PREFIX}/lib"
-  PKG_CONFIG_DIRS
-  "${UTIL_LINUX_PREFIX}/lib/pkgconfig")
+asciichat_external_prepare_env(_systemd_env LANGUAGE CXX INCLUDE_DIRS "${UTIL_LINUX_PREFIX}/include" LIB_DIRS
+                               "${UTIL_LINUX_PREFIX}/lib" PKG_CONFIG_DIRS "${UTIL_LINUX_PREFIX}/lib/pkgconfig")
 
 externalproject_add(
   systemd-build
   SOURCE_DIR "${SYSTEMD_SOURCE}"
   BINARY_DIR "${SYSTEMD_BUILD}"
   DEPENDS util-linux-build
-  CONFIGURE_COMMAND
-    ${_systemd_env_ENV_CMD}
-    ${ASCIICHAT_MESON_EXECUTABLE}
-    setup
-    "${SYSTEMD_BUILD}"
-    "${SYSTEMD_SOURCE}"
-    --prefix=${SYSTEMD_PREFIX}
-    --libdir=lib
-    --buildtype=release
-    -Dmode=release
-    -Dtests=false
-    -Dman=false
-    -Dstatic-libsystemd=pic
-    -Dstatic-libudev=false
-    -Dnetworkd=false
-    -Dresolve=false
-    -Ddefault-hierarchy=unified
+  CONFIGURE_COMMAND ${_systemd_env_ENV_CMD} ${ASCIICHAT_MESON_EXECUTABLE} setup "${SYSTEMD_BUILD}" "${SYSTEMD_SOURCE}"
+                    --prefix=${SYSTEMD_PREFIX} --libdir=lib --buildtype=release -Dmode=release -Dtests=false -Dman=false
+                    -Dstatic-libsystemd=pic -Dstatic-libudev=false -Dnetworkd=false -Dresolve=false
+                    -Ddefault-hierarchy=unified
   BUILD_COMMAND ninja -C "${SYSTEMD_BUILD}" libsystemd.a
-  INSTALL_COMMAND
-    ${ASCIICHAT_MESON_EXECUTABLE}
-    install
-    --no-rebuild
-    --tags
-    devel
-    -C
-    "${SYSTEMD_BUILD}"
+  INSTALL_COMMAND ${ASCIICHAT_MESON_EXECUTABLE} install --no-rebuild --tags devel -C "${SYSTEMD_BUILD}"
   BUILD_BYPRODUCTS "${SYSTEMD_PREFIX}/lib/libsystemd.a"
   USES_TERMINAL_CONFIGURE TRUE
   USES_TERMINAL_BUILD TRUE
@@ -137,8 +100,6 @@ externalproject_add(
 
 add_library(systemd STATIC IMPORTED GLOBAL)
 set_target_properties(
-  systemd
-  PROPERTIES
-    IMPORTED_LOCATION "${SYSTEMD_PREFIX}/lib/libsystemd.a"
-    INTERFACE_INCLUDE_DIRECTORIES "${SYSTEMD_PREFIX}/include")
+  systemd PROPERTIES IMPORTED_LOCATION "${SYSTEMD_PREFIX}/lib/libsystemd.a" INTERFACE_INCLUDE_DIRECTORIES
+                     "${SYSTEMD_PREFIX}/include")
 add_dependencies(systemd systemd-build)

@@ -3,10 +3,9 @@
 set(root "${RNP_SOURCE_DIR}/CMakeLists.txt")
 file(READ "${root}" root_source)
 if(root_source MATCHES "add_subdirectory[(]src/rnp[)]")
-  string(
-    REPLACE "add_subdirectory(src/rnp)\nadd_subdirectory(src/rnpkeys)"
-    "# ascii-chat links librnp without the upstream CLI targets." root_source
-    "${root_source}")
+  string(REPLACE "add_subdirectory(src/rnp)\nadd_subdirectory(src/rnpkeys)"
+         "# ascii-chat links librnp without the upstream CLI targets." root_source "${root_source}"
+  )
   file(WRITE "${root}" "${root_source}")
 endif()
 # Both variants use the same source and PIC objects. Give the static archive
@@ -18,8 +17,7 @@ if(NOT root_source MATCHES "# ascii-chat selects sexpp linkage")
   set(BUILD_SHARED_LIBS OFF)]=]
     "# ascii-chat selects sexpp linkage" root_source "${root_source}"
   )
-  string(REPLACE [=[  set(BUILD_SHARED_LIBS ${SAVED_BUILD_SHARED_LIBS})]=] ""
-         root_source "${root_source}")
+  string(REPLACE [=[  set(BUILD_SHARED_LIBS ${SAVED_BUILD_SHARED_LIBS})]=] "" root_source "${root_source}")
   file(WRITE "${root}" "${root_source}")
 endif()
 
@@ -50,19 +48,14 @@ file(READ "${path}" source)
 if(NOT source MATCHES "# ascii-chat OpenSSL provider")
 
   foreach(package IN ITEMS BZip2 ZLIB JSON-C)
-    string(REGEX MATCH "find_package[(]${package} [^\n]*[)]" original
-           "${source}")
+    string(REGEX MATCH "find_package[(]${package} [^\n]*[)]" original "${source}")
     if(NOT original)
       message(FATAL_ERROR "Cannot wire RNP's ${package} provider")
     endif()
-    string(
-      REPLACE "${original}"
-      "if(NOT TARGET ${package}::${package})\n  ${original}\nendif()" source
-      "${source}")
+    string(REPLACE "${original}" "if(NOT TARGET ${package}::${package})\n  ${original}\nendif()" source "${source}")
   endforeach()
 
-  set(original
-      "  find_package(OpenSSL 1.1.1 REQUIRED)\n  include(FindOpenSSLFeatures)")
+  set(original "  find_package(OpenSSL 1.1.1 REQUIRED)\n  include(FindOpenSSLFeatures)")
   string(FIND "${source}" "${original}" offset)
   if(offset LESS 0)
     message(FATAL_ERROR "Cannot wire RNP's OpenSSL provider")
@@ -88,14 +81,10 @@ endif()
 
 file(READ "${path}" source)
 if(NOT source MATCHES "# ascii-chat selects static providers")
-  string(
-    REPLACE "if (BUILD_SHARED_LIBS)\n  add_library(librnp-static STATIC"
-    "if (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)\n  add_library(librnp-static STATIC"
-    source "${source}")
-  string(
-    REPLACE " # Limit symbols export"
-    "endif()\n\nif (BUILD_SHARED_LIBS)\n # Limit symbols export" source
-    "${source}")
+  string(REPLACE "if (BUILD_SHARED_LIBS)\n  add_library(librnp-static STATIC"
+         "if (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)\n  add_library(librnp-static STATIC" source "${source}")
+  string(REPLACE " # Limit symbols export" "endif()\n\nif (BUILD_SHARED_LIBS)\n # Limit symbols export" source
+         "${source}")
   string(
     REPLACE [=[    set_property(TARGET librnp-static PROPERTY ${prop} ${val})]=]
     [=[    # ascii-chat selects static providers
@@ -114,8 +103,7 @@ if(NOT source MATCHES "# ascii-chat selects static providers")
     endif()]=]
     source "${source}")
   string(
-    REPLACE
-    "  add_library(librnp-static STATIC $<TARGET_OBJECTS:librnp-obj> $<TARGET_OBJECTS:rnp-common>)"
+    REPLACE "  add_library(librnp-static STATIC $<TARGET_OBJECTS:librnp-obj> $<TARGET_OBJECTS:rnp-common>)"
     "  add_library(librnp-static STATIC $<TARGET_OBJECTS:librnp-obj> $<TARGET_OBJECTS:rnp-common>)\n  target_compile_definitions(librnp-static INTERFACE RNP_STATIC)"
     source "${source}")
   file(WRITE "${path}" "${source}")
@@ -160,9 +148,7 @@ string(FIND "${source}" "${original}" offset)
 if(NOT offset LESS 0)
   string(REPLACE "${original}" "${replacement}" source "${source}")
   file(WRITE "${path}" "${source}")
-elseif(NOT source MATCHES
-       "#if defined[(]CRYPTO_BACKEND_OPENSSL[)]\n    if [(]!dec->set_iv"
-)
+elseif(NOT source MATCHES "#if defined[(]CRYPTO_BACKEND_OPENSSL[)]\n    if [(]!dec->set_iv")
   message(FATAL_ERROR "Cannot apply RNP G10 OCB compatibility fix")
 endif()
 
@@ -218,14 +204,11 @@ foreach(relative_path IN ITEMS src/common/file-utils.cpp src/lib/crypto/mem.h)
   if(NOT source MATCHES "#include <cstdlib>")
     string(FIND "${source}" "#include" first_include)
     if(first_include LESS 0)
-      message(
-        FATAL_ERROR "Cannot add RNP's cstdlib include to ${relative_path}")
+      message(FATAL_ERROR "Cannot add RNP's cstdlib include to ${relative_path}")
     endif()
     string(SUBSTRING "${source}" 0 ${first_include} before_includes)
     string(SUBSTRING "${source}" ${first_include} -1 after_includes)
-    file(WRITE "${path}"
-         "${before_includes}#include <cstdlib>\n${after_includes}"
-    )
+    file(WRITE "${path}" "${before_includes}#include <cstdlib>\n${after_includes}")
   endif()
 endforeach()
 
@@ -235,10 +218,7 @@ endforeach()
 set(path "${RNP_SOURCE_DIR}/src/lib/config.h.in")
 file(READ "${path}" source)
 if(source MATCHES "#cmakedefine HAVE_STDINT_H\r?\n")
-  string(REPLACE "#cmakedefine HAVE_STDINT_H\n" "#cmakedefine HAVE_STDINT_H 1\n"
-         source "${source}")
-  string(REPLACE "#cmakedefine HAVE_STDINT_H\r\n"
-         "#cmakedefine HAVE_STDINT_H 1\r\n" source "${source}"
-  )
+  string(REPLACE "#cmakedefine HAVE_STDINT_H\n" "#cmakedefine HAVE_STDINT_H 1\n" source "${source}")
+  string(REPLACE "#cmakedefine HAVE_STDINT_H\r\n" "#cmakedefine HAVE_STDINT_H 1\r\n" source "${source}")
   file(WRITE "${path}" "${source}")
 endif()

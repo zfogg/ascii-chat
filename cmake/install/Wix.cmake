@@ -29,9 +29,8 @@ endif()
 if(ASCIICHAT_WIX_EXECUTABLE)
   # WiX v4+ detected - get version
   execute_process(
-    COMMAND ${ASCIICHAT_WIX_EXECUTABLE} --version
-    OUTPUT_VARIABLE
-      WIX_VERSION_OUTPUT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    COMMAND ${ASCIICHAT_WIX_EXECUTABLE} --version OUTPUT_VARIABLE WIX_VERSION_OUTPUT OUTPUT_STRIP_TRAILING_WHITESPACE
+                                                                  ERROR_QUIET)
 
   # Extract major version (e.g., "4.0.4+a8592982" -> "4")
   string(REGEX MATCH "^([0-9]+)" WIX_MAJOR_VERSION "${WIX_VERSION_OUTPUT}")
@@ -58,15 +57,10 @@ if(ASCIICHAT_WIX_EXECUTABLE)
 endif()
 
 # If WiX v4+ not found, try WiX Toolset v3 from FindPrograms.cmake
-if(NOT WIX_FOUND
-   AND ASCIICHAT_WIX_CANDLE_EXECUTABLE AND ASCIICHAT_WIX_LIGHT_EXECUTABLE)
+if(NOT WIX_FOUND AND ASCIICHAT_WIX_CANDLE_EXECUTABLE AND ASCIICHAT_WIX_LIGHT_EXECUTABLE)
   # WiX v3 is x86-only; skip on ARM64 where candle.exe can't run reliably
-  if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64"
-     OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
-    message(
-      STATUS
-        "${Yellow}CPack:${ColorReset} WiX v3 skipped on ARM64 (x86-only toolset)"
-    )
+  if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64" OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
+    message(STATUS "${Yellow}CPack:${ColorReset} WiX v3 skipped on ARM64 (x86-only toolset)")
   else()
     set(CPACK_WIX_VERSION "3")
     set(WIX_FOUND TRUE)
@@ -82,10 +76,7 @@ if(NOT WIX_FOUND
 endif()
 
 if(NOT WIX_FOUND)
-  message(
-    STATUS
-      "${Red}CPack:${ColorReset} WiX generator disabled - no ${BoldBlue}WiX${ColorReset} installation found"
-  )
+  message(STATUS "${Red}CPack:${ColorReset} WiX generator disabled - no ${BoldBlue}WiX${ColorReset} installation found")
   message(
     STATUS
       "${Yellow}CPack:${ColorReset} Install WiX v4: ${BoldBlue}dotnet tool install --global wix --version 4.0.4${ColorReset}"
@@ -134,8 +125,7 @@ endif()
 
 # Update information URL
 if(DEFINED CPACK_PACKAGE_HOMEPAGE_URL)
-  set(CPACK_WIX_PROPERTY_ARPURLUPDATEINFO
-      "${CPACK_PACKAGE_HOMEPAGE_URL}/releases")
+  set(CPACK_WIX_PROPERTY_ARPURLUPDATEINFO "${CPACK_PACKAGE_HOMEPAGE_URL}/releases")
 endif()
 
 # Comments shown in Add/Remove Programs
@@ -224,9 +214,7 @@ set(CPACK_WIX_CMAKE_PACKAGE_REGISTRY "${PROJECT_VERSION}")
 # component.
 set(CPACK_WIX_PATCH_FILE "${CMAKE_BINARY_DIR}/wix_patch.xml")
 if(BUILD_EXECUTABLES)
-  configure_file(
-    "${CMAKE_CURRENT_LIST_DIR}/wix_patch.xml.in" "${CPACK_WIX_PATCH_FILE}"
-    @ONLY)
+  configure_file("${CMAKE_CURRENT_LIST_DIR}/wix_patch.xml.in" "${CPACK_WIX_PATCH_FILE}" @ONLY)
 else()
   unset(CPACK_WIX_PATCH_FILE)
 endif()

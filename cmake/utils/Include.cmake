@@ -33,27 +33,20 @@ function(configure_include_directories)
   )
   # Windows: Add compat directory for POSIX header stubs (unistd.h, etc.)
   if(WIN32)
-    target_include_directories(
-      project-includes
-      INTERFACE ${CMAKE_SOURCE_DIR}/include/compat)
+    target_include_directories(project-includes INTERFACE ${CMAKE_SOURCE_DIR}/include/compat)
   endif()
   # deps/ must use SYSTEM to ensure -isystem (not -iquote) for angle bracket
   # includes
   # Code uses: #include <ascii-chat-deps/uthash/src/uthash.h>
   # Also includes utf8proc: #include <ascii-chat-deps/utf8proc/utf8proc.h>
-  target_include_directories(
-    project-includes
-    SYSTEM
-    INTERFACE ${CMAKE_SOURCE_DIR}/deps)
+  target_include_directories(project-includes SYSTEM INTERFACE ${CMAKE_SOURCE_DIR}/deps)
   target_link_libraries(project-includes INTERFACE libflags)
 
   # Add dependency include directories (matching pkg-config approach)
   if(WIN32)
     # Use triplet-specific include path (set earlier based on build type)
     if(DEFINED VCPKG_INCLUDE_PATH)
-      target_include_directories(
-        project-includes
-        INTERFACE ${VCPKG_INCLUDE_PATH})
+      target_include_directories(project-includes INTERFACE ${VCPKG_INCLUDE_PATH})
     endif()
 
     # Add core dependencies with SYSTEM flag (avoid conflicts)
@@ -70,20 +63,13 @@ function(configure_include_directories)
       # musl target must not inherit that path: clang would then select
       # glibc headers before the target's musl headers.
       # When using musl, strip /usr/include from all include paths
-      get_target_property(_asciichat_core_includes core-dependencies
-                          INTERFACE_INCLUDE_DIRECTORIES)
-      list(
-        FILTER _asciichat_core_includes EXCLUDE REGEX
-        "^-I/usr/include([^ ]*)?$|^/usr/include$|^/usr/include/.*-linux-gnu(/|$)"
-      )
-      get_target_property(CORE_COMPILE_OPTIONS core-dependencies
-                          INTERFACE_COMPILE_OPTIONS)
+      get_target_property(_asciichat_core_includes core-dependencies INTERFACE_INCLUDE_DIRECTORIES)
+      list(FILTER _asciichat_core_includes EXCLUDE REGEX
+           "^-I/usr/include([^ ]*)?$|^/usr/include$|^/usr/include/.*-linux-gnu(/|$)")
+      get_target_property(CORE_COMPILE_OPTIONS core-dependencies INTERFACE_COMPILE_OPTIONS)
       if(CORE_COMPILE_OPTIONS)
-        list(FILTER CORE_COMPILE_OPTIONS EXCLUDE REGEX
-             "^-I/usr/include$|^-I/usr/include/.*-linux-gnu(/|$)")
-        set_property(
-          TARGET core-dependencies
-          PROPERTY INTERFACE_COMPILE_OPTIONS "${CORE_COMPILE_OPTIONS}")
+        list(FILTER CORE_COMPILE_OPTIONS EXCLUDE REGEX "^-I/usr/include$|^-I/usr/include/.*-linux-gnu(/|$)")
+        set_property(TARGET core-dependencies PROPERTY INTERFACE_COMPILE_OPTIONS "${CORE_COMPILE_OPTIONS}")
       endif()
       target_link_libraries(project-includes INTERFACE core-dependencies)
 
@@ -97,25 +83,16 @@ function(configure_include_directories)
     # an explicit -I/usr/include wins over the compiler's target search paths
     # even when -nostdinc / -nostdlibinc is active. Musl's own -isystem paths
     # are already managed by cmake/platform/Musl.cmake.
-    string(REGEX REPLACE "(^| )(-I|-isystem[ ]+)/usr/include([^ ]*)?( |$)" " "
-           CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
-    string(REGEX REPLACE "(^| )(-I|-isystem[ ]+)/usr/include([^ ]*)?( |$)" " "
-           CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+    string(REGEX REPLACE "(^| )(-I|-isystem[ ]+)/usr/include([^ ]*)?( |$)" " " CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
+    string(REGEX REPLACE "(^| )(-I|-isystem[ ]+)/usr/include([^ ]*)?( |$)" " " CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
     string(STRIP "${CMAKE_C_FLAGS}" CMAKE_C_FLAGS)
     string(STRIP "${CMAKE_CXX_FLAGS}" CMAKE_CXX_FLAGS)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}" CACHE STRING "C compiler flags" FORCE)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}"
-        CACHE STRING "C++ compiler flags" FORCE)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}" CACHE STRING "C++ compiler flags" FORCE)
     # Keep the target libc ahead of any transitive pkg-config include
     # roots (some imported targets still expose /usr/include).
-    target_include_directories(
-      project-includes
-      BEFORE
-      INTERFACE "${MUSL_INCLUDE_DIR}")
-    target_include_directories(
-      project-includes
-      SYSTEM
-      INTERFACE ${KERNEL_HEADERS_DIR})
+    target_include_directories(project-includes BEFORE INTERFACE "${MUSL_INCLUDE_DIR}")
+    target_include_directories(project-includes SYSTEM INTERFACE ${KERNEL_HEADERS_DIR})
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
       target_include_directories(
         project-includes
@@ -130,10 +107,7 @@ function(configure_include_directories)
   if(TARGET ffmpeg)
     get_target_property(_ffmpeg_includes ffmpeg INTERFACE_INCLUDE_DIRECTORIES)
     if(_ffmpeg_includes)
-      target_include_directories(
-        project-includes
-        BEFORE
-        INTERFACE ${_ffmpeg_includes})
+      target_include_directories(project-includes BEFORE INTERFACE ${_ffmpeg_includes})
     endif()
   endif()
 endfunction()
@@ -148,29 +122,18 @@ function(asciichat_sanitize_musl_include_properties)
   endif()
 
   get_directory_property(_asciichat_directory_includes INCLUDE_DIRECTORIES)
-  list(
-    FILTER _asciichat_directory_includes EXCLUDE REGEX
-    "^-I/usr/include$|^-I/usr/include/.*-linux-gnu(/|$)|^/usr/include$|^/usr/include/.*-linux-gnu(/|$)"
-  )
-  set_property(
-    DIRECTORY
-    PROPERTY INCLUDE_DIRECTORIES "${_asciichat_directory_includes}")
+  list(FILTER _asciichat_directory_includes EXCLUDE REGEX
+       "^-I/usr/include$|^-I/usr/include/.*-linux-gnu(/|$)|^/usr/include$|^/usr/include/.*-linux-gnu(/|$)")
+  set_property(DIRECTORY PROPERTY INCLUDE_DIRECTORIES "${_asciichat_directory_includes}")
 
   get_property(_asciichat_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_asciichat_target IN LISTS _asciichat_targets)
-    foreach(_asciichat_property IN ITEMS INCLUDE_DIRECTORIES
-            INTERFACE_INCLUDE_DIRECTORIES)
-      get_target_property(_asciichat_includes "${_asciichat_target}"
-                          "${_asciichat_property}")
-      if(_asciichat_includes
-         AND NOT _asciichat_includes STREQUAL "_asciichat_includes-NOTFOUND")
-        list(
-          FILTER _asciichat_includes EXCLUDE REGEX
-          "^-I/usr/include$|^-I/usr/include/.*-linux-gnu(/|$)|^/usr/include$|^/usr/include/.*-linux-gnu(/|$)"
-        )
-        set_property(
-          TARGET "${_asciichat_target}"
-          PROPERTY "${_asciichat_property}" "${_asciichat_includes}")
+    foreach(_asciichat_property IN ITEMS INCLUDE_DIRECTORIES INTERFACE_INCLUDE_DIRECTORIES)
+      get_target_property(_asciichat_includes "${_asciichat_target}" "${_asciichat_property}")
+      if(_asciichat_includes AND NOT _asciichat_includes STREQUAL "_asciichat_includes-NOTFOUND")
+        list(FILTER _asciichat_includes EXCLUDE REGEX
+             "^-I/usr/include$|^-I/usr/include/.*-linux-gnu(/|$)|^/usr/include$|^/usr/include/.*-linux-gnu(/|$)")
+        set_property(TARGET "${_asciichat_target}" PROPERTY "${_asciichat_property}" "${_asciichat_includes}")
       endif()
     endforeach()
   endforeach()

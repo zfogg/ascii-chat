@@ -15,22 +15,15 @@ if(VCPKG_HOST_IS_WINDOWS)
 else()
   find_program(MAKE make)
   if(NOT MAKE)
-    message(
-      FATAL_ERROR
-        "Could not find make. Please install it through your package manager.")
+    message(FATAL_ERROR "Could not find make. Please install it through your package manager.")
   endif()
   vcpkg_find_acquire_program(PERL)
 endif()
 set(INTERPRETER "${PERL}")
 
-execute_process(
-  COMMAND "${PERL}" -e "use IPC::Cmd;"
-  RESULT_VARIABLE perl_ipc_cmd_result)
+execute_process(COMMAND "${PERL}" -e "use IPC::Cmd;" RESULT_VARIABLE perl_ipc_cmd_result)
 if(NOT perl_ipc_cmd_result STREQUAL "0")
-  message(
-    FATAL_ERROR
-      "\nPerl cannot find IPC::Cmd. Please install it through your system package manager.\n"
-  )
+  message(FATAL_ERROR "\nPerl cannot find IPC::Cmd. Please install it through your system package manager.\n")
 endif()
 
 # Ideally, OpenSSL should use `CC` from vcpkg as is (absolute path).
@@ -40,10 +33,7 @@ vcpkg_cmake_get_vars(cmake_vars_file)
 include("${cmake_vars_file}")
 cmake_path(GET VCPKG_DETECTED_CMAKE_C_COMPILER PARENT_PATH compiler_path)
 cmake_path(GET VCPKG_DETECTED_CMAKE_C_COMPILER FILENAME compiler_name)
-find_program(
-  compiler_in_path
-  NAMES "${compiler_name}"
-  PATHS ENV PATH NO_DEFAULT_PATH)
+find_program(compiler_in_path NAMES "${compiler_name}" PATHS ENV PATH NO_DEFAULT_PATH)
 if(NOT compiler_in_path)
   vcpkg_host_path_list(APPEND ENV{PATH} "${compiler_path}")
 elseif(NOT compiler_in_path STREQUAL VCPKG_DETECTED_CMAKE_C_COMPILER)
@@ -59,8 +49,7 @@ endif()
 if(VCPKG_TARGET_IS_ANDROID)
   set(ENV{ANDROID_NDK_ROOT} "${VCPKG_DETECTED_CMAKE_ANDROID_NDK}")
   set(OPENSSL_ARCH "android-${VCPKG_DETECTED_CMAKE_ANDROID_ARCH}")
-  if(VCPKG_DETECTED_CMAKE_ANDROID_ARCH STREQUAL "arm"
-     AND NOT VCPKG_DETECTED_CMAKE_ANDROID_ARM_NEON)
+  if(VCPKG_DETECTED_CMAKE_ANDROID_ARCH STREQUAL "arm" AND NOT VCPKG_DETECTED_CMAKE_ANDROID_ARM_NEON)
     vcpkg_list(APPEND CONFIGURE_OPTIONS no-asm)
   endif()
 elseif(VCPKG_TARGET_IS_LINUX)
@@ -80,13 +69,10 @@ elseif(VCPKG_TARGET_IS_IOS)
     set(OPENSSL_ARCH ios64-xcrun)
   elseif(VCPKG_TARGET_ARCHITECTURE MATCHES "arm")
     set(OPENSSL_ARCH ios-xcrun)
-  elseif(VCPKG_TARGET_ARCHITECTURE MATCHES "x86"
-         OR VCPKG_TARGET_ARCHITECTURE MATCHES "x64")
+  elseif(VCPKG_TARGET_ARCHITECTURE MATCHES "x86" OR VCPKG_TARGET_ARCHITECTURE MATCHES "x64")
     set(OPENSSL_ARCH iossimulator-xcrun)
   else()
-    message(
-      FATAL_ERROR
-        "Unknown iOS target architecture: ${VCPKG_TARGET_ARCHITECTURE}")
+    message(FATAL_ERROR "Unknown iOS target architecture: ${VCPKG_TARGET_ARCHITECTURE}")
   endif()
   # disable that makes linkage error (e.g. require stderr usage)
   list(APPEND CONFIGURE_OPTIONS no-ui)
@@ -118,14 +104,7 @@ elseif(VCPKG_TARGET_IS_MINGW)
   endif()
 elseif(VCPKG_TARGET_IS_EMSCRIPTEN)
   set(OPENSSL_ARCH linux-x32)
-  vcpkg_list(
-    APPEND
-    CONFIGURE_OPTIONS
-    no-engine
-    no-asm
-    no-sse2
-    no-srtp
-    --cross-compile-prefix=)
+  vcpkg_list(APPEND CONFIGURE_OPTIONS no-engine no-asm no-sse2 no-srtp --cross-compile-prefix=)
   # Cf. https://emscripten.org/docs/porting/pthreads.html:
   # For Pthreads support, not just openssl but everything
   # must be compiled and linked with `-pthread`.
@@ -138,22 +117,10 @@ else()
 endif()
 
 file(MAKE_DIRECTORY "${SOURCE_PATH}/vcpkg")
-file(COPY "${CMAKE_CURRENT_LIST_DIR}/configure" DESTINATION
-     "${SOURCE_PATH}/vcpkg")
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/configure" DESTINATION "${SOURCE_PATH}/vcpkg")
 vcpkg_configure_make(
-  SOURCE_PATH
-  "${SOURCE_PATH}"
-  PROJECT_SUBPATH
-  "vcpkg"
-  NO_ADDITIONAL_PATHS
-  OPTIONS
-  "${INTERPRETER}"
-  "${SOURCE_PATH}/Configure"
-  ${OPENSSL_ARCH}
-  ${CONFIGURE_OPTIONS}
-  "--openssldir=/etc/ssl"
-  "--libdir=lib"
-  OPTIONS_DEBUG
+  SOURCE_PATH "${SOURCE_PATH}" PROJECT_SUBPATH "vcpkg" NO_ADDITIONAL_PATHS OPTIONS "${INTERPRETER}"
+  "${SOURCE_PATH}/Configure" ${OPENSSL_ARCH} ${CONFIGURE_OPTIONS} "--openssldir=/etc/ssl" "--libdir=lib" OPTIONS_DEBUG
   --debug)
 vcpkg_install_make(${MAKEFILE_OPTIONS} BUILD_TARGET build_inst_sw)
 vcpkg_fixup_pkgconfig()
@@ -162,17 +129,15 @@ if("tools" IN_LIST FEATURES)
   file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/tools/${PORT}")
   vcpkg_copy_tools(TOOL_NAMES openssl AUTO_CLEAN)
 elseif(VCPKG_LIBRARY_LINKAGE STREQUAL "static" OR NOT VCPKG_TARGET_IS_WINDOWS)
-  file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/bin"
-       "${CURRENT_PACKAGES_DIR}/debug/bin")
+  file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/debug/bin")
   file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/etc/ssl/misc")
 endif()
 
 file(TOUCH "${CURRENT_PACKAGES_DIR}/etc/ssl/certs/.keep")
 file(TOUCH "${CURRENT_PACKAGES_DIR}/etc/ssl/private/.keep")
 
-file(
-  REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/etc"
-  "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/etc" "${CURRENT_PACKAGES_DIR}/debug/include"
+     "${CURRENT_PACKAGES_DIR}/debug/share")
 
 # For consistency of mingw build with nmake build
 file(GLOB engines "${CURRENT_PACKAGES_DIR}/lib/ossl-modules/*.dll")

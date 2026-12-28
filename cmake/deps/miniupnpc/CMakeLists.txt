@@ -15,23 +15,12 @@ set(UPNPC_BUILD_SAMPLE OFF)
 set(UPNPC_NO_INSTALL ON)
 add_subdirectory("${MINIUPNPC_SOURCE_DIR}/miniupnpc" upstream EXCLUDE_FROM_ALL)
 set_target_properties(
-  ${_miniupnpc_target}
-  PROPERTIES
-    OUTPUT_NAME
-    miniupnpc
-    DEBUG_POSTFIX
-    ""
-    ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin")
+  ${_miniupnpc_target} PROPERTIES OUTPUT_NAME miniupnpc DEBUG_POSTFIX "" ARCHIVE_OUTPUT_DIRECTORY
+                                  "${CMAKE_BINARY_DIR}/lib" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                                  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    ${_miniupnpc_target}
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    ${_miniupnpc_target} PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                    "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                    "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()

@@ -25,10 +25,7 @@ include(CheckCSourceCompiles)
 include(CheckCSourceRuns)
 
 if(NOT CMAKE_SYSTEM_PROCESSOR)
-  message(
-    FATAL_ERROR
-      "CPUDetection.cmake must be included after project() so CMAKE_SYSTEM_PROCESSOR is set"
-  )
+  message(FATAL_ERROR "CPUDetection.cmake must be included after project() so CMAKE_SYSTEM_PROCESSOR is set")
 endif()
 
 # Guard against multiple inclusions
@@ -190,9 +187,7 @@ function(detect_x86_simd_features)
     else()
       # Intel Mac - check for AVX2
       execute_process(
-        COMMAND sysctl -n hw.optional.avx2_0
-        OUTPUT_VARIABLE
-          _HAS_AVX2_MAC OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+        COMMAND sysctl -n hw.optional.avx2_0 OUTPUT_VARIABLE _HAS_AVX2_MAC OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
       if(_HAS_AVX2_MAC EQUAL 1)
         set(HAS_AVX2 TRUE PARENT_SCOPE)
       else()
@@ -250,9 +245,7 @@ function(detect_x86_sse42)
       return()
     endif()
     execute_process(
-      COMMAND sysctl -n hw.optional.sse4_2
-      OUTPUT_VARIABLE
-        _HAS_SSE42_MAC OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      COMMAND sysctl -n hw.optional.sse4_2 OUTPUT_VARIABLE _HAS_SSE42_MAC OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
     if(_HAS_SSE42_MAC EQUAL 1)
       set(HAS_SSE42 TRUE PARENT_SCOPE)
     endif()

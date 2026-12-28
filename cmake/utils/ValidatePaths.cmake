@@ -68,15 +68,12 @@ execute_process(
   TIMEOUT 10)
 
 if(NOT STRINGS_RESULT EQUAL 0)
-  message(
-    FATAL_ERROR
-      "Could not inspect ${BINARY} with llvm-strings: ${STRINGS_ERROR}")
+  message(FATAL_ERROR "Could not inspect ${BINARY} with llvm-strings: ${STRINGS_ERROR}")
 endif()
 
 # Match candidate strings first, then use literal checks for the path prefixes.
 # This keeps the scan to one regex pass while avoiding shell-specific escaping.
-string(REGEX MATCHALL "[^\n]*(C:|/home/|/Users/|/mnt/)[^\n]*" CANDIDATE_LINES
-       "${BINARY_STRINGS}")
+string(REGEX MATCHALL "[^\n]*(C:|/home/|/Users/|/mnt/)[^\n]*" CANDIDATE_LINES "${BINARY_STRINGS}")
 set(FOUND_PATHS "")
 set(FOUND_COUNT 0)
 foreach(LINE IN LISTS CANDIDATE_LINES)
@@ -107,31 +104,19 @@ endforeach()
 if(FOUND_COUNT GREATER 0)
 
   message(
-    FATAL_ERROR
-      "=============================================================================\n"
-      "  RELEASE BUILD VALIDATION FAILED: Developer paths found in binary!\n"
-      "=============================================================================\n"
-      "  Binary: ${BINARY}\n"
-      "\n"
-      "  Found at least ${FOUND_COUNT} strings containing developer/build paths:\n"
-      "\n"
-      "${FOUND_PATHS}\n"
-      "\n"
-      "  This is a security/privacy concern - release binaries should not contain\n"
-      "  paths from the build environment.\n"
-      "\n"
-      "  Possible causes:\n"
-      "    - __FILE__ macros in logging/assertions\n"
-      "    - Debug info not fully stripped\n"
-      "    - Static library paths embedded by linker\n"
-      "\n"
-      "  Solutions:\n"
-      "    - Use -ffile-prefix-map to remap source paths at compile time\n"
-      "    - Ensure debug info is stripped (strip --strip-all)\n"
-      "    - Check for __FILE__ usage in release builds\n"
-      "    - Use relative paths for static libraries\n"
-      "=============================================================================\n"
-  )
+    FATAL_ERROR "=============================================================================\n"
+                "  RELEASE BUILD VALIDATION FAILED: Developer paths found in binary!\n"
+                "=============================================================================\n"
+                "  Binary: ${BINARY}\n" "\n"
+                "  Found at least ${FOUND_COUNT} strings containing developer/build paths:\n" "\n" "${FOUND_PATHS}\n"
+                "\n" "  This is a security/privacy concern - release binaries should not contain\n"
+                "  paths from the build environment.\n" "\n" "  Possible causes:\n"
+                "    - __FILE__ macros in logging/assertions\n" "    - Debug info not fully stripped\n"
+                "    - Static library paths embedded by linker\n" "\n" "  Solutions:\n"
+                "    - Use -ffile-prefix-map to remap source paths at compile time\n"
+                "    - Ensure debug info is stripped (strip --strip-all)\n"
+                "    - Check for __FILE__ usage in release builds\n" "    - Use relative paths for static libraries\n"
+                "=============================================================================\n")
 endif()
 
 message(STATUS "Path validation passed: no developer paths found in ${BINARY}")

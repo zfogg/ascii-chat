@@ -11,11 +11,7 @@ set(ENABLE_LONG_DOUBLE OFF)
 set(DISABLE_FORTRAN ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_subdirectory("${FFTW_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
-set_target_properties(
-  fftw3f
-  PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+set_target_properties(fftw3f PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 foreach(_config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-  set_target_properties(
-    fftw3f
-    PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
+  set_target_properties(fftw3f PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
 endforeach()

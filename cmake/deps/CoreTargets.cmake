@@ -38,18 +38,7 @@ _asciichat_wrap_target(fftw-float FFTW3::fftw3f fftw3f)
 _asciichat_wrap_target(zstd zstd::libzstd zstd::zstd)
 _asciichat_wrap_target(libsodium libsodium unofficial-sodium::sodium sodium)
 
-foreach(
-  _target
-  IN
-  ITEMS
-  libuv
-  portaudio
-  opus
-  fftw
-  fftw-float
-  zstd
-  libsodium
-  rnnoise)
+foreach(_target IN ITEMS libuv portaudio opus fftw fftw-float zstd libsodium rnnoise)
   target_link_libraries(core-dependencies INTERFACE "${_target}")
 endforeach()
 
@@ -88,14 +77,12 @@ _asciichat_wrap_target(utf8proc utf8proc)
 _asciichat_wrap_target(yyjson yyjson::yyjson yyjson)
 _asciichat_wrap_target(pcre2)
 _asciichat_wrap_target(sqlite3)
-_asciichat_wrap_target(libwebsockets libwebsockets::libwebsockets websockets
-                       websockets_shared)
+_asciichat_wrap_target(libwebsockets libwebsockets::libwebsockets websockets websockets_shared)
 _asciichat_wrap_target(libdatachannel libdatachannel)
 _asciichat_wrap_target(miniupnpc)
 _asciichat_wrap_target(freetype Freetype::Freetype PkgConfig::FREETYPE freetype)
 if(NOT WIN32)
-  _asciichat_wrap_target(fontconfig PkgConfig::FONTCONFIG
-                         ${FONTCONFIG_LINK_LIBRARIES})
+  _asciichat_wrap_target(fontconfig PkgConfig::FONTCONFIG ${FONTCONFIG_LINK_LIBRARIES})
 endif()
 _asciichat_wrap_target(vterm vterm PkgConfig::VTERM vterm)
 _asciichat_wrap_target(openssl OpenSSL::SSL OpenSSL::Crypto)
@@ -187,8 +174,7 @@ foreach(
   mdns
   tomlc17)
   if(TARGET "${_dependency_name}")
-    _asciichat_publish_dependency_alias("${_dependency_name}"
-                                        "${_dependency_name}")
+    _asciichat_publish_dependency_alias("${_dependency_name}" "${_dependency_name}")
   endif()
 endforeach()
 

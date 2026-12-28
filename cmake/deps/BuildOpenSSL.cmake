@@ -9,27 +9,13 @@ cmake_minimum_required(VERSION 3.20)
 
 if(DEFINED OPENSSL_CONFIG_FILE AND NOT "${OPENSSL_CONFIG_FILE}" STREQUAL "")
   if(NOT EXISTS "${OPENSSL_CONFIG_FILE}")
-    message(
-      FATAL_ERROR "OpenSSL build config file not found: ${OPENSSL_CONFIG_FILE}")
+    message(FATAL_ERROR "OpenSSL build config file not found: ${OPENSSL_CONFIG_FILE}")
   endif()
   include("${OPENSSL_CONFIG_FILE}")
 endif()
 
-foreach(
-  _required
-  IN
-  ITEMS
-  OPENSSL_SOURCE_DIR
-  OPENSSL_WORK_DIR
-  OPENSSL_LOCK_FILE
-  OPENSSL_PREFIX
-  OPENSSL_CONFIGURE_ARGS
-  OPENSSL_CC
-  OPENSSL_JOBS
-  OPENSSL_EXPECTED_SSL
-  OPENSSL_EXPECTED_CRYPTO
-  OPENSSL_CONFIG_STAMP
-  OPENSSL_SIGNATURE)
+foreach(_required IN ITEMS OPENSSL_SOURCE_DIR OPENSSL_WORK_DIR OPENSSL_LOCK_FILE OPENSSL_PREFIX OPENSSL_CONFIGURE_ARGS
+        OPENSSL_CC OPENSSL_JOBS OPENSSL_EXPECTED_SSL OPENSSL_EXPECTED_CRYPTO OPENSSL_CONFIG_STAMP OPENSSL_SIGNATURE)
   if(NOT DEFINED ${_required} OR "${${_required}}" STREQUAL "")
     message(FATAL_ERROR "${_required} is required to build OpenSSL")
   endif()
@@ -39,8 +25,7 @@ get_filename_component(_lock_dir "${OPENSSL_LOCK_FILE}" DIRECTORY)
 file(MAKE_DIRECTORY "${_lock_dir}")
 file(LOCK "${OPENSSL_LOCK_FILE}" GUARD PROCESS TIMEOUT 1200)
 
-if(EXISTS "${OPENSSL_CONFIG_STAMP}"
-   AND EXISTS "${OPENSSL_EXPECTED_SSL}" AND EXISTS "${OPENSSL_EXPECTED_CRYPTO}")
+if(EXISTS "${OPENSSL_CONFIG_STAMP}" AND EXISTS "${OPENSSL_EXPECTED_SSL}" AND EXISTS "${OPENSSL_EXPECTED_CRYPTO}")
   file(READ "${OPENSSL_CONFIG_STAMP}" _cached_signature)
   string(STRIP "${_cached_signature}" _cached_signature)
   if("${_cached_signature}" STREQUAL "${OPENSSL_SIGNATURE}")
@@ -76,18 +61,14 @@ if(EXISTS "/dev/null")
 endif()
 
 execute_process(
-  COMMAND
-    ${_env} "${OPENSSL_SOURCE_DIR}/Configure" ${OPENSSL_CONFIGURE_ARGS}
-    ${_input_args}
+  COMMAND ${_env} "${OPENSSL_SOURCE_DIR}/Configure" ${OPENSSL_CONFIGURE_ARGS} ${_input_args}
   WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
   RESULT_VARIABLE _configure_result
   OUTPUT_VARIABLE _configure_output
   ERROR_VARIABLE _configure_error)
 if(NOT _configure_result EQUAL 0)
   message(
-    FATAL_ERROR
-      "Failed to configure OpenSSL (exit ${_configure_result}):\n${_configure_output}\n${_configure_error}"
-  )
+    FATAL_ERROR "Failed to configure OpenSSL (exit ${_configure_result}):\n${_configure_output}\n${_configure_error}")
 endif()
 
 execute_process(
@@ -97,10 +78,7 @@ execute_process(
   OUTPUT_VARIABLE _build_output
   ERROR_VARIABLE _build_error)
 if(NOT _build_result EQUAL 0)
-  message(
-    FATAL_ERROR
-      "Failed to build OpenSSL (exit ${_build_result}):\n${_build_output}\n${_build_error}"
-  )
+  message(FATAL_ERROR "Failed to build OpenSSL (exit ${_build_result}):\n${_build_output}\n${_build_error}")
 endif()
 
 execute_process(
@@ -110,10 +88,7 @@ execute_process(
   OUTPUT_VARIABLE _install_output
   ERROR_VARIABLE _install_error)
 if(NOT _install_result EQUAL 0)
-  message(
-    FATAL_ERROR
-      "Failed to install OpenSSL (exit ${_install_result}):\n${_install_output}\n${_install_error}"
-  )
+  message(FATAL_ERROR "Failed to install OpenSSL (exit ${_install_result}):\n${_install_output}\n${_install_error}")
 endif()
 
 get_filename_component(_stamp_dir "${OPENSSL_CONFIG_STAMP}" DIRECTORY)

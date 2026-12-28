@@ -20,8 +20,7 @@ include_guard(GLOBAL)
 #
 # Creates a custom target named ${NAME}-copy (with . and - replaced by _)
 function(copy_dll)
-  cmake_parse_arguments(ARG "" "NAME;DEST;COMMENT;DEPENDS_TARGET" "HINTS"
-                        ${ARGN})
+  cmake_parse_arguments(ARG "" "NAME;DEST;COMMENT;DEPENDS_TARGET" "HINTS" ${ARGN})
 
   if(NOT ARG_NAME)
     message(FATAL_ERROR "copy_dll: NAME is required")
@@ -87,21 +86,11 @@ endfunction()
 #       DEPENDS_TARGET ascii-query-server-copy
 #   )
 function(copy_dlls)
-  cmake_parse_arguments(ARG "" "DEST;COMMENT;DEPENDS_TARGET" "NAMES;HINTS"
-                        ${ARGN})
+  cmake_parse_arguments(ARG "" "DEST;COMMENT;DEPENDS_TARGET" "NAMES;HINTS" ${ARGN})
 
   foreach(_name IN LISTS ARG_NAMES)
-    copy_dll(
-      NAME
-      "${_name}"
-      HINTS
-      ${ARG_HINTS}
-      DEST
-      "${ARG_DEST}"
-      COMMENT
-      "${ARG_COMMENT}"
-      DEPENDS_TARGET
-      "${ARG_DEPENDS_TARGET}")
+    copy_dll(NAME "${_name}" HINTS ${ARG_HINTS} DEST "${ARG_DEST}" COMMENT "${ARG_COMMENT}" DEPENDS_TARGET
+             "${ARG_DEPENDS_TARGET}")
   endforeach()
 endfunction()
 
@@ -122,8 +111,7 @@ endfunction()
 #   COMMENT    - Description suffix (optional)
 #   ALWAYS     - Refresh a runtime override even if its output is newer
 function(stage_dlls_for_target)
-  cmake_parse_arguments(
-    ARG "ALWAYS" "TARGET;SOURCE_DIR;COMMENT" "NAMES" ${ARGN})
+  cmake_parse_arguments(ARG "ALWAYS" "TARGET;SOURCE_DIR;COMMENT" "NAMES" ${ARGN})
 
   if(NOT ARG_TARGET)
     message(FATAL_ERROR "stage_dlls_for_target: TARGET is required")
@@ -136,9 +124,7 @@ function(stage_dlls_for_target)
   endif()
 
   if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
-    message(
-      FATAL_ERROR
-        "stage_dlls_for_target: CMAKE_RUNTIME_OUTPUT_DIRECTORY is required")
+    message(FATAL_ERROR "stage_dlls_for_target: CMAKE_RUNTIME_OUTPUT_DIRECTORY is required")
   endif()
 
   set(_sources "")
@@ -158,16 +144,13 @@ function(stage_dlls_for_target)
   # Use one process for each source/output batch. Multiple executable targets
   # commonly request the same vcpkg runtime set; sharing this target prevents
   # parallel copy processes from racing while staging the same DLLs.
-  string(MD5 _copy_id
-         "${CMAKE_RUNTIME_OUTPUT_DIRECTORY};${ARG_SOURCE_DIR};${ARG_NAMES}")
+  string(MD5 _copy_id "${CMAKE_RUNTIME_OUTPUT_DIRECTORY};${ARG_SOURCE_DIR};${ARG_NAMES}")
   set(_copy_target "stage-runtime-${_copy_id}")
   if(NOT TARGET ${_copy_target})
     if(ARG_ALWAYS)
       add_custom_target(
         ${_copy_target}
-        COMMAND
-          ${CMAKE_COMMAND} -E copy_if_different ${_sources}
-          "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_sources} "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/"
         BYPRODUCTS ${_outputs}
         DEPENDS ${_sources}
         COMMENT "${_comment}"
@@ -175,9 +158,7 @@ function(stage_dlls_for_target)
     else()
       add_custom_command(
         OUTPUT ${_outputs}
-        COMMAND
-          ${CMAKE_COMMAND} -E copy_if_different ${_sources}
-          "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_sources} "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/"
         COMMAND ${CMAKE_COMMAND} -E touch_nocreate ${_outputs}
         DEPENDS ${_sources}
         COMMENT "${_comment}"

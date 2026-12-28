@@ -17,13 +17,11 @@
 
 # Language standards. MSVC does not expose C++26 to CMake yet and its C mode
 # is intentionally kept at the C17-compatible dialect supported by cl.exe.
-if(CMAKE_C_COMPILER_ID STREQUAL "MSVC"
-   OR CMAKE_C_COMPILER MATCHES "(^|[/\\\\])cl(\.exe)?$")
+if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" OR CMAKE_C_COMPILER MATCHES "(^|[/\\\\])cl(\.exe)?$")
   set(CMAKE_C_STANDARD 17)
   set(CMAKE_CXX_STANDARD 23)
   set(GOTEL_CXX_STANDARD 23 CACHE STRING "C++ standard for gotel" FORCE)
-elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU"
-       OR CMAKE_C_COMPILER MATCHES "(^|[/\\\\])gcc(-[0-9]+)?(\\.exe)?$")
+elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER MATCHES "(^|[/\\\\])gcc(-[0-9]+)?(\\.exe)?$")
   # GCC versions commonly available on supported Linux distributions do not
   # all implement the C++26 dialect yet. Keep GCC on the latest portable
   # standard while Clang can use C++26 below.
@@ -41,8 +39,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 message(
   STATUS
-    "Using ${BoldCyan}C${CMAKE_C_STANDARD}${ColorReset} and ${BoldCyan}C++${CMAKE_CXX_STANDARD}${ColorReset} standards"
-)
+    "Using ${BoldCyan}C${CMAKE_C_STANDARD}${ColorReset} and ${BoldCyan}C++${CMAKE_CXX_STANDARD}${ColorReset} standards")
 
 # =============================================================================
 # Windows Install Prefix Configuration
@@ -62,21 +59,14 @@ message(
 if(WIN32 AND CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
   if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     # 64-bit build: use 64-bit Program Files
-    set(CMAKE_INSTALL_PREFIX "C:/Program Files/ascii-chat"
-        CACHE PATH "Installation directory" FORCE)
-    message(
-      STATUS
-        "Install prefix: ${BoldCyan}C:/Program Files/ascii-chat${ColorReset} (64-bit)"
-    )
+    set(CMAKE_INSTALL_PREFIX "C:/Program Files/ascii-chat" CACHE PATH "Installation directory" FORCE)
+    message(STATUS "Install prefix: ${BoldCyan}C:/Program Files/ascii-chat${ColorReset} (64-bit)")
   else()
     # 32-bit build: CMake's default Program Files (x86) is correct on 64-bit
     # Windows
     # On 32-bit Windows, there's only Program Files, which CMake also handles
     # correctly
-    message(
-      STATUS
-        "Install prefix: ${BoldCyan}${CMAKE_INSTALL_PREFIX}${ColorReset} (32-bit)"
-    )
+    message(STATUS "Install prefix: ${BoldCyan}${CMAKE_INSTALL_PREFIX}${ColorReset} (32-bit)")
   endif()
 endif()
 
@@ -98,46 +88,33 @@ elseif(WIN32)
 elseif(NOT USE_MUSL AND UNIX AND NOT APPLE)
   # Check if we're on ARM64 (CMAKE_SYSTEM_PROCESSOR may not be set yet, use
   # uname)
-  execute_process(
-    COMMAND uname -m
-    OUTPUT_VARIABLE _host_arch OUTPUT_STRIP_TRAILING_WHITESPACE)
+  execute_process(COMMAND uname -m OUTPUT_VARIABLE _host_arch OUTPUT_STRIP_TRAILING_WHITESPACE)
   if(EXISTS "/.dockerenv")
     set(_default_enforce_static OFF)
     message(
-      STATUS
-        "Docker detected without USE_MUSL - static linking enforcement ${BoldYellow}auto-disabled${ColorReset}"
-    )
+      STATUS "Docker detected without USE_MUSL - static linking enforcement ${BoldYellow}auto-disabled${ColorReset}")
   elseif(_host_arch STREQUAL "aarch64" OR _host_arch STREQUAL "arm64")
     set(_default_enforce_static OFF)
-    message(
-      STATUS
-        "ARM64 Linux without USE_MUSL - static linking enforcement ${BoldYellow}auto-disabled${ColorReset}"
-    )
+    message(STATUS "ARM64 Linux without USE_MUSL - static linking enforcement ${BoldYellow}auto-disabled${ColorReset}")
   else()
     set(_default_enforce_static ON)
   endif()
 else()
   set(_default_enforce_static ON)
 endif()
-option(
-  ASCIICHAT_ENFORCE_STATIC_RELEASE
-  "Fail Release builds if binaries are not statically linked"
-  ${_default_enforce_static})
+option(ASCIICHAT_ENFORCE_STATIC_RELEASE "Fail Release builds if binaries are not statically linked"
+       ${_default_enforce_static})
 
 # Skip hardening validation
-option(ASCIICHAT_SKIP_HARDENING_VALIDATION
-       "Skip security hardening validation for Release binaries" OFF)
+option(ASCIICHAT_SKIP_HARDENING_VALIDATION "Skip security hardening validation for Release binaries" OFF)
 
 # Build type (matches Makefile modes)
 if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Debug
-      CACHE STRING "Build type: Debug, Dev, Release, RelWithDebInfo")
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type: Debug, Dev, Release, RelWithDebInfo")
 endif()
 
 # Valid build types (matching Makefile)
-set_property(
-  CACHE CMAKE_BUILD_TYPE
-  PROPERTY STRINGS "Debug" "Dev" "Release" "RelWithDebInfo" "TSan")
+set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Dev" "Release" "RelWithDebInfo" "TSan")
 
 # NOTE: Interprocedural optimization (LTO) check has been moved to
 # CMakeLists.txt
@@ -152,10 +129,8 @@ if(USE_MUSL)
   list(APPEND _ascii_chat_try_compile_vars USE_MUSL)
 endif()
 
-list(
-  APPEND _ascii_chat_try_compile_vars ASCIICHAT_RELEASE_CPU_TUNE
-  ASCIICHAT_RELEASE_ENABLE_FAST_MATH ASCIICHAT_RELEASE_KEEP_FRAME_POINTERS
-  ASCIICHAT_ENABLE_UNITY_BUILDS)
+list(APPEND _ascii_chat_try_compile_vars ASCIICHAT_RELEASE_CPU_TUNE ASCIICHAT_RELEASE_ENABLE_FAST_MATH
+     ASCIICHAT_RELEASE_KEEP_FRAME_POINTERS ASCIICHAT_ENABLE_UNITY_BUILDS)
 
 set(CMAKE_TRY_COMPILE_PLATFORM_VARIABLES "${_ascii_chat_try_compile_vars}")
 
@@ -175,10 +150,7 @@ if(ASCIICHAT_ENABLE_ANALYZERS)
     message(WARNING "ASCIICHAT_ENABLE_ANALYZERS=ON but clang-tidy not found")
   else()
     set(CMAKE_C_CLANG_TIDY "${_clang_tidy_for_analyzer}" CACHE STRING "" FORCE)
-    message(
-      STATUS
-        "Static analyzer: ${BoldCyan}clang-tidy${ColorReset} (${_clang_tidy_for_analyzer}) enabled"
-    )
+    message(STATUS "Static analyzer: ${BoldCyan}clang-tidy${ColorReset} (${_clang_tidy_for_analyzer}) enabled")
   endif()
 
   # Determine which cppcheck to use
@@ -193,9 +165,7 @@ if(ASCIICHAT_ENABLE_ANALYZERS)
   if(_cppcheck_for_analyzer)
     # Use quiet mode to suppress verbose "Checking..." messages and
     # informational notes
-    set(CMAKE_C_CPPCHECK
-        "${_cppcheck_for_analyzer}" "--quiet"
-        "--suppress=normalCheckLevelMaxBranches"
+    set(CMAKE_C_CPPCHECK "${_cppcheck_for_analyzer}" "--quiet" "--suppress=normalCheckLevelMaxBranches"
         CACHE STRING "" FORCE)
   endif()
 
@@ -217,19 +187,15 @@ function(asciichat_disable_analyzers)
   set(CMAKE_C_CLANG_TIDY "" CACHE STRING "" FORCE)
   set(CMAKE_C_CPPCHECK "" CACHE STRING "" FORCE)
   set(CMAKE_CXX_CLANG_TIDY "" CACHE STRING "" FORCE)
-  message(
-    STATUS "Analyzers: ${BoldYellow}disabled for dependencies${ColorReset}")
+  message(STATUS "Analyzers: ${BoldYellow}disabled for dependencies${ColorReset}")
 endfunction()
 
 # Helper function to re-enable analyzers for project targets
 function(asciichat_enable_analyzers_for_targets)
   if(ASCIICHAT_ENABLE_ANALYZERS)
-    set(CMAKE_C_CLANG_TIDY "${_ASCIICHAT_CMAKE_C_CLANG_TIDY}"
-        CACHE STRING "" FORCE)
+    set(CMAKE_C_CLANG_TIDY "${_ASCIICHAT_CMAKE_C_CLANG_TIDY}" CACHE STRING "" FORCE)
     set(CMAKE_C_CPPCHECK "${_ASCIICHAT_CMAKE_C_CPPCHECK}" CACHE STRING "" FORCE)
-    message(
-      STATUS
-        "Analyzers: ${BoldGreen}re-enabled for project targets${ColorReset}")
+    message(STATUS "Analyzers: ${BoldGreen}re-enabled for project targets${ColorReset}")
   endif()
 endfunction()
 

@@ -27,23 +27,12 @@ if(EMSCRIPTEN)
 endif()
 add_subdirectory("${PCRE2_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
 set_target_properties(
-  ${_pcre2_target}
-  PROPERTIES
-    OUTPUT_NAME
-    pcre2-8
-    DEBUG_POSTFIX
-    ""
-    ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin")
+  ${_pcre2_target} PROPERTIES OUTPUT_NAME pcre2-8 DEBUG_POSTFIX "" ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                              LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY
+                              "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    ${_pcre2_target}
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    ${_pcre2_target} PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()

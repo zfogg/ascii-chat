@@ -16,8 +16,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
 
 # Stable snapshot from code.videolan.org (x264 doesn't do versioned releases)
 set(X264_COMMIT "4613ac3c15fd75cebc4b9f65b7fb95e70a3acce1")
-set(X264_HASH "44ce79258656d7dbe06165321cb989cc242a66effa308e25d2f0a197b50f8398"
-)
+set(X264_HASH "44ce79258656d7dbe06165321cb989cc242a66effa308e25d2f0a197b50f8398")
 
 # =============================================================================
 # Windows: x264 supplied through the vcpkg FFmpeg feature
@@ -40,8 +39,7 @@ endif()
 # musl: Build from source
 # =============================================================================
 if(USE_MUSL)
-  message(
-    STATUS "Configuring ${BoldBlue}x264${ColorReset} from source (musl)...")
+  message(STATUS "Configuring ${BoldBlue}x264${ColorReset} from source (musl)...")
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _x264_script_id)
   asciichat_external_autotools_project(
     x264
@@ -78,9 +76,7 @@ if(USE_MUSL)
     add_library(x264 INTERFACE)
     target_link_libraries(x264 INTERFACE x264::x264)
   endif()
-  message(
-    STATUS
-      "${BoldGreen}✓${ColorReset} x264 (musl): ${X264_PREFIX}/lib/libx264.a")
+  message(STATUS "${BoldGreen}✓${ColorReset} x264 (musl): ${X264_PREFIX}/lib/libx264.a")
   return()
 endif()
 
@@ -91,19 +87,12 @@ include(FindPkgConfig)
 pkg_check_modules(_asciichat_x264 REQUIRED x264)
 
 if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
-  find_library(
-    _asciichat_x264_static_library
-    NAMES libx264.a
-    PATHS ${_asciichat_x264_LIBRARY_DIRS} NO_DEFAULT_PATH)
+  find_library(_asciichat_x264_static_library NAMES libx264.a PATHS ${_asciichat_x264_LIBRARY_DIRS} NO_DEFAULT_PATH)
   if(NOT _asciichat_x264_static_library)
-    message(
-      FATAL_ERROR "Static x264 is required for portable macOS Release builds")
+    message(FATAL_ERROR "Static x264 is required for portable macOS Release builds")
   endif()
   set(_asciichat_x264_link "${_asciichat_x264_static_library}")
-  message(
-    STATUS
-      "${BoldGreen}✓${ColorReset} x264 (static): ${_asciichat_x264_static_library}"
-  )
+  message(STATUS "${BoldGreen}✓${ColorReset} x264 (static): ${_asciichat_x264_static_library}")
 else()
   set(_asciichat_x264_link "${_asciichat_x264_LDFLAGS}")
   message(STATUS "${BoldGreen}✓${ColorReset} x264 found")
@@ -111,16 +100,10 @@ endif()
 
 if(NOT TARGET x264::x264)
   add_library(x264::x264 INTERFACE IMPORTED)
-  target_include_directories(
-    x264::x264
-    SYSTEM
-    INTERFACE ${_asciichat_x264_INCLUDE_DIRS})
+  target_include_directories(x264::x264 SYSTEM INTERFACE ${_asciichat_x264_INCLUDE_DIRS})
   target_link_libraries(x264::x264 INTERFACE ${_asciichat_x264_link})
   if(ASCIICHAT_MACOS_STATIC_SDK)
-    set_property(
-      TARGET x264::x264
-      PROPERTY
-        INTERFACE_ASCIICHAT_SDK_ARCHIVES "${_asciichat_x264_static_library}")
+    set_property(TARGET x264::x264 PROPERTY INTERFACE_ASCIICHAT_SDK_ARCHIVES "${_asciichat_x264_static_library}")
   endif()
 endif()
 if(NOT TARGET x264)

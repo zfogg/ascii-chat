@@ -34,8 +34,7 @@ elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64ec")
   set(OPENSSL_ARCH VC-WIN64-ARM)
   vcpkg_list(APPEND CONFIGURE_OPTIONS no-asm)
 else()
-  message(
-    FATAL_ERROR "Unsupported target architecture: ${VCPKG_TARGET_ARCHITECTURE}")
+  message(FATAL_ERROR "Unsupported target architecture: ${VCPKG_TARGET_ARCHITECTURE}")
 endif()
 
 if(VCPKG_TARGET_IS_UWP)
@@ -47,15 +46,12 @@ if(VCPKG_CONCURRENCY GREATER "1")
   vcpkg_list(APPEND CONFIGURE_OPTIONS no-makedepend)
 endif()
 
-cmake_path(
-  NATIVE_PATH CURRENT_PACKAGES_DIR
-  NORMALIZE current_packages_dir_native)
+cmake_path(NATIVE_PATH CURRENT_PACKAGES_DIR NORMALIZE current_packages_dir_native)
 
 # Clang always uses /Z7; Patching /Zi /Fd<Name> out of openssl requires more
 # work.
 set(OPENSSL_BUILD_MAKES_PDBS ON)
-if(VCPKG_DETECTED_CMAKE_C_COMPILER_ID MATCHES "Clang"
-   OR VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+if(VCPKG_DETECTED_CMAKE_C_COMPILER_ID MATCHES "Clang" OR VCPKG_LIBRARY_LINKAGE STREQUAL "static")
   set(OPENSSL_BUILD_MAKES_PDBS OFF)
 endif()
 
@@ -139,31 +135,23 @@ vcpkg_build_nmake(
   "DESTDIR=${current_packages_dir_native}/debug")
 
 function(z_rearrange_openssl_dirs)
-  cmake_parse_arguments(PARSE_ARGV 0 arg ""
-                        "OUT_PROGRAM_FILES_DIR;FLAVOR_PREFIX" "")
+  cmake_parse_arguments(PARSE_ARGV 0 arg "" "OUT_PROGRAM_FILES_DIR;FLAVOR_PREFIX" "")
 
   if(DEFINED arg_UNPARSED_ARGUMENTS)
-    message(
-      FATAL_ERROR
-        "z_rearrange_openssl_dirs was passed extra arguments: ${arg_UNPARSED_ARGUMENTS}"
-    )
+    message(FATAL_ERROR "z_rearrange_openssl_dirs was passed extra arguments: ${arg_UNPARSED_ARGUMENTS}")
   endif()
 
   # The resulting directory will contain something like "Program Files" or
   # "Program Files (x86)";
   # globbing here to be architecture agnostic
   set(prefix_packages_dir "${CURRENT_PACKAGES_DIR}${arg_FLAVOR_PREFIX}")
-  file(GLOB flavor_programfiles_dir LIST_DIRECTORIES true
-       "${prefix_packages_dir}/Program*")
+  file(GLOB flavor_programfiles_dir LIST_DIRECTORIES true "${prefix_packages_dir}/Program*")
   if(NOT flavor_programfiles_dir)
-    message(
-      FATAL_ERROR
-        "${flavor_programfiles_dir}: error: couldn't find program files dir")
+    message(FATAL_ERROR "${flavor_programfiles_dir}: error: couldn't find program files dir")
   endif()
 
   if(DEFINED arg_OUT_PROGRAM_FILES_DIR)
-    set("${arg_OUT_PROGRAM_FILES_DIR}" "${flavor_programfiles_dir}"
-        PARENT_SCOPE)
+    set("${arg_OUT_PROGRAM_FILES_DIR}" "${flavor_programfiles_dir}" PARENT_SCOPE)
   endif()
 
   set(flavor_openssl_dir "${flavor_programfiles_dir}/OpenSSL")
@@ -179,11 +167,9 @@ function(z_rearrange_openssl_dirs)
   file(REMOVE_RECURSE "${flavor_openssl_dir}")
 endfunction()
 
-z_rearrange_openssl_dirs(FLAVOR_PREFIX "" OUT_PROGRAM_FILES_DIR
-                         release_programfiles)
+z_rearrange_openssl_dirs(FLAVOR_PREFIX "" OUT_PROGRAM_FILES_DIR release_programfiles)
 if(NOT VCPKG_BUILD_TYPE)
-  z_rearrange_openssl_dirs(FLAVOR_PREFIX "/debug" OUT_PROGRAM_FILES_DIR
-                           debug_programfiles)
+  z_rearrange_openssl_dirs(FLAVOR_PREFIX "/debug" OUT_PROGRAM_FILES_DIR debug_programfiles)
   file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
   file(REMOVE_RECURSE "${debug_programfiles}")
 endif()
@@ -197,18 +183,15 @@ if("tools" IN_LIST FEATURES)
          "${CURRENT_PACKAGES_DIR}/tools/${PORT}/fipsmodule.cnf")
   endif()
 
-  file(RENAME "${release_programfiles}/Common Files/SSL/misc/CA.pl"
-       "${CURRENT_PACKAGES_DIR}/tools/${PORT}/CA.pl")
-  file(RENAME "${release_programfiles}/Common Files/SSL/misc/tsget.pl"
-       "${CURRENT_PACKAGES_DIR}/tools/${PORT}/tsget.pl")
+  file(RENAME "${release_programfiles}/Common Files/SSL/misc/CA.pl" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/CA.pl")
+  file(RENAME "${release_programfiles}/Common Files/SSL/misc/tsget.pl" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/tsget.pl")
   vcpkg_copy_tools(TOOL_NAMES openssl AUTO_CLEAN)
 else()
   file(REMOVE "${release_programfiles}/Common Files/SSL/misc/CA.pl"
        "${release_programfiles}/Common Files/SSL/misc/tsget.pl")
 
   if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-    file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/bin"
-         "${CURRENT_PACKAGES_DIR}/debug/bin")
+    file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/debug/bin")
   endif()
 endif()
 
@@ -217,6 +200,5 @@ vcpkg_cmake_config_fixup()
 
 file(
   REMOVE_RECURSE # to pass empty directories check
-  "${release_programfiles}/Common Files/SSL/certs"
-  "${release_programfiles}/Common Files/SSL/misc"
+  "${release_programfiles}/Common Files/SSL/certs" "${release_programfiles}/Common Files/SSL/misc"
   "${release_programfiles}/Common Files/SSL/private")

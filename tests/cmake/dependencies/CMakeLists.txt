@@ -7,14 +7,10 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
 set(USE_MIMALLOC ON)
 option(BUILD_SHARED_LIBS "Exercise shared dependency targets" OFF)
-get_filename_component(
-  ASCIICHAT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.."
-  ABSOLUTE)
+get_filename_component(ASCIICHAT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 if(NOT DEPENDENCY_CACHE_DIR)
   set(DEPENDENCY_CACHE_DIR "${ASCIICHAT_ROOT}/.deps-cache/source-dependencies"
-      CACHE
-        PATH "ascii-chat dependency cache for the standalone dependency fixture"
-  )
+      CACHE PATH "ascii-chat dependency cache for the standalone dependency fixture")
 endif()
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Debug)
@@ -24,19 +20,7 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
   set(ASCIICHAT_TARGET_ARM64 TRUE)
   set(ENABLE_SIMD_NEON ON)
 endif()
-foreach(
-  _dependency
-  Zlib
-  Zstd
-  PCRE2
-  Opus
-  Portaudio
-  FreeType2
-  Abseil
-  Miniupnpc
-  Expat
-  Libvterm
-  Utf8proc)
+foreach(_dependency Zlib Zstd PCRE2 Opus Portaudio FreeType2 Abseil Miniupnpc Expat Libvterm Utf8proc)
   include("${ASCIICHAT_ROOT}/cmake/deps/${_dependency}.cmake")
 endforeach()
 find_package(OpenSSL REQUIRED)
@@ -48,22 +32,7 @@ add_executable(source-dependencies main.cpp)
 # Use the selected allocator headers even when a TLS package shares its include
 # prefix.
 target_link_libraries(
-  source-dependencies
-  PRIVATE
-    zlib
-    zstd
-    pcre2
-    opus
-    portaudio
-    freetype
-    abseil
-    miniupnpc
-    expat
-    vterm
-    libwebsockets
-    libdatachannel
-    webrtc-aec3
-    mimalloc
-    utf8proc)
+  source-dependencies PRIVATE zlib zstd pcre2 opus portaudio freetype abseil miniupnpc expat vterm libwebsockets
+                              libdatachannel webrtc-aec3 mimalloc utf8proc)
 enable_testing()
 add_test(NAME source-dependencies COMMAND source-dependencies)

@@ -15,15 +15,8 @@
 
 include(${CMAKE_SOURCE_DIR}/cmake/utils/CPackGenerator.cmake)
 
-enable_cpack_generator(
-  NAME
-  "RPM"
-  PLATFORM
-  UNIX_NOT_APPLE
-  REQUIRED_TOOL
-  ASCIICHAT_RPMBUILD_EXECUTABLE
-  TOOL_DISPLAY_NAME
-  "rpmbuild")
+enable_cpack_generator(NAME "RPM" PLATFORM UNIX_NOT_APPLE REQUIRED_TOOL ASCIICHAT_RPMBUILD_EXECUTABLE TOOL_DISPLAY_NAME
+                       "rpmbuild")
 
 if(NOT RPM_GENERATOR_ENABLED)
   return()
@@ -53,8 +46,7 @@ endif()
 # Note: Component group is "RuntimeGroup" so variables use RUNTIMEGROUP
 # (uppercase)
 set(CPACK_RPM_RUNTIMEGROUP_PACKAGE_NAME "ascii-chat")
-set(CPACK_RPM_RUNTIMEGROUP_FILE_NAME
-    "ascii-chat-${PROJECT_VERSION}-${CPACK_RPM_PACKAGE_ARCHITECTURE}.rpm")
+set(CPACK_RPM_RUNTIMEGROUP_FILE_NAME "ascii-chat-${PROJECT_VERSION}-${CPACK_RPM_PACKAGE_ARCHITECTURE}.rpm")
 set(CPACK_RPM_RUNTIMEGROUP_PACKAGE_GROUP "Applications/Networking")
 set(CPACK_RPM_RUNTIMEGROUP_PACKAGE_DESCRIPTION
     "Terminal-based video chat with ASCII art conversion.
@@ -68,9 +60,7 @@ audio streaming capabilities.")
 # Note: Component group is "DevelopmentGroup" so variables use DEVELOPMENTGROUP
 # (uppercase)
 set(CPACK_RPM_DEVELOPMENTGROUP_PACKAGE_NAME "libasciichat-devel")
-set(CPACK_RPM_DEVELOPMENTGROUP_FILE_NAME
-    "libasciichat-devel-${PROJECT_VERSION}-${CPACK_RPM_PACKAGE_ARCHITECTURE}.rpm"
-)
+set(CPACK_RPM_DEVELOPMENTGROUP_FILE_NAME "libasciichat-devel-${PROJECT_VERSION}-${CPACK_RPM_PACKAGE_ARCHITECTURE}.rpm")
 set(CPACK_RPM_DEVELOPMENTGROUP_PACKAGE_GROUP "Development/Libraries")
 set(CPACK_RPM_DEVELOPMENTGROUP_PACKAGE_DESCRIPTION
     "Development files for libasciichat.
@@ -95,8 +85,7 @@ endif()
 # Note: Documentation is part of DevelopmentGroup, not a separate component
 # group
 set(CPACK_RPM_DOCUMENTATION_PACKAGE_NAME "libasciichat-doc")
-set(CPACK_RPM_DOCUMENTATION_FILE_NAME
-    "libasciichat-doc-${PROJECT_VERSION}-noarch.rpm")
+set(CPACK_RPM_DOCUMENTATION_FILE_NAME "libasciichat-doc-${PROJECT_VERSION}-noarch.rpm")
 set(CPACK_RPM_DOCUMENTATION_PACKAGE_ARCHITECTURE "noarch")
 set(CPACK_RPM_DOCUMENTATION_PACKAGE_GROUP "Documentation")
 set(CPACK_RPM_DOCUMENTATION_PACKAGE_DESCRIPTION
@@ -109,19 +98,13 @@ applications with libasciichat.")
 # =============================================================================
 # Note: Manpages is part of DevelopmentGroup, not a separate component group
 set(CPACK_RPM_MANPAGES_PACKAGE_NAME "libasciichat-devel")
-set(CPACK_RPM_MANPAGES_FILE_NAME
-    "libasciichat-devel-${PROJECT_VERSION}-${CPACK_RPM_PACKAGE_ARCHITECTURE}.rpm"
-)
+set(CPACK_RPM_MANPAGES_FILE_NAME "libasciichat-devel-${PROJECT_VERSION}-${CPACK_RPM_PACKAGE_ARCHITECTURE}.rpm")
 set(CPACK_RPM_MANPAGES_PACKAGE_GROUP "Development/Libraries")
 
 # Include license file in RPM package using %license directive
 # This makes the license visible in package managers and ensures compliance
 # The %license directive is preferred over %doc for license files
-install(
-  FILES "${CPACK_RESOURCE_FILE_LICENSE}"
-  DESTINATION "share/doc/ascii-chat"
-  COMPONENT Runtime
-  RENAME LICENSE)
+install(FILES "${CPACK_RESOURCE_FILE_LICENSE}" DESTINATION "share/doc/ascii-chat" COMPONENT Runtime RENAME LICENSE)
 
 # Note: CPACK_RPM_PACKAGE_REQUIRES is set in Install.cmake before include(CPack)
 

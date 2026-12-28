@@ -66,17 +66,13 @@ endfunction()
 
 # Validate that MUSL_DEPS_DIR_STATIC (or DEPENDENCY_CACHE_BUILD_DIR) is set.
 if(NOT MUSL_DEPS_DIR_STATIC AND DEPENDENCY_CACHE_BUILD_DIR)
-  set(MUSL_DEPS_DIR_STATIC "${DEPENDENCY_CACHE_BUILD_DIR}"
-      CACHE PATH "Musl dependency build directory" FORCE)
+  set(MUSL_DEPS_DIR_STATIC "${DEPENDENCY_CACHE_BUILD_DIR}" CACHE PATH "Musl dependency build directory" FORCE)
 endif()
-if(NOT MUSL_DEPS_DIR_STATIC
-   OR MUSL_DEPS_DIR_STATIC STREQUAL "" OR MUSL_DEPS_DIR_STATIC STREQUAL "/")
+if(NOT MUSL_DEPS_DIR_STATIC OR MUSL_DEPS_DIR_STATIC STREQUAL "" OR MUSL_DEPS_DIR_STATIC STREQUAL "/")
   message(
-    FATAL_ERROR
-      "MUSL_DEPS_DIR_STATIC is not properly set (value: '${MUSL_DEPS_DIR_STATIC}'). "
-      "This usually means CMAKE_BUILD_TYPE was empty when the dependency cache was configured. "
-      "Please specify -DCMAKE_BUILD_TYPE=Release (or Debug) on the command line."
-  )
+    FATAL_ERROR "MUSL_DEPS_DIR_STATIC is not properly set (value: '${MUSL_DEPS_DIR_STATIC}'). "
+                "This usually means CMAKE_BUILD_TYPE was empty when the dependency cache was configured. "
+                "Please specify -DCMAKE_BUILD_TYPE=Release (or Debug) on the command line.")
 endif()
 
 # Ensure kernel headers are staged (handles standalone includes in unit tests
@@ -87,24 +83,19 @@ endif()
 
 # Ensure canonical compile flags and linker flags are populated even when
 # MuslDep.cmake is included standalone (without configure_musl_post_project).
-asciichat_musl_compile_flags(_asciichat_musl_dep_c_raw
-                             _asciichat_musl_dep_cxx_raw INCLUDE_TARGET_FLAG)
-asciichat_musl_normalize_flags(
-  MUSL_KERNEL_CFLAGS "${_asciichat_musl_dep_c_raw}")
+asciichat_musl_compile_flags(_asciichat_musl_dep_c_raw _asciichat_musl_dep_cxx_raw INCLUDE_TARGET_FLAG)
+asciichat_musl_normalize_flags(MUSL_KERNEL_CFLAGS "${_asciichat_musl_dep_c_raw}")
 asciichat_musl_normalize_flags(MUSL_DEP_CFLAGS "${_asciichat_musl_dep_c_raw}")
-asciichat_musl_normalize_flags(MUSL_DEP_CXXFLAGS
-                               "${_asciichat_musl_dep_cxx_raw}")
+asciichat_musl_normalize_flags(MUSL_DEP_CXXFLAGS "${_asciichat_musl_dep_cxx_raw}")
 
 # Build canonical MUSL_DEP_LDFLAGS (prepends the resolved linker flag when not
 # already present in CMAKE_EXE_LINKER_FLAGS).
 set(_asciichat_musl_dep_ld_prefix "")
-if(ASCIICHAT_LINKER_FLAG
-   AND NOT CMAKE_EXE_LINKER_FLAGS MATCHES "(-fuse-ld=|--ld-path=)")
+if(ASCIICHAT_LINKER_FLAG AND NOT CMAKE_EXE_LINKER_FLAGS MATCHES "(-fuse-ld=|--ld-path=)")
   set(_asciichat_musl_dep_ld_prefix "${ASCIICHAT_LINKER_FLAG}")
 endif()
-asciichat_musl_normalize_flags(
-  MUSL_DEP_LDFLAGS "${_asciichat_musl_dep_ld_prefix}"
-  "${CMAKE_EXE_LINKER_FLAGS}" "${CMAKE_C_STANDARD_LIBRARIES}")
+asciichat_musl_normalize_flags(MUSL_DEP_LDFLAGS "${_asciichat_musl_dep_ld_prefix}" "${CMAKE_EXE_LINKER_FLAGS}"
+                               "${CMAKE_C_STANDARD_LIBRARIES}")
 
 # Ensure staged sysroot and toolchain cache key exist when invoked standalone.
 if(DEPENDENCY_CACHE_BUILD_DIR)
@@ -116,15 +107,11 @@ if(NOT ASCIICHAT_MUSL_TOOLCHAIN_ID)
     "${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${MUSL_TARGET}|${ASCIICHAT_LINKER_TYPE}|${ASCIICHAT_LINKER_FLAG}|${MUSL_DEP_CFLAGS}|${MUSL_DEP_LDFLAGS}|${CMAKE_BUILD_TYPE}"
   )
   string(SUBSTRING "${_standalone_musl_id}" 0 16 _standalone_musl_id)
-  set(ASCIICHAT_MUSL_TOOLCHAIN_ID "${_standalone_musl_id}"
-      CACHE INTERNAL "Canonical musl toolchain cache key" FORCE)
+  set(ASCIICHAT_MUSL_TOOLCHAIN_ID "${_standalone_musl_id}" CACHE INTERNAL "Canonical musl toolchain cache key" FORCE)
 endif()
 
 message(STATUS "Building dependencies from source for musl libc...")
-message(
-  STATUS
-    "  dependency compiler: ${CMAKE_C_COMPILER} (target: ${MUSL_TARGET}, linker: ${ASCIICHAT_LINKER_NAME})"
-)
+message(STATUS "  dependency compiler: ${CMAKE_C_COMPILER} (target: ${MUSL_TARGET}, linker: ${ASCIICHAT_LINKER_NAME})")
 
 # =============================================================================
 # Level 1: asciichat_musl_prepare_env(<OUT_PREFIX> ...)
@@ -132,19 +119,9 @@ message(
 function(asciichat_musl_prepare_env out_prefix)
   set(_options STATIC_LINK OMIT_STD_LIBS_FROM_LDFLAGS)
   set(_one_value LANGUAGE)
-  set(_multi_value
-      INCLUDE_DIRS
-      LIB_DIRS
-      EXTRA_CFLAGS
-      EXTRA_CXXFLAGS
-      EXTRA_CPPFLAGS
-      EXTRA_LDFLAGS
-      EXTRA_LIBS
-      PKG_CONFIG_DIRS
-      EXTRA_ENV
-      CACHE_INPUTS)
-  cmake_parse_arguments(PARSE_ARGV 1 _pe "${_options}" "${_one_value}"
-                        "${_multi_value}")
+  set(_multi_value INCLUDE_DIRS LIB_DIRS EXTRA_CFLAGS EXTRA_CXXFLAGS EXTRA_CPPFLAGS EXTRA_LDFLAGS EXTRA_LIBS
+      PKG_CONFIG_DIRS EXTRA_ENV CACHE_INPUTS)
+  cmake_parse_arguments(PARSE_ARGV 1 _pe "${_options}" "${_one_value}" "${_multi_value}")
 
   if(NOT _pe_LANGUAGE)
     set(_pe_LANGUAGE "C")
@@ -180,8 +157,7 @@ function(asciichat_musl_prepare_env out_prefix)
     # compile and link using only $CC $CFLAGS $CPPFLAGS (such as GMP's
     # GMP_PROG_CC_WORKS) link against compiler-rt + musl static-PIE instead of
     # falling back to dynamic libgcc_s.so.1 under --sysroot.
-    set(_clang_common_rt_flags "--rtlib=compiler-rt" "${_static_flag}"
-        "${ASCIICHAT_LINKER_FLAG}" "-Qunused-arguments")
+    set(_clang_common_rt_flags "--rtlib=compiler-rt" "${_static_flag}" "${ASCIICHAT_LINKER_FLAG}" "-Qunused-arguments")
     set(_clang_c_rt_flags ${_clang_common_rt_flags} "--unwindlib=none")
     set(_clang_cxx_rt_flags ${_clang_common_rt_flags} "--unwindlib=libunwind")
   endif()
@@ -200,12 +176,10 @@ function(asciichat_musl_prepare_env out_prefix)
     endif()
   endforeach()
 
-  asciichat_musl_normalize_flags(
-    _cflags "${_sysroot_flag}" "${_base_c}" ${_clang_c_rt_flags} ${_inc_flags}
-    ${_pe_EXTRA_CFLAGS})
-  asciichat_musl_normalize_flags(
-    _cxxflags "${_sysroot_flag}" "${_base_cxx}" ${_clang_cxx_rt_flags}
-    ${_inc_flags} ${_pe_EXTRA_CXXFLAGS})
+  asciichat_musl_normalize_flags(_cflags "${_sysroot_flag}" "${_base_c}" ${_clang_c_rt_flags} ${_inc_flags}
+                                 ${_pe_EXTRA_CFLAGS})
+  asciichat_musl_normalize_flags(_cxxflags "${_sysroot_flag}" "${_base_cxx}" ${_clang_cxx_rt_flags} ${_inc_flags}
+                                 ${_pe_EXTRA_CXXFLAGS})
   asciichat_musl_normalize_flags(_cppflags ${_inc_flags} ${_pe_EXTRA_CPPFLAGS})
 
   # Linker flags & library closure (no shell wrappers needed: Clang uses
@@ -220,16 +194,14 @@ function(asciichat_musl_prepare_env out_prefix)
     else()
       list(APPEND _rt_ld_flags ${_clang_c_rt_flags})
     endif()
-    asciichat_musl_normalize_flags(_ldflags ${_rt_ld_flags} ${_lib_dir_flags}
-                                   ${_pe_EXTRA_LDFLAGS})
+    asciichat_musl_normalize_flags(_ldflags ${_rt_ld_flags} ${_lib_dir_flags} ${_pe_EXTRA_LDFLAGS})
     asciichat_musl_normalize_flags(_libs ${_pe_EXTRA_LIBS} ${_rt_libs})
   else()
     set(_link_opts INCLUDE_LINKER_FLAG)
     if(_pe_STATIC_LINK)
       list(APPEND _link_opts STATIC_LINK)
     endif()
-    asciichat_musl_link_flags(_exe_link _shared_link _c_std_libs _cxx_std_libs
-                              ${_link_opts})
+    asciichat_musl_link_flags(_exe_link _shared_link _c_std_libs _cxx_std_libs ${_link_opts})
     set(_std_libs "${_c_std_libs}")
     if(_pe_LANGUAGE STREQUAL "CXX")
       set(_std_libs "${_cxx_std_libs}")
@@ -240,13 +212,11 @@ function(asciichat_musl_prepare_env out_prefix)
     endif()
     if(_pe_OMIT_STD_LIBS_FROM_LDFLAGS)
       asciichat_musl_normalize_flags(
-        _ldflags "${_target_ld_flag}" "${_exe_link}" ${_lib_dir_flags}
-        ${_pe_EXTRA_LDFLAGS})
+        _ldflags "${_target_ld_flag}" "${_exe_link}" ${_lib_dir_flags} ${_pe_EXTRA_LDFLAGS})
       asciichat_musl_normalize_flags(_libs ${_pe_EXTRA_LIBS} "${_std_libs}")
     else()
-      asciichat_musl_normalize_flags(
-        _ldflags "${_target_ld_flag}" "${_exe_link}" ${_lib_dir_flags}
-        ${_pe_EXTRA_LDFLAGS} "${_std_libs}")
+      asciichat_musl_normalize_flags(_ldflags "${_target_ld_flag}" "${_exe_link}" ${_lib_dir_flags} ${_pe_EXTRA_LDFLAGS}
+                                     "${_std_libs}")
       asciichat_musl_normalize_flags(_libs ${_pe_EXTRA_LIBS})
     endif()
   endif()
@@ -307,20 +277,17 @@ endfunction()
 # asciichat_external_autotools_project() with legacy default target
 # `<name>-musl`.
 function(asciichat_musl_autotools_project name)
-  cmake_parse_arguments(PARSE_ARGV 1 _asciichat_mp ""
-                        "TARGET_NAME;PREFIX_VAR;BUILD_DIR_VAR" "")
+  cmake_parse_arguments(PARSE_ARGV 1 _asciichat_mp "" "TARGET_NAME;PREFIX_VAR;BUILD_DIR_VAR" "")
   set(_extra_args)
   if(NOT _asciichat_mp_TARGET_NAME)
     list(APPEND _extra_args TARGET_NAME "${name}-musl")
   endif()
   asciichat_external_autotools_project("${name}" ${_extra_args} ${ARGN})
   if(_asciichat_mp_PREFIX_VAR)
-    set(${_asciichat_mp_PREFIX_VAR} "${${_asciichat_mp_PREFIX_VAR}}"
-        PARENT_SCOPE)
+    set(${_asciichat_mp_PREFIX_VAR} "${${_asciichat_mp_PREFIX_VAR}}" PARENT_SCOPE)
   endif()
   if(_asciichat_mp_BUILD_DIR_VAR)
-    set(${_asciichat_mp_BUILD_DIR_VAR} "${${_asciichat_mp_BUILD_DIR_VAR}}"
-        PARENT_SCOPE)
+    set(${_asciichat_mp_BUILD_DIR_VAR} "${${_asciichat_mp_BUILD_DIR_VAR}}" PARENT_SCOPE)
   endif()
 endfunction()
 

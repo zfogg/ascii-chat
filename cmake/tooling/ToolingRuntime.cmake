@@ -34,9 +34,7 @@ function(ascii_build_tooling_runtime)
   else()
     # Build runtime from source files
     add_library(ascii-panic-runtime STATIC ${TOOLING_PANIC_SRCS})
-    target_include_directories(
-      ascii-panic-runtime
-      PUBLIC ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
+    target_include_directories(ascii-panic-runtime PUBLIC ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
 
     if(TARGET mimalloc)
       target_link_libraries(ascii-panic-runtime PRIVATE mimalloc)
@@ -47,9 +45,7 @@ function(ascii_build_tooling_runtime)
       target_link_libraries(ascii-panic-runtime PUBLIC Threads::Threads)
     endif()
 
-    set_target_properties(
-      ascii-panic-runtime
-      PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    set_target_properties(ascii-panic-runtime PROPERTIES POSITION_INDEPENDENT_CODE ON)
   endif()
 
   # =========================================================================
@@ -60,9 +56,7 @@ function(ascii_build_tooling_runtime)
   # is available for the analysis tool. Windows packaging does not include it.
   if(TARGET ascii-chat-shared AND NOT WIN32)
     add_executable(ascii-panic-report ${TOOLING_PANIC_REPORT_SRCS})
-    target_include_directories(
-      ascii-panic-report
-      PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
+    target_include_directories(ascii-panic-report PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
 
     if(TARGET mimalloc)
       target_link_libraries(ascii-panic-report PRIVATE mimalloc)
@@ -80,15 +74,11 @@ function(ascii_build_tooling_runtime)
     # The report tool calls platform/debug helpers directly.  libplatform is
     # a private dependency of the shared object, so link it explicitly here
     # instead of relying on transitive shared-library lookup.
-    target_link_libraries(
-      ascii-panic-report
-      PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
+    target_link_libraries(ascii-panic-report PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
     apply_sanitizers_to_target(ascii-panic-report)
     # Link mimalloc explicitly - shared library links it PRIVATE so symbols
     # don't propagate
-    set_target_properties(
-      ascii-panic-report
-      PROPERTIES OUTPUT_NAME "ascii-panic-report" LINKER_LANGUAGE CXX)
+    set_target_properties(ascii-panic-report PROPERTIES OUTPUT_NAME "ascii-panic-report" LINKER_LANGUAGE CXX)
   endif()
 
 endfunction()
@@ -120,12 +110,8 @@ function(ascii_copy_tooling_dlls)
     add_custom_command(
       TARGET ascii-instr-panic
       POST_BUILD
-      COMMAND
-        ${CMAKE_COMMAND} -E copy_if_different "${_dll_source}/zstd.dll"
-        "$<TARGET_FILE_DIR:ascii-instr-panic>/"
-      COMMAND
-        ${CMAKE_COMMAND} -E copy_if_different "${_dll_source}/zlibd1.dll"
-        "$<TARGET_FILE_DIR:ascii-instr-panic>/"
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_dll_source}/zstd.dll" "$<TARGET_FILE_DIR:ascii-instr-panic>/"
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_dll_source}/zlibd1.dll" "$<TARGET_FILE_DIR:ascii-instr-panic>/"
       COMMENT "Copying zstd.dll and zlibd1.dll for ascii-instr-panic"
       VERBATIM)
   endif()

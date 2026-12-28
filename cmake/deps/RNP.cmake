@@ -3,53 +3,25 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
 
 function(asciichat_configure_rnp)
   asciichat_dependency_defaults()
-  set(_export_patch
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake"
-  )
+  set(_export_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake")
   file(SHA256 "${_export_patch}" _export_patch_hash)
   dependency_cache_declare(
-    json-c
-    URL
-    https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
-    URL_HASH
-    SHA256=876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
-    PATCH_COMMAND
-    ${CMAKE_COMMAND}
-    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/CMakeLists.txt"
-    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
-    -P
-    "${_export_patch}"
-    EXCLUDE_FROM_ALL)
+    json-c URL https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz URL_HASH
+    SHA256=876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724 PATCH_COMMAND ${CMAKE_COMMAND}
+    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/CMakeLists.txt" "-DEXPORT_PATCH_HASH=${_export_patch_hash}" -P
+    "${_export_patch}" EXCLUDE_FROM_ALL)
   set(_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/RNPProviders.cmake")
   file(SHA256 "${_patch}" _patch_hash)
   dependency_cache_declare(
-    rnp
-    URL
-    https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz
-    URL_HASH
-    SHA256=423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd
-    PATCH_COMMAND
-    ${CMAKE_COMMAND}
-    "-DRNP_SOURCE_DIR=<SOURCE_DIR>"
-    "-DRNP_PATCH_HASH=${_patch_hash}"
-    -P
-    "${_patch}"
-    COMMAND
-    ${CMAKE_COMMAND}
-    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/src/lib/CMakeLists.txt"
-    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
-    -P
-    "${_export_patch}"
-    EXCLUDE_FROM_ALL)
+    rnp URL https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz URL_HASH
+    SHA256=423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd PATCH_COMMAND ${CMAKE_COMMAND}
+    "-DRNP_SOURCE_DIR=<SOURCE_DIR>" "-DRNP_PATCH_HASH=${_patch_hash}" -P "${_patch}" COMMAND ${CMAKE_COMMAND}
+    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/src/lib/CMakeLists.txt" "-DEXPORT_PATCH_HASH=${_export_patch_hash}" -P
+    "${_export_patch}" EXCLUDE_FROM_ALL)
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     dependency_cache_declare(
-      dirent
-      URL
-      https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26
-      URL_HASH
-      SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c
-      SOURCE_SUBDIR
-      header-only)
+      dirent URL https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26 URL_HASH
+      SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c SOURCE_SUBDIR header-only)
   endif()
   if(NOT ASCIICHAT_RNP_CACHE_CHILD)
     # The child builds these dependencies later, but packaging needs their
@@ -59,9 +31,7 @@ function(asciichat_configure_rnp)
     if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
       dependency_cache_populate(dirent)
     endif()
-    get_filename_component(
-      _rnp_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
-      ABSOLUTE)
+    get_filename_component(_rnp_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.." ABSOLUTE)
     include("${_rnp_repo}/cmake/utils/CachedChildLibrary.cmake")
     # The child must use the same target zlib as its parent, including for
     # cross builds where finding a host installation would be incorrect.
@@ -84,17 +54,8 @@ function(asciichat_configure_rnp)
         set(CMAKE_INSTALL_RPATH "$ORIGIN")
       endif()
     endif()
-    asciichat_cached_child_library(
-      rnp
-      "${_rnp_repo}/cmake/deps/rnp"
-      "${_rnp_repo}"
-      ASCIICHAT_RNP_REPO_ROOT
-      rnp-ready
-      rnp
-      rnp
-      _rnp_child_binary
-      json-c
-      sexpp)
+    asciichat_cached_child_library(rnp "${_rnp_repo}/cmake/deps/rnp" "${_rnp_repo}" ASCIICHAT_RNP_REPO_ROOT rnp-ready
+                                   rnp rnp _rnp_child_binary json-c sexpp)
     foreach(_dependency IN ITEMS zlib-build bzip2-build openssl-build)
       if(TARGET ${_dependency})
         add_dependencies(rnp-build ${_dependency})
@@ -105,53 +66,38 @@ function(asciichat_configure_rnp)
         add_library(rnp-${_library} SHARED IMPORTED GLOBAL)
         set_target_properties(
           rnp-${_library}
-          PROPERTIES
-            IMPORTED_LOCATION
-            "${_rnp_child_binary}/bin/${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
-            IMPORTED_IMPLIB
-            "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_library}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
-        )
+          PROPERTIES IMPORTED_LOCATION "${_rnp_child_binary}/bin/${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+                     IMPORTED_IMPLIB
+                     "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_library}${CMAKE_IMPORT_LIBRARY_SUFFIX}")
       elseif(BUILD_SHARED_LIBS)
         add_library(rnp-${_library} SHARED IMPORTED GLOBAL)
         set_target_properties(
           rnp-${_library}
-          PROPERTIES
-            IMPORTED_LOCATION
-            "${_rnp_child_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
-        )
+          PROPERTIES IMPORTED_LOCATION
+                     "${_rnp_child_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}")
       else()
         add_library(rnp-${_library} STATIC IMPORTED GLOBAL)
         set_target_properties(
           rnp-${_library}
-          PROPERTIES
-            IMPORTED_LOCATION
-            "${_rnp_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
-        )
+          PROPERTIES IMPORTED_LOCATION
+                     "${_rnp_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}")
       endif()
       add_dependencies(rnp-${_library} rnp-build)
     endforeach()
     target_include_directories(rnp INTERFACE "${_rnp_child_binary}/interface")
-    target_include_directories(
-      rnp-sexpp
-      INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
+    target_include_directories(rnp-sexpp INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
     if(WIN32 AND BUILD_SHARED_LIBS)
       target_link_libraries(rnp INTERFACE rnp-sexpp)
       install(
-        FILES "$<TARGET_FILE:rnp>" "$<TARGET_FILE:rnp-json-c>"
-        "$<TARGET_FILE:rnp-sexpp>"
+        FILES "$<TARGET_FILE:rnp>" "$<TARGET_FILE:rnp-json-c>" "$<TARGET_FILE:rnp-sexpp>"
         DESTINATION bin
         COMPONENT Runtime)
     else()
-      set_target_properties(
-        rnp
-        PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+      set_target_properties(rnp PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
       if(NOT BUILD_SHARED_LIBS)
         target_compile_definitions(rnp INTERFACE RNP_STATIC)
       endif()
-      target_link_libraries(
-        rnp
-        INTERFACE
-          rnp-json-c rnp-sexpp OpenSSL::Crypto ZLIB::ZLIB ${CMAKE_DL_LIBS})
+      target_link_libraries(rnp INTERFACE rnp-json-c rnp-sexpp OpenSSL::Crypto ZLIB::ZLIB ${CMAKE_DL_LIBS})
       if(TARGET BZip2::BZip2)
         target_link_libraries(rnp INTERFACE BZip2::BZip2)
       endif()
@@ -175,8 +121,7 @@ function(asciichat_configure_rnp)
     endif()
   endif()
   if(NOT BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS)
-    message(
-      FATAL_ERROR "OpenPGP requires BUILD_SHARED_LIBS or BUILD_STATIC_LIBS")
+    message(FATAL_ERROR "OpenPGP requires BUILD_SHARED_LIBS or BUILD_STATIC_LIBS")
   endif()
   set(BUILD_APPS OFF)
   set(SYSTEM_LIBSEXPP OFF)
@@ -240,17 +185,12 @@ function(asciichat_configure_rnp)
     # RNP uses the wide-character dirent interfaces for G10 on Windows.
     dependency_cache_makeavailable(dirent)
     foreach(_target IN ITEMS rnp-common librnp-obj)
-      target_include_directories(
-        ${_target}
-        SYSTEM
-        PRIVATE "${dirent_SOURCE_DIR}/include")
+      target_include_directories(${_target} SYSTEM PRIVATE "${dirent_SOURCE_DIR}/include")
     endforeach()
   endif()
   add_library(rnp INTERFACE)
   target_link_libraries(rnp INTERFACE librnp sexpp)
-  target_include_directories(
-    rnp
-    INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
+  target_include_directories(rnp INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
   if(NOT BUILD_SHARED_LIBS)
     target_compile_definitions(rnp INTERFACE RNP_STATIC)
   elseif(BUILD_STATIC_LIBS)
@@ -267,10 +207,7 @@ function(asciichat_configure_rnp)
       set(_rnp_runtime_path "\$ORIGIN")
     endif()
     if(DEFINED _rnp_runtime_path)
-      set_property(
-        TARGET librnp
-        APPEND
-        PROPERTY INSTALL_RPATH "${_rnp_runtime_path}")
+      set_property(TARGET librnp APPEND PROPERTY INSTALL_RPATH "${_rnp_runtime_path}")
     endif()
   endif()
 endfunction()

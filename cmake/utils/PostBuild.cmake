@@ -41,21 +41,17 @@ function(stage_windows_vcpkg_runtime TARGET_NAME)
     asciichat_vcpkg_runtime_prefix(VCPKG_INSTALLED)
     if(DEFINED VCPKG_INSTALLED AND DEFINED VCPKG_TARGET_TRIPLET)
       set(DLL_SOURCE_DIR "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/bin")
-      if(
-        CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$" AND IS_DIRECTORY
-        "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
-        set(DLL_SOURCE_DIR
-            "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$"
+         AND IS_DIRECTORY "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+        set(DLL_SOURCE_DIR "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
       endif()
 
       # Copy every vcpkg runtime DLL. Keeping a hand-written list misses
       # transitive dependencies (for example FreeType's PNG/Brotli DLLs).
-      file(GLOB VCPKG_DLLS RELATIVE "${DLL_SOURCE_DIR}"
-           "${DLL_SOURCE_DIR}/*.dll")
+      file(GLOB VCPKG_DLLS RELATIVE "${DLL_SOURCE_DIR}" "${DLL_SOURCE_DIR}/*.dll")
 
       set(_runtime_dir_ids "")
-      foreach(_runtime IN LISTS ASCIICHAT_WEBRTC_RUNTIME_DLLS
-              ASCIICHAT_ICU_RUNTIME_DLLS)
+      foreach(_runtime IN LISTS ASCIICHAT_WEBRTC_RUNTIME_DLLS ASCIICHAT_ICU_RUNTIME_DLLS)
         get_filename_component(_runtime_name "${_runtime}" NAME)
         list(REMOVE_ITEM VCPKG_DLLS "${_runtime_name}")
         get_filename_component(_runtime_dir "${_runtime}" DIRECTORY)
@@ -66,51 +62,26 @@ function(stage_windows_vcpkg_runtime TARGET_NAME)
       endforeach()
       list(REMOVE_DUPLICATES _runtime_dir_ids)
       foreach(_runtime_dir_id IN LISTS _runtime_dir_ids)
-        stage_dlls_for_target(
-          TARGET
-          ${TARGET_NAME}
-          NAMES
-          ${_runtime_names_${_runtime_dir_id}}
-          ALWAYS
-          SOURCE_DIR
-          "${_runtime_dir_${_runtime_dir_id}}"
-          COMMENT
-          "matching dependency runtime")
+        stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES ${_runtime_names_${_runtime_dir_id}} ALWAYS SOURCE_DIR
+                              "${_runtime_dir_${_runtime_dir_id}}" COMMENT "matching dependency runtime")
       endforeach()
 
-      file(GLOB VCPKG_PDBS RELATIVE "${DLL_SOURCE_DIR}"
-           "${DLL_SOURCE_DIR}/*.pdb")
+      file(GLOB VCPKG_PDBS RELATIVE "${DLL_SOURCE_DIR}" "${DLL_SOURCE_DIR}/*.pdb")
 
-      stage_dlls_for_target(
-        TARGET
-        ${TARGET_NAME}
-        NAMES
-        ${VCPKG_DLLS}
-        SOURCE_DIR
-        "${DLL_SOURCE_DIR}"
-        COMMENT
-        "from vcpkg")
+      stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES ${VCPKG_DLLS} SOURCE_DIR "${DLL_SOURCE_DIR}" COMMENT
+                            "from vcpkg")
 
       if(VCPKG_PDBS)
-        stage_dlls_for_target(
-          TARGET
-          ${TARGET_NAME}
-          NAMES
-          ${VCPKG_PDBS}
-          SOURCE_DIR
-          "${DLL_SOURCE_DIR}"
-          COMMENT
-          "from vcpkg")
+        stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES ${VCPKG_PDBS} SOURCE_DIR "${DLL_SOURCE_DIR}" COMMENT
+                              "from vcpkg")
       endif()
 
       message(
         STATUS
-          "DLL/PDB staging: using ${BoldCyan}cmake -E copy${ColorReset} from ${BoldBlue}${DLL_SOURCE_DIR}${ColorReset}"
-      )
+          "DLL/PDB staging: using ${BoldCyan}cmake -E copy${ColorReset} from ${BoldBlue}${DLL_SOURCE_DIR}${ColorReset}")
 
       # vcpkg Debug DLLs use the MSVC Debug CRT, which is not on PATH.
-      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$"
-         AND NOT VCPKG_BUILD_TYPE STREQUAL "release")
+      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$" AND NOT VCPKG_BUILD_TYPE STREQUAL "release")
         if(VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
           set(_debug_crt_arch arm64)
         else()
@@ -118,49 +89,25 @@ function(stage_windows_vcpkg_runtime TARGET_NAME)
         endif()
 
         if(ASCIICHAT_NMAKE_EXECUTABLE)
-          string(REGEX REPLACE "/VC/.*" "" _vs_install_dir
-                 "${ASCIICHAT_NMAKE_EXECUTABLE}")
-          file(
-            GLOB _msvc_debug_crt_dirs
-            "${_vs_install_dir}/VC/Redist/MSVC/*/debug_nonredist/${_debug_crt_arch}/Microsoft.VC*.DebugCRT"
-          )
+          string(REGEX REPLACE "/VC/.*" "" _vs_install_dir "${ASCIICHAT_NMAKE_EXECUTABLE}")
+          file(GLOB _msvc_debug_crt_dirs
+               "${_vs_install_dir}/VC/Redist/MSVC/*/debug_nonredist/${_debug_crt_arch}/Microsoft.VC*.DebugCRT")
           if(_msvc_debug_crt_dirs)
             list(SORT _msvc_debug_crt_dirs COMPARE NATURAL ORDER DESCENDING)
             list(GET _msvc_debug_crt_dirs 0 _msvc_debug_crt_dir)
-            stage_dlls_for_target(
-              TARGET
-              ${TARGET_NAME}
-              NAMES
-              msvcp140d.dll
-              vcruntime140d.dll
-              vcruntime140_1d.dll
-              SOURCE_DIR
-              "${_msvc_debug_crt_dir}"
-              COMMENT
-              "from MSVC Debug CRT")
+            stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES msvcp140d.dll vcruntime140d.dll vcruntime140_1d.dll
+                                  SOURCE_DIR "${_msvc_debug_crt_dir}" COMMENT "from MSVC Debug CRT")
           endif()
         endif()
 
-        set(_ucrt_debug_dir
-            "${WINDOWS_KITS_DIR}/bin/${WINDOWS_SDK_VERSION}/${_debug_crt_arch}/ucrt"
-        )
+        set(_ucrt_debug_dir "${WINDOWS_KITS_DIR}/bin/${WINDOWS_SDK_VERSION}/${_debug_crt_arch}/ucrt")
         if(EXISTS "${_ucrt_debug_dir}/ucrtbased.dll")
-          stage_dlls_for_target(
-            TARGET
-            ${TARGET_NAME}
-            NAMES
-            ucrtbased.dll
-            SOURCE_DIR
-            "${_ucrt_debug_dir}"
-            COMMENT
-            "from Windows SDK Debug UCRT")
+          stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES ucrtbased.dll SOURCE_DIR "${_ucrt_debug_dir}" COMMENT
+                                "from Windows SDK Debug UCRT")
         endif()
       endif()
     else()
-      message(
-        STATUS
-          "DLL/PDB staging: ${BoldYellow}skipped${ColorReset} (vcpkg not configured)"
-      )
+      message(STATUS "DLL/PDB staging: ${BoldYellow}skipped${ColorReset} (vcpkg not configured)")
     endif()
   endif()
 endfunction()
@@ -170,10 +117,7 @@ endfunction()
 function(copy_windows_dlls TARGET_NAME)
   if(WIN32)
     if(CMAKE_BUILD_TYPE STREQUAL "Release" AND ASCIICHAT_ENFORCE_STATIC_RELEASE)
-      message(
-        STATUS
-          "Skipping runtime DLL copying for statically linked Release target ${TARGET_NAME}"
-      )
+      message(STATUS "Skipping runtime DLL copying for statically linked Release target ${TARGET_NAME}")
       return()
     endif()
 
@@ -185,42 +129,18 @@ function(copy_windows_dlls TARGET_NAME)
     # the application's bin directory. Stage imported shared targets after
     # their build dependencies have produced them.
     foreach(
-      _cached_runtime_target
-      IN
-      ITEMS
-      ctoon
-      yyjson
-      libplatform
-      vterm
-      rnp
-      libflags
-      sqlite3
-      rnp-json-c
-      rnp-sexpp
-      freetype
-      zlib
-      expat
-      opus
-      libzstd_shared
-      libminiupnpc-shared
-      pcre2-8-shared
-      portaudio
-      websockets_shared
-      datachannel
-      mimalloc)
+      _cached_runtime_target IN ITEMS ctoon yyjson libplatform vterm rnp libflags sqlite3 rnp-json-c rnp-sexpp freetype
+      zlib expat opus libzstd_shared libminiupnpc-shared pcre2-8-shared portaudio websockets_shared datachannel mimalloc
+    )
       if(TARGET ${_cached_runtime_target})
-        get_target_property(_cached_runtime_imported ${_cached_runtime_target}
-                            IMPORTED)
+        get_target_property(_cached_runtime_imported ${_cached_runtime_target} IMPORTED)
         get_target_property(_cached_runtime_type ${_cached_runtime_target} TYPE)
-        if(_cached_runtime_imported
-           AND _cached_runtime_type STREQUAL "SHARED_LIBRARY")
+        if(_cached_runtime_imported AND _cached_runtime_type STREQUAL "SHARED_LIBRARY")
           add_custom_command(
             TARGET ${TARGET_NAME}
             POST_BUILD
-            COMMAND
-              "${CMAKE_COMMAND}" -E copy_if_different
-              "$<TARGET_FILE:${_cached_runtime_target}>"
-              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_cached_runtime_target}>"
+                    "$<TARGET_FILE_DIR:${TARGET_NAME}>"
             COMMENT "Staging cached ${_cached_runtime_target} runtime"
             VERBATIM)
         endif()
@@ -234,10 +154,8 @@ function(copy_windows_dlls TARGET_NAME)
           add_custom_command(
             TARGET ${TARGET_NAME}
             POST_BUILD
-            COMMAND
-              "${CMAKE_COMMAND}" -E copy_if_different
-              "$<TARGET_FILE:${_abseil_target}>"
-              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_abseil_target}>"
+                    "$<TARGET_FILE_DIR:${TARGET_NAME}>"
             COMMENT "Staging cached Abseil runtime"
             VERBATIM)
         endif()
@@ -251,10 +169,8 @@ function(copy_windows_dlls TARGET_NAME)
           add_custom_command(
             TARGET ${TARGET_NAME}
             POST_BUILD
-            COMMAND
-              "${CMAKE_COMMAND}" -E copy_if_different
-              "$<TARGET_FILE:${_catch2_target}>"
-              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_catch2_target}>"
+                    "$<TARGET_FILE_DIR:${TARGET_NAME}>"
             COMMENT "Staging cached Catch2 runtime"
             VERBATIM)
         endif()
@@ -269,10 +185,8 @@ function(copy_windows_dlls TARGET_NAME)
           add_custom_command(
             TARGET ${TARGET_NAME}
             POST_BUILD
-            COMMAND
-              "${CMAKE_COMMAND}" -E copy_if_different
-              "$<TARGET_FILE:${_telemetry_target}>"
-              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_telemetry_target}>"
+                    "$<TARGET_FILE_DIR:${TARGET_NAME}>"
             VERBATIM)
         endif()
       endif()
@@ -284,28 +198,11 @@ function(copy_windows_dlls TARGET_NAME)
     # libraries contribute their symbols to the executable PDB and do not
     # need a separate runtime PDB.
     if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
-      foreach(
-        _source_runtime_target
-        IN
-        ITEMS
-        ${TARGET_NAME}
-        ascii-chat-shared
-        gotel
-        gotel_cxx
-        otlp_c
-        libplatform
-        sequel
-        flags
-        libflags-tomlc17
-        bearssl
-        bearssl-shared
-        BearSSL::bearssl
-        BearSSL::shared)
+      foreach(_source_runtime_target IN ITEMS ${TARGET_NAME} ascii-chat-shared gotel gotel_cxx otlp_c libplatform sequel
+              flags libflags-tomlc17 bearssl bearssl-shared BearSSL::bearssl BearSSL::shared)
         if(TARGET ${_source_runtime_target})
-          get_target_property(_source_runtime_type ${_source_runtime_target}
-                              TYPE)
-          get_target_property(_source_runtime_imported ${_source_runtime_target}
-                              IMPORTED)
+          get_target_property(_source_runtime_type ${_source_runtime_target} TYPE)
+          get_target_property(_source_runtime_imported ${_source_runtime_target} IMPORTED)
           if(
             NOT _source_runtime_imported AND
             (_source_runtime_type STREQUAL "SHARED_LIBRARY"
@@ -313,10 +210,8 @@ function(copy_windows_dlls TARGET_NAME)
             add_custom_command(
               TARGET ${TARGET_NAME}
               POST_BUILD
-              COMMAND
-                ${CMAKE_COMMAND} -E copy_if_different
-                "$<TARGET_PDB_FILE:${_source_runtime_target}>"
-                "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+              COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_PDB_FILE:${_source_runtime_target}>"
+                      "$<TARGET_FILE_DIR:${TARGET_NAME}>"
               COMMENT "Staging ${_source_runtime_target} PDB"
               VERBATIM)
           endif()
@@ -329,36 +224,18 @@ function(copy_windows_dlls TARGET_NAME)
     # stage its DLL and matching PDB just like the CMake-built runtimes.
     if(DEFINED BEARSSL_LIBRARY_DIRS)
       list(GET BEARSSL_LIBRARY_DIRS 0 _bearssl_library_dir)
-      get_filename_component(
-        _bearssl_prefix "${_bearssl_library_dir}"
-        DIRECTORY)
-      foreach(_bearssl_bin_dir IN ITEMS "${_bearssl_library_dir}"
-              "${_bearssl_prefix}/bin")
-        file(GLOB _bearssl_dlls "${_bearssl_bin_dir}/bearssl*.dll"
-             "${_bearssl_bin_dir}/bearss*.dll")
+      get_filename_component(_bearssl_prefix "${_bearssl_library_dir}" DIRECTORY)
+      foreach(_bearssl_bin_dir IN ITEMS "${_bearssl_library_dir}" "${_bearssl_prefix}/bin")
+        file(GLOB _bearssl_dlls "${_bearssl_bin_dir}/bearssl*.dll" "${_bearssl_bin_dir}/bearss*.dll")
         if(_bearssl_dlls)
           foreach(_bearssl_dll IN LISTS _bearssl_dlls)
             get_filename_component(_bearssl_name "${_bearssl_dll}" NAME)
-            stage_dlls_for_target(
-              TARGET
-              ${TARGET_NAME}
-              NAMES
-              ${_bearssl_name}
-              SOURCE_DIR
-              "${_bearssl_bin_dir}"
-              COMMENT
-              "BearSSL runtime")
+            stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES ${_bearssl_name} SOURCE_DIR "${_bearssl_bin_dir}" COMMENT
+                                  "BearSSL runtime")
             get_filename_component(_bearssl_stem "${_bearssl_name}" NAME_WE)
             if(EXISTS "${_bearssl_bin_dir}/${_bearssl_stem}.pdb")
-              stage_dlls_for_target(
-                TARGET
-                ${TARGET_NAME}
-                NAMES
-                "${_bearssl_stem}.pdb"
-                SOURCE_DIR
-                "${_bearssl_bin_dir}"
-                COMMENT
-                "BearSSL symbols")
+              stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES "${_bearssl_stem}.pdb" SOURCE_DIR "${_bearssl_bin_dir}"
+                                    COMMENT "BearSSL symbols")
             endif()
           endforeach()
           break()
@@ -374,10 +251,8 @@ function(copy_windows_dlls TARGET_NAME)
           add_custom_command(
             TARGET ${TARGET_NAME}
             POST_BUILD
-            COMMAND
-              "${CMAKE_COMMAND}" -E copy_if_different
-              "$<TARGET_FILE:${_quic_runtime}>"
-              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_quic_runtime}>"
+                    "$<TARGET_FILE_DIR:${TARGET_NAME}>"
             VERBATIM)
         endforeach()
       endif()
@@ -392,51 +267,34 @@ function(copy_windows_dlls TARGET_NAME)
     if(DEFINED DEPENDENCY_CACHE_DIR)
       # Copy the runtime matching the libraries selected at configure time.
       get_target_property(_ffmpeg_link_dirs ffmpeg INTERFACE_LINK_DIRECTORIES)
-      if(NOT _ffmpeg_link_dirs
-         OR _ffmpeg_link_dirs STREQUAL "_ffmpeg_link_dirs-NOTFOUND")
+      if(NOT _ffmpeg_link_dirs OR _ffmpeg_link_dirs STREQUAL "_ffmpeg_link_dirs-NOTFOUND")
         set(_ffmpeg_link_dirs "")
       endif()
       if(_ffmpeg_link_dirs)
         list(GET _ffmpeg_link_dirs 0 _ffmpeg_library_dir)
-        get_filename_component(
-          _ffmpeg_prefix "${_ffmpeg_library_dir}"
-          DIRECTORY)
+        get_filename_component(_ffmpeg_prefix "${_ffmpeg_library_dir}" DIRECTORY)
       else()
         set(_ffmpeg_prefix "")
       endif()
       set(FFMPEG_DLL_DIR "${_ffmpeg_prefix}/bin")
       set(_ffmpeg_is_from_vcpkg FALSE)
       if(DEFINED VCPKG_INSTALLED)
-        cmake_path(
-          IS_PREFIX VCPKG_INSTALLED "${FFMPEG_DLL_DIR}"
-          NORMALIZE _ffmpeg_is_from_vcpkg)
+        cmake_path(IS_PREFIX VCPKG_INSTALLED "${FFMPEG_DLL_DIR}" NORMALIZE _ffmpeg_is_from_vcpkg)
       endif()
       if(_ffmpeg_is_from_vcpkg)
         message(STATUS "FFmpeg DLLs: included in vcpkg runtime staging")
       elseif(EXISTS "${FFMPEG_DLL_DIR}")
-        file(GLOB FFMPEG_DLL_PATHS "${FFMPEG_DLL_DIR}/av*.dll"
-             "${FFMPEG_DLL_DIR}/sw*.dll")
+        file(GLOB FFMPEG_DLL_PATHS "${FFMPEG_DLL_DIR}/av*.dll" "${FFMPEG_DLL_DIR}/sw*.dll")
         set(FFMPEG_DLLS "")
         foreach(FFMPEG_DLL_PATH IN LISTS FFMPEG_DLL_PATHS)
           get_filename_component(FFMPEG_DLL_NAME "${FFMPEG_DLL_PATH}" NAME)
           list(APPEND FFMPEG_DLLS "${FFMPEG_DLL_NAME}")
         endforeach()
-        stage_dlls_for_target(
-          TARGET
-          ${TARGET_NAME}
-          NAMES
-          ${FFMPEG_DLLS}
-          SOURCE_DIR
-          "${FFMPEG_DLL_DIR}"
-          COMMENT
-          "from deps-cache FFmpeg")
-        message(
-          STATUS "FFmpeg DLLs: from ${BoldBlue}${FFMPEG_DLL_DIR}${ColorReset}")
+        stage_dlls_for_target(TARGET ${TARGET_NAME} NAMES ${FFMPEG_DLLS} SOURCE_DIR "${FFMPEG_DLL_DIR}" COMMENT
+                              "from deps-cache FFmpeg")
+        message(STATUS "FFmpeg DLLs: from ${BoldBlue}${FFMPEG_DLL_DIR}${ColorReset}")
       else()
-        message(
-          STATUS
-            "FFmpeg DLLs: ${BoldYellow}skipped${ColorReset} (not found in deps-cache)"
-        )
+        message(STATUS "FFmpeg DLLs: ${BoldYellow}skipped${ColorReset} (not found in deps-cache)")
       endif()
     endif()
   endif()
@@ -465,8 +323,7 @@ function(validate_no_developer_paths TARGET_NAME)
   endif()
 
   if(ASCIICHAT_SKIP_HARDENING_VALIDATION)
-    message(
-      STATUS "Path validation skipped: ASCIICHAT_SKIP_HARDENING_VALIDATION=ON")
+    message(STATUS "Path validation skipped: ASCIICHAT_SKIP_HARDENING_VALIDATION=ON")
     return()
   endif()
 
@@ -478,10 +335,8 @@ function(validate_no_developer_paths TARGET_NAME)
   add_custom_command(
     TARGET ${TARGET_NAME}
     POST_BUILD
-    COMMAND
-      ${CMAKE_COMMAND} -DLLVM_STRINGS=${ASCIICHAT_LLVM_STRINGS_EXECUTABLE}
-      -DBINARY=$<TARGET_FILE:${TARGET_NAME}> -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/ValidatePaths.cmake
+    COMMAND ${CMAKE_COMMAND} -DLLVM_STRINGS=${ASCIICHAT_LLVM_STRINGS_EXECUTABLE} -DBINARY=$<TARGET_FILE:${TARGET_NAME}>
+            -P ${CMAKE_SOURCE_DIR}/cmake/utils/ValidatePaths.cmake
     COMMENT "Validating no developer paths in ${TARGET_NAME}"
     VERBATIM)
 endfunction()
@@ -518,19 +373,15 @@ function(check_static_linking TARGET_NAME)
     if(NOT ASCIICHAT_BASH_EXECUTABLE)
       message(FATAL_ERROR "Static Release audit requires bash")
     endif()
-    if((PLATFORM STREQUAL "linux" OR PLATFORM STREQUAL "windows")
-       AND NOT STATIC_AUDIT_TOOL)
-      message(
-        FATAL_ERROR "Static Release audit tool is missing for ${PLATFORM}")
+    if((PLATFORM STREQUAL "linux" OR PLATFORM STREQUAL "windows") AND NOT STATIC_AUDIT_TOOL)
+      message(FATAL_ERROR "Static Release audit tool is missing for ${PLATFORM}")
     endif()
 
     add_custom_command(
       TARGET ${TARGET_NAME}
       POST_BUILD
-      COMMAND
-        ${ASCIICHAT_BASH_EXECUTABLE}
-        "${CMAKE_SOURCE_DIR}/cmake/utils/check_static_linking.sh"
-        "$<TARGET_FILE:${TARGET_NAME}>" "${PLATFORM}" "${STATIC_AUDIT_TOOL}"
+      COMMAND ${ASCIICHAT_BASH_EXECUTABLE} "${CMAKE_SOURCE_DIR}/cmake/utils/check_static_linking.sh"
+              "$<TARGET_FILE:${TARGET_NAME}>" "${PLATFORM}" "${STATIC_AUDIT_TOOL}"
       COMMENT "Verifying static linking for Release build"
       VERBATIM)
   endif()
@@ -565,20 +416,12 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT ASCIICHAT_ENABLE_COVERAGE)
           # Clean .comment section BEFORE stripping (remove duplicates, keep
           # version string)
         COMMAND
-          ${CMAKE_SOURCE_DIR}/cmake/utils/clean_comment.sh
-          $<TARGET_FILE:ascii-chat>
+          ${CMAKE_SOURCE_DIR}/cmake/utils/clean_comment.sh $<TARGET_FILE:ascii-chat>
           # Strip symbols but keep custom sections
           # Use --strip-debug instead of --strip-unneeded to preserve custom
           # sections
-        COMMAND
-          timeout
-          60
-          ${STRIP_EXECUTABLE}
-          --strip-debug
-          --keep-section=.comment
-          --keep-section=.ascii_chat
-          --keep-section=.version
-          $<TARGET_FILE:ascii-chat>
+        COMMAND timeout 60 ${STRIP_EXECUTABLE} --strip-debug --keep-section=.comment --keep-section=.ascii_chat
+                --keep-section=.version $<TARGET_FILE:ascii-chat>
         COMMENT "Deduplicating .comment section and stripping debug symbols")
       # Remove embedded file paths from binary using bash script (much faster
       # than PowerShell)
@@ -587,22 +430,18 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT ASCIICHAT_ENABLE_COVERAGE)
       add_custom_command(
         TARGET ascii-chat
         POST_BUILD
-        COMMAND
-          bash "${CMAKE_SOURCE_DIR}/cmake/utils/remove_paths.sh"
-          "$<TARGET_FILE:ascii-chat>" "${CMAKE_SOURCE_DIR}"
-          "${CMAKE_BINARY_DIR}"
+        COMMAND bash "${CMAKE_SOURCE_DIR}/cmake/utils/remove_paths.sh" "$<TARGET_FILE:ascii-chat>" "${CMAKE_SOURCE_DIR}"
+                "${CMAKE_BINARY_DIR}"
         COMMENT "Removing embedded file paths from ascii-chat binary")
 
       # Validate no debug sections AFTER stripping (Release builds only)
-      if(CMAKE_BUILD_TYPE STREQUAL "Release"
-         AND ASCIICHAT_LLVM_READELF_EXECUTABLE)
+      if(CMAKE_BUILD_TYPE STREQUAL "Release" AND ASCIICHAT_LLVM_READELF_EXECUTABLE)
         add_custom_command(
           TARGET ascii-chat
           POST_BUILD
-          COMMAND
-            ${CMAKE_COMMAND} -DMODE=no_debug -DBINARY=$<TARGET_FILE:ascii-chat>
-            -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE} -P
-            ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
+          COMMAND ${CMAKE_COMMAND} -DMODE=no_debug -DBINARY=$<TARGET_FILE:ascii-chat>
+                  -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE} -P
+                  ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
           COMMENT "Validating no debug sections"
           VERBATIM)
       endif()
@@ -634,12 +473,9 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT ASCIICHAT_ENABLE_COVERAGE)
 
           # Convert script path
           if(CMAKE_SOURCE_DIR MATCHES "^[A-Za-z]:")
-            convert_windows_to_wsl_path(
-              "${CMAKE_SOURCE_DIR}/cmake/utils/remove_paths.sh" SCRIPT_PATH_BASH
-            )
+            convert_windows_to_wsl_path("${CMAKE_SOURCE_DIR}/cmake/utils/remove_paths.sh" SCRIPT_PATH_BASH)
           else()
-            set(SCRIPT_PATH_BASH
-                "${CMAKE_SOURCE_DIR}/cmake/utils/remove_paths.sh")
+            set(SCRIPT_PATH_BASH "${CMAKE_SOURCE_DIR}/cmake/utils/remove_paths.sh")
           endif()
 
           # Convert binary path, source dir, and build dir for bash to access
@@ -654,16 +490,11 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT ASCIICHAT_ENABLE_COVERAGE)
           add_custom_command(
             TARGET ascii-chat
             POST_BUILD
-            COMMAND
-              ${ASCIICHAT_BASH_EXECUTABLE} "${SCRIPT_PATH_BASH}"
-              "$<TARGET_FILE:ascii-chat>" "${CMAKE_SOURCE_DIR}"
-              "${CMAKE_BINARY_DIR}"
+            COMMAND ${ASCIICHAT_BASH_EXECUTABLE} "${SCRIPT_PATH_BASH}" "$<TARGET_FILE:ascii-chat>" "${CMAKE_SOURCE_DIR}"
+                    "${CMAKE_BINARY_DIR}"
             COMMENT "Removing embedded file paths from ascii-chat binary")
         else()
-          message(
-            WARNING
-              "Bash not found (ASCIICHAT_BASH_EXECUTABLE) - cannot remove embedded paths from binary"
-          )
+          message(WARNING "Bash not found (ASCIICHAT_BASH_EXECUTABLE) - cannot remove embedded paths from binary")
         endif()
       else()
         # macOS: strip symbols then codesign (must strip BEFORE codesigning)
@@ -692,8 +523,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT ASCIICHAT_ENABLE_COVERAGE)
       add_custom_command(
         TARGET ascii-chat
         POST_BUILD
-        COMMAND
-          timeout 60 ${STRIP_EXECUTABLE} --strip-all $<TARGET_FILE:ascii-chat>
+        COMMAND timeout 60 ${STRIP_EXECUTABLE} --strip-all $<TARGET_FILE:ascii-chat>
         COMMENT "Stripping symbols from ascii-chat")
     endif()
   endif()

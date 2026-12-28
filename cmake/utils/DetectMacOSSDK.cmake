@@ -36,8 +36,8 @@ function(asciichat_detect_macos_sdk _output_var)
   find_program(_XCRUN_EXECUTABLE xcrun)
   if(_XCRUN_EXECUTABLE)
     execute_process(
-      COMMAND ${_XCRUN_EXECUTABLE} --show-sdk-path
-      OUTPUT_VARIABLE _sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      COMMAND ${_XCRUN_EXECUTABLE} --show-sdk-path OUTPUT_VARIABLE _sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
+                                                                   ERROR_QUIET)
     if(_sdk_path AND EXISTS "${_sdk_path}")
       set(${_output_var} "${_sdk_path}" PARENT_SCOPE)
       return()

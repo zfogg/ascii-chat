@@ -16,23 +16,14 @@
 
 # Create production source files list (exclude tests for clang-tidy)
 file(
-  GLOB_RECURSE
-  PRODUCTION_SOURCE_FILES
-  ${CMAKE_SOURCE_DIR}/src/**/*.c
-  ${CMAKE_SOURCE_DIR}/src/**/*.h
-  ${CMAKE_SOURCE_DIR}/src/*.c
-  ${CMAKE_SOURCE_DIR}/src/*.h
-  ${CMAKE_SOURCE_DIR}/lib/**/*.c
-  ${CMAKE_SOURCE_DIR}/lib/**/*.h
-  ${CMAKE_SOURCE_DIR}/lib/*.c
-  ${CMAKE_SOURCE_DIR}/lib/*.h)
+  GLOB_RECURSE PRODUCTION_SOURCE_FILES ${CMAKE_SOURCE_DIR}/src/**/*.c ${CMAKE_SOURCE_DIR}/src/**/*.h
+  ${CMAKE_SOURCE_DIR}/src/*.c ${CMAKE_SOURCE_DIR}/src/*.h ${CMAKE_SOURCE_DIR}/lib/**/*.c ${CMAKE_SOURCE_DIR}/lib/**/*.h
+  ${CMAKE_SOURCE_DIR}/lib/*.c ${CMAKE_SOURCE_DIR}/lib/*.h)
 
 # Include Objective-C files in production source files on Apple platforms
 if(APPLE)
-  file(
-    GLOB_RECURSE OBJC_PRODUCTION_FILES ${CMAKE_SOURCE_DIR}/lib/**/*.m
-    ${CMAKE_SOURCE_DIR}/lib/*.m ${CMAKE_SOURCE_DIR}/src/**/*.m
-    ${CMAKE_SOURCE_DIR}/src/*.m)
+  file(GLOB_RECURSE OBJC_PRODUCTION_FILES ${CMAKE_SOURCE_DIR}/lib/**/*.m ${CMAKE_SOURCE_DIR}/lib/*.m
+       ${CMAKE_SOURCE_DIR}/src/**/*.m ${CMAKE_SOURCE_DIR}/src/*.m)
   list(APPEND PRODUCTION_SOURCE_FILES ${OBJC_PRODUCTION_FILES})
 endif()
 
@@ -42,17 +33,11 @@ endif()
 find_program(
   ASCIICHAT_DPRINT_EXECUTABLE
   NAMES dprint
-  HINTS
-    "$ENV{DPRINT_INSTALL}/bin" "$ENV{HOME}/.dprint/bin"
-    "$ENV{USERPROFILE}/.dprint/bin")
+  HINTS "$ENV{DPRINT_INSTALL}/bin" "$ENV{HOME}/.dprint/bin" "$ENV{USERPROFILE}/.dprint/bin")
 if(NOT ASCIICHAT_DPRINT_EXECUTABLE)
   set(ASCIICHAT_DPRINT_EXECUTABLE dprint)
 endif()
-add_custom_target(
-  format
-  COMMAND "${ASCIICHAT_DPRINT_EXECUTABLE}" fmt
-  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-  VERBATIM)
+add_custom_target(format COMMAND "${ASCIICHAT_DPRINT_EXECUTABLE}" fmt WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" VERBATIM)
 add_custom_target(
   format-check
   COMMAND "${ASCIICHAT_DPRINT_EXECUTABLE}" check
@@ -86,9 +71,7 @@ if(NOT _clang_tidy_missing_deps)
   else()
     set(CLANG_TIDY_JOBS 4)
     message(
-      STATUS
-        "CPU_CORES not defined, using ${BoldYellow}${CLANG_TIDY_JOBS}${ColorReset} parallel jobs for clang-tidy"
-    )
+      STATUS "CPU_CORES not defined, using ${BoldYellow}${CLANG_TIDY_JOBS}${ColorReset} parallel jobs for clang-tidy")
   endif()
 
   if(NOT TARGET clang-tidy)
@@ -96,20 +79,9 @@ if(NOT _clang_tidy_missing_deps)
     # exist
     add_custom_target(
       clang-tidy
-      COMMAND
-        ${CLANG_TIDY_EXECUTABLE} --verify-config
-        --config-file=${CMAKE_SOURCE_DIR}/.clang-tidy
-      COMMAND
-        ${ASCIICHAT_PYTHON3_EXECUTABLE}
-        ${RUN_CLANG_TIDY_SCRIPT}
-        -clang-tidy-binary
-        ${CLANG_TIDY_EXECUTABLE}
-        -p
-        ${CMAKE_BINARY_DIR}
-        -config-file
-        ${CMAKE_SOURCE_DIR}/.clang-tidy
-        -j
-        ${CLANG_TIDY_JOBS}
+      COMMAND ${CLANG_TIDY_EXECUTABLE} --verify-config --config-file=${CMAKE_SOURCE_DIR}/.clang-tidy
+      COMMAND ${ASCIICHAT_PYTHON3_EXECUTABLE} ${RUN_CLANG_TIDY_SCRIPT} -clang-tidy-binary ${CLANG_TIDY_EXECUTABLE} -p
+              ${CMAKE_BINARY_DIR} -config-file ${CMAKE_SOURCE_DIR}/.clang-tidy -j ${CLANG_TIDY_JOBS}
       WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
       DEPENDS ascii-chat
       COMMENT
@@ -118,16 +90,11 @@ if(NOT _clang_tidy_missing_deps)
   endif()
 else()
   list(JOIN _clang_tidy_missing_deps ", " _clang_tidy_missing_deps_msg)
-  message(
-    WARNING
-      "clang-tidy target disabled: missing ${_clang_tidy_missing_deps_msg}.")
+  message(WARNING "clang-tidy target disabled: missing ${_clang_tidy_missing_deps_msg}.")
   if(NOT TARGET clang-tidy)
     add_custom_target(
-      clang-tidy
-      COMMAND
-        ${CMAKE_COMMAND} -E echo
-        "clang-tidy target unavailable: missing ${_clang_tidy_missing_deps_msg}."
-    )
+      clang-tidy COMMAND ${CMAKE_COMMAND} -E echo
+                         "clang-tidy target unavailable: missing ${_clang_tidy_missing_deps_msg}.")
   endif()
 endif()
 
@@ -137,45 +104,25 @@ set(SCAN_BUILD_EXECUTABLE "${ASCIICHAT_SCAN_BUILD_EXECUTABLE}")
 if(SCAN_BUILD_EXECUTABLE)
   add_custom_target(
     scan-build
-    COMMAND
-      ${CMAKE_COMMAND} -E remove_directory
-      ${CMAKE_BINARY_DIR}/scan-build-results
-    COMMAND
-      ${SCAN_BUILD_EXECUTABLE}
-      --use-analyzer=${CMAKE_C_COMPILER}
-      -o
-      ${CMAKE_BINARY_DIR}/scan-build-results
-      ${CMAKE_COMMAND}
-      --build
-      ${CMAKE_BINARY_DIR}
-      --target
-      ascii-chat
+    COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_BINARY_DIR}/scan-build-results
+    COMMAND ${SCAN_BUILD_EXECUTABLE} --use-analyzer=${CMAKE_C_COMPILER} -o ${CMAKE_BINARY_DIR}/scan-build-results
+            ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ascii-chat
     COMMENT "Running scan-build static analyzer"
     VERBATIM)
 
   add_custom_target(
     scan-build-view
     COMMAND ${CMAKE_COMMAND} -E echo "Opening scan-build results in browser..."
-    COMMAND
-      open
-      ${CMAKE_BINARY_DIR}/scan-build-results/*/index.html
-      ||
-      xdg-open
-      ${CMAKE_BINARY_DIR}/scan-build-results/*/index.html
-      ||
-      start
-      ${CMAKE_BINARY_DIR}/scan-build-results/*/index.html
+    COMMAND open ${CMAKE_BINARY_DIR}/scan-build-results/*/index.html || xdg-open
+            ${CMAKE_BINARY_DIR}/scan-build-results/*/index.html || start
+            ${CMAKE_BINARY_DIR}/scan-build-results/*/index.html
     DEPENDS scan-build
     COMMENT "Opening scan-build results"
     VERBATIM)
 else()
-  message(
-    WARNING "scan-build not found. Scan-build targets will not be available.")
+  message(WARNING "scan-build not found. Scan-build targets will not be available.")
   add_custom_target(
-    scan-build
-    COMMAND
-      ${CMAKE_COMMAND} -E echo
-      "scan-build not found. Please install clang static analyzer.")
+    scan-build COMMAND ${CMAKE_COMMAND} -E echo "scan-build not found. Please install clang static analyzer.")
 endif()
 
 # Clean all target (matches Makefile clean)
@@ -201,9 +148,7 @@ add_custom_target(
 if(WIN32)
   set(SHARED_LIB_OUTPUT "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/asciichat.dll")
 else()
-  set(SHARED_LIB_OUTPUT
-      "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/libasciichat${CMAKE_SHARED_LIBRARY_SUFFIX}"
-  )
+  set(SHARED_LIB_OUTPUT "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/libasciichat${CMAKE_SHARED_LIBRARY_SUFFIX}")
 endif()
 
 # Wrapper target that builds shared library. Release builds intentionally omit
@@ -211,8 +156,5 @@ endif()
 if(TARGET ascii-chat-shared)
   add_custom_target(shared-lib DEPENDS ascii-chat-shared VERBATIM)
 else()
-  add_custom_target(
-    shared-lib
-    COMMENT "Shared library disabled for this build configuration"
-    VERBATIM)
+  add_custom_target(shared-lib COMMENT "Shared library disabled for this build configuration" VERBATIM)
 endif()

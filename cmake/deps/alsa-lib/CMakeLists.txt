@@ -1,14 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_alsa LANGUAGES C)
 include(ExternalProject)
-set(_env
-    "${CMAKE_COMMAND}"
-    -E
-    env
-    "CC=${ALSACACHE_CC}"
-    "CFLAGS=${ALSACACHE_CFLAGS}"
-    "LDFLAGS=${ALSACACHE_LDFLAGS}"
-    --)
+set(_env "${CMAKE_COMMAND}" -E env "CC=${ALSACACHE_CC}" "CFLAGS=${ALSACACHE_CFLAGS}" "LDFLAGS=${ALSACACHE_LDFLAGS}" --)
 externalproject_add(
   alsa-project
   SOURCE_DIR "${ALSA_SOURCE_DIR}"
@@ -17,13 +10,8 @@ externalproject_add(
   UPDATE_COMMAND ""
   PATCH_COMMAND ""
   CONFIGURE_COMMAND
-    ${_env}
-    "${ALSA_SOURCE_DIR}/configure"
-    --host=${ALSACACHE_HOST}
-    --prefix=${ALSACACHE_PREFIX}
-    --enable-static
-    --disable-shared
-    --disable-maintainer-mode
+    ${_env} "${ALSA_SOURCE_DIR}/configure" --host=${ALSACACHE_HOST} --prefix=${ALSACACHE_PREFIX} --enable-static
+    --disable-shared --disable-maintainer-mode
     # Only libasound and its headers are consumed. The top-level targets also
     # link unrelated host utilities such as aserver against static musl.
   BUILD_COMMAND ${_env} make -C include

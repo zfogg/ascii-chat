@@ -4,27 +4,18 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/ExternalDep.cmake")
 
 set(_ffmpeg_gnutls_version 3.8.14)
 file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _ffmpeg_gnutls_script_id)
-string(SHA256 _ffmpeg_gnutls_identity
-       "${_ffmpeg_gnutls_script_id}|${ASCIICHAT_MUSL_TOOLCHAIN_ID}")
+string(SHA256 _ffmpeg_gnutls_identity "${_ffmpeg_gnutls_script_id}|${ASCIICHAT_MUSL_TOOLCHAIN_ID}")
 string(SUBSTRING "${_ffmpeg_gnutls_identity}" 0 16 _ffmpeg_gnutls_identity)
-set(_ffmpeg_gnutls_prefix
-    "${DEPENDENCY_CACHE_BUILD_DIR}/gnutls/${_ffmpeg_gnutls_identity}/install")
+set(_ffmpeg_gnutls_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/gnutls/${_ffmpeg_gnutls_identity}/install")
 set(_ffmpeg_gnutls_pkgconfig "${_ffmpeg_gnutls_prefix}/lib/pkgconfig")
 set(_ffmpeg_gnutls_archives)
 foreach(_library IN ITEMS gnutls hogweed nettle tasn1 gmp)
-  list(APPEND _ffmpeg_gnutls_archives
-       "${_ffmpeg_gnutls_prefix}/lib/lib${_library}.a")
+  list(APPEND _ffmpeg_gnutls_archives "${_ffmpeg_gnutls_prefix}/lib/lib${_library}.a")
 endforeach()
 set(_ffmpeg_gnutls_ready "${_ffmpeg_gnutls_prefix}/.ready")
 set(_ffmpeg_gnutls_cached TRUE)
-foreach(
-  _ffmpeg_gnutls_output
-  IN
-  ITEMS
-  ${_ffmpeg_gnutls_archives}
-  "${_ffmpeg_gnutls_ready}"
-  "${_ffmpeg_gnutls_pkgconfig}/gnutls.pc"
-  "${_ffmpeg_gnutls_prefix}/include/gnutls/gnutls.h")
+foreach(_ffmpeg_gnutls_output IN ITEMS ${_ffmpeg_gnutls_archives} "${_ffmpeg_gnutls_ready}"
+        "${_ffmpeg_gnutls_pkgconfig}/gnutls.pc" "${_ffmpeg_gnutls_prefix}/include/gnutls/gnutls.h")
   if(NOT EXISTS "${_ffmpeg_gnutls_output}")
     set(_ffmpeg_gnutls_cached FALSE)
   endif()
@@ -35,9 +26,7 @@ if(_ffmpeg_gnutls_cached)
 endif()
 
 function(_asciichat_ffmpeg_tls_project name url sha256)
-  cmake_parse_arguments(
-    PARSE_ARGV 3 _tls "" ""
-    "ARCHIVES;DEPENDS;OPTIONS;BUILD_TARGETS;INSTALL_TARGETS")
+  cmake_parse_arguments(PARSE_ARGV 3 _tls "" "" "ARCHIVES;DEPENDS;OPTIONS;BUILD_TARGETS;INSTALL_TARGETS")
   set(_extra_build)
   if(_tls_BUILD_TARGETS)
     set(_extra_build BUILD_ARGS ${_tls_BUILD_TARGETS})
@@ -78,60 +67,20 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
 endfunction()
 
 _asciichat_ffmpeg_tls_project(
-  gmp
-  https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz
-  a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
-  ARCHIVES
-  libgmp.a
-  OPTIONS
-  --disable-cxx)
+  gmp https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
+  ARCHIVES libgmp.a OPTIONS --disable-cxx)
 _asciichat_ffmpeg_tls_project(
-  nettle
-  https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz
-  fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5
-  ARCHIVES
-  libnettle.a
-  libhogweed.a
-  DEPENDS
-  ffmpeg-gmp
-  OPTIONS
-  --disable-documentation
-  BUILD_TARGETS
-  libnettle.a
-  libhogweed.a
-  INSTALL_TARGETS
-  install-here)
+  nettle https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz
+  fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5 ARCHIVES libnettle.a libhogweed.a DEPENDS ffmpeg-gmp
+  OPTIONS --disable-documentation BUILD_TARGETS libnettle.a libhogweed.a INSTALL_TARGETS install-here)
 _asciichat_ffmpeg_tls_project(
-  libtasn1
-  https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz
-  1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87
-  ARCHIVES
-  libtasn1.a
-  OPTIONS
-  --disable-doc)
+  libtasn1 https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz
+  1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87 ARCHIVES libtasn1.a OPTIONS --disable-doc)
 _asciichat_ffmpeg_tls_project(
-  gnutls
-  "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${_ffmpeg_gnutls_version}.tar.xz"
-  7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a
-  ARCHIVES
-  libgnutls.a
-  DEPENDS
-  ffmpeg-nettle
-  ffmpeg-libtasn1
-  OPTIONS
-  --disable-doc
-  --disable-tools
-  --disable-tests
-  --disable-cxx
-  --disable-nls
-  --without-p11-kit
-  --without-idn
-  --without-tpm
-  --without-tpm2
-  --without-brotli
-  --without-zlib
-  --without-zstd
-  --with-included-unistring
+  gnutls "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${_ffmpeg_gnutls_version}.tar.xz"
+  7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a ARCHIVES libgnutls.a DEPENDS ffmpeg-nettle
+  ffmpeg-libtasn1 OPTIONS --disable-doc --disable-tools --disable-tests --disable-cxx --disable-nls --without-p11-kit
+  --without-idn --without-tpm --without-tpm2 --without-brotli --without-zlib --without-zstd --with-included-unistring
   --with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt)
 add_custom_target(
   ffmpeg-gnutls-ready

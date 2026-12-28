@@ -60,19 +60,13 @@ if __name__ == '__main__':
   file(REMOVE "${_conv_script}")
 
   if(NOT _conv_result EQUAL 0)
-    message(
-      STATUS
-        "Python conversion attempt failed (will use CMake fallback): ${_conv_error}"
-    )
+    message(STATUS "Python conversion attempt failed (will use CMake fallback): ${_conv_error}")
     set(_use_cmake_fallback TRUE)
   else()
-    message(
-      STATUS "Python: Converted compilation database format: ${_conv_output}")
+    message(STATUS "Python: Converted compilation database format: ${_conv_output}")
   endif()
 else()
-  message(
-    STATUS
-      "Python3 not found during build - using CMake-based fallback conversion")
+  message(STATUS "Python3 not found during build - using CMake-based fallback conversion")
   set(_use_cmake_fallback TRUE)
 endif()
 
@@ -126,10 +120,8 @@ if(_use_cmake_fallback)
       string(APPEND _args_json "]")
 
       # Replace the original entry with one that includes arguments
-      string(
-        REPLACE "\"command\": \"${CMAKE_MATCH_1}\""
-        "\"command\": \"${_cmd_value}\", \"arguments\": ${_args_json}"
-        _converted_content "${_converted_content}")
+      string(REPLACE "\"command\": \"${CMAKE_MATCH_1}\"" "\"command\": \"${_cmd_value}\", \"arguments\": ${_args_json}"
+             _converted_content "${_converted_content}")
     endif()
   endforeach()
 
@@ -141,12 +133,7 @@ endif()
 # Verify the conversion worked
 file(READ "${INPUT_FILE}" _final_content)
 if(_final_content MATCHES "\"arguments\"")
-  message(
-    STATUS
-      "✓ Compilation database now includes 'arguments' arrays for LibTooling")
+  message(STATUS "✓ Compilation database now includes 'arguments' arrays for LibTooling")
 else()
-  message(
-    WARNING
-      "⚠ Compilation database conversion may have failed - no 'arguments' field found"
-  )
+  message(WARNING "⚠ Compilation database conversion may have failed - no 'arguments' field found")
 endif()

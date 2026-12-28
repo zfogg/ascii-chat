@@ -33,23 +33,15 @@ set(PICKY_DEVELOPER OFF CACHE BOOL "" FORCE)
 
 find_package(OpenSSL REQUIRED)
 
-add_subdirectory(
-  "${LIBSSH_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/libssh-build"
-  EXCLUDE_FROM_ALL)
+add_subdirectory("${LIBSSH_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/libssh-build" EXCLUDE_FROM_ALL)
 
 set_target_properties(
-  ssh
-  PROPERTIES
-    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
-)
+  ssh PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                 RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    ssh
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    ssh PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib" "LIBRARY_OUTPUT_DIRECTORY_${_config}"
+                   "${CMAKE_BINARY_DIR}/lib" "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()
 
 # Stage public headers alongside generated libssh_version.h so the parent only
@@ -60,13 +52,9 @@ set(_libssh_header_stamp "${CMAKE_BINARY_DIR}/interface/.headers.stamp")
 add_custom_command(
   OUTPUT "${_libssh_header_stamp}"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${_interface_dir}"
-  COMMAND
-    "${CMAKE_COMMAND}" -E copy_directory "${LIBSSH_SOURCE_DIR}/include/libssh"
-    "${_interface_dir}"
-  COMMAND
-    "${CMAKE_COMMAND}" -E copy_if_different
-    "${CMAKE_BINARY_DIR}/libssh-build/include/libssh/libssh_version.h"
-    "${_interface_dir}/libssh_version.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_directory "${LIBSSH_SOURCE_DIR}/include/libssh" "${_interface_dir}"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_BINARY_DIR}/libssh-build/include/libssh/libssh_version.h"
+          "${_interface_dir}/libssh_version.h"
   COMMAND "${CMAKE_COMMAND}" -E touch "${_libssh_header_stamp}"
   DEPENDS ssh
   VERBATIM)

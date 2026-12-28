@@ -34,8 +34,7 @@ execute_process(
   COMMAND ${CMAKE_COMMAND} --build "${BUILD_DIR}" --target "${BUILD_TARGET}"
   RESULT_VARIABLE result
   OUTPUT_VARIABLE stdout
-  ERROR_VARIABLE
-    stderr OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_STRIP_TRAILING_WHITESPACE)
+  ERROR_VARIABLE stderr OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_STRIP_TRAILING_WHITESPACE)
 
 # Combine stdout and stderr
 set(combined_output "${stdout}\n${stderr}")
@@ -50,11 +49,9 @@ endif()
 # Check result
 if(NOT result EQUAL 0)
   message(STATUS "")
-  message(
-    STATUS "=============================================================")
+  message(STATUS "=============================================================")
   message(STATUS "=== ${OPERATION_NAME} FAILED (exit code: ${result}) ===")
-  message(
-    STATUS "=============================================================")
+  message(STATUS "=============================================================")
   message(STATUS "Log file: ${LOG_FILE}")
   message(STATUS "")
   # Read and print log file

@@ -17,32 +17,15 @@
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
   set(_asciichat_pch_default ON)
   if(
-    CMAKE_UTILS_CACHE_TOOL
-    STREQUAL
-    "sccache"
-    OR
-    CMAKE_C_COMPILER_LAUNCHER
-    MATCHES
-    "(^|[/;\\\\])sccache(\\.exe)?($|;)"
-    OR
-    CMAKE_CXX_COMPILER_LAUNCHER
-    MATCHES
-    "(^|[/;\\\\])sccache(\\.exe)?($|;)")
+    CMAKE_UTILS_CACHE_TOOL STREQUAL "sccache" OR CMAKE_C_COMPILER_LAUNCHER MATCHES "(^|[/;\\\\])sccache(\\.exe)?($|;)"
+    OR CMAKE_CXX_COMPILER_LAUNCHER MATCHES "(^|[/;\\\\])sccache(\\.exe)?($|;)")
     set(_asciichat_pch_default OFF)
   endif()
-  option(ASCIICHAT_USE_PCH "Use precompiled headers for faster builds"
-         ${_asciichat_pch_default})
+  option(ASCIICHAT_USE_PCH "Use precompiled headers for faster builds" ${_asciichat_pch_default})
 
   if(ASCIICHAT_USE_PCH AND NOT USE_MUSL AND NOT ASCIICHAT_BUILD_WITH_PANIC)
-    set(_ascii_chat_pch_targets
-        ascii-chat-runtime
-        ascii-chat-logging
-        ascii-chat-options
-        ascii-chat-ui
-        ascii-chat-session
-        ascii-chat-discovery
-        ascii-chat-network
-        ascii-chat-util)
+    set(_ascii_chat_pch_targets ascii-chat-runtime ascii-chat-logging ascii-chat-options ascii-chat-ui
+        ascii-chat-session ascii-chat-discovery ascii-chat-network ascii-chat-util)
 
     set(_ascii_chat_pch_headers
         <libplatform/system.h>
@@ -86,29 +69,21 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
       if(TARGET ${_pch_target})
         get_target_property(_pch_existing ${_pch_target} PRECOMPILE_HEADERS)
         if(NOT _pch_existing)
-          target_precompile_headers(
-            ${_pch_target}
-            PRIVATE ${_ascii_chat_pch_headers})
+          target_precompile_headers(${_pch_target} PRIVATE ${_ascii_chat_pch_headers})
         endif()
         set(_pch_cache_launcher_enabled FALSE)
         foreach(_language C CXX OBJC OBJCXX)
-          get_target_property(_pch_launcher ${_pch_target}
-                              ${_language}_COMPILER_LAUNCHER)
+          get_target_property(_pch_launcher ${_pch_target} ${_language}_COMPILER_LAUNCHER)
           # Clang's PCH arguments cause sccache to bypass the cache, including
           # for ordinary objects that consume the PCH.
           if(_pch_launcher MATCHES "(^|[/;\\\\])sccache(\\.exe)?($|;)")
-            set_property(
-              TARGET ${_pch_target}
-              PROPERTY ${_language}_COMPILER_LAUNCHER "")
-          elseif(_pch_launcher MATCHES "ccache"
-                 AND CMAKE_${_language}_COMPILER_ID MATCHES "Clang")
+            set_property(TARGET ${_pch_target} PROPERTY ${_language}_COMPILER_LAUNCHER "")
+          elseif(_pch_launcher MATCHES "ccache" AND CMAKE_${_language}_COMPILER_ID MATCHES "Clang")
             # ccache cannot inspect macro definitions or time macros in a PCH.
             # Keep this relaxation local to targets that actually use PCH.
             set_property(
-              TARGET ${_pch_target}
-              PROPERTY
-                ${_language}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -E env
-                "CCACHE_SLOPPINESS=pch_defines,time_macros" ${_pch_launcher})
+              TARGET ${_pch_target} PROPERTY ${_language}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -E env
+                                             "CCACHE_SLOPPINESS=pch_defines,time_macros" ${_pch_launcher})
             set(_pch_cache_launcher_enabled TRUE)
           endif()
         endforeach()
@@ -117,10 +92,8 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
           (CMAKE_C_COMPILER_ID MATCHES "Clang|AppleClang" OR
                     CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang"))
           target_compile_options(
-            ${_pch_target}
-            PRIVATE
-              "$<$<COMPILE_LANGUAGE:C,CXX>:-Xclang>"
-              "$<$<COMPILE_LANGUAGE:C,CXX>:-fno-pch-timestamp>")
+            ${_pch_target} PRIVATE "$<$<COMPILE_LANGUAGE:C,CXX>:-Xclang>"
+                                   "$<$<COMPILE_LANGUAGE:C,CXX>:-fno-pch-timestamp>")
         endif()
       endif()
     endforeach()
@@ -135,14 +108,9 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
         "Precompiled headers disabled for ${BoldBlue}panic instrumentation${ColorReset} builds (include path conflicts)"
     )
   elseif(USE_MUSL)
-    message(
-      STATUS
-        "Precompiled headers disabled for ${BoldBlue}musl${ColorReset} builds")
+    message(STATUS "Precompiled headers disabled for ${BoldBlue}musl${ColorReset} builds")
   endif()
 else()
-  message(
-    STATUS
-      "Precompiled headers require ${BoldBlue}CMake${ColorReset} 3.16+ (you have ${CMAKE_VERSION})"
-  )
+  message(STATUS "Precompiled headers require ${BoldBlue}CMake${ColorReset} 3.16+ (you have ${CMAKE_VERSION})")
 endif()
 

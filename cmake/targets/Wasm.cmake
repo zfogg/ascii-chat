@@ -14,10 +14,8 @@ function(asciichat_add_wasm_targets WASM_BUILD_DIR)
     endif()
     add_custom_target(
       ${_target}
-      COMMAND
-        "${CMAKE_COMMAND}" "-DWASM_BUILD_DIR=${WASM_BUILD_DIR}"
-        "-DWASM_TARGETS=${_nested_targets}" "-DWASM_CONFIG=$<CONFIG>" -P
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/build_wasm.cmake"
+      COMMAND "${CMAKE_COMMAND}" "-DWASM_BUILD_DIR=${WASM_BUILD_DIR}" "-DWASM_TARGETS=${_nested_targets}"
+              "-DWASM_CONFIG=$<CONFIG>" -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/build_wasm.cmake"
       COMMENT "Building WASM target ${_target}"
       USES_TERMINAL
       VERBATIM)

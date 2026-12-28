@@ -6,37 +6,20 @@ include_guard(GLOBAL)
 function(asciichat_cached_source_copy output source name)
   cmake_parse_arguments(PARSE_ARGV 3 COPY "" "" "PATCHES")
   if(NOT DEPENDENCY_CACHE_SRC_DIR)
-    message(
-      FATAL_ERROR
-        "DEPENDENCY_CACHE_SRC_DIR must be initialized before caching sources")
+    message(FATAL_ERROR "DEPENDENCY_CACHE_SRC_DIR must be initialized before caching sources")
   endif()
   if(NOT name MATCHES "^[a-z0-9][a-z0-9.-]*$")
     message(FATAL_ERROR "Invalid cached source name: ${name}")
   endif()
   find_program(_cached_source_git git REQUIRED)
-  file(
-    GLOB_RECURSE
-    _files
-    RELATIVE
-    "${source}"
-    LIST_DIRECTORIES
-    FALSE
-    "${source}/*")
+  file(GLOB_RECURSE _files RELATIVE "${source}" LIST_DIRECTORIES FALSE "${source}/*")
   list(SORT _files)
   set(_identity "cached-source-v1")
   foreach(_file IN LISTS _files)
     if(
-      _file
-      MATCHES
-      "(^|/)(\\.git|build|install|\\.deps-cache|\\.venv|\\.ruff_cache|\\.pytest_cache|__pycache__|node_modules)(/|$)"
-      OR
-      _file
-      MATCHES
-      "(^|/)[^/]+\\.egg-info(/|$)"
-      OR
-      _file
-      MATCHES
-      "\\.(o|obj|a|lib|dll|so|dylib|pyc)$")
+      _file MATCHES
+      "(^|/)(\\.git|build|install|\\.deps-cache|\\.venv|\\.ruff_cache|\\.pytest_cache|__pycache__|node_modules)(/|$)" OR
+      _file MATCHES "(^|/)[^/]+\\.egg-info(/|$)" OR _file MATCHES "\\.(o|obj|a|lib|dll|so|dylib|pyc)$")
       continue()
     endif()
     file(SHA256 "${source}/${_file}" _hash)
@@ -130,15 +113,7 @@ function(asciichat_cached_source_copy output source name)
     endif()
     if(_git_root_result EQUAL 0 AND _git_root STREQUAL _source_absolute)
       execute_process(
-        COMMAND
-          "${_cached_source_git}"
-          -C
-          "${source}"
-          archive
-          --format=tar
-          -o
-          "${_stage}/pristine.tar"
-          HEAD
+        COMMAND "${_cached_source_git}" -C "${source}" archive --format=tar -o "${_stage}/pristine.tar" HEAD
         RESULT_VARIABLE _result ERROR_QUIET)
     else()
       set(_result 1)
@@ -212,9 +187,7 @@ function(asciichat_cached_source_copy output source name)
         COMMAND_ERROR_IS_FATAL ANY)
     endif()
     foreach(_dir "${_work}" "${_pristine}")
-      execute_process(
-        COMMAND "${_cached_source_git}" init -q "${_dir}"
-        COMMAND_ERROR_IS_FATAL ANY)
+      execute_process(COMMAND "${_cached_source_git}" init -q "${_dir}" COMMAND_ERROR_IS_FATAL ANY)
     endforeach()
     # Earlier builds may have patched the checkout in place. Reverse a patch
     # only when it is present locally but absent from the committed source.

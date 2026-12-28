@@ -17,13 +17,8 @@ if(USE_MUSL)
   set(ALSA_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/alsa-lib/install")
   file(MAKE_DIRECTORY "${ALSA_PREFIX}/include")
   dependency_cache_declare(
-    alsa-lib
-    URL
-    https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.12.tar.bz2
-    URL_HASH
-    SHA256=4868cd908627279da5a634f468701625be8cc251d84262c7e5b6a218391ad0d2
-    DOWNLOAD_EXTRACT_TIMESTAMP
-    TRUE)
+    alsa-lib URL https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.12.tar.bz2 URL_HASH
+    SHA256=4868cd908627279da5a634f468701625be8cc251d84262c7e5b6a218391ad0d2 DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
   fetchcontent_getproperties(alsa-lib)
   if(NOT alsa-lib_POPULATED)
     dependency_cache_populate(alsa-lib)
@@ -37,15 +32,8 @@ if(USE_MUSL)
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" ALSACACHE_INTEGRATION_ID)
   string(APPEND ALSACACHE_INTEGRATION_ID "|${_alsa_env_CACHE_KEY}")
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-  asciichat_cached_child_library(
-    alsa-lib
-    "${CMAKE_CURRENT_LIST_DIR}/alsa-lib"
-    "${alsa-lib_SOURCE_DIR}"
-    ALSA_SOURCE_DIR
-    alsa-cache
-    alsa
-    asound
-    _alsa_child_binary)
+  asciichat_cached_child_library(alsa-lib "${CMAKE_CURRENT_LIST_DIR}/alsa-lib" "${alsa-lib_SOURCE_DIR}" ALSA_SOURCE_DIR
+                                 alsa-cache alsa asound _alsa_child_binary)
   target_include_directories(alsa INTERFACE "${ALSA_PREFIX}/include")
   find_package(Threads REQUIRED)
   target_link_libraries(alsa INTERFACE Threads::Threads ${CMAKE_DL_LIBS} rt m)
@@ -70,16 +58,10 @@ if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
 
 elseif(APPLE OR EMSCRIPTEN)
   # ALSA is Linux-only and is not used by the browser audio path.
-  message(
-    STATUS
-      "${BoldYellow}⚠${ColorReset} ALSA is Linux-only, skipping for this platform"
-  )
+  message(STATUS "${BoldYellow}⚠${ColorReset} ALSA is Linux-only, skipping for this platform")
 
 elseif(WIN32)
-  message(
-    STATUS
-      "${BoldYellow}⚠${ColorReset} ALSA is Linux/macOS only, skipping for Windows"
-  )
+  message(STATUS "${BoldYellow}⚠${ColorReset} ALSA is Linux/macOS only, skipping for Windows")
 
 else()
   message(FATAL_ERROR "Unsupported platform for ALSA")

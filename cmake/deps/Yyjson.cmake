@@ -17,9 +17,8 @@ macro(_yyjson_build_from_submodule source_dir label)
   asciichat_dependency_defaults()
   if(NOT EXISTS "${${source_dir}}/CMakeLists.txt")
     message(
-      FATAL_ERROR
-        "yyjson submodule not found at ${${source_dir}}\n"
-        "Did you run 'git submodule update --init --recursive'?")
+      FATAL_ERROR "yyjson submodule not found at ${${source_dir}}\n"
+                  "Did you run 'git submodule update --init --recursive'?")
   endif()
 
   include("${_yyjson_module_dir}/../utils/CachedSource.cmake")
@@ -36,15 +35,8 @@ macro(_yyjson_build_from_submodule source_dir label)
   include("${_yyjson_module_dir}/../utils/CachedChildLibrary.cmake")
   set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
   set(ASCIICHAT_YYJSON_DISABLE_UTILS ON)
-  asciichat_cached_child_library(
-    yyjson
-    "${_yyjson_module_dir}/yyjson"
-    "${_yyjson_cached_source}"
-    YYJSON_SOURCE_DIR
-    yyjson
-    yyjson
-    yyjson
-    _yyjson_child_binary)
+  asciichat_cached_child_library(yyjson "${_yyjson_module_dir}/yyjson" "${_yyjson_cached_source}" YYJSON_SOURCE_DIR
+                                 yyjson yyjson yyjson _yyjson_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   unset(ASCIICHAT_YYJSON_DISABLE_UTILS)
   target_include_directories(yyjson INTERFACE "${_yyjson_cached_source}/src")
@@ -61,18 +53,14 @@ macro(_yyjson_build_from_submodule source_dir label)
       PATTERN "*yyjson*")
   endif()
 
-  message(
-    STATUS
-      "Configured ${BoldGreen}yyjson${ColorReset} from submodule (${label})")
+  message(STATUS "Configured ${BoldGreen}yyjson${ColorReset} from submodule (${label})")
   message(STATUS "  Disabled: UTILS, INCR_READER, TESTS, FUZZER, MISC, DOC")
 endmacro()
 
 function(configure_yyjson)
   # iOS, musl, and static macOS Release builds always use submodule source
   # (Release binaries must not depend on the host Homebrew yyjson dylib).
-  if(
-    PLATFORM_IOS OR USE_MUSL OR
-    (APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS))
+  if(PLATFORM_IOS OR USE_MUSL OR (APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS))
     if(PLATFORM_IOS)
       set(_yyjson_label "iOS")
     elseif(USE_MUSL)
@@ -80,10 +68,7 @@ function(configure_yyjson)
     else()
       set(_yyjson_label "macOS Release")
     endif()
-    message(
-      STATUS
-        "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (${_yyjson_label})..."
-    )
+    message(STATUS "Configuring ${BoldBlue}yyjson${ColorReset} from submodule (${_yyjson_label})...")
     set(YYJSON_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson")
     _yyjson_build_from_submodule(YYJSON_SOURCE_DIR "${_yyjson_label}")
     return()
@@ -119,7 +104,6 @@ function(configure_yyjson)
     target_link_libraries(yyjson INTERFACE yyjson::yyjson)
   endif()
 
-  message(
-    STATUS "Configured ${BoldGreen}yyjson${ColorReset} from system package")
+  message(STATUS "Configured ${BoldGreen}yyjson${ColorReset} from system package")
   message(STATUS "  Target: yyjson")
 endfunction()

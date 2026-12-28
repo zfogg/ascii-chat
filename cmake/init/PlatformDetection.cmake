@@ -36,12 +36,9 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
 
   # Apple Silicon and Rosetta detection
   execute_process(
-    COMMAND sysctl -n hw.optional.arm64
-    OUTPUT_VARIABLE
-      IS_APPLE_SILICON OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    COMMAND sysctl -n hw.optional.arm64 OUTPUT_VARIABLE IS_APPLE_SILICON OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
   execute_process(
-    COMMAND sysctl -n sysctl.proc_translated
-    OUTPUT_VARIABLE IS_ROSETTA OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    COMMAND sysctl -n sysctl.proc_translated OUTPUT_VARIABLE IS_ROSETTA OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 
   if(NOT IS_APPLE_SILICON)
     set(IS_APPLE_SILICON 0)
@@ -69,29 +66,9 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
   # for the Xcode SDK causes header conflicts (missing size_t, ptrdiff_t, etc.).
   set(_is_homebrew_llvm FALSE)
   if(
-    CMAKE_CXX_COMPILER
-    MATCHES
-    "homebrew"
-    OR
-    CMAKE_C_COMPILER
-    MATCHES
-    "homebrew"
-    OR
-    CMAKE_CXX_COMPILER
-    MATCHES
-    "/opt/homebrew"
-    OR
-    CMAKE_C_COMPILER
-    MATCHES
-    "/opt/homebrew"
-    OR
-    CMAKE_CXX_COMPILER
-    MATCHES
-    "/usr/local/opt/llvm"
-    OR
-    CMAKE_C_COMPILER
-    MATCHES
-    "/usr/local/opt/llvm")
+    CMAKE_CXX_COMPILER MATCHES "homebrew" OR CMAKE_C_COMPILER MATCHES "homebrew" OR CMAKE_CXX_COMPILER MATCHES
+    "/opt/homebrew" OR CMAKE_C_COMPILER MATCHES "/opt/homebrew" OR CMAKE_CXX_COMPILER MATCHES "/usr/local/opt/llvm" OR
+    CMAKE_C_COMPILER MATCHES "/usr/local/opt/llvm")
     set(_is_homebrew_llvm TRUE)
   endif()
 
@@ -102,10 +79,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     # conflicting
     # -isysroot that breaks the include path ordering. Clear it.
     if(CMAKE_OSX_SYSROOT)
-      message(
-        STATUS
-          "Using Homebrew LLVM - clearing CMAKE_OSX_SYSROOT (was: ${CMAKE_OSX_SYSROOT})"
-      )
+      message(STATUS "Using Homebrew LLVM - clearing CMAKE_OSX_SYSROOT (was: ${CMAKE_OSX_SYSROOT})")
       unset(CMAKE_OSX_SYSROOT CACHE)
       unset(CMAKE_OSX_SYSROOT)
     else()
@@ -115,8 +89,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     include(${CMAKE_SOURCE_DIR}/cmake/utils/DetectMacOSSDK.cmake)
     asciichat_detect_macos_sdk(_detected_sdk)
     if(_detected_sdk)
-      set(CMAKE_OSX_SYSROOT "${_detected_sdk}"
-          CACHE PATH "macOS SDK path" FORCE)
+      set(CMAKE_OSX_SYSROOT "${_detected_sdk}" CACHE PATH "macOS SDK path" FORCE)
       message(STATUS "Detected macOS SDK: ${CMAKE_OSX_SYSROOT}")
     endif()
   endif()
@@ -128,9 +101,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(IS_ROSETTA 0)
 
 elseif(WIN32)
-  target_compile_definitions(
-    project-options
-    INTERFACE _WIN32 WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_compile_definitions(project-options INTERFACE _WIN32 WIN32_LEAN_AND_MEAN NOMINMAX)
   set(PLATFORM_WINDOWS TRUE)
   set(IS_APPLE_SILICON 0)
   set(IS_ROSETTA 0)

@@ -10,12 +10,7 @@ if(EMSCRIPTEN)
   target_compile_options(cyaml_static PRIVATE -pthread)
 endif()
 set_target_properties(
-  cyaml_static
-  PROPERTIES
-    POSITION_INDEPENDENT_CODE ON ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib")
+  cyaml_static PROPERTIES POSITION_INDEPENDENT_CODE ON ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 foreach(_config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-  set_target_properties(
-    cyaml_static
-    PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
+  set_target_properties(cyaml_static PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
 endforeach()

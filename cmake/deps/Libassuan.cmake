@@ -24,11 +24,8 @@ if(NOT TARGET libgpg-error)
 endif()
 
 set(_libassuan_version "3.0.2")
-set(_libassuan_url
-    "https://gnupg.org/ftp/gcrypt/libassuan/libassuan-${_libassuan_version}.tar.bz2"
-)
-set(_libassuan_hash
-    "SHA256=d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6")
+set(_libassuan_url "https://gnupg.org/ftp/gcrypt/libassuan/libassuan-${_libassuan_version}.tar.bz2")
+set(_libassuan_hash "SHA256=d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6")
 
 if(WIN32)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
@@ -36,34 +33,18 @@ if(WIN32)
 
   function(asciichat_build_libassuan_windows)
     asciichat_dependency_defaults()
-    dependency_cache_declare(
-      libassuan
-      URL
-      "${_libassuan_url}"
-      URL_HASH
-      "${_libassuan_hash}"
-      DOWNLOAD_EXTRACT_TIMESTAMP
-      TRUE
-      EXCLUDE_FROM_ALL)
+    dependency_cache_declare(libassuan URL "${_libassuan_url}" URL_HASH "${_libassuan_hash}" DOWNLOAD_EXTRACT_TIMESTAMP
+                             TRUE EXCLUDE_FROM_ALL)
     fetchcontent_getproperties(libassuan)
     if(NOT libassuan_POPULATED)
       dependency_cache_populate(libassuan)
     endif()
     set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
     set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
-    asciichat_cached_child_library(
-      libassuan
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libassuan"
-      "${libassuan_SOURCE_DIR}"
-      LIBASSUAN_SOURCE_DIR
-      assuan
-      libassuan
-      assuan
-      _libassuan_child_binary)
+    asciichat_cached_child_library(libassuan "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libassuan" "${libassuan_SOURCE_DIR}"
+                                   LIBASSUAN_SOURCE_DIR assuan libassuan assuan _libassuan_child_binary)
     add_dependencies(libassuan-build libgpg-error-build)
-    target_include_directories(
-      libassuan
-      INTERFACE "${_libassuan_child_binary}/interface")
+    target_include_directories(libassuan INTERFACE "${_libassuan_child_binary}/interface")
     target_link_libraries(libassuan INTERFACE libgpg-error ws2_32)
   endfunction()
 
@@ -128,21 +109,8 @@ endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/../utils/FindDependency.cmake")
 
-find_dependency_library(
-  NAME
-  LIBASSUAN
-  VCPKG_NAMES
-  assuan
-  libassuan
-  HEADER
-  assuan.h
-  PKG_CONFIG
-  libassuan
-  HOMEBREW_PKG
-  libassuan
-  STATIC_LIB_NAME
-  libassuan.a
-  REQUIRED)
+find_dependency_library(NAME LIBASSUAN VCPKG_NAMES assuan libassuan HEADER assuan.h PKG_CONFIG libassuan HOMEBREW_PKG
+                        libassuan STATIC_LIB_NAME libassuan.a REQUIRED)
 
 if(TARGET libassuan)
   target_link_libraries(libassuan INTERFACE libgpg-error)

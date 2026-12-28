@@ -21,42 +21,31 @@
 # Homebrew uses: --prefix=/opt/homebrew/Cellar/ascii-chat/VERSION
 if(CPACK_GENERATOR MATCHES "STGZ|TGZ|TXZ|TBZ2|ZIP")
   set(CPACK_PACKAGING_INSTALL_PREFIX "/")
-  message(
-    STATUS
-      "CPack: ${CPACK_GENERATOR} using install prefix: ${CPACK_PACKAGING_INSTALL_PREFIX}"
-  )
+  message(STATUS "CPack: ${CPACK_GENERATOR} using install prefix: ${CPACK_PACKAGING_INSTALL_PREFIX}")
 endif()
 
 # productbuild (.pkg) should install to /usr/local for standard macOS behavior
 # This is the expected location for command-line tools on macOS
 if(CPACK_GENERATOR STREQUAL "productbuild")
   set(CPACK_PACKAGING_INSTALL_PREFIX "/usr/local")
-  message(
-    STATUS
-      "CPack: ${CPACK_GENERATOR} using install prefix: ${CPACK_PACKAGING_INSTALL_PREFIX}"
-  )
+  message(STATUS "CPack: ${CPACK_GENERATOR} using install prefix: ${CPACK_PACKAGING_INSTALL_PREFIX}")
 endif()
 
 # DEB and RPM should use /usr for Linux FHS compliance
 if(CPACK_GENERATOR MATCHES "DEB|RPM")
   set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
-  message(
-    STATUS
-      "CPack: ${CPACK_GENERATOR} using install prefix: ${CPACK_PACKAGING_INSTALL_PREFIX}"
-  )
+  message(STATUS "CPack: ${CPACK_GENERATOR} using install prefix: ${CPACK_PACKAGING_INSTALL_PREFIX}")
 endif()
 
 # Windows installers don't use CPACK_PACKAGING_INSTALL_PREFIX
 # They use CPACK_PACKAGE_INSTALL_DIRECTORY instead
 
 if(CPACK_GENERATOR STREQUAL "WIX")
-  list(APPEND CPACK_PRE_BUILD_SCRIPTS
-       "${CMAKE_CURRENT_LIST_DIR}/WixRuntimeDlls.cmake")
+  list(APPEND CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_LIST_DIR}/WixRuntimeDlls.cmake")
 endif()
 
 if(CPACK_GENERATOR STREQUAL "NSIS" AND CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT)
-  string(REPLACE "/" "\\" service_script
-         "${CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT}")
+  string(REPLACE "/" "\\" service_script "${CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT}")
   set(service_hook
       [=[
     InitPluginsDir

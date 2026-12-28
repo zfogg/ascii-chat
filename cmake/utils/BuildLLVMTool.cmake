@@ -47,14 +47,10 @@ include(ExternalProject)
 
 function(build_llvm_tool)
   # Parse arguments
-  set(_options PASS_LLVM_CONFIG CLEAN_INCOMPLETE_CACHE ENABLE_LOG_OUTPUT
-      ISOLATE_FROM_ENV)
-  set(_one_value_args
-      NAME SOURCE_DIR CACHE_DIR_NAME OUTPUT_EXECUTABLE PREBUILT_VAR
-      CREATE_IMPORTED_TARGET)
+  set(_options PASS_LLVM_CONFIG CLEAN_INCOMPLETE_CACHE ENABLE_LOG_OUTPUT ISOLATE_FROM_ENV)
+  set(_one_value_args NAME SOURCE_DIR CACHE_DIR_NAME OUTPUT_EXECUTABLE PREBUILT_VAR CREATE_IMPORTED_TARGET)
   set(_multi_value_args EXTRA_CMAKE_ARGS)
-  cmake_parse_arguments(_TOOL "${_options}" "${_one_value_args}"
-                        "${_multi_value_args}" ${ARGN})
+  cmake_parse_arguments(_TOOL "${_options}" "${_one_value_args}" "${_multi_value_args}" ${ARGN})
 
   # Validate required arguments
   if(NOT _TOOL_NAME)
@@ -67,8 +63,7 @@ function(build_llvm_tool)
     message(FATAL_ERROR "build_llvm_tool: CACHE_DIR_NAME argument is required")
   endif()
   if(NOT _TOOL_OUTPUT_EXECUTABLE)
-    message(
-      FATAL_ERROR "build_llvm_tool: OUTPUT_EXECUTABLE argument is required")
+    message(FATAL_ERROR "build_llvm_tool: OUTPUT_EXECUTABLE argument is required")
   endif()
 
   # Uppercase name for variables
@@ -87,8 +82,7 @@ function(build_llvm_tool)
   else()
     set(_cache_dir "${CMAKE_SOURCE_DIR}/.deps-cache/${_TOOL_CACHE_DIR_NAME}")
   endif()
-  set(_cached_exe
-      "${_cache_dir}/${_TOOL_OUTPUT_EXECUTABLE}${CMAKE_EXECUTABLE_SUFFIX}")
+  set(_cached_exe "${_cache_dir}/${_TOOL_OUTPUT_EXECUTABLE}${CMAKE_EXECUTABLE_SUFFIX}")
   set(_tool_exe "")
   set(_tool_depends "")
 
@@ -97,32 +91,23 @@ function(build_llvm_tool)
   # ==========================================================================
   # Debug: Show what we're checking
   if(_TOOL_PREBUILT_VAR)
-    message(
-      STATUS
-        "${_TOOL_NAME} tool: Checking pre-built var '${_TOOL_PREBUILT_VAR}' = '${${_TOOL_PREBUILT_VAR}}'"
-    )
+    message(STATUS "${_TOOL_NAME} tool: Checking pre-built var '${_TOOL_PREBUILT_VAR}' = '${${_TOOL_PREBUILT_VAR}}'")
     if(EXISTS "${${_TOOL_PREBUILT_VAR}}")
       message(STATUS "${_TOOL_NAME} tool: Pre-built file EXISTS")
     else()
-      message(
-        STATUS
-          "${_TOOL_NAME} tool: Pre-built file does NOT exist at '${${_TOOL_PREBUILT_VAR}}'"
-      )
+      message(STATUS "${_TOOL_NAME} tool: Pre-built file does NOT exist at '${${_TOOL_PREBUILT_VAR}}'")
     endif()
   endif()
-  if(_TOOL_PREBUILT_VAR
-     AND ${_TOOL_PREBUILT_VAR} AND EXISTS "${${_TOOL_PREBUILT_VAR}}")
+  if(_TOOL_PREBUILT_VAR AND ${_TOOL_PREBUILT_VAR} AND EXISTS "${${_TOOL_PREBUILT_VAR}}")
     set(_tool_exe "${${_TOOL_PREBUILT_VAR}}")
     message(STATUS "Using external ${_TOOL_NAME} tool: ${_tool_exe}")
 
     # Clean up any stale ExternalProject artifacts from previous builds
     # This prevents ninja from trying to rebuild the tool when the build
     # directory is cached from a previous run that built from source
-    set(_ep_prefix_dir
-        "${CMAKE_BINARY_DIR}/${_TOOL_OUTPUT_EXECUTABLE}-external-prefix")
+    set(_ep_prefix_dir "${CMAKE_BINARY_DIR}/${_TOOL_OUTPUT_EXECUTABLE}-external-prefix")
     if(EXISTS "${_ep_prefix_dir}")
-      message(
-        STATUS "Cleaning stale ExternalProject artifacts: ${_ep_prefix_dir}")
+      message(STATUS "Cleaning stale ExternalProject artifacts: ${_ep_prefix_dir}")
       file(REMOVE_RECURSE "${_ep_prefix_dir}")
     endif()
     # ==========================================================================
@@ -137,11 +122,9 @@ function(build_llvm_tool)
     # Clean up any stale ExternalProject artifacts from previous builds
     # This prevents ninja from trying to rebuild the tool when the build
     # directory is cached but ExternalProject stamps exist from a prior run
-    set(_ep_prefix_dir
-        "${CMAKE_BINARY_DIR}/${_TOOL_OUTPUT_EXECUTABLE}-external-prefix")
+    set(_ep_prefix_dir "${CMAKE_BINARY_DIR}/${_TOOL_OUTPUT_EXECUTABLE}-external-prefix")
     if(EXISTS "${_ep_prefix_dir}")
-      message(
-        STATUS "Cleaning stale ExternalProject artifacts: ${_ep_prefix_dir}")
+      message(STATUS "Cleaning stale ExternalProject artifacts: ${_ep_prefix_dir}")
       file(REMOVE_RECURSE "${_ep_prefix_dir}")
     endif()
     # ==========================================================================
@@ -149,8 +132,7 @@ function(build_llvm_tool)
     # ==========================================================================
   else()
     set(_build_dir "${_cache_dir}")
-    set(_tool_exe
-        "${_build_dir}/${_TOOL_OUTPUT_EXECUTABLE}${CMAKE_EXECUTABLE_SUFFIX}")
+    set(_tool_exe "${_build_dir}/${_TOOL_OUTPUT_EXECUTABLE}${CMAKE_EXECUTABLE_SUFFIX}")
 
     # ------------------------------------------------------------------
     # Clean Incomplete Cache Directory
@@ -159,10 +141,7 @@ function(build_llvm_tool)
     # incomplete build from a previous failed run. Clean it so ExternalProject
     # starts fresh with configure step instead of skipping to build step.
     if(EXISTS "${_cache_dir}" AND NOT EXISTS "${_cache_dir}/CMakeCache.txt")
-      message(
-        STATUS
-          "${_TOOL_NAME} tool: Cleaning incomplete cache directory: ${_cache_dir}"
-      )
+      message(STATUS "${_TOOL_NAME} tool: Cleaning incomplete cache directory: ${_cache_dir}")
       file(REMOVE_RECURSE "${_cache_dir}")
       file(MAKE_DIRECTORY "${_cache_dir}")
     endif()
@@ -173,13 +152,9 @@ function(build_llvm_tool)
     # If build directory cache was restored with ExternalProject stamps from
     # a previous run, Ninja will think the configure/build steps are done.
     # Clean the prefix so ExternalProject starts fresh.
-    set(_ep_prefix_dir
-        "${CMAKE_BINARY_DIR}/${_TOOL_OUTPUT_EXECUTABLE}-external-prefix")
+    set(_ep_prefix_dir "${CMAKE_BINARY_DIR}/${_TOOL_OUTPUT_EXECUTABLE}-external-prefix")
     if(EXISTS "${_ep_prefix_dir}")
-      message(
-        STATUS
-          "${_TOOL_NAME} tool: Cleaning stale ExternalProject stamps: ${_ep_prefix_dir}"
-      )
+      message(STATUS "${_TOOL_NAME} tool: Cleaning stale ExternalProject stamps: ${_ep_prefix_dir}")
       file(REMOVE_RECURSE "${_ep_prefix_dir}")
     endif()
 
@@ -191,19 +166,14 @@ function(build_llvm_tool)
     # to ensure consistency between compiler and linked libraries.
     if(ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE)
       set(_cxx_compiler "${ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE}")
-      message(
-        STATUS
-          "${_TOOL_NAME} tool: Using clang++ from detected LLVM installation: ${_cxx_compiler}"
-      )
+      message(STATUS "${_TOOL_NAME} tool: Using clang++ from detected LLVM installation: ${_cxx_compiler}")
     elseif(CMAKE_CXX_COMPILER)
       set(_cxx_compiler "${CMAKE_CXX_COMPILER}")
-      message(
-        STATUS "${_TOOL_NAME} tool: Using CMAKE_CXX_COMPILER: ${_cxx_compiler}")
+      message(STATUS "${_TOOL_NAME} tool: Using CMAKE_CXX_COMPILER: ${_cxx_compiler}")
     else()
       message(
         FATAL_ERROR
-          "Cannot find clang++ for building ${_TOOL_NAME} tool. Set CMAKE_CXX_COMPILER or ensure clang++ is in PATH."
-      )
+          "Cannot find clang++ for building ${_TOOL_NAME} tool. Set CMAKE_CXX_COMPILER or ensure clang++ is in PATH.")
     endif()
 
     # ------------------------------------------------------------------
@@ -211,29 +181,21 @@ function(build_llvm_tool)
     # ------------------------------------------------------------------
     include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/HostTools.cmake")
     asciichat_host_linker_cmake_args(_tool_host_linker_args)
-    set(_cmake_args
-        -DCMAKE_CXX_COMPILER=${_cxx_compiler} -DCMAKE_BUILD_TYPE=Release
-        -DOUTPUT_DIR=${_build_dir} ${_tool_host_linker_args})
+    set(_cmake_args -DCMAKE_CXX_COMPILER=${_cxx_compiler} -DCMAKE_BUILD_TYPE=Release -DOUTPUT_DIR=${_build_dir}
+        ${_tool_host_linker_args})
 
     # Optionally pass llvm-config path
     if(_TOOL_PASS_LLVM_CONFIG AND ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
-      list(APPEND _cmake_args
-           -DLLVM_CONFIG_EXECUTABLE=${ASCIICHAT_LLVM_CONFIG_EXECUTABLE})
-      message(
-        STATUS
-          "${_TOOL_NAME} tool: Configuring with llvm-config: ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}"
-      )
+      list(APPEND _cmake_args -DLLVM_CONFIG_EXECUTABLE=${ASCIICHAT_LLVM_CONFIG_EXECUTABLE})
+      message(STATUS "${_TOOL_NAME} tool: Configuring with llvm-config: ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}")
     else()
-      message(
-        STATUS "${_TOOL_NAME} tool: Configuring without explicit llvm-config")
+      message(STATUS "${_TOOL_NAME} tool: Configuring without explicit llvm-config")
     endif()
 
     # Add extra cmake args if provided
     if(_TOOL_EXTRA_CMAKE_ARGS)
       list(APPEND _cmake_args ${_TOOL_EXTRA_CMAKE_ARGS})
-      message(
-        STATUS "${_TOOL_NAME} tool: Extra cmake args: ${_TOOL_EXTRA_CMAKE_ARGS}"
-      )
+      message(STATUS "${_TOOL_NAME} tool: Extra cmake args: ${_TOOL_EXTRA_CMAKE_ARGS}")
     endif()
 
     # ------------------------------------------------------------------
@@ -244,18 +206,13 @@ function(build_llvm_tool)
            -DVCPKG_TARGET_TRIPLET=${VCPKG_TARGET_TRIPLET})
       # Force empty linker flags to prevent -nostartfiles -nostdlib
       set(_cache_args
-          -DCMAKE_CXX_COMPILER_WORKS:BOOL=TRUE
-          -DCMAKE_C_COMPILER_WORKS:BOOL=TRUE
-          -DCMAKE_EXE_LINKER_FLAGS:STRING=
-          -DCMAKE_EXE_LINKER_FLAGS_DEBUG:STRING=
-          -DCMAKE_EXE_LINKER_FLAGS_RELEASE:STRING=
-          -DCMAKE_SHARED_LINKER_FLAGS:STRING=
-          -DCMAKE_MODULE_LINKER_FLAGS:STRING=
+          -DCMAKE_CXX_COMPILER_WORKS:BOOL=TRUE -DCMAKE_C_COMPILER_WORKS:BOOL=TRUE -DCMAKE_EXE_LINKER_FLAGS:STRING=
+          -DCMAKE_EXE_LINKER_FLAGS_DEBUG:STRING= -DCMAKE_EXE_LINKER_FLAGS_RELEASE:STRING=
+          -DCMAKE_SHARED_LINKER_FLAGS:STRING= -DCMAKE_MODULE_LINKER_FLAGS:STRING=
           -DCMAKE_PLATFORM_REQUIRED_RUNTIME_PATH:STRING=)
     elseif(_TOOL_ISOLATE_FROM_ENV)
       # Isolate from inherited environment flags (e.g., makepkg's -flto=auto)
-      set(_cache_args -DCMAKE_CXX_FLAGS:STRING= -DCMAKE_EXE_LINKER_FLAGS:STRING=
-      )
+      set(_cache_args -DCMAKE_CXX_FLAGS:STRING= -DCMAKE_EXE_LINKER_FLAGS:STRING=)
     else()
       set(_cache_args "")
     endif()
@@ -266,11 +223,9 @@ function(build_llvm_tool)
     set(_cmake_file "${_TOOL_SOURCE_DIR}/CMakeLists.txt")
     if(NOT EXISTS "${_cmake_file}")
       message(
-        FATAL_ERROR
-          "ERROR: ${_TOOL_NAME} tool CMakeLists.txt not found at: ${_cmake_file}\n"
-          "The ${_TOOL_NAME} tool requires a CMakeLists.txt file in ${_TOOL_SOURCE_DIR}/ to build.\n"
-          "Please ensure ${_TOOL_SOURCE_DIR}/CMakeLists.txt exists in the repository."
-      )
+        FATAL_ERROR "ERROR: ${_TOOL_NAME} tool CMakeLists.txt not found at: ${_cmake_file}\n"
+                    "The ${_TOOL_NAME} tool requires a CMakeLists.txt file in ${_TOOL_SOURCE_DIR}/ to build.\n"
+                    "Please ensure ${_TOOL_SOURCE_DIR}/CMakeLists.txt exists in the repository.")
     endif()
 
     # ------------------------------------------------------------------
@@ -279,21 +234,8 @@ function(build_llvm_tool)
     set(_external_target "${_TOOL_OUTPUT_EXECUTABLE}-external")
 
     # Build ExternalProject_Add arguments
-    set(_ep_args
-        SOURCE_DIR
-        "${_TOOL_SOURCE_DIR}"
-        BINARY_DIR
-        "${_build_dir}"
-        CMAKE_ARGS
-        ${_cmake_args}
-        BUILD_ALWAYS
-        FALSE
-        INSTALL_COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        true
-        BUILD_BYPRODUCTS
-        "${_tool_exe}")
+    set(_ep_args SOURCE_DIR "${_TOOL_SOURCE_DIR}" BINARY_DIR "${_build_dir}" CMAKE_ARGS ${_cmake_args} BUILD_ALWAYS
+        FALSE INSTALL_COMMAND ${CMAKE_COMMAND} -E true BUILD_BYPRODUCTS "${_tool_exe}")
 
     if(_cache_args)
       list(APPEND _ep_args CMAKE_CACHE_ARGS ${_cache_args})
@@ -315,9 +257,7 @@ function(build_llvm_tool)
   if(_TOOL_CREATE_IMPORTED_TARGET)
     if(NOT TARGET ${_TOOL_CREATE_IMPORTED_TARGET})
       add_executable(${_TOOL_CREATE_IMPORTED_TARGET} IMPORTED GLOBAL)
-      set_target_properties(
-        ${_TOOL_CREATE_IMPORTED_TARGET}
-        PROPERTIES IMPORTED_LOCATION "${_tool_exe}")
+      set_target_properties(${_TOOL_CREATE_IMPORTED_TARGET} PROPERTIES IMPORTED_LOCATION "${_tool_exe}")
       if(_tool_depends)
         add_dependencies(${_TOOL_CREATE_IMPORTED_TARGET} ${_tool_depends})
       endif()

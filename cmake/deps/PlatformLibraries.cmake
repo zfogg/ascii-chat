@@ -74,15 +74,10 @@ else()
     if(NOT USE_MUSL)
       find_library(JACK_LIB jack)
       if(NOT JACK_LIB)
-        message(
-          WARNING
-            "libjack not found - PortAudio JACK support will be unavailable")
+        message(WARNING "libjack not found - PortAudio JACK support will be unavailable")
       endif()
     else()
-      message(
-        STATUS
-          "Skipping jack library for musl build (ALSA built without jack support)"
-      )
+      message(STATUS "Skipping jack library for musl build (ALSA built without jack support)")
       set(JACK_LIB "")
     endif()
 
@@ -93,10 +88,8 @@ else()
     if(NOT USE_MUSL)
       if(CMAKE_LIBRARY_ARCHITECTURE)
         target_link_directories(
-          project-options
-          INTERFACE
-            /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
-            /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
+          project-options INTERFACE /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE} /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib
+                                    /lib)
       else()
         target_link_directories(project-options INTERFACE /usr/lib /lib)
       endif()
@@ -111,30 +104,13 @@ if(NOT TARGET platform)
 endif()
 if(WIN32)
   target_link_libraries(
-    platform
-    INTERFACE
-      ${WS2_32_LIB}
-      ${USER32_LIB}
-      ${ADVAPI32_LIB}
-      ${DBGHELP_LIB}
-      ${MF_LIB}
-      ${MFPLAT_LIB}
-      ${MFREADWRITE_LIB}
-      ${MFUUID_LIB}
-      ${OLE32_LIB})
+    platform INTERFACE ${WS2_32_LIB} ${USER32_LIB} ${ADVAPI32_LIB} ${DBGHELP_LIB} ${MF_LIB} ${MFPLAT_LIB}
+                       ${MFREADWRITE_LIB} ${MFUUID_LIB} ${OLE32_LIB})
 elseif(PLATFORM_DARWIN)
   target_link_libraries(
-    platform
-    INTERFACE
-      ${FOUNDATION_FRAMEWORK}
-      ${AVFOUNDATION_FRAMEWORK}
-      ${COREMEDIA_FRAMEWORK}
-      ${COREVIDEO_FRAMEWORK}
-      ${IOKIT_FRAMEWORK}
-      ${COREAUDIO_FRAMEWORK}
-      ${AUDIOUNIT_FRAMEWORK}
-      ${AUDIOTOOLBOX_FRAMEWORK}
-      ${CORESERVICES_FRAMEWORK})
+    platform INTERFACE ${FOUNDATION_FRAMEWORK} ${AVFOUNDATION_FRAMEWORK} ${COREMEDIA_FRAMEWORK} ${COREVIDEO_FRAMEWORK}
+                       ${IOKIT_FRAMEWORK} ${COREAUDIO_FRAMEWORK} ${AUDIOUNIT_FRAMEWORK} ${AUDIOTOOLBOX_FRAMEWORK}
+                       ${CORESERVICES_FRAMEWORK})
 elseif(PLATFORM_LINUX)
   target_link_libraries(platform INTERFACE Threads::Threads)
   if(JACK_LIB AND NOT USE_MUSL)

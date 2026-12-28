@@ -41,12 +41,8 @@ if(BUILD_TESTS)
   endif()
   enable_testing()
   if(UNIX AND NOT APPLE)
-    add_test(
-      NAME systemd-units
-      COMMAND bash ${CMAKE_SOURCE_DIR}/tests/systemd_units.sh)
-    set_tests_properties(
-      systemd-units
-      PROPERTIES LABELS "integration;systemd" TIMEOUT 30)
+    add_test(NAME systemd-units COMMAND bash ${CMAKE_SOURCE_DIR}/tests/systemd_units.sh)
+    set_tests_properties(systemd-units PROPERTIES LABELS "integration;systemd" TIMEOUT 30)
   endif()
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
@@ -56,19 +52,11 @@ if(BUILD_TESTS)
   function(asciichat_add_python_test name script)
     set(_coverage_args)
     if(ASCIICHAT_ENABLE_COVERAGE)
-      list(APPEND _coverage_args --coverage-build --coverage-root
-           ${CMAKE_BINARY_DIR})
+      list(APPEND _coverage_args --coverage-build --coverage-root ${CMAKE_BINARY_DIR})
     endif()
     add_test(
-      NAME ${name}
-      COMMAND
-        ${Python3_EXECUTABLE}
-        ${CMAKE_SOURCE_DIR}/tests/python/tools/run_python_test.py
-        ${_coverage_args}
-        --
-        ${Python3_EXECUTABLE}
-        ${script}
-        ${ARGN})
+      NAME ${name} COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/tools/run_python_test.py
+                           ${_coverage_args} -- ${Python3_EXECUTABLE} ${script} ${ARGN})
   endfunction()
 
   # Pytest suites use a build-local uv environment so native and Docker builds
@@ -77,70 +65,33 @@ if(BUILD_TESTS)
   find_program(ASCIICHAT_UV_EXECUTABLE uv REQUIRED)
   foreach(check IN ITEMS ruff ty)
     add_test(
-      NAME python-${check}
-      COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "UV_PROJECT_ENVIRONMENT=${CMAKE_BINARY_DIR}/python-test-venv"
-        ${ASCIICHAT_UV_EXECUTABLE}
-        run
-        --project
-        ${CMAKE_SOURCE_DIR}
-        --frozen
-        --python
-        ${Python3_EXECUTABLE}
-        ${check}
-        check
-        ${CMAKE_SOURCE_DIR}/tests)
-    set_tests_properties(
-      python-${check}
-      PROPERTIES LABELS "unit;python;static" TIMEOUT 120)
+      NAME python-${check} COMMAND ${CMAKE_COMMAND} -E env "UV_PROJECT_ENVIRONMENT=${CMAKE_BINARY_DIR}/python-test-venv"
+                                   ${ASCIICHAT_UV_EXECUTABLE} run --project ${CMAKE_SOURCE_DIR} --frozen --python
+                                   ${Python3_EXECUTABLE} ${check} check ${CMAKE_SOURCE_DIR}/tests)
+    set_tests_properties(python-${check} PROPERTIES LABELS "unit;python;static" TIMEOUT 120)
   endforeach()
   function(asciichat_add_pytest name suite)
     set(_coverage_args)
     if(ASCIICHAT_ENABLE_COVERAGE)
-      list(APPEND _coverage_args --coverage-build --coverage-root
-           ${CMAKE_BINARY_DIR})
+      list(APPEND _coverage_args --coverage-build --coverage-root ${CMAKE_BINARY_DIR})
     endif()
     add_test(
-      NAME ${name}
-      COMMAND
-        ${Python3_EXECUTABLE}
-        ${CMAKE_SOURCE_DIR}/tests/python/tools/run_python_test.py
-        ${_coverage_args}
-        --
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "UV_PROJECT_ENVIRONMENT=${CMAKE_BINARY_DIR}/python-test-venv"
-        ${ASCIICHAT_UV_EXECUTABLE}
-        run
-        --project
-        ${CMAKE_SOURCE_DIR}
-        --frozen
-        --python
-        ${Python3_EXECUTABLE}
-        -m
-        pytest
-        ${CMAKE_SOURCE_DIR}/tests/python/tests/${suite}
-        --junitxml=${CMAKE_BINARY_DIR}/Testing/${name}.xml
-        ${ARGN})
+      NAME ${name} COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/tools/run_python_test.py
+                           ${_coverage_args} -- ${CMAKE_COMMAND} -E env
+                           "UV_PROJECT_ENVIRONMENT=${CMAKE_BINARY_DIR}/python-test-venv" ${ASCIICHAT_UV_EXECUTABLE} run
+                           --project ${CMAKE_SOURCE_DIR} --frozen --python ${Python3_EXECUTABLE} -m pytest
+                           ${CMAKE_SOURCE_DIR}/tests/python/tests/${suite}
+                           --junitxml=${CMAKE_BINARY_DIR}/Testing/${name}.xml ${ARGN})
     set_tests_properties(${name} PROPERTIES PROCESSORS ${CPU_CORES} TIMEOUT 300)
   endfunction()
   if(ASCIICHAT_BENCHMARK_SUBBUILD)
     add_custom_target(benchmark-tests)
     function(asciichat_set_benchmark_properties name timeout)
-      set_tests_properties(
-        ${name}
-        PROPERTIES
-          LABELS "benchmarks;${ARGN}" RUN_SERIAL TRUE TIMEOUT ${timeout})
+      set_tests_properties(${name} PROPERTIES LABELS "benchmarks;${ARGN}" RUN_SERIAL TRUE TIMEOUT ${timeout})
     endfunction()
 
     function(asciichat_add_catch2_benchmark target)
-      set_property(
-        TARGET ${target}
-        PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
+      set_property(TARGET ${target} PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
       catch_discover_tests(
         ${target}
         TEST_SPEC
@@ -172,16 +123,8 @@ if(BUILD_TESTS)
     endfunction()
 
     function(asciichat_add_pytest_benchmark name suite)
-      asciichat_add_pytest(
-        ${name}
-        ${suite}
-        -n
-        0
-        -m
-        performance
-        -o
-        junit_logging=system-out
-        --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+      asciichat_add_pytest(${name} ${suite} -n 0 -m performance -o junit_logging=system-out
+                           --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
       asciichat_set_benchmark_properties(${name} 300 python ${ARGN})
       add_dependencies(benchmark-tests ascii-chat)
     endfunction()
@@ -191,22 +134,12 @@ if(BUILD_TESTS)
   asciichat_add_pytest(python-cmake cmake)
   set_tests_properties(python-cmake PROPERTIES LABELS "unit;python;build")
   if(DEFER_NATIVE_BINARY)
-    set_property(
-      TEST python-cmake
-      APPEND
-      PROPERTY ENVIRONMENT "DEFER_TEST_BINARY=${DEFER_NATIVE_BINARY}")
+    set_property(TEST python-cmake APPEND PROPERTY ENVIRONMENT "DEFER_TEST_BINARY=${DEFER_NATIVE_BINARY}")
     if(TARGET libclang)
-      set_property(
-        TEST python-cmake
-        APPEND
-        PROPERTY ENVIRONMENT "LIBCLANG_LIBRARY_FILE=$<TARGET_FILE:libclang>")
+      set_property(TEST python-cmake APPEND PROPERTY ENVIRONMENT "LIBCLANG_LIBRARY_FILE=$<TARGET_FILE:libclang>")
     endif()
     if(ASCIICHAT_LLVM_DEV_ROOT)
-      set_property(
-        TEST python-cmake
-        APPEND
-        PROPERTY
-          ENVIRONMENT "ASCIICHAT_LLVM_DEV_ROOT=${ASCIICHAT_LLVM_DEV_ROOT}")
+      set_property(TEST python-cmake APPEND PROPERTY ENVIRONMENT "ASCIICHAT_LLVM_DEV_ROOT=${ASCIICHAT_LLVM_DEV_ROOT}")
     endif()
   endif()
   asciichat_add_pytest(python-unit unit)
@@ -217,66 +150,36 @@ if(BUILD_TESTS)
   # active build tree when coverage is enabled.
   if(NOT EMSCRIPTEN)
     asciichat_add_python_test(
-      quic-tls-configure
-      ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run.py
-      --cmake
-      ${CMAKE_COMMAND}
-      --cc
-      ${CMAKE_C_COMPILER}
-      --module
-      ${CMAKE_SOURCE_DIR}/cmake/deps/Quic.cmake)
-    set_tests_properties(
-      quic-tls-configure
-      PROPERTIES LABELS "unit;standalone" TIMEOUT 180)
-    add_executable(
-      test-quic-dependencies
-      EXCLUDE_FROM_ALL standalone/quic_tls_check/dependencies.c)
+      quic-tls-configure ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run.py --cmake ${CMAKE_COMMAND} --cc
+      ${CMAKE_C_COMPILER} --module ${CMAKE_SOURCE_DIR}/cmake/deps/Quic.cmake)
+    set_tests_properties(quic-tls-configure PROPERTIES LABELS "unit;standalone" TIMEOUT 180)
+    add_executable(test-quic-dependencies EXCLUDE_FROM_ALL standalone/quic_tls_check/dependencies.c)
     target_link_libraries(test-quic-dependencies PRIVATE quic)
-    set_target_properties(
-      test-quic-dependencies
-      PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    set_target_properties(test-quic-dependencies PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     add_test(NAME quic-dependencies COMMAND test-quic-dependencies)
-    set_tests_properties(
-      quic-dependencies
-      PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
+    set_tests_properties(quic-dependencies PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
     if(WIN32)
       set_property(
         TEST quic-dependencies
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-      )
+        PROPERTY ENVIRONMENT_MODIFICATION
+                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
     endif()
   endif()
-  set(standalone_includes
-      --native-include=${CMAKE_BINARY_DIR}/generated
-      --native-include=${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include
-  )
-  get_target_property(_asciichat_portaudio_includes portaudio
-                      INTERFACE_INCLUDE_DIRECTORIES)
+  set(standalone_includes --native-include=${CMAKE_BINARY_DIR}/generated
+      --native-include=${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include)
+  get_target_property(_asciichat_portaudio_includes portaudio INTERFACE_INCLUDE_DIRECTORIES)
   foreach(
-    include_dir
-    IN
-    LISTS
-    LIBSODIUM_INCLUDE_DIRS
-    PCRE2_INCLUDE_DIRS
-    _asciichat_portaudio_includes
-    OPUS_INCLUDE_DIRS)
+    include_dir IN LISTS LIBSODIUM_INCLUDE_DIRS PCRE2_INCLUDE_DIRS _asciichat_portaudio_includes OPUS_INCLUDE_DIRS)
     if(IS_ABSOLUTE "${include_dir}")
       list(APPEND standalone_includes --native-include=${include_dir})
     endif()
   endforeach()
   if(VCPKG_INSTALLED_DIR AND VCPKG_TARGET_TRIPLET)
-    list(
-      APPEND standalone_includes
-      --native-include=${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include)
+    list(APPEND standalone_includes --native-include=${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include)
   endif()
-  asciichat_add_pytest(python-standalone standalone
-                       --c-compiler=${CMAKE_C_COMPILER} ${standalone_includes})
-  set_tests_properties(
-    python-standalone
-    PROPERTIES LABELS "unit;python;standalone" TIMEOUT 300)
+  asciichat_add_pytest(python-standalone standalone --c-compiler=${CMAKE_C_COMPILER} ${standalone_includes})
+  set_tests_properties(python-standalone PROPERTIES LABELS "unit;python;standalone" TIMEOUT 300)
 
 endif()
 
@@ -321,14 +224,8 @@ file(MAKE_DIRECTORY ${TEST_XML_DIR})
 if(BUILD_TESTS AND NOT TARGET tests-timer-start)
   add_custom_target(
     tests-timer-start
-    COMMAND
-      ${CMAKE_COMMAND}
-      -DACTION=start
-      -DTARGET_NAME=tests
-      -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-      -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-      -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
+    COMMAND ${CMAKE_COMMAND} -DACTION=start -DTARGET_NAME=tests -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+            -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
     COMMENT "Starting test build timing"
     VERBATIM)
 endif()
@@ -348,10 +245,7 @@ function(asciichat_configure_contract target)
   # Compile C fixtures separately from their Catch2 registration.
   foreach(_source IN LISTS _contract_sources)
     if(_source MATCHES "\\.cpp$")
-      get_filename_component(
-        _source_path "${_source}"
-        ABSOLUTE
-        BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+      get_filename_component(_source_path "${_source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
       string(REGEX REPLACE "\\.cpp$" "_body.c" _body "${_source_path}")
       if(EXISTS "${_body}")
         target_sources(${target} PRIVATE "${_body}")
@@ -361,33 +255,21 @@ function(asciichat_configure_contract target)
   endforeach()
   if(_contract_sources MATCHES "_body\\.c(;|$)")
     set_property(TARGET ${target} PROPERTY ASCIICHAT_C_CONTRACT TRUE)
-    target_sources(
-      ${target}
-      PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
+    target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
     # Fatal Catch2 assertions unwind through C fixture code on the test thread.
-    target_compile_options(
-      ${target}
-      PRIVATE "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
+    target_compile_options(${target} PRIVATE "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
   endif()
   if(WIN32)
-    target_sources(
-      ${target}
-      PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c")
+    target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c")
   endif()
-  if(
-    WIN32 AND target MATCHES
-    "^test-(entry-signals|discovery-service-callbacks|server-main)$")
-    target_sources(
-      ${target}
-      PRIVATE "${CMAKE_SOURCE_DIR}/src/windows_service.c")
+  if(WIN32 AND target MATCHES "^test-(entry-signals|discovery-service-callbacks|server-main)$")
+    target_sources(${target} PRIVATE "${CMAKE_SOURCE_DIR}/src/windows_service.c")
     target_link_libraries(${target} PRIVATE advapi32)
   endif()
   target_link_directories(${target} PRIVATE)
   set_target_properties(
-    ${target}
-    PROPERTIES
-      INTERPROCEDURAL_OPTIMIZATION OFF INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
-      INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
+    ${target} PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
+                         INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
   # Registrations are compiled directly into these executables. Omitting the
   # shared dead-strip policy preserves them without force-loading production
   # archives, which would conflict with white-box replacement definitions.
@@ -407,36 +289,22 @@ function(asciichat_add_contract_test name target)
   if(_c_contract)
     # These fixtures relied on Criterion running each case in its own process.
     add_test(
-      NAME ${name}
-      COMMAND
-        ${ASCIICHAT_PYTHON3_EXECUTABLE}
-        "${CMAKE_CURRENT_SOURCE_DIR}/python/tools/run_catch2_isolated.py"
-        $<TARGET_FILE:${target}> "${TEST_XML_DIR}/${name}.xml")
+      NAME ${name} COMMAND ${ASCIICHAT_PYTHON3_EXECUTABLE}
+                           "${CMAKE_CURRENT_SOURCE_DIR}/python/tools/run_catch2_isolated.py" $<TARGET_FILE:${target}>
+                           "${TEST_XML_DIR}/${name}.xml")
   else()
-    add_test(
-      NAME ${name}
-      COMMAND ${target} --reporter junit::out=${TEST_XML_DIR}/${name}.xml)
+    add_test(NAME ${name} COMMAND ${target} --reporter junit::out=${TEST_XML_DIR}/${name}.xml)
   endif()
   asciichat_fail_on_lsan_report(${name})
   set_tests_properties(
-    ${name}
-    PROPERTIES
-      LABELS
-      "contract"
-      ENVIRONMENT
-      "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}"
-      TIMEOUT
-      180
-      RUN_SERIAL
-      TRUE)
+    ${name} PROPERTIES LABELS "contract" ENVIRONMENT "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}" TIMEOUT 180 RUN_SERIAL
+                       TRUE)
 endfunction()
 
 # Catch2 test framework setup
 if(BUILD_TESTS)
   if(NOT TARGET Catch2::Catch2WithMain)
-    message(
-      FATAL_ERROR "BUILD_TESTS=ON but Catch2::Catch2WithMain was not registered"
-    )
+    message(FATAL_ERROR "BUILD_TESTS=ON but Catch2::Catch2WithMain was not registered")
   endif()
   # Catch2 is third-party code. On Windows, keep its locally built static
   # libraries out of the project's sanitizer instrumentation so Catch2's
@@ -454,17 +322,8 @@ if(BUILD_TESTS)
   # object target. Give that object compilation the same test-mode contract
   # as the Catch2 driver so native option tests cannot load host config or
   # retain orientation state from the bootstrap snapshot.
-  foreach(
-    _test_module
-    IN
-    ITEMS
-    ascii-chat-runtime
-    ascii-chat-logging
-    ascii-chat-options
-    ascii-chat-terminal
-    ascii-chat-ui
-    ascii-chat-session
-    ascii-chat-discovery)
+  foreach(_test_module IN ITEMS ascii-chat-runtime ascii-chat-logging ascii-chat-options ascii-chat-terminal
+          ascii-chat-ui ascii-chat-session ascii-chat-discovery)
     if(TARGET ${_test_module})
       target_compile_definitions(${_test_module} PRIVATE TESTING=1)
     endif()
@@ -491,11 +350,8 @@ if(BUILD_TESTS)
       list(APPEND TEST_LDFLAGS ${NANOPB_LIBRARIES})
     elseif(NANOPB_LIBRARIES)
       list(APPEND TEST_LDFLAGS ${NANOPB_LIBRARIES})
-    elseif(
-      CMAKE_LIBRARY_ARCHITECTURE AND EXISTS
-      /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libprotobuf-nanopb.a)
-      list(APPEND TEST_LDFLAGS
-           /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libprotobuf-nanopb.a)
+    elseif(CMAKE_LIBRARY_ARCHITECTURE AND EXISTS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libprotobuf-nanopb.a)
+      list(APPEND TEST_LDFLAGS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libprotobuf-nanopb.a)
     endif()
 
     # Boxfort (subprocess isolation) - skip for musl builds (requires glibc)
@@ -538,12 +394,8 @@ if(BUILD_TESTS)
         # On Linux, provide search hints for standard locations
         if(PLATFORM_LINUX)
           if(CMAKE_LIBRARY_ARCHITECTURE)
-            find_library(
-              SSH2_LIB ssh2
-              HINTS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
-            find_library(
-              PCRE2_LIB pcre2-8
-              HINTS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
+            find_library(SSH2_LIB ssh2 HINTS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
+            find_library(PCRE2_LIB pcre2-8 HINTS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
           else()
             find_library(SSH2_LIB ssh2 HINTS /usr/lib /lib)
             find_library(PCRE2_LIB pcre2-8 HINTS /usr/lib /lib)
@@ -570,9 +422,7 @@ if(BUILD_TESTS)
 
         # libgit2 also requires zlib for compression
         if(CMAKE_LIBRARY_ARCHITECTURE)
-          find_library(
-            ZLIB_LIB z
-            HINTS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
+          find_library(ZLIB_LIB z HINTS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
         else()
           find_library(ZLIB_LIB z HINTS /usr/lib /lib)
         endif()
@@ -584,9 +434,7 @@ if(BUILD_TESTS)
         endif()
 
         if(NOT SSH2_LIB AND NOT PCRE2_LIB)
-          message(
-            WARNING
-              "No libgit2 dependencies found - git features will be disabled")
+          message(WARNING "No libgit2 dependencies found - git features will be disabled")
         endif()
       endif() # LIBGIT2_FOUND
     endif() # NOT USE_MUSL
@@ -624,8 +472,7 @@ if(BUILD_TESTS)
     else()
       # Fallback for Homebrew's LLVM/Catch2 installation.
       if(HOMEBREW_PREFIX)
-        list(APPEND TEST_LDFLAGS "-L${HOMEBREW_PREFIX}/opt/catch2/lib"
-             "-L${HOMEBREW_PREFIX}/lib")
+        list(APPEND TEST_LDFLAGS "-L${HOMEBREW_PREFIX}/opt/catch2/lib" "-L${HOMEBREW_PREFIX}/lib")
       endif()
       list(APPEND TEST_LDFLAGS "-L/usr/local/lib")
     endif()
@@ -638,10 +485,8 @@ if(BUILD_TESTS)
   set(_ascii_tests_mimalloc_include "")
 
   # Find test files (excluding problematic ones, matches Makefile)
-  file(GLOB_RECURSE TEST_SRCS_ALL CONFIGURE_DEPENDS
-       ${CMAKE_CURRENT_SOURCE_DIR}/integration/*.cpp)
-  file(GLOB_RECURSE BENCHMARK_SRCS CONFIGURE_DEPENDS
-       ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/*.cpp)
+  file(GLOB_RECURSE TEST_SRCS_ALL CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/integration/*.cpp)
+  file(GLOB_RECURSE BENCHMARK_SRCS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/*.cpp)
   # GLOB_RECURSE returns absolute paths, so TEST_EXCLUDES must also be absolute
   set(TEST_EXCLUDES
       # Native UI fixture has its own main and is driven by the tmux harness.
@@ -653,8 +498,7 @@ if(BUILD_TESTS)
       ${CMAKE_CURRENT_SOURCE_DIR}/integration/video_pipeline_test.c)
   # Exclude query tests if query runtime library not available
   if(NOT TARGET ascii-query-runtime)
-    list(APPEND TEST_EXCLUDES
-         ${CMAKE_CURRENT_SOURCE_DIR}/unit/tooling/query_test.cpp)
+    list(APPEND TEST_EXCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/unit/tooling/query_test.cpp)
   endif()
 
   set(TEST_SRCS)
@@ -670,61 +514,32 @@ if(BUILD_TESTS)
   # CTest remains the only parallel scheduler.
   set_source_files_properties(
     unit/discovery/database_encryption_test.cpp
-    PROPERTIES
-      COMPILE_DEFINITIONS
-      "ASCIICHAT_DISCOVERY_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/discovery\""
-  )
-  file(GLOB_RECURSE UNIT_TEST_SRCS CONFIGURE_DEPENDS
-       ${CMAKE_CURRENT_SOURCE_DIR}/unit/*.cpp)
+    PROPERTIES COMPILE_DEFINITIONS "ASCIICHAT_DISCOVERY_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/discovery\"")
+  file(GLOB_RECURSE UNIT_TEST_SRCS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/unit/*.cpp)
   if(NOT TARGET ascii-query-runtime)
-    list(REMOVE_ITEM UNIT_TEST_SRCS
-         ${CMAKE_CURRENT_SOURCE_DIR}/unit/tooling/query_test.cpp)
+    list(REMOVE_ITEM UNIT_TEST_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/unit/tooling/query_test.cpp)
   endif()
   add_executable(
-    unit_tests ${UNIT_TEST_SRCS}
-    ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
-    ${CMAKE_SOURCE_DIR}/lib/tests/common.c
-    ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
+    unit_tests ${UNIT_TEST_SRCS} ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
+    ${CMAKE_SOURCE_DIR}/lib/tests/common.c ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
     ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
   if(WIN32)
-    target_sources(
-      unit_tests
-      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
+    target_sources(unit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
   endif()
   if(APPLE)
-    target_sources(
-      unit_tests
-      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/unit/network/mdns_fixture.c)
+    target_sources(unit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/unit/network/mdns_fixture.c)
   endif()
   set_target_properties(
-    unit_tests
-    PROPERTIES
-      RUNTIME_OUTPUT_DIRECTORY
-      "${CMAKE_BINARY_DIR}/bin"
-      SKIP_PRECOMPILE_HEADERS
-      ON
-      INTERPROCEDURAL_OPTIMIZATION
-      OFF
-      INTERPROCEDURAL_OPTIMIZATION_RELEASE
-      OFF
-      INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO
-      OFF)
+    unit_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin" SKIP_PRECOMPILE_HEADERS ON
+                          INTERPROCEDURAL_OPTIMIZATION OFF INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
+                          INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
   target_include_directories(
-    unit_tests
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/include
-      ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_SOURCE_DIR}/src
-      ${CMAKE_SOURCE_DIR}/lib
-      ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include
-      ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib
-      ${_ascii_tests_mimalloc_include})
+    unit_tests PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_SOURCE_DIR}/src
+                       ${CMAKE_SOURCE_DIR}/lib ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include
+                       ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib ${_ascii_tests_mimalloc_include})
   target_compile_options(unit_tests PRIVATE -Wno-c++11-narrowing)
   target_compile_definitions(
-    unit_tests
-    PRIVATE
-      M_PI=3.14159265358979323846 BUILDING_STATIC_LIB
-      ASCIICHAT_TEST_BUILD_DIR="${CMAKE_BINARY_DIR}")
+    unit_tests PRIVATE M_PI=3.14159265358979323846 BUILDING_STATIC_LIB ASCIICHAT_TEST_BUILD_DIR="${CMAKE_BINARY_DIR}")
   # A few unit fixtures provide process-local C seams for hardware-backed
   # APIs (currently the webcam recording fixture).  The production object
   # graph is intentionally linked into this executable so the CLI and tests
@@ -741,54 +556,29 @@ if(BUILD_TESTS)
   # Some bundled gotel builds expose the test API only as source (rather
   # than a gotel::testing target). Keep the Catch2 aggregate portable.
   if(NOT TARGET gotel::testing)
-    target_sources(
-      unit_tests
-      PRIVATE ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
+    target_sources(unit_tests PRIVATE ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
     set(_ascii_gotel_testing_target)
   else()
     set(_ascii_gotel_testing_target gotel::testing)
   endif()
   target_link_libraries(
-    unit_tests
-    PRIVATE
-      ${TEST_LDFLAGS}
-      ${_ascii_gotel_testing_target}
-      libplatform::libplatform
-      libsodium
-      zstd
-      opus
-      sqlite3
-      libwebsockets
-      libdatachannel
-      OpenSSL::Crypto
-      ffmpeg
-      portaudio
-      ${ASCIICHAT_LIBFLAGS_TARGET})
+    unit_tests PRIVATE ${TEST_LDFLAGS} ${_ascii_gotel_testing_target} libplatform::libplatform libsodium zstd opus
+                       sqlite3 libwebsockets libdatachannel OpenSSL::Crypto ffmpeg portaudio
+                       ${ASCIICHAT_LIBFLAGS_TARGET})
   # The aggregate already links the application objects. Load only the
   # dependency libraries from the compatibility target, so shared Debug
   # builds do not register the same globals twice under AddressSanitizer.
-  get_target_property(_unit_dependencies ascii-chat-static
-                      INTERFACE_LINK_LIBRARIES)
+  get_target_property(_unit_dependencies ascii-chat-static INTERFACE_LINK_LIBRARIES)
   list(REMOVE_ITEM _unit_dependencies ascii-chat-shared ascii-chat-static-lib)
   target_link_libraries(
-    unit_tests
-    PRIVATE
-      ${_unit_dependencies}
-      $<TARGET_OBJECTS:ascii-chat-util>
-      $<TARGET_OBJECTS:ascii-chat-data-structures>
-      $<TARGET_OBJECTS:ascii-chat-crypto>
-      $<TARGET_OBJECTS:ascii-chat-simd>
-      $<TARGET_OBJECTS:ascii-chat-video>
-      $<TARGET_OBJECTS:ascii-chat-audio>
-      $<TARGET_OBJECTS:ascii-chat-network>
-      $<TARGET_OBJECTS:ascii-chat-runtime>
-      $<TARGET_OBJECTS:ascii-chat-logging>
-      $<TARGET_OBJECTS:ascii-chat-options>
-      $<TARGET_OBJECTS:ascii-chat-terminal>
-      $<TARGET_OBJECTS:ascii-chat-ui>
-      $<TARGET_OBJECTS:ascii-chat-session>
-      $<TARGET_OBJECTS:ascii-chat-discovery>
-      $<TARGET_OBJECTS:ascii-chat-panic>)
+    unit_tests PRIVATE ${_unit_dependencies} $<TARGET_OBJECTS:ascii-chat-util>
+                       $<TARGET_OBJECTS:ascii-chat-data-structures> $<TARGET_OBJECTS:ascii-chat-crypto>
+                       $<TARGET_OBJECTS:ascii-chat-simd> $<TARGET_OBJECTS:ascii-chat-video>
+                       $<TARGET_OBJECTS:ascii-chat-audio> $<TARGET_OBJECTS:ascii-chat-network>
+                       $<TARGET_OBJECTS:ascii-chat-runtime> $<TARGET_OBJECTS:ascii-chat-logging>
+                       $<TARGET_OBJECTS:ascii-chat-options> $<TARGET_OBJECTS:ascii-chat-terminal>
+                       $<TARGET_OBJECTS:ascii-chat-ui> $<TARGET_OBJECTS:ascii-chat-session>
+                       $<TARGET_OBJECTS:ascii-chat-discovery> $<TARGET_OBJECTS:ascii-chat-panic>)
   if(WIN32)
     target_link_libraries(unit_tests PRIVATE winmm)
   endif()
@@ -808,28 +598,16 @@ if(BUILD_TESTS)
   set(_catch2_test_dll_paths "${CMAKE_BINARY_DIR}/bin")
   if(WIN32)
     list(APPEND _catch2_test_dll_paths "$<TARGET_RUNTIME_DLL_DIRS:unit_tests>")
-    foreach(
-      _runtime
-      IN
-      ITEMS
-      ngtcp2
-      ngtcp2-crypto
-      nghttp3
-      gotel
-      otlp_c
-      sequel
-      sqlite3)
+    foreach(_runtime IN ITEMS ngtcp2 ngtcp2-crypto nghttp3 gotel otlp_c sequel sqlite3)
       if(TARGET ${_runtime})
         list(APPEND _catch2_test_dll_paths "$<TARGET_FILE_DIR:${_runtime}>")
       endif()
     endforeach()
   endif()
   if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
-    list(APPEND _catch2_test_dll_paths
-         "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
+    list(APPEND _catch2_test_dll_paths "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
     if(NOT ASCIICHAT_BENCHMARK_SUBBUILD)
-      list(APPEND _catch2_test_dll_paths
-           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+      list(APPEND _catch2_test_dll_paths "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin")
     endif()
   endif()
   catch_discover_tests(
@@ -866,69 +644,37 @@ if(BUILD_TESTS)
     # Share a runner for the general Catch2 benchmarks. CTest discovers and
     # serializes the individual tagged cases.
     add_executable(
-      benchmarks ${BENCHMARK_SRCS}
-      ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
-      ${CMAKE_SOURCE_DIR}/lib/tests/common.c
-      ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
+      benchmarks ${BENCHMARK_SRCS} ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
+      ${CMAKE_SOURCE_DIR}/lib/tests/common.c ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
       ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
     if(WIN32)
-      target_sources(
-        benchmarks
-        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
+      target_sources(benchmarks PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
     endif()
     set_target_properties(
-      benchmarks
-      PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
-        SKIP_PRECOMPILE_HEADERS ON INTERPROCEDURAL_OPTIMIZATION OFF)
-    target_include_directories(
-      benchmarks
-      PRIVATE ${_ascii_tests_mimalloc_include} ${CMAKE_SOURCE_DIR}/src/common)
+      benchmarks PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin" SKIP_PRECOMPILE_HEADERS ON
+                            INTERPROCEDURAL_OPTIMIZATION OFF)
+    target_include_directories(benchmarks PRIVATE ${_ascii_tests_mimalloc_include} ${CMAKE_SOURCE_DIR}/src/common)
     target_compile_options(benchmarks PRIVATE -Wno-c++11-narrowing)
     target_compile_definitions(benchmarks PRIVATE BUILDING_STATIC_LIB)
     if(NOT TARGET gotel::testing)
-      target_sources(
-        benchmarks
-        PRIVATE ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
+      target_sources(benchmarks PRIVATE ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
       set(_ascii_gotel_testing_target)
     else()
       set(_ascii_gotel_testing_target gotel::testing)
     endif()
     target_link_libraries(
-      benchmarks
-      PRIVATE
-        ${TEST_LDFLAGS}
-        ${_ascii_gotel_testing_target}
-        libsodium
-        zstd
-        opus
-        sqlite3
-        libwebsockets
-        libdatachannel
-        OpenSSL::Crypto
-        ffmpeg
-        portaudio
-        ${ASCIICHAT_LIBFLAGS_TARGET})
+      benchmarks PRIVATE ${TEST_LDFLAGS} ${_ascii_gotel_testing_target} libsodium zstd opus sqlite3 libwebsockets
+                         libdatachannel OpenSSL::Crypto ffmpeg portaudio ${ASCIICHAT_LIBFLAGS_TARGET})
     add_dependencies(benchmarks ${ASCII_CHAT_UNIFIED_BUILD_TARGET})
     target_link_libraries(
-      benchmarks
-      PRIVATE
-        ascii-chat-static
-        $<TARGET_OBJECTS:ascii-chat-util>
-        $<TARGET_OBJECTS:ascii-chat-data-structures>
-        $<TARGET_OBJECTS:ascii-chat-crypto>
-        $<TARGET_OBJECTS:ascii-chat-simd>
-        $<TARGET_OBJECTS:ascii-chat-video>
-        $<TARGET_OBJECTS:ascii-chat-audio>
-        $<TARGET_OBJECTS:ascii-chat-network>
-        $<TARGET_OBJECTS:ascii-chat-runtime>
-        $<TARGET_OBJECTS:ascii-chat-logging>
-        $<TARGET_OBJECTS:ascii-chat-options>
-        $<TARGET_OBJECTS:ascii-chat-terminal>
-        $<TARGET_OBJECTS:ascii-chat-ui>
-        $<TARGET_OBJECTS:ascii-chat-session>
-        $<TARGET_OBJECTS:ascii-chat-discovery>
-        $<TARGET_OBJECTS:ascii-chat-panic>)
+      benchmarks PRIVATE ascii-chat-static $<TARGET_OBJECTS:ascii-chat-util>
+                         $<TARGET_OBJECTS:ascii-chat-data-structures> $<TARGET_OBJECTS:ascii-chat-crypto>
+                         $<TARGET_OBJECTS:ascii-chat-simd> $<TARGET_OBJECTS:ascii-chat-video>
+                         $<TARGET_OBJECTS:ascii-chat-audio> $<TARGET_OBJECTS:ascii-chat-network>
+                         $<TARGET_OBJECTS:ascii-chat-runtime> $<TARGET_OBJECTS:ascii-chat-logging>
+                         $<TARGET_OBJECTS:ascii-chat-options> $<TARGET_OBJECTS:ascii-chat-terminal>
+                         $<TARGET_OBJECTS:ascii-chat-ui> $<TARGET_OBJECTS:ascii-chat-session>
+                         $<TARGET_OBJECTS:ascii-chat-discovery> $<TARGET_OBJECTS:ascii-chat-panic>)
     if(WIN32)
       target_link_libraries(benchmarks PRIVATE winmm)
     endif()
@@ -964,15 +710,11 @@ if(BUILD_TESTS)
     # - logging.c: Provides test-specific logging utilities (stdout/stderr
     # redirection)
     add_executable(
-      ${test_exe_name} ${test_src}
-      ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
-      ${CMAKE_SOURCE_DIR}/lib/tests/common.c
-      ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
+      ${test_exe_name} ${test_src} ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
+      ${CMAKE_SOURCE_DIR}/lib/tests/common.c ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
       ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
     if(WIN32)
-      target_sources(
-        ${test_exe_name}
-        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
+      target_sources(${test_exe_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_nonmodal_crt.c)
     endif()
 
     # The HTTP renderer is an application-side service shared by the API
@@ -980,12 +722,8 @@ if(BUILD_TESTS)
     # unit test owns the implementation directly so it tests the same
     # source used by those entry points without broadening the core module.
     if(test_exe_name STREQUAL "test_unit_network_http_renderer")
-      target_sources(
-        ${test_exe_name}
-        PRIVATE ${CMAKE_SOURCE_DIR}/src/common/http_renderer.c)
-      target_include_directories(
-        ${test_exe_name}
-        PRIVATE ${CMAKE_SOURCE_DIR}/src/common)
+      target_sources(${test_exe_name} PRIVATE ${CMAKE_SOURCE_DIR}/src/common/http_renderer.c)
+      target_include_directories(${test_exe_name} PRIVATE ${CMAKE_SOURCE_DIR}/src/common)
     endif()
 
     # Configure BUILD_RPATH to prefer locally built libraries over
@@ -996,16 +734,12 @@ if(BUILD_TESTS)
     if(APPLE)
       set_target_properties(
         ${test_exe_name}
-        PROPERTIES
-          BUILD_RPATH
-          "${CMAKE_LIBRARY_OUTPUT_DIRECTORY};${CMAKE_BUILD_RPATH};${HOMEBREW_PREFIX}/lib;/usr/local/lib"
-          MACOSX_RPATH ON)
+        PROPERTIES BUILD_RPATH
+                   "${CMAKE_LIBRARY_OUTPUT_DIRECTORY};${CMAKE_BUILD_RPATH};${HOMEBREW_PREFIX}/lib;/usr/local/lib"
+                   MACOSX_RPATH ON)
     elseif(TARGET ascii-chat-shared)
       set_target_properties(
-        ${test_exe_name}
-        PROPERTIES
-          BUILD_RPATH
-          "$<TARGET_FILE_DIR:ascii-chat-shared>;${CMAKE_BUILD_RPATH}")
+        ${test_exe_name} PROPERTIES BUILD_RPATH "$<TARGET_FILE_DIR:ascii-chat-shared>;${CMAKE_BUILD_RPATH}")
     endif()
 
     # Add timer dependency so timing starts before first test compiles
@@ -1014,14 +748,10 @@ if(BUILD_TESTS)
     endif()
 
     # Disable precompiled headers for test targets to avoid framework conflicts
-    set_target_properties(
-      ${test_exe_name}
-      PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    set_target_properties(${test_exe_name} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
     # Add Catch2 and project include directories
-    target_include_directories(
-      ${test_exe_name}
-      PRIVATE ${CATCH2_INCLUDE_DIRS} ${_ascii_tests_mimalloc_include})
+    target_include_directories(${test_exe_name} PRIVATE ${CATCH2_INCLUDE_DIRS} ${_ascii_tests_mimalloc_include})
     target_compile_options(${test_exe_name} PRIVATE -Wno-c++11-narrowing)
 
     # Catch2 tests use the common TESTING environment contract.
@@ -1029,17 +759,12 @@ if(BUILD_TESTS)
 
     # For musl builds, disable subprocess isolation (no forking)
     if(USE_MUSL)
-      target_compile_definitions(
-        ${test_exe_name}
-        PRIVATE CATCH_CONFIG_DISABLE_EXCEPTIONS=1)
+      target_compile_definitions(${test_exe_name} PRIVATE CATCH_CONFIG_DISABLE_EXCEPTIONS=1)
     endif()
 
     if(test_exe_name STREQUAL "test_integration_crypto_gpg_keyring")
       target_compile_definitions(
-        ${test_exe_name}
-        PRIVATE
-          "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\""
-      )
+        ${test_exe_name} PRIVATE "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\"")
       if(WIN32)
         target_compile_options(
           ${test_exe_name}
@@ -1049,10 +774,8 @@ if(BUILD_TESTS)
       endif()
     endif()
     target_link_libraries(
-      ${test_exe_name}
-      PRIVATE
-        ascii-chat-static project-includes ascii-chat-runtime
-        ${ASCIICHAT_LIBFLAGS_TARGET} ${TEST_LDFLAGS})
+      ${test_exe_name} PRIVATE ascii-chat-static project-includes ascii-chat-runtime ${ASCIICHAT_LIBFLAGS_TARGET}
+                               ${TEST_LDFLAGS})
 
     if(test_exe_name STREQUAL "test_unit_log_json")
       target_include_directories(${test_exe_name} PRIVATE)
@@ -1071,17 +794,15 @@ if(BUILD_TESTS)
       if(NOT DEFINED _CLANG_PROFILE_LIB)
         # Try architecture-specific name first, then platform name
         if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64|ARM64")
-          set(_profile_names "libclang_rt.profile_osx.a"
-              "libclang_rt.profile-arm64.a")
+          set(_profile_names "libclang_rt.profile_osx.a" "libclang_rt.profile-arm64.a")
         else()
-          set(_profile_names "libclang_rt.profile-x86_64.a"
-              "libclang_rt.profile_osx.a")
+          set(_profile_names "libclang_rt.profile-x86_64.a" "libclang_rt.profile_osx.a")
         endif()
         set(_CLANG_PROFILE_LIB "")
         foreach(_name ${_profile_names})
           execute_process(
-            COMMAND ${CMAKE_C_COMPILER} --print-file-name=${_name}
-            OUTPUT_VARIABLE _candidate OUTPUT_STRIP_TRAILING_WHITESPACE)
+            COMMAND ${CMAKE_C_COMPILER} --print-file-name=${_name} OUTPUT_VARIABLE _candidate
+                                                                                   OUTPUT_STRIP_TRAILING_WHITESPACE)
           if(EXISTS "${_candidate}")
             set(_CLANG_PROFILE_LIB "${_candidate}")
             break()
@@ -1091,8 +812,7 @@ if(BUILD_TESTS)
           message(STATUS "Found Clang profile runtime: ${_CLANG_PROFILE_LIB}")
           set(_CLANG_PROFILE_LIB "${_CLANG_PROFILE_LIB}" CACHE INTERNAL "")
         else()
-          message(
-            WARNING "Clang profile runtime not found: ${_CLANG_PROFILE_LIB}")
+          message(WARNING "Clang profile runtime not found: ${_CLANG_PROFILE_LIB}")
           set(_CLANG_PROFILE_LIB "" CACHE INTERNAL "")
         endif()
       endif()
@@ -1120,24 +840,15 @@ if(BUILD_TESTS)
     target_link_libraries(
       ${test_exe_name}
       PRIVATE
-        libsodium
-        zstd
-        opus
-        sqlite3
-        libwebsockets
-        ZLIB::ZLIB # zlib needed for libwebsockets compression support
-        libdatachannel
-        OpenSSL::Crypto
-        ffmpeg)
+        libsodium zstd opus sqlite3 libwebsockets ZLIB::ZLIB # zlib needed for libwebsockets compression support
+        libdatachannel OpenSSL::Crypto ffmpeg)
     if(UNIX AND NOT APPLE)
       target_link_libraries(${test_exe_name} PRIVATE c++)
     endif()
     if(APPLE)
       target_link_libraries(
-        ${test_exe_name}
-        PRIVATE
-          portaudio ${COREAUDIO_FRAMEWORK} ${AUDIOUNIT_FRAMEWORK}
-          ${AUDIOTOOLBOX_FRAMEWORK} ${CORESERVICES_FRAMEWORK})
+        ${test_exe_name} PRIVATE portaudio ${COREAUDIO_FRAMEWORK} ${AUDIOUNIT_FRAMEWORK} ${AUDIOTOOLBOX_FRAMEWORK}
+                                 ${CORESERVICES_FRAMEWORK})
     elseif(PLATFORM_LINUX AND JACK_LIB)
       target_link_libraries(${test_exe_name} PRIVATE portaudio ${JACK_LIB})
     else()
@@ -1146,9 +857,7 @@ if(BUILD_TESTS)
     if(TARGET miniupnpc)
       target_link_libraries(${test_exe_name} PRIVATE miniupnpc)
       if(NATPMP_LIBRARY)
-        target_include_directories(
-          ${test_exe_name}
-          PRIVATE ${NATPMP_INCLUDE_DIR})
+        target_include_directories(${test_exe_name} PRIVATE ${NATPMP_INCLUDE_DIR})
         target_link_libraries(${test_exe_name} PRIVATE ${NATPMP_LIBRARY})
       endif()
     endif()
@@ -1172,9 +881,7 @@ if(BUILD_TESTS)
     # For musl static builds, allow undefined boxfort references (they won't be
     # called)
     if(USE_MUSL)
-      target_link_options(
-        ${test_exe_name}
-        PRIVATE -Wl,--allow-shlib-undefined -Wl,--unresolved-symbols=ignore-all)
+      target_link_options(${test_exe_name} PRIVATE -Wl,--allow-shlib-undefined -Wl,--unresolved-symbols=ignore-all)
       # Link Alpine libc++ for musl builds (function defined in Musl.cmake)
       link_alpine_libcxx(${test_exe_name})
     endif()
@@ -1182,9 +889,7 @@ if(BUILD_TESTS)
     # Disable dead code elimination for test executables
     # Interface link options are appended after private options, so the
     # shared project policy must omit stripping for Catch2 targets.
-    set_property(
-      TARGET ${test_exe_name}
-      PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
+    set_property(TARGET ${test_exe_name} PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
     # Registrations are direct executable objects. The project policy keeps
     # them without force-loading unrelated archives and duplicate symbols.
     if(NOT WIN32 AND NOT APPLE)
@@ -1200,10 +905,8 @@ if(BUILD_TESTS)
     # level than section-based dead stripping. Without this, Release builds show
     # "Synthesis: Tested: 0" because all test functions are stripped.
     set_target_properties(
-      ${test_exe_name}
-      PROPERTIES
-        INTERPROCEDURAL_OPTIMIZATION OFF INTERPROCEDURAL_OPTIMIZATION_RELEASE
-        OFF INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
+      ${test_exe_name} PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
+                                  INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
 
     # Build Catch2 command-line arguments
     # Integration tests may launch several servers and clients in child
@@ -1244,44 +947,24 @@ if(BUILD_TESTS)
       set(_test_ctest_timeout 600)
     endif()
 
-    set(_catch2_args
-        --reporter console --reporter
-        junit::out=${TEST_XML_DIR}/${test_exe_name}.xml --colour-mode ansi)
+    set(_catch2_args --reporter console --reporter junit::out=${TEST_XML_DIR}/${test_exe_name}.xml --colour-mode ansi)
 
     if(test_exe_name MATCHES "main_integration")
       # Each case launches independent server/client subprocesses. Run
       # them in separate CTest processes so a prior case cannot retain
       # child-process or socket state in the runner.
       set(_main_integration_cases
-          client_main_help_flag
-          client_main_no_server
-          server_client_basic_connection
-          server_client_with_options
-          server_main_help_flag
-          server_main_invalid_port
-          server_main_starts_and_stops
-          server_multiple_clients_concurrent
-          server_multiple_clients_sequential
-          server_survives_client_crash)
+          client_main_help_flag client_main_no_server server_client_basic_connection server_client_with_options
+          server_main_help_flag server_main_invalid_port server_main_starts_and_stops server_multiple_clients_concurrent
+          server_multiple_clients_sequential server_survives_client_crash)
       foreach(_case IN LISTS _main_integration_cases)
         set(_case_test_name "${test_exe_name}_${_case}")
-        add_test(
-          NAME ${_case_test_name}
-          COMMAND ${test_exe_name} ${_catch2_args} "*${_case}*")
+        add_test(NAME ${_case_test_name} COMMAND ${test_exe_name} ${_catch2_args} "*${_case}*")
         asciichat_fail_on_lsan_report(${_case_test_name})
         set_tests_properties(
-          ${_case_test_name}
-          PROPERTIES
-            ENVIRONMENT
-            "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}"
-            TIMEOUT
-            ${_test_ctest_timeout}
-            LABELS
-            "${test_category}"
-            SKIP_RETURN_CODE
-            4
-            RUN_SERIAL
-            TRUE)
+          ${_case_test_name} PROPERTIES ENVIRONMENT "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}" TIMEOUT
+                                        ${_test_ctest_timeout} LABELS "${test_category}" SKIP_RETURN_CODE 4 RUN_SERIAL
+                                        TRUE)
       endforeach()
     else()
       # Add to CTest with Catch2 reporters
@@ -1290,16 +973,8 @@ if(BUILD_TESTS)
       # Set test properties
       asciichat_fail_on_lsan_report(${test_exe_name})
       set_tests_properties(
-        ${test_exe_name}
-        PROPERTIES
-          ENVIRONMENT
-          "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}"
-          TIMEOUT
-          ${_test_ctest_timeout}
-          LABELS
-          "${test_category}"
-          SKIP_RETURN_CODE
-          4)
+        ${test_exe_name} PROPERTIES ENVIRONMENT "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}" TIMEOUT ${_test_ctest_timeout}
+                                    LABELS "${test_category}" SKIP_RETURN_CODE 4)
       if(test_category STREQUAL "integration")
         # Process fixtures share listening ports and temporary resources.
         set_tests_properties(${test_exe_name} PROPERTIES RUN_SERIAL TRUE)
@@ -1308,30 +983,19 @@ if(BUILD_TESTS)
   endforeach()
 
   # Update timed test targets list with Catch2 tests
-  set(ALL_TIMED_TEST_TARGETS unit_tests ${ALL_TEST_TARGETS}
-      CACHE INTERNAL "All native test targets for timing")
+  set(ALL_TIMED_TEST_TARGETS unit_tests ${ALL_TEST_TARGETS} CACHE INTERNAL "All native test targets for timing")
 
   # Build all test executables without running them.
-  add_custom_target(
-    tests
-    DEPENDS unit_tests ${ALL_TEST_TARGETS}
-    COMMENT "Building all native test executables")
+  add_custom_target(tests DEPENDS unit_tests ${ALL_TEST_TARGETS} COMMENT "Building all native test executables")
 
   if(TARGET tests-timer-start)
     add_custom_target(
       tests-timer-end
-      COMMAND
-        ${CMAKE_COMMAND}
-        -DACTION=end
-        -DTARGET_NAME=tests
-        -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-        -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-        -P
-        ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
+      COMMAND ${CMAKE_COMMAND} -DACTION=end -DTARGET_NAME=tests -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+              -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
       COMMENT "Finishing test build timing"
       VERBATIM)
-    add_dependencies(tests-timer-end tests-timer-start unit_tests
-                     ${ALL_TEST_TARGETS})
+    add_dependencies(tests-timer-end tests-timer-start unit_tests ${ALL_TEST_TARGETS})
     add_dependencies(tests tests-timer-end)
   endif()
 
@@ -1340,28 +1004,20 @@ if(BUILD_TESTS)
   add_custom_target(
     test_debug
     DEPENDS tests
-    COMMAND
-      ${CMAKE_CTEST_COMMAND} --output-on-failure --parallel
-      ${CTEST_PARALLEL_JOBS}
-    COMMENT "Running tests in debug mode (${CTEST_PARALLEL_JOBS} parallel jobs)"
-  )
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure --parallel ${CTEST_PARALLEL_JOBS}
+    COMMENT "Running tests in debug mode (${CTEST_PARALLEL_JOBS} parallel jobs)")
 
   add_custom_target(
     test_release
     DEPENDS tests
-    COMMAND
-      ${CMAKE_CTEST_COMMAND} --output-on-failure -C Release --parallel
-      ${CTEST_PARALLEL_JOBS}
-    COMMENT
-      "Running tests in release mode (${CTEST_PARALLEL_JOBS} parallel jobs)")
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure -C Release --parallel ${CTEST_PARALLEL_JOBS}
+    COMMENT "Running tests in release mode (${CTEST_PARALLEL_JOBS} parallel jobs)")
 
   # Overall test target
   add_custom_target(
     test_all
     DEPENDS tests
-    COMMAND
-      ${CMAKE_CTEST_COMMAND} --output-on-failure --parallel
-      ${CTEST_PARALLEL_JOBS}
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure --parallel ${CTEST_PARALLEL_JOBS}
     COMMENT "Running all tests (${CTEST_PARALLEL_JOBS} parallel jobs)")
 
   # Add library test targets to test_all so they're built when running ctest
@@ -1386,23 +1042,17 @@ if(BUILD_TESTS)
 else()
   # Catch2 tests not available, but lib runtime tests may still be available
   if(USE_MUSL AND BUILD_TESTS)
-    message(
-      STATUS "Catch2 tests disabled: native test framework is unavailable")
+    message(STATUS "Catch2 tests disabled: native test framework is unavailable")
     message(STATUS "  -> Library runtime tests still available via ctest")
   elseif(BUILD_TESTS AND NOT WIN32)
-    message(
-      STATUS
-        "${Yellow}Catch2 testing framework not found. Native tests will not be built.${ColorReset}"
-    )
+    message(STATUS "${Yellow}Catch2 testing framework not found. Native tests will not be built.${ColorReset}")
     message(STATUS "  -> Library runtime tests still available via ctest")
   endif()
 
   # Even without Catch2, create tests target for library tests with timing
   if(BUILD_TESTS)
     # Create tests target that depends on lib tests with timing
-    add_custom_target(
-      tests-lib-build
-      COMMENT "Building library test executables")
+    add_custom_target(tests-lib-build COMMENT "Building library test executables")
 
     # Add library tests to the build target
     if(TARGET test-static-lib)
@@ -1424,14 +1074,8 @@ else()
     if(TARGET tests-timer-start)
       add_custom_target(
         tests-timer-end
-        COMMAND
-          ${CMAKE_COMMAND}
-          -DACTION=end
-          -DTARGET_NAME=tests
-          -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-          -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-          -P
-          ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
+        COMMAND ${CMAKE_COMMAND} -DACTION=end -DTARGET_NAME=tests -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+                -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
         COMMENT "Finishing test build timing"
         VERBATIM)
       add_dependencies(tests-timer-end tests-timer-start tests-lib-build)
@@ -1489,9 +1133,7 @@ if(NOT BUILDING_OBJECT_LIBS)
     set_target_properties(test-static-lib PROPERTIES LINKER_LANGUAGE CXX)
     set(TEST_STATIC_DEFAULT "built by default")
   else()
-    add_executable(
-      test-static-lib
-      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/cmake/test/test_lib.c)
+    add_executable(test-static-lib EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/cmake/test/test_lib.c)
     set_target_properties(test-static-lib PROPERTIES LINKER_LANGUAGE CXX)
     set(TEST_STATIC_DEFAULT "explicit target only")
   endif()
@@ -1506,29 +1148,17 @@ if(NOT BUILDING_OBJECT_LIBS)
 
   # Add musl dependency ordering for proper build sequencing
   if(USE_MUSL)
-    add_dependencies(
-      test-static-lib
-      portaudio
-      alsa-musl
-      libsodium-musl
-      zstd
-      libexecinfo
-      opus)
+    add_dependencies(test-static-lib portaudio alsa-musl libsodium-musl zstd libexecinfo opus)
     # Link Alpine libc++ for musl builds (function defined in Musl.cmake)
     link_alpine_libcxx(test-static-lib)
   endif()
 
   # Include necessary headers
   target_include_directories(
-    test-static-lib
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-static-lib PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
 
   # Set output directory
-  set_target_properties(
-    test-static-lib
-    PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  set_target_properties(test-static-lib PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
   # Simple runtime check for the static library
   add_custom_target(
@@ -1541,18 +1171,12 @@ if(NOT BUILDING_OBJECT_LIBS)
 
   # Register as ctest test (only when BUILD_TESTS is enabled)
   if(BUILD_TESTS)
-    add_test(
-      NAME static-lib-runtime
-      COMMAND ${CMAKE_BINARY_DIR}/bin/test-static-lib)
+    add_test(NAME static-lib-runtime COMMAND ${CMAKE_BINARY_DIR}/bin/test-static-lib)
   endif()
 
-  message(
-    STATUS
-      "Added test-static-lib target to test libasciichat.a (${TEST_STATIC_DEFAULT})"
-  )
+  message(STATUS "Added test-static-lib target to test libasciichat.a (${TEST_STATIC_DEFAULT})")
 else()
-  message(
-    STATUS "Skipping test-static-lib (not available with OBJECT libraries)")
+  message(STATUS "Skipping test-static-lib (not available with OBJECT libraries)")
 endif()
 
 # =============================================================================
@@ -1560,30 +1184,19 @@ endif()
 # =============================================================================
 if(BUILD_TESTS)
   add_test(
-    NAME cmake-static-archive
-    COMMAND
-      "${CMAKE_COMMAND}"
-      "-DCC=${CMAKE_C_COMPILER}"
-      "-DAR=${CMAKE_AR}"
-      "-DRANLIB=${CMAKE_RANLIB}"
-      "-DSTATIC_ARCHIVE_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/static-archive"
-      -P
-      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/static_archive.cmake")
+    NAME cmake-static-archive COMMAND "${CMAKE_COMMAND}" "-DCC=${CMAKE_C_COMPILER}" "-DAR=${CMAKE_AR}"
+                                      "-DRANLIB=${CMAKE_RANLIB}"
+                                      "-DSTATIC_ARCHIVE_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/static-archive" -P
+                                      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/static_archive.cmake")
   set_tests_properties(cmake-static-archive PROPERTIES LABELS "unit" TIMEOUT 30)
   add_test(
-    NAME cmake-patching
-    COMMAND
-      "${CMAKE_COMMAND}"
-      "-DPATCH_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/patching" -P
-      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/patching.cmake")
+    NAME cmake-patching COMMAND "${CMAKE_COMMAND}" "-DPATCH_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/patching" -P
+                                "${CMAKE_CURRENT_SOURCE_DIR}/cmake/patching.cmake")
   set_tests_properties(cmake-patching PROPERTIES LABELS "unit" TIMEOUT 30)
   add_test(
-    NAME cmake-version
-    COMMAND
-      "${CMAKE_COMMAND}"
-      "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version"
-      "-DVERSION_TEST_RAPLACE=${ASCIICHAT_RAPLACE_HOST}" -P
-      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.cmake")
+    NAME cmake-version COMMAND "${CMAKE_COMMAND}" "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version"
+                               "-DVERSION_TEST_RAPLACE=${ASCIICHAT_RAPLACE_HOST}" -P
+                               "${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.cmake")
   set_tests_properties(cmake-version PROPERTIES LABELS "unit" TIMEOUT 180)
 endif()
 
@@ -1591,24 +1204,16 @@ endif()
 # non-musl)
 if(TARGET ascii-chat-shared)
   if(BUILD_TESTS)
-    add_executable(
-      test-source-paths
-      EXCLUDE_FROM_ALL integration/source_paths.cpp)
+    add_executable(test-source-paths EXCLUDE_FROM_ALL integration/source_paths.cpp)
     asciichat_configure_contract(test-source-paths)
     target_link_libraries(test-source-paths PRIVATE ascii-chat-static)
     apply_sanitizers_to_target(test-source-paths)
-    target_include_directories(
-      test-source-paths
-      PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    target_include_directories(test-source-paths PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
     set_target_properties(
-      test-source-paths
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-source-paths PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     if(BUILD_TESTS)
       asciichat_add_contract_test(source-paths test-source-paths)
-      set_tests_properties(
-        source-paths
-        PROPERTIES LABELS "integration" TIMEOUT 30)
+      set_tests_properties(source-paths PROPERTIES LABELS "integration" TIMEOUT 30)
       foreach(test_build_target tests-lib-build)
         if(TARGET ${test_build_target})
           add_dependencies(${test_build_target} test-source-paths)
@@ -1618,36 +1223,23 @@ if(TARGET ascii-chat-shared)
 
   endif()
 
-  add_executable(
-    test-sync-regressions
-    EXCLUDE_FROM_ALL integration/sync_regressions.c)
+  add_executable(test-sync-regressions EXCLUDE_FROM_ALL integration/sync_regressions.c)
   target_link_libraries(test-sync-regressions PRIVATE ascii-chat-static)
   apply_sanitizers_to_target(test-sync-regressions)
-  target_include_directories(
-    test-sync-regressions
-    PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  target_include_directories(test-sync-regressions PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   set_target_properties(
-    test-sync-regressions
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-sync-regressions PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     add_test(
-      NAME sync-regressions
-      COMMAND
-        test-sync-regressions sync
-        "${CMAKE_CURRENT_BINARY_DIR}/sync-regressions.log")
-    set_tests_properties(
-      sync-regressions
-      PROPERTIES LABELS "integration" TIMEOUT 60)
+      NAME sync-regressions COMMAND test-sync-regressions sync "${CMAKE_CURRENT_BINARY_DIR}/sync-regressions.log")
+    set_tests_properties(sync-regressions PROPERTIES LABELS "integration" TIMEOUT 60)
   endif()
   if(BUILD_TESTS)
     add_executable(test-shared-lib ${CMAKE_SOURCE_DIR}/cmake/test/test_lib.c)
     set_target_properties(test-shared-lib PROPERTIES LINKER_LANGUAGE CXX)
     set(TEST_SHARED_DEFAULT "built by default")
   else()
-    add_executable(
-      test-shared-lib
-      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/cmake/test/test_lib.c)
+    add_executable(test-shared-lib EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/cmake/test/test_lib.c)
     set_target_properties(test-shared-lib PROPERTIES LINKER_LANGUAGE CXX)
     set(TEST_SHARED_DEFAULT "explicit target only")
   endif()
@@ -1657,23 +1249,15 @@ if(TARGET ascii-chat-shared)
 
   # Include necessary headers
   target_include_directories(
-    test-shared-lib
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-shared-lib PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
 
   # Set output directory
-  set_target_properties(
-    test-shared-lib
-    PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  set_target_properties(test-shared-lib PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
   # Make sure shared library is built first
   add_dependencies(test-shared-lib ascii-chat-exports)
 
-  message(
-    STATUS
-      "Added test-shared-lib target to test asciichat.dll/.so (${TEST_SHARED_DEFAULT})"
-  )
+  message(STATUS "Added test-shared-lib target to test asciichat.dll/.so (${TEST_SHARED_DEFAULT})")
 
   # Add a custom test that runs test-shared-lib to verify it works
   add_custom_target(
@@ -1686,74 +1270,51 @@ if(TARGET ascii-chat-shared)
 
   # Register as ctest test (only when BUILD_TESTS is enabled)
   if(BUILD_TESTS)
-    add_test(
-      NAME shared-lib-runtime
-      COMMAND ${CMAKE_BINARY_DIR}/bin/test-shared-lib)
+    add_test(NAME shared-lib-runtime COMMAND ${CMAKE_BINARY_DIR}/bin/test-shared-lib)
     set_tests_properties(shared-lib-runtime PROPERTIES LABELS "integration")
     if(CMAKE_C_COMPILER_ID MATCHES "Clang")
       execute_process(
         COMMAND ${CMAKE_C_COMPILER} --print-file-name=libclang_rt.asan-x86_64.so
         OUTPUT_VARIABLE ASAN_RUNTIME_LIBRARY OUTPUT_STRIP_TRAILING_WHITESPACE)
       if(EXISTS "${ASAN_RUNTIME_LIBRARY}")
-        set_tests_properties(
-          shared-lib-runtime
-          PROPERTIES ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}")
+        set_tests_properties(shared-lib-runtime PROPERTIES ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}")
       endif()
     endif()
   endif()
 else()
-  message(
-    STATUS "Skipping test-shared-lib (not compatible with musl static builds)")
+  message(STATUS "Skipping test-shared-lib (not compatible with musl static builds)")
 endif()
 
 # Subprocess log and signal probes retain ordinary entry points.
 if(TARGET ascii-chat-static)
-  add_executable(
-    test-crypto-logging
-    EXCLUDE_FROM_ALL
-      ${CMAKE_SOURCE_DIR}/tests/standalone/logging/crypto_logging.c)
+  add_executable(test-crypto-logging EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/logging/crypto_logging.c)
   target_link_libraries(test-crypto-logging PRIVATE ascii-chat-static mimalloc)
   apply_sanitizers_to_target(test-crypto-logging)
-  target_include_directories(
-    test-crypto-logging
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-crypto-logging PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   set_target_properties(
-    test-crypto-logging
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-crypto-logging PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     foreach(test_build_target tests-lib-build)
       if(TARGET ${test_build_target})
         add_dependencies(${test_build_target} test-crypto-logging)
       endif()
     endforeach()
-    asciichat_add_pytest(
-      python-crypto integration/crypto
-      --crypto-logging-probe=$<TARGET_FILE:test-crypto-logging>)
+    asciichat_add_pytest(python-crypto integration/crypto --crypto-logging-probe=$<TARGET_FILE:test-crypto-logging>)
     set_tests_properties(python-crypto PROPERTIES LABELS "integration;python")
     if(WIN32)
       set_property(
-        TEST python-crypto
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-      )
+        TEST python-crypto PROPERTY ENVIRONMENT_MODIFICATION
+                                    "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                    "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
     endif()
   endif()
 
-  add_executable(
-    test-errno-stacks
-    EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/errno/errno_test.c)
+  add_executable(test-errno-stacks EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/errno/errno_test.c)
   target_link_libraries(test-errno-stacks PRIVATE ascii-chat-static mimalloc)
   apply_sanitizers_to_target(test-errno-stacks)
-  target_include_directories(
-    test-errno-stacks
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-errno-stacks PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   set_target_properties(
-    test-errno-stacks
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-errno-stacks PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     if(TARGET tests)
       add_dependencies(tests test-errno-stacks)
@@ -1763,122 +1324,77 @@ if(TARGET ascii-chat-static)
       if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
         list(APPEND errno_smoke_args --debug-sync)
       endif()
-      asciichat_add_pytest(python-errno-smoke integration/errno_smoke
-                           ${errno_smoke_args})
-      set_tests_properties(
-        python-errno-smoke
-        PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
+      asciichat_add_pytest(python-errno-smoke integration/errno_smoke ${errno_smoke_args})
+      set_tests_properties(python-errno-smoke PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
     endif()
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
-       AND CMAKE_BUILD_TYPE STREQUAL "Debug" AND TARGET ascii-chat)
-      asciichat_add_pytest(
-        python-errno-signal integration/errno_signal
-        --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
-        --errno-probe=$<TARGET_FILE:test-errno-stacks>)
-      set_tests_properties(
-        python-errno-signal
-        PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_BUILD_TYPE STREQUAL "Debug" AND TARGET ascii-chat)
+      asciichat_add_pytest(python-errno-signal integration/errno_signal --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
+                           --errno-probe=$<TARGET_FILE:test-errno-stacks>)
+      set_tests_properties(python-errno-signal PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
     endif()
     # Contract cases are registered by the Catch2 targets below.
   endif()
 
   add_executable(
-    test-error-popup-fixture
-    EXCLUDE_FROM_ALL
-      ${CMAKE_SOURCE_DIR}/tests/standalone/errno/error_popup_fixture.c)
-  target_link_libraries(
-    test-error-popup-fixture
-    PRIVATE ascii-chat-static mimalloc)
+    test-error-popup-fixture EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/errno/error_popup_fixture.c)
+  target_link_libraries(test-error-popup-fixture PRIVATE ascii-chat-static mimalloc)
   apply_sanitizers_to_target(test-error-popup-fixture)
-  target_include_directories(
-    test-error-popup-fixture
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-error-popup-fixture PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   set_target_properties(
-    test-error-popup-fixture
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-error-popup-fixture PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     foreach(test_build_target tests-lib-build)
       if(TARGET ${test_build_target})
         add_dependencies(${test_build_target} test-error-popup-fixture)
       endif()
     endforeach()
-    set(error_popup_args
-        --error-popup-probe=$<TARGET_FILE:test-error-popup-fixture>)
+    set(error_popup_args --error-popup-probe=$<TARGET_FILE:test-error-popup-fixture>)
     if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev|RelWithDebInfo)$")
       list(APPEND error_popup_args --popup-diagnostics)
     endif()
-    asciichat_add_pytest(python-error-popup integration/error_popup
-                         ${error_popup_args})
-    set_tests_properties(
-      python-error-popup
-      PROPERTIES LABELS "integration;python;terminal;tui" RUN_SERIAL TRUE)
+    asciichat_add_pytest(python-error-popup integration/error_popup ${error_popup_args})
+    set_tests_properties(python-error-popup PROPERTIES LABELS "integration;python;terminal;tui" RUN_SERIAL TRUE)
     if(WIN32)
       set_property(
         TEST python-error-popup
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-      )
+        PROPERTY ENVIRONMENT_MODIFICATION
+                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
     endif()
   endif()
 
-  add_executable(
-    test-errno-tui-fixture
-    EXCLUDE_FROM_ALL
-      ${CMAKE_SOURCE_DIR}/tests/standalone/errno/errno_tui_fixture.c)
-  target_link_libraries(
-    test-errno-tui-fixture
-    PRIVATE ascii-chat-static mimalloc)
+  add_executable(test-errno-tui-fixture EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/errno/errno_tui_fixture.c)
+  target_link_libraries(test-errno-tui-fixture PRIVATE ascii-chat-static mimalloc)
   apply_sanitizers_to_target(test-errno-tui-fixture)
-  target_include_directories(
-    test-errno-tui-fixture
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-errno-tui-fixture PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   set_target_properties(
-    test-errno-tui-fixture
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-errno-tui-fixture PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS AND NOT WIN32 AND NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     foreach(test_build_target tests-lib-build)
       if(TARGET ${test_build_target})
         add_dependencies(${test_build_target} test-errno-tui-fixture)
       endif()
     endforeach()
-    asciichat_add_pytest(
-      python-errno-tui integration/errno_tui
-      --errno-tui-probe=$<TARGET_FILE:test-errno-tui-fixture>)
-    set_tests_properties(
-      python-errno-tui
-      PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+    asciichat_add_pytest(python-errno-tui integration/errno_tui --errno-tui-probe=$<TARGET_FILE:test-errno-tui-fixture>)
+    set_tests_properties(python-errno-tui PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
   endif()
 endif()
 
 # Catch2 buffer ownership, queue, budget, and concurrency contracts.
 if(TARGET ascii-chat-static AND BUILD_TESTS)
-  add_executable(
-    test-buffer-ownership
-    EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/contracts/buffer/buffer_test.cpp)
+  add_executable(test-buffer-ownership EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/contracts/buffer/buffer_test.cpp)
   asciichat_configure_contract(test-buffer-ownership)
   target_link_libraries(
-    test-buffer-ownership
-    PRIVATE
-      ascii-chat-static mimalloc libwebsockets OpenSSL::SSL OpenSSL::Crypto)
+    test-buffer-ownership PRIVATE ascii-chat-static mimalloc libwebsockets OpenSSL::SSL OpenSSL::Crypto)
   if(WIN32)
     target_link_libraries(test-buffer-ownership PRIVATE ws2_32)
   elseif(APPLE)
-    target_link_libraries(
-      test-buffer-ownership
-      PRIVATE "-framework CoreFoundation" "-framework SystemConfiguration")
+    target_link_libraries(test-buffer-ownership PRIVATE "-framework CoreFoundation" "-framework SystemConfiguration")
   endif()
   apply_sanitizers_to_target(test-buffer-ownership)
-  target_include_directories(
-    test-buffer-ownership
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-buffer-ownership PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   set_target_properties(
-    test-buffer-ownership
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-buffer-ownership PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     if(TARGET tests)
       add_dependencies(tests test-buffer-ownership)
@@ -1893,19 +1409,14 @@ endif()
 if(TARGET ascii-chat-static)
   add_executable(ui-native-probe EXCLUDE_FROM_ALL integration/ui_native_probe.c)
   target_include_directories(
-    ui-native-probe
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated)
+    ui-native-probe PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
   target_link_libraries(ui-native-probe PRIVATE ascii-chat-static mimalloc)
   if(WIN32)
     target_link_libraries(ui-native-probe PRIVATE ws2_32)
   endif()
   apply_sanitizers_to_target(ui-native-probe)
   set_target_properties(
-    ui-native-probe
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    ui-native-probe PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   foreach(test_target tests)
     if(TARGET ${test_target})
       add_dependencies(${test_target} ui-native-probe test-errno-stacks)
@@ -1921,15 +1432,8 @@ if(BUILD_TESTS)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   set(_dependency_paths_args)
   if(WIN32)
-    list(
-      APPEND
-      _dependency_paths_args
-      --nmake
-      "${ASCIICHAT_NMAKE_EXECUTABLE}"
-      --clang-cl
-      "${ASCIICHAT_CLANG_CL_EXECUTABLE}"
-      --llvm-lib
-      "${ASCIICHAT_LLVM_LIB_EXECUTABLE}")
+    list(APPEND _dependency_paths_args --nmake "${ASCIICHAT_NMAKE_EXECUTABLE}" --clang-cl
+         "${ASCIICHAT_CLANG_CL_EXECUTABLE}" --llvm-lib "${ASCIICHAT_LLVM_LIB_EXECUTABLE}")
   endif()
   asciichat_add_pytest(python-dependency dependency ${_dependency_paths_args})
   set_tests_properties(python-dependency PROPERTIES LABELS "unit;python;build")
@@ -1948,252 +1452,161 @@ if(BUILD_TESTS)
   endif()
   target_include_directories(
     test-splash-init
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-splash-init)
   set_target_properties(
-    test-splash-init
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-splash-init PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(FALSE)
     asciichat_add_contract_test(splash-init test-splash-init)
-    set_tests_properties(
-      splash-init
-      PROPERTIES LABELS "contract;integration;thread")
+    set_tests_properties(splash-init PROPERTIES LABELS "contract;integration;thread")
   else()
     add_test(NAME splash-init COMMAND $<TARGET_FILE:test-splash-init>)
     set_tests_properties(
-      splash-init
-      PROPERTIES
-        LABELS "integration;thread" TIMEOUT 30 ENVIRONMENT
-        "TESTING=1;ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none")
+      splash-init PROPERTIES LABELS "integration;thread" TIMEOUT 30 ENVIRONMENT
+                             "TESTING=1;ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none")
   endif()
   if(TARGET ascii-chat-shared)
-    target_link_libraries(
-      test-client-like-lifecycle
-      PRIVATE ascii-chat-static mimalloc)
+    target_link_libraries(test-client-like-lifecycle PRIVATE ascii-chat-static mimalloc)
   else()
-    target_link_libraries(
-      test-client-like-lifecycle
-      PRIVATE ascii-chat-static mimalloc)
+    target_link_libraries(test-client-like-lifecycle PRIVATE ascii-chat-static mimalloc)
   endif()
   target_include_directories(
-    test-client-like-lifecycle
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-client-like-lifecycle PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                       ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-client-like-lifecycle)
   set_target_properties(
-    test-client-like-lifecycle
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-client-like-lifecycle PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   # Cover both the documented tests target and the Catch2 run targets.
   foreach(test_build_target tests tests-lib-build)
     if(TARGET ${test_build_target})
-      add_dependencies(${test_build_target} test-client-like-lifecycle
-                       test-splash-init)
+      add_dependencies(${test_build_target} test-client-like-lifecycle test-splash-init)
     endif()
   endforeach()
-  asciichat_add_pytest(
-    python-lifecycle integration/lifecycle
-    --lifecycle-probe=$<TARGET_FILE:test-client-like-lifecycle>)
+  asciichat_add_pytest(python-lifecycle integration/lifecycle
+                       --lifecycle-probe=$<TARGET_FILE:test-client-like-lifecycle>)
   set_tests_properties(python-lifecycle PROPERTIES LABELS "integration;python")
   add_executable(
-    test-mdns-advertiser
-    EXCLUDE_FROM_ALL
-      ${CMAKE_CURRENT_SOURCE_DIR}/standalone/network/mdns_advertiser_fixture.c)
+    test-mdns-advertiser EXCLUDE_FROM_ALL ${CMAKE_CURRENT_SOURCE_DIR}/standalone/network/mdns_advertiser_fixture.c)
   target_link_libraries(test-mdns-advertiser PRIVATE ascii-chat-static mimalloc)
-  target_include_directories(
-    test-mdns-advertiser
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-mdns-advertiser PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-mdns-advertiser)
   set_target_properties(
-    test-mdns-advertiser
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-mdns-advertiser PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   foreach(test_build_target tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-mdns-advertiser)
     endif()
   endforeach()
-  asciichat_add_pytest(python-manual integration/manual
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-manual
-    PROPERTIES LABELS "integration;python;manual;hardware" RUN_SERIAL TRUE)
-  asciichat_add_pytest(python-ui-discovery integration/ui_discovery
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-ui-discovery
-    PROPERTIES LABELS "integration;python;terminal;network" RUN_SERIAL TRUE)
-  asciichat_add_pytest(python-mdns integration/mdns
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-mdns
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
-  asciichat_add_pytest(python-mdns-cross integration/mdns_cross
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-mdns-cross
-    PROPERTIES LABELS "integration;python;terminal;network" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-manual integration/manual --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-manual PROPERTIES LABELS "integration;python;manual;hardware" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-ui-discovery integration/ui_discovery --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-ui-discovery PROPERTIES LABELS "integration;python;terminal;network" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-mdns integration/mdns --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-mdns PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-mdns-cross integration/mdns_cross --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-mdns-cross PROPERTIES LABELS "integration;python;terminal;network" RUN_SERIAL TRUE)
 endif()
 
 # Exercises the production discovery state machine without external services.
 if(BUILD_TESTS)
   add_executable(
     test-discovery-session-process contracts/discovery/session_process_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/discovery-service/server.c
-    ${CMAKE_SOURCE_DIR}/src/discovery-service/signaling.c)
+    ${CMAKE_SOURCE_DIR}/src/discovery-service/server.c ${CMAKE_SOURCE_DIR}/src/discovery-service/signaling.c)
   asciichat_configure_contract(test-discovery-session-process)
   target_link_libraries(test-discovery-session-process PRIVATE sqlite3)
   if(TARGET ascii-chat-shared)
-    target_link_libraries(
-      test-discovery-session-process
-      PRIVATE ascii-chat-static mimalloc)
+    target_link_libraries(test-discovery-session-process PRIVATE ascii-chat-static mimalloc)
   else()
-    target_link_libraries(
-      test-discovery-session-process
-      PRIVATE ascii-chat-static mimalloc)
+    target_link_libraries(test-discovery-session-process PRIVATE ascii-chat-static mimalloc)
   endif()
   target_include_directories(
-    test-discovery-session-process
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-discovery-session-process PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
+                                           ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   if(WIN32)
     target_link_libraries(test-discovery-session-process PRIVATE ws2_32)
   endif()
   apply_sanitizers_to_target(test-discovery-session-process)
   set_target_properties(
-    test-discovery-session-process
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-discovery-session-process PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   foreach(test_build_target tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-discovery-session-process)
     endif()
   endforeach()
   asciichat_add_python_test(
-    discovery-session-process
-    ${CMAKE_SOURCE_DIR}/tests/python/tools/run_discovery_catch2.py
-    $<TARGET_FILE:test-discovery-session-process>
-    "${TEST_XML_DIR}/discovery-session-process.xml")
-  set_tests_properties(
-    discovery-session-process
-    PROPERTIES LABELS "integration;contract" TIMEOUT 120)
+    discovery-session-process ${CMAKE_SOURCE_DIR}/tests/python/tools/run_discovery_catch2.py
+    $<TARGET_FILE:test-discovery-session-process> "${TEST_XML_DIR}/discovery-session-process.xml")
+  set_tests_properties(discovery-session-process PROPERTIES LABELS "integration;contract" TIMEOUT 120)
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-chat)
-  asciichat_add_pytest(python-media integration/media
+  asciichat_add_pytest(python-media integration/media --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-media PROPERTIES LABELS "integration;python;media")
+  asciichat_add_pytest(python-glyph-contracts performance/glyph -m "not performance"
                        --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-media
-    PROPERTIES LABELS "integration;python;media")
-  asciichat_add_pytest(
-    python-glyph-contracts performance/glyph -m "not performance"
-    --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-glyph-contracts
-    PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
+  set_tests_properties(python-glyph-contracts PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
   if(ASCIICHAT_BENCHMARK_SUBBUILD)
-    asciichat_add_pytest_benchmark(python-glyph-performance performance/glyph
-                                   media)
+    asciichat_add_pytest_benchmark(python-glyph-performance performance/glyph media)
     asciichat_add_pytest_benchmark(python-fps-performance performance/fps media)
-    asciichat_add_pytest_benchmark(
-      python-discovery-fps
-      integration/discovery/test_discovery_session_ownership.py media network)
+    asciichat_add_pytest_benchmark(python-discovery-fps integration/discovery/test_discovery_session_ownership.py media
+                                   network)
   endif()
   asciichat_add_pytest(
-    python-discovery
-    integration/discovery
-    -m
-    "not performance"
-    --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
+    python-discovery integration/discovery -m "not performance" --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
     --ignore=${CMAKE_SOURCE_DIR}/tests/python/tests/integration/discovery/test_discovery_webrtc.py
-    --ignore=${CMAKE_SOURCE_DIR}/tests/python/tests/integration/discovery/test_discovery_session_ownership.py
-  )
+    --ignore=${CMAKE_SOURCE_DIR}/tests/python/tests/integration/discovery/test_discovery_session_ownership.py)
+  set_tests_properties(python-discovery PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-discovery-webrtc integration/discovery/test_discovery_webrtc.py
+                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-discovery-webrtc PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-discovery-session-ownership integration/discovery/test_discovery_session_ownership.py -m
+                       "not performance" --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
   set_tests_properties(
-    python-discovery
-    PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
-  asciichat_add_pytest(
-    python-discovery-webrtc integration/discovery/test_discovery_webrtc.py
-    --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-discovery-webrtc
-    PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
-  asciichat_add_pytest(
-    python-discovery-session-ownership
-    integration/discovery/test_discovery_session_ownership.py -m
-    "not performance" --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-discovery-session-ownership
-    PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
+    python-discovery-session-ownership PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
   foreach(test_build_target tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} ascii-chat)
     endif()
   endforeach()
-  asciichat_add_pytest(python-network integration/network
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-network
-    PROPERTIES LABELS "integration;python;network")
-  asciichat_add_pytest(python-api-server integration/api
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-api-server
-    PROPERTIES LABELS "integration;python;network;api" RUN_SERIAL TRUE)
-  asciichat_add_pytest(python-recording integration/recording
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-recording
-    PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-network integration/network --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-network PROPERTIES LABELS "integration;python;network")
+  asciichat_add_pytest(python-api-server integration/api --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-api-server PROPERTIES LABELS "integration;python;network;api" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-recording integration/recording --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-recording PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
 endif()
 
 # Production transport tests run natively on Windows, macOS, and Linux.
 if(BUILD_TESTS AND TARGET ascii-chat AND NOT EMSCRIPTEN)
-  asciichat_add_pytest(python-event-io integration/event_io
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  asciichat_add_pytest(python-event-io integration/event_io --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
   # The admission stress fixture opens 90 peers and performs serial crypto
   # handshakes. Give it the same isolation as the process fixtures.
-  set_tests_properties(
-    python-event-io
-    PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
+  set_tests_properties(python-event-io PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
 endif()
 
 if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   if(BUILD_TESTS)
     add_executable(
-      test-webrtc-security
-      EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/contracts/network/webrtc_security_test.cpp)
+      test-webrtc-security EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/contracts/network/webrtc_security_test.cpp)
     asciichat_configure_contract(test-webrtc-security)
-    target_link_libraries(
-      test-webrtc-security
-      PRIVATE ascii-chat-static mimalloc libsodium)
+    target_link_libraries(test-webrtc-security PRIVATE ascii-chat-static mimalloc libsodium)
     if(WIN32)
       target_link_libraries(test-webrtc-security PRIVATE ws2_32)
     endif()
     apply_sanitizers_to_target(test-webrtc-security)
-    target_include_directories(
-      test-webrtc-security
-      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+    target_include_directories(test-webrtc-security PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-webrtc-security
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-webrtc-security PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     if(BUILD_TESTS)
       asciichat_add_contract_test(webrtc-security test-webrtc-security)
       set_tests_properties(webrtc-security PROPERTIES TIMEOUT 60)
       if(WIN32)
         set_property(
           TEST webrtc-security
-          PROPERTY
-            ENVIRONMENT_MODIFICATION
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-            "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+          PROPERTY ENVIRONMENT_MODIFICATION
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                   "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       endif()
       if(TARGET tests)
         add_dependencies(tests test-webrtc-security)
@@ -2201,59 +1614,34 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
     endif()
   endif()
   if(ASCIICHAT_BENCHMARK_SUBBUILD)
-    add_executable(
-      bench-acip-prepare
-      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/benchmarks/acip_prepare.c)
-    set_source_files_properties(
-      ${CMAKE_SOURCE_DIR}/tests/benchmarks/acip_prepare.c
-      PROPERTIES LANGUAGE CXX)
-    target_link_libraries(
-      bench-acip-prepare
-      PRIVATE Catch2::Catch2WithMain ascii-chat-static)
+    add_executable(bench-acip-prepare EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/benchmarks/acip_prepare.c)
+    set_source_files_properties(${CMAKE_SOURCE_DIR}/tests/benchmarks/acip_prepare.c PROPERTIES LANGUAGE CXX)
+    target_link_libraries(bench-acip-prepare PRIVATE Catch2::Catch2WithMain ascii-chat-static)
     if(WIN32)
       target_link_libraries(bench-acip-prepare PRIVATE ws2_32)
     endif()
-    target_include_directories(
-      bench-acip-prepare
-      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+    target_include_directories(bench-acip-prepare PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      bench-acip-prepare
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      bench-acip-prepare PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_add_catch2_benchmark(bench-acip-prepare)
   endif()
-  add_executable(
-    test-acip-prepare
-    EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/prepare_test.c
-  )
-  target_link_libraries(
-    test-acip-prepare
-    PRIVATE ascii-chat-static mimalloc libuv)
+  add_executable(test-acip-prepare EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/prepare_test.c)
+  target_link_libraries(test-acip-prepare PRIVATE ascii-chat-static mimalloc libuv)
   apply_sanitizers_to_target(test-acip-prepare)
-  target_include_directories(
-    test-acip-prepare
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-acip-prepare PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   set_target_properties(
-    test-acip-prepare
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-acip-prepare PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     set_property(TARGET test-acip-prepare PROPERTY EXCLUDE_FROM_ALL FALSE)
     # Contract cases are registered by the Catch2 targets below.
-    asciichat_add_pytest(
-      python-acip integration/acip
-      --acip-websocket-probe=$<TARGET_FILE:test-acip-prepare>)
-    set_tests_properties(
-      python-acip
-      PROPERTIES LABELS "integration;python;network")
+    asciichat_add_pytest(python-acip integration/acip --acip-websocket-probe=$<TARGET_FILE:test-acip-prepare>)
+    set_tests_properties(python-acip PROPERTIES LABELS "integration;python;network")
     if(WIN32)
       set_property(
-        TEST python-acip
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+        TEST python-acip PROPERTY ENVIRONMENT_MODIFICATION
+                                  "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                  "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                  "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
     endif()
     if(TARGET tests)
       add_dependencies(tests test-acip-prepare)
@@ -2261,65 +1649,47 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   endif()
   if(BUILD_TESTS)
     add_executable(
-      test-network-events
-      EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/contracts/network/event_test.cpp
-        ${CMAKE_SOURCE_DIR}/tests/contracts/network/accepted_start_test_body.c)
+      test-network-events EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/contracts/network/event_test.cpp
+                                           ${CMAKE_SOURCE_DIR}/tests/contracts/network/accepted_start_test_body.c)
     asciichat_configure_contract(test-network-events)
-    target_link_libraries(
-      test-network-events
-      PRIVATE ascii-chat-static mimalloc libuv)
+    target_link_libraries(test-network-events PRIVATE ascii-chat-static mimalloc libuv)
     apply_sanitizers_to_target(test-network-events)
-    target_include_directories(
-      test-network-events
-      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+    target_include_directories(test-network-events PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-network-events
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-network-events PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     if(BUILD_TESTS)
       asciichat_add_contract_test(network-events test-network-events)
       set_tests_properties(network-events PROPERTIES TIMEOUT 60)
       if(WIN32)
         set_property(
-          TEST network-events
-          PROPERTY
-            ENVIRONMENT_MODIFICATION
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-            "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+          TEST network-events PROPERTY ENVIRONMENT_MODIFICATION
+                                       "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                       "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                       "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       endif()
       if(TARGET tests)
         add_dependencies(tests test-network-events)
       endif()
     endif()
     add_executable(
-      test-network-connections
-      EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/contracts/network/connection_test.cpp)
+      test-network-connections EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/contracts/network/connection_test.cpp)
     asciichat_configure_contract(test-network-connections)
-    target_link_libraries(
-      test-network-connections
-      PRIVATE ascii-chat-static mimalloc libuv)
+    target_link_libraries(test-network-connections PRIVATE ascii-chat-static mimalloc libuv)
     apply_sanitizers_to_target(test-network-connections)
     target_include_directories(
-      test-network-connections
-      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+      test-network-connections PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-network-connections
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-network-connections PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     if(BUILD_TESTS)
       asciichat_add_contract_test(network-connections test-network-connections)
       set_tests_properties(network-connections PROPERTIES TIMEOUT 60)
       if(WIN32)
         set_property(
           TEST network-connections
-          PROPERTY
-            ENVIRONMENT_MODIFICATION
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-            "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+          PROPERTY ENVIRONMENT_MODIFICATION
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                   "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       endif()
       if(TARGET tests)
         add_dependencies(tests test-network-connections)
@@ -2334,105 +1704,59 @@ if(TARGET ascii-chat-static)
   endif()
   if(BUILD_TESTS AND NOT EMSCRIPTEN)
     add_executable(
-      test-traffic-metadata
-      EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/standalone/network/traffic_metadata.cpp)
-    add_executable(
-      test-quic-stream
-      EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_stream.cpp)
-    add_executable(
-      test-quic-http3
-      EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_http3.cpp)
+      test-traffic-metadata EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/traffic_metadata.cpp)
+    add_executable(test-quic-stream EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_stream.cpp)
+    add_executable(test-quic-http3 EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_http3.cpp)
     target_link_libraries(test-quic-http3 PRIVATE ascii-chat-static quic)
     asciichat_configure_contract(test-quic-http3)
     apply_sanitizers_to_target(test-quic-http3)
     target_include_directories(
-      test-quic-http3
-      PRIVATE
-        ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/lib
-        ${CMAKE_BINARY_DIR}/generated)
+      test-quic-http3 PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-quic-http3
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-quic-http3 PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_add_contract_test(quic-http3 test-quic-http3)
-    set_tests_properties(
-      quic-http3
-      PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
+    set_tests_properties(quic-http3 PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
     if(WIN32)
       set_property(
-        TEST quic-http3
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+        TEST quic-http3 PROPERTY ENVIRONMENT_MODIFICATION
+                                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                 "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
     endif()
     if(TARGET tests)
       add_dependencies(tests test-quic-http3)
     endif()
-    add_executable(
-      test-quic-tls
-      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_tls.c)
+    add_executable(test-quic-tls EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_tls.c)
     if(TARGET tests)
       add_dependencies(tests test-quic-tls)
     endif()
     target_link_libraries(test-quic-tls PRIVATE ascii-chat-static quic mimalloc)
     apply_sanitizers_to_target(test-quic-tls)
     target_include_directories(
-      test-quic-tls
-      PRIVATE
-        ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/lib
-        ${CMAKE_BINARY_DIR}/generated)
+      test-quic-tls PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-quic-tls
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-    asciichat_add_python_test(
-      quic-tls-identity
-      ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run_handshake.py
-      $<TARGET_FILE:test-quic-tls>)
-    set_tests_properties(
-      quic-tls-identity
-      PROPERTIES LABELS "unit;standalone" TIMEOUT 60)
+      test-quic-tls PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    asciichat_add_python_test(quic-tls-identity ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run_handshake.py
+                              $<TARGET_FILE:test-quic-tls>)
+    set_tests_properties(quic-tls-identity PROPERTIES LABELS "unit;standalone" TIMEOUT 60)
     if(TARGET ascii-chat)
+      asciichat_add_python_test(discovery-quic ${CMAKE_SOURCE_DIR}/tests/integration/discovery_quic.py
+                                $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>)
+      set_tests_properties(discovery-quic PROPERTIES LABELS "integration;standalone" TIMEOUT 150)
+      asciichat_add_python_test(discovery-auto-quic ${CMAKE_SOURCE_DIR}/tests/integration/discovery_auto_quic.py
+                                $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>)
+      set_tests_properties(discovery-auto-quic PROPERTIES LABELS "integration;standalone" TIMEOUT 150)
       asciichat_add_python_test(
-        discovery-quic ${CMAKE_SOURCE_DIR}/tests/integration/discovery_quic.py
+        discovery-quic-handoff ${CMAKE_SOURCE_DIR}/tests/integration/discovery_quic_handoff.py $<TARGET_FILE:ascii-chat>
+        $<TARGET_FILE:test-quic-tls> ${CMAKE_BINARY_DIR}/test_artifacts/quic-handoff)
+      set_tests_properties(discovery-quic-handoff PROPERTIES LABELS "integration;standalone" TIMEOUT 180)
+      asciichat_add_python_test(quic-cli-server ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run_cli_server.py
+                                $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>)
+      set_tests_properties(quic-cli-server PROPERTIES LABELS "integration;standalone" TIMEOUT 100)
+      asciichat_add_python_test(
+        quic-cli-fallback ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run_cli_fallback.py
         $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>)
-      set_tests_properties(
-        discovery-quic
-        PROPERTIES LABELS "integration;standalone" TIMEOUT 150)
-      asciichat_add_python_test(
-        discovery-auto-quic
-        ${CMAKE_SOURCE_DIR}/tests/integration/discovery_auto_quic.py
-        $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>)
-      set_tests_properties(
-        discovery-auto-quic
-        PROPERTIES LABELS "integration;standalone" TIMEOUT 150)
-      asciichat_add_python_test(
-        discovery-quic-handoff
-        ${CMAKE_SOURCE_DIR}/tests/integration/discovery_quic_handoff.py
-        $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>
-        ${CMAKE_BINARY_DIR}/test_artifacts/quic-handoff)
-      set_tests_properties(
-        discovery-quic-handoff
-        PROPERTIES LABELS "integration;standalone" TIMEOUT 180)
-      asciichat_add_python_test(
-        quic-cli-server
-        ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run_cli_server.py
-        $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>)
-      set_tests_properties(
-        quic-cli-server
-        PROPERTIES LABELS "integration;standalone" TIMEOUT 100)
-      asciichat_add_python_test(
-        quic-cli-fallback
-        ${CMAKE_SOURCE_DIR}/tests/standalone/quic_tls_check/run_cli_fallback.py
-        $<TARGET_FILE:ascii-chat> $<TARGET_FILE:test-quic-tls>)
-      set_tests_properties(
-        quic-cli-fallback
-        PROPERTIES LABELS "integration;standalone" TIMEOUT 120)
+      set_tests_properties(quic-cli-fallback PROPERTIES LABELS "integration;standalone" TIMEOUT 120)
     endif()
     target_link_libraries(test-quic-stream PRIVATE ascii-chat-static)
     if(WIN32)
@@ -2441,100 +1765,72 @@ if(TARGET ascii-chat-static)
     asciichat_configure_contract(test-quic-stream)
     apply_sanitizers_to_target(test-quic-stream)
     target_include_directories(
-      test-quic-stream
-      PRIVATE
-        ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/lib
-        ${CMAKE_BINARY_DIR}/generated)
+      test-quic-stream PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-quic-stream
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-quic-stream PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_add_contract_test(quic-stream test-quic-stream)
-    set_tests_properties(
-      quic-stream
-      PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
+    set_tests_properties(quic-stream PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
     target_link_libraries(test-traffic-metadata PRIVATE ascii-chat-static)
     if(WIN32)
       target_link_libraries(test-traffic-metadata PRIVATE ws2_32)
     endif()
     asciichat_configure_contract(test-traffic-metadata)
     apply_sanitizers_to_target(test-traffic-metadata)
-    target_include_directories(
-      test-traffic-metadata
-      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+    target_include_directories(test-traffic-metadata PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-traffic-metadata
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-traffic-metadata PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_add_contract_test(traffic-metadata test-traffic-metadata)
-    set_tests_properties(
-      traffic-metadata
-      PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
+    set_tests_properties(traffic-metadata PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
     if(WIN32)
       set_property(
-        TEST traffic-metadata
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+        TEST traffic-metadata PROPERTY ENVIRONMENT_MODIFICATION
+                                       "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                       "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                       "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       set_property(
-        TEST quic-stream
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+        TEST quic-stream PROPERTY ENVIRONMENT_MODIFICATION
+                                  "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                  "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                  "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       set_property(
         TEST quic-tls-identity
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+        PROPERTY ENVIRONMENT_MODIFICATION
+                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                 "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                 "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       if(TEST quic-cli-server)
         set_property(
           TEST quic-cli-server
-          PROPERTY
-            ENVIRONMENT_MODIFICATION
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-            "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+          PROPERTY ENVIRONMENT_MODIFICATION
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                   "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       endif()
       if(TEST quic-cli-fallback)
         set_property(
           TEST quic-cli-fallback
-          PROPERTY
-            ENVIRONMENT_MODIFICATION
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-            "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-            "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+          PROPERTY ENVIRONMENT_MODIFICATION
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                   "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                   "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
       endif()
     endif()
     foreach(quic_test_build_target tests-lib-build)
       if(TARGET ${quic_test_build_target})
-        add_dependencies(
-          ${quic_test_build_target} test-traffic-metadata test-quic-stream
-          test-quic-tls test-quic-http3 test-quic-dependencies)
+        add_dependencies(${quic_test_build_target} test-traffic-metadata test-quic-stream test-quic-tls test-quic-http3
+                         test-quic-dependencies)
       endif()
     endforeach()
   endif()
-  add_executable(
-    test-network-vectors
-    EXCLUDE_FROM_ALL
-      ${CMAKE_SOURCE_DIR}/tests/standalone/network/vectored_test.c)
+  add_executable(test-network-vectors EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/vectored_test.c)
   target_link_libraries(test-network-vectors PRIVATE ascii-chat-static)
   if(WIN32)
     target_link_libraries(test-network-vectors PRIVATE ws2_32)
   endif()
   apply_sanitizers_to_target(test-network-vectors)
-  target_include_directories(
-    test-network-vectors
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-network-vectors PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   set_target_properties(
-    test-network-vectors
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-network-vectors PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     if(TARGET tests)
       add_dependencies(tests test-network-vectors)
@@ -2544,29 +1840,21 @@ if(TARGET ascii-chat-static)
 endif()
 
 if(TARGET ascii-chat-static AND BUILD_TESTS)
-  add_executable(
-    test-crypto-policy
-    EXCLUDE_FROM_ALL contracts/crypto/policy_test.cpp)
+  add_executable(test-crypto-policy EXCLUDE_FROM_ALL contracts/crypto/policy_test.cpp)
   asciichat_configure_contract(test-crypto-policy)
   target_link_libraries(test-crypto-policy PRIVATE ascii-chat-static mimalloc)
-  target_include_directories(
-    test-crypto-policy
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-crypto-policy PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-crypto-policy)
   set_target_properties(
-    test-crypto-policy
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-crypto-policy PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     asciichat_add_contract_test(crypto-policy test-crypto-policy)
     if(WIN32)
       set_property(
-        TEST crypto-policy
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+        TEST crypto-policy PROPERTY ENVIRONMENT_MODIFICATION
+                                    "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                    "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                    "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
     endif()
 
     if(TARGET tests)
@@ -2585,14 +1873,10 @@ if(BUILD_TESTS AND TARGET ascii-chat-static AND NOT EMSCRIPTEN AND BUILD_TESTS)
   target_link_libraries(test-render-loop PRIVATE ascii-chat-static-lib mimalloc)
   target_include_directories(
     test-render-loop
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-render-loop)
   set_target_properties(
-    test-render-loop
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-render-loop PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(render-loop test-render-loop)
   set_tests_properties(render-loop PROPERTIES LABELS "unit" TIMEOUT 30)
 endif()
@@ -2600,31 +1884,21 @@ endif()
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   add_executable(test-nat-refresh contracts/discovery/nat_refresh_test.cpp)
   asciichat_configure_contract(test-nat-refresh)
-  target_link_libraries(
-    test-nat-refresh
-    PRIVATE ascii-chat-static mimalloc libsodium)
-  target_include_directories(
-    test-nat-refresh
-    PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common)
+  target_link_libraries(test-nat-refresh PRIVATE ascii-chat-static mimalloc libsodium)
+  target_include_directories(test-nat-refresh PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common)
   apply_sanitizers_to_target(test-nat-refresh)
   set_target_properties(
-    test-nat-refresh
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-nat-refresh PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(discovery-nat-refresh test-nat-refresh)
   set_tests_properties(
-    discovery-nat-refresh
-    PROPERTIES
-      LABELS "unit;contract" TIMEOUT 60 ENVIRONMENT
-      "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
+    discovery-nat-refresh PROPERTIES LABELS "unit;contract" TIMEOUT 60 ENVIRONMENT
+                                     "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
 endif()
 
 # Shared discovery host rendering, including builds without the optional test
 # targets.
 if(TARGET ascii-chat-static AND NOT EMSCRIPTEN AND BUILD_TESTS)
-  add_executable(
-    test-host-render
-    EXCLUDE_FROM_ALL contracts/session/host_render_test.cpp)
+  add_executable(test-host-render EXCLUDE_FROM_ALL contracts/session/host_render_test.cpp)
   asciichat_configure_contract(test-host-render)
   target_link_libraries(test-host-render PRIVATE ascii-chat-static)
   if(WIN32)
@@ -2632,26 +1906,20 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN AND BUILD_TESTS)
   endif()
   target_include_directories(
     test-host-render
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-host-render)
   set_target_properties(
-    test-host-render
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-host-render PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     set_property(TARGET test-host-render PROPERTY EXCLUDE_FROM_ALL FALSE)
     asciichat_add_contract_test(host-render test-host-render)
     set_tests_properties(host-render PROPERTIES LABELS "integration" TIMEOUT 30)
     if(WIN32)
       set_property(
-        TEST host-render
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-          "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+        TEST host-render PROPERTY ENVIRONMENT_MODIFICATION
+                                  "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                  "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                  "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
     endif()
     foreach(test_build_target tests-lib-build)
       if(TARGET ${test_build_target})
@@ -2666,17 +1934,13 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   add_executable(test-review-findings contracts/review_findings_test.cpp)
   asciichat_configure_contract(test-review-findings)
   target_link_libraries(test-review-findings PRIVATE ascii-chat-static mimalloc)
-  target_include_directories(
-    test-review-findings
-    PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  target_include_directories(test-review-findings PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   if(WIN32)
     target_link_libraries(test-review-findings PRIVATE ws2_32)
   endif()
   apply_sanitizers_to_target(test-review-findings)
   set_target_properties(
-    test-review-findings
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-review-findings PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(TARGET tests)
     add_dependencies(tests test-review-findings)
   endif()
@@ -2684,20 +1948,14 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   set_tests_properties(review-findings PROPERTIES LABELS "unit" TIMEOUT 60)
   add_executable(test-runtime-settings contracts/options/runtime_test.cpp)
   asciichat_configure_contract(test-runtime-settings)
-  target_link_libraries(
-    test-runtime-settings
-    PRIVATE ascii-chat-static mimalloc)
-  target_include_directories(
-    test-runtime-settings
-    PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  target_link_libraries(test-runtime-settings PRIVATE ascii-chat-static mimalloc)
+  target_include_directories(test-runtime-settings PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   if(WIN32)
     target_link_libraries(test-runtime-settings PRIVATE ws2_32)
   endif()
   apply_sanitizers_to_target(test-runtime-settings)
   set_target_properties(
-    test-runtime-settings
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-runtime-settings PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(TARGET tests)
     add_dependencies(tests test-runtime-settings)
   endif()
@@ -2706,520 +1964,331 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
 endif()
 
 if(BUILD_TESTS)
-  add_executable(test-participant-media
-                 contracts/session/participant_media_test.cpp)
+  add_executable(test-participant-media contracts/session/participant_media_test.cpp)
   asciichat_configure_contract(test-participant-media)
-  target_link_libraries(
-    test-participant-media
-    PRIVATE ascii-chat-static mimalloc libsodium)
+  target_link_libraries(test-participant-media PRIVATE ascii-chat-static mimalloc libsodium)
   target_include_directories(
-    test-participant-media
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-participant-media PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                   ${_asciichat_mimalloc_include})
   if(WIN32)
     target_link_libraries(test-participant-media PRIVATE ws2_32)
   endif()
   apply_sanitizers_to_target(test-participant-media)
   set_target_properties(
-    test-participant-media
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-participant-media PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   foreach(test_build_target tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-participant-media)
     endif()
   endforeach()
   asciichat_add_contract_test(participant-media test-participant-media)
-  set_tests_properties(
-    participant-media
-    PROPERTIES LABELS "integration" TIMEOUT 60)
+  set_tests_properties(participant-media PROPERTIES LABELS "integration" TIMEOUT 60)
 endif()
 
-if(
-  BUILD_TESTS
-  AND
-  TARGET
-  ascii-chat
-  AND
-  NOT
-  EMSCRIPTEN
-  AND
-  CMAKE_BUILD_TYPE
-  MATCHES
-  "^(Debug|Dev)$")
+if(BUILD_TESTS AND TARGET ascii-chat AND NOT EMSCRIPTEN AND CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
   asciichat_add_pytest(python-client-connection integration/client_connection
                        --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-client-connection
-    PROPERTIES LABELS "integration;python;network")
+  set_tests_properties(python-client-connection PROPERTIES LABELS "integration;python;network")
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-chat AND NOT EMSCRIPTEN)
-  asciichat_add_pytest(python-remote-errors integration/remote_errors
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-remote-errors
-    PROPERTIES LABELS "integration;python;tui;network" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-remote-errors integration/remote_errors --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-remote-errors PROPERTIES LABELS "integration;python;tui;network" RUN_SERIAL TRUE)
   if(WIN32)
     set_property(
       TEST python-remote-errors
-      PROPERTY
-        ENVIRONMENT_MODIFICATION
-        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-    )
+      PROPERTY ENVIRONMENT_MODIFICATION
+               "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+               "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
   endif()
 endif()
 
 # Server handlers linked with their real media pipeline and fixture-owned
 # application state.
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
-  add_executable(test-signaling contracts/network/signaling_test.cpp
-                 ${CMAKE_SOURCE_DIR}/src/client/webrtc.c)
+  add_executable(test-signaling contracts/network/signaling_test.cpp ${CMAKE_SOURCE_DIR}/src/client/webrtc.c)
   asciichat_configure_contract(test-signaling)
   target_link_libraries(test-signaling PRIVATE ascii-chat-static mimalloc)
   target_include_directories(
-    test-signaling
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-signaling PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                           ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-signaling)
   set_target_properties(
-    test-signaling
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-signaling PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(signaling test-signaling)
   set_property(TEST signaling APPEND PROPERTY LABELS unit)
 
   add_executable(test-client-crypto contracts/crypto/client_crypto_test.cpp)
   asciichat_configure_contract(test-client-crypto)
-  target_link_libraries(
-    test-client-crypto
-    PRIVATE ascii-chat-static mimalloc libsodium)
+  target_link_libraries(test-client-crypto PRIVATE ascii-chat-static mimalloc libsodium)
   target_include_directories(
-    test-client-crypto
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-client-crypto PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                               ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-client-crypto)
   set_target_properties(
-    test-client-crypto
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-client-crypto PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(client-crypto test-client-crypto)
   set_property(TEST client-crypto APPEND PROPERTY LABELS unit)
 
-  add_executable(test-server-stream contracts/network/server_stream_test.cpp
-                 ${CMAKE_SOURCE_DIR}/src/server/stream.c)
+  add_executable(test-server-stream contracts/network/server_stream_test.cpp ${CMAKE_SOURCE_DIR}/src/server/stream.c)
   asciichat_configure_contract(test-server-stream)
   target_link_libraries(test-server-stream PRIVATE ascii-chat-static mimalloc)
   target_include_directories(
-    test-server-stream
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-server-stream PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                               ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-server-stream)
   set_target_properties(
-    test-server-stream
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-server-stream PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(server-stream test-server-stream)
   set_property(TEST server-stream APPEND PROPERTY LABELS unit)
 
   add_executable(
-    test-client-transport contracts/network/client_transport_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/client/server.c
-    ${CMAKE_SOURCE_DIR}/src/client/keepalive.c
-    ${CMAKE_SOURCE_DIR}/src/client/crypto.c
+    test-client-transport contracts/network/client_transport_test.cpp ${CMAKE_SOURCE_DIR}/src/client/server.c
+    ${CMAKE_SOURCE_DIR}/src/client/keepalive.c ${CMAKE_SOURCE_DIR}/src/client/crypto.c
     ${CMAKE_SOURCE_DIR}/src/client/display.c)
   asciichat_configure_contract(test-client-transport)
-  target_link_libraries(
-    test-client-transport
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-client-transport PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-client-transport
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-client-transport PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                  ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-client-transport)
   set_target_properties(
-    test-client-transport
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-client-transport PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(client-transport test-client-transport)
   set_property(TEST client-transport APPEND PROPERTY LABELS unit)
 
   add_executable(test-session-h265-client contracts/session/h265_client_test.cpp
                  ${CMAKE_SOURCE_DIR}/src/session/h265/client.c)
   asciichat_configure_contract(test-session-h265-client)
-  target_link_libraries(
-    test-session-h265-client
-    PRIVATE ascii-chat-static mimalloc)
+  target_link_libraries(test-session-h265-client PRIVATE ascii-chat-static mimalloc)
   target_include_directories(
-    test-session-h265-client
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-session-h265-client PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated
+                                     ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-session-h265-client)
   set_target_properties(
-    test-session-h265-client
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-session-h265-client PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(session-h265-client test-session-h265-client)
   set_property(TEST session-h265-client APPEND PROPERTY LABELS unit)
 
   if(TARGET test_unit_session_test_api_boundaries)
-    target_include_directories(
-      test_unit_session_test_api_boundaries
-      PRIVATE ${CMAKE_SOURCE_DIR}/src/common)
+    target_include_directories(test_unit_session_test_api_boundaries PRIVATE ${CMAKE_SOURCE_DIR}/src/common)
   endif()
 
-  add_executable(test-server-lifecycle
-                 contracts/session/server_lifecycle_test.cpp)
+  add_executable(test-server-lifecycle contracts/session/server_lifecycle_test.cpp)
   asciichat_configure_contract(test-server-lifecycle)
-  target_link_libraries(
-    test-server-lifecycle
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-server-lifecycle PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-server-lifecycle
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-server-lifecycle PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                  ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-server-lifecycle)
   set_target_properties(
-    test-server-lifecycle
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-server-lifecycle PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(shared-server-lifecycle test-server-lifecycle)
   set_property(TEST shared-server-lifecycle APPEND PROPERTY LABELS unit)
 
-  add_executable(test-client-lifecycle
-                 contracts/session/client_lifecycle_test.cpp)
+  add_executable(test-client-lifecycle contracts/session/client_lifecycle_test.cpp)
   asciichat_configure_contract(test-client-lifecycle)
-  target_link_libraries(
-    test-client-lifecycle
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-client-lifecycle PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-client-lifecycle
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-client-lifecycle PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                  ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-client-lifecycle)
   set_target_properties(
-    test-client-lifecycle
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-client-lifecycle PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(client-lifecycle test-client-lifecycle)
   set_property(TEST client-lifecycle APPEND PROPERTY LABELS unit)
 
   add_executable(test-mcp-requests contracts/mcp/request_contract_test.cpp)
   asciichat_configure_contract(test-mcp-requests)
   target_link_libraries(
-    test-mcp-requests
-    PRIVATE
-      ascii-chat-static
-      mimalloc
-      ffmpeg
-      yyjson
-      libuv
-      libwebsockets
-      libsodium)
+    test-mcp-requests PRIVATE ascii-chat-static mimalloc ffmpeg yyjson libuv libwebsockets libsodium)
   target_include_directories(
-    test-mcp-requests
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-mcp-requests PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                              ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-mcp-requests)
   set_target_properties(
-    test-mcp-requests
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-mcp-requests PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(mcp-requests test-mcp-requests)
   set_property(TEST mcp-requests APPEND PROPERTY LABELS unit)
 
-  add_executable(test-discovery-media
-                 contracts/discovery/media_callbacks_test.cpp)
+  add_executable(test-discovery-media contracts/discovery/media_callbacks_test.cpp)
   asciichat_configure_contract(test-discovery-media)
-  target_link_libraries(
-    test-discovery-media
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-discovery-media PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-discovery-media
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-discovery-media PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                 ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-discovery-media)
   set_target_properties(
-    test-discovery-media
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-discovery-media PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(discovery-media test-discovery-media)
   set_property(TEST discovery-media APPEND PROPERTY LABELS unit)
 
   add_executable(test-entry-signals contracts/entry/signals_test.cpp)
   asciichat_configure_contract(test-entry-signals)
-  target_link_libraries(
-    test-entry-signals
-    PRIVATE ascii-chat-static mimalloc ffmpeg yyjson)
+  target_link_libraries(test-entry-signals PRIVATE ascii-chat-static mimalloc ffmpeg yyjson)
   target_include_directories(
-    test-entry-signals
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-entry-signals PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                               ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-entry-signals)
   set_target_properties(
-    test-entry-signals
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-entry-signals PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(entry-signals test-entry-signals)
   set_property(TEST entry-signals APPEND PROPERTY LABELS unit)
 
-  add_executable(test-participant-workers
-                 contracts/session/participant_workers_test.cpp)
+  add_executable(test-participant-workers contracts/session/participant_workers_test.cpp)
   asciichat_configure_contract(test-participant-workers)
-  target_link_libraries(
-    test-participant-workers
-    PRIVATE ascii-chat-static-lib mimalloc)
+  target_link_libraries(test-participant-workers PRIVATE ascii-chat-static-lib mimalloc)
   target_include_directories(
-    test-participant-workers
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-participant-workers PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                     ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-participant-workers)
   set_target_properties(
-    test-participant-workers
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-participant-workers PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(participant-workers test-participant-workers)
   set_property(TEST participant-workers APPEND PROPERTY LABELS unit)
 
   add_executable(test-host-faults contracts/session/host_faults_test.cpp)
   asciichat_configure_contract(test-host-faults)
-  target_link_libraries(
-    test-host-faults
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-host-faults PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-host-faults
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-host-faults PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                             ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-host-faults)
   set_target_properties(
-    test-host-faults
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-host-faults PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(host-faults test-host-faults)
   set_property(TEST host-faults APPEND PROPERTY LABELS unit)
 
-  add_executable(
-    test-client-video contracts/network/client_video_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/client/server.c
-    ${CMAKE_SOURCE_DIR}/src/client/crypto.c
-    ${CMAKE_SOURCE_DIR}/src/client/keepalive.c)
+  add_executable(test-client-video contracts/network/client_video_test.cpp ${CMAKE_SOURCE_DIR}/src/client/server.c
+                 ${CMAKE_SOURCE_DIR}/src/client/crypto.c ${CMAKE_SOURCE_DIR}/src/client/keepalive.c)
   asciichat_configure_contract(test-client-video)
-  target_link_libraries(
-    test-client-video
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-client-video PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-client-video
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-client-video PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                              ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-client-video)
   set_target_properties(
-    test-client-video
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-client-video PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(client-video test-client-video)
   set_property(TEST client-video APPEND PROPERTY LABELS unit)
 
   add_executable(
-    test-client-audio contracts/network/client_audio_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/client/server.c
-    ${CMAKE_SOURCE_DIR}/src/client/crypto.c
-    ${CMAKE_SOURCE_DIR}/src/client/display.c
+    test-client-audio contracts/network/client_audio_test.cpp ${CMAKE_SOURCE_DIR}/src/client/server.c
+    ${CMAKE_SOURCE_DIR}/src/client/crypto.c ${CMAKE_SOURCE_DIR}/src/client/display.c
     ${CMAKE_SOURCE_DIR}/src/client/keepalive.c)
   asciichat_configure_contract(test-client-audio)
-  target_link_libraries(
-    test-client-audio
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-client-audio PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-client-audio
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-client-audio PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                              ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-client-audio)
   set_target_properties(
-    test-client-audio
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-client-audio PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(client-audio test-client-audio)
   set_property(TEST client-audio APPEND PROPERTY LABELS unit)
 
-  add_executable(test-client-owner contracts/network/client_owner_test.cpp
-                 ${CMAKE_SOURCE_DIR}/src/client/main.c)
+  add_executable(test-client-owner contracts/network/client_owner_test.cpp ${CMAKE_SOURCE_DIR}/src/client/main.c)
   asciichat_configure_contract(test-client-owner)
-  target_link_libraries(
-    test-client-owner
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-client-owner PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-client-owner
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-client-owner PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                              ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-client-owner)
   set_target_properties(
-    test-client-owner
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-client-owner PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(client-owner test-client-owner)
   set_property(TEST client-owner APPEND PROPERTY LABELS unit)
 
-  add_executable(test-capture-transactions
-                 contracts/media/capture_transactions_test.cpp)
+  add_executable(test-capture-transactions contracts/media/capture_transactions_test.cpp)
   asciichat_configure_contract(test-capture-transactions)
-  target_link_libraries(
-    test-capture-transactions
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-capture-transactions PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-capture-transactions
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-capture-transactions PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
+                                      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-capture-transactions)
   set_target_properties(
-    test-capture-transactions
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-capture-transactions PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(capture-transactions test-capture-transactions)
   set_property(TEST capture-transactions APPEND PROPERTY LABELS unit)
 
-  add_executable(
-    test-display-delivery contracts/media/display_delivery_test.cpp)
+  add_executable(test-display-delivery contracts/media/display_delivery_test.cpp)
   asciichat_configure_contract(test-display-delivery)
-  target_link_libraries(
-    test-display-delivery
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-display-delivery PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-display-delivery
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-display-delivery PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                  ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-display-delivery)
   set_target_properties(
-    test-display-delivery
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-display-delivery PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(display-delivery test-display-delivery)
   set_property(TEST display-delivery APPEND PROPERTY LABELS unit)
 
-  add_executable(
-    test-discovery-service-callbacks
-    contracts/discovery/service_callbacks_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/discovery-service/signaling.c)
+  add_executable(test-discovery-service-callbacks contracts/discovery/service_callbacks_test.cpp
+                 ${CMAKE_SOURCE_DIR}/src/discovery-service/signaling.c)
   asciichat_configure_contract(test-discovery-service-callbacks)
-  target_link_libraries(
-    test-discovery-service-callbacks
-    PRIVATE ascii-chat-static mimalloc sqlite3 libsodium)
+  target_link_libraries(test-discovery-service-callbacks PRIVATE ascii-chat-static mimalloc sqlite3 libsodium)
   target_include_directories(
-    test-discovery-service-callbacks
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-discovery-service-callbacks PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
+                                             ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-discovery-service-callbacks)
   set_target_properties(
-    test-discovery-service-callbacks
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-  asciichat_add_contract_test(discovery-service-callbacks
-                              test-discovery-service-callbacks)
+    test-discovery-service-callbacks PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  asciichat_add_contract_test(discovery-service-callbacks test-discovery-service-callbacks)
   set_property(TEST discovery-service-callbacks APPEND PROPERTY LABELS unit)
 
   add_executable(
-    test-server-main
-    contracts/network/server_main_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/server/client.c
-    ${CMAKE_SOURCE_DIR}/src/server/connections.c
-    ${CMAKE_SOURCE_DIR}/src/server/protocol.c
-    ${CMAKE_SOURCE_DIR}/src/server/stream.c
-    ${CMAKE_SOURCE_DIR}/src/server/render.c
-    ${CMAKE_SOURCE_DIR}/src/server/stats.c
-    ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
+    test-server-main contracts/network/server_main_test.cpp ${CMAKE_SOURCE_DIR}/src/server/client.c
+    ${CMAKE_SOURCE_DIR}/src/server/connections.c ${CMAKE_SOURCE_DIR}/src/server/protocol.c
+    ${CMAKE_SOURCE_DIR}/src/server/stream.c ${CMAKE_SOURCE_DIR}/src/server/render.c
+    ${CMAKE_SOURCE_DIR}/src/server/stats.c ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
   include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
   asciichat_use_packet_dispatch(test-server-main)
   asciichat_configure_contract(test-server-main)
-  target_link_libraries(
-    test-server-main
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-server-main PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-server-main
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-server-main PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                             ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-server-main)
   set_target_properties(
-    test-server-main
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-server-main PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(server-main test-server-main)
   set_property(TEST server-main APPEND PROPERTY LABELS unit)
 
   add_executable(test-server-render contracts/network/server_render_test.cpp)
   asciichat_configure_contract(test-server-render)
-  target_link_libraries(
-    test-server-render
-    PRIVATE ascii-chat-static-lib mimalloc)
+  target_link_libraries(test-server-render PRIVATE ascii-chat-static-lib mimalloc)
   target_include_directories(
-    test-server-render
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-server-render PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                               ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-server-render)
   set_target_properties(
-    test-server-render
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-server-render PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(server-render test-server-render)
   set_property(TEST server-render APPEND PROPERTY LABELS unit)
 
-  add_executable(
-    test-server-client contracts/network/server_client_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/server/protocol.c
-    ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
+  add_executable(test-server-client contracts/network/server_client_test.cpp ${CMAKE_SOURCE_DIR}/src/server/protocol.c
+                 ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
   asciichat_configure_contract(test-server-client)
-  target_link_libraries(
-    test-server-client
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_link_libraries(test-server-client PRIVATE ascii-chat-static mimalloc ffmpeg)
   target_include_directories(
-    test-server-client
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-server-client PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                               ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-server-client)
   set_target_properties(
-    test-server-client
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-server-client PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(server-client test-server-client)
   set_property(TEST server-client APPEND PROPERTY LABELS unit)
 
-  add_executable(
-    test-server-protocol contracts/network/server_protocol_test.cpp
-    ${CMAKE_SOURCE_DIR}/src/server/protocol.c
-    ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
+  add_executable(test-server-protocol contracts/network/server_protocol_test.cpp
+                 ${CMAKE_SOURCE_DIR}/src/server/protocol.c ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
   asciichat_configure_contract(test-server-protocol)
   target_link_libraries(test-server-protocol PRIVATE ascii-chat-static)
   target_include_directories(
-    test-server-protocol
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+    test-server-protocol PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                 ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-server-protocol)
   set_target_properties(
-    test-server-protocol
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-server-protocol PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(server-protocol test-server-protocol)
   set_tests_properties(server-protocol PROPERTIES LABELS "unit" TIMEOUT 30)
 endif()
@@ -3230,18 +2299,12 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   asciichat_configure_contract(test-audio-device)
   # Bind device calls to the executable's deterministic PortAudio boundary.
   # Mach-O's two-level namespace cannot interpose calls from our shared library.
-  target_link_libraries(
-    test-audio-device
-    PRIVATE ascii-chat-static-lib mimalloc)
+  target_link_libraries(test-audio-device PRIVATE ascii-chat-static-lib mimalloc)
   add_dependencies(test-audio-device build-ascii-chat-static-lib)
-  target_include_directories(
-    test-audio-device
-    PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  target_include_directories(test-audio-device PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-audio-device)
   set_target_properties(
-    test-audio-device
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-audio-device PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(audio-device test-audio-device)
   set_tests_properties(audio-device PROPERTIES LABELS "unit" TIMEOUT 30)
 endif()
@@ -3249,55 +2312,40 @@ endif()
 # Discovery host ranking and local wire probes use the production mode
 # implementation.
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
-  add_executable(test-nat-quality contracts/discovery/nat_quality_test.cpp
-                 ${CMAKE_SOURCE_DIR}/src/discovery/nat.c)
+  add_executable(test-nat-quality contracts/discovery/nat_quality_test.cpp ${CMAKE_SOURCE_DIR}/src/discovery/nat.c)
   asciichat_configure_contract(test-nat-quality)
   target_link_libraries(test-nat-quality PRIVATE ascii-chat-static mimalloc)
   target_include_directories(
-    test-nat-quality
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-nat-quality PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-nat-quality)
   set_target_properties(
-    test-nat-quality
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-nat-quality PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(nat-quality test-nat-quality)
   set_tests_properties(nat-quality PROPERTIES LABELS "unit" TIMEOUT 30)
 endif()
 
 # Catch2 connection owner tests with real blocked TCP workers.
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
-  add_executable(
-    test-session-connections contracts/session/connection_test.cpp
-    contracts/session/protocol_test.cpp contracts/session/establish_test.cpp)
+  add_executable(test-session-connections contracts/session/connection_test.cpp contracts/session/protocol_test.cpp
+                 contracts/session/establish_test.cpp)
   asciichat_configure_contract(test-session-connections)
-  target_link_libraries(
-    test-session-connections
-    PRIVATE ascii-chat-static mimalloc)
+  target_link_libraries(test-session-connections PRIVATE ascii-chat-static mimalloc)
   target_include_directories(
-    test-session-connections
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-session-connections PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
+                                     ${_asciichat_mimalloc_include})
   if(WIN32)
     target_link_libraries(test-session-connections PRIVATE ws2_32)
   endif()
   apply_sanitizers_to_target(test-session-connections)
   set_target_properties(
-    test-session-connections
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-session-connections PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   foreach(test_build_target tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-session-connections)
     endif()
   endforeach()
   asciichat_add_contract_test(session-connections test-session-connections)
-  set_tests_properties(
-    session-connections
-    PROPERTIES LABELS "integration" TIMEOUT 30)
+  set_tests_properties(session-connections PROPERTIES LABELS "integration" TIMEOUT 30)
 endif()
 
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
@@ -3308,15 +2356,10 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   endif()
   target_link_libraries(test-peer-ready PRIVATE ascii-chat-static mimalloc)
   target_include_directories(
-    test-peer-ready
-    PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated
-      ${_asciichat_mimalloc_include})
+    test-peer-ready PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-peer-ready)
   set_target_properties(
-    test-peer-ready
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-peer-ready PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   foreach(test_build_target tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-peer-ready)
@@ -3329,87 +2372,49 @@ endif()
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND TARGET ascii-chat-static)
   add_executable(test-terminal-pty standalone/platform/terminal_pty_test.c)
   target_link_libraries(test-terminal-pty PRIVATE ascii-chat-static mimalloc)
-  target_include_directories(
-    test-terminal-pty
-    PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  target_include_directories(test-terminal-pty PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-terminal-pty)
   set_target_properties(
-    test-terminal-pty
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-terminal-pty PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   foreach(test_build_target tests test_all)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-terminal-pty)
     endif()
   endforeach()
-  asciichat_add_pytest(python-terminal integration/terminal
-                       --terminal-probe=$<TARGET_FILE:test-terminal-pty>)
-  set_tests_properties(
-    python-terminal
-    PROPERTIES LABELS "integration;python;tui;terminal")
+  asciichat_add_pytest(python-terminal integration/terminal --terminal-probe=$<TARGET_FILE:test-terminal-pty>)
+  set_tests_properties(python-terminal PROPERTIES LABELS "integration;python;tui;terminal")
   if(UNIX)
     add_test(
-      NAME terminal-pty
-      COMMAND
-        ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/integration/terminal_pty.py
-        $<TARGET_FILE:test-terminal-pty>)
-    set_tests_properties(
-      terminal-pty
-      PROPERTIES LABELS "integration" TIMEOUT 45)
+      NAME terminal-pty COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/integration/terminal_pty.py
+                                $<TARGET_FILE:test-terminal-pty>)
+    set_tests_properties(terminal-pty PROPERTIES LABELS "integration" TIMEOUT 45)
   endif()
 endif()
 if(BUILD_TESTS AND WIN32 AND BUILD_TESTS)
-  add_executable(test-terminal-resize
-                 standalone/session/terminal_resize_test.cpp)
-  target_link_libraries(
-    test-terminal-resize
-    PRIVATE Catch2::Catch2WithMain ascii-chat-static mimalloc ws2_32)
-  target_include_directories(
-    test-terminal-resize
-    PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  add_executable(test-terminal-resize standalone/session/terminal_resize_test.cpp)
+  target_link_libraries(test-terminal-resize PRIVATE Catch2::Catch2WithMain ascii-chat-static mimalloc ws2_32)
+  target_include_directories(test-terminal-resize PRIVATE ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
   apply_sanitizers_to_target(test-terminal-resize)
   set_target_properties(
-    test-terminal-resize
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-terminal-resize PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(TARGET tests)
     add_dependencies(tests test-terminal-resize)
   endif()
-  asciichat_add_pytest(
-    python-resize integration/resize
-    --terminal-resize-probe=$<TARGET_FILE:test-terminal-resize>)
-  set_tests_properties(
-    python-resize
-    PROPERTIES LABELS "integration;python;terminal")
+  asciichat_add_pytest(python-resize integration/resize --terminal-resize-probe=$<TARGET_FILE:test-terminal-resize>)
+  set_tests_properties(python-resize PROPERTIES LABELS "integration;python;terminal")
 endif()
 
 # Owned plaintext admission, real backend saturation, and codec recovery.
 if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   if(ASCIICHAT_BENCHMARK_SUBBUILD AND UNIX AND NOT APPLE)
-    add_executable(
-      test-transport-metrics
-      EXCLUDE_FROM_ALL standalone/network/transport_metrics.c)
-    target_link_libraries(
-      test-transport-metrics
-      PRIVATE ascii-chat-static libdatachannel mimalloc)
-    target_include_directories(
-      test-transport-metrics
-      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+    add_executable(test-transport-metrics EXCLUDE_FROM_ALL standalone/network/transport_metrics.c)
+    target_link_libraries(test-transport-metrics PRIVATE ascii-chat-static libdatachannel mimalloc)
+    target_include_directories(test-transport-metrics PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-transport-metrics
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-transport-metrics PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_add_python_test(
-      transport-metrics
-      ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/transport_metrics.py
-      --binary
-      $<TARGET_FILE:test-transport-metrics>
-      --runs
-      1
-      --transports
-      tcp,webrtc,quic,quic-datagrams
-      --output
+      transport-metrics ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/transport_metrics.py --binary
+      $<TARGET_FILE:test-transport-metrics> --runs 1 --transports tcp,webrtc,quic,quic-datagrams --output
       ${CMAKE_BINARY_DIR}/test_artifacts/transport-metrics)
     asciichat_set_benchmark_properties(transport-metrics 180 python network)
     add_dependencies(benchmark-tests test-transport-metrics)
@@ -3419,10 +2424,7 @@ endif()
 
 if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   foreach(outbound_fixture backpressure backpressure-live)
-    if(
-      NOT BUILD_TESTS OR
-      (outbound_fixture STREQUAL "backpressure-live" AND NOT ASCIICHAT_BENCHMARK_SUBBUILD)
-    )
+    if(NOT BUILD_TESTS OR (outbound_fixture STREQUAL "backpressure-live" AND NOT ASCIICHAT_BENCHMARK_SUBBUILD))
       continue()
     endif()
     string(REPLACE "-" "_" outbound_source "${outbound_fixture}")
@@ -3438,15 +2440,11 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
     endif()
     add_executable(
       test-${outbound_fixture}
-      EXCLUDE_FROM_ALL
-        ${CMAKE_SOURCE_DIR}/tests/${outbound_directory}/network/${outbound_source}.${outbound_extension}
-    )
+      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/${outbound_directory}/network/${outbound_source}.${outbound_extension})
     if(outbound_fixture STREQUAL "backpressure")
       asciichat_configure_contract(test-backpressure)
     endif()
-    target_link_libraries(
-      test-${outbound_fixture}
-      PRIVATE ascii-chat-static mimalloc)
+    target_link_libraries(test-${outbound_fixture} PRIVATE ascii-chat-static mimalloc)
     if(WIN32)
       target_link_libraries(test-${outbound_fixture} PRIVATE ws2_32)
     endif()
@@ -3454,12 +2452,9 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       apply_sanitizers_to_target(test-backpressure)
     endif()
     target_include_directories(
-      test-${outbound_fixture}
-      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+      test-${outbound_fixture} PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
     set_target_properties(
-      test-${outbound_fixture}
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-${outbound_fixture} PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     if(outbound_fixture STREQUAL "backpressure-live")
       add_dependencies(benchmark-tests test-backpressure-live)
     elseif(TARGET tests-lib-build)
@@ -3471,19 +2466,13 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   endif()
   if(TARGET test-backpressure-live)
     target_link_libraries(
-      test-backpressure-live
-      PRIVATE
-        libdatachannel libwebsockets ${LWS_OPENSSL_SSL_LIBRARY}
-        ${LWS_OPENSSL_CRYPTO_LIBRARY} ffmpeg)
+      test-backpressure-live PRIVATE libdatachannel libwebsockets ${LWS_OPENSSL_SSL_LIBRARY}
+                                     ${LWS_OPENSSL_CRYPTO_LIBRARY} ffmpeg)
     if(APPLE)
-      target_link_libraries(
-        test-backpressure-live
-        PRIVATE "-framework CoreFoundation" "-framework SystemConfiguration")
+      target_link_libraries(test-backpressure-live PRIVATE "-framework CoreFoundation" "-framework SystemConfiguration")
     endif()
     target_link_directories(test-backpressure-live PRIVATE)
-    target_include_directories(
-      test-backpressure-live
-      PRIVATE ${OPENSSL_INCLUDE_DIR} ${LWS_OPENSSL_PREFIX}/include)
+    target_include_directories(test-backpressure-live PRIVATE ${OPENSSL_INCLUDE_DIR} ${LWS_OPENSSL_PREFIX}/include)
     set(outbound_codecs raw,h264,h265)
     if(WIN32)
       # The LGPL FFmpeg bundle has no software HEVC encoder.
@@ -3491,28 +2480,16 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
     endif()
     foreach(outbound_transport tcp websocket webrtc)
       asciichat_add_pytest(
-        python-backpressure-${outbound_transport}
-        integration/backpressure
-        -n
-        0
-        -m
-        performance
-        --backpressure-probe=$<TARGET_FILE:test-backpressure-live>
-        --backpressure-transports=${outbound_transport}
+        python-backpressure-${outbound_transport} integration/backpressure -n 0 -m performance
+        --backpressure-probe=$<TARGET_FILE:test-backpressure-live> --backpressure-transports=${outbound_transport}
         --backpressure-codecs=${outbound_codecs}
-        --backpressure-output=${CMAKE_BINARY_DIR}/backpressure/${outbound_transport}
-      )
-      asciichat_set_benchmark_properties(
-        python-backpressure-${outbound_transport} 400 python network)
+        --backpressure-output=${CMAKE_BINARY_DIR}/backpressure/${outbound_transport})
+      asciichat_set_benchmark_properties(python-backpressure-${outbound_transport} 400 python network)
     endforeach()
     if(WIN32)
       set_tests_properties(
-        python-backpressure-tcp python-backpressure-websocket
-        python-backpressure-webrtc
-        PROPERTIES
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-      )
+        python-backpressure-tcp python-backpressure-websocket python-backpressure-webrtc
+        PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
     endif()
   endif()
 endif()
@@ -3522,36 +2499,24 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN)
   add_executable(test-caption-rollup contracts/media/caption_rollup_test.cpp)
   asciichat_configure_contract(test-caption-rollup)
   target_link_libraries(test-caption-rollup PRIVATE ascii-chat-static mimalloc)
-  target_include_directories(
-    test-caption-rollup
-    PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  target_include_directories(test-caption-rollup PRIVATE "${CMAKE_BINARY_DIR}/generated")
   target_compile_definitions(
     test-caption-rollup
-    PRIVATE
-      ASCIICHAT_LIGHTHOUSE_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video/lighthouse.mp4"
-  )
+    PRIVATE ASCIICHAT_LIGHTHOUSE_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video/lighthouse.mp4")
   apply_sanitizers_to_target(test-caption-rollup)
   asciichat_add_contract_test(caption-rollup test-caption-rollup)
-  set_tests_properties(
-    caption-rollup
-    PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
+  set_tests_properties(caption-rollup PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
 endif()
 
 # Catch2 parser and UI paste collector tests; no camera or clipboard mutation.
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   add_executable(test-media-input contracts/media/input_test.cpp)
   asciichat_configure_contract(test-media-input)
-  target_link_libraries(
-    test-media-input
-    PRIVATE ascii-chat-static mimalloc libsodium)
-  target_include_directories(
-    test-media-input
-    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
+  target_link_libraries(test-media-input PRIVATE ascii-chat-static mimalloc libsodium)
+  target_include_directories(test-media-input PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-media-input)
   set_target_properties(
-    test-media-input
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-media-input PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(media-input test-media-input)
   set_tests_properties(media-input PROPERTIES LABELS "unit" TIMEOUT 30)
   if(TARGET tests)
@@ -3560,18 +2525,11 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
 endif()
 
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
-  add_executable(test-media-capture-pacing
-                 standalone/media/capture_pacing_test.cpp)
-  target_link_libraries(
-    test-media-capture-pacing
-    PRIVATE Catch2::Catch2WithMain)
-  target_include_directories(
-    test-media-capture-pacing
-    PRIVATE ${CMAKE_SOURCE_DIR}/src/common)
+  add_executable(test-media-capture-pacing standalone/media/capture_pacing_test.cpp)
+  target_link_libraries(test-media-capture-pacing PRIVATE Catch2::Catch2WithMain)
+  target_include_directories(test-media-capture-pacing PRIVATE ${CMAKE_SOURCE_DIR}/src/common)
   add_test(NAME media-capture-pacing COMMAND test-media-capture-pacing)
-  set_tests_properties(
-    media-capture-pacing
-    PROPERTIES LABELS "unit;standalone;media;" TIMEOUT 10)
+  set_tests_properties(media-capture-pacing PROPERTIES LABELS "unit;standalone;media;" TIMEOUT 10)
   if(TARGET tests)
     add_dependencies(tests test-media-capture-pacing)
   endif()
@@ -3579,64 +2537,41 @@ endif()
 
 if(BUILD_TESTS AND NOT EMSCRIPTEN)
   add_executable(test-media-capture-open standalone/media/capture_open_test.c)
-  target_link_libraries(
-    test-media-capture-open
-    PRIVATE ascii-chat-static mimalloc libsodium)
+  target_link_libraries(test-media-capture-open PRIVATE ascii-chat-static mimalloc libsodium)
   target_include_directories(
-    test-media-capture-open
-    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
+    test-media-capture-open PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-media-capture-open)
   set_target_properties(
-    test-media-capture-open
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-  asciichat_add_pytest(
-    python-capture integration/capture
-    --media-capture-probe=$<TARGET_FILE:test-media-capture-open>)
-  set_tests_properties(
-    python-capture
-    PROPERTIES LABELS "integration;python;media")
+    test-media-capture-open PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  asciichat_add_pytest(python-capture integration/capture --media-capture-probe=$<TARGET_FILE:test-media-capture-open>)
+  set_tests_properties(python-capture PROPERTIES LABELS "integration;python;media")
   if(TARGET tests)
     add_dependencies(tests test-media-capture-open)
   endif()
 endif()
 
 if(BUILD_TESTS AND WIN32)
-  add_executable(
-    test-media-clipboard standalone/media/clipboard_windows_test.cpp
-    standalone/media/clipboard_windows_fixture.c)
+  add_executable(test-media-clipboard standalone/media/clipboard_windows_test.cpp
+                 standalone/media/clipboard_windows_fixture.c)
   asciichat_configure_contract(test-media-clipboard)
   target_link_libraries(test-media-clipboard PRIVATE ascii-chat-static)
   target_include_directories(
-    test-media-clipboard
-    PRIVATE
-      ${CMAKE_BINARY_DIR}/generated
-      ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib)
+    test-media-clipboard PRIVATE ${CMAKE_BINARY_DIR}/generated ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib)
   apply_sanitizers_to_target(test-media-clipboard)
   set_target_properties(
-    test-media-clipboard
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-media-clipboard PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(media-clipboard test-media-clipboard)
-  set_tests_properties(
-    media-clipboard
-    PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
+  set_tests_properties(media-clipboard PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
 endif()
 
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   add_executable(test-media-pipeline contracts/media/pipeline_latest_test.cpp)
   asciichat_configure_contract(test-media-pipeline)
-  target_link_libraries(
-    test-media-pipeline
-    PRIVATE ascii-chat-static mimalloc libsodium)
-  target_include_directories(
-    test-media-pipeline
-    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
+  target_link_libraries(test-media-pipeline PRIVATE ascii-chat-static mimalloc libsodium)
+  target_include_directories(test-media-pipeline PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-media-pipeline)
   set_target_properties(
-    test-media-pipeline
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-media-pipeline PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_contract_test(media-pipeline test-media-pipeline)
   set_tests_properties(media-pipeline PROPERTIES LABELS "unit" TIMEOUT 30)
   if(TARGET tests)
@@ -3646,21 +2581,13 @@ endif()
 
 if(BUILD_TESTS AND WIN32 AND BUILD_TESTS)
   add_executable(test-audio-priority standalone/media/audio_priority_test.cpp)
-  target_link_libraries(
-    test-audio-priority
-    PRIVATE Catch2::Catch2WithMain ascii-chat-static mimalloc)
-  target_include_directories(
-    test-audio-priority
-    PRIVATE ${CMAKE_BINARY_DIR}/generated)
+  target_link_libraries(test-audio-priority PRIVATE Catch2::Catch2WithMain ascii-chat-static mimalloc)
+  target_include_directories(test-audio-priority PRIVATE ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-audio-priority)
   set_target_properties(
-    test-audio-priority
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-audio-priority PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   add_test(NAME audio-priority COMMAND test-audio-priority)
-  set_tests_properties(
-    audio-priority
-    PROPERTIES LABELS "integration" TIMEOUT 90)
+  set_tests_properties(audio-priority PROPERTIES LABELS "integration" TIMEOUT 90)
   if(TARGET tests)
     add_dependencies(tests test-audio-priority)
   endif()
@@ -3680,41 +2607,29 @@ if(BUILD_TESTS AND TARGET ascii-chat-static)
     endif()
     set(contract_extension cpp)
     set(contract_target test-contract-${contract})
-    add_executable(
-      ${contract_target}
-      contracts/${contract_dir}/${contract}_test.${contract_extension})
+    add_executable(${contract_target} contracts/${contract_dir}/${contract}_test.${contract_extension})
     target_link_libraries(${contract_target} PRIVATE ascii-chat-static libuv)
-    target_include_directories(
-      ${contract_target}
-      PRIVATE ${CMAKE_BINARY_DIR}/generated)
+    target_include_directories(${contract_target} PRIVATE ${CMAKE_BINARY_DIR}/generated)
     apply_sanitizers_to_target(${contract_target})
     set_target_properties(
-      ${contract_target}
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      ${contract_target} PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_configure_contract(${contract_target})
     asciichat_add_contract_test(${contract_name} ${contract_target})
   endforeach()
 
   add_test(
-    NAME network-media-wire
-    COMMAND
-      test-contract-vectored vectored/media_wire_compatibility --reporter
-      junit::out=${TEST_XML_DIR}/network-media-wire.xml)
+    NAME network-media-wire COMMAND test-contract-vectored vectored/media_wire_compatibility --reporter
+                                    junit::out=${TEST_XML_DIR}/network-media-wire.xml)
   asciichat_fail_on_lsan_report(network-media-wire)
   set_tests_properties(
-    network-media-wire
-    PROPERTIES
-      LABELS "unit;standalone" TIMEOUT 30 ENVIRONMENT
-      "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
+    network-media-wire PROPERTIES LABELS "unit;standalone" TIMEOUT 30 ENVIRONMENT
+                                  "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
   if(WIN32)
     set_property(
-      TEST network-media-wire
-      PROPERTY
-        ENVIRONMENT_MODIFICATION
-        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-        "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
+      TEST network-media-wire PROPERTY ENVIRONMENT_MODIFICATION
+                                       "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
+                                       "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+                                       "PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}")
   endif()
 endif()
 
@@ -3722,51 +2637,30 @@ if(BUILD_TESTS AND TARGET ascii-chat)
   # The Catch2 client-transport contract covers this on all native platforms.
   # Keep the standalone variant where its process boundary is required.
   if(NOT BUILD_TESTS OR NOT BUILD_TESTS)
-    add_executable(test-client-ping-sentinel
-                   standalone/network/client_ping_test.c)
-    target_link_libraries(
-      test-client-ping-sentinel
-      PRIVATE ascii-chat-static mimalloc)
+    add_executable(test-client-ping-sentinel standalone/network/client_ping_test.c)
+    target_link_libraries(test-client-ping-sentinel PRIVATE ascii-chat-static mimalloc)
     target_include_directories(
-      test-client-ping-sentinel
-      PRIVATE
-        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
-        ${CMAKE_BINARY_DIR}/generated)
+      test-client-ping-sentinel PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
+                                        ${CMAKE_BINARY_DIR}/generated)
     apply_sanitizers_to_target(test-client-ping-sentinel)
     set_target_properties(
-      test-client-ping-sentinel
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-client-ping-sentinel PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     add_test(NAME client-ping-sentinel COMMAND test-client-ping-sentinel)
-    set_tests_properties(
-      client-ping-sentinel
-      PROPERTIES LABELS "unit;network" TIMEOUT 30)
+    set_tests_properties(client-ping-sentinel PROPERTIES LABELS "unit;network" TIMEOUT 30)
   endif()
   add_executable(test-yt-dlp-fixture standalone/media/fake_yt_dlp.c)
   set_target_properties(
-    test-yt-dlp-fixture
-    PROPERTIES
-      OUTPUT_NAME fake-yt-dlp RUNTIME_OUTPUT_DIRECTORY
-      "${CMAKE_BINARY_DIR}/test-fixtures")
-  add_executable(test-extractor-audio standalone/media/extractor_audio_probe.c
-                 standalone/media/extractor_cpp_probe.cpp)
+    test-yt-dlp-fixture PROPERTIES OUTPUT_NAME fake-yt-dlp RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test-fixtures")
+  add_executable(test-extractor-audio standalone/media/extractor_audio_probe.c standalone/media/extractor_cpp_probe.cpp)
   target_link_libraries(test-extractor-audio PRIVATE ascii-chat-static mimalloc)
-  target_include_directories(
-    test-extractor-audio
-    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-extractor-audio PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-extractor-audio)
   set_target_properties(
-    test-extractor-audio
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-extractor-audio PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_add_pytest(
-    python-extractor integration/extractor
-    --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
-    --yt-dlp-probe=$<TARGET_FILE:test-yt-dlp-fixture>
-    --extractor-audio-probe=$<TARGET_FILE:test-extractor-audio>)
-  set_tests_properties(
-    python-extractor
-    PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
+    python-extractor integration/extractor --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
+    --yt-dlp-probe=$<TARGET_FILE:test-yt-dlp-fixture> --extractor-audio-probe=$<TARGET_FILE:test-extractor-audio>)
+  set_tests_properties(python-extractor PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
   if(TARGET tests)
     add_dependencies(tests ascii-chat test-yt-dlp-fixture test-extractor-audio)
     if(TARGET test-client-ping-sentinel)
@@ -3776,54 +2670,36 @@ if(BUILD_TESTS AND TARGET ascii-chat)
 endif()
 
 if(BUILD_TESTS AND UNIX AND NOT APPLE AND TARGET ascii-chat)
-  asciichat_add_pytest(python-media-sessions integration/media_sessions
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-media-sessions
-    PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-media-sessions integration/media_sessions --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-media-sessions PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
   set_property(
     TEST python-media-sessions
     APPEND
     PROPERTY
       ENVIRONMENT_MODIFICATION
-      "LSAN_OPTIONS=string_append::suppressions=${CMAKE_CURRENT_SOURCE_DIR}/standalone/network/x265_3_5_lsan.supp"
-  )
+      "LSAN_OPTIONS=string_append::suppressions=${CMAKE_CURRENT_SOURCE_DIR}/standalone/network/x265_3_5_lsan.supp")
   if(TARGET tests)
     add_dependencies(tests ascii-chat)
   endif()
 endif()
 
 if(BUILD_TESTS AND UNIX AND TARGET ascii-chat)
-  asciichat_add_pytest(python-synthetic-audio integration/synthetic_audio
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-synthetic-audio
-    PROPERTIES LABELS "integration;python;audio" RUN_SERIAL TRUE)
-  asciichat_add_pytest(python-kitty integration/kitty
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-kitty
-    PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-synthetic-audio integration/synthetic_audio --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-synthetic-audio PROPERTIES LABELS "integration;python;audio" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-kitty integration/kitty --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-kitty PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
 endif()
 
 # Replace only the Argon2 boundary to observe real shared-handle interleavings.
 if(BUILD_TESTS AND TARGET ascii-chat-static)
-  add_executable(test-discovery-password-lock
-                 contracts/discovery/password_lock_test.cpp)
-  target_link_libraries(
-    test-discovery-password-lock
-    PRIVATE ascii-chat-static mimalloc libsodium sqlite3)
-  target_include_directories(
-    test-discovery-password-lock
-    PRIVATE ${CMAKE_BINARY_DIR}/generated)
+  add_executable(test-discovery-password-lock contracts/discovery/password_lock_test.cpp)
+  target_link_libraries(test-discovery-password-lock PRIVATE ascii-chat-static mimalloc libsodium sqlite3)
+  target_include_directories(test-discovery-password-lock PRIVATE ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-discovery-password-lock)
   set_target_properties(
-    test-discovery-password-lock
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-discovery-password-lock PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   asciichat_configure_contract(test-discovery-password-lock)
-  asciichat_add_contract_test(discovery-password-lock
-                              test-discovery-password-lock)
+  asciichat_add_contract_test(discovery-password-lock test-discovery-password-lock)
 endif()
 
 # Preserve each suite's existing category while making all migrated contracts
@@ -3838,33 +2714,21 @@ foreach(contract_test IN LISTS contract_tests)
 endforeach()
 
 if(BUILD_TESTS AND TARGET ascii-chat)
-  asciichat_add_pytest(python-cli integration/cli
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  asciichat_add_pytest(python-cli integration/cli --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
   set_tests_properties(python-cli PROPERTIES LABELS "integration;python;cli")
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-chat AND TARGET ascii-chat-shared)
-  asciichat_add_pytest(
-    python-pattern integration/pattern
-    --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
-    --shared-library=$<TARGET_FILE:ascii-chat-shared>)
+  asciichat_add_pytest(python-pattern integration/pattern --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
+                       --shared-library=$<TARGET_FILE:ascii-chat-shared>)
   set_tests_properties(python-pattern PROPERTIES LABELS "integration;python")
   if(
-    CMAKE_SYSTEM_NAME
-    STREQUAL
-    "Linux"
-    AND
-    ASCIICHAT_SANITIZER_COMPILE_FLAGS
-    MATCHES
-    "fsanitize=address"
-    AND
-    EXISTS
+    CMAKE_SYSTEM_NAME STREQUAL "Linux" AND ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS
     "${ASAN_RUNTIME_LIBRARY}")
     set_property(
       TEST python-pattern
       APPEND
-      PROPERTY
-        ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+      PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
   endif()
 endif()
 
@@ -3872,12 +2736,9 @@ if(BUILD_TESTS AND TARGET ascii-chat-shared)
   find_program(ASCIICHAT_TEST_FFMPEG ffmpeg)
   find_program(ASCIICHAT_TEST_FFPROBE ffprobe)
   set(shared_api_tests)
-  asciichat_add_pytest(
-    python-native native --shared-library=$<TARGET_FILE:ascii-chat-shared>
-    --c-compiler=${CMAKE_C_COMPILER})
-  set_tests_properties(
-    python-native
-    PROPERTIES LABELS "unit;python" ENVIRONMENT "UBSAN_OPTIONS=halt_on_error=1")
+  asciichat_add_pytest(python-native native --shared-library=$<TARGET_FILE:ascii-chat-shared>
+                       --c-compiler=${CMAKE_C_COMPILER})
+  set_tests_properties(python-native PROPERTIES LABELS "unit;python" ENVIRONMENT "UBSAN_OPTIONS=halt_on_error=1")
   list(APPEND shared_api_tests python-native)
   foreach(api_test IN LISTS shared_api_tests)
     set_tests_properties(${api_test} PROPERTIES TIMEOUT 900)
@@ -3889,263 +2750,153 @@ if(BUILD_TESTS AND TARGET ascii-chat-shared)
       set_property(
         TEST ${api_test}
         APPEND
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_OPENSSL_RUNTIME_DIR}")
+        PROPERTY ENVIRONMENT_MODIFICATION "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_OPENSSL_RUNTIME_DIR}")
     endif()
     # Python hosts the instrumented library, so load ASan before Python's
     # allocator.
     if(
-      CMAKE_SYSTEM_NAME
-      STREQUAL
-      "Linux"
-      AND
-      ASCIICHAT_SANITIZER_COMPILE_FLAGS
-      MATCHES
-      "fsanitize=address"
-      AND
-      EXISTS
+      CMAKE_SYSTEM_NAME STREQUAL "Linux" AND ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS
       "${ASAN_RUNTIME_LIBRARY}")
       set_property(
         TEST ${api_test}
         APPEND
-        PROPERTY
-          ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc"
-      )
+        PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
     endif()
   endforeach()
 endif()
 
-if(
-  BUILD_TESTS
-  AND
-  TARGET
-  test-sync-regressions
-  AND
-  NOT
-  WIN32
-  AND
-  CMAKE_BUILD_TYPE
-  STREQUAL
-  "Debug")
-  asciichat_add_pytest(python-sync integration/sync
-                       --sync-probe=$<TARGET_FILE:test-sync-regressions>)
-  set_tests_properties(
-    python-sync
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+if(BUILD_TESTS AND TARGET test-sync-regressions AND NOT WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+  asciichat_add_pytest(python-sync integration/sync --sync-probe=$<TARGET_FILE:test-sync-regressions>)
+  set_tests_properties(python-sync PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-chat)
-  asciichat_add_pytest(python-first-use integration/first_use
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-first-use
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-first-use integration/first_use --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-first-use PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
   set(final_error_args --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
   if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev|RelWithDebInfo)$")
     list(APPEND final_error_args --ui-diagnostics)
   endif()
-  asciichat_add_pytest(python-final-error integration/final_error
-                       ${final_error_args})
-  set_tests_properties(
-    python-final-error
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-final-error integration/final_error ${final_error_args})
+  set_tests_properties(python-final-error PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-chat AND CMAKE_BUILD_TYPE STREQUAL "Debug")
-  asciichat_add_pytest(python-titles integration/titles
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-titles
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-titles integration/titles --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-titles PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
   if(ASCIICHAT_TEST_FFMPEG)
-    asciichat_add_pytest(
-      python-url-title integration/url_title
-      --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
-      --ffmpeg=${ASCIICHAT_TEST_FFMPEG})
-    set_tests_properties(
-      python-url-title
-      PROPERTIES LABELS "integration;python;terminal;media" RUN_SERIAL TRUE)
+    asciichat_add_pytest(python-url-title integration/url_title --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
+                         --ffmpeg=${ASCIICHAT_TEST_FFMPEG})
+    set_tests_properties(python-url-title PROPERTIES LABELS "integration;python;terminal;media" RUN_SERIAL TRUE)
   endif()
 endif()
 
-if(
-  BUILD_TESTS
-  AND
-  TARGET
-  ascii-chat
-  AND
-  NOT
-  WIN32
-  AND
-  ASCIICHAT_TEST_FFMPEG
-  AND
-  ASCIICHAT_TEST_FFPROBE)
+if(BUILD_TESTS AND TARGET ascii-chat AND NOT WIN32 AND ASCIICHAT_TEST_FFMPEG AND ASCIICHAT_TEST_FFPROBE)
   set(terminal_ui_args --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
   if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     list(APPEND terminal_ui_args --debug-sync --debug-updates)
   endif()
-  asciichat_add_pytest(python-terminal-ui integration/terminal_ui -m
-                       "not performance" ${terminal_ui_args})
-  set_tests_properties(
-    python-terminal-ui
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-terminal-ui integration/terminal_ui -m "not performance" ${terminal_ui_args})
+  set_tests_properties(python-terminal-ui PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
 endif()
 
 if(ASCIICHAT_BENCHMARK_SUBBUILD AND TARGET ascii-chat AND NOT WIN32)
-  asciichat_add_pytest_benchmark(python-terminal-fps integration/terminal_ui
-                                 media terminal)
+  asciichat_add_pytest_benchmark(python-terminal-fps integration/terminal_ui media terminal)
 endif()
 
-if(BUILD_TESTS
-   AND TARGET ascii-chat AND ASCIICHAT_TEST_FFMPEG AND ASCIICHAT_TEST_FFPROBE)
-  asciichat_add_pytest(python-stereo integration/stereo
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-stereo
-    PROPERTIES LABELS "integration;python;audio" RUN_SERIAL TRUE)
-  asciichat_add_pytest(python-terminal-logs integration/terminal_logs
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-terminal-logs
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+if(BUILD_TESTS AND TARGET ascii-chat AND ASCIICHAT_TEST_FFMPEG AND ASCIICHAT_TEST_FFPROBE)
+  asciichat_add_pytest(python-stereo integration/stereo --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-stereo PROPERTIES LABELS "integration;python;audio" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-terminal-logs integration/terminal_logs --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-terminal-logs PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
   if(TARGET ui-native-probe)
-    asciichat_add_pytest(python-native-ui integration/native_ui
-                         --ui-native-probe=$<TARGET_FILE:ui-native-probe>)
-    set_tests_properties(
-      python-native-ui
-      PROPERTIES
-        LABELS "integration;python;terminal" TIMEOUT 600 RUN_SERIAL TRUE)
+    asciichat_add_pytest(python-native-ui integration/native_ui --ui-native-probe=$<TARGET_FILE:ui-native-probe>)
+    set_tests_properties(python-native-ui PROPERTIES LABELS "integration;python;terminal" TIMEOUT 600 RUN_SERIAL TRUE)
   endif()
   if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    asciichat_add_pytest(python-tui-modes integration/tui_modes
-                         --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-    set_tests_properties(
-      python-tui-modes
-      PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+    asciichat_add_pytest(python-tui-modes integration/tui_modes --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+    set_tests_properties(python-tui-modes PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
   endif()
-  asciichat_add_pytest(python-lazy-audio integration/lazy_audio
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-lazy-audio
-    PROPERTIES LABELS "integration;python;terminal;hardware" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-lazy-audio integration/lazy_audio --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-lazy-audio PROPERTIES LABELS "integration;python;terminal;hardware" RUN_SERIAL TRUE)
 endif()
 
 if(TEST test_unit_crypto_test_gpg_key_expiry)
-  set_tests_properties(
-    test_unit_crypto_test_gpg_key_expiry
-    PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+  set_tests_properties(test_unit_crypto_test_gpg_key_expiry PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
 if(BUILD_TESTS AND TARGET gotel)
   if(NOT TARGET gotel::testing)
-    set(_ascii_gotel_contract_testing_sources
-        ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
+    set(_ascii_gotel_contract_testing_sources ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
     set(_ascii_gotel_contract_testing_target)
   else()
     set(_ascii_gotel_contract_testing_sources)
     set(_ascii_gotel_contract_testing_target gotel::testing)
   endif()
-  add_executable(test-discovery-database-query
-                 standalone/discovery_database_query.c)
+  add_executable(test-discovery-database-query standalone/discovery_database_query.c)
   target_link_libraries(test-discovery-database-query PRIVATE sqlite3)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_NM)
     add_test(
-      NAME sqlite3mc-provider-symbols
-      COMMAND
-        ${CMAKE_COMMAND} "-DNM=${CMAKE_NM}" "-DPROVIDER=$<TARGET_FILE:sqlite3>"
-        -P ${CMAKE_CURRENT_SOURCE_DIR}/sqlite3mc_provider_symbols.cmake)
-    set_tests_properties(
-      sqlite3mc-provider-symbols
-      PROPERTIES LABELS "unit;discovery")
+      NAME sqlite3mc-provider-symbols COMMAND ${CMAKE_COMMAND} "-DNM=${CMAKE_NM}" "-DPROVIDER=$<TARGET_FILE:sqlite3>" -P
+                                              ${CMAKE_CURRENT_SOURCE_DIR}/sqlite3mc_provider_symbols.cmake)
+    set_tests_properties(sqlite3mc-provider-symbols PROPERTIES LABELS "unit;discovery")
   endif()
   if(TARGET tests)
     add_dependencies(tests test-discovery-database-query)
   endif()
   add_executable(test-otel-contract standalone/media/otel_contract_test.c)
-  target_sources(
-    test-otel-contract
-    PRIVATE ${_ascii_gotel_contract_testing_sources})
+  target_sources(test-otel-contract PRIVATE ${_ascii_gotel_contract_testing_sources})
   # The Debug ascii-chat-static facade selects the shared library. This
   # white-box host must share one link image with the exercised production code.
   target_link_libraries(
-    test-otel-contract
-    PRIVATE
-      ascii-chat-static-lib ${ASCIICHAT_LIBFLAGS_TARGET}
-      ${_ascii_gotel_contract_testing_target} mimalloc)
+    test-otel-contract PRIVATE ascii-chat-static-lib ${ASCIICHAT_LIBFLAGS_TARGET}
+                               ${_ascii_gotel_contract_testing_target} mimalloc)
   if(WIN32)
     target_link_libraries(test-otel-contract PRIVATE nghttp2 winmm)
   endif()
-  target_include_directories(
-    test-otel-contract
-    PRIVATE ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(test-otel-contract PRIVATE ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-otel-contract)
   set_target_properties(
-    test-otel-contract
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-otel-contract PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
     add_executable(test-otel-adapter-contract contracts/otel/adapter_test.cpp)
-    target_sources(
-      test-otel-adapter-contract
-      PRIVATE ${_ascii_gotel_contract_testing_sources})
+    target_sources(test-otel-adapter-contract PRIVATE ${_ascii_gotel_contract_testing_sources})
     asciichat_configure_contract(test-otel-adapter-contract)
     target_link_libraries(
-      test-otel-adapter-contract
-      PRIVATE
-        ascii-chat-static-lib ${_ascii_gotel_contract_testing_target} mimalloc)
-    target_include_directories(
-      test-otel-adapter-contract
-      PRIVATE ${CMAKE_BINARY_DIR}/generated)
+      test-otel-adapter-contract PRIVATE ascii-chat-static-lib ${_ascii_gotel_contract_testing_target} mimalloc)
+    target_include_directories(test-otel-adapter-contract PRIVATE ${CMAKE_BINARY_DIR}/generated)
     apply_sanitizers_to_target(test-otel-adapter-contract)
     set_target_properties(
-      test-otel-adapter-contract
-      PROPERTIES
-        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+      test-otel-adapter-contract PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_add_contract_test(otel-contract test-otel-adapter-contract)
     set_property(TEST otel-contract APPEND PROPERTY LABELS integration otel)
   else()
     add_test(NAME otel-contract COMMAND test-otel-contract)
-    set_tests_properties(
-      otel-contract
-      PROPERTIES LABELS "integration;otel;contract" TIMEOUT 60)
+    set_tests_properties(otel-contract PROPERTIES LABELS "integration;otel;contract" TIMEOUT 60)
   endif()
   asciichat_add_pytest(python-otel-contract integration/otel_contract
                        --otel-contract-probe=$<TARGET_FILE:test-otel-contract>)
-  set_tests_properties(
-    python-otel-contract
-    PROPERTIES LABELS "integration;python;otel;contract")
+  set_tests_properties(python-otel-contract PROPERTIES LABELS "integration;python;otel;contract")
   if(TARGET tests)
     add_dependencies(tests test-otel-contract)
   endif()
   add_executable(test-otel-media standalone/media/otel_media_test.c)
-  target_link_libraries(
-    test-otel-media
-    PRIVATE ascii-chat-static mimalloc ffmpeg)
-  target_include_directories(
-    test-otel-media
-    PRIVATE ${CMAKE_BINARY_DIR}/generated)
+  target_link_libraries(test-otel-media PRIVATE ascii-chat-static mimalloc ffmpeg)
+  target_include_directories(test-otel-media PRIVATE ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(test-otel-media)
   set_target_properties(
-    test-otel-media
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    test-otel-media PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(TARGET tests)
     add_dependencies(tests test-otel-media)
   endif()
   asciichat_add_pytest(python-disabled-telemetry integration/disabled_telemetry)
-  set_tests_properties(
-    python-disabled-telemetry
-    PROPERTIES LABELS "integration;python;otel")
+  set_tests_properties(python-disabled-telemetry PROPERTIES LABELS "integration;python;otel")
 
 endif()
 
 if(BUILD_TESTS AND TARGET gotel)
-  asciichat_add_pytest(python-telemetry integration/telemetry
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-telemetry
-    PROPERTIES LABELS "integration;python;otel")
+  asciichat_add_pytest(python-telemetry integration/telemetry --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-telemetry PROPERTIES LABELS "integration;python;otel")
 endif()
 
 # Every registered test and native child runs with the canonical no-export
@@ -4153,22 +2904,14 @@ endif()
 function(asciichat_apply_test_environment directory)
   get_property(directory_tests DIRECTORY "${directory}" PROPERTY TESTS)
   foreach(test_name IN LISTS directory_tests)
-    set_property(
-      TEST ${test_name}
-      DIRECTORY "${directory}"
-      APPEND
-      PROPERTY ENVIRONMENT "TESTING=1")
+    set_property(TEST ${test_name} DIRECTORY "${directory}" APPEND PROPERTY ENVIRONMENT "TESTING=1")
   endforeach()
-  get_property(
-    child_directories
-    DIRECTORY "${directory}"
-    PROPERTY SUBDIRECTORIES)
+  get_property(child_directories DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
   foreach(child IN LISTS child_directories)
     asciichat_apply_test_environment("${child}")
   endforeach()
 endfunction()
-cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL
-               asciichat_apply_test_environment "${CMAKE_SOURCE_DIR}")
+cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL asciichat_apply_test_environment "${CMAKE_SOURCE_DIR}")
 get_property(asciichat_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
 foreach(test_target IN LISTS asciichat_test_targets)
   get_target_property(test_type ${test_target} TYPE)
@@ -4183,59 +2926,30 @@ foreach(collector_test otel-export otel-media otel-tls)
 endforeach()
 
 if(BUILD_TESTS AND TARGET ascii-chat)
-  asciichat_add_pytest(python-password integration/password
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-password
-    PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-password integration/password --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-password PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-chat AND NOT EMSCRIPTEN)
-  asciichat_add_pytest(python-mcp integration/mcp
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-mcp
-    PROPERTIES LABELS "integration;python;mcp;hardware" RUN_SERIAL TRUE)
+  asciichat_add_pytest(python-mcp integration/mcp --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-mcp PROPERTIES LABELS "integration;python;mcp;hardware" RUN_SERIAL TRUE)
 endif()
 
-if(
-  BUILD_TESTS
-  AND
-  TARGET
-  ascii-chat
-  AND
-  CMAKE_BUILD_TYPE
-  MATCHES
-  "^(Debug|Dev|RelWithDebInfo)$")
-  asciichat_add_pytest(python-mcp-tui integration/mcp_tui
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-mcp-tui
-    PROPERTIES LABELS "integration;python;mcp;tui" RUN_SERIAL TRUE)
+if(BUILD_TESTS AND TARGET ascii-chat AND CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev|RelWithDebInfo)$")
+  asciichat_add_pytest(python-mcp-tui integration/mcp_tui --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(python-mcp-tui PROPERTIES LABELS "integration;python;mcp;tui" RUN_SERIAL TRUE)
 endif()
 
 if(BUILD_TESTS AND TARGET ascii-panic-report AND NOT EMSCRIPTEN)
-  asciichat_add_pytest(python-panic integration/panic
-                       --panic-report-probe=$<TARGET_FILE:ascii-panic-report>)
-  set_tests_properties(
-    python-panic
-    PROPERTIES LABELS "integration;python;tooling")
+  asciichat_add_pytest(python-panic integration/panic --panic-report-probe=$<TARGET_FILE:ascii-panic-report>)
+  set_tests_properties(python-panic PROPERTIES LABELS "integration;python;tooling")
   if(
-    CMAKE_SYSTEM_NAME
-    STREQUAL
-    "Linux"
-    AND
-    ASCIICHAT_SANITIZER_COMPILE_FLAGS
-    MATCHES
-    "fsanitize=address"
-    AND
-    EXISTS
+    CMAKE_SYSTEM_NAME STREQUAL "Linux" AND ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS
     "${ASAN_RUNTIME_LIBRARY}")
     set_property(
       TEST python-panic
       APPEND
-      PROPERTY
-        ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+      PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
   endif()
   foreach(_test_build_target IN ITEMS tests-lib-build)
     if(TARGET ${_test_build_target})

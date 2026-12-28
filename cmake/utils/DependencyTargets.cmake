@@ -14,8 +14,7 @@ function(asciichat_dependency_interface name)
     add_library("${_target}" INTERFACE)
   endif()
   _asciichat_publish_dependency_alias("${name}" "${_target}")
-  set(ASCIICHAT_DEPENDENCY_TARGET_${name} "${_target}"
-      CACHE INTERNAL "ascii-chat target for ${name}" FORCE)
+  set(ASCIICHAT_DEPENDENCY_TARGET_${name} "${_target}" CACHE INTERNAL "ascii-chat target for ${name}" FORCE)
 endfunction()
 
 function(asciichat_dependency_imported name type location include_dir)
@@ -24,13 +23,9 @@ function(asciichat_dependency_imported name type location include_dir)
     add_library("${_target}" "${type}" IMPORTED GLOBAL)
   endif()
   set_target_properties(
-    "${_target}"
-    PROPERTIES
-      IMPORTED_LOCATION "${location}" INTERFACE_INCLUDE_DIRECTORIES
-      "${include_dir}")
+    "${_target}" PROPERTIES IMPORTED_LOCATION "${location}" INTERFACE_INCLUDE_DIRECTORIES "${include_dir}")
   _asciichat_publish_dependency_alias("${name}" "${_target}")
-  set(ASCIICHAT_DEPENDENCY_TARGET_${name} "${_target}"
-      CACHE INTERNAL "ascii-chat target for ${name}" FORCE)
+  set(ASCIICHAT_DEPENDENCY_TARGET_${name} "${_target}" CACHE INTERNAL "ascii-chat target for ${name}" FORCE)
 endfunction()
 
 function(asciichat_dependency_link target dependency)

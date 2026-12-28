@@ -1,19 +1,8 @@
 # Based on the vcpkg libwebsockets 4.5.2 port.
 vcpkg_from_github(
-  OUT_SOURCE_PATH
-  SOURCE_PATH
-  REPO
-  warmcat/libwebsockets
-  REF
-  "v${VERSION}"
-  SHA512
+  OUT_SOURCE_PATH SOURCE_PATH REPO warmcat/libwebsockets REF "v${VERSION}" SHA512
   8427ade9325051b486321b9d0b07b136428ed28f34972a3cc0b0440a9f1efab7b34ee82b6b778eb39669dea08d47976eef04a99f8e15ba03cb6b3c1dc28cb9f9
-  HEAD_REF
-  master
-  PATCHES
-  fix-dependency-libuv.patch
-  fix-build-error.patch
-  export-include-path.patch
+  HEAD_REF master PATCHES fix-dependency-libuv.patch fix-build-error.patch export-include-path.patch
   openssl-asn1-accessors.patch)
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" LWS_WITH_STATIC)
@@ -181,19 +170,9 @@ if(NOT VCPKG_TARGET_ARCHITECTURE STREQUAL "wasm32")
 endif()
 
 vcpkg_cmake_configure(
-  SOURCE_PATH
-  "${SOURCE_PATH}"
-  OPTIONS
-  ${EXTRA_ARGS}
-  -DLWS_WITH_STATIC=${LWS_WITH_STATIC}
-  -DLWS_WITH_SHARED=${LWS_WITH_SHARED}
-  -DLWS_MSVC_STATIC_RUNTIME=${STATIC_CRT}
-  -DLWS_WITH_GENCRYPTO=ON
-  -DLWS_WITH_TLS=ON
-  -DLWS_WITH_BUNDLED_ZLIB=OFF
-  -DLWS_WITHOUT_TESTAPPS=ON
-  -DLWS_IPV6=ON
-  -DLWS_WITH_HTTP2=ON
+  SOURCE_PATH "${SOURCE_PATH}" OPTIONS ${EXTRA_ARGS} -DLWS_WITH_STATIC=${LWS_WITH_STATIC}
+  -DLWS_WITH_SHARED=${LWS_WITH_SHARED} -DLWS_MSVC_STATIC_RUNTIME=${STATIC_CRT} -DLWS_WITH_GENCRYPTO=ON -DLWS_WITH_TLS=ON
+  -DLWS_WITH_BUNDLED_ZLIB=OFF -DLWS_WITHOUT_TESTAPPS=ON -DLWS_IPV6=ON -DLWS_WITH_HTTP2=ON
   -DLWS_WITH_HTTP_STREAM_COMPRESSION=ON # Since zlib is already a dependency
   -DLWS_WITH_EXTERNAL_POLL=ON
   # OPTIONS_RELEASE -DOPTIMIZE=1
@@ -211,40 +190,30 @@ endif()
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/libwebsockets-test-server")
-file(
-  READ "${CURRENT_PACKAGES_DIR}/share/libwebsockets/libwebsockets-config.cmake"
-  LIBWEBSOCKETSCONFIG_CMAKE)
-string(REPLACE "/../include" "/../../include" LIBWEBSOCKETSCONFIG_CMAKE
-       "${LIBWEBSOCKETSCONFIG_CMAKE}")
-file(
-  WRITE "${CURRENT_PACKAGES_DIR}/share/libwebsockets/libwebsockets-config.cmake"
-  "${LIBWEBSOCKETSCONFIG_CMAKE}")
+file(READ "${CURRENT_PACKAGES_DIR}/share/libwebsockets/libwebsockets-config.cmake" LIBWEBSOCKETSCONFIG_CMAKE)
+string(REPLACE "/../include" "/../../include" LIBWEBSOCKETSCONFIG_CMAKE "${LIBWEBSOCKETSCONFIG_CMAKE}")
+file(WRITE "${CURRENT_PACKAGES_DIR}/share/libwebsockets/libwebsockets-config.cmake" "${LIBWEBSOCKETSCONFIG_CMAKE}")
 
 if(NOT DEFINED VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "debug")
-  vcpkg_replace_string(
-    "${CURRENT_PACKAGES_DIR}/share/libwebsockets/LibwebsocketsTargets-debug.cmake"
-    "websockets_static.lib" "websockets.lib" IGNORE_UNCHANGED)
+  vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/libwebsockets/LibwebsocketsTargets-debug.cmake"
+                       "websockets_static.lib" "websockets.lib" IGNORE_UNCHANGED)
 endif()
 
 if(NOT DEFINED VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "release")
-  vcpkg_replace_string(
-    "${CURRENT_PACKAGES_DIR}/share/libwebsockets/LibwebsocketsTargets-release.cmake"
-    "websockets_static.lib" "websockets.lib" IGNORE_UNCHANGED)
+  vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/libwebsockets/LibwebsocketsTargets-release.cmake"
+                       "websockets_static.lib" "websockets.lib" IGNORE_UNCHANGED)
 endif()
 
 if(VCPKG_LIBRARY_LINKAGE STREQUAL static)
   if(VCPKG_TARGET_IS_WINDOWS)
     file(RENAME "${CURRENT_PACKAGES_DIR}/debug/lib/websockets_static.lib"
          "${CURRENT_PACKAGES_DIR}/debug/lib/websockets.lib")
-    file(RENAME "${CURRENT_PACKAGES_DIR}/lib/websockets_static.lib"
-         "${CURRENT_PACKAGES_DIR}/lib/websockets.lib")
+    file(RENAME "${CURRENT_PACKAGES_DIR}/lib/websockets_static.lib" "${CURRENT_PACKAGES_DIR}/lib/websockets.lib")
   endif()
 endif()
 
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/lws_config.h"
-                     "${CURRENT_PACKAGES_DIR}" "")
+vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/lws_config.h" "${CURRENT_PACKAGES_DIR}" "")
 
-file(INSTALL "${SOURCE_PATH}/LICENSE" DESTINATION
-     "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
+file(INSTALL "${SOURCE_PATH}/LICENSE" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)

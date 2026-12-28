@@ -3,35 +3,22 @@ project(cached_fontconfig LANGUAGES C)
 include(ExternalProject)
 
 set(_env
-    "${CMAKE_COMMAND}"
-    -E
-    env
-    "GPERF=${FONTCACHE_GPERF}"
+    "${CMAKE_COMMAND}" -E env "GPERF=${FONTCACHE_GPERF}"
     "PKG_CONFIG_PATH=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig"
-    "PKG_CONFIG_LIBDIR=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig"
-    --)
+    "PKG_CONFIG_LIBDIR=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig" --)
 set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf")
 if(USE_MUSL)
   # Fontconfig 2.14.2 generates the case and language tables with host Python.
   # Keep executable targets disabled during build so only libfontconfig.a is
   # built.
-  set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d" "LDFLAGS="
-      "noinst_PROGRAMS=")
+  set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d" "LDFLAGS=" "noinst_PROGRAMS=")
   # fcarch just prints the cache architecture. Compile its ABI assertions
   # with the target compiler without linking or running a target utility.
   set(_check_arch COMMAND ${_env} make -C src fcarch.o)
   list(INSERT _env -1 "CC_FOR_BUILD=${FONTCACHE_CC_FOR_BUILD}")
 endif()
-set(_configure
-    "${CMAKE_COMMAND}"
-    -E
-    env
-    "CC=${FONTCACHE_CC}"
-    "GPERF=${FONTCACHE_GPERF}"
-    "CFLAGS=${FONTCACHE_CFLAGS}"
-    "LDFLAGS=${FONTCACHE_LDFLAGS}"
-    --
-    "${FONTCONFIG_SOURCE_DIR}/configure")
+set(_configure "${CMAKE_COMMAND}" -E env "CC=${FONTCACHE_CC}" "GPERF=${FONTCACHE_GPERF}" "CFLAGS=${FONTCACHE_CFLAGS}"
+    "LDFLAGS=${FONTCACHE_LDFLAGS}" -- "${FONTCONFIG_SOURCE_DIR}/configure")
 
 externalproject_add(
   fontconfig-project
@@ -41,16 +28,8 @@ externalproject_add(
   UPDATE_COMMAND ""
   PATCH_COMMAND ""
   CONFIGURE_COMMAND
-    ${_env}
-    ${_configure}
-    --prefix=${FONTCACHE_PREFIX}
-    --disable-docs
-    --disable-cache-build
-    --enable-static
-    --disable-shared
-    --with-baseconfigdir=${FONTCACHE_PREFIX}/etc/fonts
-    ${FONTCACHE_BUILD}
-    ${FONTCACHE_HOST}
+    ${_env} ${_configure} --prefix=${FONTCACHE_PREFIX} --disable-docs --disable-cache-build --enable-static
+    --disable-shared --with-baseconfigdir=${FONTCACHE_PREFIX}/etc/fonts ${FONTCACHE_BUILD} ${FONTCACHE_HOST}
     # Only the library and its configuration data are needed by consumers.
     # Building upstream tests and command-line tools also tries to use APIs
     # unavailable to iOS targets.
@@ -68,7 +47,5 @@ externalproject_add_step(
   COMMAND "${CMAKE_COMMAND}" -E true
   DEPENDEES patch
   DEPENDERS configure
-  DEPENDS
-    "${FONTCACHE_EXPAT_PREFIX}/lib/libexpat.a"
-    "${FONTCACHE_FREETYPE_PREFIX}/lib/libfreetype.a")
+  DEPENDS "${FONTCACHE_EXPAT_PREFIX}/lib/libexpat.a" "${FONTCACHE_FREETYPE_PREFIX}/lib/libfreetype.a")
 add_custom_target(fontconfig-cache DEPENDS fontconfig-project)

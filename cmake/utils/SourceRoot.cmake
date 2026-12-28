@@ -13,13 +13,9 @@ function(asciichat_configure_source_root source_root binary_root)
     string(REPLACE "\\" "/" ASCIICHAT_SOURCE_ROOT "${source_root}")
     set(_source_root_dependency_cache "${DEPENDENCY_CACHE_ROOT}")
   endif()
-  string(REPLACE "\\" "/" _source_root_dependency_cache
-         "${_source_root_dependency_cache}")
+  string(REPLACE "\\" "/" _source_root_dependency_cache "${_source_root_dependency_cache}")
   string(REPLACE "\"" "\\\"" ASCIICHAT_SOURCE_ROOT "${ASCIICHAT_SOURCE_ROOT}")
-  string(REPLACE "\"" "\\\"" _source_root_dependency_cache
-         "${_source_root_dependency_cache}")
+  string(REPLACE "\"" "\\\"" _source_root_dependency_cache "${_source_root_dependency_cache}")
   configure_file(
-    "${source_root}/include/ascii-chat/source_root.h.in"
-    "${binary_root}/generated/ascii-chat/source_root.h"
-    @ONLY)
+    "${source_root}/include/ascii-chat/source_root.h.in" "${binary_root}/generated/ascii-chat/source_root.h" @ONLY)
 endfunction()

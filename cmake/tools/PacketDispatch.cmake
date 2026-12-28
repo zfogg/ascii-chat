@@ -9,8 +9,7 @@ function(asciichat_prepare_packet_dispatch)
     if(CMAKE_CROSSCOMPILING)
       include(ExternalProject)
       include("${_repo}/cmake/utils/HostTools.cmake")
-      asciichat_host_toolchain(_dispatch_host_cc _dispatch_host_cxx
-                               _dispatch_host_cache)
+      asciichat_host_toolchain(_dispatch_host_cc _dispatch_host_cxx _dispatch_host_cache)
       asciichat_host_linker_cmake_args(_dispatch_host_linker_args)
       set(_exe_suffix "")
       if(CMAKE_HOST_WIN32)
@@ -21,26 +20,10 @@ function(asciichat_prepare_packet_dispatch)
         dispatch-table-host
         SOURCE_DIR "${_tool_source}"
         BINARY_DIR "${_tool_build}"
-        CONFIGURE_COMMAND
-          "${CMAKE_COMMAND}"
-          -E
-          env
-          --unset=CC
-          --unset=CXX
-          --unset=CFLAGS
-          --unset=CXXFLAGS
-          --unset=LDFLAGS
-          "${CMAKE_COMMAND}"
-          -G
-          Ninja
-          -S
-          "<SOURCE_DIR>"
-          -B
-          "<BINARY_DIR>"
-          "-DCMAKE_C_COMPILER=${_dispatch_host_cc}"
-          "-DCMAKE_CXX_COMPILER=${_dispatch_host_cxx}"
-          -DCMAKE_BUILD_TYPE=Release
-          ${_dispatch_host_linker_args}
+        CONFIGURE_COMMAND "${CMAKE_COMMAND}" -E env --unset=CC --unset=CXX --unset=CFLAGS --unset=CXXFLAGS
+                          --unset=LDFLAGS "${CMAKE_COMMAND}" -G Ninja -S "<SOURCE_DIR>" -B "<BINARY_DIR>"
+                          "-DCMAKE_C_COMPILER=${_dispatch_host_cc}" "-DCMAKE_CXX_COMPILER=${_dispatch_host_cxx}"
+                          -DCMAKE_BUILD_TYPE=Release ${_dispatch_host_linker_args}
         BUILD_COMMAND "${CMAKE_COMMAND}" --build "<BINARY_DIR>"
         BUILD_ALWAYS TRUE
         BUILD_BYPRODUCTS "${_tool}"
@@ -57,10 +40,7 @@ function(asciichat_prepare_packet_dispatch)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_config}")
     file(READ "${_config}" _mapping)
     string(JSON _packet_header GET "${_mapping}" header)
-    cmake_path(
-      ABSOLUTE_PATH _packet_header
-      BASE_DIRECTORY "${_config_dir}"
-      NORMALIZE)
+    cmake_path(ABSOLUTE_PATH _packet_header BASE_DIRECTORY "${_config_dir}" NORMALIZE)
     set(_include "${_dir}/server_dispatch.h")
     add_custom_command(
       OUTPUT "${_include}"
@@ -77,8 +57,5 @@ endfunction()
 function(asciichat_use_packet_dispatch target)
   asciichat_prepare_packet_dispatch()
   add_dependencies(${target} server-dispatch)
-  target_include_directories(
-    ${target}
-    BEFORE
-    PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  target_include_directories(${target} BEFORE PRIVATE "${CMAKE_BINARY_DIR}/generated")
 endfunction()

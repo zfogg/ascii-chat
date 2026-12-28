@@ -14,26 +14,12 @@ set(CATCH_INSTALL_DOCS OFF)
 set(CATCH_INSTALL_HELPERS OFF)
 add_subdirectory("${CATCH2_SOURCE_DIR}" a EXCLUDE_FROM_ALL)
 foreach(_target Catch2 Catch2WithMain)
-  target_include_directories(
-    ${_target}
-    BEFORE
-    PRIVATE "${CATCH2_SOURCE_DIR}/src")
-  if(
-    WIN32
-    AND
-    CMAKE_MSVC_RUNTIME_LIBRARY
-    AND
-    NOT
-    CMAKE_MSVC_RUNTIME_LIBRARY
-    MATCHES
-    "Debug")
+  target_include_directories(${_target} BEFORE PRIVATE "${CATCH2_SOURCE_DIR}/src")
+  if(WIN32 AND CMAKE_MSVC_RUNTIME_LIBRARY AND NOT CMAKE_MSVC_RUNTIME_LIBRARY MATCHES "Debug")
     target_compile_definitions(${_target} PRIVATE _ITERATOR_DEBUG_LEVEL=0)
   endif()
 endforeach()
-export(
-  TARGETS Catch2 Catch2WithMain
-  NAMESPACE Catch2::
-  FILE "${CMAKE_BINARY_DIR}/catch2-targets.cmake")
+export(TARGETS Catch2 Catch2WithMain NAMESPACE Catch2:: FILE "${CMAKE_BINARY_DIR}/catch2-targets.cmake")
 set(_manifest "set(ASCIICHAT_CATCH2_ARTIFACTS\n")
 foreach(_target Catch2 Catch2WithMain)
   string(APPEND _manifest "  [==[$<TARGET_FILE:${_target}>]==]\n")
@@ -42,10 +28,7 @@ foreach(_target Catch2 Catch2WithMain)
   endif()
 endforeach()
 string(APPEND _manifest ")\n")
-file(
-  GENERATE
-  OUTPUT "${CMAKE_BINARY_DIR}/catch2-artifacts.cmake"
-  CONTENT "${_manifest}")
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/catch2-artifacts.cmake" CONTENT "${_manifest}")
 add_custom_command(
   OUTPUT "${CMAKE_BINARY_DIR}/catch2-ready.stamp"
   COMMAND "${CMAKE_COMMAND}" -E touch "${CMAKE_BINARY_DIR}/catch2-ready.stamp"
