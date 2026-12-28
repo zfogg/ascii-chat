@@ -668,19 +668,12 @@ set(PLATFORM_STUBS_SOURCES
 if(PLATFORM_IOS)
   # POSIX + macOS base (iOS inherits these)
   list(
-    APPEND
-    PLATFORM_SOURCES
-    lib/platform/posix/threading.c
-    lib/platform/posix/socket.c
-    lib/platform/posix/time.c
-    lib/platform/posix/string.c
-    lib/platform/posix/memory.c
-    lib/platform/posix/pipe.c
-    lib/platform/posix/errno.c
-    lib/platform/posix/backtrace.c
-    lib/platform/posix/lifecycle.c
-    lib/platform/macos/system.c
-    lib/platform/macos/font.c
+    APPEND PLATFORM_SOURCES lib/platform/posix/threading.c
+    lib/platform/posix/socket.c lib/platform/posix/time.c
+    lib/platform/posix/string.c lib/platform/posix/memory.c
+    lib/platform/posix/pipe.c lib/platform/posix/errno.c
+    lib/platform/posix/backtrace.c lib/platform/posix/lifecycle.c
+    lib/platform/macos/system.c lib/platform/macos/font.c
     # ... other shared POSIX/macOS files
   )
   # Shared non-desktop stubs
@@ -697,18 +690,14 @@ elseif(EMSCRIPTEN)
   # WASM gets shared stubs + its own stubs + its own implementations
   list(APPEND PLATFORM_SOURCES ${PLATFORM_STUBS_SOURCES})
   list(
-    APPEND
-    PLATFORM_SOURCES
-    lib/platform/wasm/thread.c # No-op mutexes (WASM-specific!)
+    APPEND PLATFORM_SOURCES lib/platform/wasm/thread.c
+    # No-op mutexes (WASM-specific!)
     lib/platform/wasm/terminal.c # EM_JS to xterm.js (WASM-specific!)
     lib/platform/wasm/console.c # EM_JS to browser console
-    lib/platform/wasm/system.c
-    lib/platform/wasm/time.c
-    lib/platform/wasm/string.c
-    lib/platform/wasm/init.c
+    lib/platform/wasm/system.c lib/platform/wasm/time.c
+    lib/platform/wasm/string.c lib/platform/wasm/init.c
     lib/platform/wasm/stubs/crypto.c # Auto-accept (WASM-specific!)
-    lib/platform/wasm/filesystem.c
-    lib/platform/wasm/stubs/log.c)
+    lib/platform/wasm/filesystem.c lib/platform/wasm/stubs/log.c)
 endif()
 ```
 
