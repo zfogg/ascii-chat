@@ -57,13 +57,16 @@
             <br />
             float <b>speed_multiplier</b>
             <br />
-            Speed variation multiplier (0.5 to 1.0). float <b>phase_offset</b>
+            Speed variation multiplier. float <b>phase_offset</b>
             <br />
-            Phase offset for wobble variation. float <b>length_multiplier</b>
+            Phase offset for subtle organic variation. float <b
+            >length_multiplier</b>
             <br />
             Relative trail length. float <b>gap_multiplier</b>
             <br />
-            Gap relative to trail length.
+            Gap relative to trail length (whitespace). float <b>depth</b>
+            <br />
+            Depth layer intensity (distant dim vs near bright).
             <br />
           </p>
         </section>
@@ -87,7 +90,7 @@
           column has independent timing and speed characteristics.
         </p>
         <p class="Pp">
-          Definition at line <b>77</b> of file <b>digital_rain.h</b>.
+          Definition at line <b>79</b> of file <b>digital_rain.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -96,6 +99,16 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="float_digital_rain_column_t::depth">
+            <a class="permalink" href="#float_digital_rain_column_t::depth"
+            >float digital_rain_column_t::depth</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>86</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::gap_multiplier">
             <a
               class="permalink"
@@ -103,9 +116,9 @@
             >float digital_rain_column_t::gap_multiplier</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>83</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>85</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::length_multiplier">
@@ -115,9 +128,9 @@
             >float digital_rain_column_t::length_multiplier</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>82</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>84</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::phase_offset">
@@ -127,9 +140,9 @@
             >float digital_rain_column_t::phase_offset</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>81</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>83</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::speed_multiplier">
@@ -139,9 +152,9 @@
             >float digital_rain_column_t::speed_multiplier</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>80</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>82</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::time_offset">
@@ -154,9 +167,9 @@
             Random time offset for this column (prevents synchronization)
           </p>
           <p class="Pp">
-            Definition at line <b>78</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>80</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>

@@ -274,6 +274,8 @@
           </h2>
           <br />
           <p class="Pp">
+            struct <b>rain_column_frame_t</b>
+            <br />
             struct <b>test_pattern</b>
             <br />
             test pattern is intentionally a small, concrete record. Fields such
@@ -878,8 +880,20 @@
             >digital_rain_destroy</b>
             (<b>digital_rain_t</b> *rain)
             <br />
-            Destroy digital rain effect context. void <b>digital_rain_reset</b>
-            (<b>digital_rain_t</b> *rain)
+            Destroy digital rain effect context. bool <b>digital_rain_resize</b>
+            (<b>digital_rain_t</b> *rain, int num_columns, int num_rows)
+            <br />
+            Resize digital rain grid while preserving simulation continuity.
+            void
+            <b>digital_rain_update_subject</b> (<b>digital_rain_t</b> *rain,
+            const
+            <b>rgb_pixel_t</b> *rgb, int src_w, int src_h, const
+            <b>face_follow_rect_t</b> *faces, size_t num_faces, bool flip_x,
+            bool flip_y)
+            <br />
+            Update optional webcam subject, edge, and face masks for rain
+            rendering. void
+            <b>digital_rain_reset</b> (<b>digital_rain_t</b> *rain)
             <br />
             Reset digital rain effect state. void <b
             >digital_rain_set_fall_speed</b>
@@ -4465,16 +4479,16 @@ Best-fit selection:
    dot}</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>65</b> of file <b>cells.c</b>.</p>
-          <pre>65 #define CELLS(isa, mono, dot)                                                  \
-66   {simd_luminance_##isa,                                                       \
-67    simd_pack_##isa,                                                            \
-68    simd_lookup_##isa,                                                          \
-69    simd_quantize_##isa,                                                        \
-70    simd_halfblock_##isa,                                                       \
-71    simd_run_##isa,                                                             \
-72    mono,                                                                       \
-73    dot}</pre>
+          <p class="Pp">Definition at line <b>79</b> of file <b>cells.c</b>.</p>
+          <pre>79 #define CELLS(isa, mono, dot)                                                  \
+80   {simd_luminance_##isa,                                                       \
+81    simd_pack_##isa,                                                            \
+82    simd_lookup_##isa,                                                          \
+83    simd_quantize_##isa,                                                        \
+84    simd_halfblock_##isa,                                                       \
+85    simd_run_##isa,                                                             \
+86    mono,                                                                       \
+87    dot}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -4673,7 +4687,7 @@ Best-fit selection:
               animation speed. 1.0 = normal speed.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>154</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>172</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
         </section>
@@ -4691,7 +4705,7 @@ Best-fit selection:
               immediate transitions, lower = smoother.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>147</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>165</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
         </section>
@@ -4707,7 +4721,7 @@ Best-fit selection:
             >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>163</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>181</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>, and
@@ -4726,7 +4740,7 @@ Best-fit selection:
             >include/ascii-chat/video/anim/digital_rain.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>162</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>180</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>, and
@@ -4746,7 +4760,7 @@ Best-fit selection:
               Matrix green: (0, 255, 80)</b>
           </p>
           <p class="Pp">
-            Definition at line <b>161</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>179</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>, and
@@ -4769,7 +4783,7 @@ Best-fit selection:
               brighter the cursor should be compared to regular characters.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>170</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>188</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
         </section>
@@ -4787,7 +4801,7 @@ Best-fit selection:
               faster falling rain.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>131</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>149</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
         </section>
@@ -4805,7 +4819,7 @@ Best-fit selection:
               more frequent raindrops.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>139</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>157</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
         </section>
@@ -4894,8 +4908,9 @@ Best-fit selection:
             Definition at line <b>17</b> of file <b>face_follow.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>FaceFollowBinding::detect()</b>, and
-            <b>face_follow_image_process()</b>.
+            Referenced by <b>FaceFollowBinding::detect()</b>,
+            <b>face_follow_image_process()</b>, and <b
+            >mirror_convert_frame()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -4912,6 +4927,7 @@ Best-fit selection:
           <p class="Pp">
             Definition at line <b>16</b> of file <b>face_follow.h</b>.
           </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_FFT_CACHE_CELLS___(">
@@ -4986,7 +5002,7 @@ Best-fit selection:
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/render/glyph.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>28</b> of file <b>glyph.c</b>.</p>
+          <p class="Pp">Definition at line <b>31</b> of file <b>glyph.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">#define GLYPH_BLOCK_COUNT 20</h2>
@@ -5003,7 +5019,7 @@ Best-fit selection:
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/render/glyph.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>29</b> of file <b>glyph.c</b>.</p>
+          <p class="Pp">Definition at line <b>32</b> of file <b>glyph.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_GLYPH_BRAILLE_START___(">
@@ -5014,7 +5030,7 @@ Best-fit selection:
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/render/glyph.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>30</b> of file <b>glyph.c</b>.</p>
+          <p class="Pp">Definition at line <b>33</b> of file <b>glyph.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_GLYPH_CORRELATION_X86___">
@@ -5027,7 +5043,7 @@ Best-fit selection:
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>78</b> of file <b>cells.c</b>.</p>
+          <p class="Pp">Definition at line <b>92</b> of file <b>cells.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -5053,7 +5069,7 @@ Best-fit selection:
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/render/glyph.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>31</b> of file <b>glyph.c</b>.</p>
+          <p class="Pp">Definition at line <b>34</b> of file <b>glyph.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_GLYPH_MASK_MAX_SUM___1310">
@@ -5079,7 +5095,7 @@ Best-fit selection:
             #include &lt;<b>lib/video/ascii/render/glyph.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>130</b> of file <b>glyph.c</b>.
+            Definition at line <b>133</b> of file <b>glyph.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -5440,7 +5456,7 @@ Best-fit selection:
             #include &lt;<b>lib/video/anim/digital_rain.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>34</b> of file <b>digital_rain.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -9418,19 +9434,19 @@ if (grid) {
             #include &lt;<b>lib/video/ascii/render/glyph.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>101</b> of file <b>glyph.c</b>.
+            Definition at line <b>104</b> of file <b>glyph.c</b>.
           </p>
-          <pre>101                                                              {
-102   if (!palette || !*palette)
-103     return false;
-104   for (const uint8_t *p = (const uint8_t *)palette; *p;) {
-105     size_t length;
-106     if (glyph_palette_index(p, &amp;length) &lt; 0)
-107       return false;
-108     p += length;
-109   }
-110   return true;
-111 }</pre>
+          <pre>104                                                              {
+105   if (!palette || !*palette)
+106     return false;
+107   for (const uint8_t *p = (const uint8_t *)palette; *p;) {
+108     size_t length;
+109     if (glyph_palette_index(p, &amp;length) &lt; 0)
+110       return false;
+111     p += length;
+112   }
+113   return true;
+114 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -9453,59 +9469,68 @@ if (grid) {
             </b><b>asciichat_free()</b><b>.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>742</b> of file <b>glyph.c</b>.
+            Definition at line <b>763</b> of file <b>glyph.c</b>.
           </p>
-          <pre>744                                           {
-745   if (!image || !image-&gt;pixels || image-&gt;w &lt;= 0 || image-&gt;h &lt;= 0 ||
-746       image-&gt;w % 8 || image-&gt;h % 8 || mode &lt; ASCII_COLOR_NONE ||
-747       mode &gt; ASCII_COLOR_TRUE) {
-748     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid glyph matching input&quot;);
-749     return NULL;
-750   }
-751   if (!ops)
-752     ops = simd_cells_backend();
-753   int candidates[GLYPH_COUNT];
-754   size_t candidate_count = glyph_palette_candidates(palette, candidates);
-755   if (!candidate_count)
-756     return NULL;
-757
-758   glyph_render_workspace_t *workspace = &amp;glyph_workspace;
-759   glyph_atlas_t *atlas = &amp;workspace-&gt;atlas;
-760   atlas-&gt;count = candidate_count;
-761   atlas-&gt;shape_correlation = ops-&gt;glyph_shape_correlation
-762                                  ? ops-&gt;glyph_shape_correlation
-763                                  : glyph_shape_correlation_scalar;
-764   glyph_atlas_prepare(atlas, candidates);
-765   // Cached matches hold indices into this frame's palette-specific atlas.
-766   memset(&amp;workspace-&gt;cache, 0, sizeof(workspace-&gt;cache));
-767   image_t cells = *image;
-768   cells.w /= 8;
-769   cells.h /= 8;
-770   ascii_frame_t frame;
-771   if (ascii_frame_init(&amp;frame, &amp;cells, &quot; .&quot;) != ASCIICHAT_OK)
-772     return NULL;
-773   frame.temporal_preselected = true;
-774
-775   for (int y = 0; y &lt; cells.h; ++y) {
-776     for (int x = 0; x &lt; cells.w; ++x) {
-777       const rgb_pixel_t *pixels =
-778           image-&gt;pixels + (size_t)y * 8 * (size_t)image-&gt;w + (size_t)x * 8;
-779       glyph_cell_t cell;
-780       glyph_sample_cell(pixels, (size_t)image-&gt;w, mode, &amp;cell);
-781       ascii_temporal_cell_t *previous =
-782           frame.stabilizer
-783               ? &amp;frame.stabilizer-&gt;cells[(size_t)y * frame.width + x]
-784               : NULL;
-785       uint32_t previous_key = previous &amp;&amp; previous-&gt;valid ? previous-&gt;glyph : 0;
-786       glyph_fit_t fit =
-787           glyph_match_cell(&amp;workspace-&gt;cache, atlas, &amp;cell, previous_key, mode);
-788       glyph_prepare_cell(&amp;frame, x, atlas, &amp;cell, fit, previous, mode,
-789                          background);
-790     }
-791     glyph_emit_row(&amp;frame, y, ops, mode, background, y + 1 &lt; cells.h);
-792   }
-793   return ascii_frame_finish(&amp;frame);
-794 }</pre>
+          <pre>765                                           {
+766   if (!image || !image-&gt;pixels || image-&gt;w &lt;= 0 || image-&gt;h &lt;= 0 ||
+767       image-&gt;w % 8 || image-&gt;h % 8 || mode &lt; ASCII_COLOR_NONE ||
+768       mode &gt; ASCII_COLOR_TRUE) {
+769     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid glyph matching input&quot;);
+770     return NULL;
+771   }
+772   if (!ops)
+773     ops = simd_cells_backend();
+774   int candidates[GLYPH_COUNT];
+775   size_t candidate_count = glyph_palette_candidates(palette, candidates);
+776   if (!candidate_count)
+777     return NULL;
+778
+779   glyph_render_workspace_t *workspace = &amp;glyph_workspace;
+780   glyph_atlas_t *atlas = &amp;workspace-&gt;atlas;
+781   atlas-&gt;shape_correlation = ops-&gt;glyph_shape_correlation
+782                                  ? ops-&gt;glyph_shape_correlation
+783                                  : glyph_shape_correlation_scalar;
+784   if (!workspace-&gt;atlas_valid ||
+785       workspace-&gt;cached_candidate_count != candidate_count ||
+786       memcmp(workspace-&gt;cached_candidates, candidates,
+787              candidate_count * sizeof(candidates[0])) != 0) {
+788     atlas-&gt;count = candidate_count;
+789     glyph_atlas_prepare(atlas, candidates);
+790     memcpy(workspace-&gt;cached_candidates, candidates,
+791            candidate_count * sizeof(candidates[0]));
+792     workspace-&gt;cached_candidate_count = candidate_count;
+793     workspace-&gt;atlas_valid = true;
+794   }
+795   // Cached matches hold indices into this frame's palette-specific atlas.
+796   memset(&amp;workspace-&gt;cache, 0, sizeof(workspace-&gt;cache));
+797   image_t cells = *image;
+798   cells.w /= 8;
+799   cells.h /= 8;
+800   ascii_frame_t frame;
+801   if (ascii_frame_init(&amp;frame, &amp;cells, &quot; .&quot;) != ASCIICHAT_OK)
+802     return NULL;
+803   frame.temporal_preselected = true;
+804
+805   for (int y = 0; y &lt; cells.h; ++y) {
+806     for (int x = 0; x &lt; cells.w; ++x) {
+807       const rgb_pixel_t *pixels =
+808           image-&gt;pixels + (size_t)y * 8 * (size_t)image-&gt;w + (size_t)x * 8;
+809       glyph_cell_t cell;
+810       glyph_sample_cell(pixels, (size_t)image-&gt;w, mode, &amp;cell);
+811       ascii_temporal_cell_t *previous =
+812           frame.stabilizer
+813               ? &amp;frame.stabilizer-&gt;cells[(size_t)y * frame.width + x]
+814               : NULL;
+815       uint32_t previous_key = previous &amp;&amp; previous-&gt;valid ? previous-&gt;glyph : 0;
+816       glyph_fit_t fit =
+817           glyph_match_cell(&amp;workspace-&gt;cache, atlas, &amp;cell, previous_key, mode);
+818       glyph_prepare_cell(&amp;frame, x, atlas, &amp;cell, fit, previous, mode,
+819                          background);
+820     }
+821     glyph_emit_row(&amp;frame, y, ops, mode, background, y + 1 &lt; cells.h);
+822   }
+823   return ascii_frame_finish(&amp;frame);
+824 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -9513,12 +9538,14 @@ if (grid) {
             <b>ascii_frame_finish</b>, <b>ascii_frame_init</b>, <b
             >ASCIICHAT_OK</b>,
             <b>glyph_render_workspace_t::atlas</b>,
-            <b>glyph_render_workspace_t::cache</b>, <b
-            >ascii_stabilizer_t::cells</b>,
-            <b>cells</b>, <b>glyph_atlas_t::count</b>, <b
-            >ERROR_INVALID_PARAM</b>,
-            <b>ascii_temporal_cell_t::glyph</b>, <b>GLYPH_COUNT</b>,
-            <b>simd_cells_t::glyph_shape_correlation</b>,
+            <b>glyph_render_workspace_t::atlas_valid</b>,
+            <b>glyph_render_workspace_t::cache</b>,
+            <b>glyph_render_workspace_t::cached_candidate_count</b>,
+            <b>glyph_render_workspace_t::cached_candidates</b>,
+            <b>ascii_stabilizer_t::cells</b>, <b>cells</b>, <b
+            >glyph_atlas_t::count</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ascii_temporal_cell_t::glyph</b>,
+            <b>GLYPH_COUNT</b>, <b>simd_cells_t::glyph_shape_correlation</b>,
             <b>glyph_shape_correlation_scalar()</b>, <b>image::h</b>,
             <b>image::pixels</b>, <b>SET_ERRNO</b>,
             <b>glyph_atlas_t::shape_correlation</b>, <b
@@ -13190,32 +13217,32 @@ if (grid) {
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>395</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>977</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>396                                            {
-397   if (!rain || !frame || !isfinite(delta_time) || delta_time &lt; 0 ||
-398       (double)delta_time * 1e9 &gt;=
-399           (double)(UINT64_MAX - rain-&gt;animation_timestamp_ns))
-400     return NULL;
-401   if (animation_set_speed(&amp;rain-&gt;animation, rain-&gt;animation_speed) !=
-402       ASCIICHAT_OK)
-403     return NULL;
-404   uint64_t now =
-405       rain-&gt;animation_timestamp_ns + (uint64_t)((double)delta_time * 1e9);
-406   now = ascii_random_animation_time(&amp;rain-&gt;animation_frame,
-407                                     (unsigned)GET_OPTION(fps), now);
-408   animation_sample_t sample;
-409   if (animation_update(&amp;rain-&gt;animation, now, &amp;sample) != ASCIICHAT_OK)
-410     return NULL;
-411   rain-&gt;animation_timestamp_ns = now;
-412   char *output = NULL;
-413   animation_target_t target = {
-414       .type = ANIMATION_TARGET_ANSI,
-415       .ansi = {.input = frame, .out = &amp;output, .rain = rain}};
-416   if (animation_apply(&amp;sample, &amp;target) != ASCIICHAT_OK)
-417     return NULL;
-418   return output;
-419 }</pre>
+          <pre>978                                            {
+979   if (!rain || !frame || !isfinite(delta_time) || delta_time &lt; 0 ||
+980       (double)delta_time * 1e9 &gt;=
+981           (double)(UINT64_MAX - rain-&gt;animation_timestamp_ns))
+982     return NULL;
+983   if (animation_set_speed(&amp;rain-&gt;animation, rain-&gt;animation_speed) !=
+984       ASCIICHAT_OK)
+985     return NULL;
+986   uint64_t now =
+987       rain-&gt;animation_timestamp_ns + (uint64_t)((double)delta_time * 1e9);
+988   now = ascii_random_animation_time(&amp;rain-&gt;animation_frame,
+989                                     (unsigned)GET_OPTION(fps), now);
+990   animation_sample_t sample;
+991   if (animation_update(&amp;rain-&gt;animation, now, &amp;sample) != ASCIICHAT_OK)
+992     return NULL;
+993   rain-&gt;animation_timestamp_ns = now;
+994   char *output = NULL;
+995   animation_target_t target = {
+996       .type = ANIMATION_TARGET_ANSI,
+997       .ansi = {.input = frame, .out = &amp;output, .rain = rain}};
+998   if (animation_apply(&amp;sample, &amp;target) != ASCIICHAT_OK)
+999     return NULL;
+1000   return output;
+1001 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13249,18 +13276,19 @@ if (grid) {
             to call with NULL pointer.
           </p>
           <p class="Pp">
-            Definition at line <b>197</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>328</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>197                                                 {
-198   if (!rain) {
-199     return;
-200   }
-201
-202   animation_destroy(&amp;rain-&gt;animation);
-203   SAFE_FREE(rain-&gt;columns);
-204   SAFE_FREE(rain-&gt;previous_brightness);
-205   SAFE_FREE(rain);
-206 }</pre>
+          <pre>328                                                 {
+329   if (!rain) {
+330     return;
+331   }
+332
+333   animation_destroy(&amp;rain-&gt;animation);
+334   free_subject_masks(rain);
+335   SAFE_FREE(rain-&gt;columns);
+336   SAFE_FREE(rain-&gt;previous_brightness);
+337   SAFE_FREE(rain);
+338 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13286,16 +13314,14 @@ if (grid) {
               glyph.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>89</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>113</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>89                                                  {
-90   if (codepoint &gt; 126 || codepoint &lt;= 32)
-91     return -1;
-92   for (size_t i = 0; i &lt; sizeof(glyph_groups) / sizeof(glyph_groups[0]); i++)
-93     if (strchr(glyph_groups[i], (int)codepoint))
-94       return (int)i;
-95   return -1;
-96 }</pre>
+          <pre>113                                                  {
+114   if (codepoint &gt; 126 || codepoint &lt;= 32)
+115     return -1;
+116   init_glyph_group_lut();
+117   return glyph_group_lut[codepoint];
+118 }</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -13330,86 +13356,76 @@ if (grid) {
             <p class="Pp">Returns NULL on memory allocation failure</p>
           </div>
           <p class="Pp">
-            Definition at line <b>118</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>259</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>118                                                                  {
-119   if (num_columns &lt;= 0 || num_rows &lt;= 0) {
-120     log_error(&quot;invalid dimensions %dx%d&quot;, num_columns, num_rows);
-121     return NULL;
-122   }
-123
-124   digital_rain_t *rain =
-125       SAFE_CALLOC(1, sizeof(digital_rain_t), digital_rain_t *);
-126   if (!rain) {
-127     log_error(&quot;failed to allocate context&quot;);
-128     return NULL;
-129   }
-130   defer_named(release_rain, SAFE_FREE(rain));
-131
-132   rain-&gt;num_columns = num_columns;
-133   rain-&gt;num_rows = num_rows;
-134
-135   // Allocate column state array
-136   rain-&gt;columns =
-137       SAFE_CALLOC((size_t)num_columns, sizeof(digital_rain_column_t),
-138                   digital_rain_column_t *);
-139   if (!rain-&gt;columns) {
-140     log_error(&quot;failed to allocate column array&quot;);
-141     return NULL;
-142   }
-143   defer_named(release_columns, SAFE_FREE(rain-&gt;columns));
-144
-145   // Allocate previous brightness array
-146   size_t grid_size = (size_t)num_columns * (size_t)num_rows;
-147   rain-&gt;previous_brightness = SAFE_CALLOC(grid_size, sizeof(float), float *);
-148   if (!rain-&gt;previous_brightness) {
-149     log_error(&quot;failed to allocate brightness array&quot;);
-150     return NULL;
-151   }
-152
-153   uint64_t column_stream = ascii_random_stream(UINT64_C(0x5241494e));
-154   rain-&gt;glyph_stream = ascii_random_stream(UINT64_C(0x5241494e474c5950));
-155   // Initialize per-column random offsets
-156   for (int col = 0; col &lt; num_columns; col++) {
-157     digital_rain_column_t *column = &amp;rain-&gt;columns[col];
-158     uint64_t index = (uint64_t)col * 5;
-159     column-&gt;time_offset = ascii_random_unit(column_stream, index) * 1000.0f;
-160     column-&gt;speed_multiplier =
-161         ascii_random_unit(column_stream, index + 1) * 0.5f + 0.5f;
-162     column-&gt;phase_offset =
-163         ascii_random_unit(column_stream, index + 2) * (float)M_PI * 2.0f;
-164     column-&gt;length_multiplier =
-165         0.75f + 0.5f * ascii_random_unit(column_stream, index + 3);
-166     column-&gt;gap_multiplier =
-167         0.25f + 0.65f * ascii_random_unit(column_stream, index + 4);
-168   }
-169
-170   // Set default parameters
-171   rain-&gt;fall_speed = DIGITAL_RAIN_DEFAULT_FALL_SPEED;
-172   rain-&gt;raindrop_length = DIGITAL_RAIN_DEFAULT_RAINDROP_LENGTH;
-173   rain-&gt;brightness_decay = DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY;
-174   rain-&gt;animation_speed = DIGITAL_RAIN_DEFAULT_ANIMATION_SPEED;
-175   rain-&gt;color_r = DIGITAL_RAIN_DEFAULT_COLOR_R;
-176   rain-&gt;color_g = DIGITAL_RAIN_DEFAULT_COLOR_G;
-177   rain-&gt;color_b = DIGITAL_RAIN_DEFAULT_COLOR_B;
-178   rain-&gt;cursor_brightness = DIGITAL_RAIN_DEFAULT_CURSOR_BRIGHTNESS;
-179   rain-&gt;rainbow_mode = false;
-180   rain-&gt;first_frame = true;
-181   rain-&gt;time = 0.0f;
-182
-183   animation_init(
-184       &amp;rain-&gt;animation, &quot;digital_rain&quot;,
-185       (animation_config_t){.type = ANIMATION_DIGITAL_RAIN,
-186                            .fps = 60,
-187                            .speed = 1,
-188                            .hidden_policy = ANIMATION_HIDDEN_CONTINUE});
-189   animation_sample_t initial;
-190   animation_update(&amp;rain-&gt;animation, 0, &amp;initial);
-191   log_info(&quot;Digital rain initialized: %dx%d grid&quot;, num_columns, num_rows);
-192   defer_cancel(release_columns);
-193   defer_cancel(release_rain);
-194   return rain;
-195 }</pre>
+          <pre>259                                                                  {
+260   if (num_columns &lt;= 0 || num_rows &lt;= 0) {
+261     log_error(&quot;invalid dimensions %dx%d&quot;, num_columns, num_rows);
+262     return NULL;
+263   }
+264
+265   digital_rain_t *rain =
+266       SAFE_CALLOC(1, sizeof(digital_rain_t), digital_rain_t *);
+267   if (!rain) {
+268     log_error(&quot;failed to allocate context&quot;);
+269     return NULL;
+270   }
+271   defer_named(release_rain, SAFE_FREE(rain));
+272
+273   rain-&gt;num_columns = num_columns;
+274   rain-&gt;num_rows = num_rows;
+275
+276   // Allocate column state array
+277   rain-&gt;columns =
+278       SAFE_CALLOC((size_t)num_columns, sizeof(digital_rain_column_t),
+279                   digital_rain_column_t *);
+280   if (!rain-&gt;columns) {
+281     log_error(&quot;failed to allocate column array&quot;);
+282     return NULL;
+283   }
+284   defer_named(release_columns, SAFE_FREE(rain-&gt;columns));
+285
+286   // Allocate previous brightness array
+287   size_t grid_size = (size_t)num_columns * (size_t)num_rows;
+288   rain-&gt;previous_brightness = SAFE_CALLOC(grid_size, sizeof(float), float *);
+289   if (!rain-&gt;previous_brightness) {
+290     log_error(&quot;failed to allocate brightness array&quot;);
+291     return NULL;
+292   }
+293
+294   rain-&gt;column_stream = ascii_random_stream(UINT64_C(0x5241494e));
+295   rain-&gt;glyph_stream = ascii_random_stream(UINT64_C(0x5241494e474c5950));
+296   // Initialize per-column random offsets and depth layers
+297   for (int col = 0; col &lt; num_columns; col++) {
+298     init_rain_column(&amp;rain-&gt;columns[col], rain-&gt;column_stream, col);
+299   }
+300
+301   // Set default parameters
+302   rain-&gt;fall_speed = DIGITAL_RAIN_DEFAULT_FALL_SPEED;
+303   rain-&gt;raindrop_length = DIGITAL_RAIN_DEFAULT_RAINDROP_LENGTH;
+304   rain-&gt;brightness_decay = DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY;
+305   rain-&gt;animation_speed = DIGITAL_RAIN_DEFAULT_ANIMATION_SPEED;
+306   rain-&gt;color_r = DIGITAL_RAIN_DEFAULT_COLOR_R;
+307   rain-&gt;color_g = DIGITAL_RAIN_DEFAULT_COLOR_G;
+308   rain-&gt;color_b = DIGITAL_RAIN_DEFAULT_COLOR_B;
+309   rain-&gt;cursor_brightness = DIGITAL_RAIN_DEFAULT_CURSOR_BRIGHTNESS;
+310   rain-&gt;rainbow_mode = false;
+311   rain-&gt;first_frame = true;
+312   rain-&gt;time = 0.0f;
+313
+314   animation_init(
+315       &amp;rain-&gt;animation, &quot;digital_rain&quot;,
+316       (animation_config_t){.type = ANIMATION_DIGITAL_RAIN,
+317                            .fps = 60,
+318                            .speed = 1,
+319                            .hidden_policy = ANIMATION_HIDDEN_CONTINUE});
+320   animation_sample_t initial;
+321   animation_update(&amp;rain-&gt;animation, 0, &amp;initial);
+322   log_info(&quot;Digital rain initialized: %dx%d grid&quot;, num_columns, num_rows);
+323   defer_cancel(release_columns);
+324   defer_cancel(release_rain);
+325   return rain;
+326 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13418,8 +13434,8 @@ if (grid) {
             <b>animation_update()</b>, <b>ascii_random_stream()</b>,
             <b>digital_rain::brightness_decay</b>, <b>digital_rain::color_b</b>,
             <b>digital_rain::color_g</b>, <b>digital_rain::color_r</b>,
-            <b>digital_rain::columns</b>, <b
-            >digital_rain::cursor_brightness</b>,
+            <b>digital_rain::column_stream</b>, <b>digital_rain::columns</b>,
+            <b>digital_rain::cursor_brightness</b>,
             <b>DIGITAL_RAIN_DEFAULT_ANIMATION_SPEED</b>,
             <b>DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY</b>,
             <b>DIGITAL_RAIN_DEFAULT_COLOR_B</b>, <b
@@ -13429,19 +13445,13 @@ if (grid) {
             <b>DIGITAL_RAIN_DEFAULT_FALL_SPEED</b>,
             <b>DIGITAL_RAIN_DEFAULT_RAINDROP_LENGTH</b>,
             <b>digital_rain::fall_speed</b>, <b>digital_rain::first_frame</b>,
-            <b>digital_rain_column_t::gap_multiplier</b>,
-            <b>digital_rain::glyph_stream</b>,
-            <b>digital_rain_column_t::length_multiplier</b>, <b>log_error</b>,
-            <b>log_info</b>, <b>M_PI</b>, <b>digital_rain::num_columns</b>,
-            <b>digital_rain::num_rows</b>, <b
-            >digital_rain_column_t::phase_offset</b>,
+            <b>digital_rain::glyph_stream</b>, <b>log_error</b>, <b
+            >log_info</b>,
+            <b>digital_rain::num_columns</b>, <b>digital_rain::num_rows</b>,
             <b>digital_rain::previous_brightness</b>, <b
             >digital_rain::rainbow_mode</b>,
             <b>digital_rain::raindrop_length</b>, <b>SAFE_CALLOC</b>, <b
-            >SAFE_FREE</b>,
-            <b>digital_rain_column_t::speed_multiplier</b>, <b
-            >digital_rain::time</b>, and <b
-            >digital_rain_column_t::time_offset</b>.
+            >SAFE_FREE</b>, and <b>digital_rain::time</b>.
           </p>
           <p class="Pp">
             Referenced by <b>mirror_convert_frame()</b>, and
@@ -13458,152 +13468,270 @@ if (grid) {
             #include &lt;<b>lib/video/anim/backends.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>421</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>1003</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>422                                             {
-423   if (!rain || !frame) {
-424     log_error(&quot;NULL parameter&quot;);
-425     return NULL;
-426   }
-427
-428   if (!isfinite(seconds) || seconds &lt; 0)
-429     return NULL;
-430   float elapsed = fmaxf(0.0f, seconds - rain-&gt;time);
-431   rain-&gt;time = seconds;
-432   float sim_time = seconds;
-433   // brightness_decay retains its meaning as a blend factor at 60 Hz.
-434   float decay = fminf(1.0f, fmaxf(0.0f, rain-&gt;brightness_decay));
-435   float alpha = elapsed &gt; 0 ? 1.0f - powf(1.0f - decay, elapsed * 60.0f) : 0.0f;
-436
-437   if (rain-&gt;rainbow_mode)
-438     color_filter_calculate_rainbow(sim_time, &amp;rain-&gt;color_r, &amp;rain-&gt;color_g,
-439                                    &amp;rain-&gt;color_b);
-440
-441   size_t input_len = strlen(frame);
-442   size_t output_capacity;
-443   if (ckd_mul(&amp;output_capacity, input_len, 48) ||
-444       ckd_add(&amp;output_capacity, output_capacity, 1024))
-445     return NULL;
-446   char *output = SAFE_MALLOC(output_capacity, char *);
-447   if (!output)
-448     return NULL;
-449
-450   const char *src = frame;
-451   char *dst = output;
-452   size_t remaining = output_capacity;
-453   int col = 0, row = 0;
-454   float foreground_luminance = 1.0f, background_luminance = 0.0f;
-455   bool has_background = false;
-456   bool colored = false;
-457
-458   while (*src &amp;&amp; remaining &gt; 100) {
-459     if (*src == '\033') {
-460       int r, g, b;
-461       bool foreground;
-462       const char *after = parse_ansi_color(src, &amp;r, &amp;g, &amp;b, &amp;foreground);
-463       if (after) {
-464         float luminance =
-465             fminf(1.0f, fmaxf(0.0f, (0.2126f * r + 0.7152f * g + 0.0722f * b) /
-466                                         255.0f));
-467         if (foreground)
-468           foreground_luminance = luminance;
-469         else {
-470           background_luminance = luminance;
-471           has_background = true;
-472         }
-473         src = after;
-474       } else {
-475         after = skip_ansi_sequence(src);
-476         size_t count = (size_t)(after - src);
-477         if ((count == 4 &amp;&amp; memcmp(src, &quot;\033[0m&quot;, 4) == 0) ||
-478             (count == 3 &amp;&amp; memcmp(src, &quot;\033[m&quot;, 3) == 0)) {
-479           foreground_luminance = 1.0f;
-480           has_background = false;
-481         }
-482         memcpy(dst, src, count);
-483         dst += count;
-484         remaining -= count;
-485         src = after;
-486       }
-487       continue;
-488     }
-489     if (*src == '\n' || *src == '\r') {
-490       if (*src == '\n')
-491         row++;
-492       col = 0;
-493       *dst++ = *src++;
-494       remaining--;
-495       continue;
-496     }
-497
-498     float head;
-499     float brightness = get_rain_brightness(rain, col, row, sim_time, &amp;head);
-500     // Update once per cell, independently of how many ANSI sequences precede
-501     // it.
-502     if (row &lt; rain-&gt;num_rows &amp;&amp; col &lt; rain-&gt;num_columns) {
-503       size_t idx = (size_t)row * (size_t)rain-&gt;num_columns + (size_t)col;
-504       if (!rain-&gt;first_frame)
-505         brightness = rain-&gt;previous_brightness[idx] +
-506                      (brightness - rain-&gt;previous_brightness[idx]) * alpha;
-507       rain-&gt;previous_brightness[idx] = brightness;
-508     }
-509     int count = generate_rain_color(dst, remaining, rain, brightness, head,
-510                                     foreground_luminance, true);
-511     colored = true;
-512     dst += count;
-513     remaining -= (size_t)count;
-514     if (has_background) {
-515       count = generate_rain_color(dst, remaining, rain, brightness, head,
-516                                   background_luminance, false);
-517       dst += count;
-518       remaining -= (size_t)count;
-519     }
-520     uint32_t codepoint;
-521     int bytes = utf8_decode((const uint8_t *)src, &amp;codepoint);
-522     if (bytes &lt;= 0) {
-523       bytes = 1;
-524       codepoint = (uint8_t)*src;
-525     }
-526     if (bytes == 1 &amp;&amp; codepoint &gt; 32 &amp;&amp; codepoint &lt; 127) {
-527       *dst++ = (char)mutate_glyph(rain, codepoint, col, row, sim_time);
-528       src++;
-529       remaining--;
-530     } else {
-531       memcpy(dst, src, (size_t)bytes);
-532       dst += bytes;
-533       src += bytes;
-534       remaining -= (size_t)bytes;
-535     }
-536     col++;
-537   }
-538   // Monochrome input has no trailing SGR reset to copy. The effect introduces
-539   // colors itself, so every colored result must restore terminal attributes.
-540   if (colored) {
-541     const char reset[] = &quot;\033[0m&quot;;
-542     if (remaining &lt; sizeof(reset)) {
-543       SAFE_FREE(output);
-544       return NULL;
-545     }
-546     memcpy(dst, reset, sizeof(reset));
-547   } else {
-548     *dst = '\0';
-549   }
-550   rain-&gt;first_frame = false;
-551   return output;
-552 }</pre>
+          <pre>1004                                             {
+1005   if (!rain || !frame) {
+1006     log_error(&quot;NULL parameter&quot;);
+1007     return NULL;
+1008   }
+1009
+1010   if (!isfinite(seconds) || seconds &lt; 0)
+1011     return NULL;
+1012   float elapsed = fmaxf(0.0f, seconds - rain-&gt;time);
+1013   rain-&gt;time = seconds;
+1014   float sim_time = seconds;
+1015   // Asymmetric attack/decay: heads snap bright sharply while trails fade
+1016   // smoothly, remaining strictly time-step invariant across frame rates.
+1017   float decay = fminf(1.0f, fmaxf(0.0f, rain-&gt;brightness_decay));
+1018   float attack = fminf(1.0f, decay * 6.0f + 0.45f);
+1019   if (decay &lt;= 0.0f)
+1020     attack = 0.0f;
+1021   float alpha_decay =
+1022       elapsed &gt; 0 ? 1.0f - powf(1.0f - decay, elapsed * 60.0f) : 0.0f;
+1023   float alpha_attack =
+1024       elapsed &gt; 0 ? 1.0f - powf(1.0f - attack, elapsed * 60.0f) : 0.0f;
+1025
+1026   if (rain-&gt;rainbow_mode)
+1027     color_filter_calculate_rainbow(sim_time, &amp;rain-&gt;color_r, &amp;rain-&gt;color_g,
+1028                                    &amp;rain-&gt;color_b);
+1029
+1030   size_t input_len = strlen(frame);
+1031   size_t grid_cells = 0;
+1032   size_t initial_capacity = 1024;
+1033   if (!ckd_mul(&amp;grid_cells, (size_t)rain-&gt;num_columns,
+1034                (size_t)rain-&gt;num_rows)) {
+1035     size_t grid_bytes = 0;
+1036     if (!ckd_mul(&amp;grid_bytes, grid_cells, 24u) &amp;&amp;
+1037         !ckd_add(&amp;grid_bytes, grid_bytes, 1024u))
+1038       initial_capacity = grid_bytes;
+1039   }
+1040   size_t input_estimate = 0;
+1041   if (!ckd_mul(&amp;input_estimate, input_len, 4u) &amp;&amp;
+1042       !ckd_add(&amp;input_estimate, input_estimate, 1024u) &amp;&amp;
+1043       input_estimate &gt; initial_capacity)
+1044     initial_capacity = input_estimate;
+1045
+1046   outbuf_t out = {0};
+1047   ob_reserve(&amp;out, initial_capacity);
+1048   if (!out.buf)
+1049     return NULL;
+1050   defer_named(release_output, SAFE_FREE(out.buf));
+1051
+1052   init_glyph_group_lut();
+1053
+1054   uint32_t promo_hi = 0;
+1055   uint32_t promo_lo = 0;
+1056   if (rain-&gt;has_subject_masks) {
+1057     unsigned present_groups = 0;
+1058     for (const char *p = frame; *p;) {
+1059       if (*p == '\033') {
+1060         p = skip_ansi_sequence(p);
+1061         continue;
+1062       }
+1063       unsigned char ch = (unsigned char)*p++;
+1064       if (ch &gt; 32 &amp;&amp; ch &lt; 127) {
+1065         int g = glyph_group_lut[ch];
+1066         if (g &gt;= 0) {
+1067           present_groups |= 1u &lt;&lt; (unsigned)g;
+1068           if ((present_groups &amp; ((1u &lt;&lt; 3) | (1u &lt;&lt; 4))) ==
+1069               ((1u &lt;&lt; 3) | (1u &lt;&lt; 4))) {
+1070             break;
+1071           }
+1072         }
+1073       }
+1074     }
+1075     if (present_groups &amp; (1u &lt;&lt; 4))
+1076       promo_hi = 'o';
+1077     else if (present_groups &amp; (1u &lt;&lt; 5))
+1078       promo_hi = '#';
+1079     else if (present_groups &amp; (1u &lt;&lt; 3))
+1080       promo_hi = 'x';
+1081     else if (present_groups &amp; (1u &lt;&lt; 2))
+1082       promo_hi = '!';
+1083
+1084     if (present_groups &amp; (1u &lt;&lt; 3))
+1085       promo_lo = 'x';
+1086     else if (present_groups &amp; (1u &lt;&lt; 4))
+1087       promo_lo = 'o';
+1088     else if (present_groups &amp; (1u &lt;&lt; 2))
+1089       promo_lo = '!';
+1090     else if (present_groups &amp; (1u &lt;&lt; 5))
+1091       promo_lo = '#';
+1092   }
+1093
+1094   // Precompute per-column wave parameters once per frame instead of per cell.
+1095   rain_column_frame_t stack_cols[512];
+1096   rain_column_frame_t *col_frames = stack_cols;
+1097   rain_column_frame_t *heap_cols = NULL;
+1098   if (rain-&gt;num_columns &gt; (int)(sizeof(stack_cols) / sizeof(stack_cols[0]))) {
+1099     heap_cols = SAFE_MALLOC((size_t)rain-&gt;num_columns * sizeof(*heap_cols),
+1100                             rain_column_frame_t *);
+1101     if (!heap_cols)
+1102       return NULL;
+1103     col_frames = heap_cols;
+1104   }
+1105   defer(SAFE_FREE(heap_cols));
+1106
+1107   for (int c = 0; c &lt; rain-&gt;num_columns; c++) {
+1108     const digital_rain_column_t *column = &amp;rain-&gt;columns[c];
+1109     float length = rain-&gt;raindrop_length * column-&gt;length_multiplier;
+1110     float gap = length * column-&gt;gap_multiplier;
+1111     float period = length + gap;
+1112     float travel = column-&gt;time_offset +
+1113                    sim_time * rain-&gt;fall_speed * column-&gt;speed_multiplier +
+1114                    0.35f * sinf(sim_time * 0.7f + column-&gt;phase_offset);
+1115     col_frames[c].period = period;
+1116     col_frames[c].inv_period = period &gt; 0.0f ? 1.0f / period : 0.0f;
+1117     col_frames[c].length = length;
+1118     col_frames[c].inv_length = length &gt; 0.0f ? 1.0f / length : 0.0f;
+1119     col_frames[c].travel = travel;
+1120     col_frames[c].depth = column-&gt;depth &gt; 0.0f ? column-&gt;depth : 1.0f;
+1121   }
+1122
+1123   // Bound total expanded cells so malformed CSI REP counts cannot exhaust
+1124   // memory.
+1125   const size_t max_cells = 1024u * 1024u;
+1126   size_t emitted_cells = 0;
+1127
+1128   const char *src = frame;
+1129   int col = 0, row = 0;
+1130   float fg_luma_sqrt = 1.0f, background_luminance = 0.0f;
+1131   bool has_background = false;
+1132   bool colored = false;
+1133   char last_glyph[4] = {0};
+1134   int last_glyph_len = 0;
+1135   uint32_t last_codepoint = 0;
+1136
+1137   while (*src) {
+1138     if (*src == '\033') {
+1139       int r, g, b;
+1140       bool foreground;
+1141       const char *after = parse_ansi_color(src, &amp;r, &amp;g, &amp;b, &amp;foreground);
+1142       if (after) {
+1143         float luminance =
+1144             fminf(1.0f, fmaxf(0.0f, (0.2126f * r + 0.7152f * g + 0.0722f * b) /
+1145                                         255.0f));
+1146         if (foreground)
+1147           fg_luma_sqrt = sqrtf(luminance);
+1148         else {
+1149           background_luminance = luminance;
+1150           has_background = true;
+1151         }
+1152         src = after;
+1153         continue;
+1154       }
+1155
+1156       uint32_t repeat_count = 0;
+1157       bool rep_overflow = false;
+1158       after = parse_ansi_rep(src, &amp;repeat_count, &amp;rep_overflow);
+1159       if (after) {
+1160         if (rep_overflow) {
+1161           log_error(&quot;Digital rain CSI REP parameter overflow&quot;);
+1162           return NULL;
+1163         }
+1164         if (last_glyph_len &gt; 0) {
+1165           if (repeat_count &gt; max_cells - emitted_cells) {
+1166             log_error(&quot;Digital rain CSI REP expansion exceeds limit&quot;);
+1167             return NULL;
+1168           }
+1169           // Expand CSI REP into per-column rain cells so horizontal runs keep
+1170           // independent columns and never shift or flicker cells to the right.
+1171           for (uint32_t i = 0; i &lt; repeat_count; i++) {
+1172             emit_rain_cell(&amp;out, rain, col_frames, col, row, sim_time,
+1173                            alpha_attack, alpha_decay, fg_luma_sqrt,
+1174                            background_luminance, has_background, last_glyph,
+1175                            last_glyph_len, last_codepoint, promo_hi, promo_lo,
+1176                            &amp;colored);
+1177             col++;
+1178             emitted_cells++;
+1179           }
+1180         }
+1181         src = after;
+1182         continue;
+1183       }
+1184
+1185       after = skip_ansi_sequence(src);
+1186       size_t count = (size_t)(after - src);
+1187       if ((count == 4 &amp;&amp; memcmp(src, &quot;\033[0m&quot;, 4) == 0) ||
+1188           (count == 3 &amp;&amp; memcmp(src, &quot;\033[m&quot;, 3) == 0)) {
+1189         fg_luma_sqrt = 1.0f;
+1190         has_background = false;
+1191       }
+1192       ob_write(&amp;out, src, count);
+1193       src = after;
+1194       continue;
+1195     }
+1196     if (*src == '\n' || *src == '\r') {
+1197       if (*src == '\n')
+1198         row++;
+1199       col = 0;
+1200       last_glyph_len = 0;
+1201       ob_putc(&amp;out, *src++);
+1202       continue;
+1203     }
+1204
+1205     uint32_t codepoint;
+1206     int bytes = utf8_decode((const uint8_t *)src, &amp;codepoint);
+1207     if (bytes &lt;= 0 || bytes &gt; (int)sizeof(last_glyph)) {
+1208       bytes = 1;
+1209       codepoint = (uint8_t)*src;
+1210     }
+1211     if (emitted_cells &gt;= max_cells) {
+1212       log_error(&quot;Digital rain frame exceeds cell limit&quot;);
+1213       return NULL;
+1214     }
+1215     memcpy(last_glyph, src, (size_t)bytes);
+1216     last_glyph_len = bytes;
+1217     last_codepoint = codepoint;
+1218
+1219     emit_rain_cell(&amp;out, rain, col_frames, col, row, sim_time, alpha_attack,
+1220                    alpha_decay, fg_luma_sqrt, background_luminance,
+1221                    has_background, last_glyph, last_glyph_len, last_codepoint,
+1222                    promo_hi, promo_lo, &amp;colored);
+1223     src += bytes;
+1224     col++;
+1225     emitted_cells++;
+1226   }
+1227   // Monochrome input has no trailing SGR reset to copy. The effect introduces
+1228   // colors itself, so every colored result must restore terminal attributes.
+1229   if (colored)
+1230     emit_reset(&amp;out);
+1231   ob_term(&amp;out);
+1232   rain-&gt;first_frame = false;
+1233   defer_cancel(release_output);
+1234   return out.buf;
+1235 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>digital_rain::brightness_decay</b>,
-            <b>digital_rain::color_b</b>, <b
-            >color_filter_calculate_rainbow()</b>,
-            <b>digital_rain::color_g</b>, <b>digital_rain::color_r</b>,
-            <b>digital_rain::first_frame</b>, <b>log_error</b>,
-            <b>digital_rain::num_columns</b>, <b
-            >digital_rain::previous_brightness</b>,
-            <b>digital_rain::rainbow_mode</b>, <b>SAFE_FREE</b>, <b
-            >SAFE_MALLOC</b>,
-            <b>digital_rain::time</b>, and <b>utf8_decode()</b>.
+            <b>outbuf_t::buf</b>, <b>digital_rain::color_b</b>,
+            <b>color_filter_calculate_rainbow()</b>, <b
+            >digital_rain::color_g</b>,
+            <b>digital_rain::color_r</b>, <b>digital_rain::columns</b>,
+            <b>digital_rain_column_t::depth</b>, <b
+            >rain_column_frame_t::depth</b>,
+            <b>emit_reset()</b>, <b>digital_rain::fall_speed</b>,
+            <b>digital_rain::first_frame</b>,
+            <b>digital_rain_column_t::gap_multiplier</b>,
+            <b>digital_rain::has_subject_masks</b>,
+            <b>rain_column_frame_t::inv_length</b>,
+            <b>rain_column_frame_t::inv_period</b>, <b
+            >rain_column_frame_t::length</b>,
+            <b>digital_rain_column_t::length_multiplier</b>, <b>log_error</b>,
+            <b>digital_rain::num_columns</b>, <b>digital_rain::num_rows</b>,
+            <b>ob_putc()</b>, <b>ob_reserve()</b>, <b>ob_term()</b>, <b
+            >ob_write()</b>,
+            <b>rain_column_frame_t::period</b>,
+            <b>digital_rain_column_t::phase_offset</b>,
+            <b>digital_rain::rainbow_mode</b>, <b
+            >digital_rain::raindrop_length</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>,
+            <b>digital_rain_column_t::speed_multiplier</b>, <b
+            >digital_rain::time</b>,
+            <b>digital_rain_column_t::time_offset</b>,
+            <b>rain_column_frame_t::travel</b>, and <b>utf8_decode()</b>.
           </p>
           <p class="Pp">Referenced by <b>animation_apply()</b>.</p>
         </section>
@@ -13625,25 +13753,25 @@ if (grid) {
             restarting the effect.
           </p>
           <p class="Pp">
-            Definition at line <b>208</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>652</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>208                                               {
-209   if (!rain) {
-210     return;
-211   }
-212
-213   animation_reset(&amp;rain-&gt;animation);
-214   rain-&gt;animation_timestamp_ns = 0;
-215   rain-&gt;animation_frame = 0;
-216   animation_sample_t initial;
-217   animation_update(&amp;rain-&gt;animation, 0, &amp;initial);
-218   rain-&gt;time = 0.0f;
-219   rain-&gt;first_frame = true;
-220
-221   // Clear previous brightness
-222   size_t grid_size = (size_t)rain-&gt;num_columns * (size_t)rain-&gt;num_rows;
-223   memset(rain-&gt;previous_brightness, 0, grid_size * sizeof(float));
-224 }</pre>
+          <pre>652                                               {
+653   if (!rain) {
+654     return;
+655   }
+656
+657   animation_reset(&amp;rain-&gt;animation);
+658   rain-&gt;animation_timestamp_ns = 0;
+659   rain-&gt;animation_frame = 0;
+660   animation_sample_t initial;
+661   animation_update(&amp;rain-&gt;animation, 0, &amp;initial);
+662   rain-&gt;time = 0.0f;
+663   rain-&gt;first_frame = true;
+664
+665   // Clear previous brightness
+666   size_t grid_size = (size_t)rain-&gt;num_columns * (size_t)rain-&gt;num_rows;
+667   memset(rain-&gt;previous_brightness, 0, grid_size * sizeof(float));
+668 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13656,6 +13784,99 @@ if (grid) {
             >digital_rain::previous_brightness</b>, and
             <b>digital_rain::time</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_digital_rain_resize_(">
+            <a class="permalink" href="#bool_digital_rain_resize_("
+            >bool digital_rain_resize (<b>digital_rain_t</b> * rain, int
+              num_columns, int num_rows)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/video/anim/digital_rain.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>rain</i> Digital rain context to resize
+            <br />
+            <i>num_columns</i> New column count (&gt; 0)
+            <br />
+            <i>num_rows</i> New row count (&gt; 0)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true on success, false on invalid arguments or allocation failure
+          </div>
+          <p class="Pp">
+            Preserves simulation time, animation clock, and existing column
+            phases so terminal resizes never teleport raindrops back to t=0.
+          </p>
+          <p class="Pp">
+            Definition at line <b>340</b> of file <b>digital_rain.c</b>.
+          </p>
+          <pre>340                                                                               {
+341   if (!rain || num_columns &lt;= 0 || num_rows &lt;= 0) {
+342     return false;
+343   }
+344   if (rain-&gt;num_columns == num_columns &amp;&amp; rain-&gt;num_rows == num_rows) {
+345     return true;
+346   }
+347
+348   size_t new_grid_size = 0;
+349   if (ckd_mul(&amp;new_grid_size, (size_t)num_columns, (size_t)num_rows)) {
+350     return false;
+351   }
+352
+353   digital_rain_column_t *new_columns =
+354       SAFE_CALLOC((size_t)num_columns, sizeof(digital_rain_column_t),
+355                   digital_rain_column_t *);
+356   if (!new_columns) {
+357     return false;
+358   }
+359   float *new_brightness = SAFE_CALLOC(new_grid_size, sizeof(float), float *);
+360   if (!new_brightness) {
+361     SAFE_FREE(new_columns);
+362     return false;
+363   }
+364
+365   int copy_cols =
+366       num_columns &lt; rain-&gt;num_columns ? num_columns : rain-&gt;num_columns;
+367   int copy_rows = num_rows &lt; rain-&gt;num_rows ? num_rows : rain-&gt;num_rows;
+368   if (copy_cols &gt; 0 &amp;&amp; rain-&gt;columns) {
+369     memcpy(new_columns, rain-&gt;columns,
+370            (size_t)copy_cols * sizeof(digital_rain_column_t));
+371   }
+372   for (int col = copy_cols; col &lt; num_columns; col++) {
+373     init_rain_column(&amp;new_columns[col], rain-&gt;column_stream, col);
+374   }
+375   if (copy_cols &gt; 0 &amp;&amp; copy_rows &gt; 0 &amp;&amp; rain-&gt;previous_brightness) {
+376     for (int r = 0; r &lt; copy_rows; r++) {
+377       memcpy(new_brightness + (size_t)r * (size_t)num_columns,
+378              rain-&gt;previous_brightness + (size_t)r * (size_t)rain-&gt;num_columns,
+379              (size_t)copy_cols * sizeof(float));
+380     }
+381   }
+382
+383   SAFE_FREE(rain-&gt;columns);
+384   SAFE_FREE(rain-&gt;previous_brightness);
+385   rain-&gt;columns = new_columns;
+386   rain-&gt;previous_brightness = new_brightness;
+387   rain-&gt;num_columns = num_columns;
+388   rain-&gt;num_rows = num_rows;
+389
+390   // Release subject workspaces so they reallocate cleanly at the new size.
+391   free_subject_masks(rain);
+392   return true;
+393 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>digital_rain::column_stream</b>,
+            <b>digital_rain::columns</b>, <b>digital_rain::num_columns</b>,
+            <b>digital_rain::num_rows</b>, <b
+            >digital_rain::previous_brightness</b>,
+            <b>SAFE_CALLOC</b>, and <b>SAFE_FREE</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_digital_rain_set_color_(">
@@ -13678,15 +13899,15 @@ if (grid) {
             <i>b</i> Blue component (0-255)
           </div>
           <p class="Pp">
-            Definition at line <b>243</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>687</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>244                                        {
-245   if (rain) {
-246     rain-&gt;color_r = r;
-247     rain-&gt;color_g = g;
-248     rain-&gt;color_b = b;
-249   }
-250 }</pre>
+          <pre>688                                        {
+689   if (rain) {
+690     rain-&gt;color_r = r;
+691     rain-&gt;color_g = g;
+692     rain-&gt;color_b = b;
+693   }
+694 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13719,37 +13940,37 @@ if (grid) {
             If filter is COLOR_FILTER_NONE, uses default Matrix green.
           </p>
           <p class="Pp">
-            Definition at line <b>252</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>696</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>253                                                                {
-254   if (!rain) {
-255     return;
-256   }
-257
-258   // If no filter is set, use default Matrix green
-259   if (filter == COLOR_FILTER_NONE) {
-260     rain-&gt;rainbow_mode = false;
-261     digital_rain_set_color(rain, DIGITAL_RAIN_DEFAULT_COLOR_R,
-262                            DIGITAL_RAIN_DEFAULT_COLOR_G,
-263                            DIGITAL_RAIN_DEFAULT_COLOR_B);
-264     return;
-265   }
-266
-267   // Rainbow mode: enable dynamic color cycling
-268   if (filter == COLOR_FILTER_RAINBOW) {
-269     rain-&gt;rainbow_mode = true;
-270     // Set initial color to red (will be overridden during rendering)
-271     digital_rain_set_color(rain, 255, 0, 0);
-272     return;
-273   }
-274
-275   // Get color from filter metadata
-276   rain-&gt;rainbow_mode = false;
-277   const color_filter_def_t *filter_def = color_filter_get_metadata(filter);
-278   if (filter_def) {
-279     digital_rain_set_color(rain, filter_def-&gt;r, filter_def-&gt;g, filter_def-&gt;b);
-280   }
-281 }</pre>
+          <pre>697                                                                {
+698   if (!rain) {
+699     return;
+700   }
+701
+702   // If no filter is set, use default Matrix green
+703   if (filter == COLOR_FILTER_NONE) {
+704     rain-&gt;rainbow_mode = false;
+705     digital_rain_set_color(rain, DIGITAL_RAIN_DEFAULT_COLOR_R,
+706                            DIGITAL_RAIN_DEFAULT_COLOR_G,
+707                            DIGITAL_RAIN_DEFAULT_COLOR_B);
+708     return;
+709   }
+710
+711   // Rainbow mode: enable dynamic color cycling
+712   if (filter == COLOR_FILTER_RAINBOW) {
+713     rain-&gt;rainbow_mode = true;
+714     // Set initial color to red (will be overridden during rendering)
+715     digital_rain_set_color(rain, 255, 0, 0);
+716     return;
+717   }
+718
+719   // Get color from filter metadata
+720   rain-&gt;rainbow_mode = false;
+721   const color_filter_def_t *filter_def = color_filter_get_metadata(filter);
+722   if (filter_def) {
+723     digital_rain_set_color(rain, filter_def-&gt;r, filter_def-&gt;g, filter_def-&gt;b);
+724   }
+725 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13783,13 +14004,13 @@ if (grid) {
             <i>speed</i> Fall speed multiplier (suggested range: 0.1 to 5.0)
           </div>
           <p class="Pp">
-            Definition at line <b>231</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>675</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>231                                                                     {
-232   if (rain) {
-233     rain-&gt;fall_speed = speed;
-234   }
-235 }</pre>
+          <pre>675                                                                     {
+676   if (rain) {
+677     rain-&gt;fall_speed = speed;
+678   }
+679 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>digital_rain::fall_speed</b>.</p>
@@ -13811,16 +14032,332 @@ if (grid) {
             50.0)
           </div>
           <p class="Pp">
-            Definition at line <b>237</b> of file <b>digital_rain.c</b>.
+            Definition at line <b>681</b> of file <b>digital_rain.c</b>.
           </p>
-          <pre>237                                                                           {
-238   if (rain) {
-239     rain-&gt;raindrop_length = length;
-240   }
-241 }</pre>
+          <pre>681                                                                           {
+682   if (rain) {
+683     rain-&gt;raindrop_length = length;
+684   }
+685 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>digital_rain::raindrop_length</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_digital_rain_update_subject_(">
+            <a class="permalink" href="#void_digital_rain_update_subject_("
+            >void digital_rain_update_subject (<b>digital_rain_t</b> * rain,
+              const
+              <b>rgb_pixel_t</b> * rgb, int src_w, int src_h, const
+              <b>face_follow_rect_t</b> * faces, size_t num_faces, bool flip_x,
+              bool flip_y)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/video/anim/digital_rain.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>rain</i> Digital rain context
+            <br />
+            <i>rgb</i> Packed RGB pixels (src_w * src_h * 3), or NULL to disable
+            masks
+            <br />
+            <i>src_w</i> Source image width in pixels
+            <br />
+            <i>src_h</i> Source image height in pixels
+            <br />
+            <i>faces</i> Optional normalized [0..1] face rects (from
+            face_follow_detect)
+            <br />
+            <i>num_faces</i> Number of face rects in faces
+            <br />
+            <i>flip_x</i> Whether ASCII output is horizontally mirrored relative
+            to rgb
+            <br />
+            <i>flip_y</i> Whether ASCII output is vertically flipped relative to
+            rgb
+          </div>
+          <p class="Pp">
+            Computes per-cell foreground/body silhouette, Sobel edge energy, and
+            face-clarity masks using preallocated workspaces (zero per-frame
+            allocations after initial setup) so the background renders as sparse
+            classic Matrix rain while people and faces remain clearly
+            recognizable.
+          </p>
+          <p class="Pp">
+            Definition at line <b>395</b> of file <b>digital_rain.c</b>.
+          </p>
+          <pre>398                                                                              {
+399   if (!rain)
+400     return;
+401   if (!rgb || src_w &lt;= 0 || src_h &lt;= 0) {
+402     rain-&gt;has_subject_masks = false;
+403     return;
+404   }
+405   if (!ensure_subject_masks(rain))
+406     return;
+407
+408   const int cols = rain-&gt;num_columns;
+409   const int rows = rain-&gt;num_rows;
+410   const size_t grid_size = (size_t)cols * (size_t)rows;
+411
+412   // 1. Sample RGB onto the rain grid and estimate room-wall color from borders.
+413   float border_r = 0.0f, border_g = 0.0f, border_b = 0.0f;
+414   int border_count = 0;
+415   for (int r = 0; r &lt; rows; r++) {
+416     int sy = (int)(((int64_t)r * (int64_t)src_h + src_h / 2) / rows);
+417     if (sy &gt;= src_h)
+418       sy = src_h - 1;
+419     if (flip_y)
+420       sy = src_h - 1 - sy;
+421     const rgb_pixel_t *src_row = rgb + (size_t)sy * (size_t)src_w;
+422     size_t base = (size_t)r * (size_t)cols;
+423     for (int c = 0; c &lt; cols; c++) {
+424       int sx = (int)(((int64_t)c * (int64_t)src_w + src_w / 2) / cols);
+425       if (sx &gt;= src_w)
+426         sx = src_w - 1;
+427       if (flip_x)
+428         sx = src_w - 1 - sx;
+429       const rgb_pixel_t px = src_row[sx];
+430       size_t idx = base + (size_t)c;
+431       float pr = (float)px.r;
+432       float pg = (float)px.g;
+433       float pb = (float)px.b;
+434       rain-&gt;cell_luma[idx] =
+435           (0.2126f * pr + 0.7152f * pg + 0.0722f * pb) * (1.0f / 255.0f);
+436       if (!rain-&gt;bg_initialized) {
+437         rain-&gt;bg_r[idx] = pr;
+438         rain-&gt;bg_g[idx] = pg;
+439         rain-&gt;bg_b[idx] = pb;
+440       }
+441       if (r &lt; 2 || c &lt; 3 || c &gt;= cols - 3) {
+442         border_r += pr;
+443         border_g += pg;
+444         border_b += pb;
+445         border_count++;
+446       }
+447     }
+448   }
+449   if (border_count &gt; 0) {
+450     float inv_border = 1.0f / (float)border_count;
+451     border_r *= inv_border;
+452     border_g *= inv_border;
+453     border_b *= inv_border;
+454   }
+455
+456   // 2. Compute 3x3 Sobel edge magnitude on cell luminance.
+457   memset(rain-&gt;edge_mask, 0, grid_size * sizeof(float));
+458   for (int r = 1; r &lt; rows - 1; r++) {
+459     size_t up = (size_t)(r - 1) * (size_t)cols;
+460     size_t mid = (size_t)r * (size_t)cols;
+461     size_t dn = (size_t)(r + 1) * (size_t)cols;
+462     for (int c = 1; c &lt; cols - 1; c++) {
+463       float tl = rain-&gt;cell_luma[up + (size_t)c - 1];
+464       float tc = rain-&gt;cell_luma[up + (size_t)c];
+465       float tr = rain-&gt;cell_luma[up + (size_t)c + 1];
+466       float ml = rain-&gt;cell_luma[mid + (size_t)c - 1];
+467       float mr = rain-&gt;cell_luma[mid + (size_t)c + 1];
+468       float bl = rain-&gt;cell_luma[dn + (size_t)c - 1];
+469       float bc = rain-&gt;cell_luma[dn + (size_t)c];
+470       float br = rain-&gt;cell_luma[dn + (size_t)c + 1];
+471       float gx = -tl + tr - 2.0f * ml + 2.0f * mr - bl + br;
+472       float gy = -tl - 2.0f * tc - tr + bl + 2.0f * bc + br;
+473       float mag = sqrtf(gx * gx + gy * gy) * 0.25f;
+474       float edge = (mag - 0.06f) * (1.0f / 0.26f);
+475       rain-&gt;edge_mask[mid + (size_t)c] =
+476           edge &lt;= 0.0f ? 0.0f : (edge &gt;= 1.0f ? 1.0f : edge);
+477     }
+478   }
+479
+480   // 3. Smoothly track the primary face (plus any extra detected faces) so
+481   //    momentary detection misses never pop the face/body silhouette.
+482   if (faces &amp;&amp; num_faces &gt; 0) {
+483     face_follow_rect_t best = faces[0];
+484     float best_area = best.w * best.h;
+485     for (size_t i = 1; i &lt; num_faces; i++) {
+486       float area = faces[i].w * faces[i].h;
+487       if (area &gt; best_area) {
+488         best = faces[i];
+489         best_area = area;
+490       }
+491     }
+492     if (flip_x)
+493       best.x = 1.0f - best.x - best.w;
+494     if (flip_y)
+495       best.y = 1.0f - best.y - best.h;
+496     if (rain-&gt;tracked_face_strength &lt;= 0.05f) {
+497       rain-&gt;tracked_face = best;
+498     } else {
+499       const float blend = 0.28f;
+500       rain-&gt;tracked_face.x += (best.x - rain-&gt;tracked_face.x) * blend;
+501       rain-&gt;tracked_face.y += (best.y - rain-&gt;tracked_face.y) * blend;
+502       rain-&gt;tracked_face.w += (best.w - rain-&gt;tracked_face.w) * blend;
+503       rain-&gt;tracked_face.h += (best.h - rain-&gt;tracked_face.h) * blend;
+504     }
+505     rain-&gt;tracked_face_strength = 1.0f;
+506   } else if (rain-&gt;tracked_face_strength &gt; 0.0f) {
+507     rain-&gt;tracked_face_strength =
+508         fmaxf(0.0f, rain-&gt;tracked_face_strength - 0.015f);
+509   }
+510
+511   const bool have_face = rain-&gt;tracked_face_strength &gt; 0.05f &amp;&amp;
+512                          rain-&gt;tracked_face.w &gt; 0.01f &amp;&amp;
+513                          rain-&gt;tracked_face.h &gt; 0.01f;
+514   const float fcx = rain-&gt;tracked_face.x + rain-&gt;tracked_face.w * 0.5f;
+515   const float fcy = rain-&gt;tracked_face.y + rain-&gt;tracked_face.h * 0.5f;
+516   const float frx = fmaxf(0.04f, rain-&gt;tracked_face.w * 0.62f);
+517   const float fry = fmaxf(0.05f, rain-&gt;tracked_face.h * 0.72f);
+518   const float inv_frx = 1.0f / frx;
+519   const float inv_fry = 1.0f / fry;
+520   const float inv_cols = 1.0f / (float)cols;
+521   const float inv_rows = 1.0f / (float)rows;
+522
+523   // 4. Fuse face ellipse, anatomical head-and-shoulders body prior, motion vs
+524   //    background EMA, border-wall contrast, and Sobel edges.
+525   for (int r = 0; r &lt; rows; r++) {
+526     float ny = ((float)r + 0.5f) * inv_rows;
+527     int sy = (int)(((int64_t)r * (int64_t)src_h + src_h / 2) / rows);
+528     if (sy &gt;= src_h)
+529       sy = src_h - 1;
+530     if (flip_y)
+531       sy = src_h - 1 - sy;
+532     const rgb_pixel_t *src_row = rgb + (size_t)sy * (size_t)src_w;
+533     size_t base = (size_t)r * (size_t)cols;
+534
+535     for (int c = 0; c &lt; cols; c++) {
+536       float nx = ((float)c + 0.5f) * inv_cols;
+537       int sx = (int)(((int64_t)c * (int64_t)src_w + src_w / 2) / cols);
+538       if (sx &gt;= src_w)
+539         sx = src_w - 1;
+540       if (flip_x)
+541         sx = src_w - 1 - sx;
+542       const rgb_pixel_t px = src_row[sx];
+543       size_t idx = base + (size_t)c;
+544
+545       float face_w = 0.0f;
+546       float body_prior = 0.0f;
+547       if (have_face) {
+548         float dx = (nx - fcx) * inv_frx;
+549         float dy = (ny - fcy) * inv_fry;
+550         float dist2 = dx * dx + dy * dy;
+551         if (dist2 &lt; 1.35f) {
+552           float falloff = 1.0f - dist2 * (1.0f / 1.35f);
+553           face_w = falloff * falloff * rain-&gt;tracked_face_strength;
+554         }
+555         // Head/hair crown slightly above face + shoulders/torso below face.
+556         float head_top = rain-&gt;tracked_face.y - rain-&gt;tracked_face.h * 0.38f;
+557         float chin_y = rain-&gt;tracked_face.y + rain-&gt;tracked_face.h * 0.92f;
+558         if (ny &gt;= head_top &amp;&amp; ny &lt;= chin_y) {
+559           float hdx = (nx - fcx) / fmaxf(0.05f, rain-&gt;tracked_face.w * 0.78f);
+560           float hdy = (ny - (head_top + chin_y) * 0.5f) /
+561                       fmaxf(0.05f, (chin_y - head_top) * 0.55f);
+562           float hd2 = hdx * hdx + hdy * hdy;
+563           if (hd2 &lt; 1.15f)
+564             body_prior = fmaxf(body_prior, (1.0f - hd2 * (1.0f / 1.15f)) *
+565                                                rain-&gt;tracked_face_strength);
+566         } else if (ny &gt; chin_y) {
+567           float torso_t = fminf(
+568               1.0f, (ny - chin_y) / fmaxf(0.10f, rain-&gt;tracked_face.h * 1.4f));
+569           // Neck narrows briefly then widens smoothly across shoulders &amp; torso.
+570           float half_w =
+571               rain-&gt;tracked_face.w * (0.55f + 1.35f * sqrtf(torso_t));
+572           float tdx = fabsf(nx - fcx) / fmaxf(0.06f, half_w);
+573           if (tdx &lt; 1.15f) {
+574             float torso_w = (1.0f - tdx * (1.0f / 1.15f));
+575             body_prior = fmaxf(body_prior, torso_w * torso_w * 0.90f *
+576                                                rain-&gt;tracked_face_strength);
+577           }
+578         }
+579       }
+580
+581       // Extra detected faces (multi-person webcam)
+582       if (faces &amp;&amp; num_faces &gt; 1) {
+583         for (size_t i = 0; i &lt; num_faces; i++) {
+584           float fx = flip_x ? (1.0f - faces[i].x - faces[i].w) : faces[i].x;
+585           float fy = flip_y ? (1.0f - faces[i].y - faces[i].h) : faces[i].y;
+586           float ex = (nx - (fx + faces[i].w * 0.5f)) /
+587                      fmaxf(0.04f, faces[i].w * 0.62f);
+588           float ey = (ny - (fy + faces[i].h * 0.5f)) /
+589                      fmaxf(0.05f, faces[i].h * 0.72f);
+590           float d2 = ex * ex + ey * ey;
+591           if (d2 &lt; 1.35f) {
+592             float w = 1.0f - d2 * (1.0f / 1.35f);
+593             face_w = fmaxf(face_w, w * w);
+594           }
+595         }
+596       }
+597
+598       float pr = (float)px.r, pg = (float)px.g, pb = (float)px.b;
+599       float diff_bg =
+600           (fabsf(pr - rain-&gt;bg_r[idx]) + fabsf(pg - rain-&gt;bg_g[idx]) +
+601            fabsf(pb - rain-&gt;bg_b[idx])) *
+602           (1.0f / 255.0f);
+603       float diff_border =
+604           (fabsf(pr - border_r) + fabsf(pg - border_g) + fabsf(pb - border_b)) *
+605           (1.0f / 255.0f);
+606       float motion_fg =
+607           fminf(1.0f, fmaxf(0.0f, (diff_bg - 0.14f) * (1.0f / 0.36f)));
+608       // Center-weighted border contrast separates a seated person from a plain
+609       // room wall even before any motion occurs or if face detection misses.
+610       float cx_bias = 1.0f - fabsf(nx - 0.5f) * 1.45f;
+611       float cy_bias = ny &gt; 0.12f ? 1.0f : ny * (1.0f / 0.12f);
+612       float center_w = fmaxf(0.0f, cx_bias) * cy_bias;
+613       float border_fg =
+614           fminf(1.0f, fmaxf(0.0f, (diff_border - 0.24f) * (1.0f / 0.45f))) *
+615           center_w;
+616
+617       float edge = rain-&gt;edge_mask[idx];
+618       float raw_subject = fmaxf(
+619           face_w, fmaxf(body_prior * (0.68f + 0.32f * fmaxf(border_fg, edge)),
+620                         fmaxf(motion_fg * 0.42f * center_w,
+621                               fmaxf(border_fg * 0.45f,
+622                                     edge * (0.35f + 0.40f * center_w)))));
+623       raw_subject = fminf(1.0f, fmaxf(0.0f, raw_subject));
+624
+625       if (!rain-&gt;bg_initialized) {
+626         rain-&gt;subject_mask[idx] = raw_subject;
+627         rain-&gt;face_mask[idx] = face_w;
+628       } else {
+629         // Fast response on appearing foreground/edges, smooth decay on leaving.
+630         float s_alpha = raw_subject &gt; rain-&gt;subject_mask[idx] ? 0.38f : 0.14f;
+631         rain-&gt;subject_mask[idx] +=
+632             (raw_subject - rain-&gt;subject_mask[idx]) * s_alpha;
+633         float f_alpha = face_w &gt; rain-&gt;face_mask[idx] ? 0.42f : 0.18f;
+634         rain-&gt;face_mask[idx] += (face_w - rain-&gt;face_mask[idx]) * f_alpha;
+635         // Slowly adapt static room background only outside foreground regions.
+636         if (rain-&gt;subject_mask[idx] &lt; 0.25f) {
+637           const float bg_lr = 0.015f;
+638           rain-&gt;bg_r[idx] += (pr - rain-&gt;bg_r[idx]) * bg_lr;
+639           rain-&gt;bg_g[idx] += (pg - rain-&gt;bg_g[idx]) * bg_lr;
+640           rain-&gt;bg_b[idx] += (pb - rain-&gt;bg_b[idx]) * bg_lr;
+641         }
+642       }
+643     }
+644   }
+645
+646   blur_grid_3x3(rain-&gt;subject_mask, rain-&gt;mask_scratch, cols, rows);
+647   blur_grid_3x3(rain-&gt;face_mask, rain-&gt;mask_scratch, cols, rows);
+648   rain-&gt;bg_initialized = true;
+649   rain-&gt;has_subject_masks = true;
+650 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>rgb_pixel_t::b</b>, <b>digital_rain::bg_b</b>,
+            <b>digital_rain::bg_g</b>, <b>digital_rain::bg_initialized</b>,
+            <b>digital_rain::bg_r</b>, <b>digital_rain::cell_luma</b>,
+            <b>digital_rain::edge_mask</b>, <b>digital_rain::face_mask</b>,
+            <b>rgb_pixel_t::g</b>, <b>face_follow_rect_t::h</b>,
+            <b>digital_rain::has_subject_masks</b>, <b
+            >digital_rain::mask_scratch</b>,
+            <b>digital_rain::num_columns</b>, <b>digital_rain::num_rows</b>,
+            <b>rgb_pixel_t::r</b>, <b>digital_rain::subject_mask</b>,
+            <b>digital_rain::tracked_face</b>,
+            <b>digital_rain::tracked_face_strength</b>, <b
+            >face_follow_rect_t::w</b>,
+            <b>face_follow_rect_t::x</b>, and <b>face_follow_rect_t::y</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mirror_convert_frame()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_emit_glyph_run_(">
@@ -13966,8 +14503,8 @@ if (rep_is_profitable(50)) {
             <b>outbuf_t::len</b>, and <b>ob_reserve()</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ascii_emit_prepared_row()</b>, and
-            <b>emit_row_end()</b>.
+            Referenced by <b>ascii_emit_prepared_row()</b>,
+            <b>digital_rain_render_at()</b>, and <b>emit_row_end()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -14337,8 +14874,9 @@ if (rep_is_profitable(50)) {
           <p class="Pp"></p>
           <p class="Pp">References <b>height</b>, and <b>width</b>.</p>
           <p class="Pp">
-            Referenced by <b>FaceFollowBinding::detect()</b>, and
-            <b>face_follow_image_process()</b>.
+            Referenced by <b>FaceFollowBinding::detect()</b>,
+            <b>face_follow_image_process()</b>, and <b
+            >mirror_convert_frame()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -15298,13 +15836,24 @@ if (rep_is_profitable(50)) {
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>14</b> of file <b>cells.c</b>.</p>
-          <pre>15                                                            {
-16   int dot = 0;
-17   for (int i = 0; i &lt; 16; ++i)
-18     dot += samples[i] * mask[i];
-19   return dot;
-20 }</pre>
+          <p class="Pp">Definition at line <b>17</b> of file <b>cells.c</b>.</p>
+          <pre>18                                                            {
+19 #if defined(__wasm_simd128__)
+20   v128_t a0 = wasm_v128_load(samples);
+21   v128_t b0 = wasm_v128_load(mask);
+22   v128_t a1 = wasm_v128_load(samples + 8);
+23   v128_t b1 = wasm_v128_load(mask + 8);
+24   v128_t sum = wasm_i32x4_add(wasm_i32x4_dot_i16x8(a0, b0),
+25                               wasm_i32x4_dot_i16x8(a1, b1));
+26   return wasm_i32x4_extract_lane(sum, 0) + wasm_i32x4_extract_lane(sum, 1) +
+27          wasm_i32x4_extract_lane(sum, 2) + wasm_i32x4_extract_lane(sum, 3);
+28 #else
+29   int dot = 0;
+30   for (int i = 0; i &lt; 16; ++i)
+31     dot += samples[i] * mask[i];
+32   return dot;
+33 #endif
+34 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -16363,7 +16912,9 @@ if (rep_is_profitable(50)) {
             <b>create_mixed_ascii_frame_for_client()</b>,
             <b>face_follow_image_destroy()</b>, <b
             >face_follow_image_process()</b>,
-            <b>ffmpeg_decoder_destroy()</b>, <b>session_capture_destroy()</b>,
+            <b>ffmpeg_decoder_destroy()</b>, <b
+            >mirror_render_context_reset()</b>,
+            <b>session_capture_destroy()</b>,
             <b>session_capture_process_for_transmission_into()</b>,
             <b>session_display_destroy()</b>, <b>session_host_add_client()</b>,
             <b>session_host_add_memory_participant()</b>, <b
@@ -17437,8 +17988,9 @@ if (img) {
             <b>ob_reserve()</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ansi_compress_rle()</b>, <b>emit_rep()</b>,
-            <b>emit_row_end()</b>, and <b>ob_u8()</b>.
+            Referenced by <b>ansi_compress_rle()</b>,
+            <b>digital_rain_render_at()</b>, <b>emit_rep()</b>, <b
+            >emit_row_end()</b>, and <b>ob_u8()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -17504,8 +18056,9 @@ if (img) {
           </p>
           <p class="Pp">
             Referenced by <b>ansi_compress_rle()</b>,
-            <b>ansi_expand_rle()</b>, <b>emit_reset()</b>, <b>ob_putc()</b>,
-            <b>ob_term()</b>, <b>ob_u32()</b>, and <b>ob_write()</b>.
+            <b>ansi_expand_rle()</b>, <b>digital_rain_render_at()</b>,
+            <b>emit_reset()</b>, <b>ob_putc()</b>, <b>ob_term()</b>, <b
+            >ob_u32()</b>, and <b>ob_write()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -17557,8 +18110,9 @@ if (img) {
           </p>
           <p class="Pp">
             Referenced by <b>ansi_compress_rle()</b>,
-            <b>ansi_expand_rle()</b>, <b>ascii_frame_finish()</b>, and
-            <b>ascii_legacy_frame_finish()</b>.
+            <b>ansi_expand_rle()</b>, <b>ascii_frame_finish()</b>,
+            <b>ascii_legacy_frame_finish()</b>, and <b
+            >digital_rain_render_at()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -17722,8 +18276,9 @@ if (img) {
           </p>
           <p class="Pp">
             Referenced by <b>ansi_compress_rle()</b>,
-            <b>ansi_expand_rle()</b>, <b>emit_glyph_run()</b>,
-            <b>emit_set_256_color_bg()</b>, and <b>emit_set_256_color_fg()</b>.
+            <b>ansi_expand_rle()</b>, <b>digital_rain_render_at()</b>,
+            <b>emit_glyph_run()</b>, <b>emit_set_256_color_bg()</b>, and
+            <b>emit_set_256_color_fg()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -19222,32 +19777,34 @@ if (img) {
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>97</b> of file <b>cells.c</b>.</p>
-          <pre>97                                              {
-98   uint32_t features = simd_backend()-&gt;required_features;
-99   (void)features;
-100 #if SIMD_SUPPORT_SSE2
-101   if (features == CPU_FEATURE_SSE2)
-102     return &amp;simd_cells_sse2;
-103 #endif
-104 #if SIMD_SUPPORT_SSSE3
-105   if (features == CPU_FEATURE_SSSE3)
-106     return &amp;simd_cells_ssse3;
-107 #endif
-108 #if SIMD_SUPPORT_AVX2
-109   if (features == CPU_FEATURE_AVX2)
-110     return &amp;simd_cells_avx2;
-111 #endif
-112 #if SIMD_SUPPORT_NEON
-113   if (features == CPU_FEATURE_NEON)
-114     return &amp;simd_cells_neon;
-115 #endif
-116 #if SIMD_SUPPORT_SVE
-117   if (features == CPU_FEATURE_SVE)
-118     return &amp;simd_cells_sve;
-119 #endif
-120   return &amp;simd_cells_scalar;
-121 }</pre>
+          <p class="Pp">
+            Definition at line <b>111</b> of file <b>cells.c</b>.
+          </p>
+          <pre>111                                              {
+112   uint32_t features = simd_backend()-&gt;required_features;
+113   (void)features;
+114 #if SIMD_SUPPORT_SSE2
+115   if (features == CPU_FEATURE_SSE2)
+116     return &amp;simd_cells_sse2;
+117 #endif
+118 #if SIMD_SUPPORT_SSSE3
+119   if (features == CPU_FEATURE_SSSE3)
+120     return &amp;simd_cells_ssse3;
+121 #endif
+122 #if SIMD_SUPPORT_AVX2
+123   if (features == CPU_FEATURE_AVX2)
+124     return &amp;simd_cells_avx2;
+125 #endif
+126 #if SIMD_SUPPORT_NEON
+127   if (features == CPU_FEATURE_NEON)
+128     return &amp;simd_cells_neon;
+129 #endif
+130 #if SIMD_SUPPORT_SVE
+131   if (features == CPU_FEATURE_SVE)
+132     return &amp;simd_cells_sve;
+133 #endif
+134   return &amp;simd_cells_scalar;
+135 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -19319,22 +19876,22 @@ if (img) {
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>47</b> of file <b>cells.c</b>.</p>
-          <pre>50                                                    {
-51   for (size_t i = 0; i &lt; count; ++i) {
-52     uint32_t t = top[i], b = bottom[i];
-53     unsigned yt =
-54         (76U * (t &gt;&gt; 16U) + 150U * ((t &gt;&gt; 8U) &amp; 255U) + 29U * (t &amp; 255U)) &gt;&gt; 8U;
-55     unsigned yb =
-56         (76U * (b &gt;&gt; 16U) + 150U * ((b &gt;&gt; 8U) &amp; 255U) + 29U * (b &amp; 255U)) &gt;&gt; 8U;
-57     bool transparent = mode == 0 ? yt &lt; 16 &amp;&amp; yb &lt; 16 : t == 0 &amp;&amp; b == 0;
-58     glyph[i] = transparent ? (uint32_t)' '
-59                : mode == 0 ? keys[yt &gt;&gt; 6U]
-60                            : keys[4];
-61     if (mode == 0 || transparent)
-62       fg[i] = bg[i] = UINT32_MAX;
-63   }
-64 }</pre>
+          <p class="Pp">Definition at line <b>61</b> of file <b>cells.c</b>.</p>
+          <pre>64                                                    {
+65   for (size_t i = 0; i &lt; count; ++i) {
+66     uint32_t t = top[i], b = bottom[i];
+67     unsigned yt =
+68         (76U * (t &gt;&gt; 16U) + 150U * ((t &gt;&gt; 8U) &amp; 255U) + 29U * (t &amp; 255U)) &gt;&gt; 8U;
+69     unsigned yb =
+70         (76U * (b &gt;&gt; 16U) + 150U * ((b &gt;&gt; 8U) &amp; 255U) + 29U * (b &amp; 255U)) &gt;&gt; 8U;
+71     bool transparent = mode == 0 ? yt &lt; 16 &amp;&amp; yb &lt; 16 : t == 0 &amp;&amp; b == 0;
+72     glyph[i] = transparent ? (uint32_t)' '
+73                : mode == 0 ? keys[yt &gt;&gt; 6U]
+74                            : keys[4];
+75     if (mode == 0 || transparent)
+76       fg[i] = bg[i] = UINT32_MAX;
+77   }
+78 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">Referenced by <b>simd_halfblock_SIMD_CELL_ISA()</b>.</p>
@@ -19481,11 +20038,11 @@ if (img) {
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>26</b> of file <b>cells.c</b>.</p>
-          <pre>27                                                      {
-28   for (size_t i = 0; i &lt; count; ++i)
-29     out[i] = table[(unsigned int)luma[i] &gt;&gt; 2U];
-30 }</pre>
+          <p class="Pp">Definition at line <b>40</b> of file <b>cells.c</b>.</p>
+          <pre>41                                                      {
+42   for (size_t i = 0; i &lt; count; ++i)
+43     out[i] = table[(unsigned int)luma[i] &gt;&gt; 2U];
+44 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">Referenced by <b>simd_lookup_SIMD_CELL_ISA()</b>.</p>
@@ -20053,12 +20610,12 @@ if (img) {
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>21</b> of file <b>cells.c</b>.</p>
-          <pre>21                                                                        {
-22   for (size_t i = 0; i &lt; count; ++i)
-23     out[i] = ((uint32_t)rgb[3 * i] &lt;&lt; 16U) | ((uint32_t)rgb[3 * i + 1] &lt;&lt; 8U) |
-24              rgb[3 * i + 2];
-25 }</pre>
+          <p class="Pp">Definition at line <b>35</b> of file <b>cells.c</b>.</p>
+          <pre>35                                                                        {
+36   for (size_t i = 0; i &lt; count; ++i)
+37     out[i] = ((uint32_t)rgb[3 * i] &lt;&lt; 16U) | ((uint32_t)rgb[3 * i + 1] &lt;&lt; 8U) |
+38              rgb[3 * i + 2];
+39 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">Referenced by <b>simd_pack_SIMD_CELL_ISA()</b>.</p>
@@ -20209,14 +20766,14 @@ if (img) {
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>31</b> of file <b>cells.c</b>.</p>
-          <pre>32                                            {
-33   for (size_t i = 0; i &lt; count; ++i) {
-34     uint8_t r = (uint8_t)(rgb[i] &gt;&gt; 16U), g = (uint8_t)(rgb[i] &gt;&gt; 8U),
-35             b = (uint8_t)rgb[i];
-36     out[i] = colors == 16 ? rgb_to_16color(r, g, b) : rgb_to_256color(r, g, b);
-37   }
-38 }</pre>
+          <p class="Pp">Definition at line <b>45</b> of file <b>cells.c</b>.</p>
+          <pre>46                                            {
+47   for (size_t i = 0; i &lt; count; ++i) {
+48     uint8_t r = (uint8_t)(rgb[i] &gt;&gt; 16U), g = (uint8_t)(rgb[i] &gt;&gt; 8U),
+49             b = (uint8_t)rgb[i];
+50     out[i] = colors == 16 ? rgb_to_16color(r, g, b) : rgb_to_256color(r, g, b);
+51   }
+52 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -20371,14 +20928,14 @@ if (img) {
           <p class="Pp">
             #include &lt;<b>lib/video/ascii/simd/cells.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>39</b> of file <b>cells.c</b>.</p>
-          <pre>40                                                          {
-41   size_t i = 1;
-42   for (; i &lt; count &amp;&amp; glyph[i] == glyph[0] &amp;&amp; fg[i] == fg[0] &amp;&amp; bg[i] == bg[0];
-43        ++i) {
-44   }
-45   return count ? i : 0;
-46 }</pre>
+          <p class="Pp">Definition at line <b>53</b> of file <b>cells.c</b>.</p>
+          <pre>54                                                          {
+55   size_t i = 1;
+56   for (; i &lt; count &amp;&amp; glyph[i] == glyph[0] &amp;&amp; fg[i] == fg[0] &amp;&amp; bg[i] == bg[0];
+57        ++i) {
+58   }
+59   return count ? i : 0;
+60 }</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -22350,7 +22907,9 @@ if (img) {
             #include &lt;<b
             >include/ascii-chat/video/ascii/simd/cells.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>95</b> of file <b>cells.c</b>.</p>
+          <p class="Pp">
+            Definition at line <b>109</b> of file <b>cells.c</b>.
+          </p>
           <p class="Pp">
             Referenced by <b>rgb_to_16color_halfblocks_scalar()</b>,
             <b>rgb_to_256color_halfblocks_scalar()</b>,
@@ -22370,7 +22929,9 @@ if (img) {
      {simd_luminance_scalar,   simd_pack_scalar,   simd_lookup_scalar,   simd_quantize_scalar,   simd_halfblock_scalar,   simd_run_scalar,   NULL,   glyph_shape_correlation_scalar}</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>95</b> of file <b>cells.c</b>.</p>
+          <p class="Pp">
+            Definition at line <b>109</b> of file <b>cells.c</b>.
+          </p>
           <p class="Pp">
             Referenced by <b>rgb_to_16color_halfblocks_scalar()</b>,
             <b>rgb_to_256color_halfblocks_scalar()</b>,

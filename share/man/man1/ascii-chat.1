@@ -220,10 +220,10 @@ ascii-chat client --file music.mp4 --audio-capture-source both --waveform
 .RS
 .nf
 (empty/unset) start new session. generates a session string to give someone to connect to you.
-plane-release-brave
-partisan-vegetarian-raj
-secular-parish-peanut
-bulgarian-brute-abbey
+risen-address-chocolate
+bay-entity-elder
+adult-wall-klein
+spoilt-oracle-surrender
 .fi
 .RE
 .RE
@@ -331,55 +331,55 @@ Local MCP tools over Streamable HTTP
 .B ascii-chat
 Start new session (share the session string)
 .TP
-.B ascii-chat lucid-yang-balcony
+.B ascii-chat racial-builder-haunt
 Join a session using the session string
 .TP
-.B ascii-chat impulsive-luggage-whack --file video.mp4
+.B ascii-chat hearty-member-vulcan --file video.mp4
 Join session and stream from local video file
 .TP
-.B ascii-chat proverbial-meg-happiness --url 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+.B ascii-chat dizzy-shoulder-wine --url 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 Join session and stream from YouTube video
 .TP
-.B ascii-chat infernal-library-laser -f -
+.B ascii-chat english-metro-saucer -f -
 Join session and stream media from stdin
 .TP
-.B ascii-chat thick-falcon-notch --palette-chars '@%#*+=-:. '
+.B ascii-chat barefoot-zeus-language --palette-chars '@%#*+=-:. '
 Join session with custom ASCII palette characters
 .TP
-.B ascii-chat faulty-plus-casino --discovery-service wss://discovery.ascii.chat
+.B ascii-chat peachy-mango-call --discovery-service wss://discovery.ascii.chat
 Join session via custom discovery server
 .TP
-.B ascii-chat server
+.B ascii-chat discovery-service
 Start on localhost (127.0.0.1 and ::1)
 .TP
-.B ascii-chat discovery-service 0.0.0.0
+.B ascii-chat server 0.0.0.0
 Start on all IPv4 interfaces
 .TP
-.B ascii-chat server 0.0.0.0 ::
+.B ascii-chat discovery-service 0.0.0.0 ::
 Start on all IPv4 and IPv6 interfaces (dual-stack)
 .TP
-.B ascii-chat discovery-service --port 8080
+.B ascii-chat server --port 8080
 Start on custom port
 .TP
 .B ascii-chat server --key ~/.ssh/id_ed25519 --discovery
 Start with identity key and discovery registration
 .TP
-.B ascii-chat mirror --url 'https://youtu.be/7ynHVGCehoM'
+.B ascii-chat client --url 'https://youtu.be/7ynHVGCehoM'
 Stream from YouTube URL (also supports RTSP, HTTP, and HTTPS URLs)
 .TP
-.B ascii-chat mirror --url 'https://www.twitch.tv/ludwig'
+.B ascii-chat client --url 'https://www.twitch.tv/ludwig'
 Stream Ludwig from videogames on Twitch
 .TP
 .B ascii-chat mirror -f video.mp4
 Stream from local video file
 .TP
-.B ascii-chat mirror --palette-chars '@%#*+=-:. '
+.B ascii-chat client --palette-chars '@%#*+=-:. '
 Custom palette characters to use. UTF-8 is allowed.
 .TP
-.B ascii-chat mirror --snapshot
+.B ascii-chat client --snapshot
 Print ascii art for --snapshot-delay's value of seconds then print the last frame and exit. In snapshot mode, --width, --height, and --color are NOT autodetected when piping stdin in or redirecting output.
 .TP
-.B ascii-chat mirror --color-filter cyan --palette cool
+.B ascii-chat client --color-filter cyan --palette cool
 Apply cyan color filter and cool palette
 .TP
 .B ascii-chat client example.com

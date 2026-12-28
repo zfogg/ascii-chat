@@ -457,6 +457,9 @@
             <b>asciichat_error_t</b> <b>term_renderer_set_zalgo</b>
             (<b>terminal_renderer_t</b> *r, int level)
             <br />
+            void <b>term_renderer_set_plain_text</b> (<b>terminal_renderer_t</b>
+            *r, bool plain_text)
+            <br />
             <b>asciichat_error_t</b> <b>term_renderer_feed</b> (<b
             >terminal_renderer_t</b>
             *r, const char *ansi_frame, size_t len)
@@ -1016,12 +1019,13 @@ media_source_destroy(source);</pre>
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>91</b> of file
+            Definition at line <b>92</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>term_renderer_destroy()</b>, and
-            <b>term_renderer_feed()</b>.
+            Referenced by <b>term_renderer_destroy()</b>,
+            <b>term_renderer_feed()</b>, and <b
+            >term_renderer_set_plain_text()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1546,7 +1550,7 @@ media_source_destroy(source);</pre>
             >include/ascii-chat/media/render/renderer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>renderer.h</b>.
+            Definition at line <b>87</b> of file <b>renderer.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1559,7 +1563,7 @@ media_source_destroy(source);</pre>
             >include/ascii-chat/media/render/renderer.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>84</b> of file <b>renderer.h</b>.
+            Definition at line <b>86</b> of file <b>renderer.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -8205,325 +8209,325 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>341</b> of file
+            Definition at line <b>444</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>342                                                                   {
-343   if (!cfg || !out || cfg-&gt;cols &lt;= 0 || cfg-&gt;rows &lt;= 0)
-344     return SET_ERRNO(ERROR_INVALID_PARAM,
-345                      &quot;Missing font renderer configuration or output&quot;);
-346   *out = NULL;
-347   if (cfg-&gt;font_data_size &gt; LONG_MAX ||
-348       (cfg-&gt;font_data_size &amp;&amp; !cfg-&gt;font_data))
-349     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid font data or size&quot;);
-350   terminal_renderer_t *r = SAFE_CALLOC(1, sizeof(*r), terminal_renderer_t *);
-351   r-&gt;cols = cfg-&gt;cols;
-352   r-&gt;rows = cfg-&gt;rows;
-353   r-&gt;theme = cfg-&gt;theme;
-354
-355   if (FT_Init_FreeType(&amp;r-&gt;ft_lib)) {
-356     SAFE_FREE(r);
-357     return SET_ERRNO(ERROR_INIT, &quot;FreeType init failed&quot;);
-358   }
-359
-360   FT_Error face_error;
-361   if (cfg-&gt;font_data &amp;&amp; cfg-&gt;font_data_size &gt; 0) {
-362     face_error =
-363         FT_New_Memory_Face(r-&gt;ft_lib, cfg-&gt;font_data,
-364                            (FT_Long)cfg-&gt;font_data_size, 0, &amp;r-&gt;ft_face);
-365   } else {
-366     face_error = FT_New_Face(r-&gt;ft_lib, cfg-&gt;font_spec, 0, &amp;r-&gt;ft_face);
-367   }
-368   if (face_error) {
-369     FT_Done_FreeType(r-&gt;ft_lib);
-370     SAFE_FREE(r);
-371     if (face_error == FT_Err_Cannot_Open_Resource)
-372       return SET_ERRNO(ERROR_NOT_FOUND,
-373                        &quot;Cannot open font '%s' (FreeType error %d)&quot;,
-374                        cfg-&gt;font_spec, face_error);
-375     // Older FreeType versions recognize an HVF SFNT wrapper, then reject its
-376     // missing TrueType outline tables instead of reporting an unknown format.
-377     if (face_error == FT_Err_Unknown_File_Format ||
-378         face_error == FT_Err_Unimplemented_Feature ||
-379         face_error == FT_Err_Locations_Missing)
-380       return SET_ERRNO(ERROR_NOT_SUPPORTED,
-381                        &quot;Unsupported font format: '%s' (FreeType error %d). HVF &quot;
-382                        &quot;fonts require HVF-enabled FreeType &quot;
-383                        &quot;2.15+ on macOS 15.4+ or iOS 18.4+&quot;,
-384                        cfg-&gt;font_spec, face_error);
-385     return SET_ERRNO(ERROR_INVALID_PARAM,
-386                      &quot;Invalid font '%s' (FreeType error %d)&quot;, cfg-&gt;font_spec,
-387                      face_error);
-388   }
-389
-390   // Some older FreeType drivers can open an SFNT container without supporting
-391   // its outlines. Check the parsed table directory before accepting that face.
-392   FT_ULong hvf_size = 0;
-393   bool is_hvf = FT_IS_SFNT(r-&gt;ft_face) &amp;&amp;
-394                 FT_Load_Sfnt_Table(r-&gt;ft_face, FT_MAKE_TAG('h', 'v', 'g', 'l'),
-395                                    0, NULL, &amp;hvf_size) == 0;
-396   const char *font_format = FT_Get_Font_Format(r-&gt;ft_face);
-397   if (is_hvf) {
-398     bool supported = false;
-399 #ifdef __APPLE__
-400     if (__builtin_available(macOS 15.4, iOS 18.4, *))
-401       supported = font_format &amp;&amp; strcmp(font_format, &quot;HVF&quot;) == 0;
-402 #endif
-403     if (!supported) {
-404       FT_Done_Face(r-&gt;ft_face);
-405       FT_Done_FreeType(r-&gt;ft_lib);
-406       SAFE_FREE(r);
-407       return SET_ERRNO(ERROR_NOT_SUPPORTED,
-408                        &quot;Unsupported HVF font '%s': requires HVF-enabled &quot;
-409                        &quot;FreeType 2.15+ on macOS 15.4+ or iOS 18.4+&quot;,
-410                        cfg-&gt;font_spec);
-411     }
-412   }
-413   log_debug(&quot;Loaded font '%s' using FreeType format %s&quot;, cfg-&gt;font_spec,
-414             font_format ? font_format : &quot;unknown&quot;);
-415
-416   // Detect if this is the matrix font (needs character mapping to Private Use
-417   // Area)
-418   r-&gt;is_matrix_font = (strstr(cfg-&gt;font_spec, &quot;matrix&quot;) != NULL ||
-419                        strstr(cfg-&gt;font_spec, &quot;Matrix&quot;) != NULL) ||
-420                       (cfg-&gt;font_data != NULL &amp;&amp; GET_OPTION(matrix_rain));
-421   if (r-&gt;is_matrix_font) {
-422     log_debug(
-423         &quot;Detected matrix font - will use Private Use Area character mapping&quot;);
-424   }
-425
-426   // Handle scalable vs bitmap fonts differently
-427   // Bitmap fonts (like matrix) don't respond to FT_Set_Char_Size
-428   // Instead, use FT_Set_Pixel_Sizes to request a specific pixel size
-429   if (r-&gt;ft_face-&gt;num_fixed_sizes &gt; 0) {
-430     // Bitmap font: use FT_Set_Pixel_Sizes to select appropriate size (12px is
-431     // reasonable for ASCII)
-432     int err = FT_Set_Pixel_Sizes(r-&gt;ft_face, 12, 12);
-433     log_debug(&quot;[BITMAP] FT_Set_Pixel_Sizes(12, 12) returned %d&quot;, err);
-434
-435     // If that fails, try FT_Select_Size as fallback
-436     if (err != 0) {
-437       err = FT_Select_Size(r-&gt;ft_face, 0); // Use first available strike
-438       log_debug(&quot;[BITMAP FALLBACK] FT_Select_Size(0) returned %d&quot;, err);
-439     }
-440     if (err != 0) {
-441       FT_Done_Face(r-&gt;ft_face);
-442       FT_Done_FreeType(r-&gt;ft_lib);
-443       SAFE_FREE(r);
-444       return SET_ERRNO(
-445           ERROR_NOT_SUPPORTED,
-446           &quot;Font '%s' has no usable bitmap size (FreeType error %d)&quot;,
-447           cfg-&gt;font_spec, err);
-448     }
-449   } else {
-450     // Scalable font: use FT_Set_Char_Size
-451     // FT_Set_Char_Size takes 1/64pt units and DPI &#x2014; supports fractional point
-452     // sizes. 96 DPI is the standard screen DPI used here; the 64 factor is
-453     // the 26.6 fixed-point scale.
-454     int err = FT_Set_Char_Size(r-&gt;ft_face, 0,
-455                                (FT_F26Dot6)(cfg-&gt;font_size_pt * 64.0), 96, 96);
-456     log_debug(
-457         &quot;[SCALABLE] FT_Set_Char_Size(size_pt=%.1f &#x2192; %ld 1/64pt) returned %d&quot;,
-458         cfg-&gt;font_size_pt, (long)(cfg-&gt;font_size_pt * 64.0), err);
-459     if (err != 0) {
-460       FT_Done_Face(r-&gt;ft_face);
-461       FT_Done_FreeType(r-&gt;ft_lib);
-462       SAFE_FREE(r);
-463       return SET_ERRNO(ERROR_NOT_SUPPORTED,
-464                        &quot;Font '%s' cannot be sized (FreeType error %d)&quot;,
-465                        cfg-&gt;font_spec, err);
-466     }
-467   }
-468
-469   // For matrix fonts, try PUA glyph first (U+E900) since ASCII chars might not
-470   // have bitmap data For other fonts, start with 'M'
-471   int load_err;
-472   if (r-&gt;is_matrix_font) {
-473     log_debug(&quot;Matrix font detected: trying PUA glyph U+E900 first&quot;);
-474     load_err = FT_Load_Char(r-&gt;ft_face, 0xE900, FT_LOAD_RENDER);
-475     log_debug(&quot;FT_Load_Char(U+E900) returned %d&quot;, load_err);
-476
-477     // If PUA glyph fails, try ASCII fallback
-478     if (load_err != 0) {
-479       log_debug(&quot;U+E900 failed, trying fallback character 'M'&quot;);
-480       load_err = FT_Load_Char(r-&gt;ft_face, 'M', FT_LOAD_RENDER);
-481       log_debug(&quot;FT_Load_Char('M') returned %d&quot;, load_err);
-482     }
-483   } else {
-484     // For non-matrix fonts, standard approach
-485     load_err = FT_Load_Char(r-&gt;ft_face, 'M', FT_LOAD_RENDER);
-486     log_debug(&quot;FT_Load_Char('M', FT_LOAD_RENDER) returned %d&quot;, load_err);
-487
-488     // For bitmap fonts (like matrix), FT_Load_Char may fail if the character
-489     // doesn't exist. Try a fallback character if 'M' fails.
-490     if (load_err != 0 &amp;&amp; r-&gt;ft_face-&gt;num_fixed_sizes &gt; 0) {
-491       log_debug(&quot;FT_Load_Char('M') failed for bitmap font, trying fallback &quot;
-492                 &quot;character 'A'&quot;);
-493       load_err = FT_Load_Char(r-&gt;ft_face, 'A', FT_LOAD_RENDER);
-494       log_debug(&quot;FT_Load_Char('A') returned %d&quot;, load_err);
-495
-496       if (load_err != 0) {
-497         // Last resort: try a PUA glyph for unknown bitmap fonts
-498         log_debug(&quot;FT_Load_Char('A') also failed, trying PUA glyph U+E900&quot;);
-499         load_err = FT_Load_Char(r-&gt;ft_face, 0xE900, FT_LOAD_RENDER);
-500         log_debug(&quot;FT_Load_Char(U+E900) returned %d&quot;, load_err);
-501       }
-502     }
-503   }
-504
-505   if (load_err != 0) {
-506     FT_Done_Face(r-&gt;ft_face);
-507     FT_Done_FreeType(r-&gt;ft_lib);
-508     SAFE_FREE(r);
-509     return SET_ERRNO(ERROR_NOT_SUPPORTED,
-510                      &quot;Font '%s' cannot render glyphs (FreeType error %d)&quot;,
-511                      cfg-&gt;font_spec, load_err);
-512   }
-513
-514   // For monospace ASCII grid: use advance.x (proper character spacing) and
-515   // rendered height
-516   FT_Pos advance_x_26_6 = r-&gt;ft_face-&gt;glyph-&gt;advance.x;
-517   log_debug(&quot;advance.x (26.6pt)=%ld&quot;, advance_x_26_6);
+          <pre>445                                                                   {
+446   if (!cfg || !out || cfg-&gt;cols &lt;= 0 || cfg-&gt;rows &lt;= 0)
+447     return SET_ERRNO(ERROR_INVALID_PARAM,
+448                      &quot;Missing font renderer configuration or output&quot;);
+449   *out = NULL;
+450   if (cfg-&gt;font_data_size &gt; LONG_MAX ||
+451       (cfg-&gt;font_data_size &amp;&amp; !cfg-&gt;font_data))
+452     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid font data or size&quot;);
+453   terminal_renderer_t *r = SAFE_CALLOC(1, sizeof(*r), terminal_renderer_t *);
+454   r-&gt;cols = cfg-&gt;cols;
+455   r-&gt;rows = cfg-&gt;rows;
+456   r-&gt;theme = cfg-&gt;theme;
+457
+458   if (FT_Init_FreeType(&amp;r-&gt;ft_lib)) {
+459     SAFE_FREE(r);
+460     return SET_ERRNO(ERROR_INIT, &quot;FreeType init failed&quot;);
+461   }
+462
+463   FT_Error face_error;
+464   if (cfg-&gt;font_data &amp;&amp; cfg-&gt;font_data_size &gt; 0) {
+465     face_error =
+466         FT_New_Memory_Face(r-&gt;ft_lib, cfg-&gt;font_data,
+467                            (FT_Long)cfg-&gt;font_data_size, 0, &amp;r-&gt;ft_face);
+468   } else {
+469     face_error = FT_New_Face(r-&gt;ft_lib, cfg-&gt;font_spec, 0, &amp;r-&gt;ft_face);
+470   }
+471   if (face_error) {
+472     FT_Done_FreeType(r-&gt;ft_lib);
+473     SAFE_FREE(r);
+474     if (face_error == FT_Err_Cannot_Open_Resource)
+475       return SET_ERRNO(ERROR_NOT_FOUND,
+476                        &quot;Cannot open font '%s' (FreeType error %d)&quot;,
+477                        cfg-&gt;font_spec, face_error);
+478     // Older FreeType versions recognize an HVF SFNT wrapper, then reject its
+479     // missing TrueType outline tables instead of reporting an unknown format.
+480     if (face_error == FT_Err_Unknown_File_Format ||
+481         face_error == FT_Err_Unimplemented_Feature ||
+482         face_error == FT_Err_Locations_Missing)
+483       return SET_ERRNO(ERROR_NOT_SUPPORTED,
+484                        &quot;Unsupported font format: '%s' (FreeType error %d). HVF &quot;
+485                        &quot;fonts require HVF-enabled FreeType &quot;
+486                        &quot;2.15+ on macOS 15.4+ or iOS 18.4+&quot;,
+487                        cfg-&gt;font_spec, face_error);
+488     return SET_ERRNO(ERROR_INVALID_PARAM,
+489                      &quot;Invalid font '%s' (FreeType error %d)&quot;, cfg-&gt;font_spec,
+490                      face_error);
+491   }
+492
+493   // Some older FreeType drivers can open an SFNT container without supporting
+494   // its outlines. Check the parsed table directory before accepting that face.
+495   FT_ULong hvf_size = 0;
+496   bool is_hvf = FT_IS_SFNT(r-&gt;ft_face) &amp;&amp;
+497                 FT_Load_Sfnt_Table(r-&gt;ft_face, FT_MAKE_TAG('h', 'v', 'g', 'l'),
+498                                    0, NULL, &amp;hvf_size) == 0;
+499   const char *font_format = FT_Get_Font_Format(r-&gt;ft_face);
+500   if (is_hvf) {
+501     bool supported = false;
+502 #ifdef __APPLE__
+503     if (__builtin_available(macOS 15.4, iOS 18.4, *))
+504       supported = font_format &amp;&amp; strcmp(font_format, &quot;HVF&quot;) == 0;
+505 #endif
+506     if (!supported) {
+507       FT_Done_Face(r-&gt;ft_face);
+508       FT_Done_FreeType(r-&gt;ft_lib);
+509       SAFE_FREE(r);
+510       return SET_ERRNO(ERROR_NOT_SUPPORTED,
+511                        &quot;Unsupported HVF font '%s': requires HVF-enabled &quot;
+512                        &quot;FreeType 2.15+ on macOS 15.4+ or iOS 18.4+&quot;,
+513                        cfg-&gt;font_spec);
+514     }
+515   }
+516   log_debug(&quot;Loaded font '%s' using FreeType format %s&quot;, cfg-&gt;font_spec,
+517             font_format ? font_format : &quot;unknown&quot;);
 518
-519   // Stretch adds one pixel of spacing. Keep the cell width small enough
-520   // that its RGBA pitch and the height correction can be represented.
-521   bool stretch_mode = GET_OPTION(stretch);
-522   FT_Pos advance_px =
-523       advance_x_26_6 &gt;= 0
-524           ? (FT_Pos)((uint64_t)advance_x_26_6 &gt;&gt; 6U)
-525           : -1 - (FT_Pos)((uint64_t)(-(advance_x_26_6 + 1)) &gt;&gt; 6U);
-526   if (advance_px &gt; INT_MAX / 4 - (int)stretch_mode ||
-527       r-&gt;ft_face-&gt;glyph-&gt;bitmap.rows &gt; INT_MAX) {
-528     FT_Done_Face(r-&gt;ft_face);
-529     FT_Done_FreeType(r-&gt;ft_lib);
-530     SAFE_FREE(r);
-531     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Terminal glyph is too large&quot;);
-532   }
-533   if (advance_px &lt;= 0) {
-534     log_warn(&quot;cell_w is %ld (invalid), using default 10px&quot;, advance_px);
-535     advance_px = 10;
-536   }
-537   r-&gt;cell_w = (int)advance_px + (int)stretch_mode;
-538
-539   // For both bitmap and scalable fonts, use the actual glyph bitmap height
-540   // This ensures text doesn't overflow cells. Using size-&gt;metrics.height (line
-541   // spacing) instead of bitmap.rows causes cells to be too large and text to
-542   // overflow.
-543   r-&gt;cell_h = r-&gt;ft_face-&gt;glyph-&gt;bitmap.rows;
-544   int raw_bitmap_top = r-&gt;ft_face-&gt;glyph-&gt;bitmap_top;
-545   log_debug(&quot;cell_h=%d (from bitmap.rows), raw_bitmap_top=%d&quot;, r-&gt;cell_h,
-546             raw_bitmap_top);
-547
-548   // Fallback: if cell_h is 0 (bitmap failed to load), use aspect ratio
-549   // calculation
-550   if (r-&gt;cell_h &lt;= 0) {
-551     log_warn(&quot;cell_h is 0 (FT_Load_Char failed or no bitmap), using aspect &quot;
-552              &quot;ratio fallback&quot;);
-553     r-&gt;cell_h = r-&gt;cell_w * 2;
-554     log_debug(&quot;FALLBACK: cell_h set to %d (2x width=%d)&quot;, r-&gt;cell_h, r-&gt;cell_w);
-555   }
-556
-557   // Apply aspect ratio correction unless --stretch is specified
-558   // Terminal characters are typically 2:1 (height:width) to appear normal
-559   // BUT: only correct if the loaded glyph height is reasonably close (&#x00B1;30%)
-560   // This prevents huge jumps from small glyphs (e.g., 8px &#x2192; 32px)
-561   if (!stretch_mode &amp;&amp; r-&gt;cell_h &gt; 0) {
-562     int corrected_h = r-&gt;cell_w * 2;
-563     int min_acceptable = (int)((int64_t)corrected_h * 70 / 100);
-564     int max_acceptable = (int)((int64_t)corrected_h * 130 / 100);
-565
-566     if (r-&gt;cell_h &lt; min_acceptable || r-&gt;cell_h &gt; max_acceptable) {
-567       // Loaded height is far from expected, apply correction
-568       log_debug(&quot;ASPECT_RATIO: Correcting cell_h from %d to %d (out of range &quot;
-569                 &quot;[%d,%d], 2x width=%d)&quot;,
-570                 r-&gt;cell_h, corrected_h, min_acceptable, max_acceptable,
-571                 r-&gt;cell_w);
-572       r-&gt;cell_h = corrected_h;
-573     } else if (corrected_h != r-&gt;cell_h) {
-574       // Loaded height is close to expected, fine-tune by small amount only
-575       int delta = corrected_h - r-&gt;cell_h;
-576       if (delta &gt; 4 || delta &lt; -4) {
-577         // Only apply if difference is more than 4px
-578         log_debug(&quot;ASPECT_RATIO: Fine-tuning cell_h from %d to %d (within &quot;
-579                   &quot;acceptable range, 2x width=%d)&quot;,
-580                   r-&gt;cell_h, corrected_h, r-&gt;cell_w);
-581         r-&gt;cell_h = corrected_h;
-582       } else {
-583         log_debug(
-584             &quot;ASPECT_RATIO: Keeping cell_h=%d (close to target %d, delta=%d)&quot;,
-585             r-&gt;cell_h, corrected_h, delta);
-586       }
-587     }
-588   }
-589
-590   // Raster row offsets and pitches are represented as signed integers.
-591   int framebuffer_size;
-592   if (ckd_mul(&amp;r-&gt;width_px, r-&gt;cols, r-&gt;cell_w) ||
-593       ckd_mul(&amp;r-&gt;height_px, r-&gt;rows, r-&gt;cell_h) ||
-594       ckd_mul(&amp;r-&gt;pitch, r-&gt;width_px, 4) ||
-595       ckd_mul(&amp;framebuffer_size, r-&gt;pitch, r-&gt;height_px)) {
-596     FT_Done_Face(r-&gt;ft_face);
-597     FT_Done_FreeType(r-&gt;ft_lib);
-598     SAFE_FREE(r);
-599     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Terminal raster is too large&quot;);
-600   }
-601
-602   // Position baseline vertically within the cell.
-603   // Baseline should be positioned at approximately 75% of cell height to allow
-604   // proper glyph rendering with space both above and below. This prevents
-605   // glyphs from being clipped at the cell boundaries.
-606   //
-607   // Baseline position: y_glyph = py + r-&gt;baseline - g-&gt;bitmap_top
-608   // We want: 0 &lt;= baseline - bitmap_top &lt; cell_h (glyph fits within cell)
-609   // Choose: baseline = (3 * cell_h) / 4 (positions at 75% height)
-610   r-&gt;baseline = (3 * r-&gt;cell_h) / 4;
-611   log_debug(&quot;baseline set to %d (75%% of cell_h=%d)&quot;, r-&gt;baseline, r-&gt;cell_h);
-612
-613   log_debug(&quot;calculated dimensions: width_px=%d (cols=%d * cell_w=%d), &quot;
-614             &quot;height_px=%d (rows=%d * cell_h=%d)&quot;,
-615             r-&gt;width_px, r-&gt;cols, r-&gt;cell_w, r-&gt;height_px, r-&gt;rows, r-&gt;cell_h);
-616   log_debug(&quot;Allocating framebuffer: %d bytes total (%d pitch * %d height)&quot;,
-617             framebuffer_size, r-&gt;pitch, r-&gt;height_px);
-618   r-&gt;framebuffer = SAFE_MALLOC((size_t)framebuffer_size, uint8_t *);
-619
-620   r-&gt;vt = vterm_new(r-&gt;rows, r-&gt;cols);
-621   r-&gt;vts = vterm_obtain_screen(r-&gt;vt);
-622
-623   // Enable UTF-8 encoding so vterm correctly parses multi-byte characters
-624   vterm_set_utf8(r-&gt;vt, 1);
-625
-626   // Set size BEFORE reset to ensure screen is allocated with correct dimensions
-627   vterm_set_size(r-&gt;vt, r-&gt;rows, r-&gt;cols);
-628   log_debug(&quot;vterm_set_size called with rows=%d cols=%d&quot;, r-&gt;rows, r-&gt;cols);
-629
-630   vterm_screen_set_callbacks(r-&gt;vts, &amp;g_vterm_cbs, r);
-631   // Reset MUST come before any input writing to initialize state correctly
-632   vterm_screen_reset(r-&gt;vts, 1);
-633
-634   uint8_t red, green, blue;
-635   VTermColor foreground, background;
-636   terminal_get_default_foreground_color(r-&gt;theme, &amp;red, &amp;green, &amp;blue);
-637   vterm_color_rgb(&amp;foreground, red, green, blue);
-638   terminal_get_default_background_color(r-&gt;theme, &amp;red, &amp;green, &amp;blue);
-639   vterm_color_rgb(&amp;background, red, green, blue);
-640   vterm_screen_set_default_colors(r-&gt;vts, &amp;foreground, &amp;background);
+519   // Detect if this is the matrix font (needs character mapping to Private Use
+520   // Area)
+521   r-&gt;is_matrix_font = (strstr(cfg-&gt;font_spec, &quot;matrix&quot;) != NULL ||
+522                        strstr(cfg-&gt;font_spec, &quot;Matrix&quot;) != NULL) ||
+523                       (cfg-&gt;font_data != NULL &amp;&amp; GET_OPTION(matrix_rain));
+524   if (r-&gt;is_matrix_font) {
+525     log_debug(
+526         &quot;Detected matrix font - will use Private Use Area character mapping&quot;);
+527   }
+528
+529   // Handle scalable vs bitmap fonts differently
+530   // Bitmap fonts (like matrix) don't respond to FT_Set_Char_Size
+531   // Instead, use FT_Set_Pixel_Sizes to request a specific pixel size
+532   if (r-&gt;ft_face-&gt;num_fixed_sizes &gt; 0) {
+533     // Bitmap font: use FT_Set_Pixel_Sizes to select appropriate size (12px is
+534     // reasonable for ASCII)
+535     int err = FT_Set_Pixel_Sizes(r-&gt;ft_face, 12, 12);
+536     log_debug(&quot;[BITMAP] FT_Set_Pixel_Sizes(12, 12) returned %d&quot;, err);
+537
+538     // If that fails, try FT_Select_Size as fallback
+539     if (err != 0) {
+540       err = FT_Select_Size(r-&gt;ft_face, 0); // Use first available strike
+541       log_debug(&quot;[BITMAP FALLBACK] FT_Select_Size(0) returned %d&quot;, err);
+542     }
+543     if (err != 0) {
+544       FT_Done_Face(r-&gt;ft_face);
+545       FT_Done_FreeType(r-&gt;ft_lib);
+546       SAFE_FREE(r);
+547       return SET_ERRNO(
+548           ERROR_NOT_SUPPORTED,
+549           &quot;Font '%s' has no usable bitmap size (FreeType error %d)&quot;,
+550           cfg-&gt;font_spec, err);
+551     }
+552   } else {
+553     // Scalable font: use FT_Set_Char_Size
+554     // FT_Set_Char_Size takes 1/64pt units and DPI &#x2014; supports fractional point
+555     // sizes. 96 DPI is the standard screen DPI used here; the 64 factor is
+556     // the 26.6 fixed-point scale.
+557     int err = FT_Set_Char_Size(r-&gt;ft_face, 0,
+558                                (FT_F26Dot6)(cfg-&gt;font_size_pt * 64.0), 96, 96);
+559     log_debug(
+560         &quot;[SCALABLE] FT_Set_Char_Size(size_pt=%.1f &#x2192; %ld 1/64pt) returned %d&quot;,
+561         cfg-&gt;font_size_pt, (long)(cfg-&gt;font_size_pt * 64.0), err);
+562     if (err != 0) {
+563       FT_Done_Face(r-&gt;ft_face);
+564       FT_Done_FreeType(r-&gt;ft_lib);
+565       SAFE_FREE(r);
+566       return SET_ERRNO(ERROR_NOT_SUPPORTED,
+567                        &quot;Font '%s' cannot be sized (FreeType error %d)&quot;,
+568                        cfg-&gt;font_spec, err);
+569     }
+570   }
+571
+572   // For matrix fonts, try PUA glyph first (U+E900) since ASCII chars might not
+573   // have bitmap data For other fonts, start with 'M'
+574   int load_err;
+575   if (r-&gt;is_matrix_font) {
+576     log_debug(&quot;Matrix font detected: trying PUA glyph U+E900 first&quot;);
+577     load_err = FT_Load_Char(r-&gt;ft_face, 0xE900, FT_LOAD_RENDER);
+578     log_debug(&quot;FT_Load_Char(U+E900) returned %d&quot;, load_err);
+579
+580     // If PUA glyph fails, try ASCII fallback
+581     if (load_err != 0) {
+582       log_debug(&quot;U+E900 failed, trying fallback character 'M'&quot;);
+583       load_err = FT_Load_Char(r-&gt;ft_face, 'M', FT_LOAD_RENDER);
+584       log_debug(&quot;FT_Load_Char('M') returned %d&quot;, load_err);
+585     }
+586   } else {
+587     // For non-matrix fonts, standard approach
+588     load_err = FT_Load_Char(r-&gt;ft_face, 'M', FT_LOAD_RENDER);
+589     log_debug(&quot;FT_Load_Char('M', FT_LOAD_RENDER) returned %d&quot;, load_err);
+590
+591     // For bitmap fonts (like matrix), FT_Load_Char may fail if the character
+592     // doesn't exist. Try a fallback character if 'M' fails.
+593     if (load_err != 0 &amp;&amp; r-&gt;ft_face-&gt;num_fixed_sizes &gt; 0) {
+594       log_debug(&quot;FT_Load_Char('M') failed for bitmap font, trying fallback &quot;
+595                 &quot;character 'A'&quot;);
+596       load_err = FT_Load_Char(r-&gt;ft_face, 'A', FT_LOAD_RENDER);
+597       log_debug(&quot;FT_Load_Char('A') returned %d&quot;, load_err);
+598
+599       if (load_err != 0) {
+600         // Last resort: try a PUA glyph for unknown bitmap fonts
+601         log_debug(&quot;FT_Load_Char('A') also failed, trying PUA glyph U+E900&quot;);
+602         load_err = FT_Load_Char(r-&gt;ft_face, 0xE900, FT_LOAD_RENDER);
+603         log_debug(&quot;FT_Load_Char(U+E900) returned %d&quot;, load_err);
+604       }
+605     }
+606   }
+607
+608   if (load_err != 0) {
+609     FT_Done_Face(r-&gt;ft_face);
+610     FT_Done_FreeType(r-&gt;ft_lib);
+611     SAFE_FREE(r);
+612     return SET_ERRNO(ERROR_NOT_SUPPORTED,
+613                      &quot;Font '%s' cannot render glyphs (FreeType error %d)&quot;,
+614                      cfg-&gt;font_spec, load_err);
+615   }
+616
+617   // For monospace ASCII grid: use advance.x (proper character spacing) and
+618   // rendered height
+619   FT_Pos advance_x_26_6 = r-&gt;ft_face-&gt;glyph-&gt;advance.x;
+620   log_debug(&quot;advance.x (26.6pt)=%ld&quot;, advance_x_26_6);
+621
+622   // Stretch adds one pixel of spacing. Keep the cell width small enough
+623   // that its RGBA pitch and the height correction can be represented.
+624   bool stretch_mode = GET_OPTION(stretch);
+625   FT_Pos advance_px =
+626       advance_x_26_6 &gt;= 0
+627           ? (FT_Pos)((uint64_t)advance_x_26_6 &gt;&gt; 6U)
+628           : -1 - (FT_Pos)((uint64_t)(-(advance_x_26_6 + 1)) &gt;&gt; 6U);
+629   if (advance_px &gt; INT_MAX / 4 - (int)stretch_mode ||
+630       r-&gt;ft_face-&gt;glyph-&gt;bitmap.rows &gt; INT_MAX) {
+631     FT_Done_Face(r-&gt;ft_face);
+632     FT_Done_FreeType(r-&gt;ft_lib);
+633     SAFE_FREE(r);
+634     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Terminal glyph is too large&quot;);
+635   }
+636   if (advance_px &lt;= 0) {
+637     log_warn(&quot;cell_w is %ld (invalid), using default 10px&quot;, advance_px);
+638     advance_px = 10;
+639   }
+640   r-&gt;cell_w = (int)advance_px + (int)stretch_mode;
 641
-642   // Verify the size was set correctly after reset
-643   int vt_rows, vt_cols;
-644   vterm_get_size(r-&gt;vt, &amp;vt_rows, &amp;vt_cols);
-645   log_debug(&quot;vterm_get_size returned rows=%d cols=%d (expected %d,%d)&quot;, vt_rows,
-646             vt_cols, r-&gt;rows, r-&gt;cols);
-647
-648   // CRITICAL: Set size AGAIN after reset, as reset may have affected it
-649   vterm_set_size(r-&gt;vt, r-&gt;rows, r-&gt;cols);
-650   log_debug(&quot;vterm_set_size called AGAIN after reset&quot;);
-651
-652   // Initialize per-renderer glyph cache (empty, will populate on demand)
-653   r-&gt;glyph_cache = NULL;
-654
-655   *out = r;
-656   return ASCIICHAT_OK;
-657 }</pre>
+642   // For both bitmap and scalable fonts, use the actual glyph bitmap height
+643   // This ensures text doesn't overflow cells. Using size-&gt;metrics.height (line
+644   // spacing) instead of bitmap.rows causes cells to be too large and text to
+645   // overflow.
+646   r-&gt;cell_h = r-&gt;ft_face-&gt;glyph-&gt;bitmap.rows;
+647   int raw_bitmap_top = r-&gt;ft_face-&gt;glyph-&gt;bitmap_top;
+648   log_debug(&quot;cell_h=%d (from bitmap.rows), raw_bitmap_top=%d&quot;, r-&gt;cell_h,
+649             raw_bitmap_top);
+650
+651   // Fallback: if cell_h is 0 (bitmap failed to load), use aspect ratio
+652   // calculation
+653   if (r-&gt;cell_h &lt;= 0) {
+654     log_warn(&quot;cell_h is 0 (FT_Load_Char failed or no bitmap), using aspect &quot;
+655              &quot;ratio fallback&quot;);
+656     r-&gt;cell_h = r-&gt;cell_w * 2;
+657     log_debug(&quot;FALLBACK: cell_h set to %d (2x width=%d)&quot;, r-&gt;cell_h, r-&gt;cell_w);
+658   }
+659
+660   // Apply aspect ratio correction unless --stretch is specified
+661   // Terminal characters are typically 2:1 (height:width) to appear normal
+662   // BUT: only correct if the loaded glyph height is reasonably close (&#x00B1;30%)
+663   // This prevents huge jumps from small glyphs (e.g., 8px &#x2192; 32px)
+664   if (!stretch_mode &amp;&amp; r-&gt;cell_h &gt; 0) {
+665     int corrected_h = r-&gt;cell_w * 2;
+666     int min_acceptable = (int)((int64_t)corrected_h * 70 / 100);
+667     int max_acceptable = (int)((int64_t)corrected_h * 130 / 100);
+668
+669     if (r-&gt;cell_h &lt; min_acceptable || r-&gt;cell_h &gt; max_acceptable) {
+670       // Loaded height is far from expected, apply correction
+671       log_debug(&quot;ASPECT_RATIO: Correcting cell_h from %d to %d (out of range &quot;
+672                 &quot;[%d,%d], 2x width=%d)&quot;,
+673                 r-&gt;cell_h, corrected_h, min_acceptable, max_acceptable,
+674                 r-&gt;cell_w);
+675       r-&gt;cell_h = corrected_h;
+676     } else if (corrected_h != r-&gt;cell_h) {
+677       // Loaded height is close to expected, fine-tune by small amount only
+678       int delta = corrected_h - r-&gt;cell_h;
+679       if (delta &gt; 4 || delta &lt; -4) {
+680         // Only apply if difference is more than 4px
+681         log_debug(&quot;ASPECT_RATIO: Fine-tuning cell_h from %d to %d (within &quot;
+682                   &quot;acceptable range, 2x width=%d)&quot;,
+683                   r-&gt;cell_h, corrected_h, r-&gt;cell_w);
+684         r-&gt;cell_h = corrected_h;
+685       } else {
+686         log_debug(
+687             &quot;ASPECT_RATIO: Keeping cell_h=%d (close to target %d, delta=%d)&quot;,
+688             r-&gt;cell_h, corrected_h, delta);
+689       }
+690     }
+691   }
+692
+693   // Raster row offsets and pitches are represented as signed integers.
+694   int framebuffer_size;
+695   if (ckd_mul(&amp;r-&gt;width_px, r-&gt;cols, r-&gt;cell_w) ||
+696       ckd_mul(&amp;r-&gt;height_px, r-&gt;rows, r-&gt;cell_h) ||
+697       ckd_mul(&amp;r-&gt;pitch, r-&gt;width_px, 4) ||
+698       ckd_mul(&amp;framebuffer_size, r-&gt;pitch, r-&gt;height_px)) {
+699     FT_Done_Face(r-&gt;ft_face);
+700     FT_Done_FreeType(r-&gt;ft_lib);
+701     SAFE_FREE(r);
+702     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Terminal raster is too large&quot;);
+703   }
+704
+705   // Position baseline vertically within the cell.
+706   // Baseline should be positioned at approximately 75% of cell height to allow
+707   // proper glyph rendering with space both above and below. This prevents
+708   // glyphs from being clipped at the cell boundaries.
+709   //
+710   // Baseline position: y_glyph = py + r-&gt;baseline - g-&gt;bitmap_top
+711   // We want: 0 &lt;= baseline - bitmap_top &lt; cell_h (glyph fits within cell)
+712   // Choose: baseline = (3 * cell_h) / 4 (positions at 75% height)
+713   r-&gt;baseline = (3 * r-&gt;cell_h) / 4;
+714   log_debug(&quot;baseline set to %d (75%% of cell_h=%d)&quot;, r-&gt;baseline, r-&gt;cell_h);
+715
+716   log_debug(&quot;calculated dimensions: width_px=%d (cols=%d * cell_w=%d), &quot;
+717             &quot;height_px=%d (rows=%d * cell_h=%d)&quot;,
+718             r-&gt;width_px, r-&gt;cols, r-&gt;cell_w, r-&gt;height_px, r-&gt;rows, r-&gt;cell_h);
+719   log_debug(&quot;Allocating framebuffer: %d bytes total (%d pitch * %d height)&quot;,
+720             framebuffer_size, r-&gt;pitch, r-&gt;height_px);
+721   r-&gt;framebuffer = SAFE_MALLOC((size_t)framebuffer_size, uint8_t *);
+722
+723   r-&gt;vt = vterm_new(r-&gt;rows, r-&gt;cols);
+724   r-&gt;vts = vterm_obtain_screen(r-&gt;vt);
+725
+726   // Enable UTF-8 encoding so vterm correctly parses multi-byte characters
+727   vterm_set_utf8(r-&gt;vt, 1);
+728
+729   // Set size BEFORE reset to ensure screen is allocated with correct dimensions
+730   vterm_set_size(r-&gt;vt, r-&gt;rows, r-&gt;cols);
+731   log_debug(&quot;vterm_set_size called with rows=%d cols=%d&quot;, r-&gt;rows, r-&gt;cols);
+732
+733   vterm_screen_set_callbacks(r-&gt;vts, &amp;g_vterm_cbs, r);
+734   // Reset MUST come before any input writing to initialize state correctly
+735   vterm_screen_reset(r-&gt;vts, 1);
+736
+737   uint8_t red, green, blue;
+738   VTermColor foreground, background;
+739   terminal_get_default_foreground_color(r-&gt;theme, &amp;red, &amp;green, &amp;blue);
+740   vterm_color_rgb(&amp;foreground, red, green, blue);
+741   terminal_get_default_background_color(r-&gt;theme, &amp;red, &amp;green, &amp;blue);
+742   vterm_color_rgb(&amp;background, red, green, blue);
+743   vterm_screen_set_default_colors(r-&gt;vts, &amp;foreground, &amp;background);
+744
+745   // Verify the size was set correctly after reset
+746   int vt_rows, vt_cols;
+747   vterm_get_size(r-&gt;vt, &amp;vt_rows, &amp;vt_cols);
+748   log_debug(&quot;vterm_get_size returned rows=%d cols=%d (expected %d,%d)&quot;, vt_rows,
+749             vt_cols, r-&gt;rows, r-&gt;cols);
+750
+751   // CRITICAL: Set size AGAIN after reset, as reset may have affected it
+752   vterm_set_size(r-&gt;vt, r-&gt;rows, r-&gt;cols);
+753   log_debug(&quot;vterm_set_size called AGAIN after reset&quot;);
+754
+755   // Initialize per-renderer glyph cache (empty, will populate on demand)
+756   r-&gt;glyph_cache = NULL;
+757
+758   *out = r;
+759   return ASCIICHAT_OK;
+760 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -8571,30 +8575,35 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1054</b> of file
+            Definition at line <b>1566</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>1054                                                    {
-1055   if (!r)
-1056     return;
-1057   vterm_free(r-&gt;vt);
-1058   if (r-&gt;zalgo_face)
-1059     FT_Done_Face(r-&gt;zalgo_face);
-1060   glyph_cache_destroy(&amp;r-&gt;zalgo_cache);
-1061   FT_Done_Face(r-&gt;ft_face);
-1062   FT_Done_FreeType(r-&gt;ft_lib);
-1063   SAFE_FREE(r-&gt;framebuffer);
-1064   glyph_cache_destroy(&amp;r-&gt;glyph_cache);
-1065   for (size_t i = 0; i &lt; CELL_CACHE_SIZE; i++)
-1066     SAFE_FREE(r-&gt;cells[i].pixels);
-1067   SAFE_FREE(r);
-1068 }</pre>
+          <pre>1566                                                    {
+1567   if (!r)
+1568     return;
+1569   vterm_free(r-&gt;vt);
+1570   if (r-&gt;zalgo_face)
+1571     FT_Done_Face(r-&gt;zalgo_face);
+1572   glyph_cache_destroy(&amp;r-&gt;zalgo_cache);
+1573   if (r-&gt;fallback_face)
+1574     FT_Done_Face(r-&gt;fallback_face);
+1575   glyph_cache_destroy(&amp;r-&gt;fallback_cache);
+1576   FT_Done_Face(r-&gt;ft_face);
+1577   FT_Done_FreeType(r-&gt;ft_lib);
+1578   SAFE_FREE(r-&gt;framebuffer);
+1579   glyph_cache_destroy(&amp;r-&gt;glyph_cache);
+1580   for (size_t i = 0; i &lt; CELL_CACHE_SIZE; i++)
+1581     SAFE_FREE(r-&gt;cells[i].pixels);
+1582   SAFE_FREE(r);
+1583 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>CELL_CACHE_SIZE</b>,
-            <b>terminal_renderer_s::cells</b>, <b
-            >terminal_renderer_s::framebuffer</b>,
+            <b>terminal_renderer_s::cells</b>,
+            <b>terminal_renderer_s::fallback_cache</b>,
+            <b>terminal_renderer_s::fallback_face</b>,
+            <b>terminal_renderer_s::framebuffer</b>,
             <b>terminal_renderer_s::ft_face</b>, <b
             >terminal_renderer_s::ft_lib</b>,
             <b>terminal_renderer_s::glyph_cache</b>, <b
@@ -8617,290 +8626,307 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>752</b> of file
+            Definition at line <b>1247</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>753                                                                          {
-754   if (!r || (!ansi_frame &amp;&amp; len &gt; 0)) {
-755     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;renderer or frame is invalid&quot;);
-756   }
-757
-758   uint64_t stage_start_ns = time_get_ns();
-759   // libvterm natively implements CSI REP.  Expanding those runs here turns a
-760   // compact network frame into synchronous browser-main-thread work before
-761   // every paint.
-762   const char *frame = ansi_frame;
-763   const size_t frame_len = len;
-764
-765   // Clear framebuffer to ensure no leftover pixels from previous frames
-766   uint8_t def_fg_r, def_fg_g, def_fg_b;
-767   uint8_t def_bg_r, def_bg_g, def_bg_b;
-768   terminal_get_default_foreground_color(r-&gt;theme, &amp;def_fg_r, &amp;def_fg_g,
-769                                         &amp;def_fg_b);
-770   terminal_get_default_background_color(r-&gt;theme, &amp;def_bg_r, &amp;def_bg_g,
-771                                         &amp;def_bg_b);
-772   uint8_t def_bg = def_bg_r;
-773   memset(r-&gt;framebuffer, def_bg, (size_t)r-&gt;pitch * r-&gt;height_px);
-774
-775   // Reset scrolling region and cursor position to prevent vertical shifts
-776   static const char reset_sequence[] = &quot;\033[2J\033[H\033[r\033[?7l&quot;;
-777   vterm_input_write(r-&gt;vt, reset_sequence, sizeof(reset_sequence) - 1);
-778
-779   // Count newlines to determine CRLF conversion size
-780   int newline_count = 0;
-781   for (size_t i = 0; i &lt; frame_len; i++) {
-782     if (frame[i] == '\n')
-783       newline_count++;
-784   }
-785
-786   // Convert LF-only line endings to CRLF (vterm expects CRLF)
-787   // This fixes cursor positioning on alternate rows
-788   char *fixed_frame = SAFE_MALLOC(frame_len + (size_t)newline_count, char *);
-789   if (!fixed_frame) {
-790     log_error(&quot;failed to allocate memory for CRLF conversion&quot;);
-791     return SET_ERRNO(ERROR_MEMORY, &quot;CRLF conversion allocation failed&quot;);
-792   }
-793
-794   size_t fixed_pos = 0;
-795   int frame_row = 0;
-796   for (size_t i = 0; i &lt; frame_len; i++) {
-797     // A video frame is a fixed grid, not a scrolling terminal transcript.
-798     // A trailing newline on the bottom row must not scroll the whole image.
-799     if (frame[i] == '\n' &amp;&amp; frame_row &gt;= r-&gt;rows - 1) {
-800       continue;
-801     }
-802     fixed_frame[fixed_pos++] = frame[i];
-803     if (frame[i] == '\n' &amp;&amp; (i == 0 || frame[i - 1] != '\r')) {
-804       // Insert carriage return before LF if not already preceded by CR
-805       fixed_frame[fixed_pos - 1] = '\r';
-806       fixed_frame[fixed_pos++] = '\n';
-807     }
-808     if (frame[i] == '\n')
-809       frame_row++;
-810   }
-811
-812   vterm_input_write(r-&gt;vt, fixed_frame, fixed_pos);
-813   uint64_t parsed_ns = time_get_ns();
-814   SAFE_FREE(fixed_frame);
-815
-816   // Calculate centering offsets to position grid in center of canvas
-817   int grid_width_px = r-&gt;cols * r-&gt;cell_w;
-818   int grid_height_px = r-&gt;rows * r-&gt;cell_h;
-819   int offset_x = (r-&gt;width_px - grid_width_px) / 2;
-820   int offset_y = (r-&gt;height_px - grid_height_px) / 2;
-821
-822   int glyph_rendered_count = 0;
-823   int occupied_cell_count = 0;
-824   // ANSI 16/256 colors are indexed.  Converting them through libvterm for
-825   // every cell is especially expensive in the single-threaded WASM renderer.
-826   // A terminal palette has at most 256 entries and is stable for a frame.
-827   uint32_t indexed_rgb[ASCII_LUMINANCE_LEVELS] = {0};
-828   bool indexed_rgb_valid[ASCII_LUMINANCE_LEVELS] = {false};
-829   for (int row = 0; row &lt; r-&gt;rows; row++) {
-830     for (int col = 0; col &lt; r-&gt;cols; col++) {
-831       VTermScreenCell cell;
-832       vterm_screen_get_cell(r-&gt;vts, (VTermPos){row, col}, &amp;cell);
-833
-834       uint8_t fr, fg, fb, br, bg, bb;
-835       if (VTERM_COLOR_IS_RGB(&amp;cell.fg)) {
-836         fr = cell.fg.rgb.red;
-837         fg = cell.fg.rgb.green;
-838         fb = cell.fg.rgb.blue;
-839       } else if (VTERM_COLOR_IS_INDEXED(&amp;cell.fg)) {
-840         const uint8_t index = cell.fg.indexed.idx;
-841         if (!indexed_rgb_valid[index]) {
-842           VTermColor foreground = cell.fg;
-843           vterm_screen_convert_color_to_rgb(r-&gt;vts, &amp;foreground);
-844           indexed_rgb[index] = ((uint32_t)foreground.rgb.red &lt;&lt; 16U) |
-845                                ((uint32_t)foreground.rgb.green &lt;&lt; 8U) |
-846                                (uint32_t)foreground.rgb.blue;
-847           indexed_rgb_valid[index] = true;
-848         }
-849         fr = (uint8_t)(indexed_rgb[index] &gt;&gt; 16U);
-850         fg = (uint8_t)(indexed_rgb[index] &gt;&gt; 8U);
-851         fb = (uint8_t)indexed_rgb[index];
-852       } else {
-853         fr = def_fg_r;
-854         fg = def_fg_g;
-855         fb = def_fg_b;
-856       }
-857
-858       if (VTERM_COLOR_IS_RGB(&amp;cell.bg)) {
-859         br = cell.bg.rgb.red;
-860         bg = cell.bg.rgb.green;
-861         bb = cell.bg.rgb.blue;
-862       } else if (VTERM_COLOR_IS_INDEXED(&amp;cell.bg)) {
-863         const uint8_t index = cell.bg.indexed.idx;
-864         if (!indexed_rgb_valid[index]) {
-865           VTermColor background = cell.bg;
-866           vterm_screen_convert_color_to_rgb(r-&gt;vts, &amp;background);
-867           indexed_rgb[index] = ((uint32_t)background.rgb.red &lt;&lt; 16U) |
-868                                ((uint32_t)background.rgb.green &lt;&lt; 8U) |
-869                                (uint32_t)background.rgb.blue;
-870           indexed_rgb_valid[index] = true;
-871         }
-872         br = (uint8_t)(indexed_rgb[index] &gt;&gt; 16U);
-873         bg = (uint8_t)(indexed_rgb[index] &gt;&gt; 8U);
-874         bb = (uint8_t)indexed_rgb[index];
-875       } else {
-876         br = def_bg_r;
-877         bg = def_bg_g;
-878         bb = def_bg_b;
-879       }
-880
-881       int px = offset_x + col * r-&gt;cell_w, py = offset_y + row * r-&gt;cell_h;
-882       uint32_t foreground =
-883           ((uint32_t)fr &lt;&lt; 16U) | ((uint32_t)fg &lt;&lt; 8U) | (uint32_t)fb;
-884       uint32_t background =
-885           ((uint32_t)br &lt;&lt; 16U) | ((uint32_t)bg &lt;&lt; 8U) | (uint32_t)bb;
-886       // Retain the low 32 bits without overflowing the intermediate products.
-887       uint32_t cell_hash =
-888           (uint32_t)((uint64_t)cell.chars[0] * UINT64_C(2654435761) ^
-889                      (uint64_t)foreground * UINT64_C(2246822519) ^ background);
-890       cell_hash ^= cell_hash &gt;&gt; 16U;
-891       rendered_cell_t *cached_cell = &amp;r-&gt;cells[cell_hash % CELL_CACHE_SIZE];
-892       bool contained = px &gt;= 0 &amp;&amp; py &gt;= 0 &amp;&amp; px + r-&gt;cell_w &lt;= r-&gt;width_px &amp;&amp;
-893                        py + r-&gt;cell_h &lt;= r-&gt;height_px;
-894       if (contained &amp;&amp; cached_cell-&gt;valid &amp;&amp;
-895           cached_cell-&gt;character == cell.chars[0] &amp;&amp;
-896           cached_cell-&gt;foreground == foreground &amp;&amp;
-897           cached_cell-&gt;background == background) {
-898         for (int dy = 0; dy &lt; r-&gt;cell_h; dy++) {
-899           memcpy(r-&gt;framebuffer + (py + dy) * r-&gt;pitch + px * 4,
-900                  cached_cell-&gt;pixels + dy * r-&gt;cell_w * 4,
-901                  (size_t)r-&gt;cell_w * 4);
-902         }
-903         if (cell.chars[0] &amp;&amp; cell.chars[0] != ' ') {
-904           occupied_cell_count++;
-905           glyph_rendered_count++;
-906         }
-907         continue;
-908       }
-909       // Block elements represent cell geometry, independent of font bearings
-910       // and line spacing.
-911       bool block = cell.chars[0] == 0x2580 || cell.chars[0] == 0x2584 ||
-912                    cell.chars[0] == 0x2588;
-913       for (int dy = 0; dy &lt; r-&gt;cell_h; dy++) {
-914         bool block_foreground =
-915             block &amp;&amp; (cell.chars[0] == 0x2588 ||
-916                       (cell.chars[0] == 0x2580 ? dy &lt; r-&gt;cell_h / 2
-917                                                : dy &gt;= r-&gt;cell_h / 2));
-918         int y = py + dy;
-919         if (y &lt; 0 || y &gt;= r-&gt;height_px)
-920           continue;
-921         uint8_t *line = r-&gt;framebuffer + y * r-&gt;pitch + px * 4;
-922         for (int dx = 0; dx &lt; r-&gt;cell_w; dx++) {
-923           int x = px + dx;
-924           if (x &lt; 0 || x &gt;= r-&gt;width_px)
-925             continue;
-926           line[dx * 4] = block_foreground ? fr : br;
-927           line[dx * 4 + 1] = block_foreground ? fg : bg;
-928           line[dx * 4 + 2] = block_foreground ? fb : bb;
-929           line[dx * 4 + 3] = 255;
-930         }
-931       }
-932
-933       if (block) {
-934         occupied_cell_count++;
-935         glyph_rendered_count++;
-936       } else if (cell.chars[0] &amp;&amp; cell.chars[0] != ' ') {
-937         occupied_cell_count++;
-938         // For matrix font, map ASCII characters to Private Use Area glyphs
-939         // (U+E900-U+E91A)
-940         uint32_t char_to_render =
-941             r-&gt;is_matrix_font ? matrix_char_map(cell.chars[0]) : cell.chars[0];
-942
-943         // Use per-renderer glyph cache to avoid rasterizing every glyph every
-944         // frame
-945         FT_Bitmap *cached_bitmap =
-946             glyph_cache_get(r, r-&gt;ft_face, char_to_render);
-947         if (cached_bitmap &amp;&amp; cached_bitmap-&gt;width &gt; 0 &amp;&amp;
-948             cached_bitmap-&gt;rows &gt; 0) {
-949           // Find cache entry to get positioning offsets
-950           glyph_cache_entry_t *cache_entry = NULL;
-951           HASH_FIND_INT(r-&gt;glyph_cache, &amp;char_to_render, cache_entry);
-952           if (cache_entry) {
-953             // Overhanging glyphs must retain the normal cross-cell drawing
-954             // order.
-955             contained =
-956                 contained &amp;&amp; cache_entry-&gt;bitmap_left &gt;= 0 &amp;&amp;
-957                 cache_entry-&gt;bitmap_left + cache_entry-&gt;width &lt;= r-&gt;cell_w &amp;&amp;
-958                 r-&gt;baseline - cache_entry-&gt;bitmap_top &gt;= 0 &amp;&amp;
-959                 r-&gt;baseline - cache_entry-&gt;bitmap_top + cache_entry-&gt;rows &lt;=
-960                     r-&gt;cell_h;
-961             blit_glyph(r, cached_bitmap, px + cache_entry-&gt;bitmap_left,
-962                        py + r-&gt;baseline - cache_entry-&gt;bitmap_top, fr, fg, fb,
-963                        br, bg, bb);
-964             glyph_rendered_count++;
-965           }
-966         } else if (cell.chars[0] &gt;= 0x2800 &amp;&amp; cell.chars[0] &lt;= 0x28ff) {
-967           // The bundled font lacks Braille. Draw its eight-dot pattern in the
-968           // cell when the selected font cannot supply the requested glyph.
-969           static const unsigned dot_bits[4][2] = {
-970               {0, 3}, {1, 4}, {2, 5}, {6, 7}};
-971           unsigned pattern = cell.chars[0] - 0x2800;
-972           int dot_w = r-&gt;cell_w / 4 &gt; 0 ? r-&gt;cell_w / 4 : 1;
-973           int dot_h = r-&gt;cell_h / 8 &gt; 0 ? r-&gt;cell_h / 8 : 1;
-974           for (int dot_row = 0; dot_row &lt; 4; dot_row++) {
-975             for (int dot_col = 0; dot_col &lt; 2; dot_col++) {
-976               if (!(pattern &amp; (1U &lt;&lt; dot_bits[dot_row][dot_col])))
-977                 continue;
-978               int left = px + (2 * dot_col + 1) * r-&gt;cell_w / 4 - dot_w / 2;
-979               int top = py + (2 * dot_row + 1) * r-&gt;cell_h / 8 - dot_h / 2;
-980               for (int dy = 0; dy &lt; dot_h; dy++) {
-981                 for (int dx = 0; dx &lt; dot_w; dx++) {
-982                   int x = left + dx, y = top + dy;
-983                   if (x &lt; px || x &gt;= px + r-&gt;cell_w || y &lt; py ||
-984                       y &gt;= py + r-&gt;cell_h || x &lt; 0 || x &gt;= r-&gt;width_px ||
-985                       y &lt; 0 || y &gt;= r-&gt;height_px)
-986                     continue;
-987                   uint8_t *pixel = r-&gt;framebuffer + y * r-&gt;pitch + x * 4;
-988                   pixel[0] = fr;
-989                   pixel[1] = fg;
-990                   pixel[2] = fb;
-991                   pixel[3] = 255;
-992                 }
-993               }
-994             }
-995           }
-996           glyph_rendered_count++;
-997         } else {
-998           return SET_ERRNO(ERROR_NOT_SUPPORTED,
-999                            &quot;Font cannot render Unicode character U+%04X&quot;,
-1000                            cell.chars[0]);
-1001         }
-1002       }
-1003       if (contained) {
-1004         if (!cached_cell-&gt;pixels)
-1005           cached_cell-&gt;pixels =
-1006               SAFE_MALLOC((size_t)r-&gt;cell_w * r-&gt;cell_h * 4, uint8_t *);
-1007         if (cached_cell-&gt;pixels) {
-1008           for (int dy = 0; dy &lt; r-&gt;cell_h; dy++) {
-1009             memcpy(cached_cell-&gt;pixels + dy * r-&gt;cell_w * 4,
-1010                    r-&gt;framebuffer + (py + dy) * r-&gt;pitch + px * 4,
-1011                    (size_t)r-&gt;cell_w * 4);
-1012           }
-1013           cached_cell-&gt;character = cell.chars[0];
-1014           cached_cell-&gt;foreground = foreground;
-1015           cached_cell-&gt;background = background;
-1016           cached_cell-&gt;valid = true;
-1017         }
-1018       }
-1019     }
-1020   }
-1021   render_zalgo(r, offset_x, offset_y, stage_start_ns);
-1022   uint64_t rendered_ns = time_get_ns();
-1023   log_debug_every(
-1024       US_PER_SEC_INT,
-1025       &quot;RECORD_RASTER: input_bytes=%zu parse_ms=%.2f paint_ms=%.2f cells=%dx%d&quot;,
-1026       len, (double)(parsed_ns - stage_start_ns) / NS_PER_MS_INT,
-1027       (double)(rendered_ns - parsed_ns) / NS_PER_MS_INT, r-&gt;cols, r-&gt;rows);
-1028   log_debug_every(5 * US_PER_SEC_INT,
-1029                   &quot;Rendered %d glyphs from %d occupied cells out of %d cells&quot;,
-1030                   glyph_rendered_count, occupied_cell_count, r-&gt;rows * r-&gt;cols);
-1031
-1032   return ASCIICHAT_OK;
-1033 }</pre>
+          <pre>1248                                                                          {
+1249   if (!r || (!ansi_frame &amp;&amp; len &gt; 0)) {
+1250     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;renderer or frame is invalid&quot;);
+1251   }
+1252
+1253   uint64_t stage_start_ns = time_get_ns();
+1254   // libvterm natively implements CSI REP.  Expanding those runs here turns a
+1255   // compact network frame into synchronous browser-main-thread work before
+1256   // every paint.
+1257   const char *frame = ansi_frame;
+1258   const size_t frame_len = len;
+1259
+1260   // Clear framebuffer to ensure no leftover pixels from previous frames
+1261   uint8_t def_fg_r, def_fg_g, def_fg_b;
+1262   uint8_t def_bg_r, def_bg_g, def_bg_b;
+1263   terminal_get_default_foreground_color(r-&gt;theme, &amp;def_fg_r, &amp;def_fg_g,
+1264                                         &amp;def_fg_b);
+1265   terminal_get_default_background_color(r-&gt;theme, &amp;def_bg_r, &amp;def_bg_g,
+1266                                         &amp;def_bg_b);
+1267   clear_framebuffer_rgba(r, def_bg_r, def_bg_g, def_bg_b);
+1268
+1269   if (r-&gt;zalgo_level == 0) {
+1270     asciichat_error_t fast_status = ASCIICHAT_OK;
+1271     if (try_render_fast_ansi(r, frame, frame_len, def_fg_r, def_fg_g, def_fg_b,
+1272                              def_bg_r, def_bg_g, def_bg_b, &amp;fast_status)) {
+1273       return fast_status;
+1274     }
+1275   }
+1276
+1277   // Reset scrolling region and cursor position to prevent vertical shifts
+1278   static const char reset_sequence[] = &quot;\033[2J\033[H\033[r\033[?7l&quot;;
+1279   vterm_input_write(r-&gt;vt, reset_sequence, sizeof(reset_sequence) - 1);
+1280
+1281   // Count newlines to determine CRLF conversion size
+1282   int newline_count = 0;
+1283   for (size_t i = 0; i &lt; frame_len; i++) {
+1284     if (frame[i] == '\n')
+1285       newline_count++;
+1286   }
+1287
+1288   // Convert LF-only line endings to CRLF (vterm expects CRLF)
+1289   // This fixes cursor positioning on alternate rows
+1290   char *fixed_frame = SAFE_MALLOC(frame_len + (size_t)newline_count, char *);
+1291   if (!fixed_frame) {
+1292     log_error(&quot;failed to allocate memory for CRLF conversion&quot;);
+1293     return SET_ERRNO(ERROR_MEMORY, &quot;CRLF conversion allocation failed&quot;);
+1294   }
+1295
+1296   size_t fixed_pos = 0;
+1297   int frame_row = 0;
+1298   for (size_t i = 0; i &lt; frame_len; i++) {
+1299     // A video frame is a fixed grid, not a scrolling terminal transcript.
+1300     // A trailing newline on the bottom row must not scroll the whole image.
+1301     if (frame[i] == '\n' &amp;&amp; frame_row &gt;= r-&gt;rows - 1) {
+1302       continue;
+1303     }
+1304     fixed_frame[fixed_pos++] = frame[i];
+1305     if (frame[i] == '\n' &amp;&amp; (i == 0 || frame[i - 1] != '\r')) {
+1306       // Insert carriage return before LF if not already preceded by CR
+1307       fixed_frame[fixed_pos - 1] = '\r';
+1308       fixed_frame[fixed_pos++] = '\n';
+1309     }
+1310     if (frame[i] == '\n')
+1311       frame_row++;
+1312   }
+1313
+1314   vterm_input_write(r-&gt;vt, fixed_frame, fixed_pos);
+1315   uint64_t parsed_ns = time_get_ns();
+1316   SAFE_FREE(fixed_frame);
+1317
+1318   // Calculate centering offsets to position grid in center of canvas
+1319   int grid_width_px = r-&gt;cols * r-&gt;cell_w;
+1320   int grid_height_px = r-&gt;rows * r-&gt;cell_h;
+1321   int offset_x = (r-&gt;width_px - grid_width_px) / 2;
+1322   int offset_y = (r-&gt;height_px - grid_height_px) / 2;
+1323
+1324   int glyph_rendered_count = 0;
+1325   int occupied_cell_count = 0;
+1326   // ANSI 16/256 colors are indexed.  Converting them through libvterm for
+1327   // every cell is especially expensive in the single-threaded WASM renderer.
+1328   // A terminal palette has at most 256 entries and is stable for a frame.
+1329   uint32_t indexed_rgb[ASCII_LUMINANCE_LEVELS] = {0};
+1330   bool indexed_rgb_valid[ASCII_LUMINANCE_LEVELS] = {false};
+1331   for (int row = 0; row &lt; r-&gt;rows; row++) {
+1332     for (int col = 0; col &lt; r-&gt;cols; col++) {
+1333       VTermScreenCell cell;
+1334       vterm_screen_get_cell(r-&gt;vts, (VTermPos){row, col}, &amp;cell);
+1335
+1336       uint8_t fr, fg, fb, br, bg, bb;
+1337       if (VTERM_COLOR_IS_RGB(&amp;cell.fg)) {
+1338         fr = cell.fg.rgb.red;
+1339         fg = cell.fg.rgb.green;
+1340         fb = cell.fg.rgb.blue;
+1341       } else if (VTERM_COLOR_IS_INDEXED(&amp;cell.fg)) {
+1342         const uint8_t index = cell.fg.indexed.idx;
+1343         if (!indexed_rgb_valid[index]) {
+1344           VTermColor foreground = cell.fg;
+1345           vterm_screen_convert_color_to_rgb(r-&gt;vts, &amp;foreground);
+1346           indexed_rgb[index] = ((uint32_t)foreground.rgb.red &lt;&lt; 16U) |
+1347                                ((uint32_t)foreground.rgb.green &lt;&lt; 8U) |
+1348                                (uint32_t)foreground.rgb.blue;
+1349           indexed_rgb_valid[index] = true;
+1350         }
+1351         fr = (uint8_t)(indexed_rgb[index] &gt;&gt; 16U);
+1352         fg = (uint8_t)(indexed_rgb[index] &gt;&gt; 8U);
+1353         fb = (uint8_t)indexed_rgb[index];
+1354       } else {
+1355         fr = def_fg_r;
+1356         fg = def_fg_g;
+1357         fb = def_fg_b;
+1358       }
+1359
+1360       if (VTERM_COLOR_IS_RGB(&amp;cell.bg)) {
+1361         br = cell.bg.rgb.red;
+1362         bg = cell.bg.rgb.green;
+1363         bb = cell.bg.rgb.blue;
+1364       } else if (VTERM_COLOR_IS_INDEXED(&amp;cell.bg)) {
+1365         const uint8_t index = cell.bg.indexed.idx;
+1366         if (!indexed_rgb_valid[index]) {
+1367           VTermColor background = cell.bg;
+1368           vterm_screen_convert_color_to_rgb(r-&gt;vts, &amp;background);
+1369           indexed_rgb[index] = ((uint32_t)background.rgb.red &lt;&lt; 16U) |
+1370                                ((uint32_t)background.rgb.green &lt;&lt; 8U) |
+1371                                (uint32_t)background.rgb.blue;
+1372           indexed_rgb_valid[index] = true;
+1373         }
+1374         br = (uint8_t)(indexed_rgb[index] &gt;&gt; 16U);
+1375         bg = (uint8_t)(indexed_rgb[index] &gt;&gt; 8U);
+1376         bb = (uint8_t)indexed_rgb[index];
+1377       } else {
+1378         br = def_bg_r;
+1379         bg = def_bg_g;
+1380         bb = def_bg_b;
+1381       }
+1382
+1383       int px = offset_x + col * r-&gt;cell_w, py = offset_y + row * r-&gt;cell_h;
+1384       uint32_t foreground =
+1385           ((uint32_t)fr &lt;&lt; 16U) | ((uint32_t)fg &lt;&lt; 8U) | (uint32_t)fb;
+1386       uint32_t background =
+1387           ((uint32_t)br &lt;&lt; 16U) | ((uint32_t)bg &lt;&lt; 8U) | (uint32_t)bb;
+1388       // Retain the low 32 bits without overflowing the intermediate products.
+1389       uint32_t cell_hash =
+1390           (uint32_t)((uint64_t)cell.chars[0] * UINT64_C(2654435761) ^
+1391                      (uint64_t)foreground * UINT64_C(2246822519) ^ background);
+1392       cell_hash ^= cell_hash &gt;&gt; 16U;
+1393       rendered_cell_t *cached_cell = &amp;r-&gt;cells[cell_hash % CELL_CACHE_SIZE];
+1394       bool contained = px &gt;= 0 &amp;&amp; py &gt;= 0 &amp;&amp; px + r-&gt;cell_w &lt;= r-&gt;width_px &amp;&amp;
+1395                        py + r-&gt;cell_h &lt;= r-&gt;height_px;
+1396       if (contained &amp;&amp; cached_cell-&gt;valid &amp;&amp;
+1397           cached_cell-&gt;character == cell.chars[0] &amp;&amp;
+1398           cached_cell-&gt;foreground == foreground &amp;&amp;
+1399           cached_cell-&gt;background == background) {
+1400         for (int dy = 0; dy &lt; r-&gt;cell_h; dy++) {
+1401           memcpy(r-&gt;framebuffer + (py + dy) * r-&gt;pitch + px * 4,
+1402                  cached_cell-&gt;pixels + dy * r-&gt;cell_w * 4,
+1403                  (size_t)r-&gt;cell_w * 4);
+1404         }
+1405         if (cell.chars[0] &amp;&amp; cell.chars[0] != ' ') {
+1406           occupied_cell_count++;
+1407           glyph_rendered_count++;
+1408         }
+1409         continue;
+1410       }
+1411       // Block elements represent cell geometry, independent of font bearings
+1412       // and line spacing.
+1413       bool block = cell.chars[0] == 0x2580 || cell.chars[0] == 0x2584 ||
+1414                    cell.chars[0] == 0x2588;
+1415       for (int dy = 0; dy &lt; r-&gt;cell_h; dy++) {
+1416         bool block_foreground =
+1417             block &amp;&amp; (cell.chars[0] == 0x2588 ||
+1418                       (cell.chars[0] == 0x2580 ? dy &lt; r-&gt;cell_h / 2
+1419                                                : dy &gt;= r-&gt;cell_h / 2));
+1420         int y = py + dy;
+1421         if (y &lt; 0 || y &gt;= r-&gt;height_px)
+1422           continue;
+1423         uint8_t *line = r-&gt;framebuffer + y * r-&gt;pitch + px * 4;
+1424         for (int dx = 0; dx &lt; r-&gt;cell_w; dx++) {
+1425           int x = px + dx;
+1426           if (x &lt; 0 || x &gt;= r-&gt;width_px)
+1427             continue;
+1428           line[dx * 4] = block_foreground ? fr : br;
+1429           line[dx * 4 + 1] = block_foreground ? fg : bg;
+1430           line[dx * 4 + 2] = block_foreground ? fb : bb;
+1431           line[dx * 4 + 3] = 255;
+1432         }
+1433       }
+1434
+1435       if (block) {
+1436         occupied_cell_count++;
+1437         glyph_rendered_count++;
+1438       } else if (cell.chars[0] &amp;&amp; cell.chars[0] != ' ') {
+1439         occupied_cell_count++;
+1440         // For matrix font, map ASCII characters to Private Use Area glyphs
+1441         // (U+E900-U+E91A) unless plain-text overlay mode is active or the
+1442         // Matrix font lacks a Unicode glyph (e.g. box drawing in log/help).
+1443         glyph_cache_entry_t *cache_entry = NULL;
+1444         if (r-&gt;is_matrix_font &amp;&amp; r-&gt;plain_text) {
+1445           cache_entry = lookup_matrix_fallback_glyph(r, cell.chars[0]);
+1446         }
+1447         if (!cache_entry) {
+1448           uint32_t char_to_render = r-&gt;is_matrix_font
+1449                                         ? matrix_char_map(cell.chars[0])
+1450                                         : cell.chars[0];
+1451           cache_entry =
+1452               glyph_cache_get_entry(r, r-&gt;ft_face, char_to_render, true);
+1453           if (!cache_entry &amp;&amp; r-&gt;is_matrix_font) {
+1454             cache_entry = lookup_matrix_fallback_glyph(r, cell.chars[0]);
+1455           }
+1456         }
+1457         if (cache_entry &amp;&amp; cache_entry-&gt;width &gt; 0 &amp;&amp; cache_entry-&gt;rows &gt; 0) {
+1458           // Overhanging glyphs must retain the normal cross-cell drawing
+1459           // order.
+1460           contained =
+1461               contained &amp;&amp; cache_entry-&gt;bitmap_left &gt;= 0 &amp;&amp;
+1462               cache_entry-&gt;bitmap_left + cache_entry-&gt;width &lt;= r-&gt;cell_w &amp;&amp;
+1463               r-&gt;baseline - cache_entry-&gt;bitmap_top &gt;= 0 &amp;&amp;
+1464               r-&gt;baseline - cache_entry-&gt;bitmap_top + cache_entry-&gt;rows &lt;=
+1465                   r-&gt;cell_h;
+1466           blit_glyph(r, cache_entry, px + cache_entry-&gt;bitmap_left,
+1467                      py + r-&gt;baseline - cache_entry-&gt;bitmap_top, fr, fg, fb, br,
+1468                      bg, bb);
+1469           glyph_rendered_count++;
+1470         } else if (cell.chars[0] &gt;= 0x2800 &amp;&amp; cell.chars[0] &lt;= 0x28ff) {
+1471           // The bundled font lacks Braille. Draw its eight-dot pattern in the
+1472           // cell when the selected font cannot supply the requested glyph.
+1473           static const unsigned dot_bits[4][2] = {
+1474               {0, 3}, {1, 4}, {2, 5}, {6, 7}};
+1475           unsigned pattern = cell.chars[0] - 0x2800;
+1476           int dot_w = r-&gt;cell_w / 4 &gt; 0 ? r-&gt;cell_w / 4 : 1;
+1477           int dot_h = r-&gt;cell_h / 8 &gt; 0 ? r-&gt;cell_h / 8 : 1;
+1478           for (int dot_row = 0; dot_row &lt; 4; dot_row++) {
+1479             for (int dot_col = 0; dot_col &lt; 2; dot_col++) {
+1480               if (!(pattern &amp; (1U &lt;&lt; dot_bits[dot_row][dot_col])))
+1481                 continue;
+1482               int left = px + (2 * dot_col + 1) * r-&gt;cell_w / 4 - dot_w / 2;
+1483               int top = py + (2 * dot_row + 1) * r-&gt;cell_h / 8 - dot_h / 2;
+1484               for (int dy = 0; dy &lt; dot_h; dy++) {
+1485                 for (int dx = 0; dx &lt; dot_w; dx++) {
+1486                   int x = left + dx, y = top + dy;
+1487                   if (x &lt; px || x &gt;= px + r-&gt;cell_w || y &lt; py ||
+1488                       y &gt;= py + r-&gt;cell_h || x &lt; 0 || x &gt;= r-&gt;width_px ||
+1489                       y &lt; 0 || y &gt;= r-&gt;height_px)
+1490                     continue;
+1491                   uint8_t *pixel = r-&gt;framebuffer + y * r-&gt;pitch + x * 4;
+1492                   pixel[0] = fr;
+1493                   pixel[1] = fg;
+1494                   pixel[2] = fb;
+1495                   pixel[3] = 255;
+1496                 }
+1497               }
+1498             }
+1499           }
+1500           glyph_rendered_count++;
+1501         } else if (cell.chars[0] != 0xFE0E &amp;&amp; cell.chars[0] != 0xFE0F &amp;&amp;
+1502                    cell.chars[0] != 0x200D) {
+1503           glyph_cache_entry_t *replacement =
+1504               r-&gt;is_matrix_font
+1505                   ? lookup_matrix_fallback_glyph(r, '?')
+1506                   : glyph_cache_get_entry(r, r-&gt;ft_face, '?', true);
+1507           if (replacement &amp;&amp; replacement-&gt;width &gt; 0 &amp;&amp; replacement-&gt;rows &gt; 0) {
+1508             blit_glyph(r, replacement, px + replacement-&gt;bitmap_left,
+1509                        py + r-&gt;baseline - replacement-&gt;bitmap_top, fr, fg, fb,
+1510                        br, bg, bb);
+1511             glyph_rendered_count++;
+1512           }
+1513         }
+1514       }
+1515       if (contained) {
+1516         if (!cached_cell-&gt;pixels)
+1517           cached_cell-&gt;pixels =
+1518               SAFE_MALLOC((size_t)r-&gt;cell_w * r-&gt;cell_h * 4, uint8_t *);
+1519         if (cached_cell-&gt;pixels) {
+1520           for (int dy = 0; dy &lt; r-&gt;cell_h; dy++) {
+1521             memcpy(cached_cell-&gt;pixels + dy * r-&gt;cell_w * 4,
+1522                    r-&gt;framebuffer + (py + dy) * r-&gt;pitch + px * 4,
+1523                    (size_t)r-&gt;cell_w * 4);
+1524           }
+1525           cached_cell-&gt;character = cell.chars[0];
+1526           cached_cell-&gt;foreground = foreground;
+1527           cached_cell-&gt;background = background;
+1528           cached_cell-&gt;valid = true;
+1529         }
+1530       }
+1531     }
+1532   }
+1533   render_zalgo(r, offset_x, offset_y, stage_start_ns);
+1534   uint64_t rendered_ns = time_get_ns();
+1535   log_debug_every(
+1536       US_PER_SEC_INT,
+1537       &quot;RECORD_RASTER: input_bytes=%zu parse_ms=%.2f paint_ms=%.2f cells=%dx%d&quot;,
+1538       len, (double)(parsed_ns - stage_start_ns) / NS_PER_MS_INT,
+1539       (double)(rendered_ns - parsed_ns) / NS_PER_MS_INT, r-&gt;cols, r-&gt;rows);
+1540   log_debug_every(5 * US_PER_SEC_INT,
+1541                   &quot;Rendered %d glyphs from %d occupied cells out of %d cells&quot;,
+1542                   glyph_rendered_count, occupied_cell_count, r-&gt;rows * r-&gt;cols);
+1543
+1544   return ASCIICHAT_OK;
+1545 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -8914,25 +8940,24 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             <b>terminal_renderer_s::cells</b>, <b
             >rendered_cell_t::character</b>,
             <b>terminal_renderer_s::cols</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_MEMORY</b>, <b>ERROR_NOT_SUPPORTED</b>,
-            <b>rendered_cell_t::foreground</b>, <b
-            >terminal_renderer_s::framebuffer</b>,
-            <b>terminal_renderer_s::ft_face</b>,
-            <b>terminal_renderer_s::glyph_cache</b>,
-            <b>terminal_renderer_s::height_px</b>,
+            <b>ERROR_MEMORY</b>, <b>rendered_cell_t::foreground</b>,
+            <b>terminal_renderer_s::framebuffer</b>,
+            <b>terminal_renderer_s::ft_face</b>, <b
+            >terminal_renderer_s::height_px</b>,
             <b>terminal_renderer_s::is_matrix_font</b>, <b>log_debug_every</b>,
             <b>log_error</b>, <b>NS_PER_MS_INT</b>, <b
             >terminal_renderer_s::pitch</b>,
-            <b>rendered_cell_t::pixels</b>, <b>glyph_cache_entry_t::rows</b>,
-            <b>terminal_renderer_s::rows</b>, <b>SAFE_FREE</b>, <b
-            >SAFE_MALLOC</b>,
-            <b>SET_ERRNO</b>, <b>terminal_get_default_background_color()</b>,
+            <b>rendered_cell_t::pixels</b>, <b
+            >terminal_renderer_s::plain_text</b>,
+            <b>glyph_cache_entry_t::rows</b>, <b>terminal_renderer_s::rows</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>SET_ERRNO</b>,
+            <b>terminal_get_default_background_color()</b>,
             <b>terminal_get_default_foreground_color()</b>,
             <b>terminal_renderer_s::theme</b>, <b>US_PER_SEC_INT</b>,
             <b>rendered_cell_t::valid</b>, <b>terminal_renderer_s::vt</b>,
             <b>terminal_renderer_s::vts</b>, <b>glyph_cache_entry_t::width</b>,
-            and
-            <b>terminal_renderer_s::width_px</b>.
+            <b>terminal_renderer_s::width_px</b>, and
+            <b>terminal_renderer_s::zalgo_level</b>.
           </p>
           <p class="Pp">Referenced by <b>AsciiRendererBinding::render()</b>.</p>
         </section>
@@ -8945,14 +8970,14 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1042</b> of file
+            Definition at line <b>1554</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>1042                                                    {
-1043   if (!r)
-1044     return 0;
-1045   return r-&gt;cols;
-1046 }</pre>
+          <pre>1554                                                    {
+1555   if (!r)
+1556     return 0;
+1557   return r-&gt;cols;
+1558 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>terminal_renderer_s::cols</b>.</p>
@@ -8969,14 +8994,14 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1048</b> of file
+            Definition at line <b>1560</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>1048                                                    {
-1049   if (!r)
-1050     return 0;
-1051   return r-&gt;rows;
-1052 }</pre>
+          <pre>1560                                                    {
+1561   if (!r)
+1562     return 0;
+1563   return r-&gt;rows;
+1564 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>terminal_renderer_s::rows</b>.</p>
@@ -8993,10 +9018,10 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1039</b> of file
+            Definition at line <b>1551</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>1039 { return r-&gt;height_px; }</pre>
+          <pre>1551 { return r-&gt;height_px; }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>terminal_renderer_s::height_px</b>.</p>
@@ -9016,10 +9041,10 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1040</b> of file
+            Definition at line <b>1552</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>1040 { return r-&gt;pitch; }</pre>
+          <pre>1552 { return r-&gt;pitch; }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>terminal_renderer_s::pitch</b>.</p>
@@ -9039,18 +9064,50 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1035</b> of file
+            Definition at line <b>1547</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>1035                                                             {
-1036   return r-&gt;framebuffer;
-1037 }</pre>
+          <pre>1547                                                             {
+1548   return r-&gt;framebuffer;
+1549 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>terminal_renderer_s::framebuffer</b>.</p>
           <p class="Pp">
             Referenced by <b>AsciiRendererBinding::render()</b>, and
             <b>render_file_destroy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_term_renderer_set_plain_text_(">
+            <a class="permalink" href="#void_term_renderer_set_plain_text_("
+            >void term_renderer_set_plain_text (<b>terminal_renderer_t</b> * r,
+              bool plain_text)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>779</b> of file
+            <b>lib/media/render/terminal.c</b>.
+          </p>
+          <pre>779                                                                            {
+780   if (!r || r-&gt;plain_text == plain_text)
+781     return;
+782   r-&gt;plain_text = plain_text;
+783   for (size_t i = 0; i &lt; CELL_CACHE_SIZE; i++)
+784     r-&gt;cells[i].valid = false;
+785 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CELL_CACHE_SIZE</b>,
+            <b>terminal_renderer_s::cells</b>, <b
+            >terminal_renderer_s::plain_text</b>, and <b
+            >rendered_cell_t::valid</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>AsciiRendererBinding::setPlainText()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -9063,25 +9120,25 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
               Zalgo (1-10), or disable with zero.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>659</b> of file
+            Definition at line <b>762</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>659                                                                              {
-660   if (!r || level &lt; 0 || level &gt; 10)
-661     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Zalgo raster level must be 0-10&quot;);
-662   if (level &amp;&amp; !r-&gt;zalgo_face) {
-663     if (FT_New_Memory_Face(r-&gt;ft_lib, g_font_default,
-664                            (FT_Long)g_font_default_size, 0, &amp;r-&gt;zalgo_face))
-665       return SET_ERRNO(ERROR_INIT, &quot;Cannot load Zalgo combining font&quot;);
-666     if (FT_Set_Pixel_Sizes(r-&gt;zalgo_face, 0, (FT_UInt)(r-&gt;cell_w * 2))) {
-667       FT_Done_Face(r-&gt;zalgo_face);
-668       r-&gt;zalgo_face = NULL;
-669       return SET_ERRNO(ERROR_INIT, &quot;Cannot size Zalgo combining font&quot;);
-670     }
-671   }
-672   r-&gt;zalgo_level = level;
-673   return ASCIICHAT_OK;
-674 }</pre>
+          <pre>762                                                                              {
+763   if (!r || level &lt; 0 || level &gt; 10)
+764     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Zalgo raster level must be 0-10&quot;);
+765   if (level &amp;&amp; !r-&gt;zalgo_face) {
+766     if (FT_New_Memory_Face(r-&gt;ft_lib, g_font_default,
+767                            (FT_Long)g_font_default_size, 0, &amp;r-&gt;zalgo_face))
+768       return SET_ERRNO(ERROR_INIT, &quot;Cannot load Zalgo combining font&quot;);
+769     if (FT_Set_Pixel_Sizes(r-&gt;zalgo_face, 0, (FT_UInt)(r-&gt;cell_w * 2))) {
+770       FT_Done_Face(r-&gt;zalgo_face);
+771       r-&gt;zalgo_face = NULL;
+772       return SET_ERRNO(ERROR_INIT, &quot;Cannot size Zalgo combining font&quot;);
+773     }
+774   }
+775   r-&gt;zalgo_level = level;
+776   return ASCIICHAT_OK;
+777 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -9103,10 +9160,10 @@ ffmpeg -i input.avi -f matroska - | ascii-chat client --file -
             #include &lt;<b>lib/media/render/terminal.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1038</b> of file
+            Definition at line <b>1550</b> of file
             <b>lib/media/render/terminal.c</b>.
           </p>
-          <pre>1038 { return r-&gt;width_px; }</pre>
+          <pre>1550 { return r-&gt;width_px; }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>terminal_renderer_s::width_px</b>.</p>

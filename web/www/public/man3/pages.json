@@ -7236,6 +7236,12 @@
     "sourcePath": null
   },
   {
+    "name": "rain_column_frame_t",
+    "title": "rain_column_frame_t",
+    "file": "ascii-chat-rain_column_frame_t.html",
+    "sourcePath": null
+  },
+  {
     "name": "random.c",
     "title": "random.c",
     "file": "ascii-chat-random.c.html",

@@ -60,6 +60,8 @@
             <br />
             void <b>close</b> ()
             <br />
+            void <b>setPlainText</b> (bool plain_text)
+            <br />
             emscripten::val <b>dimensions</b> () const
             <br />
             emscripten::val <b>render</b> (const std::string &amp;text, int
@@ -101,18 +103,18 @@
             Definition at line <b>23</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>25       : output_(emscripten::val::undefined()) {
-26     term_renderer_config_t config{};
-27     config.cols = cols;
-28     config.rows = rows;
-29     config.font_size_pt = font_size;
-30     config.theme = static_cast&lt;term_renderer_theme_t&gt;(0);
-31     config.font_data = get_font_default_ptr(selection);
-32     config.font_data_size = get_font_default_size(selection);
-33     if (matrix)
-34       SAFE_STRNCPY(config.font_spec, &quot;Matrix&quot;, sizeof(config.font_spec));
-35     result_ = term_renderer_create(&amp;config, &amp;renderer_);
-36   }</pre>
+          <pre>24                                       {
+25     term_renderer_config_t config{};
+26     config.cols = cols;
+27     config.rows = rows;
+28     config.font_size_pt = font_size;
+29     config.theme = static_cast&lt;term_renderer_theme_t&gt;(0);
+30     config.font_data = get_font_default_ptr(selection);
+31     config.font_data_size = get_font_default_size(selection);
+32     if (matrix)
+33       SAFE_STRNCPY(config.font_spec, &quot;Matrix&quot;, sizeof(config.font_spec));
+34     result_ = term_renderer_create(&amp;config, &amp;renderer_);
+35   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -139,10 +141,10 @@
             >AsciiRendererBinding::~AsciiRendererBinding () [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file
+            Definition at line <b>36</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>37 { close(); }</pre>
+          <pre>36 { close(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>close()</b>.</p>
@@ -172,16 +174,15 @@
             >void AsciiRendererBinding::close () [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file
+            Definition at line <b>42</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>43                {
-44     if (!renderer_)
-45       return;
-46     term_renderer_destroy(renderer_);
-47     renderer_ = nullptr;
-48     output_ = emscripten::val::undefined();
-49   }</pre>
+          <pre>42                {
+43     if (!renderer_)
+44       return;
+45     term_renderer_destroy(renderer_);
+46     renderer_ = nullptr;
+47   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>term_renderer_destroy()</b>.</p>
@@ -202,17 +203,17 @@
               [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>50</b> of file
+            Definition at line <b>52</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>50                                    {
-51     emscripten::val result = emscripten::val::object();
-52     result.set(&quot;cols&quot;, renderer_ ? term_renderer_get_cols(renderer_) : 0);
-53     result.set(&quot;rows&quot;, renderer_ ? term_renderer_get_rows(renderer_) : 0);
-54     result.set(&quot;width&quot;, renderer_ ? term_renderer_width_px(renderer_) : 0);
-55     result.set(&quot;height&quot;, renderer_ ? term_renderer_height_px(renderer_) : 0);
-56     return result;
-57   }</pre>
+          <pre>52                                    {
+53     emscripten::val result = emscripten::val::object();
+54     result.set(&quot;cols&quot;, renderer_ ? term_renderer_get_cols(renderer_) : 0);
+55     result.set(&quot;rows&quot;, renderer_ ? term_renderer_get_rows(renderer_) : 0);
+56     result.set(&quot;width&quot;, renderer_ ? term_renderer_width_px(renderer_) : 0);
+57     result.set(&quot;height&quot;, renderer_ ? term_renderer_height_px(renderer_) : 0);
+58     return result;
+59   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -231,10 +232,10 @@
             >int AsciiRendererBinding::error () const [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file
+            Definition at line <b>41</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>42 { return render_error_ ? render_error_ : result_; }</pre>
+          <pre>41 { return render_error_ ? render_error_ : result_; }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
@@ -258,58 +259,58 @@
               &amp; text, int zalgo) [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file
+            Definition at line <b>60</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>58                                                          {
-59     if (!renderer_) {
-60       render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
-61                                 &quot;Terminal renderer is not initialized&quot;);
-62       return emscripten::val::null();
-63     }
-64     const int zalgo_result = term_renderer_set_zalgo(renderer_, zalgo);
-65     if (zalgo_result) {
-66       render_error_ =
-67           SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot set renderer Zalgo level&quot;);
-68       return emscripten::val::null();
-69     }
-70     const int feed_result =
-71         term_renderer_feed(renderer_, text.data(), text.size());
-72     if (feed_result) {
-73       render_error_ =
-74           SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot feed ANSI text to renderer&quot;);
-75       return emscripten::val::null();
-76     }
-77     const int w = term_renderer_width_px(renderer_),
-78               h = term_renderer_height_px(renderer_),
-79               pitch = term_renderer_pitch(renderer_);
-80     const uint8_t *pixels = term_renderer_pixels(renderer_);
-81     if (!pixels || w &lt;= 0 || h &lt;= 0 || pitch &lt;= 0 ||
-82         static_cast&lt;uint64_t&gt;(pitch) &lt; static_cast&lt;uint64_t&gt;(w) * 4) {
-83       render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
-84                                 &quot;Terminal renderer has invalid pixel storage&quot;);
-85       return emscripten::val::null();
-86     }
-87     if (output_.isUndefined() ||
-88         output_[&quot;length&quot;].as&lt;size_t&gt;() != static_cast&lt;size_t&gt;(w) * h * 4)
-89       output_ = emscripten::val::global(&quot;Uint8ClampedArray&quot;)
-90                     .new_(static_cast&lt;size_t&gt;(w) * h * 4);
-91     const size_t row_bytes = static_cast&lt;size_t&gt;(w) * 4;
-92     if (static_cast&lt;size_t&gt;(pitch) == row_bytes) {
-93       output_.call&lt;void&gt;(&quot;set&quot;, emscripten::val(emscripten::typed_memory_view(
-94                                     row_bytes * h, pixels)));
-95     } else {
-96       for (int row = 0; row &lt; h; ++row) {
-97         output_.call&lt;void&gt;(
-98             &quot;set&quot;,
-99             emscripten::val(emscripten::typed_memory_view(
-100                 row_bytes, pixels + static_cast&lt;size_t&gt;(row) * pitch)),
-101             row * row_bytes);
-102       }
-103     }
-104     render_error_ = 0;
-105     return output_.call&lt;emscripten::val&gt;(&quot;slice&quot;);
-106   }</pre>
+          <pre>60                                                          {
+61     if (!renderer_) {
+62       render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
+63                                 &quot;Terminal renderer is not initialized&quot;);
+64       return emscripten::val::null();
+65     }
+66     const int zalgo_result = term_renderer_set_zalgo(renderer_, zalgo);
+67     if (zalgo_result) {
+68       render_error_ =
+69           SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot set renderer Zalgo level&quot;);
+70       return emscripten::val::null();
+71     }
+72     const int feed_result =
+73         term_renderer_feed(renderer_, text.data(), text.size());
+74     if (feed_result) {
+75       render_error_ =
+76           SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot feed ANSI text to renderer&quot;);
+77       return emscripten::val::null();
+78     }
+79     const int w = term_renderer_width_px(renderer_),
+80               h = term_renderer_height_px(renderer_),
+81               pitch = term_renderer_pitch(renderer_);
+82     const uint8_t *pixels = term_renderer_pixels(renderer_);
+83     if (!pixels || w &lt;= 0 || h &lt;= 0 || pitch &lt;= 0 ||
+84         static_cast&lt;uint64_t&gt;(pitch) &lt; static_cast&lt;uint64_t&gt;(w) * 4) {
+85       render_error_ = SET_ERRNO(ERROR_INVALID_STATE,
+86                                 &quot;Terminal renderer has invalid pixel storage&quot;);
+87       return emscripten::val::null();
+88     }
+89     const size_t row_bytes = static_cast&lt;size_t&gt;(w) * 4;
+90     emscripten::val result =
+91         emscripten::val::global(&quot;Uint8ClampedArray&quot;)
+92             .new_(static_cast&lt;size_t&gt;(w) * static_cast&lt;size_t&gt;(h) * 4);
+93     if (static_cast&lt;size_t&gt;(pitch) == row_bytes) {
+94       result.call&lt;void&gt;(&quot;set&quot;,
+95                         emscripten::val(emscripten::typed_memory_view(
+96                             row_bytes * static_cast&lt;size_t&gt;(h), pixels)));
+97     } else {
+98       for (int row = 0; row &lt; h; ++row) {
+99         result.call&lt;void&gt;(
+100             &quot;set&quot;,
+101             emscripten::val(emscripten::typed_memory_view(
+102                 row_bytes, pixels + static_cast&lt;size_t&gt;(row) * pitch)),
+103             static_cast&lt;size_t&gt;(row) * row_bytes);
+104       }
+105     }
+106     render_error_ = 0;
+107     return result;
+108   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -322,6 +323,30 @@
           <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
         </section>
         <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_AsciiRendererBinding::setPlainText_(bool_plain_text)"
+          >
+            <a
+              class="permalink"
+              href="#void_AsciiRendererBinding::setPlainText_(bool_plain_text)"
+            >void AsciiRendererBinding::setPlainText (bool plain_text)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file
+            <b>terminal_renderer.cpp</b>.
+          </p>
+          <pre>48                                      {
+49     if (renderer_)
+50       term_renderer_set_plain_text(renderer_, plain_text);
+51   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>term_renderer_set_plain_text()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="bool_AsciiRendererBinding::valid_()_const">
             <a
               class="permalink"
@@ -329,10 +354,10 @@
             >bool AsciiRendererBinding::valid () const [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file
+            Definition at line <b>40</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>41 { return renderer_ &amp;&amp; !result_; }</pre>
+          <pre>40 { return renderer_ &amp;&amp; !result_; }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>

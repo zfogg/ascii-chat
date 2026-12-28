@@ -109,9 +109,21 @@
             <b>digital_rain_t</b> * <b>digital_rain_init</b> (int num_columns,
             int num_rows)
             <br />
-            Initialize digital rain effect context. void <b
-            >digital_rain_destroy</b>
-            (<b>digital_rain_t</b> *rain)
+            Initialize digital rain effect context. bool <b
+            >digital_rain_resize</b>
+            (<b>digital_rain_t</b> *rain, int num_columns, int num_rows)
+            <br />
+            Resize digital rain grid while preserving simulation continuity.
+            void
+            <b>digital_rain_update_subject</b> (<b>digital_rain_t</b> *rain,
+            const
+            <b>rgb_pixel_t</b> *rgb, int src_w, int src_h, const
+            <b>face_follow_rect_t</b> *faces, size_t num_faces, bool flip_x,
+            bool flip_y)
+            <br />
+            Update optional webcam subject, edge, and face masks for rain
+            rendering. void
+            <b>digital_rain_destroy</b> (<b>digital_rain_t</b> *rain)
             <br />
             Destroy digital rain effect context. char * <b
             >digital_rain_apply</b>

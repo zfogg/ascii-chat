@@ -4579,7 +4579,7 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Thread-safe using atomic operations</div>
           <p class="Pp">
-            Definition at line <b>1766</b> of file
+            Definition at line <b>1840</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -4611,7 +4611,7 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Thread-safe: Uses atomic load</div>
           <p class="Pp">
-            Definition at line <b>1771</b> of file
+            Definition at line <b>1845</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -4649,7 +4649,7 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Safe to call from signal handlers</div>
           <p class="Pp">
-            Definition at line <b>1789</b> of file
+            Definition at line <b>1863</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -4676,7 +4676,7 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Safe to call from signal handlers</div>
           <p class="Pp">
-            Definition at line <b>1761</b> of file
+            Definition at line <b>1835</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -4701,7 +4701,7 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Safe to call from signal handlers</div>
           <p class="Pp">
-            Definition at line <b>1795</b> of file
+            Definition at line <b>1869</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7334,7 +7334,7 @@
             #include &lt;<b>src/common/session/display.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>464</b> of file
+            Definition at line <b>470</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7362,7 +7362,7 @@
             Clears the terminal screen and moves cursor to home position.
           </p>
           <p class="Pp">
-            Definition at line <b>1643</b> of file
+            Definition at line <b>1717</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7413,7 +7413,7 @@
             <b>SAFE_FREE()</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>1055</b> of file
+            Definition at line <b>1132</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7435,7 +7435,7 @@
               conversion.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>1060</b> of file
+            Definition at line <b>1137</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7477,7 +7477,7 @@
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>243</b> of file
+            Definition at line <b>249</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7555,7 +7555,7 @@
             Moves the cursor to the top-left corner (1,1) of the terminal.
           </p>
           <p class="Pp">
-            Definition at line <b>1648</b> of file
+            Definition at line <b>1722</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7575,7 +7575,7 @@
             #include &lt;<b>src/common/session/display.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>481</b> of file
+            Definition at line <b>487</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7590,6 +7590,10 @@
             <b>session_display_ctx::flip_workspace</b>,
             <b>session_display_ctx::has_tty</b>, <b>image_destroy()</b>,
             <b>session_display_ctx::initialized</b>, <b>platform_close()</b>,
+            <b>session_display_ctx::rain_face_bgr</b>,
+            <b>session_display_ctx::rain_face_count</b>,
+            <b>session_display_ctx::rain_face_frame_counter</b>,
+            <b>session_display_ctx::rain_face_results</b>,
             <b>session_display_ctx::recording_stabilizer</b>,
             <b>session_display_ctx::resize_workspace</b>, <b>SAFE_FREE</b>,
             <b>session_display_finish_render_file()</b>, <b>SET_ERRNO</b>,
@@ -7622,7 +7626,7 @@
             not set. Used by the encode thread in the threaded pipeline.
           </p>
           <p class="Pp">
-            Definition at line <b>1545</b> of file
+            Definition at line <b>1619</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7659,7 +7663,7 @@
             all resources. Safe to call with NULL.
           </p>
           <p class="Pp">
-            Definition at line <b>473</b> of file
+            Definition at line <b>479</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7703,7 +7707,7 @@
             Returns NULL if context is NULL or not initialized.
           </div>
           <p class="Pp">
-            Definition at line <b>554</b> of file
+            Definition at line <b>564</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7734,7 +7738,7 @@
             display without having a direct pointer.
           </p>
           <p class="Pp">
-            Definition at line <b>1750</b> of file
+            Definition at line <b>1824</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7767,7 +7771,7 @@
             brightness-to-character lookup during rendering.
           </p>
           <p class="Pp">
-            Definition at line <b>578</b> of file
+            Definition at line <b>588</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7800,7 +7804,7 @@
             luminance-to-character mapping.
           </p>
           <p class="Pp">
-            Definition at line <b>562</b> of file
+            Definition at line <b>572</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7829,7 +7833,7 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Number of characters in the palette</div>
           <p class="Pp">
-            Definition at line <b>570</b> of file
+            Definition at line <b>580</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7853,7 +7857,7 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Render FPS value, or 0 if ctx is NULL</div>
           <p class="Pp">
-            Definition at line <b>603</b> of file
+            Definition at line <b>613</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7881,7 +7885,7 @@
             Pointer to stdin reader, or NULL if not configured
           </div>
           <p class="Pp">
-            Definition at line <b>594</b> of file
+            Definition at line <b>604</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7910,7 +7914,7 @@
             TTY file descriptor, or -1 if no TTY available
           </div>
           <p class="Pp">
-            Definition at line <b>586</b> of file
+            Definition at line <b>596</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7941,7 +7945,7 @@
             true if audio playback is available, false otherwise
           </div>
           <p class="Pp">
-            Definition at line <b>1653</b> of file
+            Definition at line <b>1727</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7970,7 +7974,7 @@
             ctx is NULL
           </div>
           <p class="Pp">
-            Definition at line <b>618</b> of file
+            Definition at line <b>628</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -7993,7 +7997,7 @@
             true if render-file is configured, false otherwise
           </div>
           <p class="Pp">
-            Definition at line <b>636</b> of file
+            Definition at line <b>646</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8021,7 +8025,7 @@
             TTY is available, output goes to stdout.
           </p>
           <p class="Pp">
-            Definition at line <b>545</b> of file
+            Definition at line <b>555</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8053,7 +8057,7 @@
             <i>snapshot_mode</i> Whether snapshot mode is enabled
           </div>
           <p class="Pp">
-            Definition at line <b>183</b> of file
+            Definition at line <b>189</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8080,7 +8084,7 @@
             #include &lt;<b>src/common/session/display.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1073</b> of file
+            Definition at line <b>1150</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8122,7 +8126,7 @@
             threading.)
           </p>
           <p class="Pp">
-            Definition at line <b>1021</b> of file
+            Definition at line <b>1098</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8159,7 +8163,7 @@
             defaults. Useful for cleanup or error recovery.
           </p>
           <p class="Pp">
-            Definition at line <b>1638</b> of file
+            Definition at line <b>1712</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8192,7 +8196,7 @@
             logic, allowing the splash to be shown again.
           </p>
           <p class="Pp">
-            Definition at line <b>627</b> of file
+            Definition at line <b>637</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8210,7 +8214,7 @@
               the history owned by the calling display or recording worker.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>1066</b> of file
+            Definition at line <b>1143</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8248,7 +8252,7 @@
             Must be called from the render loop startup/shutdown
           </div>
           <p class="Pp">
-            Definition at line <b>1745</b> of file
+            Definition at line <b>1819</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8280,7 +8284,7 @@
             display early to prevent use-after-free in cleanup code.
           </p>
           <p class="Pp">
-            Definition at line <b>1756</b> of file
+            Definition at line <b>1830</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8306,7 +8310,7 @@
             <i>fps</i> Target FPS for video encoding (detected from input media)
           </div>
           <p class="Pp">
-            Definition at line <b>609</b> of file
+            Definition at line <b>619</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8328,7 +8332,7 @@
             #include &lt;<b>src/common/session/display.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>1540</b> of file
+            Definition at line <b>1614</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8366,7 +8370,7 @@
             duration.
           </p>
           <p class="Pp">
-            Definition at line <b>1797</b> of file
+            Definition at line <b>1871</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8398,7 +8402,7 @@
             Only used when reading ASCII frames from stdin for rendering.
           </p>
           <p class="Pp">
-            Definition at line <b>529</b> of file
+            Definition at line <b>539</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8428,7 +8432,7 @@
             by the main thread in the threaded pipeline.
           </p>
           <p class="Pp">
-            Definition at line <b>1819</b> of file
+            Definition at line <b>1893</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8453,7 +8457,7 @@
               displayed FPS.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>1078</b> of file
+            Definition at line <b>1155</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8478,9 +8482,9 @@
             <b>log_error</b>, <b>log_file_msg()</b>, <b>log_info</b>,
             <b>log_warn_every</b>, <b>MAX</b>, <b>MIN</b>, <b>NS_PER_MS_INT</b>,
             <b>NS_PER_SEC_INT</b>, <b>session_display_ctx::output_failed</b>,
-            <b>platform_isatty()</b>, <b>session_display_ctx::render_file</b>,
-            <b>SAFE_FREE</b>, <b>SAFE_GETENV</b>, <b>SAFE_MALLOC</b>,
-            <b>SAFE_REALLOC</b>, <b>SET_ERRNO</b>, <b>signal_exit()</b>,
+            <b>session_display_ctx::render_file</b>, <b>SAFE_FREE</b>,
+            <b>SAFE_GETENV</b>, <b>SAFE_MALLOC</b>, <b>SAFE_REALLOC</b>,
+            <b>SET_ERRNO</b>, <b>signal_exit()</b>,
             <b>session_display_ctx::snapshot_mode</b>, <b
             >splash_intro_done()</b>,
             <b>splash_wait_for_animation()</b>, <b>strip_ansi_codes()</b>,
@@ -8534,7 +8538,7 @@
             audio sources.
           </p>
           <p class="Pp">
-            Definition at line <b>1662</b> of file
+            Definition at line <b>1736</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>
@@ -8572,7 +8576,7 @@
             processing. Useful for RLE-expanded frames or pre-formatted output.
           </p>
           <p class="Pp">
-            Definition at line <b>1615</b> of file
+            Definition at line <b>1689</b> of file
             <b>src/common/session/display.c</b>.
           </p>
           <pre></pre>

@@ -46,6 +46,12 @@
             <br />
             <b>glyph_frame_cache_t</b> <b>cache</b>
             <br />
+            int <b>cached_candidates</b> [((95+20)+256)]
+            <br />
+            size_t <b>cached_candidate_count</b>
+            <br />
+            bool <b>atlas_valid</b>
+            <br />
             <br />
           </p>
         </section>
@@ -55,7 +61,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>277</b> of file <b>glyph.c</b>.</p>
+        <p class="Pp">Definition at line <b>280</b> of file <b>glyph.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -67,7 +73,19 @@
             <b>glyph_atlas_t</b> glyph_render_workspace_t::atlas
           </h2>
           <p class="Pp">
-            Definition at line <b>278</b> of file <b>glyph.c</b>.
+            Definition at line <b>281</b> of file <b>glyph.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_glyph_render()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_glyph_render_workspace_t::atlas_valid">
+            <a
+              class="permalink"
+              href="#bool_glyph_render_workspace_t::atlas_valid"
+            >bool glyph_render_workspace_t::atlas_valid</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>285</b> of file <b>glyph.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ascii_glyph_render()</b>.</p>
         </section>
@@ -76,7 +94,37 @@
             <b>glyph_frame_cache_t</b> glyph_render_workspace_t::cache
           </h2>
           <p class="Pp">
-            Definition at line <b>279</b> of file <b>glyph.c</b>.
+            Definition at line <b>282</b> of file <b>glyph.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_glyph_render()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="size_t_glyph_render_workspace_t::cached_candidate_count"
+          >
+            <a
+              class="permalink"
+              href="#size_t_glyph_render_workspace_t::cached_candidate_count"
+            >size_t glyph_render_workspace_t::cached_candidate_count</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>284</b> of file <b>glyph.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_glyph_render()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_glyph_render_workspace_t::cached_candidates_((95+20)+256)_"
+          >
+            <a
+              class="permalink"
+              href="#int_glyph_render_workspace_t::cached_candidates_((95+20)+256)_"
+            >int glyph_render_workspace_t::cached_candidates[((95+20)+256)]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>283</b> of file <b>glyph.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ascii_glyph_render()</b>.</p>
           <p class="Pp"></p>

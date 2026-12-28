@@ -84,6 +84,8 @@
             <br />
             void <b>redraw</b> ()
             <br />
+            bool <b>overlayActive</b> () const
+            <br />
             <br />
           </p>
         </section>
@@ -378,6 +380,22 @@
             <b>SessionUiBinding</b> &amp; ) [delete]
           </h2>
           <p class="Pp">References <b>SessionUiBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_SessionUiBinding::overlayActive_()_const">
+            <a
+              class="permalink"
+              href="#bool_SessionUiBinding::overlayActive_()_const"
+            >bool SessionUiBinding::overlayActive () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>138</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>138 { return ui_session_overlay_active(session_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_overlay_active()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
         </section>
         <section class="Ss">
           <h2

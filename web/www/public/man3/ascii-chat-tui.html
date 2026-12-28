@@ -1020,6 +1020,8 @@
             <br />
             bool <b>ui_session_is_covered</b> (const <b>ui_session_t</b> *s)
             <br />
+            bool <b>ui_session_overlay_active</b> (const <b>ui_session_t</b> *s)
+            <br />
             size_t <b>ui_session_frame_length</b> (const <b>ui_session_t</b> *s)
             <br />
             <b>uint64_t</b> <b>ui_session_next_frame_ns</b> (const <b
@@ -4462,13 +4464,13 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Thread-safe using atomic operations</div>
           <p class="Pp">
-            Definition at line <b>1766</b> of file
+            Definition at line <b>1840</b> of file
             <b>src/common/session/display.c</b>.
           </p>
-          <pre>1766                                              {
-1767   bool expected = true;
-1768   return atomic_cas_bool(&amp;g_help_signal_cancel, &amp;expected, false);
-1769 }</pre>
+          <pre>1840                                              {
+1841   bool expected = true;
+1842   return atomic_cas_bool(&amp;g_help_signal_cancel, &amp;expected, false);
+1843 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4499,23 +4501,23 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Thread-safe: Uses atomic load</div>
           <p class="Pp">
-            Definition at line <b>1771</b> of file
+            Definition at line <b>1845</b> of file
             <b>src/common/session/display.c</b>.
           </p>
-          <pre>1771                                                          {
-1772   if (!ctx) {
-1773     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Session display context is NULL&quot;);
-1774     return false;
-1775   }
-1776
-1777   // Disable help in snapshot mode only - allow help state check even if
-1778   // stdin/stdout aren't TTYs
-1779   if (GET_OPTION(snapshot_mode)) {
-1780     return false;
-1781   }
-1782
-1783   return ui_controller_interactive_screen() == UI_SCREEN_HELP;
-1784 }</pre>
+          <pre>1845                                                          {
+1846   if (!ctx) {
+1847     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Session display context is NULL&quot;);
+1848     return false;
+1849   }
+1850
+1851   // Disable help in snapshot mode only - allow help state check even if
+1852   // stdin/stdout aren't TTYs
+1853   if (GET_OPTION(snapshot_mode)) {
+1854     return false;
+1855   }
+1856
+1857   return ui_controller_interactive_screen() == UI_SCREEN_HELP;
+1858 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4552,14 +4554,14 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Safe to call from signal handlers</div>
           <p class="Pp">
-            Definition at line <b>1789</b> of file
+            Definition at line <b>1863</b> of file
             <b>src/common/session/display.c</b>.
           </p>
-          <pre>1789                                           {
-1790   session_display_ctx_t *ctx = get_current_display_ctx();
-1791   return ctx &amp;&amp; !ui_controller_is_blocked() &amp;&amp;
-1792          (ui_controller_interactive_screen() == UI_SCREEN_HELP);
-1793 }</pre>
+          <pre>1863                                           {
+1864   session_display_ctx_t *ctx = get_current_display_ctx();
+1865   return ctx &amp;&amp; !ui_controller_is_blocked() &amp;&amp;
+1866          (ui_controller_interactive_screen() == UI_SCREEN_HELP);
+1867 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4751,12 +4753,12 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Safe to call from signal handlers</div>
           <p class="Pp">
-            Definition at line <b>1761</b> of file
+            Definition at line <b>1835</b> of file
             <b>src/common/session/display.c</b>.
           </p>
-          <pre>1761                                        {
-1762   atomic_store_bool(&amp;g_help_signal_cancel, true);
-1763 }</pre>
+          <pre>1835                                        {
+1836   atomic_store_bool(&amp;g_help_signal_cancel, true);
+1837 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">Referenced by <b>keyboard_help_toggle_global()</b>.</p>
@@ -4813,10 +4815,10 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">Safe to call from signal handlers</div>
           <p class="Pp">
-            Definition at line <b>1795</b> of file
+            Definition at line <b>1869</b> of file
             <b>src/common/session/display.c</b>.
           </p>
-          <pre>1795 { keyboard_help_signal_cancel(); }</pre>
+          <pre>1869 { keyboard_help_signal_cancel(); }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>keyboard_help_signal_cancel()</b>.</p>
@@ -5131,12 +5133,12 @@
             Must be called from the render loop startup/shutdown
           </div>
           <p class="Pp">
-            Definition at line <b>1745</b> of file
+            Definition at line <b>1819</b> of file
             <b>src/common/session/display.c</b>.
           </p>
-          <pre>1745                                                                     {
-1746   atomic_ptr_store(&amp;g_current_display_ctx, (void *)ctx);
-1747 }</pre>
+          <pre>1819                                                                     {
+1820   atomic_ptr_store(&amp;g_current_display_ctx, (void *)ctx);
+1821 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11480,13 +11482,13 @@ servers[i].port);
               the module's existing C logger. Detaches on destruction.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>478</b> of file
+            Definition at line <b>483</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>478                                               {
-479   if (s)
-480     log_set_session_log_buffer(s-&gt;logs);
-481 }</pre>
+          <pre>483                                               {
+484   if (s)
+485     log_set_session_log_buffer(s-&gt;logs);
+486 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11504,17 +11506,17 @@ servers[i].port);
           </h2>
           <p class="Pp">#include &lt;<b>lib/tui/session.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>460</b> of file
+            Definition at line <b>465</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>460                                        {
-461   if (s) {
-462     frame_buffer_reset(s-&gt;media);
-463     s-&gt;help = false;
-464     s-&gt;show_logs = false;
-465     s-&gt;dirty = true;
-466   }
-467 }</pre>
+          <pre>465                                        {
+466   if (s) {
+467     frame_buffer_reset(s-&gt;media);
+468     s-&gt;help = false;
+469     s-&gt;show_logs = false;
+470     s-&gt;dirty = true;
+471   }
+472 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11780,22 +11782,22 @@ servers[i].port);
           </h2>
           <p class="Pp">#include &lt;<b>lib/tui/session.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>233</b> of file
+            Definition at line <b>238</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>234                                                                         {
-235   const int top = (size.rows - help_rows) / 2;
-236   const terminal_color_mode_t mode = GET_OPTION(color_mode);
-237   bool colors =
-238       mode != TERM_COLOR_NONE &amp;&amp; GET_OPTION(color) != COLOR_SETTING_FALSE &amp;&amp;
-239       !GET_OPTION(strip_ansi) &amp;&amp;
-240       (mode != TERM_COLOR_AUTO ||
-241        detect_terminal_capabilities(options_terminal_settings()).color_level !=
-242            TERM_COLOR_NONE);
-243   frame_buffer_printf(output, &quot;\033[%d;1H&quot;, top + 2);
-244   invitation_render_logo(output, size.cols, (int)(animation_seconds * 60),
-245                          colors, false);
-246 }</pre>
+          <pre>239                                                                         {
+240   const int top = (size.rows - help_rows) / 2;
+241   const terminal_color_mode_t mode = GET_OPTION(color_mode);
+242   bool colors =
+243       mode != TERM_COLOR_NONE &amp;&amp; GET_OPTION(color) != COLOR_SETTING_FALSE &amp;&amp;
+244       !GET_OPTION(strip_ansi) &amp;&amp;
+245       (mode != TERM_COLOR_AUTO ||
+246        detect_terminal_capabilities(options_terminal_settings()).color_level !=
+247            TERM_COLOR_NONE);
+248   frame_buffer_printf(output, &quot;\033[%d;1H&quot;, top + 2);
+249   invitation_render_logo(output, size.cols, (int)(animation_seconds * 60),
+250                          colors, false);
+251 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11814,13 +11816,13 @@ servers[i].port);
           </h2>
           <p class="Pp">#include &lt;<b>lib/tui/session.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>223</b> of file
+            Definition at line <b>228</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>223                                                       {
-224   size_t length = s ? frame_buffer_get_length(s-&gt;frame) : 0;
-225   return length ? length - 1 : 0;
-226 }</pre>
+          <pre>228                                                       {
+229   size_t length = s ? frame_buffer_get_length(s-&gt;frame) : 0;
+230   return length ? length - 1 : 0;
+231 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12437,12 +12439,12 @@ servers[i].port);
               log-search controls; true when consumed.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>394</b> of file
+            Definition at line <b>399</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>394                                              {
-395   return ui_session_logs_key_sized(key, ui_controller_size());
-396 }</pre>
+          <pre>399                                              {
+400   return ui_session_logs_key_sized(key, ui_controller_size());
+401 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>ui_controller_size()</b>.</p>
@@ -12459,25 +12461,25 @@ servers[i].port);
               used by the native adapter and browser compositor.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>335</b> of file
+            Definition at line <b>340</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>336                                              {
-337   char detail[TUI_SESSION_DETAIL_BUFFER_SIZE];
-338   size_t offset = terminal_screen_logs_offset();
-339   char offset_text[TUI_SESSION_OFFSET_TEXT_BUFFER_SIZE];
-340   snprintf(offset_text, sizeof(offset_text), &quot;%zu&quot;, offset);
-341   const char *colored_offset = colored_string(LOG_COLOR_FATAL, offset_text);
-342   snprintf(detail, sizeof(detail), &quot;%s | %s rows from tail&quot;,
-343            ui_status_log_controls(), colored_offset);
-344   ui_status_t status = {
-345       .mode_name = &quot;&quot;, .start_time = s-&gt;started, .detail = detail};
-346   terminal_screen_config_t config = {.fixed_header_lines = 4,
-347                                      .render_header = ui_status_render_header,
-348                                      .user_data = &amp;status,
-349                                      .show_logs = true};
-350   terminal_screen_compose(output, size, &amp;config, s-&gt;logs);
-351 }</pre>
+          <pre>341                                              {
+342   char detail[TUI_SESSION_DETAIL_BUFFER_SIZE];
+343   size_t offset = terminal_screen_logs_offset();
+344   char offset_text[TUI_SESSION_OFFSET_TEXT_BUFFER_SIZE];
+345   snprintf(offset_text, sizeof(offset_text), &quot;%zu&quot;, offset);
+346   const char *colored_offset = colored_string(LOG_COLOR_FATAL, offset_text);
+347   snprintf(detail, sizeof(detail), &quot;%s | %s rows from tail&quot;,
+348            ui_status_log_controls(), colored_offset);
+349   ui_status_t status = {
+350       .mode_name = &quot;&quot;, .start_time = s-&gt;started, .detail = detail};
+351   terminal_screen_config_t config = {.fixed_header_lines = 4,
+352                                      .render_header = ui_status_render_header,
+353                                      .user_data = &amp;status,
+354                                      .show_logs = true};
+355   terminal_screen_compose(output, size, &amp;config, s-&gt;logs);
+356 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12529,13 +12531,13 @@ servers[i].port);
               deadline, or UINT64_MAX while animation is paused/hidden.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>228</b> of file
+            Definition at line <b>233</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>228                                                          {
-229   return s &amp;&amp; s-&gt;animation.started ? s-&gt;splash.animation.next_frame_ns
-230                                    : UINT64_MAX;
-231 }</pre>
+          <pre>233                                                          {
+234   return s &amp;&amp; s-&gt;animation.started ? s-&gt;splash.animation.next_frame_ns
+235                                    : UINT64_MAX;
+236 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12544,6 +12546,31 @@ servers[i].port);
             <b>animation_sample_t::next_frame_ns</b>, <b>ui_session::splash</b>,
             and
             <b>animation_t::started</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ui_session_overlay_active_(const_">
+            <a class="permalink" href="#bool_ui_session_overlay_active_(const_"
+            >bool ui_session_overlay_active (const <b>ui_session_t</b> * s)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/tui/session.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>223</b> of file
+            <b>lib/tui/session.c</b>.
+          </p>
+          <pre>223                                                       {
+224   return s &amp;&amp; (s-&gt;loading || s-&gt;reconnecting || s-&gt;help || s-&gt;show_logs ||
+225                s-&gt;covered);
+226 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ui_session::covered</b>, <b>ui_session::help</b>,
+            <b>ui_session::loading</b>, <b>ui_session::reconnecting</b>, and
+            <b>ui_session::show_logs</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>SessionUiBinding::overlayActive()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -12621,13 +12648,13 @@ servers[i].port);
           </h2>
           <p class="Pp">#include &lt;<b>lib/tui/session.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>473</b> of file
+            Definition at line <b>478</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>473                                         {
-474   if (s)
-475     s-&gt;dirty = true;
-476 }</pre>
+          <pre>478                                         {
+479   if (s)
+480     s-&gt;dirty = true;
+481 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>ui_session::dirty</b>.</p>
@@ -12650,70 +12677,70 @@ servers[i].port);
               NULL means no redraw is required.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>248</b> of file
+            Definition at line <b>253</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>249                                                {
-250   if (!s || !view)
-251     return NULL;
-252   bool changed = s-&gt;active != view-&gt;screen;
-253   s-&gt;active = view-&gt;screen;
-254   bool covered = view-&gt;screen &gt;= 0 &amp;&amp; ui_too_small(s-&gt;size, view-&gt;minimum);
-255   bool transition = changed || covered != s-&gt;covered ||
-256                     s-&gt;size.cols != s-&gt;presented_size.cols ||
-257                     s-&gt;size.rows != s-&gt;presented_size.rows ||
-258                     view-&gt;minimum.cols != s-&gt;minimum.cols ||
-259                     view-&gt;minimum.rows != s-&gt;minimum.rows;
-260   s-&gt;covered = covered;
-261   bool visible =
-262       (view-&gt;screen == UI_SCREEN_SPLASH ||
-263        view-&gt;screen == UI_SCREEN_RECONNECT || view-&gt;screen == UI_SCREEN_HELP ||
-264        view-&gt;screen == UI_SCREEN_MDNS) &amp;&amp;
-265       !covered;
-266   if (visible != s-&gt;animation.visible) {
-267     // Account for the elapsed interval under the old visibility before changing
-268     // it, so resuming after an idle modal does not advance a paused animation.
-269     if (animation_update(&amp;s-&gt;animation, now_ns, &amp;s-&gt;splash.animation) !=
-270         ASCIICHAT_OK)
-271       return NULL;
-272     animation_set_visible(&amp;s-&gt;animation, visible);
-273   }
-274   if (animation_update(&amp;s-&gt;animation, now_ns, &amp;s-&gt;splash.animation) !=
-275       ASCIICHAT_OK)
-276     return NULL;
-277   if (view-&gt;screen &lt; 0 || !view-&gt;draw)
-278     return NULL;
-279   bool animated = visible &amp;&amp; s-&gt;splash.animation.changed;
-280   bool refresh =
-281       view-&gt;refresh_ns &amp;&amp; now_ns - s-&gt;last_render_ns &gt;= view-&gt;refresh_ns;
-282   if (covered ? !(transition || s-&gt;dirty)
-283               : !(transition || s-&gt;dirty || view-&gt;dirty || animated || refresh))
-284     return NULL;
-285   s-&gt;dirty = false;
-286   s-&gt;presented_size = s-&gt;size;
-287   s-&gt;minimum = view-&gt;minimum;
-288   s-&gt;last_render_ns = now_ns;
-289   frame_buffer_reset(s-&gt;frame);
-290   if (transition || view-&gt;clear) {
-291     frame_buffer_append(s-&gt;frame, &quot;\033[0m&quot;, 4);
-292     frame_buffer_clear_screen(s-&gt;frame);
-293   }
-294   if (covered)
-295     ui_too_small_render(s-&gt;frame, s-&gt;size, view-&gt;minimum);
-296   else {
-297     // Hide the cursor in the submitted media frame, before moving it to draw
-298     // the art. A separate stdout write can be reordered against presentation,
-299     // and cached visibility becomes stale when another screen shows the cursor.
-300     if (view-&gt;screen == UI_SCREEN_MEDIA)
-301       frame_buffer_append(s-&gt;frame, &quot;\033[?25l&quot;, 6);
-302     if (view-&gt;screen == UI_SCREEN_HELP &amp;&amp; !view-&gt;host_draws_help_logo)
-303       ui_session_draw_help_logo(s-&gt;frame, s-&gt;size, view-&gt;minimum.rows,
-304                                 s-&gt;splash.animation.seconds);
-305     view-&gt;draw(s-&gt;frame, s-&gt;size, &amp;s-&gt;splash.animation, view-&gt;context);
-306   }
-307   frame_buffer_append(s-&gt;frame, &quot;\0&quot;, 1);
-308   return frame_buffer_get_content(s-&gt;frame);
-309 }</pre>
+          <pre>254                                                {
+255   if (!s || !view)
+256     return NULL;
+257   bool changed = s-&gt;active != view-&gt;screen;
+258   s-&gt;active = view-&gt;screen;
+259   bool covered = view-&gt;screen &gt;= 0 &amp;&amp; ui_too_small(s-&gt;size, view-&gt;minimum);
+260   bool transition = changed || covered != s-&gt;covered ||
+261                     s-&gt;size.cols != s-&gt;presented_size.cols ||
+262                     s-&gt;size.rows != s-&gt;presented_size.rows ||
+263                     view-&gt;minimum.cols != s-&gt;minimum.cols ||
+264                     view-&gt;minimum.rows != s-&gt;minimum.rows;
+265   s-&gt;covered = covered;
+266   bool visible =
+267       (view-&gt;screen == UI_SCREEN_SPLASH ||
+268        view-&gt;screen == UI_SCREEN_RECONNECT || view-&gt;screen == UI_SCREEN_HELP ||
+269        view-&gt;screen == UI_SCREEN_MDNS) &amp;&amp;
+270       !covered;
+271   if (visible != s-&gt;animation.visible) {
+272     // Account for the elapsed interval under the old visibility before changing
+273     // it, so resuming after an idle modal does not advance a paused animation.
+274     if (animation_update(&amp;s-&gt;animation, now_ns, &amp;s-&gt;splash.animation) !=
+275         ASCIICHAT_OK)
+276       return NULL;
+277     animation_set_visible(&amp;s-&gt;animation, visible);
+278   }
+279   if (animation_update(&amp;s-&gt;animation, now_ns, &amp;s-&gt;splash.animation) !=
+280       ASCIICHAT_OK)
+281     return NULL;
+282   if (view-&gt;screen &lt; 0 || !view-&gt;draw)
+283     return NULL;
+284   bool animated = visible &amp;&amp; s-&gt;splash.animation.changed;
+285   bool refresh =
+286       view-&gt;refresh_ns &amp;&amp; now_ns - s-&gt;last_render_ns &gt;= view-&gt;refresh_ns;
+287   if (covered ? !(transition || s-&gt;dirty)
+288               : !(transition || s-&gt;dirty || view-&gt;dirty || animated || refresh))
+289     return NULL;
+290   s-&gt;dirty = false;
+291   s-&gt;presented_size = s-&gt;size;
+292   s-&gt;minimum = view-&gt;minimum;
+293   s-&gt;last_render_ns = now_ns;
+294   frame_buffer_reset(s-&gt;frame);
+295   if (transition || view-&gt;clear) {
+296     frame_buffer_append(s-&gt;frame, &quot;\033[0m&quot;, 4);
+297     frame_buffer_clear_screen(s-&gt;frame);
+298   }
+299   if (covered)
+300     ui_too_small_render(s-&gt;frame, s-&gt;size, view-&gt;minimum);
+301   else {
+302     // Hide the cursor in the submitted media frame, before moving it to draw
+303     // the art. A separate stdout write can be reordered against presentation,
+304     // and cached visibility becomes stale when another screen shows the cursor.
+305     if (view-&gt;screen == UI_SCREEN_MEDIA)
+306       frame_buffer_append(s-&gt;frame, &quot;\033[?25l&quot;, 6);
+307     if (view-&gt;screen == UI_SCREEN_HELP &amp;&amp; !view-&gt;host_draws_help_logo)
+308       ui_session_draw_help_logo(s-&gt;frame, s-&gt;size, view-&gt;minimum.rows,
+309                                 s-&gt;splash.animation.seconds);
+310     view-&gt;draw(s-&gt;frame, s-&gt;size, &amp;s-&gt;splash.animation, view-&gt;context);
+311   }
+312   frame_buffer_append(s-&gt;frame, &quot;\0&quot;, 1);
+313   return frame_buffer_get_content(s-&gt;frame);
+314 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12805,12 +12832,12 @@ servers[i].port);
           </h2>
           <p class="Pp">#include &lt;<b>lib/tui/session.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>469</b> of file
+            Definition at line <b>474</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>469                                                        {
-470   return s ? s-&gt;size : (terminal_size_t){.cols = 80, .rows = 24};
-471 }</pre>
+          <pre>474                                                        {
+475   return s ? s-&gt;size : (terminal_size_t){.cols = 80, .rows = 24};
+476 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>ui_session::size</b>.</p>
@@ -12989,55 +13016,55 @@ servers[i].port);
               unchanged.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>413</b> of file
+            Definition at line <b>418</b> of file
             <b>lib/tui/session.c</b>.
           </p>
-          <pre>413                                                               {
-414   if (!s)
-415     return NULL;
-416   if (!s-&gt;dirty &amp;&amp; !s-&gt;show_logs &amp;&amp; !s-&gt;help &amp;&amp; !s-&gt;loading &amp;&amp;
-417       !s-&gt;reconnecting &amp;&amp; s-&gt;active == UI_SCREEN_MEDIA)
-418     return NULL;
-419   uint32_t visible = 1u &lt;&lt; (unsigned int)UI_SCREEN_MEDIA;
-420   if (s-&gt;loading)
-421     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_SPLASH;
-422   if (s-&gt;reconnecting)
-423     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_RECONNECT;
-424   if (s-&gt;show_logs)
-425     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_LOGS;
-426   if (s-&gt;help)
-427     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_HELP;
-428   ui_session_view_t view = {.screen = ui_session_select_screen(visible),
-429                             .minimum = {1, 1},
-430                             .clear = !s-&gt;help,
-431                             .context = s};
-432   char *help = NULL;
-433   if (view.screen == UI_SCREEN_HELP) {
-434     help = ui_session_help_render(s-&gt;size, true, true, &amp;view.minimum);
-435     if (!help)
-436       return NULL;
-437     view.draw = draw_help;
-438     view.context = help;
-439   } else if (view.screen == UI_SCREEN_LOGS) {
-440     view.minimum = (terminal_size_t){.cols = 40, .rows = 6};
-441     view.refresh_ns = 100000000;
-442     view.draw = draw_logs;
-443   } else if (view.screen == UI_SCREEN_SPLASH) {
-444     view.minimum = (terminal_size_t){.cols = 52, .rows = 10};
-445     view.draw = draw_splash;
-446   } else if (view.screen == UI_SCREEN_RECONNECT) {
-447     view.minimum = ui_reconnect_minimum();
-448     view.refresh_ns = 125000000;
-449     view.draw = draw_reconnect;
-450   } else {
-451     view.draw = draw_media;
-452     if (s-&gt;dirty &amp;&amp; frame_buffer_get_length(s-&gt;media))
-453       s-&gt;presentation_times[s-&gt;presentation_index++ % 120] = now_ns;
-454   }
-455   const char *frame = ui_session_render(s, &amp;view, now_ns);
-456   ui_session_help_free(help);
-457   return frame;
-458 }</pre>
+          <pre>418                                                               {
+419   if (!s)
+420     return NULL;
+421   if (!s-&gt;dirty &amp;&amp; !s-&gt;show_logs &amp;&amp; !s-&gt;help &amp;&amp; !s-&gt;loading &amp;&amp;
+422       !s-&gt;reconnecting &amp;&amp; s-&gt;active == UI_SCREEN_MEDIA)
+423     return NULL;
+424   uint32_t visible = 1u &lt;&lt; (unsigned int)UI_SCREEN_MEDIA;
+425   if (s-&gt;loading)
+426     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_SPLASH;
+427   if (s-&gt;reconnecting)
+428     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_RECONNECT;
+429   if (s-&gt;show_logs)
+430     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_LOGS;
+431   if (s-&gt;help)
+432     visible |= 1u &lt;&lt; (unsigned int)UI_SCREEN_HELP;
+433   ui_session_view_t view = {.screen = ui_session_select_screen(visible),
+434                             .minimum = {1, 1},
+435                             .clear = !s-&gt;help,
+436                             .context = s};
+437   char *help = NULL;
+438   if (view.screen == UI_SCREEN_HELP) {
+439     help = ui_session_help_render(s-&gt;size, true, true, &amp;view.minimum);
+440     if (!help)
+441       return NULL;
+442     view.draw = draw_help;
+443     view.context = help;
+444   } else if (view.screen == UI_SCREEN_LOGS) {
+445     view.minimum = (terminal_size_t){.cols = 40, .rows = 6};
+446     view.refresh_ns = 100000000;
+447     view.draw = draw_logs;
+448   } else if (view.screen == UI_SCREEN_SPLASH) {
+449     view.minimum = (terminal_size_t){.cols = 52, .rows = 10};
+450     view.draw = draw_splash;
+451   } else if (view.screen == UI_SCREEN_RECONNECT) {
+452     view.minimum = ui_reconnect_minimum();
+453     view.refresh_ns = 125000000;
+454     view.draw = draw_reconnect;
+455   } else {
+456     view.draw = draw_media;
+457     if (s-&gt;dirty &amp;&amp; frame_buffer_get_length(s-&gt;media))
+458       s-&gt;presentation_times[s-&gt;presentation_index++ % 120] = now_ns;
+459   }
+460   const char *frame = ui_session_render(s, &amp;view, now_ns);
+461   ui_session_help_free(help);
+462   return frame;
+463 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">

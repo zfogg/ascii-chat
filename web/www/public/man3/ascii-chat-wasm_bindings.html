@@ -7164,28 +7164,29 @@
             #include &lt;<b>src/web/bindings/session_ui.cpp</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>143</b> of file <b>session_ui.cpp</b>.
+            Definition at line <b>144</b> of file <b>session_ui.cpp</b>.
           </p>
-          <pre>143                                            {
-144   emscripten::class_&lt;SessionUiBinding&gt;(&quot;SessionUiBinding&quot;)
-145       .constructor&lt;&gt;()
-146       .constructor&lt;bool&gt;()
-147       .function(&quot;valid&quot;, &amp;SessionUiBinding::valid)
-148       .function(&quot;error&quot;, &amp;SessionUiBinding::error)
-149       .function(&quot;close&quot;, &amp;SessionUiBinding::close)
-150       .function(&quot;resize&quot;, &amp;SessionUiBinding::resize)
-151       .function(&quot;loading&quot;, &amp;SessionUiBinding::loading)
-152       .function(&quot;reconnecting&quot;, &amp;SessionUiBinding::reconnecting)
-153       .function(&quot;log&quot;, &amp;SessionUiBinding::log)
-154       .function(&quot;media&quot;, &amp;SessionUiBinding::media)
-155       .function(&quot;key&quot;, &amp;SessionUiBinding::key)
-156       .function(&quot;tick&quot;, &amp;SessionUiBinding::tick)
-157       .function(&quot;clear&quot;, &amp;SessionUiBinding::clear)
-158       .function(&quot;redraw&quot;, &amp;SessionUiBinding::redraw)
-159       .class_function(&quot;setAudio&quot;, &amp;SessionUiBinding::setAudio)
-160       .class_function(&quot;fps&quot;, &amp;SessionUiBinding::fps)
-161       .class_function(&quot;volume&quot;, &amp;SessionUiBinding::volume);
-162 }</pre>
+          <pre>144                                            {
+145   emscripten::class_&lt;SessionUiBinding&gt;(&quot;SessionUiBinding&quot;)
+146       .constructor&lt;&gt;()
+147       .constructor&lt;bool&gt;()
+148       .function(&quot;valid&quot;, &amp;SessionUiBinding::valid)
+149       .function(&quot;error&quot;, &amp;SessionUiBinding::error)
+150       .function(&quot;close&quot;, &amp;SessionUiBinding::close)
+151       .function(&quot;resize&quot;, &amp;SessionUiBinding::resize)
+152       .function(&quot;loading&quot;, &amp;SessionUiBinding::loading)
+153       .function(&quot;reconnecting&quot;, &amp;SessionUiBinding::reconnecting)
+154       .function(&quot;log&quot;, &amp;SessionUiBinding::log)
+155       .function(&quot;media&quot;, &amp;SessionUiBinding::media)
+156       .function(&quot;key&quot;, &amp;SessionUiBinding::key)
+157       .function(&quot;tick&quot;, &amp;SessionUiBinding::tick)
+158       .function(&quot;clear&quot;, &amp;SessionUiBinding::clear)
+159       .function(&quot;redraw&quot;, &amp;SessionUiBinding::redraw)
+160       .function(&quot;overlayActive&quot;, &amp;SessionUiBinding::overlayActive)
+161       .class_function(&quot;setAudio&quot;, &amp;SessionUiBinding::setAudio)
+162       .class_function(&quot;fps&quot;, &amp;SessionUiBinding::fps)
+163       .class_function(&quot;volume&quot;, &amp;SessionUiBinding::volume);
+164 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -7194,13 +7195,14 @@
             <b>SessionUiBinding::fps()</b>, <b>SessionUiBinding::key()</b>,
             <b>SessionUiBinding::loading()</b>, <b>SessionUiBinding::log()</b>,
             <b>SessionUiBinding::media()</b>, <b
-            >SessionUiBinding::reconnecting()</b>,
-            <b>SessionUiBinding::redraw()</b>, <b
-            >SessionUiBinding::resize()</b>,
-            <b>SessionUiBinding::setAudio()</b>, <b
-            >SessionUiBinding::tick()</b>,
-            <b>SessionUiBinding::valid()</b>, and <b
-            >SessionUiBinding::volume()</b>.
+            >SessionUiBinding::overlayActive()</b>,
+            <b>SessionUiBinding::reconnecting()</b>, <b
+            >SessionUiBinding::redraw()</b>,
+            <b>SessionUiBinding::resize()</b>, <b
+            >SessionUiBinding::setAudio()</b>,
+            <b>SessionUiBinding::tick()</b>, <b>SessionUiBinding::valid()</b>,
+            and
+            <b>SessionUiBinding::volume()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -7218,26 +7220,28 @@
             >src/web/bindings/terminal_renderer.cpp</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>115</b> of file
+            Definition at line <b>116</b> of file
             <b>terminal_renderer.cpp</b>.
           </p>
-          <pre>115                                                   {
-116   emscripten::class_&lt;AsciiRendererBinding&gt;(&quot;AsciiRendererBinding&quot;)
-117       .constructor&lt;int, int, double, bool, int&gt;()
-118       .function(&quot;valid&quot;, &amp;AsciiRendererBinding::valid)
-119       .function(&quot;error&quot;, &amp;AsciiRendererBinding::error)
-120       .function(&quot;close&quot;, &amp;AsciiRendererBinding::close)
-121       .function(&quot;dimensions&quot;, &amp;AsciiRendererBinding::dimensions)
-122       .function(&quot;render&quot;, &amp;AsciiRendererBinding::render);
-123 }</pre>
+          <pre>116                                                   {
+117   emscripten::class_&lt;AsciiRendererBinding&gt;(&quot;AsciiRendererBinding&quot;)
+118       .constructor&lt;int, int, double, bool, int&gt;()
+119       .function(&quot;valid&quot;, &amp;AsciiRendererBinding::valid)
+120       .function(&quot;error&quot;, &amp;AsciiRendererBinding::error)
+121       .function(&quot;close&quot;, &amp;AsciiRendererBinding::close)
+122       .function(&quot;dimensions&quot;, &amp;AsciiRendererBinding::dimensions)
+123       .function(&quot;setPlainText&quot;, &amp;AsciiRendererBinding::setPlainText)
+124       .function(&quot;render&quot;, &amp;AsciiRendererBinding::render);
+125 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>AsciiRendererBinding::close()</b>,
             <b>AsciiRendererBinding::dimensions()</b>,
             <b>AsciiRendererBinding::error()</b>, <b
-            >AsciiRendererBinding::render()</b>, and <b
-            >AsciiRendererBinding::valid()</b>.
+            >AsciiRendererBinding::render()</b>,
+            <b>AsciiRendererBinding::setPlainText()</b>, and
+            <b>AsciiRendererBinding::valid()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -7662,14 +7666,14 @@
           </h2>
           <p class="Pp">#include &lt;<b>src/web/mirror.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>107</b> of file <b>mirror.c</b>.
+            Definition at line <b>117</b> of file <b>mirror.c</b>.
           </p>
-          <pre>107                           {
-108   errno_destroy();
-109   options_state_destroy();
-110   buffer_system_cleanup();
-111   platform_destroy();
-112 }</pre>
+          <pre>117                           {
+118   errno_destroy();
+119   options_state_destroy();
+120   buffer_system_cleanup();
+121   platform_destroy();
+122 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -7691,286 +7695,364 @@
           </h2>
           <p class="Pp">#include &lt;<b>src/web/mirror.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>118</b> of file <b>mirror.c</b>.
+            Definition at line <b>128</b> of file <b>mirror.c</b>.
           </p>
-          <pre>119                                                                        {
-120   if (!context) {
-121     SET_ERRNO(ERROR_INVALID_STATE, &quot;Mirror render context is closed&quot;);
-122     return NULL;
-123   }
-124   if (!rgba_data || src_width &lt;= 0 || src_height &lt;= 0) {
-125     SET_ERRNO(ERROR_INVALID_PARAM,
-126               &quot;Invalid browser frame pixels or dimensions&quot;);
-127     return NULL;
-128   }
-129
-130   context-&gt;frame_count++;
-131   // Derive a time value from frame count using actual target FPS from options
-132   int target_fps = (int)GET_OPTION(fps);
-133   if (target_fps &lt;= 0) {
-134     target_fps = 60; // Default to 60 FPS if not set
-135   }
-136   float time_seconds = (float)context-&gt;frame_count / (float)target_fps;
-137
-138   // Get current settings from options or terminal detection
-139   int dst_width = (int)terminal_get_effective_width(
-140       GET_OPTION(width), OPT_WEB_TERMINAL_WIDTH_DEFAULT);
-141   int dst_height = (int)terminal_get_effective_height(
-142       GET_OPTION(height), OPT_WEB_TERMINAL_HEIGHT_DEFAULT);
-143   color_filter_t filter = (color_filter_t)GET_OPTION(color_filter);
-144   terminal_color_mode_t color_mode =
-145       (terminal_color_mode_t)GET_OPTION(color_mode);
-146   if (context-&gt;frame_count &lt;= 3 || context-&gt;frame_count % 120 == 0) {
-147     log_debug(&quot;frame=%u color_filter=%d color_mode=%d&quot;, context-&gt;frame_count,
-148               (int)filter, (int)color_mode);
-149   }
-150   if (color_mode == TERM_COLOR_AUTO) {
-151     color_mode = TERM_COLOR_TRUECOLOR; // xterm.js supports truecolor
-152   }
-153   palette_type_t palette_type = (palette_type_t)GET_OPTION(palette_type);
-154   bool preserve_aspect_ratio = true; // Preserve webcam aspect ratio
-155   bool stretch = false;              // Don't stretch - maintain proportions
-156
-157   // Build terminal capabilities structure with user's color mode
-158   terminal_capabilities_t caps = {0}; // Zero-initialize all fields first
-159   caps.color_level = color_mode;
-160   caps.capabilities = 0;
-161   caps.color_count = (color_mode == TERM_COLOR_NONE)  ? 0
-162                      : (color_mode == TERM_COLOR_16)  ? 16
-163                      : (color_mode == TERM_COLOR_256) ? 256
-164                                                       : 16777216;
-165   caps.utf8_support = true;
-166   caps.detection_reliable = true;
-167   caps.render_mode = (terminal_render_mode_t)GET_OPTION(render_mode);
-168   caps.text_renderer = GET_OPTION(renderer);
-169   caps.stabilize = GET_OPTION(stabilize);
-170   caps.palette_explicit = GET_OPTION(palette_explicit);
-171   caps.wants_background = (caps.render_mode == RENDER_MODE_BACKGROUND);
-172   caps.wants_padding = true;
-173   caps.palette_type = palette_type;
-174   caps.desired_fps = 60;
-175   caps.color_filter = filter;
-176   bool flip_x = GET_OPTION(flip_x);
-177   bool flip_y = GET_OPTION(flip_y);
-178
-179   uint64_t palette_hash = UINT64_C(14695981039346656037);
-180   if (palette_type == PALETTE_CUSTOM) {
-181     const unsigned char *character =
-182         (const unsigned char *)GET_OPTION(palette_custom);
-183     while (*character) {
-184       palette_hash ^= *character++;
-185       (void)ckd_mul(&amp;palette_hash, palette_hash, UINT64_C(1099511628211));
-186     }
-187   }
-188
-189   if (context-&gt;has_frame &amp;&amp;
-190       (context-&gt;source_width != src_width ||
-191        context-&gt;source_height != src_height ||
-192        context-&gt;output_width != dst_width ||
-193        context-&gt;output_height != dst_height ||
-194        context-&gt;renderer_mode != (int)caps.text_renderer ||
-195        context-&gt;render_mode != (int)caps.render_mode ||
-196        context-&gt;palette_type != (int)palette_type ||
-197        context-&gt;palette_hash != palette_hash ||
-198        context-&gt;palette_explicit != caps.palette_explicit ||
-199        context-&gt;color_filter != (int)filter || context-&gt;flip_x != flip_x ||
-200        context-&gt;flip_y != flip_y || context-&gt;contain != contain)) {
-201     ascii_stabilizer_reset(&amp;context-&gt;stabilizer);
-202   }
-203   context-&gt;source_width = src_width;
-204   context-&gt;source_height = src_height;
-205   context-&gt;output_width = dst_width;
-206   context-&gt;output_height = dst_height;
-207   context-&gt;renderer_mode = (int)caps.text_renderer;
-208   context-&gt;render_mode = (int)caps.render_mode;
-209   context-&gt;palette_type = (int)palette_type;
-210   context-&gt;palette_hash = palette_hash;
-211   context-&gt;palette_explicit = caps.palette_explicit;
-212   context-&gt;color_filter = (int)filter;
-213   context-&gt;flip_x = flip_x;
-214   context-&gt;flip_y = flip_y;
-215   context-&gt;contain = contain;
-216   context-&gt;has_frame = true;
-217
-218   // Convert RGBA to RGB (strip alpha channel) and optionally flip horizontally
-219   rgb_pixel_t *rgb_pixels =
-220       SAFE_MALLOC(src_width * src_height * sizeof(rgb_pixel_t), rgb_pixel_t *);
-221   if (!rgb_pixels) {
-222     SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate browser frame pixels&quot;);
-223     return NULL;
-224   }
-225
-226   for (int y = 0; y &lt; src_height; y++) {
-227     for (int x = 0; x &lt; src_width; x++) {
-228       int src_x = flip_x ? (src_width - 1 - x) : x;
-229       int src_y = flip_y ? (src_height - 1 - y) : y;
-230       int src_idx = (src_y * src_width + src_x) * 4;
-231       int dst_idx = y * src_width + x;
-232
-233       rgb_pixels[dst_idx].r = rgba_data[src_idx + 0];
-234       rgb_pixels[dst_idx].g = rgba_data[src_idx + 1];
-235       rgb_pixels[dst_idx].b = rgba_data[src_idx + 2];
-236       // Alpha (rgba_data[src_idx + 3]) is discarded
-237     }
-238   }
-239
-240   // Apply color filter to pixels if needed (except rainbow - handled in ANSI
-241   // stage)
-242   if (filter != COLOR_FILTER_NONE &amp;&amp; filter != COLOR_FILTER_RAINBOW) {
-243     // color_filter operates on packed RGB24 format
-244     uint8_t *rgb24 = (uint8_t *)rgb_pixels;
-245     int stride = src_width * 3;
-246     apply_color_filter(rgb24, src_width, src_height, stride, filter,
-247                        time_seconds);
-248   }
-249
-250   // Create image structure
-251   image_t img = {.w = src_width, .h = src_height, .pixels = rgb_pixels};
+          <pre>129                                                                        {
+130   if (!context) {
+131     SET_ERRNO(ERROR_INVALID_STATE, &quot;Mirror render context is closed&quot;);
+132     return NULL;
+133   }
+134   if (!rgba_data || src_width &lt;= 0 || src_height &lt;= 0) {
+135     SET_ERRNO(ERROR_INVALID_PARAM,
+136               &quot;Invalid browser frame pixels or dimensions&quot;);
+137     return NULL;
+138   }
+139
+140   context-&gt;frame_count++;
+141   // Derive a time value from frame count using actual target FPS from options
+142   int target_fps = (int)GET_OPTION(fps);
+143   if (target_fps &lt;= 0) {
+144     target_fps = 60; // Default to 60 FPS if not set
+145   }
+146   float time_seconds = (float)context-&gt;frame_count / (float)target_fps;
+147
+148   // Get current settings from options or terminal detection
+149   int dst_width = (int)terminal_get_effective_width(
+150       GET_OPTION(width), OPT_WEB_TERMINAL_WIDTH_DEFAULT);
+151   int dst_height = (int)terminal_get_effective_height(
+152       GET_OPTION(height), OPT_WEB_TERMINAL_HEIGHT_DEFAULT);
+153   color_filter_t filter = (color_filter_t)GET_OPTION(color_filter);
+154   terminal_color_mode_t color_mode =
+155       (terminal_color_mode_t)GET_OPTION(color_mode);
+156   if (context-&gt;frame_count &lt;= 3 || context-&gt;frame_count % 120 == 0) {
+157     log_debug(&quot;frame=%u color_filter=%d color_mode=%d&quot;, context-&gt;frame_count,
+158               (int)filter, (int)color_mode);
+159   }
+160   if (color_mode == TERM_COLOR_AUTO) {
+161     color_mode = TERM_COLOR_TRUECOLOR; // xterm.js supports truecolor
+162   }
+163   palette_type_t palette_type = (palette_type_t)GET_OPTION(palette_type);
+164   bool preserve_aspect_ratio = true; // Preserve webcam aspect ratio
+165   bool stretch = false;              // Don't stretch - maintain proportions
+166
+167   // Build terminal capabilities structure with user's color mode
+168   terminal_capabilities_t caps = {0}; // Zero-initialize all fields first
+169   caps.color_level = color_mode;
+170   caps.capabilities = 0;
+171   caps.color_count = (color_mode == TERM_COLOR_NONE)  ? 0
+172                      : (color_mode == TERM_COLOR_16)  ? 16
+173                      : (color_mode == TERM_COLOR_256) ? 256
+174                                                       : 16777216;
+175   caps.utf8_support = true;
+176   caps.detection_reliable = true;
+177   caps.render_mode = (terminal_render_mode_t)GET_OPTION(render_mode);
+178   bool matrix_rain = GET_OPTION(matrix_rain);
+179   caps.text_renderer = GET_OPTION(renderer);
+180   caps.stabilize = GET_OPTION(stabilize);
+181   caps.palette_explicit = GET_OPTION(palette_explicit);
+182   // Digital rain replaces printable ASCII glyphs with random characters from
+183   // their 6-level ink-coverage group (and Matrix font maps them to PUA glyphs).
+184   // Running 95-shape 8x8 glyph matching when no explicit glyph palette is set
+185   // discards the shape fit immediately, so route through luminance directly.
+186   if (matrix_rain &amp;&amp; !caps.palette_explicit &amp;&amp;
+187       caps.text_renderer == ASCII_RENDERER_GLYPH &amp;&amp;
+188       caps.render_mode != RENDER_MODE_HALF_BLOCK) {
+189     caps.text_renderer = ASCII_RENDERER_LUMINANCE;
+190   }
+191   caps.wants_background = (caps.render_mode == RENDER_MODE_BACKGROUND);
+192   caps.wants_padding = true;
+193   caps.palette_type = palette_type;
+194   caps.desired_fps = 60;
+195   caps.color_filter = filter;
+196   bool flip_x = GET_OPTION(flip_x);
+197   bool flip_y = GET_OPTION(flip_y);
+198
+199   uint64_t palette_hash = UINT64_C(14695981039346656037);
+200   if (palette_type == PALETTE_CUSTOM) {
+201     const unsigned char *character =
+202         (const unsigned char *)GET_OPTION(palette_custom);
+203     while (*character) {
+204       palette_hash ^= *character++;
+205       (void)ckd_mul(&amp;palette_hash, palette_hash, UINT64_C(1099511628211));
+206     }
+207   }
+208
+209   if (context-&gt;has_frame &amp;&amp;
+210       (context-&gt;source_width != src_width ||
+211        context-&gt;source_height != src_height ||
+212        context-&gt;output_width != dst_width ||
+213        context-&gt;output_height != dst_height ||
+214        context-&gt;renderer_mode != (int)caps.text_renderer ||
+215        context-&gt;render_mode != (int)caps.render_mode ||
+216        context-&gt;palette_type != (int)palette_type ||
+217        context-&gt;palette_hash != palette_hash ||
+218        context-&gt;palette_explicit != caps.palette_explicit ||
+219        context-&gt;color_filter != (int)filter || context-&gt;flip_x != flip_x ||
+220        context-&gt;flip_y != flip_y || context-&gt;contain != contain)) {
+221     ascii_stabilizer_reset(&amp;context-&gt;stabilizer);
+222   }
+223   context-&gt;source_width = src_width;
+224   context-&gt;source_height = src_height;
+225   context-&gt;output_width = dst_width;
+226   context-&gt;output_height = dst_height;
+227   context-&gt;renderer_mode = (int)caps.text_renderer;
+228   context-&gt;render_mode = (int)caps.render_mode;
+229   context-&gt;palette_type = (int)palette_type;
+230   context-&gt;palette_hash = palette_hash;
+231   context-&gt;palette_explicit = caps.palette_explicit;
+232   context-&gt;color_filter = (int)filter;
+233   context-&gt;flip_x = flip_x;
+234   context-&gt;flip_y = flip_y;
+235   context-&gt;contain = contain;
+236   context-&gt;has_frame = true;
+237
+238   // Convert RGBA to RGB (strip alpha channel) and optionally flip horizontally
+239   size_t src_pixels = (size_t)src_width * (size_t)src_height;
+240   if (context-&gt;rgb_workspace_pixels &lt; src_pixels) {
+241     rgb_pixel_t *resized_rgb =
+242         SAFE_REALLOC(context-&gt;rgb_workspace, src_pixels * sizeof(rgb_pixel_t),
+243                      rgb_pixel_t *);
+244     if (!resized_rgb) {
+245       SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate browser frame pixels&quot;);
+246       return NULL;
+247     }
+248     context-&gt;rgb_workspace = resized_rgb;
+249     context-&gt;rgb_workspace_pixels = src_pixels;
+250   }
+251   rgb_pixel_t *rgb_pixels = context-&gt;rgb_workspace;
 252
-253   // Get palette characters based on selected palette type
-254   const char *palette_chars;
-255   switch (palette_type) {
-256   case PALETTE_BLOCKS:
-257     palette_chars = PALETTE_CHARS_BLOCKS;
-258     break;
-259   case PALETTE_DIGITAL:
-260     palette_chars = PALETTE_CHARS_DIGITAL;
-261     break;
-262   case PALETTE_MINIMAL:
-263     palette_chars = PALETTE_CHARS_MINIMAL;
-264     break;
-265   case PALETTE_COOL:
-266     palette_chars = PALETTE_CHARS_COOL;
-267     break;
-268   case PALETTE_BRAILLE:
-269     palette_chars = PALETTE_CHARS_BRAILLE;
-270     break;
-271   case PALETTE_CUSTOM:
-272     // Custom palette uses user-provided characters from options
-273     palette_chars = GET_OPTION(palette_custom);
-274     if (!palette_chars || palette_chars[0] == '\0') {
-275       palette_chars = PALETTE_CHARS_STANDARD; // Fallback
-276     }
-277     break;
-278   case PALETTE_STANDARD:
-279   default:
-280     palette_chars = PALETTE_CHARS_STANDARD;
-281     break;
-282   }
-283
-284   // Convert to ASCII using capability-aware function
-285   char *ascii_output = ascii_convert_with_buffers_stabilized(
-286       &amp;img, dst_width, dst_height, &amp;caps, preserve_aspect_ratio, stretch,
-287       palette_chars, contain != 0, NULL, NULL,
-288       caps.stabilize ? &amp;context-&gt;stabilizer : NULL);
-289   if (!caps.stabilize)
-290     ascii_stabilizer_reset(&amp;context-&gt;stabilizer);
-291
-292   // Clean up
-293   SAFE_FREE(rgb_pixels);
-294
-295   if (!ascii_output) {
-296     log_error(&quot;ascii_convert_with_capabilities returned NULL&quot;);
-297     return NULL;
-298   }
-299
-300   // Apply rainbow color filter to ANSI output by replacing RGB values
-301   // This preserves character selection while applying rainbow colors
-302   if (filter == COLOR_FILTER_RAINBOW) {
-303     char *rainbow_output =
-304         rainbow_replace_ansi_colors(ascii_output, time_seconds);
-305     if (rainbow_output) {
-306       SAFE_FREE(ascii_output);
-307       ascii_output = rainbow_output;
-308     }
+253   for (int y = 0; y &lt; src_height; y++) {
+254     for (int x = 0; x &lt; src_width; x++) {
+255       int src_x = flip_x ? (src_width - 1 - x) : x;
+256       int src_y = flip_y ? (src_height - 1 - y) : y;
+257       int src_idx = (src_y * src_width + src_x) * 4;
+258       int dst_idx = y * src_width + x;
+259
+260       rgb_pixels[dst_idx].r = rgba_data[src_idx + 0];
+261       rgb_pixels[dst_idx].g = rgba_data[src_idx + 1];
+262       rgb_pixels[dst_idx].b = rgba_data[src_idx + 2];
+263       // Alpha (rgba_data[src_idx + 3]) is discarded
+264     }
+265   }
+266
+267   // Apply color filter to pixels if needed (except rainbow - handled in ANSI
+268   // stage)
+269   if (filter != COLOR_FILTER_NONE &amp;&amp; filter != COLOR_FILTER_RAINBOW) {
+270     // color_filter operates on packed RGB24 format
+271     uint8_t *rgb24 = (uint8_t *)rgb_pixels;
+272     int stride = src_width * 3;
+273     apply_color_filter(rgb24, src_width, src_height, stride, filter,
+274                        time_seconds);
+275   }
+276
+277   // Create image structure
+278   image_t img = {.w = src_width, .h = src_height, .pixels = rgb_pixels};
+279
+280   // Get palette characters based on selected palette type
+281   const char *palette_chars;
+282   switch (palette_type) {
+283   case PALETTE_BLOCKS:
+284     palette_chars = PALETTE_CHARS_BLOCKS;
+285     break;
+286   case PALETTE_DIGITAL:
+287     palette_chars = PALETTE_CHARS_DIGITAL;
+288     break;
+289   case PALETTE_MINIMAL:
+290     palette_chars = PALETTE_CHARS_MINIMAL;
+291     break;
+292   case PALETTE_COOL:
+293     palette_chars = PALETTE_CHARS_COOL;
+294     break;
+295   case PALETTE_BRAILLE:
+296     palette_chars = PALETTE_CHARS_BRAILLE;
+297     break;
+298   case PALETTE_CUSTOM:
+299     // Custom palette uses user-provided characters from options
+300     palette_chars = GET_OPTION(palette_custom);
+301     if (!palette_chars || palette_chars[0] == '\0') {
+302       palette_chars = PALETTE_CHARS_STANDARD; // Fallback
+303     }
+304     break;
+305   case PALETTE_STANDARD:
+306   default:
+307     palette_chars = PALETTE_CHARS_STANDARD;
+308     break;
 309   }
 310
-311   bool matrix_rain = GET_OPTION(matrix_rain);
-312   if (matrix_rain) {
-313     // Initialize digital rain context if needed or dimensions changed
-314     if (!context-&gt;digital_rain ||
-315         context-&gt;digital_rain-&gt;num_columns != dst_width ||
-316         context-&gt;digital_rain-&gt;num_rows != dst_height) {
-317       if (context-&gt;digital_rain) {
-318         digital_rain_destroy(context-&gt;digital_rain);
-319       }
-320       context-&gt;digital_rain = digital_rain_init(dst_width, dst_height);
-321       if (!context-&gt;digital_rain) {
-322         log_error(&quot;Failed to initialize digital rain effect&quot;);
-323         goto validate_output;
-324       }
-325       context-&gt;last_rain_update_time = emscripten_get_now();
-326     }
-327
-328     // Update color from active filter (allows filter changes after
-329     // initialization)
-330     digital_rain_set_color_from_filter(context-&gt;digital_rain, filter);
-331
-332     // Always apply rain to the newest input. Caching an entire ANSI frame
-333     // freezes both the animation and webcam while the browser keeps counting
-334     // presentations.
-335     double current_time = emscripten_get_now();
-336     float delta_time =
-337         (float)((current_time - context-&gt;last_rain_update_time) / 1000.0);
-338     context-&gt;last_rain_update_time = current_time;
-339     char *rain_output =
-340         digital_rain_apply(context-&gt;digital_rain, ascii_output, delta_time);
-341     if (rain_output) {
-342       SAFE_FREE(ascii_output);
-343       ascii_output = rain_output;
-344     }
-345   } else {
-346     // Clean up digital rain context if it exists but effect is disabled
-347     if (context-&gt;digital_rain) {
-348       digital_rain_destroy(context-&gt;digital_rain);
-349       context-&gt;digital_rain = NULL;
-350     }
-351     context-&gt;last_rain_update_time = 0.0;
-352   }
-353
-354 validate_output:
-355   if (ascii_output) {
-356     bool glyph_match =
-357         caps.text_renderer == ASCII_RENDERER_GLYPH &amp;&amp;
-358         caps.render_mode != RENDER_MODE_HALF_BLOCK &amp;&amp; dst_width &gt; 0 &amp;&amp;
-359         dst_height &gt; 0 &amp;&amp; dst_width &lt;= IMAGE_MAX_WIDTH / 8 &amp;&amp;
-360         dst_height &lt;= IMAGE_MAX_HEIGHT / 8 &amp;&amp;
-361         (!caps.palette_explicit ||
-362          ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
-363     if (!glyph_match &amp;&amp; (size_t)utf8_display_width(palette_chars) !=
-364                             utf8_char_count(palette_chars)) {
-365       ascii_frame_source_t source = {.frame_data = ascii_output,
-366                                      .frame_size = strlen(ascii_output)};
-367       size_t normalized_size;
-368       char *rectangular = ascii_create_grid(&amp;source, 1, dst_width, dst_height,
-369                                             &amp;normalized_size);
-370       SAFE_FREE(ascii_output);
-371       ascii_output = rectangular;
-372     }
-373     if (!ascii_output)
-374       return NULL;
-375     acip_render_settings_t rendering = {.caps = caps};
-376     const char *contract_palette =
-377         glyph_match &amp;&amp; !caps.palette_explicit
-378             ? &quot; !\&quot;#$%&amp;'()*+,-./&quot;
-379               &quot;0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`&quot;
-380               &quot;abcdefghijklmnopqrstuvwxyz{|}~&quot;
-381             : palette_chars;
-382     if (glyph_match &amp;&amp; caps.palette_explicit)
-383       contract_palette =
-384           ascii_palette_for_glyphs(caps.palette_type, contract_palette);
-385     SAFE_STRNCPY(rendering.palette, contract_palette,
-386                  sizeof(rendering.palette));
-387     uint32_t effects = matrix_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;
-388     if (session_frame_validate_contract(ascii_output, strlen(ascii_output),
-389                                         dst_width, dst_height, &amp;rendering,
-390                                         effects) != ASCIICHAT_OK) {
-391       SAFE_FREE(ascii_output);
-392       return NULL;
-393     }
-394   }
-395   return ascii_output;
-396 }</pre>
+311   // Convert to ASCII using capability-aware function, reusing resize workspace
+312   char *ascii_output = ascii_convert_with_buffers_stabilized(
+313       &amp;img, dst_width, dst_height, &amp;caps, preserve_aspect_ratio, stretch,
+314       palette_chars, contain != 0, &amp;context-&gt;resize_workspace, NULL,
+315       caps.stabilize ? &amp;context-&gt;stabilizer : NULL);
+316   if (!caps.stabilize)
+317     ascii_stabilizer_reset(&amp;context-&gt;stabilizer);
+318
+319   if (!ascii_output) {
+320     log_error(&quot;ascii_convert_with_capabilities returned NULL&quot;);
+321     return NULL;
+322   }
+323
+324   // Apply rainbow color filter to ANSI output by replacing RGB values
+325   // This preserves character selection while applying rainbow colors
+326   if (filter == COLOR_FILTER_RAINBOW) {
+327     char *rainbow_output =
+328         rainbow_replace_ansi_colors(ascii_output, time_seconds);
+329     if (rainbow_output) {
+330       SAFE_FREE(ascii_output);
+331       ascii_output = rainbow_output;
+332     }
+333   }
+334
+335   if (matrix_rain) {
+336     // Initialize or seamlessly resize digital rain context so resizes never
+337     // reset simulation time or teleport drops back to t=0.
+338     if (!context-&gt;digital_rain) {
+339       context-&gt;digital_rain = digital_rain_init(dst_width, dst_height);
+340       if (!context-&gt;digital_rain) {
+341         log_error(&quot;Failed to initialize digital rain effect&quot;);
+342         goto validate_output;
+343       }
+344       context-&gt;last_rain_update_time = emscripten_get_now();
+345     } else if (context-&gt;digital_rain-&gt;num_columns != dst_width ||
+346                context-&gt;digital_rain-&gt;num_rows != dst_height) {
+347       if (!digital_rain_resize(context-&gt;digital_rain, dst_width, dst_height)) {
+348         digital_rain_destroy(context-&gt;digital_rain);
+349         context-&gt;digital_rain = digital_rain_init(dst_width, dst_height);
+350         if (!context-&gt;digital_rain) {
+351           log_error(&quot;Failed to resize digital rain effect&quot;);
+352           goto validate_output;
+353         }
+354         context-&gt;last_rain_update_time = emscripten_get_now();
+355       }
+356     }
+357
+358     // Throttled lightweight face detection (~3.75 Hz at 120x90) + per-frame
+359     // silhouette/edge update for subject-aware &quot;Neo Vision&quot; Matrix rain.
+360     const int rain_face_w = 120;
+361     const int rain_face_h = 90;
+362     if ((context-&gt;rain_face_frame_counter++ % 16u) == 0u) {
+363       if (!context-&gt;rain_face_results) {
+364         context-&gt;rain_face_results =
+365             SAFE_MALLOC(FACE_FOLLOW_RESULT_BUFFER_SIZE, unsigned char *);
+366       }
+367       if (!context-&gt;rain_face_bgr) {
+368         context-&gt;rain_face_bgr = SAFE_MALLOC(
+369             (size_t)rain_face_w * (size_t)rain_face_h * 3u, unsigned char *);
+370       }
+371       if (context-&gt;rain_face_results &amp;&amp; context-&gt;rain_face_bgr) {
+372         for (int dy = 0; dy &lt; rain_face_h; dy++) {
+373           int sy = (int)(((int64_t)dy * (int64_t)src_height + src_height / 2) /
+374                          rain_face_h);
+375           if (sy &gt;= src_height)
+376             sy = src_height - 1;
+377           const rgb_pixel_t *src_row =
+378               rgb_pixels + (size_t)sy * (size_t)src_width;
+379           unsigned char *dst_row =
+380               context-&gt;rain_face_bgr + (size_t)dy * (size_t)rain_face_w * 3u;
+381           for (int dx = 0; dx &lt; rain_face_w; dx++) {
+382             int sx = (int)(((int64_t)dx * (int64_t)src_width + src_width / 2) /
+383                            rain_face_w);
+384             if (sx &gt;= src_width)
+385               sx = src_width - 1;
+386             const rgb_pixel_t px = src_row[sx];
+387             dst_row[(size_t)dx * 3u + 0u] = px.b;
+388             dst_row[(size_t)dx * 3u + 1u] = px.g;
+389             dst_row[(size_t)dx * 3u + 2u] = px.r;
+390           }
+391         }
+392         face_follow_detection_t detected[FACE_FOLLOW_MAX_DETECTIONS];
+393         size_t detected_count = 0;
+394         face_follow_detect(context-&gt;rain_face_results, context-&gt;rain_face_bgr,
+395                            rain_face_w, rain_face_h, detected,
+396                            FACE_FOLLOW_MAX_DETECTIONS, &amp;detected_count);
+397         size_t kept = 0;
+398         for (size_t i = 0;
+399              i &lt; detected_count &amp;&amp; kept &lt; FACE_FOLLOW_MAX_DETECTIONS; i++) {
+400           if (detected[i].confidence &gt;= 0.65f) {
+401             context-&gt;rain_faces[kept++] = detected[i].box;
+402           }
+403         }
+404         context-&gt;rain_face_count = kept;
+405       }
+406     }
+407     digital_rain_update_subject(context-&gt;digital_rain, rgb_pixels, src_width,
+408                                 src_height, context-&gt;rain_faces,
+409                                 context-&gt;rain_face_count, false, false);
+410
+411     // Update color from active filter (allows filter changes after
+412     // initialization)
+413     digital_rain_set_color_from_filter(context-&gt;digital_rain, filter);
+414
+415     // Always apply rain to the newest input, clamping delta_time so brief
+416     // browser stalls or tab switches never teleport drops across the screen.
+417     double current_time = emscripten_get_now();
+418     float delta_time =
+419         (float)((current_time - context-&gt;last_rain_update_time) / 1000.0);
+420     context-&gt;last_rain_update_time = current_time;
+421     if (delta_time &lt; 0.0f)
+422       delta_time = 0.0f;
+423     else if (delta_time &gt; 0.05f)
+424       delta_time = 0.05f;
+425     char *rain_output =
+426         digital_rain_apply(context-&gt;digital_rain, ascii_output, delta_time);
+427     if (rain_output) {
+428       SAFE_FREE(ascii_output);
+429       ascii_output = rain_output;
+430     }
+431   } else {
+432     // Clean up digital rain context if it exists but effect is disabled
+433     if (context-&gt;digital_rain) {
+434       digital_rain_destroy(context-&gt;digital_rain);
+435       context-&gt;digital_rain = NULL;
+436     }
+437     context-&gt;rain_face_count = 0;
+438     context-&gt;rain_face_frame_counter = 0;
+439     context-&gt;last_rain_update_time = 0.0;
+440   }
+441
+442 validate_output:
+443   if (ascii_output) {
+444     bool glyph_match =
+445         caps.text_renderer == ASCII_RENDERER_GLYPH &amp;&amp;
+446         caps.render_mode != RENDER_MODE_HALF_BLOCK &amp;&amp; dst_width &gt; 0 &amp;&amp;
+447         dst_height &gt; 0 &amp;&amp; dst_width &lt;= IMAGE_MAX_WIDTH / 8 &amp;&amp;
+448         dst_height &lt;= IMAGE_MAX_HEIGHT / 8 &amp;&amp;
+449         (!caps.palette_explicit ||
+450          ascii_render_palette_supported(ASCII_RENDERER_GLYPH, palette_chars));
+451     if (!glyph_match &amp;&amp; (size_t)utf8_display_width(palette_chars) !=
+452                             utf8_char_count(palette_chars)) {
+453       ascii_frame_source_t source = {.frame_data = ascii_output,
+454                                      .frame_size = strlen(ascii_output)};
+455       size_t normalized_size;
+456       char *rectangular = ascii_create_grid(&amp;source, 1, dst_width, dst_height,
+457                                             &amp;normalized_size);
+458       SAFE_FREE(ascii_output);
+459       ascii_output = rectangular;
+460     }
+461     if (!ascii_output)
+462       return NULL;
+463     acip_render_settings_t rendering = {.caps = caps};
+464     const char *contract_palette =
+465         glyph_match &amp;&amp; !caps.palette_explicit
+466             ? &quot; !\&quot;#$%&amp;'()*+,-./&quot;
+467               &quot;0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`&quot;
+468               &quot;abcdefghijklmnopqrstuvwxyz{|}~&quot;
+469             : palette_chars;
+470     if (glyph_match &amp;&amp; caps.palette_explicit)
+471       contract_palette =
+472           ascii_palette_for_glyphs(caps.palette_type, contract_palette);
+473     SAFE_STRNCPY(rendering.palette, contract_palette,
+474                  sizeof(rendering.palette));
+475     uint32_t effects = matrix_rain ? FRAME_RENDER_CONTRACT_RAIN : 0;
+476     if (session_frame_validate_contract(ascii_output, strlen(ascii_output),
+477                                         dst_width, dst_height, &amp;rendering,
+478                                         effects) != ASCIICHAT_OK) {
+479       SAFE_FREE(ascii_output);
+480       return NULL;
+481     }
+482   }
+483   return ascii_output;
+484 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -7979,18 +8061,22 @@
             >ascii_create_grid()</b>,
             <b>ascii_render_palette_supported()</b>, <b
             >ASCII_RENDERER_GLYPH</b>,
-            <b>ascii_stabilizer_reset</b>, <b>ASCIICHAT_OK</b>, <b
-            >rgb_pixel_t::b</b>,
+            <b>ASCII_RENDERER_LUMINANCE</b>, <b>ascii_stabilizer_reset</b>,
+            <b>ASCIICHAT_OK</b>, <b>rgb_pixel_t::b</b>,
+            <b>face_follow_detection_t::box</b>,
             <b>mirror_render_context::color_filter</b>, <b>color_mode</b>,
             <b>mirror_render_context::contain</b>,
             <b>mirror_render_context::digital_rain</b>, <b
             >digital_rain_apply()</b>,
             <b>digital_rain_destroy()</b>, <b>digital_rain_init()</b>,
-            <b>digital_rain_set_color_from_filter()</b>, <b
-            >ERROR_INVALID_PARAM</b>,
+            <b>digital_rain_resize()</b>, <b
+            >digital_rain_set_color_from_filter()</b>,
+            <b>digital_rain_update_subject()</b>, <b>ERROR_INVALID_PARAM</b>,
             <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>,
-            <b>mirror_render_context::flip_x</b>, <b
-            >mirror_render_context::flip_y</b>,
+            <b>face_follow_detect()</b>, <b>FACE_FOLLOW_MAX_DETECTIONS</b>,
+            <b>FACE_FOLLOW_RESULT_BUFFER_SIZE</b>, <b
+            >mirror_render_context::flip_x</b>,
+            <b>mirror_render_context::flip_y</b>,
             <b>mirror_render_context::frame_count</b>,
             <b>FRAME_RENDER_CONTRACT_RAIN</b>, <b>rgb_pixel_t::g</b>, <b
             >GET_OPTION</b>,
@@ -8012,10 +8098,19 @@
             >mirror_render_context::palette_explicit</b>,
             <b>mirror_render_context::palette_hash</b>, <b>PALETTE_MINIMAL</b>,
             <b>PALETTE_STANDARD</b>, <b>mirror_render_context::palette_type</b>,
-            <b>rgb_pixel_t::r</b>, <b>rainbow_replace_ansi_colors()</b>,
+            <b>rgb_pixel_t::r</b>, <b>mirror_render_context::rain_face_bgr</b>,
+            <b>mirror_render_context::rain_face_count</b>,
+            <b>mirror_render_context::rain_face_frame_counter</b>,
+            <b>mirror_render_context::rain_face_results</b>,
+            <b>mirror_render_context::rain_faces</b>,
+            <b>rainbow_replace_ansi_colors()</b>,
             <b>mirror_render_context::render_mode</b>, <b>render_mode</b>,
-            <b>mirror_render_context::renderer_mode</b>, <b>SAFE_FREE</b>,
-            <b>SAFE_MALLOC</b>, <b>SAFE_STRNCPY</b>,
+            <b>mirror_render_context::renderer_mode</b>,
+            <b>mirror_render_context::resize_workspace</b>,
+            <b>mirror_render_context::rgb_workspace</b>,
+            <b>mirror_render_context::rgb_workspace_pixels</b>, <b
+            >SAFE_FREE</b>,
+            <b>SAFE_MALLOC</b>, <b>SAFE_REALLOC</b>, <b>SAFE_STRNCPY</b>,
             <b>session_frame_validate_contract()</b>, <b>SET_ERRNO</b>, <b
             >source</b>,
             <b>mirror_render_context::source_height</b>,
@@ -8039,40 +8134,40 @@
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">0 on success, -1 on error</div>
           <p class="Pp">
-            Definition at line <b>74</b> of file <b>mirror.c</b>.
+            Definition at line <b>84</b> of file <b>mirror.c</b>.
           </p>
-          <pre>74                       {
-75   // The options layer expects the shared runtime (logging, timers, buffers,
-76   // and platform state) to be initialized first, just like the CLI startup
-77   // path.  Browser modules do not enter the CLI dispatcher, so do it here.
-78   asciichat_error_t err = asciichat_shared_init(NULL, false, true);
-79   if (err != ASCIICHAT_OK) {
-80     return -1;
-81   }
-82
-83   char *argv[] = {&quot;mirror&quot;, NULL};
-84   err = options_init(1, argv);
-85
-86   if (err != ASCIICHAT_OK) {
-87     return -1;
-88   }
-89
-90   if (GET_OPTION(fft) &amp;&amp; audio_visualization_fft_init() != ASCIICHAT_OK)
-91     return -1;
+          <pre>84                       {
+85   // The options layer expects the shared runtime (logging, timers, buffers,
+86   // and platform state) to be initialized first, just like the CLI startup
+87   // path.  Browser modules do not enter the CLI dispatcher, so do it here.
+88   asciichat_error_t err = asciichat_shared_init(NULL, false, true);
+89   if (err != ASCIICHAT_OK) {
+90     return -1;
+91   }
 92
-93   // Honor parsed verbosity and let INFO use stdout (console.log).
-94   log_init(NULL, GET_OPTION(log_level), false, false);
-95   // Use debug-style format in WASM so browser console shows full log headers.
-96   log_set_format(OPT_LOG_TEMPLATE_DEFAULT_DEBUG, false);
-97
-98   // Log option values after initialization
-99   log_info(&quot;Mirror options initialized&quot;);
-100
-101   // Initialize ANSI color code generation (dec3 cache for RGB values)
-102   ansi_fast_init();
-103
-104   return 0;
-105 }</pre>
+93   char *argv[] = {&quot;mirror&quot;, NULL};
+94   err = options_init(1, argv);
+95
+96   if (err != ASCIICHAT_OK) {
+97     return -1;
+98   }
+99
+100   if (GET_OPTION(fft) &amp;&amp; audio_visualization_fft_init() != ASCIICHAT_OK)
+101     return -1;
+102
+103   // Honor parsed verbosity and let INFO use stdout (console.log).
+104   log_init(NULL, GET_OPTION(log_level), false, false);
+105   // Use debug-style format in WASM so browser console shows full log headers.
+106   log_set_format(OPT_LOG_TEMPLATE_DEFAULT_DEBUG, false);
+107
+108   // Log option values after initialization
+109   log_info(&quot;Mirror options initialized&quot;);
+110
+111   // Initialize ANSI color code generation (dec3 cache for RGB values)
+112   ansi_fast_init();
+113
+114   return 0;
+115 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -8098,32 +8193,32 @@
           </h2>
           <p class="Pp">#include &lt;<b>src/web/mirror.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>410</b> of file <b>mirror.c</b>.
+            Definition at line <b>498</b> of file <b>mirror.c</b>.
           </p>
-          <pre>412                                                     {
-413   if (!context)
-414     return NULL;
-415   if (GET_OPTION(fft) &amp;&amp; audio_visualization_fft_init() != ASCIICHAT_OK)
-416     return NULL;
-417   audio_visualization_source_t audio_source =
-418       source == AUDIO_VISUALIZATION_SOURCE_MIC
-419           ? AUDIO_VISUALIZATION_SOURCE_MIC
-420           : AUDIO_VISUALIZATION_SOURCE_MEDIA;
-421   char *text = GET_OPTION(fft) ? audio_visualization_render_fft(
-422                                      width, height, audio_source, true,
-423                                      AUDIO_VISUALIZATION_COLOR_BRIGHTER,
-424                                      GET_OPTION(flip_x), GET_OPTION(flip_y))
-425                                : audio_visualization_render_waveform(
-426                                      width, height, audio_source, true,
-427                                      AUDIO_VISUALIZATION_COLOR_BRIGHTER,
-428                                      GET_OPTION(flip_x), GET_OPTION(flip_y));
-429   if (text &amp;&amp; session_frame_validate(text, strlen(text), width, height) !=
-430                   ASCIICHAT_OK) {
-431     SAFE_FREE(text);
-432     return NULL;
-433   }
-434   return text;
-435 }</pre>
+          <pre>500                                                     {
+501   if (!context)
+502     return NULL;
+503   if (GET_OPTION(fft) &amp;&amp; audio_visualization_fft_init() != ASCIICHAT_OK)
+504     return NULL;
+505   audio_visualization_source_t audio_source =
+506       source == AUDIO_VISUALIZATION_SOURCE_MIC
+507           ? AUDIO_VISUALIZATION_SOURCE_MIC
+508           : AUDIO_VISUALIZATION_SOURCE_MEDIA;
+509   char *text = GET_OPTION(fft) ? audio_visualization_render_fft(
+510                                      width, height, audio_source, true,
+511                                      AUDIO_VISUALIZATION_COLOR_BRIGHTER,
+512                                      GET_OPTION(flip_x), GET_OPTION(flip_y))
+513                                : audio_visualization_render_waveform(
+514                                      width, height, audio_source, true,
+515                                      AUDIO_VISUALIZATION_COLOR_BRIGHTER,
+516                                      GET_OPTION(flip_x), GET_OPTION(flip_y));
+517   if (text &amp;&amp; session_frame_validate(text, strlen(text), width, height) !=
+518                   ASCIICHAT_OK) {
+519     SAFE_FREE(text);
+520     return NULL;
+521   }
+522   return text;
+523 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -8171,14 +8266,14 @@
           </h2>
           <p class="Pp">#include &lt;<b>src/web/mirror.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>59</b> of file <b>mirror.c</b>.
+            Definition at line <b>69</b> of file <b>mirror.c</b>.
           </p>
-          <pre>59                                                                      {
-60   if (!context)
-61     return;
-62   mirror_render_context_reset(context);
-63   SAFE_FREE(context);
-64 }</pre>
+          <pre>69                                                                      {
+70   if (!context)
+71     return;
+72   mirror_render_context_reset(context);
+73   SAFE_FREE(context);
+74 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -8205,10 +8300,20 @@
 52     digital_rain_destroy(context-&gt;digital_rain);
 53     context-&gt;digital_rain = NULL;
 54   }
-55   context-&gt;last_rain_update_time = 0.0;
-56   context-&gt;frame_count = 0;
-57   context-&gt;has_frame = false;
-58 }</pre>
+55   if (context-&gt;resize_workspace) {
+56     image_destroy(context-&gt;resize_workspace);
+57     context-&gt;resize_workspace = NULL;
+58   }
+59   SAFE_FREE(context-&gt;rgb_workspace);
+60   context-&gt;rgb_workspace_pixels = 0;
+61   SAFE_FREE(context-&gt;rain_face_results);
+62   SAFE_FREE(context-&gt;rain_face_bgr);
+63   context-&gt;rain_face_count = 0;
+64   context-&gt;rain_face_frame_counter = 0;
+65   context-&gt;last_rain_update_time = 0.0;
+66   context-&gt;frame_count = 0;
+67   context-&gt;has_frame = false;
+68 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -8216,8 +8321,16 @@
             <b>mirror_render_context::digital_rain</b>, <b
             >digital_rain_destroy()</b>,
             <b>mirror_render_context::frame_count</b>,
-            <b>mirror_render_context::has_frame</b>,
-            <b>mirror_render_context::last_rain_update_time</b>, and
+            <b>mirror_render_context::has_frame</b>, <b>image_destroy()</b>,
+            <b>mirror_render_context::last_rain_update_time</b>,
+            <b>mirror_render_context::rain_face_bgr</b>,
+            <b>mirror_render_context::rain_face_count</b>,
+            <b>mirror_render_context::rain_face_frame_counter</b>,
+            <b>mirror_render_context::rain_face_results</b>,
+            <b>mirror_render_context::resize_workspace</b>,
+            <b>mirror_render_context::rgb_workspace</b>,
+            <b>mirror_render_context::rgb_workspace_pixels</b>, <b
+            >SAFE_FREE</b>, and
             <b>mirror_render_context::stabilizer</b>.
           </p>
           <p class="Pp">
@@ -8233,18 +8346,18 @@
           </h2>
           <p class="Pp">#include &lt;<b>src/web/mirror.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Definition at line <b>398</b> of file <b>mirror.c</b>.
+            Definition at line <b>486</b> of file <b>mirror.c</b>.
           </p>
-          <pre>399                                                                               {
-400   if (!context)
-401     return;
-402   if (!samples || count &lt;= 0 || count &gt; 8192)
-403     return;
-404   audio_visualization_submit(source == AUDIO_VISUALIZATION_SOURCE_MIC
-405                                  ? AUDIO_VISUALIZATION_SOURCE_MIC
-406                                  : AUDIO_VISUALIZATION_SOURCE_MEDIA,
-407                              samples, (size_t)count);
-408 }</pre>
+          <pre>487                                                                               {
+488   if (!context)
+489     return;
+490   if (!samples || count &lt;= 0 || count &gt; 8192)
+491     return;
+492   audio_visualization_submit(source == AUDIO_VISUALIZATION_SOURCE_MIC
+493                                  ? AUDIO_VISUALIZATION_SOURCE_MIC
+494                                  : AUDIO_VISUALIZATION_SOURCE_MEDIA,
+495                              samples, (size_t)count);
+496 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
