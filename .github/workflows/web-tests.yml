@@ -154,12 +154,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'web/packages/ascii-chat/examples/*/package.json') }}
+          key: playwright-examples-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('web/packages/ascii-chat/examples/*/package.json') }}
 
       - name: Run all three npm examples in Playwright
         working-directory: web/packages/ascii-chat
-        env:
-          PLAYWRIGHT_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
         run: |
           tarball=$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].filename')
           installed_browser=false
@@ -169,11 +167,7 @@ jobs:
               cd "$RUNNER_TEMP/$example"
               npm install --no-save --package-lock=false "$RUNNER_TEMP/$tarball"
               if [ "$installed_browser" = "false" ]; then
-                if [ "$PLAYWRIGHT_CACHE_HIT" = "true" ]; then
-                  npx --no-install playwright install-deps chromium
-                else
-                  npx --no-install playwright install --with-deps chromium
-                fi
+                npx --no-install playwright install --with-deps chromium
               fi
               npm test
             )
@@ -294,15 +288,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'web/packages/ascii-chat/examples/*/package.json') }}
+          key: playwright-web-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Chromium and system dependencies
-        run: |
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
-            vp exec playwright install-deps chromium
-          else
-            vp exec playwright install --with-deps chromium
-          fi
+        run: vp exec playwright install --with-deps chromium
 
       - name: Prepare moving-face camera and fallback fixtures
         working-directory: .
