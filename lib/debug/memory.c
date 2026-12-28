@@ -29,25 +29,27 @@
 
 #ifdef DEBUG_MEMORY
 
-#include <stdlib.h>
-#include <string.h>
 #include <errno.h>
 #include <inttypes.h>
-#include <unistd.h>
+#include <stdlib.h>
+#include <string.h>
 #include <time.h>
+#include <unistd.h>
 
-#include <ascii-chat/debug/memory.h>
-#include <ascii-chat/debug/backtrace.h>
-#include <ascii-chat/debug/named.h>
-#include <ascii-chat/debug/sync.h>
-#include <ascii-chat/log/named.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
 #include <ascii-chat/common/error_codes.h>
-#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/debug/backtrace.h>
+#include <ascii-chat/debug/memory.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/debug/sync.h>
+#include <ascii-chat/log/log.h>
+#include <ascii-chat/log/named.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/platform/memory.h>
 #include <ascii-chat/platform/mutex.h>
 #include <ascii-chat/platform/system.h>
-#include <ascii-chat/platform/memory.h>
 #include <ascii-chat/platform/terminal.h>
 #include <ascii-chat/platform/thread.h>
 #include <ascii-chat/uthash.h>
@@ -56,8 +58,6 @@
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/log/log.h>
-#include <ascii-chat/options/options.h>
 #include <ascii-chat/video/terminal/ansi.h>
 
 typedef struct mem_block {
@@ -65,8 +65,9 @@ typedef struct mem_block {
   size_t size;
   char file[BUFFER_SIZE_SMALL];
   int line;
-  uint64_t tid;                                           // Allocating thread ID (for site lookup)
-  char thread_name[DEBUG_MEMORY_THREAD_NAME_BUFFER_SIZE]; // Thread name from named registry
+  uint64_t tid; // Allocating thread ID (for site lookup)
+  char thread_name[DEBUG_MEMORY_THREAD_NAME_BUFFER_SIZE]; // Thread name from
+                                                          // named registry
   bool is_aligned;
   backtrace_t backtrace;
   struct mem_block *next;
@@ -74,12 +75,14 @@ typedef struct mem_block {
 
 // Allocation site cache - tracks per-site backtraces
 typedef struct alloc_site {
-  char key[BUFFER_SIZE_SMALL + 32];                       // "file:line:tid" - uthash key
-  size_t live_count;                                      // Live (unfreed) allocations from this site
-  size_t live_bytes;                                      // Live bytes from this site
-  size_t total_count;                                     // Total ever allocated from this site
-  backtrace_t backtrace;                                  // Captured+symbolized once on first alloc from site
-  char thread_name[DEBUG_MEMORY_THREAD_NAME_BUFFER_SIZE]; // Thread name for this site (cached at first alloc)
+  char key[BUFFER_SIZE_SMALL + 32]; // "file:line:tid" - uthash key
+  size_t live_count;                // Live (unfreed) allocations from this site
+  size_t live_bytes;                // Live bytes from this site
+  size_t total_count;               // Total ever allocated from this site
+  backtrace_t backtrace; // Captured+symbolized once on first alloc from site
+  char thread_name[DEBUG_MEMORY_THREAD_NAME_BUFFER_SIZE]; // Thread name for
+                                                          // this site (cached
+                                                          // at first alloc)
   UT_hash_handle hh;
 } alloc_site_t;
 
@@ -96,16 +99,18 @@ static size_t g_site_count = 0;
 /**
  * @brief Allocation ignore list for memory report
  *
- * These file:line:count entries represent expected system allocations that should
- * not be reported as leaks. The count field specifies EXACTLY how many allocations
- * from that location are expected. If more allocations exist, they WILL be reported
- * as leaks, allowing us to detect actual memory leaks even in ignored locations.
+ * These file:line:count entries represent expected system allocations that
+ * should not be reported as leaks. The count field specifies EXACTLY how many
+ * allocations from that location are expected. If more allocations exist, they
+ * WILL be reported as leaks, allowing us to detect actual memory leaks even in
+ * ignored locations.
  *
- * Example: {"lib/util/pcre2.c", 52, 2} means exactly 2 PCRE2 singleton allocations
- * are expected. If 3 exist, the 3rd one will be reported as a leak.
+ * Example: {"lib/util/pcre2.c", 52, 2} means exactly 2 PCRE2 singleton
+ * allocations are expected. If 3 exist, the 3rd one will be reported as a leak.
  */
 /**
- * @brief Debug memory suppression entry for both configuration and runtime tracking
+ * @brief Debug memory suppression entry for both configuration and runtime
+ * tracking
  *
  * Static fields (file, line, expected_count, expected_bytes, reason) define
  * what we expect. Runtime fields (key, count, bytes) track what we've seen.
@@ -152,12 +157,19 @@ static const debug_memory_suppression_t g_suppression_config[] = {
      .expected_bytes = 43,
      .reason = "Path normalization singleton (freed at shutdown)",
      .key = {0}},
-    {.file = NULL, .line = 0, .expected_count = 0, .expected_bytes = 0, .reason = NULL, .key = {0}} // Sentinel
+    {.file = NULL,
+     .line = 0,
+     .expected_count = 0,
+     .expected_bytes = 0,
+     .reason = NULL,
+     .key = {0}} // Sentinel
 };
 
-// Runtime counters tracking per-thread allocations (cleared at report boundaries)
+// Runtime counters tracking per-thread allocations (cleared at report
+// boundaries)
 #define MAX_SUPPRESSION_COUNTERS 64
-static debug_memory_suppression_t g_suppression_counters[MAX_SUPPRESSION_COUNTERS];
+static debug_memory_suppression_t
+    g_suppression_counters[MAX_SUPPRESSION_COUNTERS];
 static size_t g_suppression_counter_count = 0;
 
 /**
@@ -171,8 +183,9 @@ static void reset_suppression_counters(void) {
 /**
  * @brief Check if an allocation should be ignored in the memory report
  *
- * Tracks how many allocations from each ignore location have been seen per thread.
- * Only ignores up to the expected_count for each location/thread combination.
+ * Tracks how many allocations from each ignore location have been seen per
+ * thread. Only ignores up to the expected_count for each location/thread
+ * combination.
  */
 // Helper function to acquire mutex with polling instead of blocking.
 // mutex_lock() can be unsafe during shutdown when signals may arrive.
@@ -193,7 +206,8 @@ static bool acquire_mutex_with_polling(mutex_t *mutex, int timeout_ms) {
 }
 
 // Helper: Capture thread name from named registry
-static void capture_thread_name(uint64_t tid, char *thread_name_buf, size_t buf_size) {
+static void capture_thread_name(uint64_t tid, char *thread_name_buf,
+                                size_t buf_size) {
   // Check if this is the main thread (saved during initialization)
   uint64_t main_tid = debug_stats_get_main_thread_id();
   if (main_tid != 0 && tid == main_tid) {
@@ -208,14 +222,17 @@ static void capture_thread_name(uint64_t tid, char *thread_name_buf, size_t buf_
     safe_snprintf(thread_name_buf, buf_size, "thread/0x%tx", (ptrdiff_t)tid);
 }
 
-static bool should_ignore_allocation(const char *file, int line, uint64_t tid, size_t size) {
+static bool should_ignore_allocation(const char *file, int line, uint64_t tid,
+                                     size_t size) {
   // file is already the normalized relative path from curr->file
   // (set during debug_malloc/debug_calloc using extract_project_relative_path)
   // Already-relative paths remain unchanged by extract_project_relative_path.
 
   for (size_t i = 0; g_suppression_config[i].file != NULL; i++) {
-    if (line == g_suppression_config[i].line && strcmp(file, g_suppression_config[i].file) == 0) {
-      // Found matching suppression entry - check if we've exceeded expected count for this thread
+    if (line == g_suppression_config[i].line &&
+        strcmp(file, g_suppression_config[i].file) == 0) {
+      // Found matching suppression entry - check if we've exceeded expected
+      // count for this thread
       char key[BUFFER_SIZE_SMALL + 32];
       safe_snprintf(key, sizeof(key), "%s:%d:%lu", file, line, tid);
 
@@ -256,7 +273,8 @@ static bool should_ignore_allocation(const char *file, int line, uint64_t tid, s
 }
 
 /**
- * Get or create an allocation site cache entry (called while holding g_mem.mutex)
+ * Get or create an allocation site cache entry (called while holding
+ * g_mem.mutex)
  */
 static alloc_site_t *get_or_create_site(const char *file, int line) {
   uint64_t tid = thread_current_id();
@@ -274,7 +292,9 @@ static alloc_site_t *get_or_create_site(const char *file, int line) {
 
   // Check if we've exceeded cache capacity
   if (g_site_count >= MEM_SITE_CACHE_MAX_KEYS) {
-    log_warn_every(LOG_RATE_FAST, "Allocation site cache full (%zu keys), not tracking %s:%d (tid: 0x%lx)",
+    log_warn_every(LOG_RATE_FAST,
+                   "Allocation site cache full (%zu keys), not tracking %s:%d "
+                   "(tid: 0x%lx)",
                    MEM_SITE_CACHE_MAX_KEYS, relative_file, line, tid);
     return NULL;
   }
@@ -289,7 +309,8 @@ static alloc_site_t *get_or_create_site(const char *file, int line) {
   SAFE_STRNCPY(site->key, key, sizeof(site->key) - 1);
 
   // Capture backtrace addresses only (fast)
-  // Symbolization is deferred to exit time (memory report) to avoid 50ms+ per site during startup
+  // Symbolization is deferred to exit time (memory report) to avoid 50ms+ per
+  // site during startup
   backtrace_capture(&site->backtrace);
 
   // Capture thread name at site creation time
@@ -303,7 +324,8 @@ static alloc_site_t *get_or_create_site(const char *file, int line) {
 }
 
 /**
- * Look up an allocation site by file, line, and thread ID (called while holding g_mem.mutex)
+ * Look up an allocation site by file, line, and thread ID (called while holding
+ * g_mem.mutex)
  */
 static alloc_site_t *lookup_site(const char *file, int line, uint64_t tid) {
   const char *relative_file = extract_project_relative_path(file);
@@ -425,7 +447,8 @@ void *debug_malloc(size_t size, const char *file, int line) {
       SAFE_STRNCPY(block->file, normalized_file, sizeof(block->file) - 1);
       block->line = line;
       block->tid = thread_current_id();
-      capture_thread_name(block->tid, block->thread_name, sizeof(block->thread_name));
+      capture_thread_name(block->tid, block->thread_name,
+                          sizeof(block->thread_name));
       block->next = g_mem.head;
       g_mem.head = block;
 
@@ -436,12 +459,15 @@ void *debug_malloc(size_t size, const char *file, int line) {
         site->live_bytes += size;
         site->total_count++;
         if (site->live_count == MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY) {
-          // Only warn if this allocation site is not suppressed (expected/benign allocations)
-          if (!should_ignore_allocation(normalized_file, line, thread_current_id(), size)) {
-            log_warn("%s:%d:%lu — %d live allocations, possible memory accumulation at site (total: %zu bytes, this "
+          // Only warn if this allocation site is not suppressed
+          // (expected/benign allocations)
+          if (!should_ignore_allocation(normalized_file, line,
+                                        thread_current_id(), size)) {
+            log_warn("%s:%d:%lu — %d live allocations, possible memory "
+                     "accumulation at site (total: %zu bytes, this "
                      "alloc: %zu bytes)",
-                     normalized_file, line, thread_current_id(), MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY, site->live_bytes,
-                     size);
+                     normalized_file, line, thread_current_id(),
+                     MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY, site->live_bytes, size);
           }
         }
       }
@@ -494,7 +520,8 @@ void debug_track_aligned(void *ptr, size_t size, const char *file, int line) {
       SAFE_STRNCPY(block->file, normalized_file, sizeof(block->file) - 1);
       block->line = line;
       block->tid = thread_current_id();
-      capture_thread_name(block->tid, block->thread_name, sizeof(block->thread_name));
+      capture_thread_name(block->tid, block->thread_name,
+                          sizeof(block->thread_name));
       block->next = g_mem.head;
       g_mem.head = block;
 
@@ -505,12 +532,15 @@ void debug_track_aligned(void *ptr, size_t size, const char *file, int line) {
         site->live_bytes += size;
         site->total_count++;
         if (site->live_count == MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY) {
-          // Only warn if this allocation site is not suppressed (expected/benign allocations)
-          if (!should_ignore_allocation(normalized_file, line, thread_current_id(), size)) {
-            log_warn("%s:%d:%lu — %d live allocations, possible memory accumulation at site (total: %zu bytes, this "
+          // Only warn if this allocation site is not suppressed
+          // (expected/benign allocations)
+          if (!should_ignore_allocation(normalized_file, line,
+                                        thread_current_id(), size)) {
+            log_warn("%s:%d:%lu — %d live allocations, possible memory "
+                     "accumulation at site (total: %zu bytes, this "
                      "alloc: %zu bytes)",
-                     normalized_file, line, thread_current_id(), MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY, site->live_bytes,
-                     size);
+                     normalized_file, line, thread_current_id(),
+                     MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY, site->live_bytes, size);
           }
         }
       }
@@ -586,13 +616,16 @@ void debug_free(void *ptr, const char *file, int line) {
     }
 
     if (!found) {
-      log_warn_every(LOG_RATE_FAST, "Freeing untracked pointer %p at %s:%d", ptr, file, line);
+      log_warn_every(LOG_RATE_FAST, "Freeing untracked pointer %p at %s:%d",
+                     ptr, file, line);
       // Don't print backtrace - log_warn_every already rate-limits the warning
     }
 
     mutex_unlock(&g_mem.mutex);
   } else {
-    log_warn_every(LOG_RATE_FAST, "Debug memory mutex unavailable while freeing %p at %s:%d", ptr, file, line);
+    log_warn_every(LOG_RATE_FAST,
+                   "Debug memory mutex unavailable while freeing %p at %s:%d",
+                   ptr, file, line);
   }
 
   if (found) {
@@ -655,7 +688,8 @@ void *debug_calloc(size_t count, size_t size, const char *file, int line) {
       SAFE_STRNCPY(block->file, normalized_file, sizeof(block->file) - 1);
       block->line = line;
       block->tid = thread_current_id();
-      capture_thread_name(block->tid, block->thread_name, sizeof(block->thread_name));
+      capture_thread_name(block->tid, block->thread_name,
+                          sizeof(block->thread_name));
       block->next = g_mem.head;
       g_mem.head = block;
 
@@ -666,11 +700,15 @@ void *debug_calloc(size_t count, size_t size, const char *file, int line) {
         site->live_bytes += total;
         site->total_count++;
         if (site->live_count == MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY) {
-          // Only warn if this allocation site is not suppressed (expected/benign allocations)
-          if (!should_ignore_allocation(normalized_file, line, thread_current_id(), size)) {
-            log_warn("%s:%d:%lu — %d live allocations, possible memory accumulation at site (total: %zu bytes, this "
+          // Only warn if this allocation site is not suppressed
+          // (expected/benign allocations)
+          if (!should_ignore_allocation(normalized_file, line,
+                                        thread_current_id(), size)) {
+            log_warn("%s:%d:%lu — %d live allocations, possible memory "
+                     "accumulation at site (total: %zu bytes, this "
                      "alloc: %zu bytes)",
-                     normalized_file, line, thread_current_id(), MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY, site->live_bytes,
+                     normalized_file, line, thread_current_id(),
+                     MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY, site->live_bytes,
                      total);
           }
         }
@@ -714,7 +752,8 @@ void *debug_calloc(size_t count, size_t size, const char *file, int line) {
  * - Falls back to standard realloc to prevent infinite recursion
  * - Uses thread-local storage for recursion detection
  *
- * @param ptr  Pointer to the memory block to reallocate, or NULL to allocate new
+ * @param ptr  Pointer to the memory block to reallocate, or NULL to allocate
+ * new
  * @param size New size for the allocation (if 0, frees the block)
  * @param file Source filename where realloc was requested
  * @param line Source line number of the allocation request
@@ -774,7 +813,10 @@ void *debug_realloc(void *ptr, size_t size, const char *file, int line) {
 
     mutex_unlock(&g_mem.mutex);
   } else {
-    log_warn_every(LOG_RATE_FAST, "Debug memory mutex unavailable while reallocating %p at %s:%d", ptr, file, line);
+    log_warn_every(
+        LOG_RATE_FAST,
+        "Debug memory mutex unavailable while reallocating %p at %s:%d", ptr,
+        file, line);
   }
 
   // Perform actual reallocation
@@ -791,7 +833,8 @@ void *debug_realloc(void *ptr, size_t size, const char *file, int line) {
       // Growing: track additional allocation
       size_t delta = size - old_size;
       atomic_fetch_add_u64(&g_mem.total_allocated, delta);
-      size_t new_usage = atomic_fetch_add_u64(&g_mem.current_usage, delta) + delta;
+      size_t new_usage =
+          atomic_fetch_add_u64(&g_mem.current_usage, delta) + delta;
 
       // Update peak usage if new usage exceeds previous peak
       uint64_t peak = atomic_load_u64(&g_mem.peak_usage);
@@ -855,8 +898,10 @@ void *debug_realloc(void *ptr, size_t size, const char *file, int line) {
         new_site->live_bytes += size;
         new_site->total_count++;
         if (new_site->live_count == MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY) {
-          log_warn("%s:%d:%lu — %d live allocations, possible memory accumulation", normalized_file, line,
-                   thread_current_id(), MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY);
+          log_warn(
+              "%s:%d:%lu — %d live allocations, possible memory accumulation",
+              normalized_file, line, thread_current_id(),
+              MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY);
         }
       }
     } else {
@@ -882,8 +927,10 @@ void *debug_realloc(void *ptr, size_t size, const char *file, int line) {
           site->live_bytes += size;
           site->total_count++;
           if (site->live_count == MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY) {
-            log_warn("%s:%d:%lu — %d live allocations, possible memory accumulation", normalized_file, line,
-                     thread_current_id(), MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY);
+            log_warn(
+                "%s:%d:%lu — %d live allocations, possible memory accumulation",
+                normalized_file, line, thread_current_id(),
+                MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY);
           }
         }
       }
@@ -891,17 +938,17 @@ void *debug_realloc(void *ptr, size_t size, const char *file, int line) {
 
     mutex_unlock(&g_mem.mutex);
   } else {
-    log_warn_every(LOG_RATE_FAST, "Debug memory mutex unavailable while updating realloc block %p -> %p at %s:%d", ptr,
-                   new_ptr, file, line);
+    log_warn_every(LOG_RATE_FAST,
+                   "Debug memory mutex unavailable while updating realloc "
+                   "block %p -> %p at %s:%d",
+                   ptr, new_ptr, file, line);
   }
 
   g_in_debug_memory = false;
   return new_ptr;
 }
 
-void debug_memory_set_quiet_mode(bool quiet) {
-  g_mem.quiet_mode = quiet;
-}
+void debug_memory_set_quiet_mode(bool quiet) { g_mem.quiet_mode = quiet; }
 
 void debug_memory_report(void) {
   // Check for usage error BEFORE cleanup clears it
@@ -930,19 +977,21 @@ void debug_memory_report(void) {
 #define REPORT_BUFFER_SIZE (256 * 1024) // 256KB for full memory report
     char *report_buffer = malloc(REPORT_BUFFER_SIZE);
     if (!report_buffer) {
-      SAFE_IGNORE_PRINTF_RESULT(ui_controller_printf(STDERR_FILENO, "Failed to allocate memory for report buffer\n"));
+      SAFE_IGNORE_PRINTF_RESULT(ui_controller_printf(
+          STDERR_FILENO, "Failed to allocate memory for report buffer\n"));
       return;
     }
     size_t report_len = 0;
 
-#define APPEND_REPORT(fmt, ...)                                                                                        \
-  do {                                                                                                                 \
-    size_t remaining = REPORT_BUFFER_SIZE - report_len;                                                                \
-    if (remaining > 1) {                                                                                               \
-      int written = safe_snprintf(report_buffer + report_len, remaining, fmt, ##__VA_ARGS__);                          \
-      if (written > 0)                                                                                                 \
-        report_len += written;                                                                                         \
-    }                                                                                                                  \
+#define APPEND_REPORT(fmt, ...)                                                \
+  do {                                                                         \
+    size_t remaining = REPORT_BUFFER_SIZE - report_len;                        \
+    if (remaining > 1) {                                                       \
+      int written = safe_snprintf(report_buffer + report_len, remaining,       \
+                                  fmt, ##__VA_ARGS__);                         \
+      if (written > 0)                                                         \
+        report_len += written;                                                 \
+    }                                                                          \
   } while (0)
 
     APPEND_REPORT("=== Memory Report ===\n");
@@ -960,7 +1009,8 @@ void debug_memory_report(void) {
     size_t suppressed_count = 0;
     if (g_mem.head) {
       if (ensure_mutex_initialized()) {
-        // Use polling instead of blocking mutex_lock to avoid hangs during shutdown.
+        // Use polling instead of blocking mutex_lock to avoid hangs during
+        // shutdown.
         if (!acquire_mutex_with_polling(&g_mem.mutex, 100)) {
           goto skip_memory_iter;
         }
@@ -968,7 +1018,8 @@ void debug_memory_report(void) {
         // Now we have the lock - iterate memory blocks
         mem_block_t *curr = g_mem.head;
         while (curr) {
-          if (should_ignore_allocation(curr->file, curr->line, curr->tid, curr->size)) {
+          if (should_ignore_allocation(curr->file, curr->line, curr->tid,
+                                       curr->size)) {
             suppressed_bytes += curr->size;
             suppressed_count++;
           }
@@ -981,23 +1032,29 @@ void debug_memory_report(void) {
   skip_memory_iter:
 
     // Adjust current usage to exclude suppressed allocations
-    size_t adjusted_current_usage = (current_usage >= suppressed_bytes) ? (current_usage - suppressed_bytes) : 0;
+    size_t adjusted_current_usage = (current_usage >= suppressed_bytes)
+                                        ? (current_usage - suppressed_bytes)
+                                        : 0;
 
-    // Adjust total allocated for display to exclude suppressions (so it matches total freed)
-    size_t adjusted_total_allocated =
-        (total_allocated >= suppressed_bytes) ? (total_allocated - suppressed_bytes) : total_allocated;
+    // Adjust total allocated for display to exclude suppressions (so it matches
+    // total freed)
+    size_t adjusted_total_allocated = (total_allocated >= suppressed_bytes)
+                                          ? (total_allocated - suppressed_bytes)
+                                          : total_allocated;
 
     // Reset suppression counters after counting suppressed bytes
     reset_suppression_counters();
 
-    // Count actual unfreed allocations early so we can use it to filter suppression warnings
+    // Count actual unfreed allocations early so we can use it to filter
+    // suppression warnings
     size_t unfreed_count = 0;
     if (g_mem.head) {
       if (ensure_mutex_initialized()) {
         if (acquire_mutex_with_polling(&g_mem.mutex, 100)) {
           mem_block_t *curr = g_mem.head;
           while (curr) {
-            if (!should_ignore_allocation(curr->file, curr->line, curr->tid, curr->size)) {
+            if (!should_ignore_allocation(curr->file, curr->line, curr->tid,
+                                          curr->size)) {
               unfreed_count++;
             }
             curr = curr->next;
@@ -1007,7 +1064,8 @@ void debug_memory_report(void) {
       }
     }
 
-    // Only warn about suppression mismatches if there are outstanding allocations
+    // Only warn about suppression mismatches if there are outstanding
+    // allocations
     if (unfreed_count > 0) {
       for (size_t i = 0; g_suppression_config[i].file != NULL; i++) {
         // Sum counts and bytes from all threads for this file:line combination
@@ -1018,15 +1076,18 @@ void debug_memory_report(void) {
           char *last_colon = strrchr(g_suppression_counters[j].key, ':');
           if (last_colon) {
             char *second_colon = last_colon - 1;
-            while (second_colon > g_suppression_counters[j].key && *second_colon != ':') {
+            while (second_colon > g_suppression_counters[j].key &&
+                   *second_colon != ':') {
               second_colon--;
             }
             if (second_colon > g_suppression_counters[j].key) {
               int line_from_key = 0;
               SAFE_SSCANF(second_colon + 1, "%d", &line_from_key);
               size_t file_len = second_colon - g_suppression_counters[j].key;
-              if (file_len == strlen(g_suppression_config[i].file) && line_from_key == g_suppression_config[i].line &&
-                  strncmp(g_suppression_counters[j].key, g_suppression_config[i].file, file_len) == 0) {
+              if (file_len == strlen(g_suppression_config[i].file) &&
+                  line_from_key == g_suppression_config[i].line &&
+                  strncmp(g_suppression_counters[j].key,
+                          g_suppression_config[i].file, file_len) == 0) {
                 total_count += g_suppression_counters[j].count;
                 total_bytes += g_suppression_counters[j].bytes;
               }
@@ -1037,25 +1098,34 @@ void debug_memory_report(void) {
         // A suppression entry describes live allocations that are expected to
         // remain at report time. If shutdown already freed every allocation at
         // the site, there is nothing to suppress and no mismatch to report.
-        if (total_count > 0 && (total_count != g_suppression_config[i].expected_count ||
-                                total_bytes != g_suppression_config[i].expected_bytes)) {
-          char mismatch_details[DEBUG_MEMORY_MISMATCH_DETAILS_BUFFER_SIZE] = {0};
+        if (total_count > 0 &&
+            (total_count != g_suppression_config[i].expected_count ||
+             total_bytes != g_suppression_config[i].expected_bytes)) {
+          char mismatch_details[DEBUG_MEMORY_MISMATCH_DETAILS_BUFFER_SIZE] = {
+              0};
           if (total_count != g_suppression_config[i].expected_count) {
-            snprintf(mismatch_details, sizeof(mismatch_details), "Count mismatch: expected %d, found %d",
+            snprintf(mismatch_details, sizeof(mismatch_details),
+                     "Count mismatch: expected %d, found %d",
                      g_suppression_config[i].expected_count, total_count);
           }
           if (total_bytes != g_suppression_config[i].expected_bytes) {
             size_t len = strlen(mismatch_details);
             if (len > 0) {
               snprintf(mismatch_details + len, sizeof(mismatch_details) - len,
-                       " Bytes mismatch: expected %zu, found %zu", g_suppression_config[i].expected_bytes, total_bytes);
+                       " Bytes mismatch: expected %zu, found %zu",
+                       g_suppression_config[i].expected_bytes, total_bytes);
             } else {
-              snprintf(mismatch_details, sizeof(mismatch_details), "Bytes mismatch: expected %zu, found %zu",
+              snprintf(mismatch_details, sizeof(mismatch_details),
+                       "Bytes mismatch: expected %zu, found %zu",
                        g_suppression_config[i].expected_bytes, total_bytes);
             }
           }
-          APPEND_REPORT("%s %s:%d %s\n", colored_string(LOG_COLOR_ERROR, "WARNING: Suppression mismatch detected"),
-                        g_suppression_config[i].file, g_suppression_config[i].line, mismatch_details);
+          APPEND_REPORT(
+              "%s %s:%d %s\n",
+              colored_string(LOG_COLOR_ERROR,
+                             "WARNING: Suppression mismatch detected"),
+              g_suppression_config[i].file, g_suppression_config[i].line,
+              mismatch_details);
         }
       }
     }
@@ -1064,9 +1134,11 @@ void debug_memory_report(void) {
     char pretty_freed[DEBUG_MEMORY_PRETTY_FREED_BUFFER_SIZE];
     char pretty_current[DEBUG_MEMORY_PRETTY_CURRENT_BUFFER_SIZE];
     char pretty_peak[DEBUG_MEMORY_PRETTY_PEAK_BUFFER_SIZE];
-    format_bytes_pretty(adjusted_total_allocated, pretty_total, sizeof(pretty_total));
+    format_bytes_pretty(adjusted_total_allocated, pretty_total,
+                        sizeof(pretty_total));
     format_bytes_pretty(total_freed, pretty_freed, sizeof(pretty_freed));
-    format_bytes_pretty(adjusted_current_usage, pretty_current, sizeof(pretty_current));
+    format_bytes_pretty(adjusted_current_usage, pretty_current,
+                        sizeof(pretty_current));
     format_bytes_pretty(peak_usage, pretty_peak, sizeof(pretty_peak));
 
     // Calculate max label width for column alignment
@@ -1091,35 +1163,41 @@ void debug_memory_report(void) {
     max_label_width = MAX(max_label_width, strlen(label_suppressions));
     max_label_width = MAX(max_label_width, strlen(label_diff));
 
-#define APPEND_MEM_LINE(label, value_str)                                                                              \
-  do {                                                                                                                 \
-    APPEND_REPORT("%s", colored_string(LOG_COLOR_GREY, label));                                                        \
-    for (size_t i = strlen(label); i < max_label_width; i++) {                                                         \
-      APPEND_REPORT(" ");                                                                                              \
-    }                                                                                                                  \
-    APPEND_REPORT(" %s\n", value_str);                                                                                 \
+#define APPEND_MEM_LINE(label, value_str)                                      \
+  do {                                                                         \
+    APPEND_REPORT("%s", colored_string(LOG_COLOR_GREY, label));                \
+    for (size_t i = strlen(label); i < max_label_width; i++) {                 \
+      APPEND_REPORT(" ");                                                      \
+    }                                                                          \
+    APPEND_REPORT(" %s\n", value_str);                                         \
   } while (0)
 
-#define APPEND_MEM_LINE_COLORED(label, value_str, color)                                                               \
-  do {                                                                                                                 \
-    APPEND_REPORT("%s", colored_string(LOG_COLOR_GREY, label));                                                        \
-    for (size_t i = strlen(label); i < max_label_width; i++) {                                                         \
-      APPEND_REPORT(" ");                                                                                              \
-    }                                                                                                                  \
-    APPEND_REPORT(" %s\n", colored_string(color, value_str));                                                          \
+#define APPEND_MEM_LINE_COLORED(label, value_str, color)                       \
+  do {                                                                         \
+    APPEND_REPORT("%s", colored_string(LOG_COLOR_GREY, label));                \
+    for (size_t i = strlen(label); i < max_label_width; i++) {                 \
+      APPEND_REPORT(" ");                                                      \
+    }                                                                          \
+    APPEND_REPORT(" %s\n", colored_string(color, value_str));                  \
   } while (0)
 
-    // Colorize total allocated/freed: green if they match, red if they don't (memory leak)
-    // We've already adjusted allocated to exclude suppressions, so now compare directly
-    log_color_t alloc_freed_color = (adjusted_total_allocated == total_freed) ? LOG_COLOR_INFO : LOG_COLOR_ERROR;
+    // Colorize total allocated/freed: green if they match, red if they don't
+    // (memory leak) We've already adjusted allocated to exclude suppressions,
+    // so now compare directly
+    log_color_t alloc_freed_color = (adjusted_total_allocated == total_freed)
+                                        ? LOG_COLOR_INFO
+                                        : LOG_COLOR_ERROR;
     APPEND_MEM_LINE_COLORED(label_total, pretty_total, alloc_freed_color);
     APPEND_MEM_LINE_COLORED(label_freed, pretty_freed, alloc_freed_color);
 
-    // Colorize current usage: green if 0 (no leaks), red if any unfreed memory (leak detected)
-    log_color_t current_color = (adjusted_current_usage == 0) ? LOG_COLOR_INFO : LOG_COLOR_ERROR;
+    // Colorize current usage: green if 0 (no leaks), red if any unfreed memory
+    // (leak detected)
+    log_color_t current_color =
+        (adjusted_current_usage == 0) ? LOG_COLOR_INFO : LOG_COLOR_ERROR;
     APPEND_MEM_LINE_COLORED(label_current, pretty_current, current_color);
 
-    // Colorize peak usage: green if 0-50 MB, yellow if 50-80 MB, red if above 80 MB
+    // Colorize peak usage: green if 0-50 MB, yellow if 50-80 MB, red if above
+    // 80 MB
     log_color_t peak_color = LOG_COLOR_INFO; // Default green
     if (peak_usage >= (80 * 1024 * 1024)) {
       peak_color = LOG_COLOR_ERROR; // Red if >= 80 MB
@@ -1128,10 +1206,13 @@ void debug_memory_report(void) {
     }
     APPEND_MEM_LINE_COLORED(label_peak, pretty_peak, peak_color);
 
-    // unfreed_count already calculated earlier for suppression warning filtering
+    // unfreed_count already calculated earlier for suppression warning
+    // filtering
 
-    // Colorize malloc/calloc/free calls: green if unfreed == 0, red if unfreed != 0
-    log_color_t calls_color = (unfreed_count == 0) ? LOG_COLOR_INFO : LOG_COLOR_ERROR;
+    // Colorize malloc/calloc/free calls: green if unfreed == 0, red if unfreed
+    // != 0
+    log_color_t calls_color =
+        (unfreed_count == 0) ? LOG_COLOR_INFO : LOG_COLOR_ERROR;
     char malloc_str[DEBUG_MEMORY_MALLOC_BUFFER_SIZE];
     safe_snprintf(malloc_str, sizeof(malloc_str), "%zu", malloc_calls);
     APPEND_MEM_LINE_COLORED(label_malloc, malloc_str, calls_color);
@@ -1144,18 +1225,24 @@ void debug_memory_report(void) {
     safe_snprintf(free_str, sizeof(free_str), "%zu", free_calls);
     APPEND_MEM_LINE_COLORED(label_free, free_str, calls_color);
 
-    // Colorize suppressions: green if working properly, red if >= 1MB or >= 100 allocations
+    // Colorize suppressions: green if working properly, red if >= 1MB or >= 100
+    // allocations
     if (suppressed_count > 0) {
       char pretty_suppressed[DEBUG_MEMORY_PRETTY_SUPPRESSED_BUFFER_SIZE];
-      format_bytes_pretty(suppressed_bytes, pretty_suppressed, sizeof(pretty_suppressed));
+      format_bytes_pretty(suppressed_bytes, pretty_suppressed,
+                          sizeof(pretty_suppressed));
       char suppressions_str[DEBUG_MEMORY_SUPPRESSIONS_BUFFER_SIZE];
-      safe_snprintf(suppressions_str, sizeof(suppressions_str), "%zu (%s)", suppressed_count, pretty_suppressed);
+      safe_snprintf(suppressions_str, sizeof(suppressions_str), "%zu (%s)",
+                    suppressed_count, pretty_suppressed);
 
-      log_color_t suppressions_color = LOG_COLOR_INFO; // Green by default (working properly)
+      log_color_t suppressions_color =
+          LOG_COLOR_INFO; // Green by default (working properly)
       if (suppressed_bytes >= (1024 * 1024) || suppressed_count >= 100) {
-        suppressions_color = LOG_COLOR_ERROR; // Red if >= 1MB or >= 100 allocations
+        suppressions_color =
+            LOG_COLOR_ERROR; // Red if >= 1MB or >= 100 allocations
       }
-      APPEND_MEM_LINE_COLORED(label_suppressions, suppressions_str, suppressions_color);
+      APPEND_MEM_LINE_COLORED(label_suppressions, suppressions_str,
+                              suppressions_color);
     }
 
     char diff_str[DEBUG_MEMORY_DIFF_BUFFER_SIZE];
@@ -1164,7 +1251,9 @@ void debug_memory_report(void) {
     for (size_t i = strlen(label_diff); i < max_label_width; i++) {
       APPEND_REPORT(" ");
     }
-    APPEND_REPORT(" %s\n", colored_string(unfreed_count == 0 ? LOG_COLOR_INFO : LOG_COLOR_ERROR, diff_str));
+    APPEND_REPORT(" %s\n", colored_string(unfreed_count == 0 ? LOG_COLOR_INFO
+                                                             : LOG_COLOR_ERROR,
+                                          diff_str));
 
 #undef APPEND_MEM_LINE
 #undef APPEND_MEM_LINE_COLORED
@@ -1174,11 +1263,14 @@ void debug_memory_report(void) {
       // Reset counters before printing pass (after counting pass used them)
       reset_suppression_counters();
 
-      // Print "Current allocations:" header (count already shown in "unfreed allocations" above)
-      APPEND_REPORT("\n%s\n", colored_string(LOG_COLOR_DEV, "Current allocations:"));
+      // Print "Current allocations:" header (count already shown in "unfreed
+      // allocations" above)
+      APPEND_REPORT("\n%s\n",
+                    colored_string(LOG_COLOR_DEV, "Current allocations:"));
     }
 
-    // Bound the snapshot to keep reports usable when many allocations remain live.
+    // Bound the snapshot to keep reports usable when many allocations remain
+    // live.
 #define TRACE_SNAPSHOT_LIMIT 256
     typedef struct {
       backtrace_t backtrace;
@@ -1186,7 +1278,8 @@ void debug_memory_report(void) {
       char file[BUFFER_SIZE_SMALL];
       int line;
     } trace_snapshot_t;
-    trace_snapshot_t *trace_snapshot = malloc(TRACE_SNAPSHOT_LIMIT * sizeof(*trace_snapshot));
+    trace_snapshot_t *trace_snapshot =
+        malloc(TRACE_SNAPSHOT_LIMIT * sizeof(*trace_snapshot));
     size_t trace_count = 0;
     bool traces_truncated = trace_snapshot == NULL;
 
@@ -1196,13 +1289,15 @@ void debug_memory_report(void) {
           goto skip_allocations_list;
         }
 
-        // Iterate site cache with timeout (max 500ms to avoid hanging during shutdown)
+        // Iterate site cache with timeout (max 500ms to avoid hanging during
+        // shutdown)
         uint64_t iteration_start_ns = time_get_ns();
         const uint64_t max_iteration_ns = 500000000; // 500ms timeout
         alloc_site_t *site, *tmp;
         HASH_ITER(hh, g_site_cache, site, tmp) {
           // Check timeout every iteration
-          if (time_elapsed_ns(iteration_start_ns, time_get_ns()) > max_iteration_ns) {
+          if (time_elapsed_ns(iteration_start_ns, time_get_ns()) >
+              max_iteration_ns) {
             APPEND_REPORT("  (printing truncated - timeout)\n");
             break;
           }
@@ -1211,8 +1306,9 @@ void debug_memory_report(void) {
             continue;
           }
 
-          // Keys end in :line:tid; earlier colons can belong to Windows drive letters.
-          // Shorten before copying so an absolute root cannot consume the file buffer.
+          // Keys end in :line:tid; earlier colons can belong to Windows drive
+          // letters. Shorten before copying so an absolute root cannot consume
+          // the file buffer.
           const char *relative_key = extract_project_relative_path(site->key);
           char file[sizeof(site->key)] = {0};
           int line = 0;
@@ -1228,7 +1324,8 @@ void debug_memory_report(void) {
               }
             }
           }
-          if (line_colon && line_colon > relative_key && SAFE_SSCANF(line_colon + 1, "%d", &line) == 1 &&
+          if (line_colon && line_colon > relative_key &&
+              SAFE_SSCANF(line_colon + 1, "%d", &line) == 1 &&
               SAFE_SSCANF(last_colon + 1, "%" SCNu64, &tid) == 1) {
             size_t file_len = (size_t)(line_colon - relative_key);
             SAFE_MEMCPY(file, sizeof(file), relative_key, file_len);
@@ -1244,7 +1341,8 @@ void debug_memory_report(void) {
           }
 
           char pretty_bytes[DEBUG_MEMORY_PRETTY_BYTES_BUFFER_SIZE];
-          format_bytes_pretty(site->live_bytes, pretty_bytes, sizeof(pretty_bytes));
+          format_bytes_pretty(site->live_bytes, pretty_bytes,
+                              sizeof(pretty_bytes));
 
           char line_str[DEBUG_MEMORY_LINE_BUFFER_SIZE];
           line_str[0] = '\0';
@@ -1254,30 +1352,41 @@ void debug_memory_report(void) {
           char count_str[DEBUG_MEMORY_COUNT_BUFFER_SIZE];
           safe_snprintf(count_str, sizeof(count_str), "%zu", site->live_count);
 
-          // Determine color based on byte size (1 MB and over=red, KB=yellow, B=light blue)
+          // Determine color based on byte size (1 MB and over=red, KB=yellow,
+          // B=light blue)
           log_color_t size_color = LOG_COLOR_DEBUG;
-          if (strstr(pretty_bytes, "MB") || strstr(pretty_bytes, "GB") || strstr(pretty_bytes, "TB") ||
-              strstr(pretty_bytes, "PB") || strstr(pretty_bytes, "EB")) {
+          if (strstr(pretty_bytes, "MB") || strstr(pretty_bytes, "GB") ||
+              strstr(pretty_bytes, "TB") || strstr(pretty_bytes, "PB") ||
+              strstr(pretty_bytes, "EB")) {
             size_color = LOG_COLOR_ERROR;
           } else if (strstr(pretty_bytes, "KB")) {
             size_color = LOG_COLOR_WARN;
           }
 
           // Colorize thread name separately to avoid rotating buffer conflicts
-          const char *colored_thread_name = colorize_named_string(site->thread_name);
+          const char *colored_thread_name =
+              colorize_named_string(site->thread_name);
 
-          // Print site summary with thread name (captured at site creation, colorized)
-          APPEND_REPORT("  - %s%s [%s] %s live %s total\n", colored_string(LOG_COLOR_GREY, file),
-                        colored_string(LOG_COLOR_FATAL, line_str), colored_thread_name,
-                        colored_string(size_color, count_str), colored_string(size_color, pretty_bytes));
+          // Print site summary with thread name (captured at site creation,
+          // colorized)
+          APPEND_REPORT("  - %s%s [%s] %s live %s total\n",
+                        colored_string(LOG_COLOR_GREY, file),
+                        colored_string(LOG_COLOR_FATAL, line_str),
+                        colored_thread_name,
+                        colored_string(size_color, count_str),
+                        colored_string(size_color, pretty_bytes));
 
-          // Copy live traces while locked; symbolization may allocate and must run unlocked.
+          // Copy live traces while locked; symbolization may allocate and must
+          // run unlocked.
           for (mem_block_t *block = g_mem.head; block; block = block->next) {
-            if (block->line == line && block->tid == tid && strcmp(block->file, file) == 0) {
+            if (block->line == line && block->tid == tid &&
+                strcmp(block->file, file) == 0) {
               if (trace_snapshot && trace_count < TRACE_SNAPSHOT_LIMIT) {
                 trace_snapshot[trace_count].backtrace = block->backtrace;
                 trace_snapshot[trace_count].size = block->size;
-                safe_snprintf(trace_snapshot[trace_count].file, sizeof(trace_snapshot[trace_count].file), "%s", file);
+                safe_snprintf(trace_snapshot[trace_count].file,
+                              sizeof(trace_snapshot[trace_count].file), "%s",
+                              file);
                 trace_snapshot[trace_count].line = line;
                 trace_count++;
               } else {
@@ -1291,16 +1400,19 @@ void debug_memory_report(void) {
       } else {
         APPEND_REPORT("\n%s\n",
                       colored_string(LOG_COLOR_ERROR,
-                                     "Current allocations unavailable: failed to initialize debug memory mutex"));
+                                     "Current allocations unavailable: failed "
+                                     "to initialize debug memory mutex"));
       }
     }
 
   skip_allocations_list:
-    // Do not hold the allocation mutex while resolving symbols: platform symbolizers
-    // can allocate or acquire other locks. The copied addresses remain valid.
+    // Do not hold the allocation mutex while resolving symbols: platform
+    // symbolizers can allocate or acquire other locks. The copied addresses
+    // remain valid.
     for (size_t trace_index = 0; trace_index < trace_count; trace_index++) {
       trace_snapshot_t *trace = &trace_snapshot[trace_index];
-      APPEND_REPORT("\n  Allocation from %s:%d (%zu bytes):\n", trace->file, trace->line, trace->size);
+      APPEND_REPORT("\n  Allocation from %s:%d (%zu bytes):\n", trace->file,
+                    trace->line, trace->size);
       bool was_in_debug_memory = g_in_debug_memory;
       g_in_debug_memory = true;
       backtrace_symbolize(&trace->backtrace);
@@ -1321,12 +1433,14 @@ void debug_memory_report(void) {
 #undef TRACE_SNAPSHOT_LIMIT
 
     // SKIP cleanup site cache at shutdown
-    // We used to clean up the hash table here, but HASH_DEL inside HASH_ITER causes
-    // undefined behavior (modifying hash table during iteration = infinite loop/hang).
-    // Since we're exiting anyway, skip this cleanup - the OS will reclaim memory.
+    // We used to clean up the hash table here, but HASH_DEL inside HASH_ITER
+    // causes undefined behavior (modifying hash table during iteration =
+    // infinite loop/hang). Since we're exiting anyway, skip this cleanup - the
+    // OS will reclaim memory.
 
     // Write to stderr (colored output)
-    SAFE_IGNORE_PRINTF_RESULT(ui_controller_write(STDERR_FILENO, report_buffer, strlen(report_buffer)));
+    SAFE_IGNORE_PRINTF_RESULT(ui_controller_write(STDERR_FILENO, report_buffer,
+                                                  strlen(report_buffer)));
 
     // Write to log file (for SIGUSR2 debugging persistence) - strip ANSI codes
     char *stripped = ansi_strip_escapes(report_buffer, report_len);
@@ -1357,7 +1471,8 @@ typedef struct {
   bool initialized;               // Tracks if mutex/cond are initialized
 } debug_memory_request_t;
 
-static debug_memory_request_t g_debug_memory_request = {false, false, false, {0}, {0}, false};
+static debug_memory_request_t g_debug_memory_request = {false, false, false,
+                                                        {0},   {0},   false};
 
 /**
  * @brief Trigger memory report from SIGUSR2 handler

@@ -361,41 +361,41 @@ TEST_CASE_METHOD(WebRTCDiscoveryE2EFixture,
   // Step 2: Start host in discovery mode to create session
   // ============================================================
 
-  const char *host_argv[] = {
-      binary_path,
-      "--no-check-update",
-      "--log-level",
-      "debug",
-      "--test-pattern",
-      "--audio=false",
-      "--splash-screen=false",
-      "--discovery-service",
-      "127.0.0.1",
-      "--discovery-service-port",
-      port_str,
-      "--discovery-insecure",
-      "--port",
-      host_port_str,
-      "--webrtc-skip-stun",
-      "--webrtc-disable-turn",
-      "--width",
-      "40",
-      "--height",
-      "12",
-      "--color-mode",
-      "none",
-      "--strip-ansi",
-      NULL};
+  const char *host_argv[] = {binary_path,
+                             "--no-check-update",
+                             "--log-level",
+                             "debug",
+                             "--test-pattern",
+                             "--audio=false",
+                             "--splash-screen=false",
+                             "--discovery-service",
+                             "127.0.0.1",
+                             "--discovery-service-port",
+                             port_str,
+                             "--discovery-insecure",
+                             "--port",
+                             host_port_str,
+                             "--webrtc-skip-stun",
+                             "--webrtc-disable-turn",
+                             "--width",
+                             "40",
+                             "--height",
+                             "12",
+                             "--color-mode",
+                             "none",
+                             "--strip-ansi",
+                             NULL};
 
   platform_process_t *host_process =
       spawn_process_with_log(binary_path, host_argv, "host", host_log);
   REQUIRE(host_process != NULL);
 
-  // Wait for session string in host logs (discovery mode logs "Session created:")
+  // Wait for session string in host logs (discovery mode logs "Session
+  // created:")
   char session_line[MAX_LOG_LINE_LENGTH] = {0};
-  bool session_found =
-      wait_for_log_pattern(host_log, "Session created:", HOST_STARTUP_TIMEOUT_MS,
-                           session_line, sizeof(session_line));
+  bool session_found = wait_for_log_pattern(
+      host_log, "Session created:", HOST_STARTUP_TIMEOUT_MS, session_line,
+      sizeof(session_line));
   REQUIRE(session_found);
 
   // Extract session string

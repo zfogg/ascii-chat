@@ -89,7 +89,8 @@ typedef unsigned long long uint64_t;
 
 /**
  * @def ASCIICHAT_PLATFORM_IOS
- * @brief Evaluates to 1 on iOS (device and simulator) and 0 on all other platforms.
+ * @brief Evaluates to 1 on iOS (device and simulator) and 0 on all other
+ * platforms.
  *
  * Unlike `PLATFORM_IOS` (which Apple's `<mach-o/loader.h>` defines to 2 on
  * macOS and `libplatform/compiler.h` defines to 0 on non-iOS hosts),

@@ -30,16 +30,17 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
     if(NOT _ios_host_arch)
       execute_process(
         COMMAND uname -m
-        OUTPUT_VARIABLE _ios_host_arch
-        OUTPUT_STRIP_TRAILING_WHITESPACE)
+        OUTPUT_VARIABLE _ios_host_arch OUTPUT_STRIP_TRAILING_WHITESPACE)
     endif()
     if(BUILD_IOS_SIM AND _ios_host_arch MATCHES "^(x86_64|AMD64|i686)$")
-      set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE STRING "iOS architecture" FORCE)
+      set(CMAKE_OSX_ARCHITECTURES "x86_64"
+          CACHE STRING "iOS architecture" FORCE)
     else()
       set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "iOS architecture" FORCE)
     endif()
   endif()
-  set(IOS_ARCH "${CMAKE_OSX_ARCHITECTURES}" CACHE STRING "iOS target architecture" FORCE)
+  set(IOS_ARCH "${CMAKE_OSX_ARCHITECTURES}"
+      CACHE STRING "iOS target architecture" FORCE)
   unset(ENV{LDFLAGS})
   unset(ENV{CPPFLAGS})
   set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE NO CACHE BOOL "Disable bitcode" FORCE)
@@ -57,13 +58,15 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
   if(BUILD_IOS_SIM)
     set(CMAKE_OSX_SYSROOT "iphonesimulator")
     set(IOS_BUILD_VARIANT "sim")
-    set(IOS_MIN_VERSION_FLAG "-mios-simulator-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}"
+    set(IOS_MIN_VERSION_FLAG
+        "-mios-simulator-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}"
         CACHE STRING "iOS minimum deployment version compiler flag" FORCE)
     message(STATUS "Platform: iOS Simulator (${IOS_ARCH})")
   else()
     set(CMAKE_OSX_SYSROOT "iphoneos")
     set(IOS_BUILD_VARIANT "device")
-    set(IOS_MIN_VERSION_FLAG "-miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}"
+    set(IOS_MIN_VERSION_FLAG
+        "-miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}"
         CACHE STRING "iOS minimum deployment version compiler flag" FORCE)
     message(STATUS "Platform: iOS Device (${IOS_ARCH})")
   endif()

@@ -157,10 +157,11 @@ static struct {
   platform_thread_t monitor_thread; // monitor thread handle
   uint64_t start_time_ns; // when splash was started (for minimum display time)
   atomic_t intro_done_time_ns; // when splash_intro_done() was called
-  int output_fd;          // duplicated terminal fd captured before LOG_IO redirects stdio
-  bool interactive;       // terminal_is_interactive() captured before LOG_IO
-  bool use_colors;        // color support captured before LOG_IO
-  bool stdout_tty;        // terminal_is_stdout_tty() captured before LOG_IO
+  int output_fd;    // duplicated terminal fd captured before LOG_IO redirects
+                    // stdio
+  bool interactive; // terminal_is_interactive() captured before LOG_IO
+  bool use_colors;  // color support captured before LOG_IO
+  bool stdout_tty;  // terminal_is_stdout_tty() captured before LOG_IO
 } g_splash_state = {.is_running = {0},
                     .should_stop = {0},
                     .thread_created = {0},
@@ -329,10 +330,10 @@ static void *splash_monitor_thread(void *arg) {
   (void)arg;
   bool keyboard_enabled = g_splash_state.interactive;
   bool use_colors = g_splash_state.use_colors;
-  int output_fd = g_splash_state.output_fd >= 0
-                      ? g_splash_state.output_fd
-                      : (platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO
-                                                        : STDERR_FILENO);
+  int output_fd =
+      g_splash_state.output_fd >= 0
+          ? g_splash_state.output_fd
+          : (platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO);
   splash_header_ctx_t previous = {0};
   bool published = false;
   while (!atomic_load_bool(&g_splash_state.should_stop) &&

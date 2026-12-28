@@ -233,11 +233,8 @@ def test_terminal_titles(binary, tmp_path):
                     "Connecting status lost under help",
                 )
                 peer.close()
-                reconnecting = (
-                    "[⠋⠙⠴⠦]"
-                    + re.escape(
-                        "  ascii-chat • client • reconnecting... • log viewer • help"
-                    )
+                reconnecting = "[⠋⠙⠴⠦]" + re.escape(
+                    "  ascii-chat • client • reconnecting... • log viewer • help"
                 )
                 title_pattern(
                     pending,

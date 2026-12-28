@@ -4,12 +4,12 @@
  * @brief Cross-platform unified color detection and terminal capabilities
  */
 
-#include <ascii-chat/platform/terminal.h>
-#include <ascii-chat/platform/abstraction.h>
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/options/rcu.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/options/rcu.h>
+#include <ascii-chat/platform/abstraction.h>
+#include <ascii-chat/platform/terminal.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -17,14 +17,17 @@
 
 bool terminal_should_use_utf8(void) {
   utf8_setting_t setting = GET_OPTION(force_utf8);
-  return setting == UTF8_SETTING_TRUE || (setting == UTF8_SETTING_AUTO && terminal_supports_utf8());
+  return setting == UTF8_SETTING_TRUE ||
+         (setting == UTF8_SETTING_AUTO && terminal_supports_utf8());
 }
 
-asciichat_error_t terminal_resize_poll(terminal_resize_watcher_t *watcher, int fd, bool *changed) {
+asciichat_error_t terminal_resize_poll(terminal_resize_watcher_t *watcher,
+                                       int fd, bool *changed) {
   if (changed)
     *changed = false;
   if (!watcher || !changed)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Resize watcher and change output are required");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Resize watcher and change output are required");
   terminal_size_t size;
   asciichat_error_t result = terminal_get_size_fd(fd, &size);
   if (result != ASCIICHAT_OK)
@@ -81,10 +84,11 @@ bool terminal_should_color_output(int fd) {
   // Check for help/version in global argv (set by main.c early)
   if (g_argc > 1 && g_argv) {
     for (int i = 1; i < g_argc; i++) {
-      if (strcmp(g_argv[i], "--help") == 0 || strcmp(g_argv[i], "-h") == 0 || strcmp(g_argv[i], "--version") == 0 ||
-          strcmp(g_argv[i], "-v") == 0 || strcmp(g_argv[i], "--show-capabilities") == 0) {
-        // For help/version/show-capabilities, use colors only if output is a TTY
-        // (respect piping convention: no colors unless --color=true)
+      if (strcmp(g_argv[i], "--help") == 0 || strcmp(g_argv[i], "-h") == 0 ||
+          strcmp(g_argv[i], "--version") == 0 || strcmp(g_argv[i], "-v") == 0 ||
+          strcmp(g_argv[i], "--show-capabilities") == 0) {
+        // For help/version/show-capabilities, use colors only if output is a
+        // TTY (respect piping convention: no colors unless --color=true)
         int is_tty = platform_isatty(fd);
         if (!is_tty) {
           // Piping detected - fall through to check environment overrides
@@ -133,7 +137,8 @@ bool terminal_should_color_output(int fd) {
  * @return Effective terminal_color_mode_t to use
  */
 terminal_color_mode_t terminal_get_effective_color_mode(void) {
-  // If colors are disabled entirely by terminal_should_color_output(), return NONE
+  // If colors are disabled entirely by terminal_should_color_output(), return
+  // NONE
   if (!terminal_should_color_output(STDOUT_FILENO)) {
     return TERM_COLOR_NONE;
   }
@@ -152,11 +157,10 @@ terminal_color_mode_t terminal_get_effective_color_mode(void) {
 
 /* ============================================================================
  * Interactive Mode and TTY State Detection
- * ============================================================================ */
+ * ============================================================================
+ */
 
-bool terminal_is_stdin_tty(void) {
-  return platform_isatty(STDIN_FILENO) != 0;
-}
+bool terminal_is_stdin_tty(void) { return platform_isatty(STDIN_FILENO) != 0; }
 
 bool terminal_is_stdout_tty(void) {
   return platform_isatty(STDOUT_FILENO) != 0;
@@ -228,9 +232,7 @@ unsigned short int terminal_get_effective_height(void) {
   return OPT_HEIGHT_DEFAULT;
 }
 
-bool terminal_is_piped_output(void) {
-  return !terminal_is_stdout_tty();
-}
+bool terminal_is_piped_output(void) { return !terminal_is_stdout_tty(); }
 
 bool terminal_should_force_stderr(void) {
   // If stdout is piped/redirected, force logs to stderr to avoid corruption
@@ -238,7 +240,8 @@ bool terminal_should_force_stderr(void) {
     // Unless in TESTING environment where test framework may capture stdout
     const char *testing = SAFE_GETENV("TESTING");
     if (testing && strcmp(testing, "1") == 0) {
-      // NOLINTNEXTLINE(readability-simplify-boolean-expr) - Intentional logic for test environment override
+      // NOLINTNEXTLINE(readability-simplify-boolean-expr) - Intentional logic
+      // for test environment override
       return false;
     }
     return true; // Force stderr when piped
@@ -258,9 +261,11 @@ bool terminal_can_prompt_user(void) {
   }
 
   // Must not have automated prompt responses configured
-  const char *auto_response = SAFE_GETENV("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
+  const char *auto_response =
+      SAFE_GETENV("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
   if (auto_response && *auto_response != '\0') {
-    // NOLINTNEXTLINE(readability-simplify-boolean-expr) - Intentional check for configured automated responses
+    // NOLINTNEXTLINE(readability-simplify-boolean-expr) - Intentional check for
+    // configured automated responses
     return false;
   }
 
@@ -270,8 +275,8 @@ bool terminal_can_prompt_user(void) {
 
 int terminal_choose_log_fd(log_level_t level) {
   // When force_stderr is enabled (client mode), send ALL logs to stderr
-  // When terminal is NOT interactive (piped/redirected), send ALL logs to stderr
-  // to keep stdout clean for piped data (JSON, frames, etc.)
+  // When terminal is NOT interactive (piped/redirected), send ALL logs to
+  // stderr to keep stdout clean for piped data (JSON, frames, etc.)
   if (log_get_force_stderr() || !terminal_is_interactive()) {
     return STDERR_FILENO;
   }
@@ -288,7 +293,8 @@ int terminal_choose_log_fd(log_level_t level) {
 
 /* ============================================================================
  * Theme-Aware Renderer Color Selection
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /**
  * @brief Get theme-aware default foreground color for the renderer
@@ -300,7 +306,8 @@ int terminal_choose_log_fd(log_level_t level) {
  * Returns appropriate default text color based on terminal theme.
  * Both Linux and macOS renderers use this for consistent color selection.
  */
-void terminal_get_default_foreground_color(int theme, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b) {
+void terminal_get_default_foreground_color(int theme, uint8_t *out_r,
+                                           uint8_t *out_g, uint8_t *out_b) {
   if (theme == 1) { // TERM_RENDERER_THEME_LIGHT
     *out_r = TERMINAL_COLOR_THEME_LIGHT_FG_R;
     *out_g = TERMINAL_COLOR_THEME_LIGHT_FG_G;
@@ -322,7 +329,8 @@ void terminal_get_default_foreground_color(int theme, uint8_t *out_r, uint8_t *o
  * Returns appropriate default background color based on terminal theme.
  * Light theme uses white background, dark theme uses black background.
  */
-void terminal_get_default_background_color(int theme, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b) {
+void terminal_get_default_background_color(int theme, uint8_t *out_r,
+                                           uint8_t *out_g, uint8_t *out_b) {
   if (theme == 1) { // TERM_RENDERER_THEME_LIGHT
     *out_r = TERMINAL_COLOR_THEME_LIGHT_BG_R;
     *out_g = TERMINAL_COLOR_THEME_LIGHT_BG_G;

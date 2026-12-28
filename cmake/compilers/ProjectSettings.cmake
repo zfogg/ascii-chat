@@ -83,8 +83,7 @@ function(asciichat_finalize_project_settings)
         project-options
         PROPERTIES INTERFACE_COMPILE_OPTIONS "${_filtered_compile_opts}")
     endif()
-    get_target_property(_proj_link_opts project-options
-                        INTERFACE_LINK_OPTIONS)
+    get_target_property(_proj_link_opts project-options INTERFACE_LINK_OPTIONS)
     if(_proj_link_opts)
       set(_filtered_link_opts "")
       foreach(_opt IN LISTS _proj_link_opts)

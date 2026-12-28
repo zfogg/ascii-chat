@@ -419,9 +419,7 @@ def test_terminal_ui(binary, tmp_path, request):
                         if "[ * ]" in line
                     )
                     marker_start = marker_line.index("[ * ]")
-                    assert (
-                        startup.screen.buffer[marker_row][marker_start].fg == "white"
-                    )
+                    assert startup.screen.buffer[marker_row][marker_start].fg == "white"
                     assert (
                         startup.screen.buffer[marker_row][marker_start + 4].fg
                         == "white"

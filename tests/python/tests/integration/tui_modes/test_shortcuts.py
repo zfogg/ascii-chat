@@ -174,7 +174,9 @@ def test_tui_mode_shortcuts(binary, tmp_path, terminal_factory, profile):
                                 for line in term.screen.display
                                 if "Renderer:" in line
                             )
-                            renderer_match = re.search(r"Renderer:\s+\w+", renderer_line)
+                            renderer_match = re.search(
+                                r"Renderer:\s+\w+", renderer_line
+                            )
                             assert renderer_match, renderer_line
                             renderer_values.append(renderer_match.group(0))
                         assert renderer_values == [

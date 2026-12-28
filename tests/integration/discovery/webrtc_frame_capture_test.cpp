@@ -96,7 +96,8 @@ static int extract_session_string(const char *log_path, char *session_out,
   char line[512];
   int found = 0;
   while (fgets(line, sizeof(line), f)) {
-    // Look for "Session created: " (discovery mode) or legacy "Session String: "
+    // Look for "Session created: " (discovery mode) or legacy "Session String:
+    // "
     char *marker = strstr(line, "Session created: ");
     size_t marker_len = strlen("Session created: ");
     if (!marker) {
