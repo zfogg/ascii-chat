@@ -381,7 +381,10 @@ TEST_CASE("digital_rain/varying_horizontal_runs_do_not_cause_rapid_row_segment_"
       for (int r = 0; r < rows; r++) {
         int run = 1;
         for (int c = 1; c < cols; c++) {
-          if (history[f].rows[r][c] == history[f].rows[r][c - 1]) {
+          const auto &cur = history[f].rows[r][c];
+          bool visible =
+              cur.codepoint != ' ' && (cur.fg_r + cur.fg_g + cur.fg_b > 0);
+          if (visible && cur == history[f].rows[r][c - 1]) {
             run++;
           } else {
             if (run > max_horizontal_identical_run)
@@ -394,11 +397,11 @@ TEST_CASE("digital_rain/varying_horizontal_runs_do_not_cause_rapid_row_segment_"
       }
     }
 
-    // Check 1-frame sharp brightness reversals on stationary columns 20..79.
-    // At 10 FPS with fall_speed=10 and raindrop_length=12, real digital rain
-    // rises at a raindrop head and smoothly decays; it must NEVER snap up and
-    // immediately snap back down (or down then up) by >30 on consecutive
-    // frames.
+    // Check 1-frame sharp brightness reversal flicker on stationary columns
+    // 20..79. A real falling head rises from dark gap to bright peak and then
+    // decays smoothly along its tail (g2 stays elevated well above g0); a
+    // column-shift flicker snaps down-then-up or spikes up and collapses back
+    // to dark on the very next frame.
     for (int f = 1; f + 1 < num_frames; f++) {
       for (int r = 0; r < rows; r++) {
         int row_reversals = 0;
@@ -408,7 +411,9 @@ TEST_CASE("digital_rain/varying_horizontal_runs_do_not_cause_rapid_row_segment_"
           int g2 = history[f + 1].rows[r][c].fg_g;
           int d1 = g1 - g0;
           int d2 = g2 - g1;
-          if ((d1 > 30 && d2 < -30) || (d1 < -30 && d2 > 30)) {
+          bool dip_flicker = (d1 < -30 && d2 > 30);
+          bool spike_and_collapse = (d1 > 30 && d2 < -30 && g2 < g0 + 40);
+          if (dip_flicker || spike_and_collapse) {
             reversal_flicker_cells++;
             row_reversals++;
           }
@@ -419,8 +424,9 @@ TEST_CASE("digital_rain/varying_horizontal_runs_do_not_cause_rapid_row_segment_"
     }
 
     // Check per-cell glyph mutation rate on stationary columns 20..79 over 4s.
-    // Configured mutation rate is 1.2..3.2 Hz, so a cell over 3.9s can change
-    // at most ~14 times (never flipping every frame at 10 Hz!).
+    // Head-stamped persistent trails stamp a glyph when a head passes and hold
+    // it steady with sparse mid-trail glitches, staying well below 10 Hz
+    // flicker.
     int max_glyph_changes = 0;
     int total_glyph_changes = 0;
     for (int r = 0; r < rows; r++) {
@@ -444,8 +450,8 @@ TEST_CASE("digital_rain/varying_horizontal_runs_do_not_cause_rapid_row_segment_"
     REQUIRE(reversal_flicker_cells == 0);
     REQUIRE(row_flicker_clusters == 0);
     REQUIRE(max_glyph_changes <= 16);
-    REQUIRE(avg_glyph_hz >= 1.0);
-    REQUIRE(avg_glyph_hz <= 3.5);
+    REQUIRE(avg_glyph_hz >= 0.15);
+    REQUIRE(avg_glyph_hz <= 2.5);
 
     digital_rain_destroy(rain);
   }
@@ -550,8 +556,10 @@ TEST_CASE("digital_rain/varying_horizontal_runs_do_not_cause_rapid_row_segment_"
         for (int r = 0; r < dst_h; r++) {
           int run = 1;
           for (int c = 1; c < dst_w; c++) {
-            if (history[f].rows[r][c].codepoint != ' ' &&
-                history[f].rows[r][c] == history[f].rows[r][c - 1]) {
+            const auto &cur = history[f].rows[r][c];
+            bool visible =
+                cur.codepoint != ' ' && (cur.fg_r + cur.fg_g + cur.fg_b > 0);
+            if (visible && cur == history[f].rows[r][c - 1]) {
               run++;
             } else {
               if (run > max_nonspace_hrun)
@@ -577,7 +585,9 @@ TEST_CASE("digital_rain/varying_horizontal_runs_do_not_cause_rapid_row_segment_"
             int g2 = history[f + 1].rows[r][c].fg_g;
             int d1 = g1 - g0;
             int d2 = g2 - g1;
-            if ((d1 > 35 && d2 < -35) || (d1 < -35 && d2 > 35)) {
+            bool dip_flicker = (d1 < -35 && d2 > 35);
+            bool spike_and_collapse = (d1 > 35 && d2 < -35 && g2 < g0 + 40);
+            if (dip_flicker || spike_and_collapse) {
               total_reversal_cells++;
               row_reversals++;
             }
@@ -742,7 +752,7 @@ TEST_CASE("digital_rain/all_printable_ascii_glyphs_mutate_and_wide_rep_never_"
   REQUIRE(initial_grid.rows[0].size() == sample.size());
 
   std::vector<bool> mutated(sample.size(), false);
-  for (int f = 1; f <= 20; f++) {
+  for (int f = 1; f <= 50; f++) {
     char *out = digital_rain_apply(rain, sample.c_str(), 0.1f);
     REQUIRE(out != nullptr);
     parsed_grid_t g = parse_ansi_grid(out);
@@ -863,6 +873,251 @@ TEST_CASE("digital_rain/fast_terminal_rasterizer_matches_vterm_bit_for_bit",
 
   SAFE_FREE(rained);
   digital_rain_destroy(rain);
+}
+
+TEST_CASE("digital_rain/classic_optics_whitespace_depth_layers_and_bloom_heads",
+          "[digital_rain] [unit]") {
+  constexpr int cols = 80;
+  constexpr int rows = 40;
+  std::string uniform_frame;
+  for (int r = 0; r < rows; r++) {
+    uniform_frame += "\033[38;2;255;255;255m";
+    uniform_frame.append(cols, '#');
+    uniform_frame += "\033[0m";
+    if (r + 1 < rows)
+      uniform_frame += '\n';
+  }
+
+  digital_rain_t *rain = digital_rain_init(cols, rows);
+  REQUIRE(rain != nullptr);
+
+  // Verify two distinct depth layers exist (distant dim vs near bright).
+  float min_depth = 1.0f, max_depth = 0.0f;
+  int near_cols = 0, far_cols = 0;
+  for (int c = 0; c < cols; c++) {
+    float d = rain->columns[c].depth;
+    if (d < min_depth)
+      min_depth = d;
+    if (d > max_depth)
+      max_depth = d;
+    if (d >= 0.80f)
+      near_cols++;
+    else if (d <= 0.68f)
+      far_cols++;
+  }
+  REQUIRE(min_depth < 0.65f);
+  REQUIRE(max_depth > 0.85f);
+  REQUIRE(near_cols >= 15);
+  REQUIRE(far_cols >= 15);
+
+  char *out = digital_rain_apply(rain, uniform_frame.c_str(), 0.25f);
+  REQUIRE(out != nullptr);
+  parsed_grid_t g = parse_ansi_grid(out);
+  SAFE_FREE(out);
+  REQUIRE(static_cast<int>(g.rows.size()) == rows);
+
+  // Classic digital rain must leave generous pure-black whitespace between
+  // vertical streaks AND emit phosphor-bloom leading heads matching
+  // terminal.c's bloom condition (r > 64 && g > 200 && b > 64).
+  int black_cells = 0;
+  int bloom_heads = 0;
+  int visible_trail_cells = 0;
+  for (int r = 0; r < rows; r++) {
+    for (int c = 0; c < cols; c++) {
+      const auto &cell = g.rows[r][c];
+      if (cell.fg_r == 0 && cell.fg_g == 0 && cell.fg_b == 0) {
+        black_cells++;
+      } else {
+        visible_trail_cells++;
+        if (cell.fg_r > 64 && cell.fg_g > 200 && cell.fg_b > 64)
+          bloom_heads++;
+      }
+    }
+  }
+  double black_ratio =
+      static_cast<double>(black_cells) / static_cast<double>(cols * rows);
+  INFO("black_ratio=" << black_ratio << " bloom_heads=" << bloom_heads
+                      << " visible_trail_cells=" << visible_trail_cells);
+  REQUIRE(black_ratio >= 0.45);
+  REQUIRE(black_ratio <= 0.82);
+  REQUIRE(bloom_heads >= 20);
+  REQUIRE(visible_trail_cells >= 300);
+
+  // Verify head-stamped trail persistence: over 10 frames (0.2s at 50 FPS),
+  // cells inside the fading tail hold their stamped glyph steady (>90% stay
+  // unchanged per frame, rather than boiling randomly every frame).
+  parsed_grid_t prev = g;
+  int trail_pairs = 0;
+  int trail_unchanged = 0;
+  for (int f = 0; f < 10; f++) {
+    char *next_out = digital_rain_apply(rain, uniform_frame.c_str(), 0.02f);
+    REQUIRE(next_out != nullptr);
+    parsed_grid_t cur = parse_ansi_grid(next_out);
+    SAFE_FREE(next_out);
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols; c++) {
+        // Mid-tail cell: visible green, not a bright white-mint head.
+        if (prev.rows[r][c].fg_g > 25 && prev.rows[r][c].fg_g < 190 &&
+            cur.rows[r][c].fg_g > 25 && cur.rows[r][c].fg_g < 190) {
+          trail_pairs++;
+          if (cur.rows[r][c].codepoint == prev.rows[r][c].codepoint)
+            trail_unchanged++;
+        }
+      }
+    }
+    prev = std::move(cur);
+  }
+  REQUIRE(trail_pairs > 500);
+  double persistence =
+      static_cast<double>(trail_unchanged) / static_cast<double>(trail_pairs);
+  INFO("trail_persistence=" << persistence);
+  REQUIRE(persistence >= 0.90);
+
+  digital_rain_destroy(rain);
+}
+
+TEST_CASE("digital_rain/resize_preserves_time_and_column_continuity",
+          "[digital_rain] [unit]") {
+  digital_rain_t *rain = digital_rain_init(60, 24);
+  REQUIRE(rain != nullptr);
+
+  std::string frame_60;
+  for (int r = 0; r < 24; r++) {
+    frame_60 += "\033[38;2;200;200;200m";
+    frame_60.append(60, 'X');
+    frame_60 += "\033[0m";
+    if (r + 1 < 24)
+      frame_60 += '\n';
+  }
+  for (int i = 0; i < 35; i++) {
+    char *out = digital_rain_apply(rain, frame_60.c_str(), 0.1f);
+    REQUIRE(out != nullptr);
+    SAFE_FREE(out);
+  }
+  float saved_time = rain->time;
+  uint64_t saved_ts = rain->animation_timestamp_ns;
+  digital_rain_column_t saved_col10 = rain->columns[10];
+  digital_rain_column_t saved_col59 = rain->columns[59];
+  REQUIRE(saved_time == Catch::Approx(3.5f).margin(0.05f));
+
+  // Grow grid: simulation clock and columns 0..59 must remain intact.
+  REQUIRE(digital_rain_resize(rain, 100, 36));
+  REQUIRE(rain->num_columns == 100);
+  REQUIRE(rain->num_rows == 36);
+  REQUIRE(rain->time == Catch::Approx(saved_time));
+  REQUIRE(rain->animation_timestamp_ns == saved_ts);
+  REQUIRE(rain->columns[10].time_offset == saved_col10.time_offset);
+  REQUIRE(rain->columns[10].speed_multiplier == saved_col10.speed_multiplier);
+  REQUIRE(rain->columns[10].depth == saved_col10.depth);
+  REQUIRE(rain->columns[59].time_offset == saved_col59.time_offset);
+  REQUIRE(rain->columns[99].depth >= 0.35f);
+
+  // Shrink grid: still preserves time and columns 0..39.
+  REQUIRE(digital_rain_resize(rain, 40, 20));
+  REQUIRE(rain->time == Catch::Approx(saved_time));
+  REQUIRE(rain->columns[10].time_offset == saved_col10.time_offset);
+
+  digital_rain_destroy(rain);
+}
+
+TEST_CASE(
+    "digital_rain/subject_and_face_masks_separate_person_from_bright_wall",
+    "[digital_rain] [unit]") {
+  constexpr int src_w = 160;
+  constexpr int src_h = 120;
+  constexpr int cols = 80;
+  constexpr int rows = 30;
+
+  // Synthetic webcam frame: bright beige room wall everywhere except a person
+  // centered in the frame (face + dark hair + shoulders/torso).
+  image_t *img = image_new(src_w, src_h);
+  REQUIRE(img != nullptr);
+  for (int y = 0; y < src_h; y++) {
+    for (int x = 0; x < src_w; x++) {
+      rgb_pixel_t px = {225, 220, 210}; // bright room wall
+      int dx_face = x - 80;
+      int dy_face = y - 46;
+      if (dx_face * dx_face * 10 + dy_face * dy_face * 7 < 22 * 22 * 10) {
+        // Face with darker eye sockets for shading contrast
+        px = {190, 155, 130};
+        if (y >= 41 && y <= 45 &&
+            ((x >= 71 && x <= 76) || (x >= 84 && x <= 89)))
+          px = {30, 25, 22};
+      } else if (y >= 68 && std::abs(x - 80) < 38) {
+        // Dark shirt / shoulders
+        px = {45, 50, 62};
+      }
+      img->pixels[y * src_w + x] = px;
+    }
+  }
+
+  std::string uniform_frame;
+  for (int r = 0; r < rows; r++) {
+    uniform_frame += "\033[38;2;220;220;220m";
+    uniform_frame.append(cols, 'Z');
+    uniform_frame += "\033[0m";
+    if (r + 1 < rows)
+      uniform_frame += '\n';
+  }
+
+  digital_rain_t *rain = digital_rain_init(cols, rows);
+  REQUIRE(rain != nullptr);
+  face_follow_rect_t face = {0.36f, 0.22f, 0.28f, 0.34f};
+
+  // Run several frames so masks settle cleanly.
+  parsed_grid_t grid;
+  for (int f = 0; f < 12; f++) {
+    digital_rain_update_subject(rain, img->pixels, src_w, src_h, &face, 1,
+                                false, false);
+    char *out = digital_rain_apply(rain, uniform_frame.c_str(), 1.0f / 60.0f);
+    REQUIRE(out != nullptr);
+    if (f == 11)
+      grid = parse_ansi_grid(out);
+    SAFE_FREE(out);
+  }
+
+  // Compare left bright wall (cols 2..18) vs tracked face (cols 34..46, rows
+  // 8..14).
+  int wall_cells = 0, wall_black = 0;
+  double wall_green_sum = 0.0;
+  for (int r = 2; r < rows - 2; r++) {
+    for (int c = 2; c <= 18; c++) {
+      wall_cells++;
+      const auto &cell = grid.rows[r][c];
+      if (cell.fg_r == 0 && cell.fg_g == 0 && cell.fg_b == 0)
+        wall_black++;
+      wall_green_sum += cell.fg_g;
+    }
+  }
+  int face_cells = 0, face_black = 0;
+  double face_green_sum = 0.0;
+  for (int r = 8; r <= 14; r++) {
+    for (int c = 34; c <= 46; c++) {
+      face_cells++;
+      const auto &cell = grid.rows[r][c];
+      if (cell.fg_r == 0 && cell.fg_g == 0 && cell.fg_b == 0)
+        face_black++;
+      face_green_sum += cell.fg_g;
+    }
+  }
+  double wall_black_ratio =
+      static_cast<double>(wall_black) / static_cast<double>(wall_cells);
+  double face_black_ratio =
+      static_cast<double>(face_black) / static_cast<double>(face_cells);
+  double wall_mean_g = wall_green_sum / static_cast<double>(wall_cells);
+  double face_mean_g = face_green_sum / static_cast<double>(face_cells);
+
+  INFO("wall_black_ratio=" << wall_black_ratio << " face_black_ratio="
+                           << face_black_ratio << " wall_mean_g=" << wall_mean_g
+                           << " face_mean_g=" << face_mean_g);
+  // Bright room wall stays classic sparse rain with substantial black space.
+  REQUIRE(wall_black_ratio >= 0.40);
+  // Tracked face stays continuously legible (not blacked out by rain gaps).
+  REQUIRE(face_black_ratio <= 0.10);
+  REQUIRE(face_mean_g > wall_mean_g * 1.4);
+
+  digital_rain_destroy(rain);
+  image_destroy(img);
 }
 
 #ifdef __EMSCRIPTEN__

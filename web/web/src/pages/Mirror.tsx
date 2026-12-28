@@ -310,14 +310,25 @@ export function MirrorPage() {
     () => (fileActive ? { ...settings, flipY: mediaFlipY } : settings),
     [fileActive, settings, mediaFlipY],
   );
+  const fileContentSettings = fileActive ? contentSettings : null;
   const captureRevision = useMemo(
     () => ({
-      contentSettings,
       mediaSource,
       screenRevision: screenCapture.revision,
       fileRevision: fileMedia.revision,
+      fileActive,
+      // Only include display settings when rendering an uploaded file so paused
+      // video/image stills repaint on setting changes; live webcam FPS updates
+      // and setting tweaks must not tear down capture or reset digital rain.
+      ...(fileContentSettings ? { contentSettings: fileContentSettings } : {}),
     }),
-    [contentSettings, mediaSource, screenCapture.revision, fileMedia.revision],
+    [
+      mediaSource,
+      screenCapture.revision,
+      fileMedia.revision,
+      fileActive,
+      fileContentSettings,
+    ],
   );
   const toggleMedia = useCallback(() => {
     if (!fileMedia.kind) {

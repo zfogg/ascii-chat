@@ -300,16 +300,18 @@ static uint32_t matrix_char_map(uint32_t ascii_char) {
 
   // Map printable ASCII (32-126) to matrix glyphs
   if (ascii_char >= 32 && ascii_char <= 126) {
-    // Cycle through available glyphs
-    // Coverage order measured from the bundled Matrix-Resurrected font at 10px.
-    // Adjacent alternatives preserve image shading when the rain mutates
-    // symbols.
-    static const uint8_t glyphs[6][4] = {{15, 18, 19, 15}, {20, 1, 26, 25},
-                                         {23, 0, 3, 13},   {12, 16, 24, 17},
-                                         {9, 4, 22, 21},   {2, 11, 14, 5}};
+    // Coverage order measured from the bundled Matrix-Resurrected font at 10px,
+    // spanning all 27 PUA glyphs with 6 overlapping choices per density band so
+    // uniform regions show varied Matrix symbols instead of repeating 4 glyphs.
+    static const uint8_t glyphs[6][6] = {
+        {15, 18, 19, 20, 1, 26}, {20, 1, 26, 25, 23, 0}, {23, 0, 3, 13, 6, 7},
+        {12, 16, 24, 17, 8, 10}, {9, 4, 22, 21, 12, 16}, {2, 11, 14, 5, 9, 4},
+    };
     int group = digital_rain_glyph_group(ascii_char);
-    if (group >= 0)
-      return matrix_start + glyphs[group][ascii_char % 4];
+    if (group >= 0) {
+      uint32_t slot = (ascii_char * 5u + (ascii_char >> 2)) % 6u;
+      return matrix_start + glyphs[group][slot];
+    }
     return matrix_start + (ascii_char - 32) % matrix_count;
   }
 
@@ -877,6 +879,11 @@ static asciichat_error_t render_cell_direct(terminal_renderer_t *r, int px,
   }
 
   if (!codepoint || codepoint == ' ')
+    return ASCIICHAT_OK;
+
+  // Pure-black (or background-colored) ASCII cells on the default background
+  // blend identically to the cleared framebuffer; skip blitting to save work.
+  if (default_bg && codepoint < 128 && fr == br && fg == bg && fb == bb)
     return ASCIICHAT_OK;
 
   uint32_t char_to_render =

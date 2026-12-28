@@ -46,6 +46,8 @@
 #include "../../common.h"
 #include <ascii-chat/api.h>
 #include <ascii-chat/video/anim/controller.h>
+#include <ascii-chat/video/face_follow.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <libplatform/terminal.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -77,10 +79,11 @@ extern "C" {
 typedef struct {
   float time_offset;       ///< Random time offset for this column (prevents
                            ///< synchronization)
-  float speed_multiplier;  ///< Speed variation multiplier (0.5 to 1.0)
-  float phase_offset;      ///< Phase offset for wobble variation
+  float speed_multiplier;  ///< Speed variation multiplier
+  float phase_offset;      ///< Phase offset for subtle organic variation
   float length_multiplier; ///< Relative trail length.
-  float gap_multiplier;    ///< Gap relative to trail length.
+  float gap_multiplier;    ///< Gap relative to trail length (whitespace).
+  float depth; ///< Depth layer intensity (distant dim vs near bright).
 } digital_rain_column_t;
 
 /**
@@ -92,6 +95,7 @@ typedef struct {
 typedef struct digital_rain {
   animation_t animation;    ///< Producer-owned animation clock
   uint64_t animation_frame; ///< Frame ordinal used with an explicit seed.
+  uint64_t column_stream;   ///< Repeatable per-column parameter stream.
   uint64_t glyph_stream;    ///< Repeatable per-cell glyph changes.
   uint64_t animation_timestamp_ns;
   digital_rain_column_t *columns; ///< Per-column state array
@@ -115,6 +119,20 @@ typedef struct digital_rain {
   // Frame tracking
   bool first_frame;           ///< True if this is the first frame
   float *previous_brightness; ///< Previous frame brightness (for smoothing)
+
+  // Optional webcam subject & face-aware silhouette masks (lazily allocated)
+  bool has_subject_masks; ///< True when RGB subject/face masks are populated
+  bool bg_initialized;    ///< True after background RGB model is seeded
+  float *bg_r;         ///< Background model R channel (num_columns * num_rows)
+  float *bg_g;         ///< Background model G channel (num_columns * num_rows)
+  float *bg_b;         ///< Background model B channel (num_columns * num_rows)
+  float *cell_luma;    ///< Per-cell luminance workspace
+  float *subject_mask; ///< Smoothed foreground/body mask [0..1]
+  float *face_mask;    ///< Smoothed face clarity mask [0..1]
+  float *edge_mask;    ///< Per-cell Sobel edge magnitude [0..1]
+  float *mask_scratch; ///< Separable blur scratch workspace
+  face_follow_rect_t tracked_face; ///< Smoothed primary tracked face box
+  float tracked_face_strength; ///< Decaying confidence [0..1] for tracked face
 } digital_rain_t;
 
 /* ============================================================================
@@ -187,6 +205,44 @@ typedef struct digital_rain {
  * @note Returns NULL on memory allocation failure
  */
 ASCIICHAT_API digital_rain_t *digital_rain_init(int num_columns, int num_rows);
+
+/**
+ * @brief Resize digital rain grid while preserving simulation continuity
+ * @param rain Digital rain context to resize
+ * @param num_columns New column count (> 0)
+ * @param num_rows New row count (> 0)
+ * @return true on success, false on invalid arguments or allocation failure
+ *
+ * Preserves simulation time, animation clock, and existing column phases so
+ * terminal resizes never teleport raindrops back to t=0.
+ */
+ASCIICHAT_API bool digital_rain_resize(digital_rain_t *rain, int num_columns,
+                                       int num_rows);
+
+/**
+ * @brief Update optional webcam subject, edge, and face masks for rain
+ * rendering
+ * @param rain Digital rain context
+ * @param rgb Packed RGB pixels (src_w * src_h * 3), or NULL to disable masks
+ * @param src_w Source image width in pixels
+ * @param src_h Source image height in pixels
+ * @param faces Optional normalized [0..1] face rects (from face_follow_detect)
+ * @param num_faces Number of face rects in @p faces
+ * @param flip_x Whether ASCII output is horizontally mirrored relative to @p
+ * rgb
+ * @param flip_y Whether ASCII output is vertically flipped relative to @p rgb
+ *
+ * Computes per-cell foreground/body silhouette, Sobel edge energy, and
+ * face-clarity masks using preallocated workspaces (zero per-frame allocations
+ * after initial setup) so the background renders as sparse classic Matrix rain
+ * while people and faces remain clearly recognizable.
+ */
+ASCIICHAT_API void digital_rain_update_subject(digital_rain_t *rain,
+                                               const rgb_pixel_t *rgb,
+                                               int src_w, int src_h,
+                                               const face_follow_rect_t *faces,
+                                               size_t num_faces, bool flip_x,
+                                               bool flip_y);
 
 /**
  * @brief Destroy digital rain effect context

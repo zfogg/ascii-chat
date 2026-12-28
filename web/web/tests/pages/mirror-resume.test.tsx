@@ -1,4 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { reportCameraFrame, reportCameraTrack } from "ascii-chat/capture/cameraRate";
+import { useMirrorRenderLoop } from "ascii-chat/video";
 import { useCallback, useRef, useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import type { AsciiChatSettingsState } from "../../src/components/shared/BinarySettings";
@@ -309,4 +311,35 @@ test("removing playing=true cancels pending startup and stops acquired media", a
   });
   expect(backend.cancelStart).toHaveBeenCalled();
   expect(backend.stop).toHaveBeenCalledTimes(stops + 1);
+});
+
+test("live webcam FPS fluctuations and setting tweaks do not change mediaRevision or reset digital rain", async () => {
+  backend.ready = true;
+  const loopMock = vi.mocked(useMirrorRenderLoop);
+  loopMock.mockClear();
+  render(<MirrorPage />);
+  fireEvent.click(screen.getByText("Start"));
+  await waitFor(() => expect(loopMock).toHaveBeenCalled());
+  const initialRevision = loopMock.mock.calls.at(-1)?.[0]?.mediaRevision;
+  expect(initialRevision).toBeDefined();
+
+  // Simulate webcam cadence drifting (e.g. 60 -> 30 FPS) as reported by CameraCadence,
+  // plus toggling a live display setting. Neither may change mediaRevision, which would
+  // invoke cleanupRenderSession() and reset digital_rain_t to t=0.
+  const fakeTrack = {
+    label: "Test Webcam",
+    readyState: "live",
+    getCapabilities: () => ({ frameRate: { max: 60 } }),
+    getSettings: () => ({ frameRate: 30 }),
+  } as unknown as MediaStreamTrack;
+  act(() => {
+    reportCameraTrack(fakeTrack);
+    for (let i = 0; i < 120; i++) {
+      reportCameraFrame(i * (1000 / 30));
+    }
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Horizontal" }));
+
+  const updatedRevision = loopMock.mock.calls.at(-1)?.[0]?.mediaRevision;
+  expect(updatedRevision).toBe(initialRevision);
 });

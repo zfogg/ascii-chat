@@ -58,6 +58,10 @@ void mirror_render_context_reset(mirror_render_context_t *context) {
   }
   SAFE_FREE(context->rgb_workspace);
   context->rgb_workspace_pixels = 0;
+  SAFE_FREE(context->rain_face_results);
+  SAFE_FREE(context->rain_face_bgr);
+  context->rain_face_count = 0;
+  context->rain_face_frame_counter = 0;
   context->last_rain_update_time = 0.0;
   context->frame_count = 0;
   context->has_frame = false;
@@ -329,32 +333,95 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
   }
 
   if (matrix_rain) {
-    // Initialize digital rain context if needed or dimensions changed
-    if (!context->digital_rain ||
-        context->digital_rain->num_columns != dst_width ||
-        context->digital_rain->num_rows != dst_height) {
-      if (context->digital_rain) {
-        digital_rain_destroy(context->digital_rain);
-      }
+    // Initialize or seamlessly resize digital rain context so resizes never
+    // reset simulation time or teleport drops back to t=0.
+    if (!context->digital_rain) {
       context->digital_rain = digital_rain_init(dst_width, dst_height);
       if (!context->digital_rain) {
         log_error("Failed to initialize digital rain effect");
         goto validate_output;
       }
       context->last_rain_update_time = emscripten_get_now();
+    } else if (context->digital_rain->num_columns != dst_width ||
+               context->digital_rain->num_rows != dst_height) {
+      if (!digital_rain_resize(context->digital_rain, dst_width, dst_height)) {
+        digital_rain_destroy(context->digital_rain);
+        context->digital_rain = digital_rain_init(dst_width, dst_height);
+        if (!context->digital_rain) {
+          log_error("Failed to resize digital rain effect");
+          goto validate_output;
+        }
+        context->last_rain_update_time = emscripten_get_now();
+      }
     }
+
+    // Throttled lightweight face detection (~3.75 Hz at 120x90) + per-frame
+    // silhouette/edge update for subject-aware "Neo Vision" Matrix rain.
+    const int rain_face_w = 120;
+    const int rain_face_h = 90;
+    if ((context->rain_face_frame_counter++ % 16u) == 0u) {
+      if (!context->rain_face_results) {
+        context->rain_face_results =
+            SAFE_MALLOC(FACE_FOLLOW_RESULT_BUFFER_SIZE, unsigned char *);
+      }
+      if (!context->rain_face_bgr) {
+        context->rain_face_bgr = SAFE_MALLOC(
+            (size_t)rain_face_w * (size_t)rain_face_h * 3u, unsigned char *);
+      }
+      if (context->rain_face_results && context->rain_face_bgr) {
+        for (int dy = 0; dy < rain_face_h; dy++) {
+          int sy = (int)(((int64_t)dy * (int64_t)src_height + src_height / 2) /
+                         rain_face_h);
+          if (sy >= src_height)
+            sy = src_height - 1;
+          const rgb_pixel_t *src_row =
+              rgb_pixels + (size_t)sy * (size_t)src_width;
+          unsigned char *dst_row =
+              context->rain_face_bgr + (size_t)dy * (size_t)rain_face_w * 3u;
+          for (int dx = 0; dx < rain_face_w; dx++) {
+            int sx = (int)(((int64_t)dx * (int64_t)src_width + src_width / 2) /
+                           rain_face_w);
+            if (sx >= src_width)
+              sx = src_width - 1;
+            const rgb_pixel_t px = src_row[sx];
+            dst_row[(size_t)dx * 3u + 0u] = px.b;
+            dst_row[(size_t)dx * 3u + 1u] = px.g;
+            dst_row[(size_t)dx * 3u + 2u] = px.r;
+          }
+        }
+        face_follow_detection_t detected[FACE_FOLLOW_MAX_DETECTIONS];
+        size_t detected_count = 0;
+        face_follow_detect(context->rain_face_results, context->rain_face_bgr,
+                           rain_face_w, rain_face_h, detected,
+                           FACE_FOLLOW_MAX_DETECTIONS, &detected_count);
+        size_t kept = 0;
+        for (size_t i = 0;
+             i < detected_count && kept < FACE_FOLLOW_MAX_DETECTIONS; i++) {
+          if (detected[i].confidence >= 65.0f) {
+            context->rain_faces[kept++] = detected[i].box;
+          }
+        }
+        context->rain_face_count = kept;
+      }
+    }
+    digital_rain_update_subject(context->digital_rain, rgb_pixels, src_width,
+                                src_height, context->rain_faces,
+                                context->rain_face_count, false, false);
 
     // Update color from active filter (allows filter changes after
     // initialization)
     digital_rain_set_color_from_filter(context->digital_rain, filter);
 
-    // Always apply rain to the newest input. Caching an entire ANSI frame
-    // freezes both the animation and webcam while the browser keeps counting
-    // presentations.
+    // Always apply rain to the newest input, clamping delta_time so brief
+    // browser stalls or tab switches never teleport drops across the screen.
     double current_time = emscripten_get_now();
     float delta_time =
         (float)((current_time - context->last_rain_update_time) / 1000.0);
     context->last_rain_update_time = current_time;
+    if (delta_time < 0.0f)
+      delta_time = 0.0f;
+    else if (delta_time > 0.05f)
+      delta_time = 0.05f;
     char *rain_output =
         digital_rain_apply(context->digital_rain, ascii_output, delta_time);
     if (rain_output) {
@@ -367,6 +434,8 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
       digital_rain_destroy(context->digital_rain);
       context->digital_rain = NULL;
     }
+    context->rain_face_count = 0;
+    context->rain_face_frame_counter = 0;
     context->last_rain_update_time = 0.0;
   }
 
