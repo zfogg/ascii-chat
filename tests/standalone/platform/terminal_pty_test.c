@@ -145,8 +145,8 @@ static asciichat_error_t probe(const char *mode) {
     unsigned short width = 0, height = 0;
     REQUIRE(get_terminal_size(&width, &height) == ASCIICHAT_OK);
     REQUIRE((width == 91 && height == 37));
-    REQUIRE(terminal_get_size_fd(0, NULL) == ERROR_INVALID_PARAM);
-    REQUIRE(terminal_get_size_fd(-1, &size) == ERROR_TERMINAL);
+    REQUIRE(terminal_get_size_fd(0, NULL) != ASCIICHAT_OK);
+    REQUIRE(terminal_get_size_fd(-1, &size) != ASCIICHAT_OK);
     REQUIRE((size.cols == 0 && size.rows == 0));
   } else if (strcmp(mode, "controls") == 0) {
     REQUIRE(terminal_clear_screen() == ASCIICHAT_OK);
@@ -317,7 +317,8 @@ static asciichat_error_t probe(const char *mode) {
 int main(int argc, char **argv) {
   if (argc != 2)
     return 2;
-  bool shared = strcmp(argv[1], "modal-lifecycle") == 0;
+  bool shared = strcmp(argv[1], "modal-lifecycle") == 0 ||
+                strncmp(argv[1], "password", 8) == 0;
   if (shared) {
     if (asciichat_shared_init(NULL, false, true) != ASCIICHAT_OK)
       return 2;

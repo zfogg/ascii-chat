@@ -1,5 +1,6 @@
 """Exercise MCP framing, cancellation, diagnostics, HTTP profiles and safe publication."""
 
+from ascii_chat_tests import toon
 from ascii_chat_tests.jsonrpc import JsonRpcProcess
 from ascii_chat_tests.process import free_port
 
@@ -318,21 +319,48 @@ class Protocol(unittest.TestCase):
             r"--max-clients INTEGER\s+Maximum concurrent clients\. \(default: available CPUs\)",
         )
         self.assertNotIn("--http-tls-cert", mode.stdout)
-        missing_key = subprocess.run(
-            [
-                str(self.binary),
-                "mcp-server",
-                "--transport",
-                "http",
-                "--tls-cert",
-                "missing.pem",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        self.assertNotEqual(missing_key.returncode, 0)
-        self.assertIn("--tls-key", missing_key.stdout + missing_key.stderr)
+        cert_file = self.directory / "dummy-cert.pem"
+        openssl = shutil.which("openssl")
+        if openssl:
+            key_file = self.directory / "dummy-key.pem"
+            subprocess.run(
+                [
+                    openssl,
+                    "req",
+                    "-x509",
+                    "-newkey",
+                    "ec",
+                    "-pkeyopt",
+                    "ec_paramgen_curve:prime256v1",
+                    "-nodes",
+                    "-subj",
+                    "/CN=localhost",
+                    "-days",
+                    "1",
+                    "-keyout",
+                    str(key_file),
+                    "-out",
+                    str(cert_file),
+                ],
+                check=True,
+                capture_output=True,
+                timeout=15,
+            )
+            missing_key = subprocess.run(
+                [
+                    str(self.binary),
+                    "mcp-server",
+                    "--transport",
+                    "http",
+                    "--tls-cert",
+                    str(cert_file),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertNotEqual(missing_key.returncode, 0)
+            self.assertIn("--tls-key", missing_key.stdout + missing_key.stderr)
         invalid_transport = subprocess.run(
             [str(self.binary), "mcp-server", "--transport", "udp"],
             capture_output=True,
@@ -587,11 +615,11 @@ class Protocol(unittest.TestCase):
             json.dumps(body),
             {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         response = conn.getresponse()
-        result = json.loads(response.read())
+        result = toon.loads(response.read())
         conn.close()
         self.assertEqual(response.status, 200)
         self.assertFalse(result["result"]["isError"], result)
@@ -793,11 +821,11 @@ class Protocol(unittest.TestCase):
             json.dumps(body),
             {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         response = conn.getresponse()
-        result = json.loads(response.read())
+        result = toon.loads(response.read())
         conn.close()
         self.assertEqual(response.status, 200)
         self.assertFalse(result["result"]["isError"], result)
@@ -842,11 +870,11 @@ class Protocol(unittest.TestCase):
             json.dumps(body),
             {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             },
         )
         response = conn.getresponse()
-        result = json.loads(response.read())
+        result = toon.loads(response.read())
         conn.close()
         self.assertEqual(response.status, 200)
         self.assertFalse(result["result"]["isError"], result)
@@ -908,11 +936,11 @@ class Protocol(unittest.TestCase):
                 json.dumps(body),
                 {
                     "Content-Type": "application/json",
-                    "Accept": "application/json, text/event-stream",
+                    "Accept": "text/toon, text/event-stream",
                 },
             )
             response = conn.getresponse()
-            result = json.loads(response.read())
+            result = toon.loads(response.read())
             conn.close()
             self.assertEqual(response.status, 200)
             self.assertFalse(result["result"]["isError"], result)
@@ -986,7 +1014,7 @@ class Protocol(unittest.TestCase):
         ):
             headers = {
                 "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
+                "Accept": "text/toon, text/event-stream",
             }
             if origin:
                 headers["Origin"] = origin
@@ -999,7 +1027,7 @@ class Protocol(unittest.TestCase):
             session_id = response.getheader("Mcp-Session-Id")
             data = response.read()
             conn.close()
-            result = (status, json.loads(data) if data else None)
+            result = (status, toon.loads(data) if data else None)
             return (*result, session_id) if include_headers else result
 
         status, response = request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})

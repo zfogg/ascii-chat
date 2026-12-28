@@ -282,8 +282,8 @@ def test_startup_error_notice_has_red_utf8_border(
 @pytest.mark.parametrize(
     ("extension", "config"),
     [
-        ("json", '{"terminal":{"width":34,"height":8}}'),
-        ("yml", "terminal:\n  width: 34\n  height: 8\n"),
+        ("json", '{"terminal":{"width":34,"height":10}}'),
+        ("yml", "terminal:\n  width: 34\n  height: 10\n"),
     ],
 )
 @pytest.mark.parametrize("location", ["explicit", "discovered"])
@@ -457,7 +457,10 @@ def cases():
         (["mirror", "--pause"], "--pause requires --file or --url"),
         (["mirror", "--file", "-", "--seek", "3"], "--seek cannot be used with stdin"),
         (["mirror", "--url", "bad url"], "--url must be a valid HTTP(S) URL"),
-        (["client", "--key", "./missing-key"], "Key file not found"),
+        (
+            ["client", "--key", "./missing-key"],
+            "Cannot open identity key file for reading",
+        ),
         (
             ["--color=false", "mirror", "--color-filter", "rainbow"],
             "--color-filter cannot be used with --color=false",

@@ -60,6 +60,10 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef __APPLE__
+#include <pthread.h>
+#include <pthread/qos.h>
+#endif
 
 typedef struct {
   _Atomic unsigned references;
@@ -1220,6 +1224,9 @@ static void usage_transition(const char *next, const char **previous,
 
 static void *presentation_main(void *unused) {
   (void)unused;
+#ifdef __APPLE__
+  pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
   g_owner = true;
   g_fps = fps_counter_create();
   unsigned int applied_effective_fps =
@@ -1806,7 +1813,6 @@ static asciichat_error_t controller_start(void) {
     NAMED_REGISTER_ATOMIC(&g_presentation_stop_requested,
                           "ui_presentation_stop_requested", NULL);
     NAMED_REGISTER_ATOMIC(&g_blocked, "ui_controller_blocked", NULL);
-    NAMED_REGISTER_ATOMIC(&g_lifecycle.state, "ui_controller_lifecycle", NULL);
     if (platform_thread_create(&g_thread, "ui_controller", presentation_main,
                                NULL) != ASCIICHAT_OK) {
       ui_session_destroy(g_session);
@@ -1818,7 +1824,6 @@ static asciichat_error_t controller_start(void) {
       NAMED_UNREGISTER(&g_live);
       NAMED_UNREGISTER(&g_presentation_stop_requested);
       NAMED_UNREGISTER(&g_blocked);
-      NAMED_UNREGISTER(&g_lifecycle.state);
       cond_destroy(&g_render_requested);
       cond_destroy(&g_render_done);
       mutex_destroy(&g_title_packet_mutex);

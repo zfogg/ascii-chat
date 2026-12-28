@@ -3,7 +3,7 @@
 import pytest
 from ascii_chat_tests.discovery_database import discovery_rows
 from ascii_chat_tests.patterns import require_match
-from ascii_chat_tests.process import Service, free_port
+from ascii_chat_tests.process import Service, free_port, write_acds_test_key
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
 
@@ -12,14 +12,7 @@ def test_discovery_direct_tcp(binary, tmp_path):
     directory = tmp_path
     for suffix in ["ascii-chat", "AppData/Roaming/ascii-chat", ".config/ascii-chat"]:
         (directory / suffix).mkdir(parents=True, exist_ok=True)
-    identity = directory / "acds-test-key"
-    # Public RFC 8032 test vector, restricted to the loopback fixture.
-    identity.write_bytes(
-        bytes.fromhex(
-            "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
-            "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
-        )
-    )
+    identity, acds_public_key = write_acds_test_key(directory)
     acds_port, acds_ws, tcp_port, client_port = [free_port() for _ in range(4)]
     database = directory / "acds.db"
     # This route/media fixture authenticates the password. Identity/TOFU
@@ -53,6 +46,8 @@ def test_discovery_direct_tcp(binary, tmp_path):
         )
         acds.wait_for("Server accepting connections")
         discovery = [
+            "--discovery-service-key",
+            str(acds_public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",

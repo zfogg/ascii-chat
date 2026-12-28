@@ -1,4 +1,4 @@
-"""Bounded JSON-lines subprocess transport for MCP integration tests."""
+"""Bounded JSON-RPC/TOON subprocess transport for MCP integration tests."""
 
 import json
 import queue
@@ -6,6 +6,8 @@ import subprocess
 import threading
 import time
 from typing import IO, cast
+
+from ascii_chat_tests import toon
 
 
 class JsonRpcProcess:
@@ -48,16 +50,40 @@ class JsonRpcProcess:
         self.stdin.flush()
 
     def receive(self, timeout=90):
+        deadline = time.monotonic() + timeout
+        chunks: list[bytes] = []
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                if chunks:
+                    break
+                raise TimeoutError("Timed out waiting for JSON-RPC response")
+            try:
+                line = self.lines.get(timeout=remaining)
+            except queue.Empty as exc:
+                if chunks:
+                    break
+                raise TimeoutError("Timed out waiting for JSON-RPC response") from exc
+            if line is None:
+                if chunks:
+                    break
+                raise EOFError(
+                    f"JSON-RPC process exited (status {self.process.poll()})"
+                )
+            stripped = line.strip()
+            if not stripped:
+                if chunks:
+                    break
+                continue
+            chunks.append(line)
+            # Single-line JSON responses complete immediately.
+            if len(chunks) == 1 and stripped.startswith((b"{", b"[")):
+                break
+        payload = b"".join(chunks)
         try:
-            line = self.lines.get(timeout=timeout)
-        except queue.Empty as exc:
-            raise TimeoutError("Timed out waiting for JSON-RPC response") from exc
-        if line is None:
-            raise EOFError(f"JSON-RPC process exited (status {self.process.poll()})")
-        try:
-            return json.loads(line)
+            return toon.loads(payload)
         except (ValueError, UnicodeDecodeError) as exc:
-            raise ValueError(f"Non-JSON stdout: {line!r}") from exc
+            raise ValueError(f"Invalid MCP stdout response: {payload!r}") from exc
 
     def request(
         self, method, params=None, *, notification=False, timeout=90, on_message=None

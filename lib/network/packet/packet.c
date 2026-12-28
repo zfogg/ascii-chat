@@ -356,7 +356,7 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   case PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE:
   case PACKET_TYPE_CRYPTO_NO_ENCRYPTION:
   case PACKET_TYPE_ENCRYPTED:
-    if (crc != 0 || header->client_id != 0)
+    if (type == PACKET_TYPE_ENCRYPTED && (crc != 0 || header->client_id != 0))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid encrypted packet header");
     // Crypto packets are validated by the crypto handshake context

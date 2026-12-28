@@ -12,7 +12,7 @@ from ascii_chat_tests.cli import cli_command
 from ascii_chat_tests.terminal import Terminal
 
 pytestmark = [pytest.mark.integration, pytest.mark.native]
-PROBE = Path(__file__).resolve().parents[4] / "tests/platform/probe_pattern.py"
+PROBE = Path(__file__).resolve().parents[5] / "tests/platform/probe_pattern.py"
 
 
 def test_native_pattern(binary, shared_library, tmp_path):

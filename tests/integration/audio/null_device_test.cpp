@@ -35,6 +35,7 @@ static void setup(void) {
           ((ssize_t)sizeof(config) - 1));
   REQUIRE((platform_close(fd)) == (0));
   REQUIRE((platform_setenv("ALSA_CONFIG_PATH", config_path)) == (0));
+  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
   memset(&context, 0, sizeof(context));
   REQUIRE((audio_init(&context)) == (ASCIICHAT_OK));
 }
@@ -44,11 +45,22 @@ static void teardown(void) {
   client_audio_pipeline_destroy(pipeline);
   pipeline = NULL;
   audio_terminate_portaudio_final();
+  options_state_destroy();
   platform_unsetenv("ALSA_CONFIG_PATH");
   platform_delete_temp_file(config_path);
 }
-TEST_CASE("null_device/duplex_callbacks_deliver_capture_and_stop_cleanly",
-          "[null_device] [integration]") {
+
+namespace {
+struct null_device_fixture {
+  null_device_fixture() { setup(); }
+  ~null_device_fixture() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    null_device_fixture,
+    "null_device/duplex_callbacks_deliver_capture_and_stop_cleanly",
+    "[null_device] [integration]") {
   client_audio_pipeline_config_t config =
       client_audio_pipeline_default_config();
   config.flags = CLIENT_AUDIO_PIPELINE_FLAGS_MINIMAL;
@@ -78,8 +90,9 @@ TEST_CASE("null_device/duplex_callbacks_deliver_capture_and_stop_cleanly",
   REQUIRE((audio_stop_duplex(&context)) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("null_device/playback_only_stream_consumes_queued_samples",
-          "[null_device] [integration]") {
+TEST_CASE_METHOD(null_device_fixture,
+                 "null_device/playback_only_stream_consumes_queued_samples",
+                 "[null_device] [integration]") {
   context.playback_only = true;
   assert_audio_ok(audio_start_duplex(&context), "start duplex");
   REQUIRE((context.output_stream) != nullptr);
@@ -93,7 +106,8 @@ TEST_CASE("null_device/playback_only_stream_consumes_queued_samples",
   REQUIRE((audio_stop_duplex(&context)) == (ASCIICHAT_OK));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    null_device_fixture,
     "null_device/"
     "input_only_device_is_enumerated_and_normalized_to_the_pipeline_clock",
     "[null_device] [integration]") {

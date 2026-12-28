@@ -32,6 +32,10 @@
 #include <options/options.h>
 #include <stdckdint.h>
 #include <string.h>
+#ifdef __APPLE__
+#include <pthread.h>
+#include <pthread/qos.h>
+#endif
 
 /* ============================================================================
  * External Declarations
@@ -355,6 +359,9 @@ struct session_pipeline_s {
 
 static void *pipeline_capture_thread(void *arg) {
   session_pipeline_t *pipeline = (session_pipeline_t *)arg;
+#ifdef __APPLE__
+  pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
   log_debug("[PIPELINE_CAPTURE] Starting capture thread");
   const char *worker_limit = SAFE_GETENV("ASCII_CHAT_MCP_WORKER")
                                  ? SAFE_GETENV("ASCII_CHAT_RENDER_FRAME_LIMIT")
@@ -739,6 +746,9 @@ asciichat_error_t session_pipeline_run_main(
   }
 
   log_debug("[PIPELINE_MAIN] Starting main thread loop");
+#ifdef __APPLE__
+  pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
   uint64_t display_epoch = UINT64_MAX;
   if (keyboard_handler && !GET_OPTION(snapshot_mode) &&
       !(pipeline->has_render_file && !terminal_is_interactive())) {
@@ -771,7 +781,7 @@ asciichat_error_t session_pipeline_run_main(
     pipeline_frame_t *frame =
         atomic_ptr_exchange(&pipeline->display_pending, NULL);
     if (!frame) {
-      platform_wakeup_wait(pipeline->display_ready, 16 * NS_PER_MS_INT);
+      platform_wakeup_wait(pipeline->display_ready, 4 * NS_PER_MS_INT);
       frame = atomic_ptr_exchange(&pipeline->display_pending, NULL);
     }
 

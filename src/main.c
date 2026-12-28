@@ -907,8 +907,17 @@ static int run_application(int argc, char *argv[]) {
   const char *log_file =
       platform_systemd_is_managed() ? "/dev/null" : default_log_path;
   int max_search = (mode_position > 0) ? mode_position : argc;
-  for (int i = 1; i < max_search - 1; i++) {
-    if ((strcmp(argv[i], "--log-file") == 0 || strcmp(argv[i], "-L") == 0)) {
+  for (int i = 1; i < max_search; i++) {
+    if (strncmp(argv[i], "--log-file=", 11) == 0) {
+      log_file = argv[i] + 11;
+      break;
+    }
+    if (strncmp(argv[i], "-L=", 3) == 0) {
+      log_file = argv[i] + 3;
+      break;
+    }
+    if (i + 1 < max_search &&
+        (strcmp(argv[i], "--log-file") == 0 || strcmp(argv[i], "-L") == 0)) {
       log_file = argv[i + 1];
       break;
     }

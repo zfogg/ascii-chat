@@ -48,7 +48,7 @@ void mcp_stdio_send(mcp_server_t *s, yyjson_mut_doc *response) {
     return;
   mutex_lock(&s->output_mutex);
   bool ok = platform_write_all(protocol_fd, toon, size) == size &&
-            platform_write_all(protocol_fd, "\n", 1) == 1;
+            platform_write_all(protocol_fd, "\n\n", 2) == 2;
   mutex_unlock(&s->output_mutex);
   free(toon);
   if (!ok)

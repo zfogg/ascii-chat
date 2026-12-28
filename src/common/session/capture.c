@@ -43,6 +43,10 @@
 #include <ascii-chat/util/fps.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/video/face_follow_image.h>
+#ifdef __APPLE__
+#include <mach/mach_time.h>
+#include <pthread.h>
+#endif
 
 typedef struct {
   void *(*malloc_fn)(size_t size);
@@ -1297,6 +1301,36 @@ image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx,
   return output;
 }
 
+#ifdef __APPLE__
+static mach_timebase_info_data_t g_capture_mach_timebase;
+static pthread_once_t g_capture_mach_timebase_once = PTHREAD_ONCE_INIT;
+
+static void capture_init_mach_timebase(void) {
+  mach_timebase_info(&g_capture_mach_timebase);
+}
+
+static void capture_sleep_precise_ns(uint64_t ns) {
+  if (ns == 0)
+    return;
+  if (ns > NS_PER_SEC_INT) {
+    platform_sleep_ns(ns);
+    return;
+  }
+  pthread_once(&g_capture_mach_timebase_once, capture_init_mach_timebase);
+  if (g_capture_mach_timebase.numer == 0 ||
+      g_capture_mach_timebase.denom == 0) {
+    platform_sleep_ns(ns);
+    return;
+  }
+  // mach_wait_until bypasses macOS nanosleep() timer coalescing so 60 FPS
+  // capture loops do not collapse to 12-25 FPS under background/VM scheduling.
+  uint64_t ticks =
+      (uint64_t)(((__uint128_t)ns * g_capture_mach_timebase.denom) /
+                 g_capture_mach_timebase.numer);
+  mach_wait_until(mach_absolute_time() + ticks);
+}
+#endif
+
 void session_capture_sleep_for_fps(session_capture_ctx_t *ctx) {
   if (!ctx || !ctx->initialized || !ctx->source) {
     return;
@@ -1313,8 +1347,13 @@ void session_capture_sleep_for_fps(session_capture_ctx_t *ctx) {
   uint64_t now_ns = time_get_ns();
   ctx->next_frame_deadline_ns = capture_pacing_deadline(
       ctx->next_frame_deadline_ns, now_ns, frame_interval_ns);
-  if (ctx->next_frame_deadline_ns > now_ns)
+  if (ctx->next_frame_deadline_ns > now_ns) {
+#ifdef __APPLE__
+    capture_sleep_precise_ns(ctx->next_frame_deadline_ns - now_ns);
+#else
     platform_sleep_ns(ctx->next_frame_deadline_ns - now_ns);
+#endif
+  }
 }
 
 bool session_capture_at_end(session_capture_ctx_t *ctx) {

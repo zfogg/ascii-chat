@@ -271,7 +271,6 @@ static bool input_initialize(void) {
       lifecycle_init_abort(&g_input_lifecycle);
       return false;
     }
-    NAMED_REGISTER_ATOMIC(&g_input_lifecycle.state, "ui_input_lifecycle", NULL);
     g_discarding_covered_input = false;
     g_switch_pending = false;
     lifecycle_init_commit(&g_input_lifecycle);

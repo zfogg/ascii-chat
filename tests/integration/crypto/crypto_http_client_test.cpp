@@ -235,11 +235,12 @@ TEST_CASE("crypto_http_client/fetch_github_gpg_keys_valid_user",
   if (result == ASCIICHAT_OK && num_keys > 0) {
     log_info("Successfully fetched %zu GitHub GPG key(s)", num_keys);
 
-    // Verify GPG key format (should be "gpg:FINGERPRINT")
+    // Verify GPG key format (armored OpenPGP public key block from RNP)
     for (size_t i = 0; i < num_keys; i++) {
       REQUIRE((keys[i]) != nullptr);
-      REQUIRE(strncmp(keys[i], "gpg:", 4) == 0);
-      REQUIRE(strlen(keys[i]) > 4);
+      REQUIRE(strncmp(keys[i], "-----BEGIN PGP PUBLIC KEY BLOCK-----", 36) ==
+              0);
+      REQUIRE(strlen(keys[i]) > 36);
 
       log_info("GPG Key %zu: %s", i, keys[i]);
 

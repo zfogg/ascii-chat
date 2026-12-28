@@ -47,3 +47,6 @@ leak:FcConfigSubstitute
 # The memory is freed on process exit by the OS
 leak:get_thread_local_stack
 leak:duplex_callback
+
+# libplatform per-thread name snapshot cache in libuv's unjoined worker pool
+leak:metadata_snapshot

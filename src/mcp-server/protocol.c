@@ -176,45 +176,7 @@ static void run_job(void *arg, atomic_t *cancelled) {
   http_renderer_process_result_t result;
   uint64_t render_started = time_get_ns();
   log_info("MCP render started");
-  if (job->request.output_type == HTTP_RENDER_OUTPUT_TEXT &&
-      (job->request.source_path[0] || job->request.source_url[0])) {
-    http_render_request_t shared_request;
-    http_render_request_init(&shared_request);
-    shared_request.source.type = job->request.source_url[0]
-                                     ? HTTP_RENDER_SOURCE_URL
-                                     : HTTP_RENDER_SOURCE_FILE;
-    if (job->request.source_url[0])
-      SAFE_STRNCPY(shared_request.source.url, job->request.source_url,
-                   sizeof(shared_request.source.url));
-    else
-      SAFE_STRNCPY(shared_request.source.path, job->request.source_path,
-                   sizeof(shared_request.source.path));
-    shared_request.options = job->request.options;
-    shared_request.timeout_ms = job->request.timeout_ms;
-    shared_request.max_frames = job->request.max_frames;
-    shared_request.max_output_bytes = job->request.max_output_bytes;
-    if (shared_request.max_output_bytes > HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT)
-      shared_request.max_output_bytes = HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT;
-    http_render_result_t shared_result = {0};
-    const char *shared_source = job->request.source_url[0]
-                                    ? job->request.source_url
-                                    : job->request.source_path;
-    asciichat_error_t shared_error = http_renderer_render_file(
-        shared_source, &shared_request, &shared_result, cancelled);
-    memset(&result, 0, sizeof(result));
-    result.elapsed_ms = shared_result.elapsed_ms;
-    if (shared_error == ASCIICHAT_OK) {
-      result.text = shared_result.ascii;
-      result.length = shared_result.ascii_length;
-      shared_result.ascii = NULL;
-    } else {
-      SAFE_STRNCPY(result.error, asciichat_error_string(shared_error),
-                   sizeof(result.error));
-    }
-    http_render_result_destroy(&shared_result);
-  } else {
-    http_renderer_process(&job->request, cancelled, &result);
-  }
+  http_renderer_process(&job->request, cancelled, &result);
   stats_duration_record(stats_runtime_scope(), STATS_DURATION_MCP_RENDER,
                         time_get_ns() - render_started);
   stats_counter_add(stats_runtime_scope(), STATS_COUNTER_MCP_OUTPUT_BYTES,

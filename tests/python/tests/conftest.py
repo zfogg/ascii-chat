@@ -361,7 +361,6 @@ def server_factory(ascii_chat_test):
             str(websocket),
             "--webrtc-bind-address",
             "127.0.0.1",
-            "--webrtc",
             "--status-screen=false",
         ]
         return running(

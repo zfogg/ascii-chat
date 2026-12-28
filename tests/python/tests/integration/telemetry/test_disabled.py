@@ -10,13 +10,14 @@ import subprocess
 import time
 
 import pytest
+from ascii_chat_tests import toon
 from ascii_chat_tests.process import free_port
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
 
 
 def test_telemetry_disabled(binary, monkeypatch):
-    root = Path(__file__).resolve().parents[4]
+    root = Path(__file__).resolve().parents[5]
     monkeypatch.syspath_prepend(
         str(root / "deps/ascii-chat-deps/gotel/c/testing/python")
     )
@@ -37,6 +38,10 @@ def test_telemetry_disabled(binary, monkeypatch):
             result = subprocess.run(
                 [
                     binary,
+                    "--otel-endpoint",
+                    receiver.url,
+                    "--otel-enabled-telemetry",
+                    "traces,logs,metrics",
                     "mirror",
                     "--test-pattern",
                     "--snapshot",
@@ -47,10 +52,6 @@ def test_telemetry_disabled(binary, monkeypatch):
                     "20",
                     "--height",
                     "10",
-                    "--otel-endpoint",
-                    receiver.url,
-                    "--otel-enabled-telemetry",
-                    "traces,logs,metrics",
                 ],
                 env=env,
                 capture_output=True,
@@ -70,11 +71,11 @@ def test_telemetry_disabled(binary, monkeypatch):
         result = subprocess.run(
             [
                 binary,
-                "mcp-server",
                 "--otel-endpoint",
                 receiver.url,
                 "--otel-enabled-telemetry",
                 "traces,logs,metrics",
+                "mcp-server",
             ],
             input=b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n',
             env=env,
@@ -82,7 +83,7 @@ def test_telemetry_disabled(binary, monkeypatch):
             timeout=20,
         )
         assert result.returncode == 0, result.stderr.decode(errors="replace")[-3000:]
-        assert b'"result"' in result.stdout
+        assert "result" in toon.loads(result.stdout)
         assert not receiver.records, "MCP test sent OTLP to the collector"
         port = free_port()
         process = subprocess.Popen(
@@ -122,12 +123,12 @@ def test_telemetry_disabled(binary, monkeypatch):
                 json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}),
                 {
                     "Content-Type": "application/json",
-                    "Accept": "application/json, text/event-stream",
+                    "Accept": "text/toon, text/event-stream",
                 },
             )
             response = connection.getresponse()
             assert response.status == 200
-            assert len(json.loads(response.read())["result"]["tools"]) == 5
+            assert len(toon.loads(response.read())["result"]["tools"]) == 5
             connection.close()
         finally:
             process.terminate()

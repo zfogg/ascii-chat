@@ -174,19 +174,35 @@ def clean_environment():
 
 def native_test_environment(directory, environment=None):
     """Return an environment isolated from the developer's ascii-chat state."""
-    env = dict(os.environ if environment is None else environment)
     root = str(directory)
-    env.update(
-        HOME=root,
-        USERPROFILE=root,
-        APPDATA=root,
-        LOCALAPPDATA=root,
-        XDG_CONFIG_HOME=root,
-        XDG_DATA_HOME=root,
-        XDG_CACHE_HOME=root,
-        ASCII_CHAT_TEST_HOME=root,
-        ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK="1",
-    )
+    if environment is None:
+        env = dict(os.environ)
+        env.update(
+            HOME=root,
+            USERPROFILE=root,
+            APPDATA=root,
+            LOCALAPPDATA=root,
+            XDG_CONFIG_HOME=root,
+            XDG_DATA_HOME=root,
+            XDG_CACHE_HOME=root,
+            ASCII_CHAT_TEST_HOME=root,
+            ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK="1",
+        )
+        return env
+    # Preserve explicit per-test overrides (e.g., XDG_DATA_HOME, or unsetting
+    # ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK to test unknown-host prompts).
+    env = dict(environment)
+    for key in (
+        "HOME",
+        "USERPROFILE",
+        "APPDATA",
+        "LOCALAPPDATA",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XDG_CACHE_HOME",
+        "ASCII_CHAT_TEST_HOME",
+    ):
+        env.setdefault(key, root)
     return env
 
 

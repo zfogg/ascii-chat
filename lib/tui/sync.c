@@ -41,6 +41,7 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/mutex.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/source_root.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/keyboard_help.h>
@@ -51,6 +52,7 @@
 #include <ascii-chat/ui/table.h>
 #include <ascii-chat/ui/text.h>
 #include <ascii-chat/util/format.h>
+#include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
@@ -145,17 +147,22 @@ static void sync_copy_row(uintptr_t key, uint64_t generation, const char *name,
   r->line = line;
   snprintf(r->name, sizeof(r->name), "%s", name ? name : "?");
   snprintf(r->type, sizeof(r->type), "%s", type);
-  const char *source = file ? file : "?";
+  const char *source =
+      file ? extract_project_relative_path(file, ASCIICHAT_OWNED_SOURCE_DIRS)
+           : "?";
+  const char *last_match = NULL;
   for (const char *p = source; *p; ++p) {
     if (p != source && p[-1] != '/' && p[-1] != '\\')
       continue;
     if (((!strncmp(p, "lib", 3) || !strncmp(p, "src", 3)) &&
          (p[3] == '/' || p[3] == '\\')) ||
+        (!strncmp(p, "tests", 5) && (p[5] == '/' || p[5] == '\\')) ||
         (!strncmp(p, "include", 7) && (p[7] == '/' || p[7] == '\\'))) {
-      source = p;
-      break;
+      last_match = p;
     }
   }
+  if (last_match)
+    source = last_match;
   snprintf(r->file, sizeof(r->file), "%s", source);
   for (char *p = r->file; *p; ++p)
     if (*p == '\\')

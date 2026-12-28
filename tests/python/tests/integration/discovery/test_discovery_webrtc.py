@@ -5,7 +5,7 @@ import re
 import time
 
 import pytest
-from ascii_chat_tests.process import Service, free_port
+from ascii_chat_tests.process import Service, free_port, write_acds_test_key
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
 
@@ -14,12 +14,7 @@ def exercise(binary, directory, audio=False, debug_ice=False, ipv6=False):
     ice_address = "::1" if ipv6 else "127.0.0.1"
     for suffix in ["ascii-chat", ".config/ascii-chat"]:
         (directory / suffix).mkdir(parents=True, exist_ok=True)
-    identity = directory / "identity"
-    identity.write_bytes(
-        bytes.fromhex(
-            "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
-        )
-    )
+    identity, acds_public_key = write_acds_test_key(directory, "identity")
     services = []
     try:
         ap, wp, hp = free_port(), free_port(), free_port()
@@ -51,6 +46,8 @@ def exercise(binary, directory, audio=False, debug_ice=False, ipv6=False):
         services.append(acds)
         acds.wait_for("Server accepting connections")
         common = [
+            "--discovery-service-key",
+            str(acds_public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",

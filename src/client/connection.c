@@ -32,11 +32,6 @@ static void client_sync_entries(client_connection_t *ctx, bool add) {
   else
     NAMED_UNREGISTER(&ctx->display_first_frame);
   if (add)
-    NAMED_REGISTER_ATOMIC(&ctx->lifecycle.state, "client.lifecycle.state",
-                          NULL);
-  else
-    NAMED_UNREGISTER(&ctx->lifecycle.state);
-  if (add)
     NAMED_REGISTER_ATOMIC(&ctx->stop_requested, "client.stop_requested", NULL);
   else
     NAMED_UNREGISTER(&ctx->stop_requested);

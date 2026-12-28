@@ -1,5 +1,5 @@
 {
-  "sourceHash": "99d6fc2629f35c4b32d0b171e99dd354fa2512704da8589cc270664c6f2df165",
+  "sourceHash": "626e16ebf93c13252ed48fc1a16a687d8617e36e6cac23b2a35e7cdf3b069e79",
   "buildInputs": {
     "pins": [
       [
@@ -12,7 +12,7 @@
       ],
       [
         "deps/ascii-chat-deps/gotel",
-        "e7c0f948f55df6174d18dcfeb3f867a124eeebd6"
+        "16ef7cc78687834fd8e84bb9f32a513b4bda1b0e"
       ],
       [
         "deps/ascii-chat-deps/libde265",
@@ -24,15 +24,15 @@
       ],
       [
         "deps/ascii-chat-deps/libflags",
-        "9c01b9af489d3ad5e19232bddce74df524ba7fdb"
+        "1b5ace58f28f3675f6edf1e6454ffae50de99c0a"
       ],
       [
         "deps/ascii-chat-deps/libplatform",
-        "72b42df7e96f1e8bf9362eefce95c1847c8a7136"
+        "c149fa7744e097fbf83c602c3c2e0596d2562474"
       ],
       [
         "deps/ascii-chat-deps/libsodium-bcrypt-pbkdf",
-        "47ca0cc6dee63108804a94997ee0835e6000d976"
+        "e017fe93948ac19dd850f021d2d82a9d1cc0739d"
       ],
       [
         "deps/ascii-chat-deps/mdns",
@@ -40,7 +40,7 @@
       ],
       [
         "deps/ascii-chat-deps/mmmbed",
-        "d533e989f2c882f6e19f31b57a318a9dde757c5a"
+        "d6d5c9d11536720f1e6e1dd2ec1736483c8416f2"
       ],
       [
         "deps/ascii-chat-deps/nghttp3",
@@ -80,7 +80,7 @@
       ],
       [
         "deps/cmake-utils",
-        "3908b43c559af4fda5bdc6359ae327f3f87ca23b"
+        "21fbbab5ae83fb6002c3e57c768707192b5d75de"
       ],
       [
         "deps/doxygen-awesome-css",
@@ -88,15 +88,15 @@
       ],
       [
         "deps/dprint-pre-commit",
-        "ad2866045943e1720646e335b3affeeb3d04f976"
+        "ed5669c46a625f10839e863cfee77ff419483ef5"
       ],
       [
         "deps/raplace",
-        "2290dca89e226afc4ba12f49eec46354788e9d88"
+        "e7278b0943b1455f2c9619a5d2ae5cff9a9ef6ba"
       ],
       [
         "deps/recast",
-        "521ee0ab9cadbf18a822a4570414e692490e3da8"
+        "12877f4a04576777b10484edf40335bcb9647943"
       ]
     ],
     "protocol": "3.0.0",
@@ -160,13 +160,13 @@
     }
   },
   "files": {
-    "mirror.js": "d5fa3b101e3f6853b739077e47a306754df1cc7e3baee0768f14c15dbd29faa2",
-    "mirror.wasm": "d804181786654d65e5d0f23125f0bee0583ec82052b8a68234c2cbe689f034a9",
-    "client.js": "d98570a90b937d4e0059fa4335274fe232082ec9d9b7c0f5578f0b1bfb0eaf05",
-    "client.wasm": "10be1707217779d398181c498370a6dbcfbfdf3f191f58b8b2375d0d57539f3c"
+    "mirror.js": "155eb342b8f5fd4f55f8e5e9cd016bb1b6ed96b246491783228d9c4c011d69bc",
+    "mirror.wasm": "af59f213681d2eba20f71e256cd6064c6e7e8ce818184e1fb6d3fc45d24dfaa2",
+    "client.js": "884fcf23d9c217787c390697ac13b509ee945eebb17399d2949370aeebb8699f",
+    "client.wasm": "b0208d4a605bb848fe9128f45e13470db79166da3cc915a9c76e4062eff71c16"
   },
   "types": {
-    "mirror-bindings.d.ts": "2c8d374af260ae815a17fed0c124d30c649d52dd7e17b6204050912e3c7036d0",
-    "client-bindings.d.ts": "6421c4a04de5b5db178a2d854e69983c092c0f3ba22f9612d30d12f523540a84"
+    "mirror-bindings.d.ts": "7ecbc06422a4522a07e960b9ab61c33bc40ade1dc74b92114b7b6378e66b71ff",
+    "client-bindings.d.ts": "308a9396f4a0bd22406461089cb90c13255282ed766d45acee3097349e734af3"
   }
 }

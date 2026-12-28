@@ -106,7 +106,7 @@ with running(
             name + "-host",
             "server",
             server_options(free_port(), free_port())
-            + ["--discovery", "--webrtc", "--discovery-expose-ip"]
+            + ["--discovery", "--discovery-expose-ip"]
             + discovery
             + host_extra,
         ) as host:
