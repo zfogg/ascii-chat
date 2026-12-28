@@ -18,8 +18,8 @@ export const SERVER_ENVIRONMENT_VARIABLES: Record<ServerKind, string> = {
 
 const DEFAULT_SERVER_LISTS: Record<ServerKind, string> = {
   webrtc: `wss://${service.discoveryHost}:443`,
-  stun: `stun.ascii-chat.com:${service.stunPort},stun.l.google.com:19302`,
-  turn: `turn.ascii-chat.com:${service.stunPort}`,
+  stun: `${service.stunHost}:${service.stunPort},${service.stunFallback}`,
+  turn: `${service.turnHost}:${service.stunPort}`,
 };
 
 function parsePort(value: string, entry: string) {

@@ -4,7 +4,10 @@ on:
   pull_request:
     paths:
       - "web/**"
+      - ".raplace/**"
+      - "template/web/**"
       - "scripts/build-web.mjs"
+      - "scripts/raplace.mjs"
       - "turbo.json"
       - "CMakeLists.txt"
       - "CMakePresets.json"
@@ -23,7 +26,10 @@ on:
     branches: [master, main]
     paths:
       - "web/**"
+      - ".raplace/**"
+      - "template/web/**"
       - "scripts/build-web.mjs"
+      - "scripts/raplace.mjs"
       - "turbo.json"
       - "CMakeLists.txt"
       - "CMakePresets.json"

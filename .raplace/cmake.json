@@ -27,10 +27,13 @@
   "snapshots": {
     "web": [
       "web/packages/ascii-chat/src/catalog.ts",
+      "web/packages/ascii-chat/src/defaults.ts",
       "web/packages/ascii-chat/src/service.ts",
       "web/discovery/src/config/key.ts",
       "web/discovery/index.html",
       "web/packages/shared/src/brand.ts",
+      "web/web/index.html",
+      "web/web/404.html",
       "web/www/index.html",
       "web/www/public/install.sh",
       "web/www/public/install.ps1",

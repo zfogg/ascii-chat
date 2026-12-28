@@ -7,21 +7,21 @@ export default function Footer() {
     <SharedFooter
       links={[
         {
-          href: "https://github.com/zfogg/ascii-chat",
+          href: brand.repository,
           label: "📦 GitHub",
           color: "text-cyan-400 hover:text-cyan-300",
           target: "_blank",
           rel: "noopener noreferrer",
         },
         {
-          href: "https://github.com/zfogg/ascii-chat/issues",
+          href: `${brand.repository}/issues`,
           label: "🐛 Issues",
           color: "text-purple-400 hover:text-purple-300",
           target: "_blank",
           rel: "noopener noreferrer",
         },
         {
-          href: "https://github.com/zfogg/ascii-chat/releases",
+          href: `${brand.repository}/releases`,
           label: "📦 Releases",
           color: "text-teal-400 hover:text-teal-300",
           target: "_blank",
@@ -43,7 +43,7 @@ export default function Footer() {
         },
       ]}
       commitSha={__COMMIT_SHA__}
-      extraLine={`ascii-chat · ${brand.motto.title}`}
+      extraLine={`${brand.name} · ${brand.motto.title}`}
       className="mt-auto pb-4"
     />
   );

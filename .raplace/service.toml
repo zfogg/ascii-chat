@@ -1,6 +1,9 @@
 # Public endpoints and default listener ports shared by clients, websites and docs.
 [value.service]
+apex_site = "https://ascii-chat.com"
 project_homepage = "https://www.ascii-chat.com"
+web_site = "https://web.ascii-chat.com"
+docs_site = "https://zfogg.github.io/ascii-chat"
 acip_port = 27224
 acds_port = 27225
 server_websocket_port = 27226
@@ -13,6 +16,9 @@ discovery_site = "https://discovery.ascii-chat.com"
 ssh_key_path = "/key.pub"
 gpg_key_path = "/key.gpg"
 webtransport_path = "/acip"
+stun_host = "stun.ascii-chat.com"
+stun_fallback = "stun.l.google.com:19302"
+turn_host = "turn.ascii-chat.com"
 stun_port = 3478
 stun_tls_port = 5349
 

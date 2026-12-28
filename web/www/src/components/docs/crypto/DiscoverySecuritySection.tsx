@@ -1,5 +1,5 @@
-import { Heading } from "@ascii-chat/shared/components";
-import { CodeBlock } from "@ascii-chat/shared/components";
+import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 
 export default function DiscoverySecuritySection() {
   return (
@@ -106,7 +106,7 @@ ascii-chat --discovery-insecure happy-sunset-ocean`}
 ascii-chat discovery-service \\
   --require-server-identity \\
   --require-client-identity \\
-  --port 27225
+  --port ${service.acdsPort}
 
 # Only require server identity (clients can be anonymous)
 ascii-chat discovery-service --database-password-file /run/credentials/acds-db --require-server-identity

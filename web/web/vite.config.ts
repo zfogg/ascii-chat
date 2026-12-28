@@ -5,6 +5,7 @@ import { cpSync, readFileSync } from "node:fs";
 import path from "path";
 import sitemap from "vite-plugin-sitemap";
 import { defaultClientConditions, defineConfig } from "vite-plus";
+import { service } from "../packages/shared/src/service.ts";
 
 // Static checks load this config too. Publish only when Vite serves or builds the app.
 function publishWasmAssets() {
@@ -87,7 +88,7 @@ export default defineConfig({
     },
     react(),
     sitemap({
-      hostname: "https://web.ascii-chat.com",
+      hostname: service.webSite,
       dynamicRoutes: ["/", "/mirror", "/client", "/discovery"],
       changefreq: "daily",
       priority: 1.0,

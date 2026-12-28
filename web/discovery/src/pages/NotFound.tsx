@@ -1,4 +1,6 @@
+import { brand } from "@ascii-chat/shared/brand";
 import { Footer, NotFound } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import { SITES } from "@ascii-chat/shared/utils";
 import { ACDSHead, Header } from "../components";
 
@@ -15,7 +17,7 @@ function NotFoundPage() {
   return (
     <div className="h-screen flex flex-col bg-gray-950 text-gray-100">
       <ACDSHead
-        title="404 - Page Not Found | ascii-chat Discovery Service"
+        title={`404 - Page Not Found | ${brand.name} Discovery Service`}
         description="The page you're looking for doesn't exist."
         url={`${SITES.DISCOVERY}/404`}
       />
@@ -29,50 +31,50 @@ function NotFoundPage() {
         <Footer
           links={[
             {
-              href: "https://github.com/zfogg/ascii-chat",
+              href: brand.repository,
               label: "📦 GitHub",
               color: "text-cyan-400 hover:text-cyan-300",
               target: "_blank",
               rel: "noopener noreferrer",
               onClick: () =>
                 handleLinkClick(
-                  "https://github.com/zfogg/ascii-chat",
+                  brand.repository,
                   "GitHub (footer 404)",
                 ),
             },
             {
-              href: "https://zfogg.github.io/ascii-chat/group__module__acds.html",
+              href: `${service.docsSite}/group__module__acds.html`,
               label: "📚 ACDS Documentation",
               color: "text-teal-400 hover:text-teal-300",
               target: "_blank",
               rel: "noopener noreferrer",
               onClick: () =>
                 handleLinkClick(
-                  "https://zfogg.github.io/ascii-chat/group__module__acds.html",
+                  `${service.docsSite}/group__module__acds.html`,
                   "ACDS Documentation (footer 404)",
                 ),
             },
             {
-              href: "https://github.com/zfogg/ascii-chat/issues",
+              href: `${brand.repository}/issues`,
               label: "🐛 Issues",
               color: "text-purple-400 hover:text-purple-300",
               target: "_blank",
               rel: "noopener noreferrer",
               onClick: () =>
                 handleLinkClick(
-                  "https://github.com/zfogg/ascii-chat/issues",
+                  `${brand.repository}/issues`,
                   "Issues (404)",
                 ),
             },
             {
-              href: "https://github.com/zfogg/ascii-chat/releases",
+              href: `${brand.repository}/releases`,
               label: "📦 Releases",
               color: "text-pink-400 hover:text-pink-300",
               target: "_blank",
               rel: "noopener noreferrer",
               onClick: () =>
                 handleLinkClick(
-                  "https://github.com/zfogg/ascii-chat/releases",
+                  `${brand.repository}/releases`,
                   "Releases (404)",
                 ),
             },
@@ -80,10 +82,10 @@ function NotFoundPage() {
           commitSha={__COMMIT_SHA__}
           onCommitClick={() =>
             handleLinkClick(
-              `https://github.com/zfogg/ascii-chat/commit/${__COMMIT_SHA__}`,
+              `${brand.repository}/commit/${__COMMIT_SHA__}`,
               "Commit SHA",
             )}
-          extraLine="ascii-chat Discovery Service"
+          extraLine={`${brand.name} Discovery Service`}
         />
       </div>
     </div>

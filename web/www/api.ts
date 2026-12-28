@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import winston from "winston";
+import { service } from "../packages/shared/src/service.js";
 import { generateSessionStrings } from "../packages/shared/src/utils/sessionStrings.js";
 
 dotenv.config();
@@ -522,12 +523,7 @@ app.get(
     if (NODE_ENV === "production") {
       // In production, only allow ascii-chat subdomains
       const origin = req.get("origin");
-      const allowedOrigins = [
-        "https://ascii-chat.com",
-        "https://www.ascii-chat.com",
-        "https://web.ascii-chat.com",
-        "https://discovery.ascii-chat.com",
-      ];
+      const allowedOrigins: readonly string[] = service.allowedOrigins;
 
       if (origin && allowedOrigins.includes(origin)) {
         res.header("Access-Control-Allow-Origin", origin);

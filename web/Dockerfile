@@ -9,7 +9,6 @@ ARG GPG_PUBLIC_KEY
 # ============================================
 # Base stage - install dependencies
 # ============================================
-FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM node:24-bookworm-slim AS base
 
 ARG SOURCE_COMMIT
@@ -40,13 +39,7 @@ ENV SOURCE_COMMIT=${SOURCE_COMMIT}
 
 # Render the shared web assets inside the build context before checks or builds.
 FROM base AS templates
-COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
-COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
-ENV RUSTUP_HOME=/opt/raplace-rustup
-ENV PATH="/opt/raplace-rust/bin:${PATH}"
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake && rm -rf /var/lib/apt/lists/*
-RUN --mount=type=cache,target=/root/.cargo/registry \
-    cmake -DSOURCE_DIR=/app -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P deps/raplace/cmake/Raplace.cmake
+RUN node scripts/raplace.mjs --scope web
 
 # ============================================
 # Builder stage - build ALL three apps

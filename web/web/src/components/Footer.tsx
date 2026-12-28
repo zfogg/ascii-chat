@@ -1,3 +1,4 @@
+import { brand } from "@ascii-chat/shared/brand";
 import { Footer as SharedFooter } from "@ascii-chat/shared/components/Footer";
 import { SITES } from "@ascii-chat/shared/utils";
 
@@ -20,7 +21,7 @@ export function Footer() {
           rel: "noopener noreferrer",
         },
         {
-          href: "https://github.com/zfogg/ascii-chat",
+          href: brand.repository,
           label: "📦 GitHub",
           color: "text-terminal-cyan hover:text-terminal-brightCyan",
           target: "_blank",
@@ -30,7 +31,7 @@ export function Footer() {
       commitSha={__COMMIT_SHA__}
       extraLine={
         <>
-          ascii-chat · Video chat in your <span className="line-through">terminal</span> browser
+          {brand.name} · Video chat in your <span className="line-through">terminal</span> browser
         </>
       }
       authorLinkColor="text-terminal-cyan hover:text-terminal-brightCyan"

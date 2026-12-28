@@ -1,5 +1,5 @@
-import { Heading } from "@ascii-chat/shared/components";
-import { CodeBlock } from "@ascii-chat/shared/components";
+import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 
 export default function ManPagesSection() {
   return (
@@ -59,8 +59,8 @@ man 5 ascii-chat  # File formats (section 5)`}
           Or view them on the web:
         </p>
         <CodeBlock language="bash">
-          {`open https://ascii-chat.com/man1  # Command reference
-open https://ascii-chat.com/man5  # File formats`}
+          {`open ${service.apexSite}/man1  # Command reference
+open ${service.apexSite}/man5  # File formats`}
         </CodeBlock>
       </div>
 

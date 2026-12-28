@@ -26,8 +26,7 @@ declare global {
 const isDev = import.meta.env.DEV;
 const mainSite = isDev ? "http://localhost:5173" : service.projectHomepage;
 const discoverySite = isDev ? "http://localhost:5174" : service.discoverySite;
-const webBaseUrl = isDev ? "http://localhost" : "https://web.ascii-chat.com";
-const webPort = isDev ? 3000 : 443;
+const webSite = isDev ? "http://localhost:3000" : service.webSite;
 
 /**
  * Site base URLs
@@ -37,7 +36,7 @@ const webPort = isDev ? 3000 : 443;
 export const SITES = {
   MAIN: mainSite,
   DISCOVERY: discoverySite,
-  WEB: `${webBaseUrl}:${webPort}`,
+  WEB: webSite,
   CRYPTO_DOCS: `${mainSite}/docs/crypto`,
 } as const;
 
