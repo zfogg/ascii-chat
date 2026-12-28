@@ -39,7 +39,7 @@ ENV SOURCE_COMMIT=${SOURCE_COMMIT}
 
 # Render the shared web assets inside the build context before checks or builds.
 FROM base AS templates
-RUN node scripts/raplace.mjs --scope web
+RUN pnpm exec raplace --scope web
 
 # ============================================
 # Builder stage - build ALL three apps

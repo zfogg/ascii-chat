@@ -34,7 +34,6 @@
 /cmake/
 /scripts/*
 !/scripts/build-web.mjs
-!/scripts/raplace.mjs
 !/scripts/lib/
 /scripts/lib/*
 !/scripts/lib/wasm-version.mjs

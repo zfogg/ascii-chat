@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "template": "node ../../scripts/raplace.mjs --scope web",
+    "template": "raplace --root ../.. --scope web",
     "dev": "concurrently 'ls api.ts | entr -dr vp dev --port 5173 | tee vp-dev.log' 'node api.ts | tee api.log' 'scripts/manpage-watch.sh'",
     "api": "node api.ts",
     "start": "concurrently \"vp dev --port 5173\" \"node api.ts\"",

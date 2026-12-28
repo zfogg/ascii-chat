@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { syncSnapshots } from "raplace";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const websites = ["www", "discovery", "web"];
@@ -45,7 +46,7 @@ try {
 }
 env.ASCII_CHAT_BUILD_RUNTIME = `${process.platform}-${process.arch}-${process.version}`;
 
-run(process.execPath, ["scripts/raplace.mjs", "--scope", "web"]);
+await syncSnapshots({ root, scope: "web", env });
 
 if (selected.has("www") || selected.has("web")) {
   const wasmMode = env.ASCII_CHAT_WASM_ARTIFACT_DIR

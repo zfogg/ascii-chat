@@ -1,5 +1,12 @@
 {
   "repo": "zfogg/raplace",
-  "version": "0.2.0",
-  "sha256": {}
+  "version": "0.2.2",
+  "sha256": {
+    "darwin-amd64": "6f5261de8255ac1d960677caa6f1797036a821b58aba008d30dc6ae09cb55af5",
+    "darwin-arm64": "1aa52f869a49f5f132100d0573ba1446fd74ff693e2e47343f2c9719255ea00a",
+    "linux-amd64": "55e06a3ce3e190ed647b4b0c0109471e6d0f25afbe711f21f90592db4d487b88",
+    "linux-arm64": "5a1bb325688ea36f297282b7fce496314e1bea0bbd71e786c28ae0aa2c1337e2",
+    "windows-amd64": "0a78c0f9590d9e84642b2e53e5254e9011f52959030a06faae5f089cecfe0605",
+    "windows-arm64": "eaecfb499d732f2047e313dc54d2c519e12a331101455f7b6f7dcbdf9e48af56"
+  }
 }

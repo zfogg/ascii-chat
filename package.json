@@ -11,6 +11,7 @@
   "devDependencies": {
     "concurrently": "^9.2.1",
     "dprint": "^0.66.3",
+    "raplace": "github:zfogg/raplace#v0.2.2",
     "turbo": "2.11.14",
     "vite-plus": "1.3.0"
   },

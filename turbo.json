@@ -4,7 +4,6 @@
     ".raplace/**",
     "template/web/**",
     "scripts/build-web.mjs",
-    "scripts/raplace.mjs",
     "vite.config.ts",
     "web/vite.config.ts",
     "web/tsconfig*.json",

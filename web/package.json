@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "template": "node ../scripts/raplace.mjs --scope web",
-    "template:check": "node ../scripts/raplace.mjs --scope web --check",
+    "template": "raplace --root .. --scope web",
+    "template:check": "raplace --root .. --scope web --check",
     "dev": "pnpm -r --filter './www' --filter './discovery' --filter './web' run dev",
     "build": "node ../scripts/build-web.mjs all",
     "build:shared": "node ../scripts/build-web.mjs shared",

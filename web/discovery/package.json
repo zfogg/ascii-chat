@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "template": "node ../../scripts/raplace.mjs --scope web",
+    "template": "raplace --root ../.. --scope web",
     "dev": "vp dev --port 5174",
     "start:caddy": "caddy run --config /etc/caddy/Caddyfile",
     "format": "dprint fmt .",
