@@ -413,6 +413,7 @@ void request_contract_test_protocol_envelopes_reject_invalid_types_and_worker_st
   REQUIRE(!(server.jobs[0].renderer_job.started));
   REQUIRE((server.jobs[0].message) == NULL);
   REQUIRE((server.jobs[0].request.argv) == NULL);
+  REQUIRE((atomic_load_u64(&server.active_jobs)) == (0));
 }
 
 void request_contract_test_device_results_include_defaults_and_report_partial_enumeration_failure(

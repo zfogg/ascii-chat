@@ -155,6 +155,8 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
 
   if (status->detail)
     SAFE_STRNCPY(addr_line, status->detail, sizeof(addr_line));
+  else if (status->show_log_controls)
+    SAFE_STRNCPY(addr_line, ui_status_log_controls(), sizeof(addr_line));
 
   // Truncate if needed (ANSI-aware)
   truncate_with_ellipsis(addr_line, addr_line_truncated,

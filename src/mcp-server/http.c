@@ -54,8 +54,38 @@ static void shared_http_finish(http_response_t *response, unsigned status) {
   (void)http_response_finish(response);
 }
 
+static void mcp_http_drain_jobs_on_io_thread(mcp_server_t *s) {
+  mutex_lock(&s->shutdown_mutex);
+  bool already_drained = s->shutdown_done;
+  mutex_unlock(&s->shutdown_mutex);
+  if (already_drained)
+    return;
+
+  for (unsigned i = 0; i < s->policy.max_jobs; ++i) {
+    mcp_job_t *j = &s->jobs[i];
+    if (!j->renderer_job.started)
+      continue;
+    http_renderer_job_cancel(&j->renderer_job);
+    if (j->connection) {
+      http_response_t *response = j->connection;
+      j->connection = NULL;
+      http_response_release(&response);
+    }
+  }
+  mcp_jobs_reap(s, true);
+
+  mutex_lock(&s->shutdown_mutex);
+  s->shutdown_done = true;
+  cond_broadcast(&s->shutdown_cond);
+  mutex_unlock(&s->shutdown_mutex);
+}
+
 static void shared_http_wakeup(void *user_data) {
   mcp_server_t *s = user_data;
+  if (atomic_load_bool(&s->stopping)) {
+    mcp_http_drain_jobs_on_io_thread(s);
+    return;
+  }
   for (unsigned i = 0; i < s->policy.max_jobs; ++i) {
     mcp_job_t *j = &s->jobs[i];
     if (!j->renderer_job.started || !j->connection ||
@@ -93,11 +123,17 @@ static void shared_http_wakeup(void *user_data) {
     http_response_release(&response);
   }
   mcp_jobs_reap(s, false);
+  if (atomic_load_bool(&s->stopping))
+    mcp_http_drain_jobs_on_io_thread(s);
 }
 
 static void shared_http_request(http_request_t *request,
                                 http_response_t *response, void *user_data) {
   mcp_server_t *s = user_data;
+  if (atomic_load_bool(&s->stopping)) {
+    shared_http_finish(response, 503);
+    return;
+  }
   const http_request_info_t *info = http_request_info(request);
   const char *origin = shared_header(info, "origin");
   if (origin && (!s->policy.origin || strcmp(origin, s->policy.origin))) {
@@ -258,6 +294,12 @@ static void shared_http_request(http_request_t *request,
   if (pending) {
     http_response_t *retained = NULL;
     if (http_response_retain(response, &retained) != ASCIICHAT_OK) {
+      for (unsigned i = 0; i < s->policy.max_jobs; ++i)
+        if (s->jobs[i].renderer_job.started &&
+            s->jobs[i].connection == response) {
+          s->jobs[i].connection = NULL;
+          http_renderer_job_cancel(&s->jobs[i].renderer_job);
+        }
       shared_http_finish(response, 503);
       return;
     }
@@ -284,17 +326,40 @@ static void shared_http_request(http_request_t *request,
   shared_http_finish(response, has_reply ? (encoded ? 200 : 500) : 202);
 }
 
+static void mcp_http_shutdown_jobs(mcp_server_t *s) {
+  atomic_store_bool(&s->stopping, true);
+  if (s->shared_http && http_server_wakeup(s->shared_http) == ASCIICHAT_OK) {
+    mutex_lock(&s->shutdown_mutex);
+    while (!s->shutdown_done)
+      cond_wait(&s->shutdown_cond, &s->shutdown_mutex);
+    mutex_unlock(&s->shutdown_mutex);
+  }
+}
+
 asciichat_error_t mcp_http_run(mcp_server_t *s) {
+  if (mutex_init(&s->shutdown_mutex, "mcp.shutdown") != 0)
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Cannot initialize MCP shutdown mutex");
+  if (cond_init(&s->shutdown_cond, "mcp.shutdown") != 0) {
+    mutex_destroy(&s->shutdown_mutex);
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Cannot initialize MCP shutdown condition");
+  }
+  s->shutdown_done = false;
   http_server_config_t config = {
       .bind_address = s->policy.address,
       .bind_address6 = s->policy.address6,
       .port = (uint16_t)s->policy.port,
       .enable_http1 = true,
       .enable_http2 = true,
-      .tls_cert_path = s->policy.tls_cert[0] ? s->policy.tls_cert : NULL,
-      .tls_key_path = s->policy.tls_key[0] ? s->policy.tls_key : NULL,
-      .tls_key_password =
-          s->policy.tls_password[0] ? s->policy.tls_password : NULL,
+      .tls_cert_path = s->policy.tls_cert && s->policy.tls_cert[0]
+                           ? s->policy.tls_cert
+                           : NULL,
+      .tls_key_path =
+          s->policy.tls_key && s->policy.tls_key[0] ? s->policy.tls_key : NULL,
+      .tls_key_password = s->policy.tls_password && s->policy.tls_password[0]
+                              ? s->policy.tls_password
+                              : NULL,
       .max_connections = s->policy.max_jobs * 4U,
       .max_request_body_bytes = mcp_request_body_limit(&s->policy),
       .max_response_body_bytes = s->policy.max_output_bytes > 1024u * 1024u
@@ -306,11 +371,16 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
   if (!config.max_connections)
     config.max_connections = 1;
   asciichat_error_t result = http_server_init(&s->shared_http, &config);
-  if (result != ASCIICHAT_OK)
+  if (result != ASCIICHAT_OK) {
+    cond_destroy(&s->shutdown_cond);
+    mutex_destroy(&s->shutdown_mutex);
     return result;
+  }
   result = http_server_start(s->shared_http);
   if (result != ASCIICHAT_OK) {
     http_server_destroy(&s->shared_http);
+    cond_destroy(&s->shutdown_cond);
+    mutex_destroy(&s->shutdown_mutex);
     return result;
   }
   platform_systemd_notify_status("MCP HTTP listener started");
@@ -345,33 +415,44 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
       mcp_download_prune(s->policy.downloads_dir, now);
       last_prune = now;
     }
-    mcp_jobs_reap(s, false);
     if (mapping && time_get_ns() >= mapping->refresh_at_ns) {
       asciichat_error_t err = nat_upnp_refresh(mapping);
       if (err != ASCIICHAT_OK)
         LOG_ERRNO_IF_SET("MCP mapping renewal failed");
     }
     if (ui) {
-      status.connected_count = 0;
-      for (unsigned i = 0; i < s->policy.max_jobs; ++i)
-        if (s->jobs[i].renderer_job.started &&
-            !atomic_load_bool(&s->jobs[i].renderer_job.done))
-          ++status.connected_count;
+      status.connected_count = (size_t)atomic_load_u64(&s->active_jobs);
       if (!ui_status_display_interactive(&status))
         atomic_store_bool(&s->stopping, true);
     }
   }
-  for (unsigned i = 0; i < s->policy.max_jobs; ++i)
-    if (s->jobs[i].renderer_job.started)
-      http_renderer_job_cancel(&s->jobs[i].renderer_job);
+  mcp_http_shutdown_jobs(s);
   http_server_stop(s->shared_http);
+  if (!s->shutdown_done) {
+    // Fallback if wakeup could not run on the I/O loop: now that the I/O
+    // thread has been joined, this thread owns s->jobs exclusively.
+    for (unsigned i = 0; i < s->policy.max_jobs; ++i) {
+      mcp_job_t *j = &s->jobs[i];
+      if (!j->renderer_job.started)
+        continue;
+      http_renderer_job_cancel(&j->renderer_job);
+      if (j->connection) {
+        http_response_t *response = j->connection;
+        j->connection = NULL;
+        http_response_release(&response);
+      }
+    }
+    mcp_jobs_reap(s, true);
+    s->shutdown_done = true;
+  }
   http_server_destroy(&s->shared_http);
   if (ui) {
     ui_controller_remove(UI_SCREEN_STATUS);
     ui_status_log_destroy();
   }
   nat_upnp_close(&mapping);
-  mcp_jobs_reap(s, true);
+  cond_destroy(&s->shutdown_cond);
+  mutex_destroy(&s->shutdown_mutex);
   return ASCIICHAT_OK;
 }
 

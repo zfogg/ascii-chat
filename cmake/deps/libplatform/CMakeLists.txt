@@ -38,6 +38,12 @@ endif()
 if(NDEBUG)
   target_compile_definitions(libplatform-objects PRIVATE NDEBUG)
 endif()
+if(LIBPLATFORM_SANITIZER_COMPILE_FLAGS)
+  target_compile_options(libplatform-objects PRIVATE ${LIBPLATFORM_SANITIZER_COMPILE_FLAGS})
+  if(LIBPLATFORM_BUILD_SHARED)
+    target_link_options(libplatform PRIVATE ${LIBPLATFORM_SANITIZER_COMPILE_FLAGS})
+  endif()
+endif()
 if(EMSCRIPTEN)
   # The application adapters retain the shared keyboard editor while replacing
   # platform-specific keyboard I/O. Cache that common source with libplatform.
