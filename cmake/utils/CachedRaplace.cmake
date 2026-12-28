@@ -1,14 +1,99 @@
 include_guard(GLOBAL)
 
+set(ASCIICHAT_RAPLACE_MIN_VERSION "0.2.0")
+option(
+  ASCIICHAT_USE_INSTALLED_RAPLACE
+  "Use an installed raplace executable when it meets ASCIICHAT_RAPLACE_MIN_VERSION"
+  ON)
+
+function(asciichat_check_raplace_version executable min_version out_ok
+         out_version)
+  set(_ok FALSE)
+  set(_ver "")
+  if(executable AND EXISTS "${executable}")
+    execute_process(
+      COMMAND "${executable}" --version
+      OUTPUT_VARIABLE _out
+      ERROR_VARIABLE _err
+      RESULT_VARIABLE _rc
+      OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(_rc EQUAL 0 AND _out MATCHES "raplace[ \t]+([0-9]+\\.[0-9]+\\.[0-9]+)")
+      set(_ver "${CMAKE_MATCH_1}")
+      if(_ver VERSION_GREATER_EQUAL "${min_version}")
+        set(_ok TRUE)
+      endif()
+    endif()
+  endif()
+  set(${out_ok} "${_ok}" PARENT_SCOPE)
+  set(${out_version} "${_ver}" PARENT_SCOPE)
+endfunction()
+
 # Raplace runs on the build host, including when the application targets WASM
-# or another architecture. Cargo manages source and compiler fingerprints in
-# this shared host-specific target directory and serializes concurrent builds.
+# or another architecture. Prefer an installed host executable meeting the
+# minimum version; otherwise build the bundled submodule into the shared host
+# dependency cache.
 function(asciichat_prepare_cached_raplace result source_root)
   include("${source_root}/deps/raplace/cmake/Raplace.cmake")
   if(ASCIICHAT_RAPLACE_EXECUTABLE)
+    asciichat_check_raplace_version(
+      "${ASCIICHAT_RAPLACE_EXECUTABLE}" "${ASCIICHAT_RAPLACE_MIN_VERSION}"
+      _explicit_ok _explicit_ver)
+    if(NOT _explicit_ok)
+      set(_found_desc "${_explicit_ver}")
+      if(NOT _found_desc)
+        set(_found_desc "unknown version")
+      endif()
+      message(
+        FATAL_ERROR
+          "ASCIICHAT_RAPLACE_EXECUTABLE ('${ASCIICHAT_RAPLACE_EXECUTABLE}') is ${_found_desc}, "
+          "which does not meet the minimum required raplace version ${ASCIICHAT_RAPLACE_MIN_VERSION}."
+      )
+    endif()
     set(${result} "${ASCIICHAT_RAPLACE_EXECUTABLE}" PARENT_SCOPE)
     return()
   endif()
+
+  if(ASCIICHAT_USE_INSTALLED_RAPLACE)
+    set(_raplace_hints)
+    if(CMAKE_HOST_WIN32)
+      if(DEFINED ENV{USERPROFILE} AND NOT "$ENV{USERPROFILE}" STREQUAL "")
+        list(APPEND _raplace_hints "$ENV{USERPROFILE}/bin")
+      endif()
+      if(DEFINED ENV{HOME} AND NOT "$ENV{HOME}" STREQUAL "")
+        list(APPEND _raplace_hints "$ENV{HOME}/bin")
+      endif()
+    else()
+      if(DEFINED ENV{HOME} AND NOT "$ENV{HOME}" STREQUAL "")
+        list(APPEND _raplace_hints "$ENV{HOME}/.local/bin")
+      endif()
+    endif()
+    find_program(
+      _installed_raplace
+      NAMES raplace
+      HINTS ${_raplace_hints}
+      NO_CMAKE_FIND_ROOT_PATH NO_CACHE)
+    if(_installed_raplace)
+      asciichat_check_raplace_version(
+        "${_installed_raplace}" "${ASCIICHAT_RAPLACE_MIN_VERSION}"
+        _installed_ok _installed_ver)
+      if(_installed_ok)
+        message(
+          STATUS
+            "Using installed raplace ${_installed_ver}: ${_installed_raplace}")
+        set(${result} "${_installed_raplace}" PARENT_SCOPE)
+        return()
+      endif()
+      set(_found_desc "${_installed_ver}")
+      if(NOT _found_desc)
+        set(_found_desc "unknown version")
+      endif()
+      message(
+        STATUS
+          "Installed raplace at ${_installed_raplace} (${_found_desc}) is below minimum "
+          "${ASCIICHAT_RAPLACE_MIN_VERSION}; building bundled deps/raplace")
+    endif()
+  endif()
+
   if(NOT DEPENDENCY_CACHE_DIR)
     message(
       FATAL_ERROR "The dependency cache must be initialized before Raplace")
