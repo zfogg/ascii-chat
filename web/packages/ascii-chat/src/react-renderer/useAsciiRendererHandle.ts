@@ -80,7 +80,6 @@ export function useAsciiRendererHandle({
   const presentedFrameTimesRef = useRef<number[]>([]);
   const lastReportedFpsRef = useRef<number | null>(null);
   const fpsDisplayRef = useRef<HTMLDivElement>(null);
-  const imageDataRef = useRef<ImageData | null>(null);
   const lastFrameChangedRef = useRef(false);
   const lastContentRef = useRef("");
 
@@ -257,23 +256,16 @@ export function useAsciiRendererHandle({
             `[AsciiRenderer] Invalid framebuffer dimensions ${w}x${h}`,
           );
         }
-        let imageData = imageDataRef.current;
-        if (!imageData || imageData.width !== w || imageData.height !== h) {
-          imageData = new ImageData(w, h);
-          imageDataRef.current = imageData;
-        }
-        imageData.data.set(
-          CanvasRenderer.rasterize(
-            renderer,
-            ansiString,
-            Number.isInteger(zalgo) && zalgo >= 1 && zalgo <= 10 ? zalgo : 0,
-          ),
+        const pixels = CanvasRenderer.rasterize(
+          renderer,
+          ansiString,
+          Number.isInteger(zalgo) && zalgo >= 1 && zalgo <= 10 ? zalgo : 0,
         );
         lastFrameChangedRef.current = ansiString !== lastContentRef.current;
         lastContentRef.current = ansiString;
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("[AsciiRenderer] Canvas context not found");
-        ctx.putImageData(imageData, 0, 0);
+        ctx.putImageData(new ImageData(pixels, w, h), 0, 0);
         presentedRasterRef.current = { renderer, width: w, height: h };
         if (
           new URLSearchParams(window.location.search).get("verifyGrid") === "1"

@@ -52,6 +52,12 @@ void mirror_render_context_reset(mirror_render_context_t *context) {
     digital_rain_destroy(context->digital_rain);
     context->digital_rain = NULL;
   }
+  if (context->resize_workspace) {
+    image_destroy(context->resize_workspace);
+    context->resize_workspace = NULL;
+  }
+  SAFE_FREE(context->rgb_workspace);
+  context->rgb_workspace_pixels = 0;
   context->last_rain_update_time = 0.0;
   context->frame_count = 0;
   context->has_frame = false;
@@ -165,9 +171,19 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
   caps.utf8_support = true;
   caps.detection_reliable = true;
   caps.render_mode = (terminal_render_mode_t)GET_OPTION(render_mode);
+  bool matrix_rain = GET_OPTION(matrix_rain);
   caps.text_renderer = GET_OPTION(renderer);
   caps.stabilize = GET_OPTION(stabilize);
   caps.palette_explicit = GET_OPTION(palette_explicit);
+  // Digital rain replaces printable ASCII glyphs with random characters from
+  // their 6-level ink-coverage group (and Matrix font maps them to PUA glyphs).
+  // Running 95-shape 8x8 glyph matching when no explicit glyph palette is set
+  // discards the shape fit immediately, so route through luminance directly.
+  if (matrix_rain && !caps.palette_explicit &&
+      caps.text_renderer == ASCII_RENDERER_GLYPH &&
+      caps.render_mode != RENDER_MODE_HALF_BLOCK) {
+    caps.text_renderer = ASCII_RENDERER_LUMINANCE;
+  }
   caps.wants_background = (caps.render_mode == RENDER_MODE_BACKGROUND);
   caps.wants_padding = true;
   caps.palette_type = palette_type;
@@ -216,12 +232,19 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
   context->has_frame = true;
 
   // Convert RGBA to RGB (strip alpha channel) and optionally flip horizontally
-  rgb_pixel_t *rgb_pixels =
-      SAFE_MALLOC(src_width * src_height * sizeof(rgb_pixel_t), rgb_pixel_t *);
-  if (!rgb_pixels) {
-    SET_ERRNO(ERROR_MEMORY, "Cannot allocate browser frame pixels");
-    return NULL;
+  size_t src_pixels = (size_t)src_width * (size_t)src_height;
+  if (context->rgb_workspace_pixels < src_pixels) {
+    rgb_pixel_t *resized_rgb =
+        SAFE_REALLOC(context->rgb_workspace, src_pixels * sizeof(rgb_pixel_t),
+                     rgb_pixel_t *);
+    if (!resized_rgb) {
+      SET_ERRNO(ERROR_MEMORY, "Cannot allocate browser frame pixels");
+      return NULL;
+    }
+    context->rgb_workspace = resized_rgb;
+    context->rgb_workspace_pixels = src_pixels;
   }
+  rgb_pixel_t *rgb_pixels = context->rgb_workspace;
 
   for (int y = 0; y < src_height; y++) {
     for (int x = 0; x < src_width; x++) {
@@ -281,16 +304,13 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
     break;
   }
 
-  // Convert to ASCII using capability-aware function
+  // Convert to ASCII using capability-aware function, reusing resize workspace
   char *ascii_output = ascii_convert_with_buffers_stabilized(
       &img, dst_width, dst_height, &caps, preserve_aspect_ratio, stretch,
-      palette_chars, contain != 0, NULL, NULL,
+      palette_chars, contain != 0, &context->resize_workspace, NULL,
       caps.stabilize ? &context->stabilizer : NULL);
   if (!caps.stabilize)
     ascii_stabilizer_reset(&context->stabilizer);
-
-  // Clean up
-  SAFE_FREE(rgb_pixels);
 
   if (!ascii_output) {
     log_error("ascii_convert_with_capabilities returned NULL");
@@ -308,7 +328,6 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
     }
   }
 
-  bool matrix_rain = GET_OPTION(matrix_rain);
   if (matrix_rain) {
     // Initialize digital rain context if needed or dimensions changed
     if (!context->digital_rain ||

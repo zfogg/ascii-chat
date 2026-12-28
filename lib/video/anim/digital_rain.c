@@ -16,6 +16,7 @@
 #include <ascii-chat/util/random.h>
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/anim/digital_rain.h>
+#include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/rgba/color_filter.h>
 #include <math.h>
 #include <recast/defer.h>
@@ -59,45 +60,65 @@ static inline float fract(float x) { return x - floorf(x); }
  * @param sim_time Current simulation time
  * @return Brightness value (0.0 to 1.0)
  */
-static float get_rain_brightness(digital_rain_t *rain, int col, int row,
-                                 float sim_time, float *head) {
-  *head = 0.0f;
-  if (col < 0 || col >= rain->num_columns)
-    return 0.0f;
-  const digital_rain_column_t *column = &rain->columns[col];
-  float length = rain->raindrop_length * column->length_multiplier;
-  float gap = length * column->gap_multiplier;
-  float period = length + gap;
-  float travel = column->time_offset +
-                 sim_time * rain->fall_speed * column->speed_multiplier;
-  travel += 0.35f * sinf(sim_time * 0.7f + column->phase_offset);
-  float distance = fract((travel - (float)row) / period) * period;
-  float head_distance = fminf(distance, period - distance);
-  *head = expf(-2.5f * head_distance * head_distance);
-  float tail = powf(fmaxf(0.0f, 1.0f - distance / length), 0.65f);
+typedef struct {
+  float period;
+  float inv_period;
+  float length;
+  float inv_length;
+  float travel;
+} rain_column_frame_t;
+
+static inline float rain_column_brightness(const rain_column_frame_t *col_frame,
+                                           int row, float *head) {
+  float distance =
+      fract((col_frame->travel - (float)row) * col_frame->inv_period) *
+      col_frame->period;
+  float head_distance = fminf(distance, col_frame->period - distance);
+  *head =
+      head_distance < 2.5f ? expf(-2.5f * head_distance * head_distance) : 0.0f;
+  float tail = distance < col_frame->length
+                   ? powf(1.0f - distance * col_frame->inv_length, 0.65f)
+                   : 0.0f;
   // Keep the source readable between streams; the head and tail add contrast.
   return 0.45f + 0.55f * tail;
 }
 
-// Ordered by approximate ink coverage in a monospace terminal. Keeping
-// mutations within a group preserves the source image's shading and leaves
-// spaces untouched.
-static const char *glyph_groups[] = {".,'`",           ":;-_",
-                                     "!|/\\()[]{}",    "iltfrxnvczXYUJLC",
-                                     "oahkbdpqwmZO0Q", "*+?%&$#@MWB8"};
+// Ordered by approximate ink coverage in a monospace terminal. Every printable
+// non-space ASCII character (33..126) is assigned so both luminance and glyph
+// renderers animate smoothly without frozen bands or density jumps while
+// keeping spaces and Unicode untouched.
+static const char *glyph_groups[] = {".,'`^~\"",
+                                     ":;-_<>",
+                                     "!|/\\()[]{}=17I",
+                                     "iltfrxnvczjsuyXYUJLCTVF235",
+                                     "oahkbdpqwmegZO0QADEGHKNPRS469",
+                                     "*+?%&$#@MWB8"};
+static const size_t glyph_group_lens[] = {7, 6, 14, 26, 29, 12};
+
+static int8_t glyph_group_lut[128];
+static bool glyph_group_lut_ready = false;
+
+static void init_glyph_group_lut(void) {
+  if (glyph_group_lut_ready)
+    return;
+  memset(glyph_group_lut, -1, sizeof(glyph_group_lut));
+  for (size_t i = 0; i < sizeof(glyph_groups) / sizeof(glyph_groups[0]); i++) {
+    for (const char *p = glyph_groups[i]; *p; p++)
+      glyph_group_lut[(unsigned char)*p] = (int8_t)i;
+  }
+  glyph_group_lut_ready = true;
+}
 
 int digital_rain_glyph_group(uint32_t codepoint) {
   if (codepoint > 126 || codepoint <= 32)
     return -1;
-  for (size_t i = 0; i < sizeof(glyph_groups) / sizeof(glyph_groups[0]); i++)
-    if (strchr(glyph_groups[i], (int)codepoint))
-      return (int)i;
-  return -1;
+  init_glyph_group_lut();
+  return glyph_group_lut[codepoint];
 }
 
 static uint32_t mutate_glyph(const digital_rain_t *rain, uint32_t codepoint,
                              int col, int row, float time) {
-  int group = digital_rain_glyph_group(codepoint);
+  int group = glyph_group_lut[codepoint];
   if (group < 0)
     return codepoint;
   // Independent periods and phase offsets avoid synchronized full-grid flicker.
@@ -107,7 +128,7 @@ static uint32_t mutate_glyph(const digital_rain_t *rain, uint32_t codepoint,
       (unsigned int)floorf(time * (1.2f + 2.0f * seed) + seed * 13.0f);
   uint32_t hash = ascii_random_at(rain->glyph_stream ^ cell, cycle);
   const char *choices = glyph_groups[group];
-  return (uint8_t)choices[hash % strlen(choices)];
+  return (uint8_t)choices[hash % glyph_group_lens[group]];
 }
 
 /* ============================================================================
@@ -377,19 +398,91 @@ static const char *skip_ansi_sequence(const char *str) {
   return str;
 }
 
-static int generate_rain_color(char *buf, size_t size, digital_rain_t *rain,
-                               float brightness, float head, float luminance,
-                               bool foreground) {
-  // Source luminance shapes both the saturated body and the pale leading glint.
-  float light = foreground ? 0.80f + 0.20f * sqrtf(luminance) : luminance;
+/**
+ * Parse a CSI REP sequence (\033[<count>b).
+ * Returns pointer after 'b' if the sequence is a CSI REP sequence, or NULL if
+ * it is not a REP sequence. Sets *overflow to true if the parameter overflows.
+ */
+static const char *parse_ansi_rep(const char *str, uint32_t *repeat_count,
+                                  bool *overflow) {
+  *overflow = false;
+  if (*str != '\033' || str[1] != '[') {
+    return NULL;
+  }
+
+  const char *p = str + 2;
+  uint32_t value = 0;
+  bool has_digits = false;
+  bool param_overflow = false;
+  while (*p >= '0' && *p <= '9') {
+    uint32_t digit = (uint32_t)(*p - '0');
+    if (ckd_mul(&value, value, 10u) || ckd_add(&value, value, digit)) {
+      param_overflow = true;
+    }
+    has_digits = true;
+    p++;
+  }
+  if (*p != 'b') {
+    return NULL;
+  }
+  if (param_overflow) {
+    *overflow = true;
+    return p + 1;
+  }
+  *repeat_count = (has_digits && value > 0) ? value : 1u;
+  return p + 1;
+}
+
+static inline void emit_rain_color(outbuf_t *out, const digital_rain_t *rain,
+                                   float brightness, float head, float light,
+                                   bool foreground) {
   // Limit whitening so even boosted heads retain the selected rain hue.
   float white = fminf(0.40f, head * rain->cursor_brightness * 0.18f);
   float level = fminf(1.0f, brightness + head * 0.25f) * light;
   int r = (int)((rain->color_r + (255 - rain->color_r) * white) * level);
   int g = (int)((rain->color_g + (255 - rain->color_g) * white) * level);
   int b = (int)((rain->color_b + (255 - rain->color_b) * white) * level);
-  return snprintf(buf, size, "\033[%d;2;%d;%d;%dm", foreground ? 38 : 48, r, g,
-                  b);
+  uint8_t ur = (uint8_t)(r < 0 ? 0 : (r > 255 ? 255 : r));
+  uint8_t ug = (uint8_t)(g < 0 ? 0 : (g > 255 ? 255 : g));
+  uint8_t ub = (uint8_t)(b < 0 ? 0 : (b > 255 ? 255 : b));
+  if (foreground)
+    emit_set_truecolor_fg(out, ur, ug, ub);
+  else
+    emit_set_truecolor_bg(out, ur, ug, ub);
+}
+
+static inline void emit_rain_cell(outbuf_t *out, digital_rain_t *rain,
+                                  const rain_column_frame_t *col_frames,
+                                  int col, int row, float sim_time, float alpha,
+                                  float fg_light, float background_luminance,
+                                  bool has_background, const char *glyph_bytes,
+                                  int glyph_len, uint32_t codepoint,
+                                  bool *colored) {
+  float head = 0.0f;
+  float brightness = (col >= 0 && col < rain->num_columns)
+                         ? rain_column_brightness(&col_frames[col], row, &head)
+                         : 0.0f;
+  // Update once per cell, independently of how many ANSI sequences precede it.
+  if (row < rain->num_rows && col < rain->num_columns) {
+    size_t idx = (size_t)row * (size_t)rain->num_columns + (size_t)col;
+    if (!rain->first_frame)
+      brightness = rain->previous_brightness[idx] +
+                   (brightness - rain->previous_brightness[idx]) * alpha;
+    rain->previous_brightness[idx] = brightness;
+  }
+  if (glyph_len == 1 && codepoint == ' ' && !has_background) {
+    ob_putc(out, ' ');
+    return;
+  }
+  emit_rain_color(out, rain, brightness, head, fg_light, true);
+  *colored = true;
+  if (has_background)
+    emit_rain_color(out, rain, brightness, head, background_luminance, false);
+  if (glyph_len == 1 && codepoint > 32 && codepoint < 127) {
+    ob_putc(out, (char)mutate_glyph(rain, codepoint, col, row, sim_time));
+  } else {
+    ob_write(out, glyph_bytes, (size_t)glyph_len);
+  }
 }
 
 char *digital_rain_apply(digital_rain_t *rain, const char *frame,
@@ -439,23 +532,72 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
                                    &rain->color_b);
 
   size_t input_len = strlen(frame);
-  size_t output_capacity;
-  if (ckd_mul(&output_capacity, input_len, 48) ||
-      ckd_add(&output_capacity, output_capacity, 1024))
+  size_t grid_cells = 0;
+  size_t initial_capacity = 1024;
+  if (!ckd_mul(&grid_cells, (size_t)rain->num_columns,
+               (size_t)rain->num_rows)) {
+    size_t grid_bytes = 0;
+    if (!ckd_mul(&grid_bytes, grid_cells, 24u) &&
+        !ckd_add(&grid_bytes, grid_bytes, 1024u))
+      initial_capacity = grid_bytes;
+  }
+  size_t input_estimate = 0;
+  if (!ckd_mul(&input_estimate, input_len, 4u) &&
+      !ckd_add(&input_estimate, input_estimate, 1024u) &&
+      input_estimate > initial_capacity)
+    initial_capacity = input_estimate;
+
+  outbuf_t out = {0};
+  ob_reserve(&out, initial_capacity);
+  if (!out.buf)
     return NULL;
-  char *output = SAFE_MALLOC(output_capacity, char *);
-  if (!output)
-    return NULL;
+  defer_named(release_output, SAFE_FREE(out.buf));
+
+  init_glyph_group_lut();
+
+  // Precompute per-column wave parameters once per frame instead of per cell.
+  rain_column_frame_t stack_cols[512];
+  rain_column_frame_t *col_frames = stack_cols;
+  rain_column_frame_t *heap_cols = NULL;
+  if (rain->num_columns > (int)(sizeof(stack_cols) / sizeof(stack_cols[0]))) {
+    heap_cols = SAFE_MALLOC((size_t)rain->num_columns * sizeof(*heap_cols),
+                            rain_column_frame_t *);
+    if (!heap_cols)
+      return NULL;
+    col_frames = heap_cols;
+  }
+  defer(SAFE_FREE(heap_cols));
+
+  for (int c = 0; c < rain->num_columns; c++) {
+    const digital_rain_column_t *column = &rain->columns[c];
+    float length = rain->raindrop_length * column->length_multiplier;
+    float gap = length * column->gap_multiplier;
+    float period = length + gap;
+    float travel = column->time_offset +
+                   sim_time * rain->fall_speed * column->speed_multiplier +
+                   0.35f * sinf(sim_time * 0.7f + column->phase_offset);
+    col_frames[c].period = period;
+    col_frames[c].inv_period = period > 0.0f ? 1.0f / period : 0.0f;
+    col_frames[c].length = length;
+    col_frames[c].inv_length = length > 0.0f ? 1.0f / length : 0.0f;
+    col_frames[c].travel = travel;
+  }
+
+  // Bound total expanded cells so malformed CSI REP counts cannot exhaust
+  // memory.
+  const size_t max_cells = 1024u * 1024u;
+  size_t emitted_cells = 0;
 
   const char *src = frame;
-  char *dst = output;
-  size_t remaining = output_capacity;
   int col = 0, row = 0;
-  float foreground_luminance = 1.0f, background_luminance = 0.0f;
+  float fg_light = 1.0f, background_luminance = 0.0f;
   bool has_background = false;
   bool colored = false;
+  char last_glyph[4] = {0};
+  int last_glyph_len = 0;
+  uint32_t last_codepoint = 0;
 
-  while (*src && remaining > 100) {
+  while (*src) {
     if (*src == '\033') {
       int r, g, b;
       bool foreground;
@@ -465,90 +607,92 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
             fminf(1.0f, fmaxf(0.0f, (0.2126f * r + 0.7152f * g + 0.0722f * b) /
                                         255.0f));
         if (foreground)
-          foreground_luminance = luminance;
+          fg_light = 0.80f + 0.20f * sqrtf(luminance);
         else {
           background_luminance = luminance;
           has_background = true;
         }
         src = after;
-      } else {
-        after = skip_ansi_sequence(src);
-        size_t count = (size_t)(after - src);
-        if ((count == 4 && memcmp(src, "\033[0m", 4) == 0) ||
-            (count == 3 && memcmp(src, "\033[m", 3) == 0)) {
-          foreground_luminance = 1.0f;
-          has_background = false;
-        }
-        memcpy(dst, src, count);
-        dst += count;
-        remaining -= count;
-        src = after;
+        continue;
       }
+
+      uint32_t repeat_count = 0;
+      bool rep_overflow = false;
+      after = parse_ansi_rep(src, &repeat_count, &rep_overflow);
+      if (after) {
+        if (rep_overflow) {
+          log_error("Digital rain CSI REP parameter overflow");
+          return NULL;
+        }
+        if (last_glyph_len > 0) {
+          if (repeat_count > max_cells - emitted_cells) {
+            log_error("Digital rain CSI REP expansion exceeds limit");
+            return NULL;
+          }
+          // Expand CSI REP into per-column rain cells so horizontal runs keep
+          // independent columns and never shift or flicker cells to the right.
+          for (uint32_t i = 0; i < repeat_count; i++) {
+            emit_rain_cell(&out, rain, col_frames, col, row, sim_time, alpha,
+                           fg_light, background_luminance, has_background,
+                           last_glyph, last_glyph_len, last_codepoint,
+                           &colored);
+            col++;
+            emitted_cells++;
+          }
+        }
+        src = after;
+        continue;
+      }
+
+      after = skip_ansi_sequence(src);
+      size_t count = (size_t)(after - src);
+      if ((count == 4 && memcmp(src, "\033[0m", 4) == 0) ||
+          (count == 3 && memcmp(src, "\033[m", 3) == 0)) {
+        fg_light = 1.0f;
+        has_background = false;
+      }
+      ob_write(&out, src, count);
+      src = after;
       continue;
     }
     if (*src == '\n' || *src == '\r') {
       if (*src == '\n')
         row++;
       col = 0;
-      *dst++ = *src++;
-      remaining--;
+      last_glyph_len = 0;
+      ob_putc(&out, *src++);
       continue;
     }
 
-    float head;
-    float brightness = get_rain_brightness(rain, col, row, sim_time, &head);
-    // Update once per cell, independently of how many ANSI sequences precede
-    // it.
-    if (row < rain->num_rows && col < rain->num_columns) {
-      size_t idx = (size_t)row * (size_t)rain->num_columns + (size_t)col;
-      if (!rain->first_frame)
-        brightness = rain->previous_brightness[idx] +
-                     (brightness - rain->previous_brightness[idx]) * alpha;
-      rain->previous_brightness[idx] = brightness;
-    }
-    int count = generate_rain_color(dst, remaining, rain, brightness, head,
-                                    foreground_luminance, true);
-    colored = true;
-    dst += count;
-    remaining -= (size_t)count;
-    if (has_background) {
-      count = generate_rain_color(dst, remaining, rain, brightness, head,
-                                  background_luminance, false);
-      dst += count;
-      remaining -= (size_t)count;
-    }
     uint32_t codepoint;
     int bytes = utf8_decode((const uint8_t *)src, &codepoint);
-    if (bytes <= 0) {
+    if (bytes <= 0 || bytes > (int)sizeof(last_glyph)) {
       bytes = 1;
       codepoint = (uint8_t)*src;
     }
-    if (bytes == 1 && codepoint > 32 && codepoint < 127) {
-      *dst++ = (char)mutate_glyph(rain, codepoint, col, row, sim_time);
-      src++;
-      remaining--;
-    } else {
-      memcpy(dst, src, (size_t)bytes);
-      dst += bytes;
-      src += bytes;
-      remaining -= (size_t)bytes;
+    if (emitted_cells >= max_cells) {
+      log_error("Digital rain frame exceeds cell limit");
+      return NULL;
     }
+    memcpy(last_glyph, src, (size_t)bytes);
+    last_glyph_len = bytes;
+    last_codepoint = codepoint;
+
+    emit_rain_cell(&out, rain, col_frames, col, row, sim_time, alpha, fg_light,
+                   background_luminance, has_background, last_glyph,
+                   last_glyph_len, last_codepoint, &colored);
+    src += bytes;
     col++;
+    emitted_cells++;
   }
   // Monochrome input has no trailing SGR reset to copy. The effect introduces
   // colors itself, so every colored result must restore terminal attributes.
-  if (colored) {
-    const char reset[] = "\033[0m";
-    if (remaining < sizeof(reset)) {
-      SAFE_FREE(output);
-      return NULL;
-    }
-    memcpy(dst, reset, sizeof(reset));
-  } else {
-    *dst = '\0';
-  }
+  if (colored)
+    emit_reset(&out);
+  ob_term(&out);
   rain->first_frame = false;
-  return output;
+  defer_cancel(release_output);
+  return out.buf;
 }
 
 /** @} */

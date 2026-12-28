@@ -200,10 +200,10 @@ declare namespace RuntimeExports {
   function UTF8ToString(ptr: number, maxBytesToRead?: number | undefined, ignoreNul?: boolean | undefined): string;
   function stringToUTF8(str: unknown, outPtr: unknown, maxBytesToWrite: unknown): unknown;
 }
-declare class ErrnoError extends Error {
+declare class ErrnoError {
   constructor(errno: unknown);
+  name: string;
   errno: unknown;
-  code: string;
 }
 declare class FSStream {
   shared: {};
