@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { effectiveCameraFps, useCameraFrameRate } from "../../src/hooks/useCameraFrameRate";
+import { useRenderSettings } from "../../src/hooks/useRenderSettings";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 
 afterEach(() => {
@@ -127,4 +128,60 @@ test.each([
   [31.5, 32],
 ])("normalizes %s to %s without confusing 33 and 30", (measured, expected) => {
   expect(normalizeCameraFps(measured)).toBe(expected);
+});
+
+test("CameraCadence does not oscillate by +/-1 FPS on minor webcam delivery jitter", () => {
+  const cadence = new CameraCadence();
+  let timestamp = 0;
+  let published: number | null = null;
+  let flips = 0;
+  // Lock at ~29.5 FPS then wobble gently between 29.3 and 29.7 FPS for 20s.
+  for (let sec = 0; sec < 20; sec++) {
+    const rate = sec % 2 === 0 ? 29.35 : 29.65;
+    const frames = Math.round(rate);
+    for (let f = 0; f < frames; f++) {
+      timestamp += 1000 / rate;
+      const next = cadence.sample(timestamp, timestamp);
+      if (next !== null && published !== null && next !== published) {
+        flips++;
+      }
+      if (next !== null) published = next;
+    }
+  }
+  expect(published).not.toBeNull();
+  expect(flips).toBe(0);
+});
+
+test("automatic webcam FPS tracking with fpsLimit=auto does not rewrite the URL", async () => {
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  history.replaceState({}, "", "/mirror?fpsLimit=auto&matrixRain=true");
+  const track = {
+    label: "Auto FPS camera",
+    readyState: "live",
+    getCapabilities: () => ({ frameRate: { max: 60 } }),
+    getSettings: () => ({ frameRate: 60 }),
+  } as unknown as MediaStreamTrack;
+  reportCameraTrack(track);
+
+  const hook = renderHook(() => {
+    const [settings, setSettings] = useRenderSettings();
+    const control = useCameraFrameRate(settings, setSettings, true);
+    return { settings, control };
+  });
+
+  const replaceSpy = vi.spyOn(window.history, "replaceState");
+  // Deliver 30 FPS then drift to 28 FPS; runtime targetFps updates without
+  // mutating the browser URL or triggering replaceState.
+  for (const fps of [30, 28, 30]) {
+    for (let frame = 0; frame < fps * 5; frame++) {
+      now += 1000 / fps;
+      await act(async () => reportCameraFrame(now));
+    }
+  }
+  expect(replaceSpy).not.toHaveBeenCalled();
+  expect(new URLSearchParams(location.search).get("fpsLimit")).toBe("auto");
+  expect(new URLSearchParams(location.search).has("targetFps")).toBe(false);
+  hook.unmount();
+  replaceSpy.mockRestore();
 });
